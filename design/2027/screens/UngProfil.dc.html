@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>MinNabo 2027 – UngProfil</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mn27.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&amp;family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E6E6E1}
+a{color:#0A1740}a:hover{color:#065C8F}
+.up-av{position:relative;width:72px;height:72px;border:0;background:none;padding:0;cursor:pointer;flex:none}
+.up-cam{position:absolute;right:-4px;bottom:-4px;width:30px;height:30px;border-radius:50%;border:2.5px solid var(--bg);background:#fff;color:var(--ink);display:grid;place-items:center;box-shadow:var(--sh-1)}
+.up-cam .i{width:15px;height:15px}
+.up-photo{background:#C9D3DC;overflow:hidden}
+.up-photo i{position:absolute;left:50%;border-radius:50%;background:#fff}
+.up-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:18px 0}
+.up-stats > div{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.up-stats > div + div{box-shadow:inset 1px 0 0 var(--line)}
+.up-stats b{font:700 26px/1 var(--fd);letter-spacing:-.04em;display:flex;align-items:center;gap:4px}
+.up-stats span{font:400 13px/1.2 var(--fb);color:var(--mute)}
+.up-lock{background:var(--fill);box-shadow:none}
+.up-lock .r > .i{color:var(--mute)}
+.up-spin{width:18px;height:18px;border-radius:50%;border:2.5px solid rgba(10,23,64,.18);border-top-color:var(--ink);flex:none}
+.up-spin.w{border-color:rgba(255,255,255,.3);border-top-color:#fff}
+.up-rev{display:flex;flex-direction:column;gap:8px;padding:14px 0}
+.up-rev + .up-rev{box-shadow:inset 0 1px 0 var(--line2)}
+.up-lr{display:flex;align-items:center;gap:14px;padding:12px 0;font:500 15.5px/1.3 var(--fb);color:var(--ink2)}
+.up-lr + .up-lr{box-shadow:inset 0 1px 0 var(--line2)}
+.up-lr .i{width:19px;height:19px;color:var(--mute)}
+.up-code{font:700 36px/1 var(--fd);letter-spacing:.1em;font-variant-numeric:tabular-nums}
+</style>
+</helmet>
+<div class="phone" style="width: 390px; height: 844px">
+  <div class="scroll">
+    <header class="hdr">
+      <h1>Meg</h1>
+      <div class="acts"><a class="ib card" href="Innstillinger.dc.html" aria-label="Innstillinger"><i class="i i-gear"></i></a></div>
+    </header>
+
+    <!-- profile head -->
+    <section class="px" style="display: flex; align-items: center; gap: 16px; margin-top: 10px" aria-label="Profil">
+      <button class="up-av" onClick="{{openPhoto}}" aria-label="Endre profilbilde">
+        <sc-if value="{{hasPhoto}}" hint-placeholder-val="{{ false }}">
+          <span class="av up-photo" role="img" aria-label="Profilbilde" style="width: 72px; height: 72px"><i style="top: 14px; width: 26px; height: 26px; margin-left: -13px; opacity: .8"></i><i style="bottom: -22px; width: 56px; height: 44px; margin-left: -28px; opacity: .7"></i></span>
+        </sc-if>
+        <sc-if value="{{noPhoto}}" hint-placeholder-val="{{ true }}"><span class="av av-me" style="width: 72px; height: 72px; font-size: 24px">EB</span></sc-if>
+        <span class="up-cam">
+          <sc-if value="{{photoBusy}}" hint-placeholder-val="{{ false }}"><span class="up-spin spin" style="width: 13px; height: 13px; border-width: 2px"></span></sc-if>
+          <sc-if value="{{photoIdle}}" hint-placeholder-val="{{ true }}"><i class="i i-camera"></i></sc-if>
+        </span>
+      </button>
+      <div class="grow">
+        <h2 style="font: 600 22px/1.2 var(--fb); letter-spacing: -.02em">Emil Bakken</h2>
+        <p class="t-small mute" style="margin-top: 4px">16 år · Lillehammer</p>
+        <p class="t-cap" style="margin-top: 8px; display: flex; align-items: center; gap: 6px; color: #2E3448"><i class="i i-shield s14"></i>Ungdomskonto</p>
+      </div>
+    </section>
+
+    <div class="px" style="margin-top: 22px">
+      <div class="group up-stats">
+        <div aria-label="3 jobber fullført"><b>3</b><span>jobber</span></div>
+        <div aria-label="Snitt 5,0 fra 3 vurderinger"><b><i class="i i-star s18"></i>5,0</b><span>vurdering</span></div>
+        <div aria-label="4 tilbud sendt"><b>4</b><span>tilbud</span></div>
+      </div>
+    </div>
+
+    <!-- mine -->
+    <section style="margin-top: 30px" aria-labelledby="up-mine">
+      <div class="sec"><h2 id="up-mine">Mitt</h2></div>
+      <div class="px"><div class="group">
+        <a class="r" href="UngMineTilbud.dc.html"><i class="i i-tag"></i><span class="rb"><b>Mine tilbud</b></span><span class="rv">2 venter</span><i class="i i-right chev"></i></a>
+        <a class="r" href="UngMineTilbud.dc.html"><i class="i i-hand"></i><span class="rb"><b>Det jeg tilbyr</b></span><span class="rv">1 aktiv</span><i class="i i-right chev"></i></a>
+        <button class="r" onClick="{{openReviews}}"><i class="i i-staro"></i><span class="rb"><b>Vurderinger</b></span><span class="rv">1 til kontroll</span><i class="i i-right chev"></i></button>
+        <a class="r" href="Lagrede.dc.html"><i class="i i-bookmark"></i><span class="rb"><b>Lagrede søk</b></span><i class="i i-right chev"></i></a>
+        <a class="r" href="Utlan.dc.html"><i class="i i-package"></i><span class="rb"><b>Utlån</b></span><span class="rv">Lån ut én ting</span><i class="i i-right chev"></i></a>
+        <button class="r" onClick="{{makeAttest}}" aria-busy="{{attestBusyAttr}}"><i class="i i-file"></i><span class="rb"><b>Attest fra MinNabo</b><span>{{attestSub}}</span></span><sc-if value="{{attestBusy}}" hint-placeholder-val="{{ false }}"><span class="up-spin spin"></span></sc-if><sc-if value="{{attestIdle}}" hint-placeholder-val="{{ true }}"><i class="i i-download chev"></i></sc-if></button>
+      </div></div>
+    </section>
+
+    <!-- safety & account -->
+    <section style="margin-top: 30px" aria-labelledby="up-acc">
+      <div class="sec"><h2 id="up-acc">Trygghet</h2></div>
+      <div class="px"><div class="group">
+        <button class="r" onClick="{{openGuardian}}"><i class="i i-users"></i><span class="rb"><b>Foresatt</b><span>{{guardianSub}}</span></span><i class="i i-right chev"></i></button>
+        <a class="r" href="Sikkerhet.dc.html"><i class="i i-shield"></i><span class="rb"><b>Sikkerhet og rapportering</b></span><i class="i i-right chev"></i></a>
+        <a class="r" href="Personvern.dc.html"><i class="i i-lock"></i><span class="rb"><b>Personvern</b></span><i class="i i-right chev"></i></a>
+      </div></div>
+      <div class="px" style="margin-top: 10px"><div class="group up-lock">
+        <button class="r" onClick="{{openLock}}" aria-haspopup="dialog"><i class="i i-lock"></i><span class="rb"><b>Låst til 18</b></span><span class="rv">Se hva</span><i class="i i-right chev"></i></button>
+      </div></div>
+    </section>
+
+    <div class="px" style="margin-top: 18px">
+      <a class="r" href="Main.dc.html" style="padding-left: 18px"><i class="i i-logout"></i><span class="rb"><b>Logg ut</b></span></a>
+    </div>
+    <div class="pad-tab"></div>
+  </div>
+
+  <sc-if value="{{toast}}" hint-placeholder-val="{{ false }}">
+    <div class="toast" role="status"><i class="i {{toastIcon}}"></i><span class="grow">{{toast}}</span></div>
+  </sc-if>
+
+  <nav class="tabbar" aria-label="Hovedmeny">
+    <a href="UngHjem.dc.html"><span class="ti"><i class="i i-clip"></i></span>Oppdrag</a>
+    <a href="Fellesskap.dc.html"><span class="ti"><i class="i i-users"></i></span>Fellesskap</a>
+    <a href="LeggUtTilbyr.dc.html" aria-label="Tilby hjelp"><span class="plus"><i class="i i-plus"></i></span></a>
+    <a href="Meldinger.dc.html" aria-label="Meldinger, 6 uleste"><span class="ti"><i class="i i-msg"></i><b class="bd">6</b></span>Meldinger</a>
+    <a href="UngProfil.dc.html" class="on" aria-current="page"><span class="ti"><span class="me">EB</span></span>Meg</a>
+  </nav>
+
+  <!-- locked sheet -->
+  <sc-if value="{{lock}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeSheet}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-label="Låst til 18">
+      <div class="grab"></div>
+      <div class="sheet-h"><h2>Låst til 18</h2></div>
+      <ul style="list-style: none; margin: 0; padding: 0">
+        <li class="up-lr"><i class="i i-plus"></i>Legge ut egne oppdrag</li>
+        <li class="up-lr"><i class="i i-users"></i>Se andre som tilbyr hjelp</li>
+        <li class="up-lr"><i class="i i-msg"></i>Starte samtaler selv</li>
+        <li class="up-lr"><i class="i i-home"></i>Nabolag</li>
+        <li class="up-lr"><i class="i i-building"></i>Bedriftskonto</li>
+      </ul>
+      <p class="t-small mute" style="margin-top: 12px">Alt låses opp automatisk når du fyller 18.</p>
+      <button class="b b-ink b-full" onClick="{{closeSheet}}" style="margin-top: 20px">Skjønner</button>
+    </div>
+  </sc-if>
+
+  <!-- reviews sheet -->
+  <sc-if value="{{reviewsOpen}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeSheet}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-label="Vurderinger">
+      <div class="grab"></div>
+      <div class="sheet-h"><h2>Vurderinger</h2><span class="stars"><i class="i i-star"></i>5,0</span></div>
+      <p class="t-small mute">MinNabo sjekker vurderinger før de vises.</p>
+      <div style="margin-top: 6px">
+        <sc-for list="{{reviews}}" as="r" hint-placeholder-count="3">
+          <div class="up-rev">
+            <div class="row-c" style="gap: 12px">
+              <span class="av s32 {{r.avc}}">{{r.ini}}</span>
+              <div class="grow"><div class="t-title" style="font-size: 15px">{{r.who}}</div><div class="t-cap mute" style="margin-top: 2px">{{r.job}}</div></div>
+              <sc-if value="{{r.pending}}" hint-placeholder-val="{{ false }}"><span class="pill warn">Til kontroll</span></sc-if>
+              <sc-if value="{{r.approved}}" hint-placeholder-val="{{ true }}"><span class="stars"><i class="i i-star"></i>{{r.stars}}</span></sc-if>
+            </div>
+            <p class="t-body" style="color: #2E3448">{{r.text}}</p>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- photo sheet -->
+  <sc-if value="{{photoOpen}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeSheet}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-label="Profilbilde">
+      <div class="grab"></div>
+      <div class="sheet-h"><h2>Profilbilde</h2></div>
+      <p class="t-small mute" style="margin-bottom: 14px">Bruk et vanlig bilde der ansiktet ditt vises.</p>
+      <div class="group" style="box-shadow: inset 0 0 0 1px #E9E9E6">
+        <button class="r" onClick="{{takePhoto}}"><i class="i i-camera"></i><span class="rb"><b>Ta bilde</b></span></button>
+        <button class="r" onClick="{{pickPhoto}}"><i class="i i-image"></i><span class="rb"><b>Velg fra album</b></span></button>
+        <sc-if value="{{hasPhoto}}" hint-placeholder-val="{{ false }}">
+          <button class="r danger" onClick="{{removePhoto}}"><i class="i i-trash"></i><span class="rb"><b>Fjern bilde</b></span></button>
+        </sc-if>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- guardian sheet -->
+  <sc-if value="{{guardian}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeSheet}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-label="Foresatt">
+      <div class="grab"></div>
+      <div class="sheet-h"><h2>Foresatt</h2></div>
+      <div style="display: flex; flex-direction: column; gap: 14px">
+        <sc-if value="{{gLinked}}" hint-placeholder-val="{{ true }}">
+          <div class="row-c" style="gap: 12px; padding: 12px 14px; border-radius: 16px; background: #F0F0EC">
+            <span class="av s40 av-c">MH</span>
+            <div class="grow"><div class="t-title" style="font-size: 15px">Mari Haugen</div><div class="t-cap mute" style="margin-top: 2px">Får beskjed om avtalene dine</div></div>
+            <button class="tlink" onClick="{{gRemove}}" style="font-size: 14px" aria-label="Fjern Mari Haugen som foresatt">Fjern</button>
+          </div>
+        </sc-if>
+        <sc-if value="{{gNone}}" hint-placeholder-val="{{ false }}">
+          <p class="t-body mute">La en forelder få beskjed når du får en avtale.</p>
+        </sc-if>
+        <sc-if value="{{gCode}}" hint-placeholder-val="{{ false }}">
+          <div class="as" role="group" aria-label="Koden din er K 7 P 2 4 9. Gjelder i 7 dager." style="display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 20px 12px; border-radius: 16px; background: #F0F0EC">
+            <span class="up-code" aria-hidden="true">K7P 249</span>
+            <span class="t-cap mute">Gjelder i 7 dager</span>
+          </div>
+        </sc-if>
+        <button class="{{gBtnCls}}" onClick="{{makeCode}}" aria-busy="{{gBusyAttr}}">
+          <sc-if value="{{gBusy}}" hint-placeholder-val="{{ false }}"><span class="{{gSpinCls}}"></span></sc-if>
+          <sc-if value="{{gIdle}}" hint-placeholder-val="{{ true }}"><i class="i i-key"></i></sc-if>
+          {{gBtnLabel}}
+        </button>
+        <p class="t-cap mute" style="text-align: center">De ser hvem avtalen er med og når – ikke samtalene.</p>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844},"guardianLinked":{"editor":"boolean","default":true}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { lock: false, reviews: false, photo: false, photoOpen: false, photoBusy: false, guardian: false, code: false, gBusy: false, removed: false, attestBusy: false, toast: '', toastIcon: 'i-check' }; }
+  componentWillUnmount() { clearTimeout(this._t); clearTimeout(this._p); clearTimeout(this._g); clearTimeout(this._a); }
+  flash(m, icon) { clearTimeout(this._t); this.setState({ toast: m, toastIcon: icon || 'i-check' }); this._t = setTimeout(() => this.setState({ toast: '' }), 2400); }
+  savePhoto(on, msg, icon) { this.setState({ photoOpen: false, photoBusy: true }); this._p = setTimeout(() => { this.setState({ photoBusy: false, photo: on }); this.flash(msg, icon); }, 900); }
+  renderVals() {
+    const s = this.state, linked = (this.props.guardianLinked ?? true) && !s.removed;
+    return {
+      reviews: [
+        { who: 'Grete Nilsen', ini: 'GN', avc: 'av-e', job: 'Skriver og wifi · i går', pending: true, approved: false, stars: '', text: 'Emil var rask og forklarte alt så jeg forsto det. Tusen takk!' },
+        { who: 'Kari Holm', ini: 'KH', avc: 'av-c', job: 'Måke trapp · 19. des', pending: false, approved: true, stars: '5,0', text: 'Kom presis, jobbet godt og ryddet etter seg.' },
+        { who: 'Jonas Lie', ini: 'JL', avc: 'av-b', job: 'Bære ved · 12. des', pending: false, approved: true, stars: '5,0', text: 'Supert! Spør gjerne igjen.' },
+      ],
+      lock: s.lock, openLock: () => this.setState({ lock: true }),
+      reviewsOpen: s.reviews, openReviews: () => this.setState({ reviews: true }),
+      hasPhoto: s.photo, noPhoto: !s.photo, photoBusy: s.photoBusy, photoIdle: !s.photoBusy, photoOpen: s.photoOpen,
+      openPhoto: () => { if (!s.photoBusy) this.setState({ photoOpen: true }); },
+      takePhoto: () => this.savePhoto(true, 'Profilbildet er lagret', 'i-camera'),
+      pickPhoto: () => this.savePhoto(true, 'Profilbildet er lagret', 'i-image'),
+      removePhoto: () => this.savePhoto(false, 'Bildet er fjernet', 'i-trash'),
+      attestBusy: s.attestBusy, attestIdle: !s.attestBusy, attestBusyAttr: s.attestBusy ? 'true' : 'false',
+      attestSub: s.attestBusy ? 'Lager PDF …' : 'PDF til CV eller søknad',
+      makeAttest: () => { if (s.attestBusy) return; this.setState({ attestBusy: true }); this._a = setTimeout(() => { this.setState({ attestBusy: false }); this.flash('Attesten er klar (PDF)', 'i-file'); }, 1500); },
+      guardian: s.guardian, openGuardian: () => this.setState({ guardian: true }),
+      guardianSub: linked ? 'Mari Haugen får beskjed' : 'Ingen koblet til',
+      gLinked: linked, gNone: !linked, gCode: s.code, gBusy: s.gBusy, gIdle: !s.gBusy, gBusyAttr: s.gBusy ? 'true' : 'false',
+      gBtnCls: 'b b-full ' + (s.code || linked ? 'b-white' : 'b-ink'), gSpinCls: 'up-spin spin' + (s.code || linked ? '' : ' w'),
+      gBtnLabel: s.gBusy ? 'Lager kode …' : (s.code ? 'Lag ny kode' : 'Lag kode til en forelder'),
+      makeCode: () => { if (s.gBusy) return; this.setState({ gBusy: true }); this._g = setTimeout(() => this.setState({ gBusy: false, code: true }), 900); },
+      gRemove: () => { this.setState({ removed: true }); this.flash('Koblingen er fjernet', 'i-x'); },
+      closeSheet: () => this.setState({ lock: false, reviews: false, photoOpen: false, guardian: false }),
+      toast: s.toast, toastIcon: s.toastIcon,
+    };
+  }
+}
+</script>
+</body>
+</html>

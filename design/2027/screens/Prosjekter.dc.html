@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>MinNabo 2027 – Prosjekter</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mn27.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&amp;family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E6E6E1}
+a{color:#0A1740}a:hover{color:#065C8F}
+.pj-card{position:relative;display:flex;flex-direction:column;gap:6px;padding:18px}
+.pj-card.marked{box-shadow:inset 0 0 0 1.5px var(--ink)}
+.pj-open{position:absolute;inset:0;z-index:1;border:0;background:none;padding:0;cursor:pointer;border-radius:var(--r-l);width:100%}
+.pj-t{font:600 17px/1.3 var(--fb);letter-spacing:-.015em;margin-top:6px}
+.pj-prog{display:flex;align-items:center;gap:12px;margin-top:8px}
+.pj-prog .bar{flex:1}
+.pj-foot{display:flex;align-items:center;gap:10px;margin-top:10px}
+.pj-sup{position:relative;z-index:2}
+.pj-step{display:flex;align-items:center;gap:12px;min-height:48px;width:100%;border:0;background:none;padding:0;text-align:left;font:400 15.5px/1.35 var(--fb);color:var(--ink);cursor:pointer}
+div.pj-step{cursor:default}
+.pj-steps > div + div{box-shadow:inset 0 1px 0 var(--line2)}
+.pj-step .done{color:var(--mute);text-decoration:line-through;text-decoration-thickness:1px}
+.pj-name{display:flex;align-items:center;gap:12px;min-height:44px;border:0;background:none;padding:0;cursor:pointer;text-align:left;font:400 14.5px/1.4 var(--fb);color:var(--ink);margin-top:6px}
+.pj-kind{display:flex;align-items:center;gap:14px}
+</style>
+</helmet>
+<div class="phone" style="width: 390px; height: 844px">
+  <div class="scroll">
+    <header class="navbar">
+      <a class="ib" href="Fellesskap.dc.html" aria-label="Tilbake"><i class="i i-back"></i></a>
+      <h1 class="title" style="margin: 0">Prosjekter</h1>
+      <button class="ib card" onClick="{{openNew}}" aria-label="Start et prosjekt"><i class="i i-plus"></i></button>
+    </header>
+    <p class="px t-small mute" style="margin-top: 4px; text-align: center">En benk, en dugnad eller et forslag til kommunen</p>
+
+    <div class="px" style="margin-top: 18px">
+      <div class="seg" role="tablist" aria-label="Vis prosjekter">
+        <sc-for list="{{tabs}}" as="t" hint-placeholder-count="3">
+          <button class="{{t.cls}}" role="tab" aria-selected="{{t.sel}}" onClick="{{t.pick}}">{{t.label}}</button>
+        </sc-for>
+      </div>
+    </div>
+
+    <sc-if value="{{hasList}}" hint-placeholder-val="{{ true }}">
+      <div class="px" style="margin-top: 20px; display: flex; flex-direction: column; gap: 12px">
+        <sc-for list="{{projects}}" as="p" hint-placeholder-count="3">
+          <article class="{{p.cls}}">
+            <button class="pj-open" onClick="{{p.show}}" aria-label="{{p.openLabel}}"></button>
+            <div class="row-c" style="justify-content: space-between; gap: 8px; min-height: 26px">
+              <span class="{{p.tagCls}}">{{p.kindLabel}}</span>
+              <sc-if value="{{p.hasPill}}" hint-placeholder-val="{{ false }}"><span class="{{p.pillCls}}">{{p.pill}}</span></sc-if>
+            </div>
+            <h2 class="pj-t">{{p.title}}</h2>
+            <p class="t-small mute">{{p.by}}</p>
+            <sc-if value="{{p.hasSteps}}" hint-placeholder-val="{{ true }}">
+              <div class="pj-prog"><div class="bar" role="img" aria-label="{{p.stepLine}}"><i style="display: block; {{p.fill}}"></i></div><span class="t-cap mute">{{p.stepShort}}</span></div>
+            </sc-if>
+            <div class="pj-foot">
+              <sc-if value="{{p.hasSup}}" hint-placeholder-val="{{ true }}"><div class="stack-av" aria-hidden="true"><span class="av s28 av-c">KH</span><span class="av s28 av-b">JL</span><span class="av s28 av-a">TL</span></div></sc-if>
+              <span class="t-small grow" style="font-weight: 500">{{p.supporters}}</span>
+              <sc-if value="{{p.canSupport}}" hint-placeholder-val="{{ true }}">
+                <button class="{{p.supCls}}" onClick="{{p.support}}" aria-pressed="{{p.supPressed}}">
+                  <sc-if value="{{p.busy}}" hint-placeholder-val="{{ false }}"><i class="i i-refresh spin"></i></sc-if>
+                  <sc-if value="{{p.idle}}" hint-placeholder-val="{{ true }}"><i class="i {{p.supIcon}}"></i></sc-if>
+                  {{p.supLabel}}
+                </button>
+              </sc-if>
+            </div>
+          </article>
+        </sc-for>
+      </div>
+    </sc-if>
+    <sc-if value="{{empty}}" hint-placeholder-val="{{ false }}">
+      <div class="empty" style="padding-top: 40px">
+        <div class="ei"><i class="i i-hand"></i></div>
+        <h2 class="t-h3">{{emptyTitle}}</h2>
+        <p class="t-small mute">{{emptySub}}</p>
+      </div>
+    </sc-if>
+    <div class="pad-tab" style="height: 190px"></div>
+  </div>
+
+
+  <nav class="tabbar" aria-label="Hovedmeny">
+    <a href="Hjem.dc.html"><span class="ti"><i class="i i-home"></i></span>Hjem</a>
+    <a href="Fellesskap.dc.html" class="on" aria-current="page"><span class="ti"><i class="i i-users"></i></span>Fellesskap</a>
+    <a href="LeggUtValg.dc.html" aria-label="Legg ut"><span class="plus"><i class="i i-plus"></i></span></a>
+    <a href="Meldinger.dc.html" aria-label="Meldinger, 6 uleste"><span class="ti"><i class="i i-msg"></i><b class="bd">6</b></span>Meldinger</a>
+    <a href="Meg.dc.html"><span class="ti"><span class="me">MH</span></span>Meg</a>
+  </nav>
+
+  <!-- detail sheet -->
+  <sc-if value="{{hasDetail}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeDetail}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-label="{{d.title}}">
+      <div class="grab"></div>
+      <div class="row-c" style="justify-content: space-between; gap: 8px">
+        <span class="{{d.tagCls}}">{{d.kindLabel}}</span>
+        <button class="ib fill" onClick="{{closeDetail}}" aria-label="Lukk"><i class="i i-x"></i></button>
+      </div>
+      <h2 class="t-h3" style="font-size: 21px; margin-top: 6px">{{d.title}}</h2>
+      <p class="t-small mute" style="margin-top: 4px">{{d.by}}</p>
+      <sc-if value="{{d.body}}" hint-placeholder-val="{{ true }}"><p class="t-body" style="margin-top: 12px">{{d.body}}</p></sc-if>
+
+      <div class="card fill" style="margin-top: 18px; padding: 14px 16px">
+        <div class="row-c" style="gap: 10px">
+          <sc-if value="{{d.hasSup}}" hint-placeholder-val="{{ true }}"><div class="stack-av" aria-hidden="true"><span class="av s28 av-c">KH</span><span class="av s28 av-b">JL</span><span class="av s28 av-a">TL</span></div></sc-if>
+          <b class="t-title grow">{{d.supporters}}</b>
+          <sc-if value="{{d.canSupport}}" hint-placeholder-val="{{ true }}">
+            <button class="{{d.supClsSheet}}" onClick="{{d.support}}" aria-pressed="{{d.supPressed}}">
+              <sc-if value="{{d.busy}}" hint-placeholder-val="{{ false }}"><i class="i i-refresh spin"></i></sc-if>
+              <sc-if value="{{d.idle}}" hint-placeholder-val="{{ true }}"><i class="i {{d.supIcon}}"></i></sc-if>
+              {{d.supLabel}}
+            </button>
+          </sc-if>
+        </div>
+        <sc-if value="{{d.showNameRow}}" hint-placeholder-val="{{ false }}">
+          <button class="pj-name" role="checkbox" aria-checked="{{d.nameChecked}}" onClick="{{d.toggleName}}"><span class="{{d.chkCls}}"><i class="i i-check"></i></span>Vis navnet mitt på forslaget</button>
+        </sc-if>
+      </div>
+
+      <sc-if value="{{d.hasSteps}}" hint-placeholder-val="{{ true }}">
+        <div style="margin-top: 22px">
+          <div class="row-c" style="justify-content: space-between"><h3 class="t-title">Steg</h3><span class="t-small mute">{{d.stepLine}}</span></div>
+          <div class="pj-steps" style="margin-top: 4px">
+            <sc-for list="{{d.steps}}" as="s" hint-placeholder-count="3">
+              <div>
+                <sc-if value="{{s.can}}" hint-placeholder-val="{{ false }}">
+                  <button class="pj-step" role="checkbox" aria-checked="{{s.checked}}" onClick="{{s.toggle}}"><span class="{{s.chkCls}}"><i class="i i-check"></i></span><span class="{{s.txtCls}}">{{s.label}}</span></button>
+                </sc-if>
+                <sc-if value="{{s.cannot}}" hint-placeholder-val="{{ true }}">
+                  <div class="pj-step"><span class="{{s.chkCls}}"><i class="i i-check"></i></span><span class="{{s.txtCls}}">{{s.label}}</span></div>
+                </sc-if>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{d.mine}}" hint-placeholder-val="{{ false }}">
+        <div style="margin-top: 22px">
+          <h3 class="t-title">Ditt prosjekt</h3>
+          <div class="group" style="margin-top: 10px; box-shadow: inset 0 0 0 1px #E9E9E6">
+            <sc-if value="{{d.proposal}}" hint-placeholder-val="{{ true }}"><button class="r" onClick="{{d.pdf}}"><i class="i i-download"></i><span class="rb"><b>Lag PDF til kommunen</b></span></button></sc-if>
+            <sc-if value="{{d.canMarkSent}}" hint-placeholder-val="{{ true }}"><button class="r" onClick="{{d.markSent}}"><i class="i i-send"></i><span class="rb"><b>Marker som sendt</b></span></button></sc-if>
+            <sc-if value="{{d.open}}" hint-placeholder-val="{{ true }}"><button class="r" onClick="{{d.close}}"><i class="i i-archive"></i><span class="rb"><b>Avslutt prosjektet</b></span></button></sc-if>
+            <button class="r danger" onClick="{{d.askRemove}}"><i class="i i-trash"></i><span class="rb"><b>Slett</b></span></button>
+          </div>
+        </div>
+      </sc-if>
+    </div>
+  </sc-if>
+
+  <!-- new project -->
+  <sc-if value="{{newOpen}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeNew}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-label="Start et prosjekt" style="max-height: 92%">
+      <div class="grab"></div>
+      <div class="sheet-h"><h2>Start et prosjekt</h2><button class="ib fill" onClick="{{closeNew}}" aria-label="Lukk"><i class="i i-x"></i></button></div>
+      <div role="radiogroup" aria-label="Type" style="display: flex; flex-direction: column; gap: 8px">
+        <sc-for list="{{kinds}}" as="k" hint-placeholder-count="2">
+          <button class="{{k.cls}}" role="radio" aria-checked="{{k.checked}}" onClick="{{k.pick}}">
+            <span class="th s40"><i class="i {{k.icon}}"></i></span>
+            <span class="ob"><b>{{k.label}}</b><span>{{k.sub}}</span></span>
+            <span class="{{k.radCls}}"></span>
+          </button>
+        </sc-for>
+      </div>
+      <div class="fld" style="margin-top: 18px">
+        <label for="pr-title">Tittel</label>
+        <input id="pr-title" class="{{titleCls}}" value="{{fTitle}}" onChange="{{typeTitle}}" maxlength="90" placeholder="F.eks. Ny benk ved lekeplassen">
+        <sc-if value="{{titleErr}}" hint-placeholder-val="{{ false }}"><span class="err"><i class="i i-alert s16"></i>Minst fire tegn.</span></sc-if>
+      </div>
+      <div class="fld" style="margin-top: 14px">
+        <label for="pr-body">Hva og hvorfor</label>
+        <textarea id="pr-body" class="inp" value="{{fBody}}" onChange="{{typeBody}}" maxlength="1500" placeholder="Hva vil dere gjøre, og hvorfor?" style="min-height: 96px"></textarea>
+      </div>
+      <div class="fld" style="margin-top: 14px">
+        <span class="lb">Steg (valgfritt)</span>
+        <sc-for list="{{fSteps}}" as="s" hint-placeholder-count="1">
+          <input class="inp" value="{{s.value}}" onChange="{{s.type}}" maxlength="80" placeholder="{{s.ph}}" aria-label="{{s.ph}}">
+        </sc-for>
+        <sc-if value="{{canAddStep}}" hint-placeholder-val="{{ true }}"><button class="tlink" onClick="{{addStep}}" style="align-self: flex-start"><i class="i i-plus s16"></i>Legg til steg</button></sc-if>
+      </div>
+      <button class="b b-ink b-full" onClick="{{publish}}" style="margin-top: 16px"><sc-if value="{{saving}}" hint-placeholder-val="{{ false }}"><i class="i i-refresh spin"></i></sc-if>Publiser</button>
+    </div>
+  </sc-if>
+
+  <!-- delete -->
+  <sc-if value="{{removeOpen}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{cancelRemove}}" aria-label="Avbryt" style="z-index: 50"></button>
+    <div class="dialog" role="alertdialog" aria-label="Slette prosjektet?" style="z-index: 51; text-align: center">
+      <h2 class="t-h3">Slette prosjektet?</h2>
+      <p class="t-small mute" style="margin-top: 6px">Det forsvinner for alle.</p>
+      <div style="display: flex; gap: 10px; margin-top: 20px">
+        <button class="b b-fill" style="flex: 1" onClick="{{cancelRemove}}">Avbryt</button>
+        <button class="b b-danger" style="flex: 1" onClick="{{doRemove}}">Slett</button>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{toast}}" hint-placeholder-val="{{ false }}">
+    <div class="toast" role="status" style="z-index: 60; bottom: 168px"><i class="i {{toastIcon}}"></i><span class="grow">{{toast}}</span></div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"visning":{"editor":"enum","options":["prosjekter","fra søk","tom"],"default":"prosjekter","section":"Hva vises"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = {
+      tab: 'open',
+      list: [
+        { id: 'p1', kind: 'PROPOSAL', mine: true, author: 'Mari', place: 'Nordre Ål', title: 'Fotgjengerfelt ved Nordre Ål skole', body: 'Mange barn krysser veien ved bussholdeplassen. Vi ber kommunen om et opphøyd fotgjengerfelt før skolestart.', steps: ['Samle 25 støttere', 'Lage PDF til kommunen', 'Sende forslaget'], done: 1, count: 23, sup: false, names: false, sent: false, closed: false },
+        { id: 'p2', kind: 'PROJECT', mine: false, author: 'Kari', place: 'Sentrum', title: 'Ny benk ved lekeplassen', body: 'En solid benk, så de voksne kan sitte mens barna leker. Velforeningen spanderer materialene.', steps: ['Spørre velforeningen', 'Kjøpe materialer', 'Snekre og beise', 'Sette den opp'], done: 2, count: 9, sup: true, names: false, sent: false, closed: false },
+        { id: 'p3', kind: 'PROPOSAL', mine: false, author: 'Magnus', place: 'Stampesletta', title: 'Lys i akebakken på Stampesletta', body: 'Det er mørkt i bakken fra klokka fire. Noen lyspunkter ville gjort den tryggere.', steps: [], done: 0, count: 41, sup: false, names: false, sent: true, closed: false },
+        { id: 'p4', kind: 'PROJECT', mine: false, author: 'Jonas', place: 'Søre Ål', title: 'Blomstereng langs gangveien', body: 'Vi sådde villblomster på den gamle grasflekken i juni.', steps: ['Få lov av kommunen', 'Fjerne graset', 'Så frø'], done: 3, count: 17, sup: false, names: false, sent: false, closed: true }
+      ],
+      detail: null, busy: null, removeId: null, newOpen: false,
+      fKind: 'PROJECT', fTitle: '', fBody: '', fSteps: [''], tried: false, saving: false,
+      toast: '', toastIcon: 'i-check'
+    };
+  }
+  componentWillUnmount() { clearTimeout(this._t); clearTimeout(this._b); clearTimeout(this._s); }
+  flash(msg, icon) { clearTimeout(this._t); this.setState({ toast: msg, toastIcon: icon || 'i-check' }); this._t = setTimeout(() => this.setState({ toast: '' }), 2600); }
+  patch(id, ch) { this.setState({ list: this.state.list.map((p) => (p.id === id ? { ...p, ...ch } : p)) }); }
+  view(p, mode) {
+    const s = this.state, proposal = p.kind === 'PROPOSAL', open = !p.closed, busy = s.busy === p.id;
+    const pill = p.closed ? 'Avsluttet' : p.sent ? 'Sendt til kommunen' : '';
+    return {
+      id: p.id, title: p.title, body: p.body, by: p.author + ' · ' + p.place,
+      cls: 'card pj-card' + (mode === 'fra søk' && p.id === 'p3' ? ' marked' : ''),
+      tagCls: proposal ? 'tag offer' : 'tag need', kindLabel: proposal ? 'Forslag til kommunen' : 'Prosjekt',
+      hasPill: !!pill, pill, pillCls: p.closed ? 'pill' : 'pill ok',
+      open, canSupport: open && !p.mine, proposal, mine: p.mine, openLabel: 'Åpne ' + p.title,
+      hasSteps: p.steps.length > 0, stepLine: p.done + ' av ' + p.steps.length + ' steg', stepShort: p.done + '/' + p.steps.length + ' steg',
+      fill: 'width: ' + (p.steps.length ? Math.round((p.done / p.steps.length) * 100) : 0) + '%',
+      steps: p.steps.map((label, i) => {
+        const done = i < p.done, can = p.mine && open;
+        return { label, can, cannot: !can, checked: done ? 'true' : 'false', chkCls: 'chk' + (done ? ' on' : ''), txtCls: done ? 'done' : '', toggle: () => this.patch(p.id, { done: done ? i : i + 1 }) };
+      }),
+      busy, idle: !busy, supPressed: p.sup ? 'true' : 'false',
+      supCls: 'b b-sm pj-sup ' + (p.sup ? 'b-fill' : 'b-white'),
+      supClsSheet: 'b b-sm ' + (p.sup ? 'b-white' : 'b-ink'),
+      supIcon: p.sup ? 'i-check' : 'i-thumb', supLabel: p.sup ? 'Støtter' : 'Støtt',
+      hasSup: p.count > 2, supporters: p.count === 0 ? 'Ingen støttere ennå' : p.count === 1 ? '1 støtter' : p.count + ' støttere',
+      support: () => {
+        if (this.state.busy) return;
+        this.setState({ busy: p.id });
+        this._b = setTimeout(() => {
+          const cur = this.state.list.find((x) => x.id === p.id);
+          this.setState({ busy: null });
+          this.patch(p.id, { sup: !cur.sup, count: cur.count + (cur.sup ? -1 : 1) });
+          if (!cur.sup) this.flash('Takk for støtten!', 'i-thumb');
+        }, 600);
+      },
+      showNameRow: proposal && open && p.sup && !p.mine, nameChecked: p.names ? 'true' : 'false', chkCls: 'chk' + (p.names ? ' on' : ''),
+      toggleName: () => this.patch(p.id, { names: !p.names }),
+      canMarkSent: proposal && !p.sent,
+      pdf: () => this.flash('PDF-en er klar', 'i-download'),
+      markSent: () => { this.patch(p.id, { sent: true }); this.flash('Markert som sendt'); },
+      close: () => { this.patch(p.id, { closed: true }); this.flash('Prosjektet er avsluttet'); },
+      askRemove: () => this.setState({ removeId: p.id }),
+      show: () => this.setState({ detail: p.id })
+    };
+  }
+  renderVals() {
+    const s = this.state, mode = this.props.visning ?? 'prosjekter';
+    let all = s.list;
+    if (mode === 'tom') all = all.filter((p) => p.fresh);
+    if (mode === 'fra søk') { const f = all.find((p) => p.id === 'p3'); all = f ? [f].concat(all.filter((p) => p.id !== 'p3')) : all; }
+    const groups = { open: all.filter((p) => !p.closed), mine: all.filter((p) => p.mine), done: all.filter((p) => p.closed) };
+    const TABS = [['open', 'Pågår'], ['mine', 'Mine'], ['done', 'Avsluttet']];
+    const projects = groups[s.tab].map((p) => this.view(p, mode));
+    const dp = s.detail ? s.list.find((p) => p.id === s.detail) : null;
+    const okTitle = s.fTitle.trim().length >= 4;
+    const KINDS = [['PROJECT', 'Prosjekt', 'Naboene gjør det sammen', 'i-hand'], ['PROPOSAL', 'Forslag til kommunen', 'Samle støtte, send som PDF', 'i-file']];
+    const E = { open: ['Ingen prosjekter ennå', 'Start det første!'], mine: ['Du har ikke startet noe', 'Start med en idé.'], done: ['Ingen avsluttede ennå', 'Ferdige prosjekter havner her.'] };
+    return {
+      tabs: TABS.map(([k, label]) => ({ label, cls: s.tab === k ? 'on' : '', sel: s.tab === k ? 'true' : 'false', pick: () => this.setState({ tab: k }) })),
+      projects, hasList: projects.length > 0, empty: projects.length === 0, emptyTitle: E[s.tab][0], emptySub: E[s.tab][1],
+      hasDetail: !!dp, d: dp ? this.view(dp, mode) : {}, closeDetail: () => this.setState({ detail: null }),
+      toast: s.toast, toastIcon: s.toastIcon,
+      removeOpen: !!s.removeId, cancelRemove: () => this.setState({ removeId: null }),
+      doRemove: () => { this.setState({ list: this.state.list.filter((p) => p.id !== this.state.removeId), removeId: null, detail: null }); this.flash('Prosjektet er slettet', 'i-trash'); },
+      newOpen: s.newOpen, openNew: () => this.setState({ newOpen: true, tried: false }), closeNew: () => this.setState({ newOpen: false }),
+      kinds: KINDS.map(([k, label, sub, icon]) => ({ label, sub, icon, checked: s.fKind === k ? 'true' : 'false', cls: 'opt' + (s.fKind === k ? ' on' : ''), radCls: 'rad' + (s.fKind === k ? ' on' : ''), pick: () => this.setState({ fKind: k }) })),
+      fTitle: s.fTitle, fBody: s.fBody,
+      titleErr: s.tried && !okTitle, titleCls: 'inp' + (s.tried && !okTitle ? ' bad' : ''),
+      typeTitle: (e) => this.setState({ fTitle: e.target.value.slice(0, 90) }),
+      typeBody: (e) => this.setState({ fBody: e.target.value.slice(0, 1500) }),
+      fSteps: s.fSteps.map((v, i) => ({ value: v, ph: 'Steg ' + (i + 1), type: (e) => this.setState({ fSteps: this.state.fSteps.map((x, j) => (j === i ? e.target.value.slice(0, 80) : x)) }) })),
+      canAddStep: s.fSteps.length < 8, addStep: () => this.setState({ fSteps: this.state.fSteps.concat(['']) }),
+      saving: s.saving,
+      publish: () => {
+        if (!okTitle) { this.setState({ tried: true }); return; }
+        if (this.state.saving) return;
+        this.setState({ saving: true });
+        this._s = setTimeout(() => {
+          const st = this.state;
+          const p = { id: 'n' + Date.now(), fresh: true, kind: st.fKind, mine: true, author: 'Mari', place: 'Nordre Ål', title: st.fTitle.trim(), body: st.fBody.trim(), steps: st.fSteps.map((x) => x.trim()).filter(Boolean), done: 0, count: 0, sup: false, names: false, sent: false, closed: false };
+          this.setState({ saving: false, newOpen: false, tab: 'mine', list: [p].concat(st.list), fTitle: '', fBody: '', fSteps: [''] });
+          this.flash('Prosjektet er publisert');
+        }, 900);
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

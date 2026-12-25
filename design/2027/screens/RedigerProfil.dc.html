@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>MinNabo 2027 – Rediger profil</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mn27.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&amp;family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E6E6E1}
+a{color:#0A1740}a:hover{color:#065C8F}
+.rp-form{display:flex;flex-direction:column;gap:26px;padding:0 20px}
+.rp-cam{position:absolute;right:-4px;bottom:-4px;width:44px;height:44px;border-radius:50%;background:#fff;color:var(--ink);border:0;box-shadow:var(--sh-2);display:grid;place-items:center;cursor:pointer;padding:0}
+.rp-cam .i{width:19px;height:19px}
+.rp-lock{background:var(--fill) !important;color:var(--ink2) !important;box-shadow:none !important}
+.rp-wrap{display:flex;flex-wrap:wrap;gap:8px}
+.rp-cnt{font:500 13px/1.4 var(--fb);color:var(--mute);white-space:nowrap;margin-left:auto}
+.rp-cnt.bad{color:var(--danger)}
+.rp-sel{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;cursor:pointer}
+.rp-sel .i{color:var(--mute)}
+.rp-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.rp-day{height:44px;border-radius:12px;border:0;box-shadow:inset 0 0 0 1px var(--line);background:#fff;font:600 13px/1 var(--fb);cursor:pointer;color:var(--ink);padding:0}
+.rp-day.on{background:var(--ink);box-shadow:none;color:#fff}
+.rp-port{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.rp-pt{position:relative;aspect-ratio:1;border-radius:16px;background:var(--fill);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:8px;color:var(--ink)}
+.rp-pt .i{width:22px;height:22px}
+.rp-pt .lab{font:500 12.5px/1.25 var(--fb);text-align:center;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rp-pt .rm{position:absolute;top:-8px;right:-8px;width:44px;height:44px;border:0;background:none;padding:0;display:grid;place-items:center;cursor:pointer}
+.rp-pt .rm span{width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:var(--sh-2);color:var(--ink);display:grid;place-items:center}
+.rp-pt .rm .i{width:13px;height:13px}
+.rp-slot{position:relative;flex:1;height:112px;border-radius:16px;border:0;box-shadow:inset 0 0 0 1.5px var(--line);background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;color:var(--mute);font:500 13px/1.2 var(--fb);padding:0}
+.rp-slot.bad{box-shadow:inset 0 0 0 1.5px var(--danger)}
+.rp-slot.got{background:var(--fill);box-shadow:none;color:var(--ink)}
+.rp-slot .sl{position:absolute;left:10px;top:10px;font:600 12.5px/1 var(--fb);color:var(--ink)}
+.rp-sheet-f{display:flex;flex-direction:column;gap:22px}
+</style>
+</helmet>
+<div class="phone" style="width: 390px; height: 844px">
+  <div class="scroll">
+    <header class="navbar">
+      <a class="ib" href="Meg.dc.html" aria-label="Tilbake"><i class="i i-back"></i></a>
+      <div class="title">Rediger profil</div>
+      <a class="ib" href="Profil.dc.html" aria-label="Se profilen din"><i class="i i-eye"></i></a>
+    </header>
+
+    <!-- photo -->
+    <div style="display: flex; flex-direction: column; align-items: center; padding: 14px 20px 0">
+      <div style="position: relative">
+        <span class="{{avCls}}">MH</span>
+        <button class="rp-cam" onClick="{{openPhoto}}" aria-label="Endre profilbilde"><i class="i i-camera"></i></button>
+      </div>
+      <p class="t-cap mute" style="margin-top: 14px">{{photoNote}}</p>
+    </div>
+
+    <div class="rp-form" style="margin-top: 28px">
+      <div class="fld">
+        <label for="rp-fn">Navn</label>
+        <div class="inwrap">
+          <input id="rp-fn" class="inp rp-lock" value="Mari Haugen" disabled aria-describedby="rp-fn-h">
+          <i class="i i-lock suf" style="width: 18px; height: 18px"></i>
+        </div>
+        <span class="hint" id="rp-fn-h">Bekreftet med Vipps</span>
+      </div>
+
+      <div class="fld">
+        <span class="lb" id="rp-dn">Visningsnavn</span>
+        <div class="seg" role="radiogroup" aria-labelledby="rp-dn">
+          <sc-for list="{{dnOpts}}" as="o" hint-placeholder-count="3">
+            <button class="{{o.cls}}" role="radio" aria-checked="{{o.checked}}" onClick="{{o.pick}}">{{o.name}}</button>
+          </sc-for>
+        </div>
+      </div>
+
+      <div class="fld">
+        <label for="rp-bio">Om meg</label>
+        <textarea id="rp-bio" class="{{bioCls}}" value="{{bio}}" onChange="{{onBio}}" placeholder="Hva kan du, og hvem er du?" style="min-height: 132px"></textarea>
+        <div style="display: flex; gap: 10px; align-items: flex-start">
+          <sc-if value="{{bioErr}}" hint-placeholder-val="{{ false }}"><span class="err"><i class="i i-alert s16"></i>{{bioErr}}</span></sc-if>
+          <span class="{{cntCls}}">{{bioCount}}</span>
+        </div>
+      </div>
+
+      <div class="fld">
+        <span class="lb">Område</span>
+        <button class="inp rp-sel" onClick="{{openArea}}" aria-label="{{areaAria}}"><span>{{placeLabel}}</span><i class="i i-down"></i></button>
+        <span class="hint">Andre ser bare området, aldri adressen.</span>
+      </div>
+
+      <div class="fld">
+        <span class="lb">Dette kan jeg hjelpe med</span>
+        <div class="rp-wrap">
+          <sc-for list="{{skills}}" as="k" hint-placeholder-count="8">
+            <button class="{{k.cls}}" aria-pressed="{{k.on}}" onClick="{{k.pick}}">{{k.label}}</button>
+          </sc-for>
+        </div>
+      </div>
+
+      <div class="group">
+        <button class="r" onClick="{{openMore}}"><i class="i i-user"></i><span class="rb"><b>Mer om deg</b></span><span class="rv">{{moreVal}}</span><i class="i i-right chev"></i></button>
+        <button class="r" onClick="{{openNotes}}"><i class="i i-lock"></i><span class="rb"><b>Hjemmenotater</b></span><span class="rv">Privat</span><i class="i i-right chev"></i></button>
+        <button class="r" onClick="{{openPort}}"><i class="i i-image"></i><span class="rb"><b>Portefølje</b></span><span class="rv">{{portVal}}</span><i class="i i-right chev"></i></button>
+      </div>
+    </div>
+    <div style="height: 130px"></div>
+  </div>
+
+  <!-- sticky save -->
+  <div class="actionbar">
+    <div class="ab-l">
+      <sc-if value="{{isDirty}}" hint-placeholder-val="{{ false }}">
+        <b style="font-size: 14.5px">Ulagrede endringer</b>
+        <button class="tlink" style="font-size: 13.5px; min-height: 28px; font-weight: 500" onClick="{{reset}}">Forkast</button>
+      </sc-if>
+      <sc-if value="{{isClean}}" hint-placeholder-val="{{ true }}">
+        <span class="t-small mute" style="display: flex; align-items: center; gap: 6px"><i class="i i-check s16"></i>Alt er lagret</span>
+      </sc-if>
+    </div>
+    <button class="{{saveCls}}" onClick="{{save}}" aria-disabled="{{saveDisabled}}" style="min-width: 120px">
+      <sc-if value="{{saving}}" hint-placeholder-val="{{ false }}"><span class="spin" style="width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid rgba(255,255,255,.3); border-top-color: #FFFFFF"></span>Lagrer</sc-if>
+      <sc-if value="{{notSaving}}" hint-placeholder-val="{{ true }}">Lagre</sc-if>
+    </button>
+  </div>
+
+  <sc-if value="{{toast}}" hint-placeholder-val="{{ false }}">
+    <div class="toast" role="status" style="bottom: 112px"><i class="i {{toastIcon}}"></i><span class="grow">{{toast}}</span></div>
+  </sc-if>
+
+  <!-- photo sheet -->
+  <sc-if value="{{photoOpen}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeSheets}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-labelledby="h-photo">
+      <div class="grab"></div>
+      <div class="sheet-h"><h2 id="h-photo">Profilbilde</h2></div>
+      <p class="t-small mute" style="margin: -8px 0 10px">Et tydelig ansikt skaper tillit.</p>
+      <button class="r" style="padding: 12px 4px" onClick="{{takePhoto}}"><i class="i i-camera"></i><span class="rb"><b>Ta bilde</b></span></button>
+      <button class="r" style="padding: 12px 4px; box-shadow: inset 0 1px 0 #F0F0EE" onClick="{{pickAlbum}}"><i class="i i-image"></i><span class="rb"><b>Velg fra album</b></span></button>
+      <sc-if value="{{hasPhoto}}" hint-placeholder-val="{{ false }}"><button class="r danger" style="padding: 12px 4px; box-shadow: inset 0 1px 0 #F0F0EE" onClick="{{removePhoto}}"><i class="i i-trash"></i><span class="rb"><b>Fjern bilde</b></span></button></sc-if>
+    </div>
+  </sc-if>
+
+  <!-- area sheet -->
+  <sc-if value="{{areaOpen}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeSheets}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-labelledby="h-area">
+      <div class="grab"></div>
+      <div class="sheet-h"><h2 id="h-area">Hvor bor du?</h2></div>
+      <div class="rp-sheet-f">
+        <div class="fld">
+          <span class="lb">Kommune</span>
+          <div class="rp-wrap" role="radiogroup" aria-label="Kommune">
+            <sc-for list="{{koms}}" as="k" hint-placeholder-count="7">
+              <button class="{{k.cls}}" role="radio" aria-checked="{{k.checked}}" onClick="{{k.pick}}">{{k.label}}</button>
+            </sc-for>
+          </div>
+        </div>
+        <div class="fld">
+          <span class="lb">Område</span>
+          <div class="rp-wrap" role="radiogroup" aria-label="Område">
+            <sc-for list="{{areas}}" as="a" hint-placeholder-count="6">
+              <button class="{{a.cls}}" role="radio" aria-checked="{{a.checked}}" onClick="{{a.pick}}">{{a.label}}</button>
+            </sc-for>
+          </div>
+        </div>
+        <div>
+          <sc-if value="{{waitLink}}" hint-placeholder-val="{{ true }}">
+            <button class="tlink" style="font-weight: 500; font-size: 14.5px" onClick="{{openWait}}">Bor du i en annen kommune?</button>
+          </sc-if>
+          <sc-if value="{{waitForm}}" hint-placeholder-val="{{ false }}">
+            <div class="fld">
+              <label for="rp-wait">Hvilken kommune?</label>
+              <div style="display: flex; gap: 8px">
+                <input id="rp-wait" class="{{waitCls}}" value="{{waitText}}" onChange="{{onWait}}" placeholder="F.eks. Elverum" style="flex: 1">
+                <button class="b b-fill" style="height: 56px" onClick="{{sendWait}}">Si fra</button>
+              </div>
+              <sc-if value="{{waitErr}}" hint-placeholder-val="{{ false }}"><span class="err"><i class="i i-alert s16"></i>{{waitErr}}</span></sc-if>
+            </div>
+          </sc-if>
+          <sc-if value="{{waitDone}}" hint-placeholder-val="{{ false }}"><p class="t-small" style="display: flex; gap: 8px; align-items: center"><i class="i i-check s16" style="color: #1F7A44"></i>{{waitDone}}</p></sc-if>
+        </div>
+        <button class="b b-ink b-full" onClick="{{closeSheets}}">Ferdig</button>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- more sheet -->
+  <sc-if value="{{moreOpen}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeSheets}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-labelledby="h-more">
+      <div class="grab"></div>
+      <div class="sheet-h"><h2 id="h-more">Mer om deg</h2></div>
+      <div class="rp-sheet-f">
+        <div class="fld">
+          <span class="lb">Språk</span>
+          <div class="rp-wrap">
+            <sc-for list="{{langs}}" as="l" hint-placeholder-count="8">
+              <button class="{{l.cls}}" aria-pressed="{{l.on}}" onClick="{{l.pick}}">{{l.label}}</button>
+            </sc-for>
+          </div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 12px; min-height: 44px">
+          <span class="grow" style="font: 600 14.5px/1.2 Figtree, sans-serif">Har bil</span>
+          <button class="{{carCls}}" role="switch" aria-checked="{{carAria}}" aria-label="Har bil" onClick="{{toggleCar}}"></button>
+        </div>
+        <div class="fld">
+          <span class="lb">Vanligvis ledig</span>
+          <div class="rp-days">
+            <sc-for list="{{days}}" as="d" hint-placeholder-count="7">
+              <button class="{{d.cls}}" role="checkbox" aria-checked="{{d.checked}}" aria-label="{{d.long}}" onClick="{{d.pick}}">{{d.short}}</button>
+            </sc-for>
+          </div>
+          <input class="inp" value="{{availability}}" onChange="{{onAvail}}" placeholder="F.eks. kvelder etter kl. 17" aria-label="Når passer det best">
+        </div>
+        <button class="b b-ink b-full" onClick="{{closeSheets}}">Ferdig</button>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- notes sheet -->
+  <sc-if value="{{notesOpen}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeSheets}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-labelledby="h-notes">
+      <div class="grab"></div>
+      <div class="sheet-h"><h2 id="h-notes">Hjemmenotater</h2><span class="pill"><i class="i i-lock"></i>Privat</span></div>
+      <p class="t-small mute" style="margin: -8px 0 14px">Vises bare for den du har avtale med.</p>
+      <textarea class="inp" value="{{notes}}" onChange="{{onNotes}}" placeholder="F.eks. inngang, parkering eller dyr" style="min-height: 110px" aria-label="Hjemmenotater"></textarea>
+      <button class="b b-ink b-full" style="margin-top: 18px" onClick="{{closeSheets}}">Ferdig</button>
+    </div>
+  </sc-if>
+
+  <!-- portfolio sheet -->
+  <sc-if value="{{portOpen}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeSheets}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-labelledby="h-port">
+      <div class="grab"></div>
+      <div class="sheet-h"><h2 id="h-port">Portefølje</h2><span class="t-small mute">{{portCount}}</span></div>
+      <div class="rp-port">
+        <sc-for list="{{port}}" as="pt" hint-placeholder-count="4">
+          <div class="rp-pt">
+            <i class="i {{pt.icon}}"></i>
+            <span class="lab">{{pt.label}}</span>
+            <button class="rm" onClick="{{pt.remove}}" aria-label="{{pt.aria}}"><span><i class="i i-x"></i></span></button>
+          </div>
+        </sc-for>
+        <sc-if value="{{canAdd}}" hint-placeholder-val="{{ true }}">
+          <button class="photo-add" style="aspect-ratio: 1" onClick="{{openAdd}}" aria-label="Legg til i porteføljen"><i class="i i-plus s22"></i>Legg til</button>
+        </sc-if>
+      </div>
+      <p class="t-cap mute" style="margin-top: 14px">Før- og etterbilder, maks 9. Ikke vis personer uten samtykke.</p>
+    </div>
+  </sc-if>
+
+  <!-- add portfolio sheet -->
+  <sc-if value="{{addOpen}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeSheets}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-labelledby="h-add">
+      <div class="grab"></div>
+      <div class="sheet-h"><button class="ib" style="margin-left: -12px" onClick="{{openPort}}" aria-label="Tilbake til porteføljen"><i class="i i-back"></i></button><h2 id="h-add" class="grow">Legg til</h2></div>
+      <div style="display: flex; gap: 12px">
+        <button class="{{beforeCls}}" onClick="{{pickBefore}}" aria-label="{{beforeAria}}"><span class="sl">Før</span><i class="i {{beforeIcon}} s22"></i>{{beforeTxt}}</button>
+        <button class="{{afterCls}}" onClick="{{pickAfter}}" aria-label="{{afterAria}}"><span class="sl">Etter</span><i class="i {{afterIcon}} s22"></i>{{afterTxt}}</button>
+      </div>
+      <sc-if value="{{afterErr}}" hint-placeholder-val="{{ false }}"><p class="err" style="margin-top: 8px; display: flex; gap: 6px; align-items: center; font: 500 13px/1.4 Figtree, sans-serif; color: #B42318"><i class="i i-alert s16"></i>Legg til et etter-bilde</p></sc-if>
+      <div class="fld" style="margin-top: 18px">
+        <label for="rp-pt">Hva gjorde du?</label>
+        <input id="rp-pt" class="{{ptCls}}" value="{{ptTitle}}" onChange="{{onPtTitle}}" placeholder="F.eks. Beiset terrasse">
+        <sc-if value="{{ptErr}}" hint-placeholder-val="{{ false }}"><span class="err"><i class="i i-alert s16"></i>Minst 3 tegn</span></sc-if>
+      </div>
+      <button class="b b-ink b-full" style="margin-top: 20px" onClick="{{savePort}}">
+        <sc-if value="{{portSaving}}" hint-placeholder-val="{{ false }}"><span class="spin" style="width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid rgba(255,255,255,.3); border-top-color: #FFFFFF"></span></sc-if>Legg til
+      </button>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+const KOMMUNER = ['Lillehammer', 'Øyer', 'Gausdal', 'Ringsaker', 'Gjøvik', 'Hamar', 'Nordre Land'];
+const AREAS = { Lillehammer: ['Nordre Ål', 'Søre Ål', 'Sentrum', 'Stampesletta', 'Fåberg', 'Vingrom'], 'Øyer': ['Tingberg', 'Hafjell'], Gausdal: ['Follebu', 'Segalstad bru'], Ringsaker: ['Brumunddal', 'Moelv'], Hamar: ['Sentrum', 'Ridabu'], 'Gjøvik': ['Sentrum', 'Biri'], 'Nordre Land': [] };
+const CATS = [['snomaking', 'Snømåking'], ['hage', 'Hage'], ['rengjoring', 'Rengjøring'], ['flytting', 'Flytting'], ['transport', 'Transport'], ['montering', 'Montering'], ['maling', 'Maling'], ['dyrepass', 'Dyrepass'], ['data', 'Datahjelp'], ['arrangement', 'Arrangement'], ['annet', 'Annet']];
+const LANGS = ['Norsk', 'Engelsk', 'Svensk', 'Dansk', 'Polsk', 'Tysk', 'Spansk', 'Arabisk', 'Ukrainsk', 'Tigrinja'];
+const DAYS = [[1, 'Man', 'mandag'], [2, 'Tir', 'tirsdag'], [3, 'Ons', 'onsdag'], [4, 'Tor', 'torsdag'], [5, 'Fre', 'fredag'], [6, 'Lør', 'lørdag'], [0, 'Søn', 'søndag']];
+const NAMES = ['Mari Haugen', 'Mari H.', 'Mari'];
+const WHOLE = 'Hele kommunen';
+const MAX = 400;
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    const base = { dn: 'Mari H.', bio: 'Hei! Jeg bor i Nordre Ål med samboer og hunden Luna. Jobber med IT og hjelper gjerne med mobil, PC og smarthus.', kom: 'Lillehammer', area: 'Nordre Ål', notes: 'Porten er på baksiden. Hunden Luna er snill.', avatar: 'none', skills: ['data', 'hage', 'maling', 'montering'], languages: ['Norsk', 'Engelsk'], hasCar: true, availability: 'Kvelder etter kl. 17', days: [1, 2, 3, 4, 5] };
+    this.state = Object.assign({ base, sheet: null, saving: false, wait: 'link', waitText: '', waitErr: '', waitName: '', port: [{ id: 'p1', cat: 'maling', label: 'Beiset terrasse' }, { id: 'p2', cat: 'hage', label: 'Ryddet hagebed' }, { id: 'p3', cat: 'data', label: 'Smarthus' }, { id: 'p4', cat: 'montering', label: 'Hyller i boden' }], aBefore: false, aAfter: false, ptTitle: '', ptTried: false, portSaving: false, nextId: 5, toast: '', toastIcon: 'i-check' }, JSON.parse(JSON.stringify(base)));
+  }
+  componentWillUnmount() { clearTimeout(this._t); clearTimeout(this._s); clearTimeout(this._p); }
+  flash(msg, icon) { clearTimeout(this._t); this.setState({ toast: msg, toastIcon: icon || 'i-check' }); this._t = setTimeout(() => this.setState({ toast: '' }), 2600); }
+  snap(o) { return JSON.stringify([o.dn, o.bio, o.kom, o.area, o.notes, o.avatar, o.skills.slice().sort(), o.languages.slice().sort(), o.hasCar, o.availability, o.days.slice().sort()]); }
+  tog(list, x) { return list.indexOf(x) >= 0 ? list.filter((y) => y !== x) : list.concat([x]); }
+  renderVals() {
+    const s = this.state;
+    const dirty = this.snap(s) !== this.snap(s.base);
+    const len = s.bio.length;
+    const phone = /(\d[\s.-]?){8}/.test(s.bio);
+    const bioErr = len > MAX ? 'For lang' : phone ? 'Ikke skriv telefonnummer her' : '';
+    const hasPhoto = s.avatar === 'new';
+    const checks = [hasPhoto, s.bio.trim().length >= 60, s.skills.length > 0, s.languages.length > 0, s.days.length > 0 || s.availability.trim().length > 0, s.port.length > 0];
+    const pct = Math.round(checks.filter(Boolean).length / checks.length * 100);
+    const areaList = [WHOLE].concat(AREAS[s.kom] || []);
+    const titleOk = s.ptTitle.trim().length >= 3;
+    const close = () => this.setState({ sheet: null });
+    const placeLabel = s.area === WHOLE ? 'Hele ' + s.kom : s.area + ', ' + s.kom;
+    return {
+      avCls: hasPhoto ? 'av av-a s96' : 'av av-me s96',
+      photoNote: pct === 100 ? 'Profilen er komplett' : 'Profilen er ' + pct + ' % ferdig',
+      hasPhoto,
+      openPhoto: () => this.setState({ sheet: 'photo' }), closeSheets: close,
+      photoOpen: s.sheet === 'photo', areaOpen: s.sheet === 'area', moreOpen: s.sheet === 'more', notesOpen: s.sheet === 'notes', portOpen: s.sheet === 'port', addOpen: s.sheet === 'add',
+      takePhoto: () => { this.setState({ avatar: 'new', sheet: null }); this.flash('Bilde valgt – husk å lagre', 'i-camera'); },
+      pickAlbum: () => { this.setState({ avatar: 'new', sheet: null }); this.flash('Bilde valgt – husk å lagre', 'i-image'); },
+      removePhoto: () => { this.setState({ avatar: 'none', sheet: null }); this.flash('Bildet er fjernet', 'i-trash'); },
+      dnOpts: NAMES.map((name) => ({ name, cls: s.dn === name ? 'on' : '', checked: s.dn === name ? 'true' : 'false', pick: () => this.setState({ dn: name }) })),
+      bio: s.bio, onBio: (e) => this.setState({ bio: e.target.value }),
+      bioCls: bioErr ? 'inp bad' : 'inp', bioErr,
+      bioCount: len + ' / ' + MAX, cntCls: len > MAX ? 'rp-cnt bad' : 'rp-cnt',
+      placeLabel, areaAria: 'Område: ' + placeLabel + '. Endre', openArea: () => this.setState({ sheet: 'area' }),
+      koms: KOMMUNER.map((k) => ({ label: k, cls: s.kom === k ? 'chip on' : 'chip', checked: s.kom === k ? 'true' : 'false', pick: () => { if (k !== s.kom) this.setState({ kom: k, area: WHOLE }); } })),
+      areas: areaList.map((a) => ({ label: a === WHOLE ? 'Hele ' + s.kom : a, cls: s.area === a ? 'chip on' : 'chip', checked: s.area === a ? 'true' : 'false', pick: () => this.setState({ area: a }) })),
+      waitLink: s.wait === 'link', waitForm: s.wait === 'form', waitDone: s.wait === 'done' ? 'Vi sier fra når vi kommer til ' + s.waitName + '.' : '',
+      openWait: () => this.setState({ wait: 'form' }),
+      waitText: s.waitText, waitErr: s.waitErr, waitCls: s.waitErr ? 'inp bad' : 'inp',
+      onWait: (e) => this.setState({ waitText: e.target.value.slice(0, 60), waitErr: '' }),
+      sendWait: () => { const n = s.waitText.trim(); if (n.length < 2) return this.setState({ waitErr: 'Skriv navnet på kommunen' }); if (KOMMUNER.indexOf(n) >= 0) return this.setState({ waitErr: n + ' finnes i listen over' }); this.setState({ wait: 'done', waitName: n }); },
+      skills: CATS.map(([id, label]) => { const on = s.skills.indexOf(id) >= 0; return { label, cls: on ? 'chip on' : 'chip', on: on ? 'true' : 'false', pick: () => this.setState({ skills: this.tog(s.skills, id) }) }; }),
+      moreVal: s.languages.length + ' språk', openMore: () => this.setState({ sheet: 'more' }),
+      openNotes: () => this.setState({ sheet: 'notes' }),
+      portVal: s.port.length + ' bilder', openPort: () => this.setState({ sheet: 'port' }),
+      langs: LANGS.map((l) => { const on = s.languages.indexOf(l) >= 0; return { label: l, cls: on ? 'chip on' : 'chip', on: on ? 'true' : 'false', pick: () => this.setState({ languages: this.tog(s.languages, l) }) }; }),
+      carCls: s.hasCar ? 'tgl on' : 'tgl', carAria: s.hasCar ? 'true' : 'false', toggleCar: () => this.setState({ hasCar: !s.hasCar }),
+      days: DAYS.map(([i, short, long]) => { const on = s.days.indexOf(i) >= 0; return { short, long, cls: on ? 'rp-day on' : 'rp-day', checked: on ? 'true' : 'false', pick: () => this.setState({ days: this.tog(s.days, i) }) }; }),
+      availability: s.availability, onAvail: (e) => this.setState({ availability: e.target.value.slice(0, 40) }),
+      notes: s.notes, onNotes: (e) => this.setState({ notes: e.target.value }),
+      portCount: s.port.length + ' av 9',
+      port: s.port.map((p) => ({ icon: 'i-' + p.cat, label: p.label, aria: 'Fjern ' + p.label, remove: () => { this.setState({ port: this.state.port.filter((x) => x.id !== p.id) }); this.flash('Fjernet fra porteføljen', 'i-trash'); } })),
+      canAdd: s.port.length < 9,
+      openAdd: () => this.setState({ sheet: 'add', aBefore: false, aAfter: false, ptTitle: '', ptTried: false }),
+      pickBefore: () => this.setState({ aBefore: true }), pickAfter: () => this.setState({ aAfter: true }),
+      beforeCls: s.aBefore ? 'rp-slot got' : 'rp-slot', beforeIcon: s.aBefore ? 'i-check' : 'i-image', beforeTxt: s.aBefore ? 'Valgt' : 'Valgfritt',
+      afterCls: s.aAfter ? 'rp-slot got' : (s.ptTried ? 'rp-slot bad' : 'rp-slot'), afterIcon: s.aAfter ? 'i-check' : 'i-image', afterTxt: s.aAfter ? 'Valgt' : 'Må med',
+      beforeAria: s.aBefore ? 'Bytt før-bilde' : 'Velg før-bilde', afterAria: s.aAfter ? 'Bytt etter-bilde' : 'Velg etter-bilde',
+      afterErr: s.ptTried && !s.aAfter,
+      ptTitle: s.ptTitle, onPtTitle: (e) => this.setState({ ptTitle: e.target.value.slice(0, 40) }),
+      ptCls: s.ptTried && !titleOk ? 'inp bad' : 'inp', ptErr: s.ptTried && !titleOk,
+      portSaving: s.portSaving,
+      savePort: () => {
+        if (s.portSaving) return;
+        if (!titleOk || !s.aAfter) return this.setState({ ptTried: true });
+        this.setState({ portSaving: true });
+        this._p = setTimeout(() => { const c = this.state; this.setState({ port: c.port.concat([{ id: 'p' + c.nextId, cat: 'hage', label: c.ptTitle.trim() }]), nextId: c.nextId + 1, sheet: 'port', portSaving: false }); this.flash('Lagt til', 'i-image'); }, 900);
+      },
+      isDirty: dirty && !s.saving, isClean: !dirty && !s.saving,
+      reset: () => { this.setState(JSON.parse(JSON.stringify(s.base))); this.flash('Endringene er forkastet', 'i-undo'); },
+      saving: s.saving, notSaving: !s.saving,
+      saveCls: 'b b-ink' + (dirty || s.saving ? '' : ' off'), saveDisabled: dirty ? 'false' : 'true',
+      save: () => {
+        if (!dirty || s.saving) return;
+        if (bioErr) return this.flash('Rett opp det som er merket', 'i-alert');
+        this.setState({ saving: true });
+        this._s = setTimeout(() => { const c = this.state; const base = JSON.parse(JSON.stringify({ dn: c.dn, bio: c.bio, kom: c.kom, area: c.area, notes: c.notes, avatar: c.avatar, skills: c.skills, languages: c.languages, hasCar: c.hasCar, availability: c.availability, days: c.days })); this.setState({ saving: false, base }); this.flash('Profilen er oppdatert', 'i-check'); }, 1200);
+      },
+      toast: s.toast, toastIcon: s.toastIcon,
+    };
+  }
+}
+</script>
+</body>
+</html>

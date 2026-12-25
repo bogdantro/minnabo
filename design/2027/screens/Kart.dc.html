@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>MinNabo 2027 – Kart</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mn27.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&amp;family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E6E6E1}
+a{color:#0A1740}a:hover{color:#065C8F}
+.kt-map{position:absolute;inset:0;border-radius:0}
+.kt-lab{position:absolute;font:italic 500 12px/1 var(--fb);color:#3F5F6E;letter-spacing:.02em}
+.kt-area{position:absolute;border-radius:50%;border:0;padding:0;cursor:pointer;background:rgba(10,23,64,.035);box-shadow:inset 0 0 0 1px rgba(10,23,64,.13);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;transition:background .2s,box-shadow .2s;z-index:2}
+.kt-area.hl{background:rgba(10,23,64,.08);box-shadow:inset 0 0 0 1.5px rgba(10,23,64,.4)}
+.kt-area.on{background:rgba(10,23,64,.10);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.kt-mk{min-width:30px;height:28px;padding:0 10px;border-radius:14px;background:#fff;box-shadow:var(--sh-2);display:inline-flex;align-items:center;justify-content:center;font:600 13.5px/1 var(--fb);color:var(--ink);white-space:nowrap}
+.kt-area.on .kt-mk{background:var(--ink);color:#fff}
+.kt-nm{font:500 12.5px/1 var(--fb);color:var(--ink2);white-space:nowrap}
+.kt-top{position:absolute;left:0;right:0;top:0;z-index:20;padding:52px 0 0}
+.kt-q{flex:1;min-width:0;height:52px;padding:0 16px;gap:12px}
+.phone .kt-q .kt-qt{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.kt-qt b{font:600 15px/1.15 var(--fb);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kt-qt small{font:400 12.5px/1.2 var(--fb);color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kt-top .chip{box-shadow:var(--sh-1)}
+.kt-top .chip.on{box-shadow:none}
+.kt-ctl{position:absolute;right:16px;top:236px;z-index:15;display:flex;flex-direction:column;gap:8px}
+.kt-ctl .ib[aria-disabled="true"]{opacity:.45}
+.kt-ctl .ib.on{background:var(--ink);color:#fff}
+.kt-bot{position:absolute;left:0;right:0;bottom:0;z-index:20;padding-bottom:22px}
+.kt-card{position:relative;width:290px;display:flex;gap:12px;align-items:center;padding:14px;border-radius:22px;background:#fff;box-shadow:var(--sh-2);text-decoration:none;color:var(--ink)}
+.kt-card.act{box-shadow:var(--sh-2),inset 0 0 0 1.5px var(--ink)}
+.kt-card .t{font:600 15px/1.3 var(--fb);letter-spacing:-.01em}
+.kt-card .m{font:400 13.5px/1.3 var(--fb);color:var(--mute);margin-top:3px}
+.kt-pill{height:44px;padding:0 16px;border-radius:22px;border:0;display:inline-flex;align-items:center;gap:8px;font:600 14px/1 var(--fb);cursor:pointer;text-decoration:none;white-space:nowrap}
+.kt-pill .i{width:17px;height:17px}
+.kt-pill.ink{background:var(--ink);color:#fff;box-shadow:var(--sh-2)}
+.kt-pill.white{background:#fff;color:var(--ink);box-shadow:var(--sh-2)}
+.kt-me{position:absolute;width:40px;height:40px;display:grid;place-items:center;z-index:5}
+.kt-me::before{content:"";position:absolute;inset:0;border-radius:50%;background:rgba(10,116,180,.16)}
+.kt-me span{position:relative;width:14px;height:14px;border-radius:50%;background:var(--blue);box-shadow:0 0 0 3px #fff}
+</style>
+</helmet>
+<div class="phone" style="width: 390px; height: 844px">
+  <div class="map kt-map">
+    <div aria-hidden="true">
+      <sc-if value="{{near}}" hint-placeholder-val="{{ true }}">
+        <div>
+          <span class="water" style="left: -110px; top: 600px; width: 300px; height: 420px; border-radius: 46% 54% 0 0; transform: rotate(14deg)"></span>
+          <span class="water" style="left: 70px; top: -40px; width: 22px; height: 680px; border-radius: 11px; transform: rotate(9deg)"></span>
+          <span class="park" style="left: 230px; top: 196px; width: 140px; height: 84px; border-radius: 42px"></span>
+          <span class="park" style="left: 300px; top: 590px; width: 140px; height: 110px; border-radius: 55px"></span>
+          <span class="park" style="left: -40px; top: 330px; width: 110px; height: 150px; border-radius: 55px"></span>
+          <span class="road" style="left: 160px; top: -20px; width: 6px; height: 900px; border-radius: 3px; transform: rotate(7deg)"></span>
+          <span class="road" style="left: -20px; top: 400px; width: 440px; height: 5px; border-radius: 3px; transform: rotate(-9deg)"></span>
+          <span class="road" style="left: 170px; top: 300px; width: 260px; height: 4px; border-radius: 2px; transform: rotate(-24deg)"></span>
+          <span class="road" style="left: 190px; top: 520px; width: 240px; height: 4px; border-radius: 2px; transform: rotate(16deg)"></span>
+          <span class="kt-lab" style="left: 22px; top: 740px">Mjøsa</span>
+        </div>
+      </sc-if>
+      <sc-if value="{{far}}" hint-placeholder-val="{{ false }}">
+        <div>
+          <span class="water" style="left: 150px; top: 380px; width: 64px; height: 560px; border-radius: 32px; transform: rotate(-16deg)"></span>
+          <span class="water" style="left: 196px; top: 120px; width: 12px; height: 300px; border-radius: 6px; transform: rotate(14deg)"></span>
+          <span class="park" style="left: 0; top: 150px; width: 150px; height: 110px; border-radius: 55px"></span>
+          <span class="park" style="left: 280px; top: 300px; width: 140px; height: 140px; border-radius: 70px"></span>
+          <span class="road" style="left: 250px; top: -20px; width: 5px; height: 900px; border-radius: 3px; transform: rotate(-12deg)"></span>
+          <span class="road" style="left: 120px; top: -20px; width: 5px; height: 900px; border-radius: 3px; transform: rotate(10deg)"></span>
+          <span class="kt-lab" style="left: 190px; top: 480px; transform: rotate(-72deg)">Mjøsa</span>
+        </div>
+      </sc-if>
+    </div>
+
+    <sc-for list="{{areas}}" as="a" hint-placeholder-count="6">
+      <button class="{{a.cls}}" style="width: 80px; {{a.pos}}" onClick="{{a.pick}}" aria-pressed="{{a.on}}" aria-label="{{a.a11y}}"><span class="kt-mk">{{a.n}}</span><span class="kt-nm">{{a.name}}</span></button>
+    </sc-for>
+
+    <sc-if value="{{meShown}}" hint-placeholder-val="{{ false }}">
+      <span class="kt-me" role="img" aria-label="Omtrent her er du. Bare du ser det." style="left: 236px; top: 380px"><span></span></span>
+    </sc-if>
+  </div>
+
+  <div class="kt-top">
+    <div style="display: flex; align-items: center; gap: 8px; padding: 0 16px">
+      <a class="ib card" href="SeAlle.dc.html" aria-label="Tilbake til listen" style="box-shadow: 0 1px 2px rgba(10,23,64,.04),0 8px 24px -6px rgba(10,23,64,.10)"><i class="i i-back"></i></a>
+      <a class="search kt-q" href="Sok.dc.html" aria-label="Endre søket: {{pillTitle}}">
+        <i class="i i-search"></i>
+        <span class="kt-qt"><b>{{pillTitle}}</b><small>Lillehammer + nabokommuner</small></span>
+      </a>
+    </div>
+    <div class="chips" style="margin-top: 12px; padding-top: 2px; padding-bottom: 4px" role="radiogroup" aria-label="Hva vises på kartet">
+      <sc-for list="{{modes}}" as="m" hint-placeholder-count="4"><button class="{{m.cls}}" role="radio" aria-checked="{{m.on}}" onClick="{{m.pick}}">{{m.label}}</button></sc-for>
+    </div>
+    <div style="padding: 8px 16px 0; display: flex">
+      <span class="pill white"><i class="i i-shield"></i>Bare omtrentlige områder</span>
+    </div>
+  </div>
+
+  <div class="kt-ctl">
+    <button class="ib card" onClick="{{zoomIn}}" aria-label="Zoom inn" aria-disabled="{{inOff}}"><i class="i i-plus"></i></button>
+    <button class="ib card" onClick="{{zoomOut}}" aria-label="Zoom ut" aria-disabled="{{outOff}}"><i class="i i-minus"></i></button>
+    <button class="{{meCls}}" onClick="{{toggleMe}}" aria-label="Vis omtrent hvor jeg er" aria-pressed="{{meOn}}"><i class="i i-nav"></i></button>
+  </div>
+
+  <div class="kt-bot">
+    <div style="display: flex; justify-content: center; align-items: center; gap: 8px; padding: 0 16px 12px">
+      <a class="kt-pill ink" href="SeAlle.dc.html"><i class="i i-list"></i>Liste</a>
+      <sc-if value="{{offLine}}" hint-placeholder-val="{{ true }}"><button class="kt-pill white" onClick="{{zoomOut}}">{{offLine}}</button></sc-if>
+      <sc-if value="{{hasSel}}" hint-placeholder-val="{{ false }}"><button class="kt-pill white" onClick="{{clearSel}}" aria-label="{{selA11y}}">{{selLine}}<i class="i i-x"></i></button></sc-if>
+    </div>
+    <div class="rail" onScroll="{{onRail}}" style="padding-top: 2px; padding-bottom: 6px; gap: 10px">
+      <sc-for list="{{cards}}" as="c" hint-placeholder-count="3">
+        <a class="{{c.cls}}" href="{{c.href}}" aria-label="{{c.a11y}}">
+          <span class="th"><i class="i {{c.icon}}"></i></span>
+          <span style="flex: 1; min-width: 0">
+            <span class="t clamp2">{{c.title}}</span>
+            <span class="m ell" style="display: block">{{c.line}}</span>
+          </span>
+        </a>
+      </sc-for>
+    </div>
+    <p class="paynote" style="padding: 8px 20px 0; color: #2E3448"><i class="i i-shield"></i>Pris og betaling avtales direkte mellom dere. MinNabo håndterer ikke betaling.</p>
+  </div>
+
+  <sc-if value="{{toast}}" hint-placeholder-val="{{ false }}">
+    <div class="toast top" role="status" style="top: 236px; right: 76px"><i class="i i-info"></i><span class="grow">{{toast}}</span></div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { mode: 'need', zoom: 2, sel: null, active: 0, me: false, toast: '' }; }
+  componentWillUnmount() { clearTimeout(this.tt); }
+  flash(msg) { clearTimeout(this.tt); this.setState({ toast: msg }); this.tt = setTimeout(() => this.setState({ toast: '' }), 2400); }
+  renderVals() {
+    const S = this.state;
+    // [id, cat, title, area, kommune, price, type]  type: n trenger hjelp, o tilbyr hjelp, g gis bort, f mistet/funnet
+    const D = [['n1','snomaking','Måke oppkjørselen før kl. 8','Nordre Ål','Lillehammer','ca. 300 kr','n'],['n2','flytting','Bære sofa ned fra 3. etasje','Stampesletta','Lillehammer','ca. 450 kr','n'],['n3','dyrepass','Mate katten mens vi er bortreist','Nordre Ål','Lillehammer','ca. 600 kr','n'],['n4','data','Hjelp med ny mobil og BankID','Søre Ål','Lillehammer','etter avtale','n'],['n5','snomaking','Måke garasjetaket etter snøfall','Follebu','Gausdal','ca. 400 kr','n'],['n6','snomaking','Rydde snø ved barnehagen','Sentrum','Lillehammer','dugnad','n'],['n7','montering','Montere TV på veggen','Søre Ål','Lillehammer','ca. 500 kr','n'],['n8','rengjoring','Vaske leiligheten etter julebesøk','Kanten','Lillehammer','ca. 250 kr/t','n'],['n9','handling','Handle til eldre nabo','Søre Ål','Lillehammer','ca. 200 kr','n'],['n10','dyrepass','Lufte hund i lunsjen','Vingrom','Lillehammer','ca. 150 kr','n'],['n11','ved','Bære inn ved til boden','Fåberg','Lillehammer','ca. 300 kr','n'],['n12','montering','Montere IKEA-skap','Nordre Ål','Lillehammer','ca. 500 kr','n'],['n13','transport','Hente juletre og kjøre det hjem','Vingrom','Lillehammer','ca. 250 kr','n'],['n14','leksehjelp','Leksehjelp i matte, 9. trinn','Stampesletta','Lillehammer','ca. 200 kr/t','n'],['n15','bortkjoring','Kjøre bort gammel sofa','Fåberg','Lillehammer','ca. 400 kr','n'],['n16','snomaking','Måke trapp og sti hver morgen','Tretten','Øyer','ca. 150 kr','n'],['n17','data','Koble opp skriver og wifi','Stampesletta','Lillehammer','ca. 350 kr','n'],['n18','hage','Klippe hekken når snøen går','Søre Ål','Lillehammer','etter avtale','n'],['n19','maling','Male en vegg på soverommet','Nordre Ål','Lillehammer','ca. 800 kr','n'],['n20','barnevakt','Barnevakt nyttårsaften','Kanten','Lillehammer','ca. 900 kr','n'],['n21','snekring','Fikse en skjev dør','Brumunddal','Ringsaker','ca. 400 kr','n'],['n22','flytting','Bærehjelp ved flytting','Gjøvik','Gjøvik','ca. 1 500 kr','n'],['n23','vinduspuss','Vaske vinduene i stua','Moelv','Ringsaker','ca. 500 kr','n'],['n24','matlaging','Lage middag til eldre far','Dokka','Nordre Land','ca. 300 kr','n'],
+      ['o1','snomaking','Snømåking med fres','Nordre Ål','Lillehammer','fra 300 kr','o'],['o2','rengjoring','Grundig vask av hjem og hytte','Søre Ål','Lillehammer','fra 350 kr/t','o'],['o3','flytting','Varebil og bærehjelp','Fåberg','Lillehammer','fra 900 kr','o'],['o4','data','Datahjelp for seniorer','Stampesletta','Lillehammer','etter avtale','o'],['o5','dyrepass','Hundelufting og kattepass','Vingrom','Lillehammer','fra 150 kr','o'],['o6','hage','Plenklipp og hekkeklipp','Nordre Ål','Lillehammer','fra 300 kr','o'],['o7','montering','Montering av møbler og hyller','Sentrum','Lillehammer','fra 400 kr','o'],['o8','leksehjelp','Leksehjelp i matte og norsk','Kanten','Lillehammer','fra 200 kr/t','o'],['o9','ved','Kløyving og stabling av ved','Follebu','Gausdal','etter avtale','o'],['o10','sykkel','Sykkelservice og reparasjon','Brumunddal','Ringsaker','fra 250 kr','o'],['o11','barnevakt','Barnevakt kvelder og helg','Gjøvik','Gjøvik','fra 180 kr/t','o'],
+      ['g1','','Barnesykkel 16 tommer','Nordre Ål','Lillehammer','','g'],['g2','','Juletrefot og lysslynge','Sentrum','Lillehammer','','g'],['f1','','Funnet: nøkler ved Strandtorget','Sentrum','Lillehammer','','f'],['f2','','Mistet: blå votter i akebakken','Søre Ål','Lillehammer','','f']];
+    const NEAR = { 'Tretten': [236, 246], Follebu: [62, 268], 'Fåberg': [150, 318], 'Nordre Ål': [262, 336], Kanten: [318, 452], Sentrum: [96, 420], Stampesletta: [210, 452], 'Søre Ål': [282, 544], Vingrom: [126, 540] };
+    const FAR = { 'Øyer': [236, 256], Gausdal: [76, 286], Lillehammer: [176, 382], 'Nordre Land': [62, 470], 'Gjøvik': [130, 552], Ringsaker: [296, 520] };
+    const UNIT = { n: ['oppdrag', 'oppdrag'], o: ['nabo', 'naboer'], g: ['oppslag', 'oppslag'], f: ['oppslag', 'oppslag'] };
+    const inMode = (x) => S.mode === 'need' ? x[6] === 'n' : S.mode === 'offer' ? x[6] === 'o' : S.mode === 'notice' ? (x[6] === 'g' || x[6] === 'f') : (x[6] === 'n' || x[6] === 'o');
+    const near = S.zoom === 2;
+    const keyOf = (x) => near ? x[3] : x[4];
+    const POS = near ? NEAR : FAR;
+    const all = D.filter(inMode);
+    const shown = all.filter((x) => POS[keyOf(x)]);
+    const off = all.length - shown.length;
+    const groups = {};
+    shown.forEach((x) => { (groups[keyOf(x)] = groups[keyOf(x)] || []).push(x); });
+    const order = Object.keys(groups).sort((a, b) => POS[a][1] - POS[b][1]);
+    const sorted = [].concat(...order.map((k) => groups[k]));
+    const cardsSrc = S.sel && groups[S.sel] ? groups[S.sel] : sorted;
+    const act = Math.min(S.active, Math.max(cardsSrc.length - 1, 0));
+    const actKey = cardsSrc[act] ? keyOf(cardsSrc[act]) : null;
+    const word = (x, k) => UNIT[x[6]][k === 1 ? 0 : 1];
+    const areas = order.map((k) => {
+      const g = groups[k], nn = g.length, on = S.sel === k;
+      const size = Math.min(near ? 96 : 112, Math.round((near ? 74 : 86) + Math.sqrt(nn - 1) * 10));
+      const xy = POS[k];
+      return {
+        name: k, n: String(nn), on: on ? 'true' : 'false',
+        cls: 'kt-area' + (on ? ' on' : (!S.sel && k === actKey ? ' hl' : '')),
+        pos: 'left: ' + (xy[0] - size / 2) + 'px; top: ' + (xy[1] - size / 2) + 'px; width: ' + size + 'px; height: ' + size + 'px',
+        a11y: k + ', ' + nn + ' ' + word(g[0], nn) + ', omtrentlig område',
+        pick: () => this.setState({ sel: on ? null : k, active: 0 })
+      };
+    });
+    const cards = cardsSrc.map((x, i) => ({
+      cls: 'kt-card' + (i === act ? ' act' : ''), title: x[2],
+      icon: x[6] === 'g' ? 'i-gift' : x[6] === 'f' ? 'i-key' : 'i-' + x[1],
+      line: x[3] + (x[5] ? ' · ' + x[5] : x[6] === 'g' ? ' · gis bort' : ''),
+      href: x[6] === 'o' ? 'TjenesteDetaljer.dc.html' : x[6] === 'n' ? 'Oppdragsdetaljer.dc.html' : 'Oppslagstavle.dc.html',
+      a11y: x[2] + ', ' + x[3] + (x[5] ? ', ' + x[5] : '')
+    }));
+    const MODES = [['need', 'Trenger hjelp'], ['offer', 'Tilbyr hjelp'], ['all', 'Alle'], ['notice', 'Gis bort og funnet']];
+    const PT = { all: 'Alt i nærheten', need: 'Alle oppdrag', offer: 'Naboer som tilbyr hjelp', notice: 'Gis bort og funnet' };
+    const selN = S.sel ? cardsSrc.length : 0;
+    return {
+      near, far: !near, areas, cards,
+      pillTitle: PT[S.mode],
+      modes: MODES.map(([id, label]) => ({ label, on: S.mode === id ? 'true' : 'false', cls: 'chip' + (S.mode === id ? ' on' : ''), pick: () => this.setState({ mode: id, sel: null, active: 0 }) })),
+      zoomIn: () => { if (near) { this.flash('Nærmere viser vi ikke. Aldri adresser.'); return; } this.setState({ zoom: 2, sel: null, active: 0 }); },
+      zoomOut: () => { if (!near) return; this.setState({ zoom: 1, sel: null, active: 0 }); },
+      inOff: near ? 'true' : 'false', outOff: near ? 'false' : 'true',
+      meShown: S.me && near, meOn: S.me ? 'true' : 'false', meCls: 'ib card' + (S.me ? ' on' : ''),
+      toggleMe: () => { this.setState({ me: !S.me, zoom: 2 }); if (!S.me) this.flash('Bare du ser dette.'); },
+      offLine: !S.sel && near && off > 0 ? off + ' til lenger unna' : '',
+      hasSel: !!S.sel, selLine: S.sel ? selN + ' i ' + S.sel : '', selA11y: S.sel ? selN + ' i ' + S.sel + '. Vis alle' : '',
+      clearSel: () => this.setState({ sel: null, active: 0 }),
+      onRail: (e) => { const i = Math.round(e.target.scrollLeft / 300); if (i !== this.state.active) this.setState({ active: i }); },
+      toast: S.toast
+    };
+  }
+}
+</script>
+</body>
+</html>

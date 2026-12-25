@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>MinNabo 2027 – UngMineTilbud</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mn27.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&amp;family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E6E6E1}
+a{color:#0A1740}a:hover{color:#065C8F}
+.ut-hit{position:absolute;inset:0;z-index:1;border:0;background:none;padding:0;cursor:pointer;width:100%}
+.ut-li{align-items:center}
+.ut-li.closed .lt{color:var(--mute)}
+.ut-li.closed .th{opacity:.6}
+.ut-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.ut-st{display:flex;flex-direction:column;gap:8px;font:500 12.5px/1 var(--fb);color:var(--mute)}
+.ut-st > i{display:block;height:4px;border-radius:2px;background:var(--fill2)}
+.ut-st.on{color:var(--ink);font-weight:600}
+.ut-st.on > i{background:var(--ink)}
+.ut-quote{padding:12px 16px;border-radius:18px 18px 18px 6px;background:var(--fill);font:400 15px/1.45 var(--fb);color:var(--ink2)}
+.ut-spin{width:18px;height:18px;border-radius:50%;border:2.5px solid rgba(255,255,255,.3);border-top-color:#fff;flex:none}
+.ut-ir{display:flex;align-items:center;gap:14px;padding:12px 0;font:500 15.5px/1.35 var(--fb);color:var(--ink2)}
+.ut-ir + .ut-ir{box-shadow:inset 0 1px 0 var(--line2)}
+.ut-ir .i{width:19px;height:19px;color:var(--mute)}
+</style>
+</helmet>
+<div class="phone" style="width: 390px; height: 844px">
+  <div class="scroll">
+    <header class="navbar">
+      <a class="ib" href="UngHjem.dc.html" aria-label="Tilbake"><i class="i i-back"></i></a>
+      <div class="title">Mine tilbud</div>
+      <button class="ib" onClick="{{openInfo}}" aria-label="Slik fungerer tilbud"><i class="i i-info"></i></button>
+    </header>
+
+    <div class="px" style="margin-top: 14px">
+      <div class="seg" role="tablist" aria-label="Vis">
+        <button class="{{sentCls}}" role="tab" aria-selected="{{sentSel}}" onClick="{{showSent}}">Tilbud sendt</button>
+        <button class="{{postsCls}}" role="tab" aria-selected="{{postsSel}}" onClick="{{showPosts}}">Det jeg tilbyr</button>
+      </div>
+    </div>
+
+    <!-- SENT -->
+    <sc-if value="{{isSent}}" hint-placeholder-val="{{ true }}">
+      <sc-if value="{{noOffers}}" hint-placeholder-val="{{ false }}">
+        <div class="empty">
+          <div class="ei"><i class="i i-tag"></i></div>
+          <h2 class="t-h3">Ingen tilbud ennå</h2>
+          <p class="t-small mute">Finn et oppdrag du har lyst på.</p>
+          <a class="b b-ink b-sm" href="UngHjem.dc.html" style="margin-top: 6px">Finn oppdrag</a>
+        </div>
+      </sc-if>
+      <sc-if value="{{hasOffers}}" hint-placeholder-val="{{ true }}">
+        <div class="chips" role="group" aria-label="Filter" style="margin-top: 18px">
+          <sc-for list="{{filters}}" as="f" hint-placeholder-count="4">
+            <button class="{{f.cls}}" onClick="{{f.pick}}" aria-pressed="{{f.pressed}}">{{f.label}}<span class="n">{{f.n}}</span></button>
+          </sc-for>
+        </div>
+        <div class="px" style="margin-top: 16px">
+          <sc-if value="{{noneHere}}" hint-placeholder-val="{{ false }}">
+            <div class="empty" style="padding: 32px 20px">
+              <h2 class="t-h3">Ingen tilbud her</h2>
+              <button class="b b-white b-sm" onClick="{{showAll}}">Vis alle</button>
+            </div>
+          </sc-if>
+          <sc-if value="{{someHere}}" hint-placeholder-val="{{ true }}">
+            <div class="group">
+              <sc-for list="{{shown}}" as="o" hint-placeholder-count="4">
+                <div class="{{o.liCls}}">
+                  <button class="ut-hit" onClick="{{o.open}}" aria-label="{{o.aria}}"></button>
+                  <span class="th"><i class="i {{o.icon}}"></i></span>
+                  <div class="lb">
+                    <span class="lt">{{o.title}}</span>
+                    <span class="lm">{{o.meta}}</span>
+                  </div>
+                  <span class="{{o.pill}}">{{o.status}}</span>
+                </div>
+              </sc-for>
+            </div>
+          </sc-if>
+          <p class="paynote" style="margin-top: 22px"><i class="i i-shield"></i>Pris og betaling avtales direkte mellom dere. MinNabo håndterer ikke betaling.</p>
+        </div>
+      </sc-if>
+    </sc-if>
+
+    <!-- POSTS -->
+    <sc-if value="{{isPosts}}" hint-placeholder-val="{{ false }}">
+      <sc-if value="{{noPosts}}" hint-placeholder-val="{{ false }}">
+        <div class="empty">
+          <div class="ei"><i class="i i-hand"></i></div>
+          <h2 class="t-h3">Du tilbyr ingenting ennå</h2>
+          <p class="t-small mute">Fortell naboene hva du er god på.</p>
+          <a class="b b-ink b-sm" href="LeggUtTilbyr.dc.html" style="margin-top: 6px">Tilby hjelp</a>
+        </div>
+      </sc-if>
+      <sc-if value="{{hasPosts}}" hint-placeholder-val="{{ true }}">
+        <div class="px" style="margin-top: 22px">
+          <div class="group">
+            <sc-for list="{{posts}}" as="p" hint-placeholder-count="2">
+              <div class="{{p.liCls}}">
+                <button class="ut-hit" onClick="{{p.open}}" aria-label="{{p.aria}}"></button>
+                <span class="th"><i class="i {{p.icon}}"></i></span>
+                <div class="lb">
+                  <span class="lt">{{p.title}}</span>
+                  <span class="lm">{{p.meta}}</span>
+                </div>
+                <span class="{{p.pill}}">{{p.status}}</span>
+              </div>
+            </sc-for>
+          </div>
+          <a class="b b-ink b-full" href="LeggUtTilbyr.dc.html" style="margin-top: 16px"><i class="i i-plus"></i>Tilby noe mer</a>
+          <p class="paynote" style="margin-top: 22px"><i class="i i-shield"></i>Pris og betaling avtales direkte mellom dere. MinNabo håndterer ikke betaling.</p>
+        </div>
+      </sc-if>
+    </sc-if>
+    <div style="height: 60px"></div>
+  </div>
+
+  <sc-if value="{{toast}}" hint-placeholder-val="{{ false }}">
+    <div class="toast" role="status" style="bottom: 32px"><i class="i {{toastIcon}}"></i><span class="grow">{{toast}}</span></div>
+  </sc-if>
+
+  <!-- offer sheet -->
+  <sc-if value="{{offerOpen}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeSheet}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-label="{{cur.title}}">
+      <div class="grab"></div>
+      <sc-if value="{{stageView}}" hint-placeholder-val="{{ true }}">
+        <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 12px">
+          <h2 class="t-h2">{{cur.title}}</h2>
+          <span class="{{cur.pill}}" style="margin-top: 2px">{{cur.status}}</span>
+        </div>
+        <p class="t-small mute" style="margin-top: 6px">{{cur.sheetMeta}}</p>
+        <sc-if value="{{cur.showSteps}}" hint-placeholder-val="{{ true }}">
+          <div class="ut-steps" style="margin-top: 20px" aria-label="{{cur.stepAria}}">
+            <sc-for list="{{cur.steps}}" as="st" hint-placeholder-count="3">
+              <span class="{{st.cls}}"><i></i>{{st.label}}</span>
+            </sc-for>
+          </div>
+        </sc-if>
+        <div class="kv" style="margin-top: 8px"><span>Ditt tilbud</span><b>{{cur.price}}</b></div>
+        <div class="t-cap mute" style="margin: 4px 0 8px">Du skrev</div>
+        <p class="ut-quote">{{cur.message}}</p>
+        <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 22px">
+          <sc-if value="{{cur.won}}" hint-placeholder-val="{{ false }}"><a class="b b-ink b-full" href="Fullforing.dc.html">Fullfør og vurder</a></sc-if>
+          <sc-if value="{{cur.chatMain}}" hint-placeholder-val="{{ true }}"><a class="b b-ink b-full" href="Chat.dc.html"><i class="i i-msg"></i>Åpne samtalen</a></sc-if>
+          <sc-if value="{{cur.chatSecond}}" hint-placeholder-val="{{ false }}"><a class="b b-white b-full" href="Chat.dc.html"><i class="i i-msg"></i>Åpne samtalen</a></sc-if>
+          <a class="b b-white b-full" href="Oppdragsdetaljer.dc.html">Se oppdraget</a>
+          <sc-if value="{{cur.isOpen}}" hint-placeholder-val="{{ true }}"><button class="b b-ghost b-full" onClick="{{toConfirm}}" style="color: #B42318"><i class="i i-undo"></i>Trekk tilbudet</button></sc-if>
+        </div>
+      </sc-if>
+      <sc-if value="{{stageConfirm}}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; flex-direction: column; gap: 10px; padding-top: 4px">
+          <h2 class="t-h2">{{confirmTitle}}</h2>
+          <p class="t-body mute">{{confirmBody}}</p>
+          <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 14px">
+            <sc-if value="{{sure}}" hint-placeholder-val="{{ false }}">
+              <button class="b b-danger b-full" onClick="{{finish}}" aria-busy="{{busyAttr}}">
+                <sc-if value="{{busy}}" hint-placeholder-val="{{ false }}"><span class="ut-spin spin"></span></sc-if>
+                {{finishLabel}}
+              </button>
+            </sc-if>
+            <sc-if value="{{notSure}}" hint-placeholder-val="{{ true }}">
+              <button class="b b-dline b-full" onClick="{{toSure}}">Ja, trekk tilbudet</button>
+            </sc-if>
+            <button class="b b-white b-full" onClick="{{keep}}">Behold tilbudet</button>
+          </div>
+        </div>
+      </sc-if>
+    </div>
+  </sc-if>
+
+  <!-- post sheet -->
+  <sc-if value="{{postOpen}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeSheet}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-label="{{curP.title}}">
+      <div class="grab"></div>
+      <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 12px">
+        <h2 class="t-h2">{{curP.title}}</h2>
+        <span class="{{curP.pill}}" style="margin-top: 2px">{{curP.status}}</span>
+      </div>
+      <p class="t-small mute" style="margin-top: 6px">{{curP.meta}}</p>
+      <div class="ut-ir" style="margin-top: 12px"><i class="i {{curP.askIcon}}"></i>{{curP.asked}}</div>
+      <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 16px">
+        <a class="b b-ink b-full" href="LeggUtTilbyr.dc.html"><i class="i i-edit"></i>Rediger</a>
+        <button class="b b-white b-full" onClick="{{curP.toggle}}"><i class="i {{curP.toggleIcon}}"></i>{{curP.toggleLabel}}</button>
+        <a class="b b-ghost b-full" href="TjenesteDetaljer.dc.html">Se annonsen</a>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- info sheet -->
+  <sc-if value="{{info}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeSheet}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-label="Slik fungerer tilbud">
+      <div class="grab"></div>
+      <div class="sheet-h"><h2>Slik fungerer tilbud</h2></div>
+      <ul style="list-style: none; margin: 0; padding: 0">
+        <li class="ut-ir"><i class="i i-send"></i>Samtalen åpnes når du gir et tilbud.</li>
+        <li class="ut-ir"><i class="i i-msg"></i>Naboer kan også spørre deg om hjelp.</li>
+        <li class="ut-ir"><i class="i i-lock"></i>Du kan ikke starte samtaler selv.</li>
+        <li class="ut-ir"><i class="i i-eye"></i>Naboen ser at du har ungdomskonto.</li>
+      </ul>
+      <button class="b b-ink b-full" onClick="{{closeSheet}}" style="margin-top: 20px">Skjønner</button>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844},"empty":{"editor":"boolean","default":false}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = {
+      tab: 'sent', filter: 'ALL', openId: null, postId: null, stage: 'view', sure: false, busy: false, info: false, toast: '', toastIcon: 'i-check',
+      offers: [
+        { id: 'x1', cat: 'snomaking', title: 'Strø trappa', who: 'Grete Nilsen', place: 'Fåberg', price: '150 kr', status: 'godtatt', message: 'Jeg har med strøsand og kan komme lørdag morgen.', when: 'lør 26. des kl. 10:00' },
+        { id: 'x0', cat: 'data', title: 'Koble opp skriver og wifi', who: 'Grete Nilsen', place: 'Stampesletta', price: '300 kr', status: 'sendt', message: 'Jeg kan komme mandag etter skolen. Har koblet opp hjemme før.', when: 'man 28. des kl. 17:00' },
+        { id: 'x2', cat: 'ved', title: 'Bære inn ved til boden', who: 'Ola Bakken', place: 'Fåberg', price: '250 kr', status: 'venter', message: 'Jeg kan ta det i romjula, når det passer deg.', when: '' },
+        { id: 'x3', cat: 'dyrepass', title: 'Lufte hunden i romjula', who: 'Thea Lund', place: 'Vingrom', price: '200 kr', status: 'avslatt', message: 'Jeg er glad i hunder og kan alle dagene.', when: '' },
+      ],
+      posts: [
+        { id: 'p1', cat: 'snomaking', title: 'Snømåking etter skolen', meta: 'Nordre Ål · fra 150 kr/t', status: 'aktiv', asked: '2 naboer har spurt deg' },
+        { id: 'p2', cat: 'dyrepass', title: 'Hundelufting', meta: 'Lillehammer · etter avtale', status: 'pauset', asked: '' },
+      ],
+    };
+  }
+  componentWillUnmount() { clearTimeout(this._t); clearTimeout(this._b); }
+  flash(m, icon) { clearTimeout(this._t); this.setState({ toast: m, toastIcon: icon || 'i-check' }); this._t = setTimeout(() => this.setState({ toast: '' }), 2400); }
+  renderVals() {
+    const s = this.state, empty = this.props.empty ?? false;
+    const offers = empty ? [] : s.offers, posts = empty ? [] : s.posts;
+    const isOpen = (o) => o.status === 'sendt' || o.status === 'venter';
+    const isClosed = (o) => o.status === 'trukket' || o.status === 'avslatt';
+    const M = { ALL: () => true, OPEN: isOpen, WON: (o) => o.status === 'godtatt', CLOSED: isClosed };
+    const FL = [['ALL', 'Alle'], ['OPEN', 'Venter'], ['WON', 'Godtatt'], ['CLOSED', 'Avsluttet']];
+    const LABEL = { godtatt: 'Godtatt', venter: 'Venter', sendt: 'Sendt', trukket: 'Trukket', avslatt: 'Avslått' };
+    const TONE = { godtatt: 'pill ok', venter: 'pill warn', sendt: 'pill', trukket: 'pill', avslatt: 'pill' };
+    const STEP = { sendt: 0, venter: 1, godtatt: 2, avslatt: 2, trukket: 0 };
+    const SL = ['Sendt', 'Sett', 'Svar'];
+    const dec = (o) => {
+      const closed = isClosed(o), at = STEP[o.status];
+      return {
+        ...o, icon: 'i-' + o.cat, status: LABEL[o.status], pill: TONE[o.status],
+        liCls: 'li ut-li' + (closed ? ' closed' : ''),
+        meta: o.who + ' · ' + o.price,
+        aria: o.title + ', ' + o.who + ', ' + o.price + ', ' + LABEL[o.status],
+        sheetMeta: o.who + ' · ' + o.place + (o.when ? ' · ' + o.when : ''),
+        showSteps: o.status !== 'trukket', stepAria: 'Status: ' + SL[at],
+        steps: SL.map((label, i) => ({ label, cls: 'ut-st' + (i <= at ? ' on' : '') })),
+        won: o.status === 'godtatt', chatMain: !closed && o.status !== 'godtatt', chatSecond: o.status === 'godtatt', isOpen: isOpen(o),
+        open: () => this.setState({ openId: o.id, stage: 'view', sure: false, busy: false }),
+      };
+    };
+    const shown = offers.filter(M[s.filter]).map(dec);
+    const curRaw = offers.find((o) => o.id === s.openId);
+    const cur = curRaw ? dec(curRaw) : { title: '', steps: [] };
+    const PL = { aktiv: 'Aktiv', pauset: 'Pauset' }, PT = { aktiv: 'pill ok', pauset: 'pill warn' };
+    const decP = (p) => ({
+      ...p, icon: 'i-' + p.cat, status: PL[p.status], pill: PT[p.status],
+      liCls: 'li ut-li' + (p.status === 'pauset' ? ' closed' : ''),
+      aria: p.title + ', ' + PL[p.status],
+      asked: p.status === 'pauset' ? 'Skjult fra søk mens den er pauset' : p.asked,
+      askIcon: p.status === 'pauset' ? 'i-eye' : 'i-msg',
+      toggleLabel: p.status === 'aktiv' ? 'Sett på pause' : 'Aktiver igjen', toggleIcon: p.status === 'aktiv' ? 'i-pause' : 'i-play',
+      open: () => this.setState({ postId: p.id }),
+      toggle: () => {
+        const next = p.status === 'aktiv' ? 'pauset' : 'aktiv';
+        this.setState({ posts: this.state.posts.map((x) => (x.id === p.id ? { ...x, status: next } : x)) });
+        this.flash(next === 'pauset' ? 'Pauset – skjult fra søk' : 'Aktiv igjen', next === 'pauset' ? 'i-pause' : 'i-check');
+      },
+    });
+    const curPRaw = posts.find((p) => p.id === s.postId);
+    return {
+      isSent: s.tab === 'sent', isPosts: s.tab === 'posts',
+      sentCls: s.tab === 'sent' ? 'on' : '', postsCls: s.tab === 'posts' ? 'on' : '',
+      sentSel: s.tab === 'sent' ? 'true' : 'false', postsSel: s.tab === 'posts' ? 'true' : 'false',
+      showSent: () => this.setState({ tab: 'sent' }), showPosts: () => this.setState({ tab: 'posts' }),
+      noOffers: offers.length === 0, hasOffers: offers.length > 0,
+      filters: FL.map(([k, label]) => ({ label, n: offers.filter(M[k]).length, cls: 'chip' + (s.filter === k ? ' on' : ''), pressed: s.filter === k ? 'true' : 'false', pick: () => this.setState({ filter: k }) })),
+      shown, noneHere: shown.length === 0, someHere: shown.length > 0, showAll: () => this.setState({ filter: 'ALL' }),
+      noPosts: posts.length === 0, hasPosts: posts.length > 0, posts: posts.map(decP),
+      offerOpen: !!curRaw, cur, stageView: s.stage === 'view', stageConfirm: s.stage === 'confirm',
+      toConfirm: () => this.setState({ stage: 'confirm', sure: false }),
+      toSure: () => this.setState({ sure: true }),
+      keep: () => this.setState({ stage: 'view', sure: false }),
+      sure: s.sure, notSure: !s.sure, busy: s.busy, busyAttr: s.busy ? 'true' : 'false',
+      confirmTitle: s.sure ? 'Er du helt sikker?' : 'Trekke tilbudet?',
+      confirmBody: s.sure ? 'Du kan ikke angre. Vil du ha jobben, må du sende nytt tilbud.' : ((curRaw ? curRaw.who : '') + ' får vite at du ikke kan ta jobben.'),
+      finishLabel: s.busy ? 'Trekker …' : 'Trekk tilbudet nå',
+      finish: () => {
+        if (s.busy) return;
+        this.setState({ busy: true });
+        this._b = setTimeout(() => {
+          this.setState({ busy: false, openId: null, stage: 'view', sure: false, offers: this.state.offers.map((x) => (x.id === s.openId ? { ...x, status: 'trukket' } : x)) });
+          this.flash('Tilbudet er trukket', 'i-undo');
+        }, 900);
+      },
+      postOpen: !!curPRaw, curP: curPRaw ? decP(curPRaw) : { title: '' },
+      info: s.info, openInfo: () => this.setState({ info: true }),
+      closeSheet: () => this.setState({ openId: null, postId: null, info: false, stage: 'view', sure: false }),
+      toast: s.toast, toastIcon: s.toastIcon,
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>MinNabo 2027 – Lokale partnere</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mn27.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&amp;family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E6E6E1}
+a{color:var(--ink)}
+.pt-logo{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font:700 18px/1 var(--fd);letter-spacing:-.02em;flex:none}
+.pt-logo.s44{width:44px;height:44px;border-radius:14px;font-size:15.5px}
+.pt-logo.s40{width:40px;height:40px;border-radius:12px;font-size:14px}
+.pt-logo.s72{width:72px;height:72px;border-radius:22px;font-size:25px}
+.tn-g{background:#E3EAD9;color:#33461F}.tn-b{background:#DCE6EE;color:#1F3C55}.tn-c{background:#EEE3DA;color:#5A3A24}.tn-d{background:#E3E1EC;color:#37325A}.tn-e{background:#EDE7D6;color:#4F4320}.tn-f{background:#DBE8E4;color:#1E463D}.tn-h{background:#EDDFE3;color:#5A2B39}
+.pt-kind{display:inline-flex;align-items:center;gap:5px;font:600 12.5px/1 var(--fb);color:var(--lime-d);white-space:nowrap}
+.pt-kind .i{width:14px;height:14px}
+.pt-kind.mute{color:var(--mute)}
+
+.pt-intro{padding:0 20px;margin-top:2px;font:400 15.5px/1.45 var(--fb);color:var(--mute)}
+.pt-give{position:relative;margin:16px 20px 0;padding:18px;border-radius:24px;background:var(--ink);color:#fff;display:flex;align-items:center;gap:14px;text-decoration:none}
+.phone a.pt-give,.phone a.pt-give:hover{color:#fff}
+.pt-give .n{font:700 30px/1 var(--fd);letter-spacing:-.03em;color:var(--lime)}
+.pt-give .t{margin-top:6px;font:400 14px/1.35 var(--fb);color:rgba(255,255,255,.75)}
+.pt-give .go{margin-left:auto;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.1);display:grid;place-items:center;flex:none}
+.pt-give .go .i{width:18px;height:18px}
+
+.pt-chips{margin-top:20px}
+.pt-sec{margin-top:28px}
+.pt-sec .sec small{font:500 13px/1 var(--fb);color:var(--mute)}
+.pt-col{padding:0 20px;display:flex;flex-direction:column;gap:12px}
+
+/* hovedpartner card */
+.pt-hc{position:relative;background:#fff;border-radius:24px;box-shadow:var(--sh-1);padding:16px;display:flex;flex-direction:column;gap:14px}
+.pt-hh{display:flex;align-items:center;gap:12px}
+.pt-hh .nm{flex:1;min-width:0}
+.pt-hh b{display:block;font:600 17px/1.2 var(--fb);letter-spacing:-.01em;color:var(--ink)}
+.pt-hh .m{display:flex;align-items:center;gap:6px;margin-top:5px;font:400 13.5px/1.2 var(--fb);color:var(--mute)}
+.pt-hh .m .sep{opacity:.6}
+.pt-offer{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:16px;background:var(--ink);color:#fff}
+.pt-offer .gi{width:34px;height:34px;border-radius:50%;background:var(--lime);color:var(--ink);display:grid;place-items:center;flex:none}
+.pt-offer .gi .i{width:17px;height:17px}
+.pt-offer b{display:block;font:600 14.5px/1.25 var(--fb);text-wrap:balance}
+.pt-offer small{display:block;margin-top:3px;font:400 12.5px/1.3 var(--fb);color:rgba(255,255,255,.7)}
+.pt-hf{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.pt-thx{position:relative;z-index:2;height:40px;padding:0 14px 0 12px;border-radius:20px;border:0;background:var(--fill);display:inline-flex;align-items:center;gap:7px;font:600 13.5px/1 var(--fb);color:var(--ink);cursor:pointer}
+.pt-thx .i{width:18px;height:18px}
+.pt-thx.on{background:var(--danger-t)}
+.pt-thx.on .i{color:var(--red)}
+.pt-see{display:inline-flex;align-items:center;gap:4px;font:600 14px/1 var(--fb);color:var(--ink)}
+.pt-see .i{width:16px;height:16px}
+
+/* helter */
+.pt-grid{padding:0 20px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pt-he{position:relative;background:#fff;border-radius:22px;box-shadow:var(--sh-1);padding:14px;display:flex;flex-direction:column;gap:10px;border:0;text-align:left;cursor:pointer;min-height:184px}
+.pt-he b{font:600 15px/1.25 var(--fb);color:var(--ink)}
+.pt-he p{font:400 13px/1.35 var(--fb);color:var(--mute);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.pt-he .ft{margin-top:auto;display:flex;align-items:center;gap:5px;font:500 12.5px/1 var(--fb);color:var(--mute)}
+.pt-he .ft .i{width:15px;height:15px}
+.pt-he .ft .i.on{color:var(--red)}
+
+/* support list */
+.pt-list .r .rb span{color:var(--mute)}
+
+/* become partner */
+.pt-join{margin:30px 20px 0;background:#fff;border-radius:24px;box-shadow:var(--sh-1);padding:20px}
+.pt-join h2{font:700 22px/1.15 var(--fd);letter-spacing:-.03em;color:var(--ink)}
+.pt-join > p{margin-top:6px;font:400 14.5px/1.45 var(--fb);color:var(--mute)}
+.pt-tiers{list-style:none;margin:16px 0 0;padding:0}
+.pt-tiers li{display:flex;align-items:center;gap:12px;padding:12px 0}
+.pt-tiers li + li{box-shadow:inset 0 1px 0 var(--line2)}
+.pt-tiers .no{width:28px;height:28px;border-radius:50%;background:var(--fill);display:grid;place-items:center;font:700 13px/1 var(--fb);color:var(--ink);flex:none}
+.pt-tiers li:first-child .no{background:var(--ink);color:var(--lime)}
+.pt-tiers .tb{flex:1;min-width:0}
+.pt-tiers .tb b{display:block;font:600 15px/1.2 var(--fb);color:var(--ink)}
+.pt-tiers .tb span{display:block;margin-top:3px;font:400 13px/1.3 var(--fb);color:var(--mute)}
+.pt-tiers .pr{font:700 15px/1 var(--fd);color:var(--ink);white-space:nowrap;text-align:right}
+.pt-tiers .pr small{display:block;margin-top:3px;font:400 11.5px/1 var(--fb);color:var(--mute)}
+.phone a.pt-cta,.phone a.pt-cta:hover{color:#fff}
+.pt-rule{display:flex;gap:8px;align-items:flex-start;margin:16px 24px 0;font:400 13px/1.45 var(--fb);color:var(--mute)}
+.pt-rule .i{width:16px;height:16px;flex:none;margin-top:1px}
+
+/* sheet */
+.pt-sh{display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:6px}
+.pt-sh h2{margin-top:14px}
+.pt-sh p{margin-top:8px;font:400 15px/1.45 var(--fb);color:var(--ink2)}
+.pt-two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.pt-two .b{height:52px}
+.pt-rules{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:16px}
+.pt-rules li{display:flex;gap:14px;align-items:flex-start}
+.pt-rules b{display:block;font:600 15px/1.3 var(--fb);color:var(--ink)}
+.pt-rules span.d{display:block;margin-top:3px;font:400 14px/1.4 var(--fb);color:var(--mute)}
+</style>
+</helmet>
+<div class="phone" style="width: 390px; height: 844px">
+  <div class="scroll">
+    <header class="navbar">
+      <a class="ib" href="Fellesskap.dc.html" aria-label="Tilbake"><i class="i i-back"></i></a>
+      <div class="title">Lokale partnere</div>
+      <button class="ib" onClick="{{openRules}}" aria-label="Slik fungerer partnere"><i class="i i-info"></i></button>
+    </header>
+
+    <p class="pt-intro">Bedriftene som holder MinNabo gratis i Lillehammer.</p>
+    <a class="pt-give" href="Foreninger.dc.html">
+      <div><div class="n">43 000 kr</div><div class="t">gitt videre til lag og foreninger</div></div>
+      <span class="go"><i class="i i-right"></i></span>
+    </a>
+
+    <nav class="rail pt-chips" role="radiogroup" aria-label="Bransje">
+      <sc-for list="{{cats}}" as="c" hint-placeholder-count="6">
+        <button class="{{c.cls}}" role="radio" aria-checked="{{c.sel}}" onClick="{{c.pick}}">{{c.label}}</button>
+      </sc-for>
+    </nav>
+
+    <sc-if value="{{hasMain}}" hint-placeholder-val="{{ true }}">
+      <section class="pt-sec" aria-labelledby="pt-h1">
+        <div class="sec"><h2 id="pt-h1">Hovedpartnere</h2><small>Maks 4 i Innlandet</small></div>
+        <div class="pt-col">
+          <sc-for list="{{mains}}" as="m" hint-placeholder-count="2">
+            <article class="pt-hc">
+              <a class="li-link" href="Partner.dc.html" aria-label="{{m.aria}}"></a>
+              <div class="pt-hh">
+                <span class="{{m.logoCls}}" aria-hidden="true">{{m.mono}}</span>
+                <div class="nm"><b>{{m.name}}</b><span class="m"><span class="pt-kind"><i class="i i-verified"></i>Hovedpartner</span><span class="sep">·</span>{{m.cat}}</span></div>
+              </div>
+              <div class="pt-offer">
+                <span class="gi"><i class="i i-gift"></i></span>
+                <div style="min-width: 0"><b>{{m.offer}}</b><small>{{m.offerSub}}</small></div>
+              </div>
+              <div class="pt-hf">
+                <button class="{{m.thxCls}}" aria-pressed="{{m.thxSel}}" onClick="{{m.thank}}" aria-label="{{m.thxAria}}"><i class="i {{m.thxIcon}}"></i>{{m.thxN}}</button>
+                <span class="pt-see">Se bedriften<i class="i i-right"></i></span>
+              </div>
+            </article>
+          </sc-for>
+        </div>
+      </section>
+    </sc-if>
+
+    <sc-if value="{{hasHeroes}}" hint-placeholder-val="{{ true }}">
+      <section class="pt-sec" aria-labelledby="pt-h2">
+        <div class="sec"><h2 id="pt-h2">Lokale helter</h2><small>Ekstra innsats lokalt</small></div>
+        <div class="pt-grid">
+          <sc-for list="{{heroes}}" as="h" hint-placeholder-count="3">
+            <button class="pt-he" onClick="{{h.open}}" aria-label="{{h.aria}}">
+              <span class="{{h.logoCls}}" aria-hidden="true">{{h.mono}}</span>
+              <b>{{h.name}}</b>
+              <p>{{h.line}}</p>
+              <span class="ft"><i class="i {{h.icon}}"></i>{{h.thx}}</span>
+            </button>
+          </sc-for>
+        </div>
+      </section>
+    </sc-if>
+
+    <sc-if value="{{hasSup}}" hint-placeholder-val="{{ true }}">
+      <section class="pt-sec" aria-labelledby="pt-h3">
+        <div class="sec"><h2 id="pt-h3">Lokale støttespillere</h2><small>{{supCount}}</small></div>
+        <div class="px">
+          <div class="group pt-list">
+            <sc-for list="{{sups}}" as="s" hint-placeholder-count="6">
+              <button class="r" onClick="{{s.open}}"><span class="{{s.logoCls}}" aria-hidden="true">{{s.mono}}</span><span class="rb"><b>{{s.name}}</b><span>{{s.meta}}</span></span><i class="i i-right chev"></i></button>
+            </sc-for>
+          </div>
+        </div>
+      </section>
+    </sc-if>
+
+    <sc-if value="{{none}}" hint-placeholder-val="{{ false }}">
+      <div class="empty" style="padding: 40px 32px 10px">
+        <div class="ei"><i class="i i-building"></i></div>
+        <h3 class="t-h3">Ingen partnere her ennå</h3>
+        <p class="t-small mute">Kjenner du en bedrift i {{catName}}? Tips dem om MinNabo.</p>
+        <button class="b b-white b-sm" onClick="{{allCats}}" style="margin-top: 6px">Vis alle</button>
+      </div>
+    </sc-if>
+
+    <section class="pt-join" aria-labelledby="pt-jn">
+      <h2 id="pt-jn">Driver du en bedrift?</h2>
+      <p>Bli synlig for naboene i kommunen – og støtt lokale lag.</p>
+      <ul class="pt-tiers">
+        <li><span class="no">1</span><span class="tb"><b>Hovedpartner</b><span>Stort kort øverst · maks 4</span></span><span class="pr">5 000 kr<small>per mnd</small></span></li>
+        <li><span class="no">2</span><span class="tb"><b>Lokale helter</b><span>Eget kort med tekst</span></span><span class="pr">1 700 kr<small>per mnd</small></span></li>
+        <li><span class="no">3</span><span class="tb"><b>Lokal støttespiller</b><span>Navn, logo og lenke</span></span><span class="pr">600 kr<small>per mnd</small></span></li>
+      </ul>
+      <p class="t-cap mute" style="margin-top: 4px">Alle priser eks. mva.</p>
+      <a class="b b-ink b-full pt-cta" href="https://minnaboapp.no" style="margin-top: 16px" aria-label="Bli partner. Åpner minnaboapp.no">Bli partner<i class="i i-arrowur" style="width: 18px; height: 18px"></i></a>
+    </section>
+    <p class="pt-rule"><i class="i i-shield"></i>Partnere betaler for synlighet her – aldri for plass i søket.</p>
+    <div class="pad-tab"></div>
+  </div>
+
+  <sc-if value="{{toast}}" hint-placeholder-val="{{ false }}">
+    <div class="toast" role="status"><i class="i i-heartf" style="color: #FF6B5E"></i><span class="grow">{{toast}}</span></div>
+  </sc-if>
+
+  <nav class="tabbar" aria-label="Hovedmeny">
+    <a href="Hjem.dc.html"><span class="ti"><i class="i i-home"></i></span>Hjem</a>
+    <a href="Fellesskap.dc.html" class="on" aria-current="page"><span class="ti"><i class="i i-users"></i></span>Fellesskap</a>
+    <a href="LeggUtValg.dc.html" aria-label="Legg ut"><span class="plus"><i class="i i-plus"></i></span></a>
+    <a href="Meldinger.dc.html" aria-label="Meldinger, 6 uleste"><span class="ti"><i class="i i-msg"></i><b class="bd">6</b></span>Meldinger</a>
+    <a href="Meg.dc.html"><span class="ti"><span class="me">MH</span></span>Meg</a>
+  </nav>
+
+  <!-- bedrift -->
+  <sc-if value="{{selOpen}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{close}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="pt-sn">
+      <div class="grab"></div>
+      <div class="pt-sh">
+        <span class="{{sel.logoCls}}" aria-hidden="true">{{sel.mono}}</span>
+        <h2 id="pt-sn" class="t-h2">{{sel.name}}</h2>
+        <span class="{{sel.kindCls}}" style="margin-top: 8px"><i class="i i-verified"></i>{{sel.kind}}</span>
+        <p>{{sel.line}}</p>
+      </div>
+      <div class="group" style="margin-top: 18px; box-shadow: inset 0 0 0 1px #E9E9E6">
+        <div class="r"><i class="i i-globe"></i><span class="rb"><b>{{sel.web}}</b><span>Nettside</span></span></div>
+        <div class="r"><i class="i i-mappin"></i><span class="rb"><b>{{sel.place}}</b><span>Område</span></span></div>
+      </div>
+      <div class="pt-two">
+        <button class="{{sel.thxBtn}}" aria-pressed="{{sel.thxSel}}" onClick="{{sel.thank}}"><i class="i {{sel.thxIcon}}"></i>{{sel.thxLabel}}</button>
+        <a class="b b-ink pt-cta" href="https://minnaboapp.no" aria-label="Besøk nettsiden. Åpner i nettleseren">Nettside<i class="i i-arrowur" style="width: 18px; height: 18px"></i></a>
+      </div>
+      <p class="t-cap mute" style="text-align: center; margin-top: 12px">{{sel.thxCount}}</p>
+    </div>
+  </sc-if>
+
+  <!-- regler -->
+  <sc-if value="{{rulesOpen}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{close}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="pt-rh">
+      <div class="grab"></div>
+      <div class="sheet-h"><h2 id="pt-rh" class="t-h2">Slik fungerer partnere</h2><button class="ib fill" onClick="{{close}}" aria-label="Lukk"><i class="i i-x" style="width: 18px; height: 18px"></i></button></div>
+      <ul class="pt-rules">
+        <li><span class="th s40"><i class="i i-search"></i></span><span><b>Aldri betalt plass i søket</b><span class="d">Oppdrag sorteres likt for alle. Partnere vises bare i Fellesskap.</span></span></li>
+        <li><span class="th s40"><i class="i i-verified"></i></span><span><b>Verifiserte bedrifter</b><span class="d">Org.nr. sjekkes mot Enhetsregisteret.</span></span></li>
+        <li><span class="th s40"><i class="i i-hand"></i></span><span><b>Penger til lag og foreninger</b><span class="d">En del av inntektene gis videre lokalt – åpent, med beløp og mottaker.</span></span></li>
+      </ul>
+      <button class="b b-ink b-full" style="margin-top: 22px" onClick="{{close}}">Skjønner</button>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { cat: 'alle', sel: null, rules: false, thanked: {}, toast: null }; }
+  componentWillUnmount() { clearTimeout(this._t); }
+  flash(m) { clearTimeout(this._t); this.setState({ toast: m }); this._t = setTimeout(() => this.setState({ toast: null }), 2400); }
+  data() {
+    if (this._D) return this._D;
+    const CATS = [['alle', 'Alle'], ['bygg', 'Bygg og hus'], ['hage', 'Hage'], ['mat', 'Mat og kafé'], ['sport', 'Sport og fritid'], ['tjen', 'Tjenester']];
+    const MAIN = [
+      { id: 'fhf', name: 'Fåberg Hage og Fritid', mono: 'FH', tone: 'g', cat: 'hage', catL: 'Hage', place: 'Fåberg', offer: 'Lån tilhengeren gratis i 3 timer', offerSub: 'Når du rydder hagen for en nabo', n: 47 },
+      { id: 'fjb', name: 'Fjellbygg AS', mono: 'FB', tone: 'b', cat: 'bygg', catL: 'Bygg og rehab', place: 'Lillehammer', offer: '10 % på materialer til dugnad', offerSub: 'Si at du kommer fra MinNabo', n: 31 },
+    ];
+    const HEROES = [
+      { id: 'bis', name: 'Bakeriet i Storgata', mono: 'BS', tone: 'e', cat: 'mat', catL: 'Bakeri', place: 'Sentrum', line: 'Spanderer boller på alle dugnadene i nabolaget.', web: 'bakerietistorgata.no', n: 23 },
+      { id: 'svf', name: 'Sykkel­verkstedet Fåberg', mono: 'SF', tone: 'f', cat: 'sport', catL: 'Sykkelverksted', place: 'Fåberg', line: 'Gratis sjekk av barnesykler hver vår.', web: 'sykkelverkstedet.no', n: 12 },
+      { id: 'rv', name: 'Rørlegger Vingrom', mono: 'RV', tone: 'd', cat: 'bygg', catL: 'Rørlegger', place: 'Vingrom', line: 'Holder vannposten på idrettsplassen i gang – gratis.', web: 'rorleggervingrom.no', n: 8 },
+      { id: 'vbd', name: 'Vingrom Bil og Dekk', mono: 'VB', tone: 'c', cat: 'tjen', catL: 'Bilverksted', place: 'Vingrom', line: 'Sjekker dekkene gratis for eldre før vinteren.', web: 'vingrombil.no', n: 15 },
+    ];
+    const SUP = [
+      { id: 'kl', name: 'Kafé Lykkja', mono: 'KL', tone: 'c', cat: 'mat', catL: 'Kafé', place: 'Sentrum', web: 'kafelykkja.no' },
+      { id: 'hn', name: 'Hagesenteret Nordre Ål', mono: 'HN', tone: 'g', cat: 'hage', catL: 'Hagesenter', place: 'Nordre Ål', web: 'hagesenteret.no' },
+      { id: 'rs', name: 'Regnskapskontoret Søre Ål', mono: 'RS', tone: 'b', cat: 'tjen', catL: 'Regnskap', place: 'Søre Ål', web: 'regnskapsoreal.no' },
+      { id: 'ev', name: 'Elektro Vingrom', mono: 'EV', tone: 'd', cat: 'bygg', catL: 'Elektriker', place: 'Vingrom', web: 'elektrovingrom.no' },
+      { id: 'ml', name: 'Malermester Lie', mono: 'ML', tone: 'h', cat: 'bygg', catL: 'Maler', place: 'Fåberg', web: 'malermesterlie.no' },
+      { id: 'bb', name: 'Blomsterbua', mono: 'BB', tone: 'h', cat: 'tjen', catL: 'Blomster og gaver', place: 'Sentrum', web: 'blomsterbua.no' },
+      { id: 'ls', name: 'Lillehammer Sport', mono: 'LS', tone: 'f', cat: 'sport', catL: 'Sportsbutikk', place: 'Sentrum', web: 'lillehammersport.no' },
+    ];
+    this._D = { CATS, MAIN, HEROES, SUP };
+    return this._D;
+  }
+  renderVals() {
+    const D = this.data(), S = this.state;
+    const inCat = (x) => S.cat === 'alle' || x.cat === S.cat;
+    const n = (x) => x.n + (S.thanked[x.id] ? 1 : 0);
+    const thank = (x) => () => {
+      const t = Object.assign({}, S.thanked); const on = !t[x.id]; t[x.id] = on;
+      this.setState({ thanked: t });
+      if (on) this.flash('Takk sendt til ' + x.name.replace('\u00ad', ''));
+    };
+    const all = D.MAIN.map((x) => Object.assign({ kind: 'Hovedpartner' }, x)).concat(D.HEROES.map((x) => Object.assign({ kind: 'Lokal helt' }, x)), D.SUP.map((x) => Object.assign({ kind: 'Lokal støttespiller', n: 0 }, x)));
+    const sel = all.find((x) => x.id === S.sel);
+    const mains = D.MAIN.filter(inCat), heroes = D.HEROES.filter(inCat), sups = D.SUP.filter(inCat);
+    const catName = (D.CATS.find((c) => c[0] === S.cat) || ['', ''])[1].toLowerCase();
+    return {
+      cats: D.CATS.map((c) => ({ label: c[1], cls: 'chip' + (S.cat === c[0] ? ' on' : ''), sel: S.cat === c[0] ? 'true' : 'false', pick: () => this.setState({ cat: c[0] }) })),
+      hasMain: mains.length > 0, hasHeroes: heroes.length > 0, hasSup: sups.length > 0,
+      none: !mains.length && !heroes.length && !sups.length, catName: catName,
+      allCats: () => this.setState({ cat: 'alle' }),
+      mains: mains.map((m) => ({ name: m.name, mono: m.mono, logoCls: 'pt-logo tn-' + m.tone, cat: m.catL, offer: m.offer, offerSub: m.offerSub,
+        aria: m.name + ', hovedpartner. ' + m.offer,
+        thxCls: 'pt-thx' + (S.thanked[m.id] ? ' on' : ''), thxSel: S.thanked[m.id] ? 'true' : 'false', thxIcon: S.thanked[m.id] ? 'i-heartf' : 'i-heart',
+        thxN: n(m) + ' takk', thxAria: (S.thanked[m.id] ? 'Du har takket. ' : 'Takk ') + m.name + ', ' + n(m) + ' naboer har takket', thank: thank(m) })),
+      heroes: heroes.map((h) => ({ name: h.name, mono: h.mono, logoCls: 'pt-logo s44 tn-' + h.tone, line: h.line, thx: n(h) + ' takk', icon: S.thanked[h.id] ? 'i-heartf on' : 'i-heart',
+        aria: h.name.replace('\u00ad', '') + ', lokal helt. ' + h.line, open: () => this.setState({ sel: h.id }) })),
+      sups: sups.map((s) => ({ name: s.name, mono: s.mono, logoCls: 'pt-logo s40 tn-' + s.tone, meta: s.catL + ' · ' + s.place, open: () => this.setState({ sel: s.id }) })),
+      supCount: sups.length + (sups.length === 1 ? ' bedrift' : ' bedrifter'),
+      selOpen: !!sel,
+      sel: sel ? { name: sel.name.replace('\u00ad', ''), mono: sel.mono, logoCls: 'pt-logo s72 tn-' + sel.tone, kind: sel.kind, kindCls: 'pt-kind' + (sel.kind === 'Lokal støttespiller' ? ' mute' : ''),
+        line: sel.line || (sel.catL + ' i ' + sel.place + '. Støtter MinNabo og lokale lag.'), web: sel.web || '', place: sel.place + ', Lillehammer',
+        thxBtn: 'b b-white' + (S.thanked[sel.id] ? ' on' : ''), thxSel: S.thanked[sel.id] ? 'true' : 'false', thxIcon: S.thanked[sel.id] ? 'i-heartf' : 'i-heart', thxLabel: S.thanked[sel.id] ? 'Takket' : 'Takk',
+        thxCount: n(sel) ? n(sel) + (n(sel) === 1 ? ' nabo har takket' : ' naboer har takket') : 'Bli den første som takker', thank: thank(sel) }
+        : { name: '', mono: '', logoCls: 'pt-logo', kind: '', kindCls: 'pt-kind', line: '', web: '', place: '', thxBtn: 'b b-white', thxSel: 'false', thxIcon: 'i-heart', thxLabel: 'Takk', thxCount: '', thank: () => {} },
+      rulesOpen: S.rules, openRules: () => this.setState({ rules: true }),
+      close: () => this.setState({ sel: null, rules: false }),
+      toast: S.toast,
+    };
+  }
+}
+</script>
+</body>
+</html>

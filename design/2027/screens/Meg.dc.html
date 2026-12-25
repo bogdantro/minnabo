@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>MinNabo 2027 – Meg</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mn27.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&amp;family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E6E6E1}
+a{color:#0A1740}a:hover{color:#065C8F}
+.mg-pro{display:flex;align-items:center;gap:14px;padding:18px;text-decoration:none;color:var(--ink)}
+.mg-name{display:flex;align-items:center;gap:7px;font:600 19px/1.2 var(--fb);letter-spacing:-.02em}
+.mg-meta{display:flex;align-items:center;gap:5px;font:400 14px/1.3 var(--fb);color:var(--mute)}
+.mg-meta .i{width:14px;height:14px;color:var(--ink)}
+.mg-done{display:flex;align-items:center;gap:12px;min-height:52px;padding:0 18px;text-decoration:none;color:var(--ink);box-shadow:inset 0 1px 0 var(--line2);font:500 14.5px/1.2 var(--fb)}
+.mg-done .bar{width:64px;flex:none}
+.mg-done .bar > i{width:83%}
+.mg-done .chev{width:18px;height:18px;color:var(--soft);flex:none}
+.mg-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:0 20px}
+.mg-tile{display:flex;flex-direction:column;align-items:flex-start;gap:14px;padding:16px;border-radius:var(--r-l);background:#fff;box-shadow:var(--sh-1);text-decoration:none;color:var(--ink)}
+.mg-tile .i{width:22px;height:22px}
+.mg-tile b{display:block;font:600 15.5px/1.25 var(--fb);letter-spacing:-.01em}
+.mg-tile small{display:block;font:400 13px/1.3 var(--fb);color:var(--mute);margin-top:3px}
+.mg-tile small.hot{color:var(--ink);font-weight:600}
+</style>
+</helmet>
+<div class="phone" style="width: 390px; height: 844px">
+  <div class="scroll">
+    <header class="hdr">
+      <h1>Meg</h1>
+      <div class="acts">
+        <a href="Varsler.dc.html" class="ib card" aria-label="Varsler, 2 nye"><i class="i i-bell"></i><span class="dot"></span></a>
+      </div>
+    </header>
+
+    <!-- profile -->
+    <div class="px" style="margin-top: 6px">
+      <div class="group">
+        <a href="Profil.dc.html" class="mg-pro" aria-label="Mari Haugen, verifisert med Vipps. Se profilen din">
+          <span class="av av-me s56">MH</span>
+          <span class="grow col" style="gap: 5px">
+            <span class="mg-name">Mari Haugen<span class="vchk" aria-hidden="true"><i class="i i-check"></i></span></span>
+            <span class="mg-meta"><i class="i i-star"></i>{{metaLine}}</span>
+          </span>
+          <i class="i i-right" style="width: 18px; height: 18px; color: #9095A3"></i>
+        </a>
+        <a href="RedigerProfil.dc.html" class="mg-done" aria-label="Fullfør profilen, 83 prosent ferdig">
+          <span class="grow">Fullfør profilen</span>
+          <span class="bar"><i></i></span>
+          <span class="mute" style="font-size: 13.5px">83 %</span>
+          <i class="i i-right chev"></i>
+        </a>
+      </div>
+    </div>
+
+    <!-- availability -->
+    <sc-if value="{{canHelp}}" hint-placeholder-val="{{ true }}">
+      <div class="px" style="margin-top: 12px">
+        <div class="group">
+          <div class="r">
+            <i class="i i-hand"></i>
+            <span class="rb"><b>Tilgjengelig for småjobber</b><sc-if value="{{availOff}}" hint-placeholder-val="{{ false }}"><span>Du er skjult som hjelper</span></sc-if></span>
+            <button class="{{availCls}}" role="switch" aria-checked="{{availOn}}" aria-label="Tilgjengelig for småjobber" onClick="{{toggleAvail}}"></button>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+
+    <!-- shortcuts -->
+    <div class="mg-tiles" style="margin-top: 24px">
+      <a class="mg-tile" href="MineOppforinger.dc.html"><i class="i i-clip"></i><span><b>Mine oppføringer</b><small class="hot">3 nye tilbud</small></span></a>
+      <a class="mg-tile" href="MineAvtaler.dc.html"><i class="i i-cal"></i><span><b>Mine avtaler</b><small>I morgen 10:00</small></span></a>
+      <a class="mg-tile" href="Lagrede.dc.html"><i class="i i-heart"></i><span><b>Lagrede</b><small>8 lagret</small></span></a>
+      <a class="mg-tile" href="AretDitt.dc.html"><i class="i i-sparkle"></i><span><b>Året ditt</b><small>2026 er klart</small></span></a>
+    </div>
+
+    <!-- groups -->
+    <section aria-labelledby="h-home">
+      <h2 class="glabel" id="h-home">Hjem og naboer</h2>
+      <div class="px"><div class="group">
+        <a href="Husstand.dc.html" class="r"><i class="i i-home"></i><span class="rb"><b>Husstand</b></span><i class="i i-right chev"></i></a>
+        <a href="AvtaltSum.dc.html" class="r"><i class="i i-chart"></i><span class="rb"><b>Avtalt sum i år</b></span><i class="i i-right chev"></i></a>
+        <a href="Utlan.dc.html" class="r"><i class="i i-package"></i><span class="rb"><b>Utlån</b></span><i class="i i-right chev"></i></a>
+        <sc-if value="{{followsYouth}}" hint-placeholder-val="{{ false }}">
+          <a href="Foresatt.dc.html" class="r"><i class="i i-users"></i><span class="rb"><b>Ungdom jeg følger</b></span><span class="rv">1</span><i class="i i-right chev"></i></a>
+        </sc-if>
+        <button class="r" onClick="{{invite}}"><i class="i i-gift"></i><span class="rb"><b>Inviter en nabo</b></span><i class="i i-share chev"></i></button>
+      </div></div>
+    </section>
+
+    <section aria-labelledby="h-trust">
+      <h2 class="glabel" id="h-trust">Tillit og trygghet</h2>
+      <div class="px"><div class="group">
+        <a href="Verifisering.dc.html" class="r"><i class="i i-verified"></i><span class="rb"><b>Verifisering</b></span><span class="rv">Vipps</span><i class="i i-right chev"></i></a>
+        <a href="Sikkerhet.dc.html" class="r"><i class="i i-shield"></i><span class="rb"><b>Trygghetssenter</b></span><i class="i i-right chev"></i></a>
+        <a href="TryggeKontakter.dc.html" class="r"><i class="i i-users"></i><span class="rb"><b>Trygge kontakter</b></span><i class="i i-right chev"></i></a>
+        <a href="Blokkerte.dc.html" class="r"><i class="i i-ban"></i><span class="rb"><b>Blokkerte</b></span><i class="i i-right chev"></i></a>
+        <a href="Personvern.dc.html" class="r"><i class="i i-lock"></i><span class="rb"><b>Personvern</b></span><i class="i i-right chev"></i></a>
+      </div></div>
+    </section>
+
+    <section aria-labelledby="h-set">
+      <h2 class="glabel" id="h-set">Innstillinger</h2>
+      <div class="px"><div class="group">
+        <a href="Varslinger.dc.html" class="r"><i class="i i-bell"></i><span class="rb"><b>Varslinger</b></span><i class="i i-right chev"></i></a>
+        <div class="r">
+          <i class="i i-moon"></i>
+          <span class="rb"><b>Feriemodus</b><sc-if value="{{vacOn}}" hint-placeholder-val="{{ false }}"><span>Oppføringene dine er skjult</span></sc-if></span>
+          <button class="{{vacCls}}" role="switch" aria-checked="{{vacAria}}" aria-label="Feriemodus" onClick="{{toggleVac}}"></button>
+        </div>
+        <a href="EnkelVisning.dc.html" class="r"><i class="i i-eye"></i><span class="rb"><b>Enkel visning</b></span><i class="i i-right chev"></i></a>
+        <a href="Innstillinger.dc.html" class="r"><i class="i i-gear"></i><span class="rb"><b>Konto og innstillinger</b></span><i class="i i-right chev"></i></a>
+        <a href="Hjelp.dc.html" class="r"><i class="i i-info"></i><span class="rb"><b>Hjelp</b></span><i class="i i-right chev"></i></a>
+        <a href="Vilkar.dc.html" class="r"><i class="i i-file"></i><span class="rb"><b>Vilkår</b></span><i class="i i-right chev"></i></a>
+      </div></div>
+    </section>
+
+    <div class="px" style="margin-top: 28px">
+      <div class="group">
+        <button class="r danger" onClick="{{askLogout}}"><i class="i i-logout"></i><span class="rb"><b>Logg ut</b></span></button>
+      </div>
+      <p class="t-cap mute" style="text-align: center; margin-top: 18px">MinNabo 1.3.0</p>
+    </div>
+    <div class="pad-tab"></div>
+  </div>
+
+  <sc-if value="{{logoutOpen}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{cancelLogout}}" aria-label="Lukk"></button>
+    <div class="dialog" role="alertdialog" aria-labelledby="h-logout">
+      <h2 class="t-h3" id="h-logout">Logge ut?</h2>
+      <p class="t-small mute" style="margin-top: 6px">Du logger inn igjen med Vipps.</p>
+      <div style="display: flex; gap: 10px; margin-top: 22px">
+        <button class="b b-fill" style="flex: 1" onClick="{{cancelLogout}}">Avbryt</button>
+        <a href="LoggInn.dc.html" class="b b-danger" style="flex: 1">Logg ut</a>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{toast}}" hint-placeholder-val="{{ false }}">
+    <div class="toast" role="status"><i class="i {{toastIcon}}"></i><span class="grow">{{toast}}</span></div>
+  </sc-if>
+
+  <nav class="tabbar" aria-label="Hovedmeny">
+    <a href="Hjem.dc.html"><span class="ti"><i class="i i-home"></i></span>Hjem</a>
+    <a href="Fellesskap.dc.html"><span class="ti"><i class="i i-users"></i></span>Fellesskap</a>
+    <a href="LeggUtValg.dc.html" aria-label="Legg ut"><span class="plus"><i class="i i-plus"></i></span></a>
+    <a href="Meldinger.dc.html" aria-label="Meldinger, 6 uleste"><span class="ti"><i class="i i-msg"></i><b class="bd">6</b></span>Meldinger</a>
+    <a href="Meg.dc.html" class="on" aria-current="page"><span class="ti"><span class="me">MH</span></span>Meg</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"tilbyrHjelp":{"editor":"boolean","default":true,"section":"Hva vises"},"folgerUngdom":{"editor":"boolean","default":false,"section":"Hva vises"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { avail: true, vac: false, logout: false, toast: '', toastIcon: 'i-check' }; }
+  componentWillUnmount() { clearTimeout(this._t); }
+  flash(msg, icon) {
+    clearTimeout(this._t);
+    this.setState({ toast: msg, toastIcon: icon || 'i-check' });
+    this._t = setTimeout(() => this.setState({ toast: '' }), 2600);
+  }
+  renderVals() {
+    const s = this.state;
+    return {
+      metaLine: '4,9 · 14 jobber' + (s.vac ? ' · på ferie' : ''),
+      canHelp: this.props.tilbyrHjelp ?? true,
+      followsYouth: this.props.folgerUngdom ?? false,
+      availCls: s.avail ? 'tgl on' : 'tgl', availOn: s.avail ? 'true' : 'false', availOff: !s.avail,
+      toggleAvail: () => { const on = !s.avail; this.setState({ avail: on }); this.flash(on ? 'Du er synlig som hjelper' : 'Du er skjult som hjelper', on ? 'i-check' : 'i-eye'); },
+      vacOn: s.vac, vacCls: s.vac ? 'tgl on' : 'tgl', vacAria: s.vac ? 'true' : 'false',
+      toggleVac: () => { const on = !s.vac; this.setState({ vac: on }); this.flash(on ? 'Feriemodus er på' : 'Feriemodus er av', on ? 'i-moon' : 'i-sun'); },
+      invite: () => this.flash('Lenken er kopiert', 'i-copy'),
+      logoutOpen: s.logout,
+      askLogout: () => this.setState({ logout: true }),
+      cancelLogout: () => this.setState({ logout: false }),
+      toast: s.toast, toastIcon: s.toastIcon,
+    };
+  }
+}
+</script>
+</body>
+</html>

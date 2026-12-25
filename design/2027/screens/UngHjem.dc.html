@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>MinNabo 2027 – UngHjem</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mn27.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&amp;family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E6E6E1}
+a{color:#0A1740}a:hover{color:#065C8F}
+.uh-mark{height:30px;padding:0 12px 0 10px;font-size:13px}
+.uh-lock{display:flex;align-items:center;gap:14px;width:100%;min-height:60px;padding:12px 18px;border:0;border-radius:var(--r-l);background:var(--fill);font:inherit;color:var(--ink2);text-align:left;cursor:pointer}
+.uh-lock > .i{width:20px;height:20px;color:var(--mute);flex:none}
+.uh-lock b{font:500 15.5px/1.3 var(--fb);color:var(--ink)}
+.uh-lr{display:flex;align-items:center;gap:14px;padding:12px 0;font:500 15.5px/1.3 var(--fb);color:var(--ink2)}
+.uh-lr + .uh-lr{box-shadow:inset 0 1px 0 var(--line2)}
+.uh-lr .i{width:19px;height:19px;color:var(--mute)}
+.uh-kom{display:flex;gap:8px;flex-wrap:wrap}
+</style>
+</helmet>
+<div class="phone" style="width: 390px; height: 844px">
+  <div class="scroll">
+    <!-- header -->
+    <div style="padding: 58px 20px 0; display: flex; align-items: center; justify-content: space-between">
+      <button class="more" onClick="{{openArea}}" style="color: #0A1740; font-weight: 600; gap: 6px" aria-label="{{areaAria}}"><i class="i i-mappin" style="width: 18px; height: 18px"></i>{{kommune}}<i class="i i-down"></i></button>
+      <div style="display: flex; gap: 8px; align-items: center">
+        <span class="pill white uh-mark"><i class="i i-shield"></i>Ungdomskonto</span>
+        <a href="Varsler.dc.html" class="ib card" aria-label="Varsler, 1 ny"><i class="i i-bell"></i><span class="dot"></span></a>
+      </div>
+    </div>
+    <h1 class="t-h1 px" style="margin-top: 14px">God morgen, Emil</h1>
+    <div class="px" style="margin-top: 18px">
+      <a href="Sok.dc.html" class="search" aria-label="Søk etter oppdrag"><i class="i i-search"></i><span>Søk etter oppdrag</span><i class="i i-sliders" style="color: #63687A"></i></a>
+    </div>
+
+    <!-- up next -->
+    <div class="px" style="margin-top: 16px">
+      <a href="UngMineTilbud.dc.html" class="card dark" style="display: flex; align-items: center; gap: 14px; text-decoration: none; padding: 16px">
+        <div style="width: 52px; height: 56px; border-radius: 14px; background: rgba(255,255,255,.08); display: flex; flex-direction: column; align-items: center; justify-content: center; flex: none">
+          <span style="font: 600 11px/1 'Figtree', sans-serif; color: #B8EE3C; letter-spacing: .04em">LØR</span>
+          <span class="t-num" style="font-size: 22px; line-height: 1.1">26</span>
+        </div>
+        <div style="flex: 1; min-width: 0">
+          <div class="t-cap" style="color: rgba(255,255,255,.6)">Neste avtale · i morgen 10:00</div>
+          <div class="t-title ell" style="margin-top: 4px">Strø trappa hos Grete</div>
+        </div>
+        <i class="i i-right" style="color: rgba(255,255,255,.5)"></i>
+      </a>
+    </div>
+
+    <div class="chips" style="margin-top: 26px" aria-label="Kategorier">
+      <sc-for list="{{cats}}" as="c" hint-placeholder-count="6">
+        <button class="{{c.cls}}" onClick="{{c.pick}}" aria-pressed="{{c.on}}">{{c.label}}</button>
+      </sc-for>
+    </div>
+
+    <section style="margin-top: 30px" aria-labelledby="uh-n">
+      <div class="sec"><h2 id="uh-n">Oppdrag nær deg</h2><a href="SeAlle.dc.html">Se alle<i class="i i-right"></i></a></div>
+      <sc-if value="{{loading}}" hint-placeholder-val="{{ false }}">
+        <div class="px" aria-busy="true" aria-label="Laster oppdrag"><div class="group">
+          <div class="li"><span class="sk" style="width: 48px; height: 48px; border-radius: 14px"></span><div class="lb"><span class="sk" style="width: 70%; height: 16px"></span><span class="sk" style="width: 45%; height: 13px"></span></div></div>
+          <div class="li"><span class="sk" style="width: 48px; height: 48px; border-radius: 14px"></span><div class="lb"><span class="sk" style="width: 60%; height: 16px"></span><span class="sk" style="width: 40%; height: 13px"></span></div></div>
+          <div class="li"><span class="sk" style="width: 48px; height: 48px; border-radius: 14px"></span><div class="lb"><span class="sk" style="width: 65%; height: 16px"></span><span class="sk" style="width: 35%; height: 13px"></span></div></div>
+        </div></div>
+      </sc-if>
+      <sc-if value="{{hasList}}" hint-placeholder-val="{{ true }}">
+        <div class="px"><div class="group">
+          <sc-for list="{{list}}" as="l" hint-placeholder-count="4">
+            <div class="li">
+              <a class="li-link" href="Oppdragsdetaljer.dc.html" aria-label="{{l.aria}}"></a>
+              <span class="th"><i class="i {{l.icon}}"></i></span>
+              <div class="lb">
+                <span class="lt">{{l.title}}</span>
+                <span class="lm">{{l.meta}}</span>
+                <span class="t-small" style="display: flex; align-items: center; gap: 12px; margin-top: 2px"><b style="font-weight: 600">{{l.price}}</b><sc-if value="{{l.hasTag}}" hint-placeholder-val="{{ false }}"><span class="{{l.tagCls}}">{{l.tag}}</span></sc-if></span>
+              </div>
+              <button class="{{l.saveCls}}" onClick="{{l.save}}" aria-label="{{l.saveLabel}}" aria-pressed="{{l.saved}}"><i class="i {{l.heart}}"></i></button>
+            </div>
+          </sc-for>
+        </div></div>
+      </sc-if>
+      <sc-if value="{{empty}}" hint-placeholder-val="{{ false }}">
+        <div class="empty" style="padding-top: 24px">
+          <div class="ei"><i class="i i-search"></i></div>
+          <h3 class="t-h3">{{emptyTitle}}</h3>
+          <p class="t-small mute">Prøv en annen kategori.</p>
+          <button class="b b-white b-sm" onClick="{{resetCat}}" style="margin-top: 6px">Vis alle</button>
+        </div>
+      </sc-if>
+    </section>
+
+    <!-- shortcuts -->
+    <div class="quick" style="margin-top: 16px">
+      <a class="qt" href="LeggUtTilbyr.dc.html"><span class="th s40"><i class="i i-hand"></i></span><span>Tilby hjelp<small>Hva kan du?</small></span></a>
+      <a class="qt" href="UngMineTilbud.dc.html"><span class="th s40"><i class="i i-tag"></i></span><span>Mine tilbud<small>2 venter</small></span></a>
+    </div>
+
+    <!-- locked: one compact row -->
+    <div class="px" style="margin-top: 10px">
+      <button class="uh-lock" onClick="{{openLock}}" aria-haspopup="dialog"><i class="i i-lock"></i><span class="grow"><b>Låst til 18</b></span><span class="t-small mute">Se hva</span><i class="i i-right" style="width: 16px; height: 16px"></i></button>
+    </div>
+
+    <p class="paynote px" style="margin-top: 22px"><i class="i i-shield"></i>Pris og betaling avtales direkte mellom dere. MinNabo håndterer ikke betaling.</p>
+    <div class="pad-tab"></div>
+  </div>
+
+  <sc-if value="{{toast}}" hint-placeholder-val="{{ false }}">
+    <div class="toast" role="status"><i class="i {{toastIcon}}"></i><span class="grow">{{toast}}</span><sc-if value="{{toastLink}}" hint-placeholder-val="{{ false }}"><a href="Lagrede.dc.html">Se lagrede</a></sc-if></div>
+  </sc-if>
+
+  <nav class="tabbar" aria-label="Hovedmeny">
+    <a href="UngHjem.dc.html" class="on" aria-current="page"><span class="ti"><i class="i i-clip"></i></span>Oppdrag</a>
+    <a href="Fellesskap.dc.html"><span class="ti"><i class="i i-users"></i></span>Fellesskap</a>
+    <a href="LeggUtTilbyr.dc.html" aria-label="Tilby hjelp"><span class="plus"><i class="i i-plus"></i></span></a>
+    <a href="Meldinger.dc.html" aria-label="Meldinger, 6 uleste"><span class="ti"><i class="i i-msg"></i><b class="bd">6</b></span>Meldinger</a>
+    <a href="UngProfil.dc.html"><span class="ti"><span class="me">EB</span></span>Meg</a>
+  </nav>
+
+  <!-- locked sheet -->
+  <sc-if value="{{lock}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeSheet}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-label="Låst til 18">
+      <div class="grab"></div>
+      <div class="sheet-h"><h2>Låst til 18</h2></div>
+      <ul style="list-style: none; margin: 0; padding: 0">
+        <li class="uh-lr"><i class="i i-plus"></i>Legge ut egne oppdrag</li>
+        <li class="uh-lr"><i class="i i-users"></i>Se andre som tilbyr hjelp</li>
+        <li class="uh-lr"><i class="i i-msg"></i>Starte samtaler selv</li>
+        <li class="uh-lr"><i class="i i-home"></i>Nabolag</li>
+        <li class="uh-lr"><i class="i i-building"></i>Bedriftskonto</li>
+      </ul>
+      <p class="t-small mute" style="margin-top: 12px">Alt låses opp automatisk når du fyller 18.</p>
+      <button class="b b-ink b-full" onClick="{{closeSheet}}" style="margin-top: 20px">Skjønner</button>
+    </div>
+  </sc-if>
+
+  <!-- area sheet -->
+  <sc-if value="{{area}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeSheet}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-label="Hvor vil du se oppdrag?">
+      <div class="grab"></div>
+      <div class="sheet-h"><h2>Hvor vil du se oppdrag?</h2></div>
+      <div class="uh-kom" role="radiogroup" aria-label="Kommune">
+        <sc-for list="{{kommuner}}" as="k" hint-placeholder-count="4">
+          <button class="{{k.cls}}" role="radio" aria-checked="{{k.checked}}" onClick="{{k.pick}}">{{k.name}}</button>
+        </sc-for>
+      </div>
+      <div class="col gap8" role="radiogroup" aria-label="Hvor langt unna" style="margin-top: 16px">
+        <sc-for list="{{reach}}" as="r" hint-placeholder-count="3">
+          <button class="{{r.cls}}" role="radio" aria-checked="{{r.checked}}" onClick="{{r.pick}}"><span class="{{r.rad}}"></span><span class="ob"><b>{{r.name}}</b><span>{{r.desc}}</span></span></button>
+        </sc-for>
+      </div>
+      <p class="t-cap mute" style="margin: 14px 2px 18px">Vi bruker bare kommunen – aldri adressen din.</p>
+      <button class="b b-ink b-full" onClick="{{applyArea}}">Vis oppdrag</button>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844},"state":{"editor":"enum","options":["oppdrag","laster"],"default":"oppdrag"}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { cat: 'alle', saved: {}, toast: '', toastIcon: 'i-heartf', toastLink: false, area: false, lock: false, kommune: 'Lillehammer', reach: 1, dK: 'Lillehammer', dR: 1 }; }
+  componentWillUnmount() { clearTimeout(this._t); }
+  flash(m, icon, link) { clearTimeout(this._t); this.setState({ toast: m, toastIcon: icon, toastLink: !!link }); this._t = setTimeout(() => this.setState({ toast: '' }), 2600); }
+  renderVals() {
+    const s = this.state, loading = (this.props.state ?? 'oppdrag') === 'laster';
+    const C = [['alle', 'Alle'], ['snomaking', 'Snømåking'], ['handling', 'Handling'], ['dyrepass', 'Dyrepass'], ['data', 'Datahjelp'], ['leksehjelp', 'Leksehjelp'], ['ved', 'Ved']];
+    const match = (l) => s.cat === 'alle' || l.cat === s.cat;
+    const all = [
+      { id: 'n1', cat: 'snomaking', title: 'Måke trappa før kl. 7', place: 'Vingrom', when: 'i morgen tidlig', price: 'ca. 150 kr', urgent: true },
+      { id: 'n2', cat: 'handling', title: 'Handle til eldre nabo', place: 'Søre Ål', when: 'i dag', price: 'ca. 200 kr' },
+      { id: 'n3', cat: 'data', title: 'Koble opp skriver og wifi', place: 'Stampesletta', when: 'man etter 16', price: 'ca. 300 kr', sent: true },
+      { id: 'n4', cat: 'dyrepass', title: 'Passe katten i romjula', place: 'Fåberg', when: '27.–30. des', price: 'Ønsker tilbud' },
+      { id: 'n5', cat: 'ved', title: 'Bære inn ved til boden', place: 'Fåberg', when: 'i morgen', price: 'ca. 250 kr' },
+    ];
+    const list = loading ? [] : all.filter(match).slice(0, 4).map((l) => {
+      const on = !!s.saved[l.id];
+      return {
+        ...l, icon: 'i-' + l.cat, meta: l.place + ' · ' + l.when,
+        hasTag: !!(l.urgent || l.sent), tag: l.sent ? 'Tilbud sendt' : 'Haster', tagCls: l.sent ? 'tag ok' : 'tag urgent',
+        aria: l.title + ', ' + l.place + ', ' + l.when + ', ' + l.price + (l.sent ? ', tilbud sendt' : '') + (l.urgent ? ', haster' : ''),
+        saved: on ? 'true' : 'false', saveCls: on ? 'save on' : 'save', heart: on ? 'i-heartf' : 'i-heart', saveLabel: on ? 'Fjern fra lagrede' : 'Lagre',
+        save: () => { const saved = { ...this.state.saved, [l.id]: !on }; this.setState({ saved }); if (!on) this.flash('Lagret', 'i-heartf', true); else this.flash('Fjernet fra lagrede', 'i-heart', false); },
+      };
+    });
+    const catLabel = (C.find((c) => c[0] === s.cat) || C[0])[1];
+    const K = ['Lillehammer', 'Øyer', 'Gausdal', 'Ringsaker'];
+    const R = [['Bare min kommune', 'Kun ' + s.dK], ['Nabokommuner', s.dK + ' og kommunene rundt'], ['Hele Innlandet', 'Alle kommuner i fylket']];
+    return {
+      loading,
+      kommune: s.kommune, areaAria: 'Område: ' + s.kommune + '. Endre',
+      cats: C.map(([id, label]) => ({ label, on: s.cat === id ? 'true' : 'false', cls: s.cat === id ? 'chip on' : 'chip', pick: () => this.setState({ cat: id }) })),
+      list, hasList: list.length > 0, empty: !loading && list.length === 0,
+      emptyTitle: 'Ingen ' + catLabel.toLowerCase() + ' akkurat nå',
+      resetCat: () => this.setState({ cat: 'alle' }),
+      lock: s.lock, openLock: () => this.setState({ lock: true }),
+      area: s.area, openArea: () => this.setState({ area: true, dK: s.kommune, dR: s.reach }),
+      closeSheet: () => this.setState({ area: false, lock: false }),
+      kommuner: K.map((k) => ({ name: k, checked: s.dK === k ? 'true' : 'false', cls: s.dK === k ? 'chip on' : 'chip', pick: () => this.setState({ dK: k }) })),
+      reach: R.map(([name, desc], i) => ({ name, desc, checked: s.dR === i ? 'true' : 'false', cls: s.dR === i ? 'opt on' : 'opt', rad: s.dR === i ? 'rad on' : 'rad', pick: () => this.setState({ dR: i }) })),
+      applyArea: () => { this.setState({ area: false, kommune: s.dK, reach: s.dR }); this.flash('Viser oppdrag i ' + (s.dR === 2 ? 'hele Innlandet' : s.dK + (s.dR === 1 ? ' og rundt' : '')), 'i-mappin', false); },
+      toast: s.toast, toastIcon: s.toastIcon, toastLink: s.toastLink,
+    };
+  }
+}
+</script>
+</body>
+</html>

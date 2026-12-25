@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>MinNabo 2027 – Personvern</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mn27.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&amp;family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E6E6E1}
+a{color:#0A1740}a:hover{color:#065C8F}
+.pv-li{display:flex;gap:12px;align-items:center;padding:11px 0;font:400 15px/1.35 var(--fb);color:var(--ink2)}
+.pv-li + .pv-li{box-shadow:inset 0 1px 0 var(--line2)}
+.pv-li .i{width:18px;height:18px;flex:none}
+.pv-lab{font:600 13px/1 var(--fb);color:var(--mute);margin:20px 0 4px}
+.pv-log{display:flex;gap:12px;align-items:center;padding:12px 0}
+.pv-log + .pv-log{box-shadow:inset 0 1px 0 var(--line2)}
+.pv-faq{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:8px 0;border:0;background:none;text-align:left;font:500 15.5px/1.3 var(--fb);color:var(--ink);cursor:pointer}
+.pv-faq + .pv-faq{box-shadow:inset 0 1px 0 var(--line2)}
+.pv-ok{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--lime);flex:none}
+.pv-ok .i{width:13px;height:13px}
+.pv-bar.pv-bar{margin-top:6px;height:4px}
+</style>
+</helmet>
+<div class="phone" style="width: 390px; height: 844px">
+  <div class="scroll">
+    <header class="navbar" style="position: sticky; top: 0; background: #F6F6F3">
+      <a class="ib" href="Meg.dc.html" aria-label="Tilbake"><i class="i i-back"></i></a>
+      <div class="title"></div>
+      <span></span>
+    </header>
+
+    <div class="px" style="padding-top: 10px">
+      <h1 class="t-h1">Personvern</h1>
+      <p class="t-body mute" style="margin-top: 6px">Du bestemmer over dataene dine.</p>
+    </div>
+
+    <section class="px" style="margin-top: 24px" aria-label="Synlighet">
+      <div class="group">
+        <button class="r" onClick="{{openSee}}"><i class="i i-eye"></i><span class="rb"><b>Slik ser andre deg</b></span><i class="i i-right chev"></i></button>
+      </div>
+    </section>
+
+    <section style="margin-top: 30px" aria-labelledby="pv-h-ch">
+      <div class="sec"><h2 id="pv-h-ch">Dine valg</h2></div>
+      <div class="px"><div class="group">
+        <div class="r" style="cursor: default"><i class="i i-bell"></i><span class="rb"><b>Tips om oppdrag</b><span>Push og e-post</span></span><button class="{{tipsCls}}" role="switch" onClick="{{toggleTips}}" aria-checked="{{tipsOn}}" aria-label="Tips om oppdrag"></button></div>
+        <div class="r" style="cursor: default"><i class="i i-award"></i><span class="rb"><b>Vis meg på Nabolag</b><span>Blant de mest hjelpsomme</span></span><button class="{{hlCls}}" role="switch" onClick="{{toggleHl}}" aria-checked="{{hlOn}}" aria-label="Vis meg på Nabolag"></button></div>
+      </div></div>
+    </section>
+
+    <section style="margin-top: 30px" aria-labelledby="pv-h-data">
+      <div class="sec"><h2 id="pv-h-data">Dine data</h2></div>
+      <div class="px"><div class="group">
+        <button class="r" onClick="{{startExport}}" aria-label="{{exAria}}">
+          <i class="i i-download"></i>
+          <span class="rb"><b>Last ned dataene mine</b><span aria-live="polite">{{exMeta}}</span>
+            <sc-if value="{{exBusy}}" hint-placeholder-val="{{ false }}"><span class="bar pv-bar"><i style="display: block; {{exBar}}"></i></span></sc-if>
+          </span>
+          <sc-if value="{{exIdle}}" hint-placeholder-val="{{ true }}"><i class="i i-right chev"></i></sc-if>
+          <sc-if value="{{exDone}}" hint-placeholder-val="{{ false }}"><span class="pv-ok as"><i class="i i-check"></i></span></sc-if>
+        </button>
+        <button class="r" onClick="{{openLog}}"><i class="i i-list"></i><span class="rb"><b>Samtykkelogg</b></span><span class="rv">{{logCount}}</span><i class="i i-right chev"></i></button>
+        <button class="r" onClick="{{openFaq}}"><i class="i i-clock"></i><span class="rb"><b>Hvor lenge lagrer vi data?</b></span><i class="i i-right chev"></i></button>
+      </div></div>
+    </section>
+
+    <section class="px" style="margin-top: 16px" aria-label="Konto">
+      <div class="group">
+        <a href="Vilkar.dc.html" class="r"><i class="i i-file"></i><span class="rb"><b>Vilkår for bruk</b></span><i class="i i-right chev"></i></a>
+        <a href="SlettKonto.dc.html" class="r danger"><i class="i i-trash"></i><span class="rb"><b>Slett konto</b></span><i class="i i-right chev"></i></a>
+      </div>
+    </section>
+    <div class="pad-tab"></div>
+  </div>
+
+  <!-- what others see -->
+  <sc-if value="{{seeOpen}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{close}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-label="Slik ser andre deg">
+      <div class="grab"></div>
+      <div class="sheet-h"><h2>Slik ser andre deg</h2></div>
+      <div class="card flat" style="display: flex; align-items: center; gap: 14px">
+        <span class="av s56 av-me">MH<span class="vb"><i class="i i-check"></i></span></span>
+        <div class="grow" style="display: flex; flex-direction: column; gap: 4px">
+          <b class="t-title">Mari Haugen</b>
+          <span class="t-small mute">Nordre Ål, Lillehammer</span>
+          <span style="display: flex; gap: 12px; margin-top: 2px"><span class="tag ok">Verifisert med Vipps</span><span class="stars"><i class="i i-star"></i>4,8</span></span>
+        </div>
+      </div>
+      <p class="pv-lab">Vises for andre</p>
+      <div>
+        <div class="pv-li"><i class="i i-check"></i><span>Navn og profilbilde</span></div>
+        <div class="pv-li"><i class="i i-check"></i><span>Omtrentlig område</span></div>
+        <div class="pv-li"><i class="i i-check"></i><span>Vurderinger</span></div>
+      </div>
+      <p class="pv-lab">Vises aldri</p>
+      <div>
+        <div class="pv-li"><i class="i i-x" style="color: #63687A"></i><span>Adresse, e-post og fødselsnummer</span></div>
+        <div class="pv-li"><i class="i i-lock" style="color: #63687A"></i><span>Telefon, bare for den du har avtale med</span></div>
+      </div>
+      <button class="b b-fill b-full" style="margin-top: 18px" onClick="{{close}}">Lukk</button>
+    </div>
+  </sc-if>
+
+  <!-- consent log -->
+  <sc-if value="{{logOpen}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{close}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-label="Samtykkelogg">
+      <div class="grab"></div>
+      <div class="sheet-h"><h2>Samtykkelogg</h2></div>
+      <div>
+        <sc-for list="{{log}}" as="l" hint-placeholder-count="4">
+          <div class="pv-log"><span class="grow" style="display: flex; flex-direction: column; gap: 3px"><b class="t-title" style="font-size: 15px">{{l.title}}</b><span class="t-small mute">{{l.when}}</span></span><span class="{{l.tag}}">{{l.state}}</span></div>
+        </sc-for>
+      </div>
+      <button class="b b-fill b-full" style="margin-top: 18px" onClick="{{close}}">Lukk</button>
+    </div>
+  </sc-if>
+
+  <!-- retention FAQ -->
+  <sc-if value="{{faqOpen}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{close}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-label="Hvor lenge lagrer vi data?">
+      <div class="grab"></div>
+      <sc-if value="{{faqList}}" hint-placeholder-val="{{ true }}">
+        <div class="sheet-h" style="margin-bottom: 6px"><h2>Hvor lenge lagrer vi data?</h2></div>
+        <div>
+          <sc-for list="{{faq}}" as="f" hint-placeholder-count="16">
+            <button class="pv-faq" onClick="{{f.open}}"><span class="grow">{{f.q}}</span><i class="i i-right" style="width: 18px; height: 18px; color: #63687A"></i></button>
+          </sc-for>
+        </div>
+      </sc-if>
+      <sc-if value="{{faqOne}}" hint-placeholder-val="{{ false }}">
+        <div class="slideL">
+          <button class="more" onClick="{{faqBack}}" style="color: #0A1740; margin-left: -4px"><i class="i i-left"></i>Alle tema</button>
+          <h2 class="t-h2" style="margin-top: 8px">{{faqCur.q}}</h2>
+          <p class="t-body" style="margin-top: 10px; color: #2E3448">{{faqCur.a}}</p>
+          <button class="b b-fill b-full" style="margin-top: 22px" onClick="{{close}}">Lukk</button>
+        </div>
+      </sc-if>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{toast}}" hint-placeholder-val="{{ false }}">
+    <div class="toast" role="status"><i class="i i-check"></i><span class="grow">{{toast}}</span></div>
+  </sc-if>
+
+  <nav class="tabbar" aria-label="Hovedmeny">
+    <a href="Hjem.dc.html"><span class="ti"><i class="i i-home"></i></span>Hjem</a>
+    <a href="Fellesskap.dc.html"><span class="ti"><i class="i i-users"></i></span>Fellesskap</a>
+    <a href="LeggUtValg.dc.html" aria-label="Legg ut"><span class="plus"><i class="i i-plus"></i></span></a>
+    <a href="Meldinger.dc.html" aria-label="Meldinger, 6 uleste"><span class="ti"><i class="i i-msg"></i><b class="bd">6</b></span>Meldinger</a>
+    <a href="Meg.dc.html" class="on" aria-current="page"><span class="ti"><span class="me">MH</span></span>Meg</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+const FAQ = [
+  ['Konto og profil', 'Så lenge du har konto. Når du sletter kontoen, fjernes navn, bilde, telefonnummer, e-postadresse, fødselsdato, profiltekst og vurderingene du har fått med en gang. Bildene dine slettes fra lagringen innen 30 dager.'],
+  ['Det andre fortsatt ser', 'Meldinger, tilbud og avtaler du har vært med på, blir stående hos den andre parten under navnet «Slettet bruker». Vurderinger du har gitt, blir stående uten navnet ditt.'],
+  ['Meldinger og bilder', 'Slettes 24 måneder etter siste melding. Bilder på et avsluttet oppdrag slettes 24 måneder etter siste aktivitet. En melding du sletter selv, fjernes med en gang.'],
+  ['Adresse ved «Del adresse»', 'Slettes en dag etter at du trakk den tilbake, avtalen ble avlyst eller jobben ble ferdig – og senest etter 12 måneder.'],
+  ['Ukas bilde', 'Slettes 12 måneder etter at du sendte det inn, eller med en gang du sletter det.'],
+  ['Søkeord', 'Lagres uten navn – bare ordet og kommunen. Slettes etter 90 dager. «Populære søk» bruker bare de siste 30 dagene.'],
+  ['Oppdrag, tilbud og avtaler', 'Avsluttede oppdrag uten avtale slettes etter 24 måneder. For avtalte jobber beholder vi tittel, pris og tidspunkt så lenge kontoen finnes, fordi vurderingene bygger på dem.'],
+  ['Vurderinger', 'Så lenge den som fikk vurderingen, har konto. Vurderinger som gjelder en ungdomskonto, leses av MinNabo før de vises.'],
+  ['Liker på oppslag', 'Til du tar den tilbake, oppslaget fjernes eller du sletter kontoen.'],
+  ['Spørsmål og svar', 'Så lenge oppføringen finnes, eller til de blir slettet.'],
+  ['Takkekort', 'Så lenge begge har konto.'],
+  ['Dugnad og lån av verktøy', 'Så lenge oppslaget finnes.'],
+  ['Feilrapporter fra appen', 'Slettes etter 90 dager.'],
+  ['Rapporter', 'Slettes 24 måneder etter at de er ferdig behandlet.'],
+  ['Varsler', 'Slettes etter 12 måneder.'],
+  ['Kontoer som ikke brukes', 'En konto som ikke er brukt på 24 måneder, slettes. Du får et varsel i appen 30 dager før.']
+];
+const BASE = [
+  { title: 'Vilkår godtatt', when: '12. mar 2024 kl. 14:02', state: 'Godtatt', tag: 'tag ok' },
+  { title: 'Personvernerklæring lest', when: '12. mar 2024 kl. 14:02', state: 'Lest', tag: 'tag ok' },
+  { title: 'Alder bekreftet (18+)', when: 'Via Vipps · 12. mar 2024', state: 'Bekreftet', tag: 'tag ok' },
+  { title: 'Tips om oppdrag', when: '12. mar 2024 kl. 14:02', state: 'På', tag: 'tag offer' }
+];
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { tips: true, hl: false, sheet: null, faq: -1, ex: 'idle', pct: 0, toast: '', extra: [] }; }
+  componentWillUnmount() { clearInterval(this._i); clearTimeout(this._t); clearTimeout(this._x); }
+  flash(msg) { clearTimeout(this._t); this.setState({ toast: msg }); this._t = setTimeout(() => this.setState({ toast: '' }), 2400); }
+  renderVals() {
+    const s = this.state;
+    const pad = (n) => String(n).padStart(2, '0');
+    const log = s.extra.concat(BASE);
+    const fc = FAQ[s.faq] || FAQ[0];
+    return {
+      tipsCls: 'tgl' + (s.tips ? ' on' : ''), tipsOn: s.tips ? 'true' : 'false',
+      toggleTips: () => {
+        const on = !s.tips, d = new Date();
+        this.setState({ tips: on, extra: [{ title: 'Tips om oppdrag ' + (on ? 'på' : 'av'), when: 'I dag kl. ' + pad(d.getHours()) + ':' + pad(d.getMinutes()), state: on ? 'På' : 'Av', tag: 'tag' }].concat(s.extra) });
+        this.flash('Lagret i samtykkeloggen');
+      },
+      hlCls: 'tgl' + (s.hl ? ' on' : ''), hlOn: s.hl ? 'true' : 'false',
+      toggleHl: () => { const on = !s.hl; this.setState({ hl: on }); this.flash(on ? 'Du kan vises på Nabolag' : 'Du vises ikke på Nabolag'); },
+      log, logCount: String(log.length),
+      exIdle: s.ex === 'idle', exBusy: s.ex === 'busy', exDone: s.ex === 'done',
+      exMeta: s.ex === 'busy' ? 'Forbereder … ' + s.pct + ' %' : s.ex === 'done' ? 'Klar, lagret der du valgte' : 'Profil, avtaler og vurderinger',
+      exBar: 'width: ' + s.pct + '%',
+      exAria: s.ex === 'idle' ? 'Last ned dataene mine' : s.ex === 'busy' ? 'Forbereder eksport' : 'Eksporten er klar',
+      startExport: () => {
+        if (s.ex !== 'idle') return;
+        this.setState({ ex: 'busy', pct: 0 });
+        clearInterval(this._i); clearTimeout(this._x);
+        this._i = setInterval(() => this.setState({ pct: Math.min(90, this.state.pct + 9) }), 180);
+        this._x = setTimeout(() => { clearInterval(this._i); this.setState({ pct: 100, ex: 'done' }); this.flash('Eksporten er klar'); }, 2200);
+      },
+      seeOpen: s.sheet === 'see', logOpen: s.sheet === 'log', faqOpen: s.sheet === 'faq',
+      openSee: () => this.setState({ sheet: 'see' }), openLog: () => this.setState({ sheet: 'log' }),
+      openFaq: () => this.setState({ sheet: 'faq', faq: -1 }),
+      close: () => this.setState({ sheet: null }),
+      faqList: s.faq < 0, faqOne: s.faq >= 0,
+      faq: FAQ.map(([q], i) => ({ q, open: () => this.setState({ faq: i }) })),
+      faqCur: { q: fc[0], a: fc[1] }, faqBack: () => this.setState({ faq: -1 }),
+      toast: s.toast
+    };
+  }
+}
+</script>
+</body>
+</html>

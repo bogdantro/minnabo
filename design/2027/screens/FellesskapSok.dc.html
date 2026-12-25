@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>MinNabo 2027 – Søk i Fellesskap</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mn27.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&amp;family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E6E6E1}
+a{color:#0A1740}a:hover{color:#065C8F}
+.fsk-sec{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:28px 2px 12px}
+.fsk-sec h2{font:600 19px/1.2 var(--fb);letter-spacing:-.02em}
+.fsk-x{width:44px;height:44px;border:0;background:none;display:grid;place-items:center;color:var(--mute);cursor:pointer;flex:none;margin:-10px -8px -10px 0;position:relative;z-index:2}
+.fsk-x .i{width:18px;height:18px}
+.fsk-use{position:absolute;inset:0;z-index:1;border:0;background:none;cursor:pointer;padding:0}
+.fsk-focus{box-shadow:inset 0 0 0 1.5px var(--ink)}
+</style>
+</helmet>
+<div class="phone" style="width: 390px; height: 844px">
+  <div class="scroll">
+    <header class="navbar">
+      <a class="ib" href="Fellesskap.dc.html" aria-label="Tilbake"><i class="i i-back"></i></a>
+      <h1 class="title">Søk i Fellesskap</h1>
+      <span></span>
+    </header>
+    <div class="px" style="padding-top: 8px">
+      <div class="search fsk-focus">
+        <i class="i i-search"></i>
+        <input value="{{q}}" onChange="{{onQ}}" placeholder="Oppslag, arrangementer, lag" aria-label="Søk i Fellesskap">
+        <sc-if value="{{q}}" hint-placeholder-val="{{ true }}"><button class="ib" style="width: 40px; height: 40px; margin-right: -8px" onClick="{{clear}}" aria-label="Tøm søket"><i class="i i-x s18"></i></button></sc-if>
+      </div>
+    </div>
+    <div class="chips" style="margin-top: 14px" role="radiogroup" aria-label="Søk i">
+      <sc-for list="{{scopes}}" as="sc" hint-placeholder-count="6"><button class="{{sc.cls}}" role="radio" aria-checked="{{sc.sel}}" onClick="{{sc.pick}}">{{sc.label}}</button></sc-for>
+    </div>
+
+    <div class="px">
+      <!-- start -->
+      <sc-if value="{{start}}" hint-placeholder-val="{{ false }}">
+        <sc-if value="{{hasRecent}}" hint-placeholder-val="{{ true }}">
+          <div class="fsk-sec"><h2>Nylige søk</h2><button class="more" onClick="{{clearRecent}}">Tøm</button></div>
+          <div class="group">
+            <sc-for list="{{recent}}" as="r" hint-placeholder-count="3">
+              <div class="r" style="cursor: default">
+                <button class="fsk-use" onClick="{{r.use}}" aria-label="{{r.useAria}}"></button>
+                <i class="i i-clock" style="color: #63687A"></i>
+                <span class="rb"><b>{{r.text}}</b></span>
+                <button class="fsk-x" onClick="{{r.remove}}" aria-label="{{r.removeAria}}"><i class="i i-x"></i></button>
+              </div>
+            </sc-for>
+          </div>
+        </sc-if>
+        <div class="fsk-sec"><h2>Populært i Lillehammer</h2></div>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px">
+          <sc-for list="{{popular}}" as="p" hint-placeholder-count="6"><button class="chip" onClick="{{p.use}}">{{p.text}}</button></sc-for>
+        </div>
+        <p class="t-cap mute" style="margin: 26px 2px 0">Finner oppslag, arrangementer, lag, bedrifter og prosjekter.</p>
+      </sc-if>
+
+      <!-- results -->
+      <sc-if value="{{hasResults}}" hint-placeholder-val="{{ true }}">
+        <p class="t-small mute" style="margin: 18px 2px 0">{{hitSummary}}</p>
+        <sc-for list="{{groups}}" as="g" hint-placeholder-count="2">
+          <section>
+            <div class="fsk-sec"><h2>{{g.label}}</h2><span class="t-small mute">{{g.count}}</span></div>
+            <div class="group">
+              <sc-for list="{{g.hits}}" as="h" hint-placeholder-count="2">
+                <a href="{{h.to}}" class="li" aria-label="{{h.aria}}" style="align-items: center">
+                  <span class="th s40"><i class="i {{h.icon}}"></i></span>
+                  <span class="lb"><span class="lt">{{h.title}}</span><span class="lm">{{h.sub}}</span></span>
+                  <i class="i i-right" style="width: 18px; height: 18px; color: #9095A3"></i>
+                </a>
+              </sc-for>
+            </div>
+            <sc-if value="{{g.more}}" hint-placeholder-val="{{ false }}"><button class="more" style="color: #0A1740; font-weight: 600; margin-top: 4px" onClick="{{g.showMore}}">{{g.moreLabel}}</button></sc-if>
+          </section>
+        </sc-for>
+      </sc-if>
+
+      <!-- no hits -->
+      <sc-if value="{{none}}" hint-placeholder-val="{{ false }}">
+        <div class="empty" style="padding: 48px 8px 24px">
+          <div class="ei"><i class="i i-search"></i></div>
+          <h2 class="t-h3">{{noneTitle}}</h2>
+          <p class="t-small mute">{{noneBody}}</p>
+          <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 8px">
+            <sc-for list="{{tryWords}}" as="p" hint-placeholder-count="3"><button class="chip" onClick="{{p.use}}">{{p.text}}</button></sc-for>
+          </div>
+          <a class="b b-ink b-sm" href="Oppslagstavle.dc.html" style="margin-top: 16px">Spør naboene</a>
+        </div>
+      </sc-if>
+    </div>
+    <div style="height: 60px"></div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"visning":{"editor":"enum","options":["treff","tomt","ingen treff"],"default":"treff"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { q: this.startQ(props.visning), scope: 'all', recent: ['stige', 'dugnad', 'skolekorps'], expanded: {} };
+  }
+  startQ(v) { const m = v ?? 'treff'; return m === 'tomt' ? '' : m === 'ingen treff' ? 'trampoline' : 'quiz'; }
+  componentDidUpdate(prev) { if (prev && prev.visning !== this.props.visning) this.setState({ q: this.startQ(this.props.visning) }); }
+  use(t) { const r = [t].concat(this.state.recent.filter((x) => x !== t)).slice(0, 5); this.setState({ q: t, recent: r }); }
+  renderVals() {
+    const S = this.state, needle = S.q.trim().toLowerCase();
+    const POSTS = [
+      { ev: true, title: 'Romjulsquiz på grendehuset', body: 'Lag på 2–6. Premie til vinnerlaget.', sub: 'Lør 26. des kl. 19:00 · Nordre Ål', icon: 'i-cal' },
+      { ev: true, title: 'Dugnad: skøytebane på Stampesletta', body: 'Vi måker og vanner isen.', sub: 'Lør 2. jan kl. 11:00 · Stampesletta', icon: 'i-cal' },
+      { ev: true, title: 'Loppemarked i gymsalen', body: 'Rydd boden og selg det du ikke bruker.', sub: 'Lør 16. jan · Søre Ål', icon: 'i-cal' },
+      { ev: true, title: 'Quiz for hele familien', body: 'På biblioteket, gratis.', sub: 'Søn 10. jan · Sentrum', icon: 'i-cal' },
+      { title: 'Barnesykkel 16 tommer', body: 'Blå barnesykkel, hentes i Søre Ål.', sub: 'Gis bort · Søre Ål', icon: 'i-gift' },
+      { title: 'Låner ut stige, 6 meter', body: 'Aluminiumsstige til takrenner og maling.', sub: 'Utlån · Vingrom', icon: 'i-package' },
+      { title: 'Noen som har en stige jeg kan låne?', body: 'Skal rense takrennene før jul.', sub: 'Ønsker å låne · Fåberg', icon: 'i-hand' },
+      { title: 'Funnet: nøkkelknippe ved Stampesletta', body: 'Tre nøkler og en rød brikke.', sub: 'Mistet og funnet · Stampesletta', icon: 'i-key' },
+      { title: 'Strømmen er borte på Nordseter', body: 'Siden kl. 07 i dag.', sub: 'Strømbrudd · Nordseter', icon: 'i-zap' },
+      { title: 'Quizlag søker to til', body: 'Vi mangler folk til romjulsquizen.', sub: 'Generelt · Nordre Ål', icon: 'i-msg' }
+    ];
+    const ORGS = [
+      { title: 'Nordre Ål idrettslag', body: 'Ski, fotball og skøyter', sub: 'Idrett · 412 medlemmer' },
+      { title: 'Lillehammer skolekorps', body: 'Korps for barn og unge', sub: 'Korps' },
+      { title: 'Søre Ål vel', body: 'Velforening for Søre Ål', sub: 'Velforening' },
+      { title: 'Quizlaget i Fåberg', body: 'Pubquiz hver tirsdag', sub: 'Kultur · Pubquiz hver tirsdag' }
+    ];
+    const PARTNERS = [
+      { title: 'Fjellbygg AS', body: 'Bygg og rehabilitering i Innlandet', sub: 'Hovedpartner · Bygg' },
+      { title: 'Bakeriet i Storgata', body: 'Spanderer boller på dugnadene', sub: 'Lokal helt · Bakeri' },
+      { title: 'Sykkelverkstedet Fåberg', body: 'Gratis sjekk av barnesykler', sub: 'Lokal helt · Sykkel' }
+    ];
+    const PROJECTS = [
+      { title: 'Ny benk ved lekeplassen', body: 'En benk der foreldrene kan sitte.', sub: 'Prosjekt · 18 av 25 støtter' },
+      { title: 'Gatelys langs Stampesletta', body: 'Forslag om bedre lys på skoleveien.', sub: 'Forslag til kommunen' }
+    ];
+    const has = (x) => [x.title, x.body].some((t) => t && t.toLowerCase().indexOf(needle) >= 0);
+    const hit = (x, icon, to) => ({ title: x.title, sub: x.sub, icon, to, aria: x.title + ', ' + x.sub });
+    const SC = [['all', 'Alt'], ['oppslag', 'Oppslag'], ['ev', 'Arrangementer'], ['org', 'Lag'], ['biz', 'Bedrifter'], ['proj', 'Prosjekter']];
+    let groups = [];
+    if (needle.length >= 2) {
+      groups = [
+        { id: 'ev', label: 'Arrangementer', hits: POSTS.filter((p) => p.ev && has(p)).map((p) => hit(p, p.icon, 'Oppslagstavle.dc.html')) },
+        { id: 'oppslag', label: 'Oppslag', hits: POSTS.filter((p) => !p.ev && has(p)).map((p) => hit(p, p.icon, 'Oppslagstavle.dc.html')) },
+        { id: 'org', label: 'Lag og foreninger', hits: ORGS.filter(has).map((o) => hit(o, 'i-award', 'Foreninger.dc.html')) },
+        { id: 'biz', label: 'Lokale bedrifter', hits: PARTNERS.filter(has).map((o) => hit(o, 'i-building', 'Partner.dc.html')) },
+        { id: 'proj', label: 'Prosjekter', hits: PROJECTS.filter(has).map((o) => hit(o, 'i-hand', 'Prosjekter.dc.html')) }
+      ].filter((g) => g.hits.length && (S.scope === 'all' || S.scope === g.id));
+    }
+    const total = groups.reduce((a, g) => a + g.hits.length, 0);
+    const scopeName = (SC.find((x) => x[0] === S.scope) || SC[0])[1].toLowerCase();
+    return {
+      q: S.q, onQ: (e) => this.setState({ q: e.target.value }), clear: () => this.setState({ q: '' }),
+      scopes: SC.map(([id, label]) => ({ label, sel: S.scope === id ? 'true' : 'false', cls: 'chip' + (S.scope === id ? ' on' : ''), pick: () => this.setState({ scope: id }) })),
+      start: needle.length < 2, hasRecent: S.recent.length > 0,
+      recent: S.recent.map((t) => ({ text: t, use: () => this.use(t), useAria: 'Søk etter ' + t, removeAria: 'Fjern «' + t + '» fra nylige søk', remove: () => this.setState({ recent: S.recent.filter((x) => x !== t) }) })),
+      clearRecent: () => this.setState({ recent: [] }),
+      popular: ['dugnad', 'quiz', 'stige', 'korps', 'loppemarked', 'skøytebane'].map((t) => ({ text: t, use: () => this.use(t) })),
+      hasResults: total > 0, hitSummary: (total === 1 ? '1 treff' : total + ' treff') + ' på «' + S.q.trim() + '»',
+      groups: groups.map((g) => { const open = !!S.expanded[g.id]; return { label: g.label, count: String(g.hits.length), hits: open ? g.hits : g.hits.slice(0, 3), more: g.hits.length > 3, moreLabel: open ? 'Vis færre' : 'Vis alle ' + g.hits.length, showMore: () => this.setState({ expanded: { ...S.expanded, [g.id]: !open } }) }; }),
+      none: needle.length >= 2 && total === 0,
+      noneTitle: 'Ingen treff på «' + S.q.trim() + '»',
+      noneBody: S.scope === 'all' ? 'Prøv et annet ord, eller spør naboene.' : 'Ingen treff i ' + scopeName + '. Prøv «Alt».',
+      tryWords: ['stige', 'quiz', 'korps'].map((t) => ({ text: t, use: () => { this.use(t); this.setState({ scope: 'all' }); } }))
+    };
+  }
+}
+</script>
+</body>
+</html>

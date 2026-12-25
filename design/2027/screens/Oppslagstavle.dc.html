@@ -1,0 +1,638 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>MinNabo 2027 – Oppslagstavle</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mn27.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&amp;family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E6E6E1}
+a{color:#0A1740}a:hover{color:#065C8F}
+.ot-title{display:block;font:600 16px/1.35 var(--fb);letter-spacing:-.01em}
+.ot-meta{font:400 13px/1.3 var(--fb);color:var(--mute)}
+.ot-box{margin:0 16px 14px;padding:14px;border-radius:16px;background:var(--bg);display:flex;flex-direction:column;gap:12px}
+.ot-row{display:flex;align-items:center;gap:12px}
+.ot-date{width:48px;height:52px;border-radius:12px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none;box-shadow:var(--sh-1)}
+.ot-date small{font:600 10.5px/1 var(--fb);color:var(--mute);letter-spacing:.06em}
+.ot-date b{font:700 20px/1.1 var(--fd);letter-spacing:-.03em}
+.ot-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ot-acts{display:flex;align-items:center;gap:2px;margin:0 8px;padding:4px 8px 6px;border-top:1px solid var(--line2)}
+.ot-acts button{height:44px;padding:0 10px;border:0;background:none;display:flex;align-items:center;gap:7px;font:500 14px/1 var(--fb);color:var(--mute);cursor:pointer;border-radius:22px}
+.ot-acts button.on{color:var(--ink)}
+.ot-acts button.on .i-heartf{color:var(--red)}
+.ot-acts .i{width:20px;height:20px}
+.ot-opt{position:relative;overflow:hidden;display:flex;align-items:center;gap:10px;height:46px;padding:0 14px;border-radius:12px;background:#fff;box-shadow:inset 0 0 0 1px var(--line);border:0;width:100%;font:500 14.5px/1 var(--fb);cursor:pointer;text-align:left;color:var(--ink)}
+.ot-opt.on{box-shadow:inset 0 0 0 1.5px var(--ink);font-weight:600}
+.ot-opt .ot-fill{position:absolute;left:0;top:0;bottom:0;background:var(--fill2)}
+.ot-opt > span{position:relative}
+.ot-sb{display:flex;flex-direction:column;max-height:92%;padding-bottom:0}
+.ot-sb .ot-body{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;margin:0 -20px;padding:0 20px 14px}
+.ot-sb .ot-foot{padding:12px 20px 26px;border-top:1px solid var(--line2);margin:0 -20px;background:#fff}
+.ot-cm{display:flex;gap:10px;align-items:flex-start}
+.ot-cm.nested{padding-left:42px}
+.ot-bub{background:var(--fill);border-radius:16px;padding:9px 13px;font:400 15px/1.4 var(--fb)}
+.ot-bub b{font:600 13.5px/1.3 var(--fb)}
+.ot-mini{height:36px;border:0;background:none;padding:0 8px;font:600 13px/1 var(--fb);color:var(--mute);cursor:pointer}
+.ot-lbl{font:600 14.5px/1.2 var(--fb);margin:20px 0 10px}
+.ot-sub{font:600 13px/1 var(--fb);color:var(--mute);margin:22px 0 6px}
+.ot-err{font:500 13px/1.4 var(--fb);color:var(--danger);display:flex;gap:6px;align-items:center;margin-top:8px}
+.ot-item{display:flex;align-items:center;gap:10px;min-height:52px}
+.ot-input{flex:1;min-width:0;height:44px;border:0;border-radius:22px;background:var(--fill);padding:0 16px;font:400 16px/1 var(--fb);color:var(--ink);outline:none}
+.ot-input::placeholder{color:var(--mute)}
+.ot-wrap{display:flex;flex-wrap:wrap;gap:8px}
+.ot-wrap .chip{height:40px}
+.ot-c3{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+</style>
+</helmet>
+<div class="phone" style="width: 390px; height: 844px">
+  <div class="scroll">
+    <header class="navbar" style="grid-template-columns: 96px 1fr 96px">
+      <a class="ib" href="Fellesskap.dc.html" aria-label="Tilbake"><i class="i i-back"></i></a>
+      <div class="title">Oppslagstavla<small>Lillehammer</small></div>
+      <div style="display: flex; gap: 8px; justify-content: flex-end">
+        <button class="ib" onClick="{{openMore}}" aria-label="Mer i nabolaget og filter"><i class="i i-more"></i></button>
+        <button class="ib card" onClick="{{newPost}}" aria-label="Nytt oppslag"><i class="i i-edit"></i></button>
+      </div>
+    </header>
+
+    <div class="px" style="margin-top: 10px">
+      <div class="search">
+        <i class="i i-search"></i>
+        <input value="{{q}}" onChange="{{onQ}}" placeholder="Søk i oppslagene" aria-label="Søk i oppslagstavla">
+        <sc-if value="{{q}}" hint-placeholder-val="{{ false }}"><button class="ib" style="width: 40px; height: 40px; margin-right: -8px" onClick="{{clearQ}}" aria-label="Tøm søket"><i class="i i-x s18"></i></button></sc-if>
+      </div>
+    </div>
+    <div class="chips" role="radiogroup" aria-label="Type oppslag" style="margin-top: 14px">
+      <sc-for list="{{kinds}}" as="k" hint-placeholder-count="6">
+        <button class="{{k.cls}}" role="radio" aria-checked="{{k.sel}}" onClick="{{k.pick}}">{{k.label}}</button>
+      </sc-for>
+    </div>
+    <sc-if value="{{scopeNote}}" hint-placeholder-val="{{ false }}"><p class="t-cap mute px" style="margin-top: 12px">{{scopeNote}}</p></sc-if>
+
+    <div class="px" style="margin-top: 18px; display: flex; flex-direction: column; gap: 12px">
+      <sc-for list="{{posts}}" as="p" hint-placeholder-count="4">
+        <article class="post">
+          <div class="post-h" style="padding-right: 6px">
+            <span class="av {{p.avc}}">{{p.ini}}</span>
+            <div class="grow"><div class="pn">{{p.who}}</div><div class="pm ell">{{p.meta}}</div></div>
+            <button class="ib" onClick="{{p.more}}" aria-label="{{p.moreAria}}"><i class="i i-more" style="color: #63687A"></i></button>
+          </div>
+          <div class="post-b">
+            <b class="ot-title">{{p.title}}</b>
+            <p class="{{p.bodyCls}}" style="margin-top: 4px; color: #2E3448">{{p.body}}</p>
+            <sc-if value="{{p.long}}" hint-placeholder-val="{{ false }}"><div style="margin-top: 2px"><button class="more" onClick="{{p.fold}}" style="color: #0A1740; font-weight: 600; min-height: 36px">{{p.foldLabel}}</button></div></sc-if>
+            <sc-if value="{{p.photosText}}" hint-placeholder-val="{{ false }}"><p class="t-cap mute" style="display: flex; align-items: center; gap: 6px; margin-top: 8px"><i class="i i-image s16"></i>{{p.photosText}}</p></sc-if>
+            <sc-if value="{{p.waiting}}" hint-placeholder-val="{{ false }}"><p style="margin-top: 10px"><span class="tag warn">Ingen har svart ennå</span></p></sc-if>
+          </div>
+
+          <sc-if value="{{p.isEvent}}" hint-placeholder-val="{{ false }}">
+            <div class="ot-box">
+              <div class="ot-row">
+                <span class="ot-date"><small>{{p.evMon}}</small><b>{{p.evDay}}</b></span>
+                <div class="grow"><b class="t-title" style="display: block; font-size: 15px">{{p.evWhen}}</b><span class="ot-meta">{{p.goingLine}}</span></div>
+              </div>
+              <sc-if value="{{p.canRsvp}}" hint-placeholder-val="{{ true }}">
+                <div class="ot-two" role="radiogroup" aria-label="Kommer du?"><sc-for list="{{p.rsvp}}" as="r" hint-placeholder-count="2"><button class="{{r.cls}}" role="radio" aria-checked="{{r.sel}}" onClick="{{r.pick}}"><i class="i {{r.icon}} s18"></i>{{r.label}}</button></sc-for></div>
+              </sc-if>
+              <button class="r" onClick="{{p.openEv}}" style="padding: 2px; min-height: 44px"><i class="i i-list"></i><span class="rb"><b>{{p.evMoreTitle}}</b></span><i class="i i-right chev"></i></button>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{p.outage}}" hint-placeholder-val="{{ false }}">
+            <div class="ot-box" style="flex-direction: row; align-items: center; padding: 10px 10px 10px 14px">
+              <span class="ot-meta grow">{{p.metooCount}}</span>
+              <button class="{{p.metooCls}}" onClick="{{p.metoo}}" aria-pressed="{{p.metooSel}}"><i class="i {{p.metooIcon}} s18"></i>{{p.metooLabel}}</button>
+            </div>
+          </sc-if>
+          <sc-if value="{{p.pet}}" hint-placeholder-val="{{ false }}">
+            <div class="ot-box" style="flex-direction: row; align-items: center; padding: 10px 10px 10px 14px">
+              <span class="ot-meta grow">Naboene har fått beskjed</span>
+              <button class="b b-white b-sm" onClick="{{p.seen}}"><i class="i i-eye s18"></i>Sett den?</button>
+            </div>
+          </sc-if>
+          <sc-if value="{{p.isQueue}}" hint-placeholder-val="{{ false }}">
+            <div class="ot-box" style="flex-direction: row; align-items: center; padding: 10px 10px 10px 14px">
+              <span class="ot-meta grow">{{p.qText}}</span>
+              <sc-if value="{{p.qCanJoin}}" hint-placeholder-val="{{ true }}"><button class="{{p.qBtnCls}}" onClick="{{p.qToggle}}">{{p.qBtn}}</button></sc-if>
+            </div>
+          </sc-if>
+          <sc-if value="{{p.isLend}}" hint-placeholder-val="{{ false }}">
+            <div class="ot-box" style="flex-direction: row; align-items: center; padding: 10px 10px 10px 14px">
+              <span class="tag ok grow">Ledig i dag · gratis</span>
+              <sc-if value="{{p.lendAsk}}" hint-placeholder-val="{{ true }}"><a class="b b-white b-sm" href="Utlan.dc.html">Spør om lån</a></sc-if>
+              <sc-if value="{{p.lendOwner}}" hint-placeholder-val="{{ false }}"><a class="b b-white b-sm" href="Utlan.dc.html">Forespørsler</a></sc-if>
+            </div>
+          </sc-if>
+          <sc-if value="{{p.isPoll}}" hint-placeholder-val="{{ false }}">
+            <div class="ot-box" style="gap: 8px" role="radiogroup" aria-label="Avstemning">
+              <span class="ot-meta" style="display: flex; align-items: center; gap: 6px"><i class="i i-chart s16"></i>{{p.pollVotes}}</span>
+              <sc-for list="{{p.opts}}" as="o" hint-placeholder-count="2">
+                <button class="{{o.cls}}" role="radio" aria-checked="{{o.sel}}" aria-label="{{o.aria}}" onClick="{{o.vote}}"><i class="ot-fill" style="display: block; {{o.fill}}"></i><span class="grow">{{o.label}}</span><span>{{o.pct}}</span></button>
+              </sc-for>
+            </div>
+          </sc-if>
+
+          <div class="ot-acts">
+            <button class="{{p.likeCls}}" onClick="{{p.like}}" aria-pressed="{{p.likedSel}}" aria-label="{{p.likeAria}}"><i class="i {{p.likeIcon}}"></i>{{p.likes}}</button>
+            <button onClick="{{p.reply}}" aria-label="{{p.replyAria}}"><i class="i i-comment"></i>{{p.replies}}</button>
+            <span class="grow"></span>
+            <button onClick="{{p.share}}" aria-label="{{p.shareAria}}"><i class="i i-share"></i></button>
+          </div>
+        </article>
+      </sc-for>
+
+      <sc-if value="{{emptySearch}}" hint-placeholder-val="{{ false }}">
+        <div class="empty" style="padding: 40px 24px"><div class="ei"><i class="i i-search"></i></div><h2 class="t-h3">{{searchNone}}</h2><p class="t-small mute">Prøv et annet ord.</p><button class="b b-white b-sm" onClick="{{clearQ}}" style="margin-top: 6px">Tøm søket</button></div>
+      </sc-if>
+      <sc-if value="{{emptyKind}}" hint-placeholder-val="{{ false }}">
+        <div class="empty" style="padding: 40px 24px"><div class="ei"><i class="i i-pinned"></i></div><h2 class="t-h3">Ingen oppslag her ennå</h2><p class="t-small mute">Bli den første i Lillehammer.</p><button class="b b-ink b-sm" onClick="{{newPost}}" style="margin-top: 6px">Skriv oppslag</button></div>
+      </sc-if>
+      <sc-if value="{{canMore}}" hint-placeholder-val="{{ true }}">
+        <button class="b b-white b-full" onClick="{{showMore}}">{{moreLabel}}</button>
+      </sc-if>
+    </div>
+    <div style="height: 120px"></div>
+  </div>
+
+
+  <sc-if value="{{toast}}" hint-placeholder-val="{{ false }}">
+    <div class="toast" role="status" style="bottom: 96px"><i class="i {{toastIcon}}"></i><span class="grow">{{toast}}</span></div>
+  </sc-if>
+
+  <!-- compose -->
+  <sc-if value="{{composeOpen}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeCompose}}" aria-label="Lukk"></button>
+    <div class="sheet ot-sb" role="dialog" aria-label="{{composeTitle}}">
+      <div class="grab"></div>
+      <div class="sheet-h"><h2>{{composeTitle}}</h2><button class="ib fill" onClick="{{closeCompose}}" aria-label="Lukk"><i class="i i-x s18"></i></button></div>
+      <div class="ot-body">
+        <div style="display: flex; gap: 12px; align-items: center">
+          <span class="av av-me">MH</span>
+          <div class="grow"><b class="t-title" style="display: block">Mari Haugen</b>
+            <button class="more" onClick="{{toggleAud}}" aria-expanded="{{audOpenStr}}" aria-label="{{audAria}}" style="min-height: 32px; color: #0A1740; gap: 5px"><i class="i {{audIcon}}"></i>{{audLabel}}<sc-if value="{{canPickAud}}" hint-placeholder-val="{{ true }}"><i class="i {{audChevron}}"></i></sc-if></button>
+          </div>
+        </div>
+        <sc-if value="{{audOpen}}" hint-placeholder-val="{{ false }}">
+          <div class="ot-wrap" style="margin-top: 8px" role="radiogroup" aria-label="Hvem kan se oppslaget?"><sc-for list="{{audiences}}" as="a" hint-placeholder-count="3"><button class="{{a.cls}}" role="radio" aria-checked="{{a.sel}}" onClick="{{a.pick}}">{{a.label}}</button></sc-for></div>
+        </sc-if>
+
+        <sc-if value="{{showTypes}}" hint-placeholder-val="{{ true }}">
+          <p class="ot-lbl">Hva slags oppslag?</p>
+          <div class="ot-wrap" role="radiogroup" aria-label="Hva slags oppslag?">
+            <sc-for list="{{types}}" as="t" hint-placeholder-count="5"><button class="{{t.cls}}" role="radio" aria-checked="{{t.sel}}" onClick="{{t.pick}}">{{t.label}}</button></sc-for>
+          </div>
+          <sc-if value="{{errKind}}" hint-placeholder-val="{{ false }}"><p class="ot-err"><i class="i i-alert s16"></i>Velg hva slags oppslag det er</p></sc-if>
+          <sc-if value="{{showTopicsBtn}}" hint-placeholder-val="{{ true }}"><button class="more" onClick="{{toggleTopics}}" style="color: #0A1740; font-weight: 600; margin-top: 4px">{{topicsLabel}}<i class="i {{topicsIcon}}"></i></button></sc-if>
+          <sc-if value="{{showTopics}}" hint-placeholder-val="{{ false }}">
+            <div class="ot-wrap" role="radiogroup" aria-label="Flere typer"><sc-for list="{{topics}}" as="t" hint-placeholder-count="8"><button class="{{t.cls}}" role="radio" aria-checked="{{t.sel}}" onClick="{{t.pick}}">{{t.label}}</button></sc-for></div>
+          </sc-if>
+          <sc-if value="{{typeHint}}" hint-placeholder-val="{{ false }}"><p class="t-cap mute" style="margin-top: 10px">{{typeHint}}</p></sc-if>
+        </sc-if>
+
+        <sc-if value="{{showEventBox}}" hint-placeholder-val="{{ false }}">
+          <p class="ot-lbl">Arrangement</p>
+          <div class="ot-wrap"><sc-for list="{{eventKinds}}" as="k" hint-placeholder-count="7"><button class="{{k.cls}}" onClick="{{k.pick}}" aria-pressed="{{k.sel}}">{{k.label}}</button></sc-for></div>
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 14px">
+            <div class="fld"><span class="lb">Dato</span><button class="{{dateCls}}" onClick="{{pickDate}}" style="display: flex; align-items: center; gap: 8px; cursor: pointer; text-align: left"><i class="i i-cal s18"></i>{{dateLabel}}</button></div>
+            <div class="fld"><span class="lb">Klokkeslett</span><button class="inp" onClick="{{pickTime}}" style="display: flex; align-items: center; gap: 8px; cursor: pointer; text-align: left"><i class="i i-clock s18"></i>{{timeLabel}}</button></div>
+          </div>
+          <sc-if value="{{errDate}}" hint-placeholder-val="{{ false }}"><p class="ot-err"><i class="i i-alert s16"></i>Velg en dato</p></sc-if>
+          <div class="ot-item" style="margin-top: 10px"><div class="grow"><b class="t-small" style="font-weight: 600; display: block">Gjentas hver uke</b><span class="t-cap mute">Til du avslutter det</span></div><button class="{{repeatCls}}" role="switch" aria-checked="{{repeatStr}}" aria-label="Gjentas hver uke" onClick="{{toggleRepeat}}"></button></div>
+        </sc-if>
+
+        <sc-if value="{{isLendDraft}}" hint-placeholder-val="{{ false }}">
+          <p class="ot-lbl">Hva slags ting?</p>
+          <div class="ot-wrap" role="radiogroup" aria-label="Hva slags ting?"><sc-for list="{{lCats}}" as="c" hint-placeholder-count="6"><button class="{{c.cls}}" role="radio" aria-checked="{{c.sel}}" onClick="{{c.pick}}">{{c.label}}</button></sc-for></div>
+        </sc-if>
+
+        <div class="fld" style="margin-top: 18px">
+          <label for="ot-title">{{titleLabel}}</label>
+          <input id="ot-title" class="{{titleCls}}" value="{{dTitle}}" onChange="{{onTitle}}" maxlength="60" placeholder="{{titlePh}}">
+          <sc-if value="{{errTitle}}" hint-placeholder-val="{{ false }}"><span class="err"><i class="i i-alert s16"></i>{{titleErr}}</span></sc-if>
+        </div>
+        <div class="fld" style="margin-top: 14px">
+          <label for="ot-body">{{bodyLabel}}</label>
+          <textarea id="ot-body" class="{{bodyCls}}" value="{{dBody}}" onChange="{{onBody}}" maxlength="400" placeholder="Skriv omtrentlig område, ikke adresse." style="min-height: 100px"></textarea>
+          <sc-if value="{{errText}}" hint-placeholder-val="{{ false }}"><span class="err"><i class="i i-alert s16"></i>Skriv minst 10 tegn</span></sc-if>
+          <span class="hint" style="text-align: right">{{bodyCount}}</span>
+        </div>
+
+        <sc-if value="{{pollOn}}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 4px">
+            <div style="display: flex; align-items: center; gap: 8px"><b class="t-small grow" style="font-weight: 600">Avstemning</b><button class="ib" onClick="{{togglePoll}}" aria-label="Fjern avstemningen"><i class="i i-x s18"></i></button></div>
+            <sc-for list="{{pollRows}}" as="o" hint-placeholder-count="2">
+              <div style="display: flex; gap: 6px; align-items: center"><input class="inp" style="height: 48px" value="{{o.value}}" onChange="{{o.onChange}}" maxlength="60" placeholder="{{o.ph}}" aria-label="{{o.aria}}"><sc-if value="{{o.removable}}" hint-placeholder-val="{{ false }}"><button class="ib" onClick="{{o.remove}}" aria-label="{{o.removeAria}}"><i class="i i-minus s18"></i></button></sc-if></div>
+            </sc-for>
+            <sc-if value="{{canAddOpt}}" hint-placeholder-val="{{ true }}"><button class="more" style="color: #0A1740; font-weight: 600; align-self: flex-start" onClick="{{addOpt}}"><i class="i i-plus"></i>Legg til valg</button></sc-if>
+            <sc-if value="{{errPoll}}" hint-placeholder-val="{{ false }}"><p class="ot-err" style="margin: 0"><i class="i i-alert s16"></i>Skriv minst to valg</p></sc-if>
+          </div>
+        </sc-if>
+
+        <div style="display: flex; align-items: center; gap: 4px; margin-top: 12px; padding: 4px 4px 4px 16px; border-radius: 16px; box-shadow: inset 0 0 0 1px #E9E9E6">
+          <span class="t-small mute grow">{{photosHint}}</span>
+          <sc-if value="{{canPoll}}" hint-placeholder-val="{{ true }}"><button class="{{pollBtnCls}}" onClick="{{togglePoll}}" aria-label="Legg til en avstemning" aria-pressed="{{pollStr}}"><i class="i i-chart"></i></button></sc-if>
+          <button class="ib" onClick="{{addPhoto}}" aria-label="Legg til bilde"><i class="i i-image"></i></button>
+        </div>
+        <p class="paynote" style="margin-top: 12px"><i class="i i-pin"></i>{{whereStrong}}</p>
+      </div>
+      <div class="ot-foot">
+        <button class="b b-ink b-full" onClick="{{publish}}"><sc-if value="{{publishing}}" hint-placeholder-val="{{ false }}"><i class="i i-refresh spin"></i></sc-if>{{publishLabel}}</button>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- comments -->
+  <sc-if value="{{commentsOpen}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeComments}}" aria-label="Lukk"></button>
+    <div class="sheet ot-sb" role="dialog" aria-label="Svar">
+      <div class="grab"></div>
+      <div class="sheet-h"><div style="min-width: 0"><h2>Svar</h2><p class="t-cap mute ell" style="margin-top: 4px">{{cPostTitle}}</p></div><button class="ib fill" onClick="{{closeComments}}" aria-label="Lukk"><i class="i i-x s18"></i></button></div>
+      <div class="ot-body" style="display: flex; flex-direction: column; gap: 12px">
+        <sc-if value="{{cEmpty}}" hint-placeholder-val="{{ false }}"><div class="empty" style="padding: 24px"><div class="ei"><i class="i i-comment"></i></div><b class="t-title">Ingen svar ennå</b><p class="t-small mute">Bli den første som svarer.</p></div></sc-if>
+        <sc-for list="{{threads}}" as="c" hint-placeholder-count="3">
+          <div class="{{c.cls}}">
+            <span class="av {{c.avSize}} {{c.avc}}">{{c.ini}}</span>
+            <div class="grow">
+              <div class="ot-bub"><b style="display: block">{{c.nameLine}}</b>{{c.body}}</div>
+              <div style="display: flex; align-items: center; gap: 2px; padding-left: 4px"><span class="t-cap mute" style="padding: 0 6px">{{c.time}}</span>
+                <sc-if value="{{c.canReply}}" hint-placeholder-val="{{ true }}"><button class="ot-mini" onClick="{{c.replyTo}}" aria-label="{{c.replyAria}}">Svar</button></sc-if>
+                <sc-if value="{{c.canDelete}}" hint-placeholder-val="{{ false }}"><button class="ot-mini" onClick="{{c.del}}" aria-label="Slett svaret">Slett</button></sc-if>
+                <sc-if value="{{c.canReport}}" hint-placeholder-val="{{ true }}"><button class="ot-mini" onClick="{{c.report}}" aria-label="Rapporter svaret">Rapporter</button></sc-if>
+              </div>
+            </div>
+          </div>
+        </sc-for>
+        <sc-if value="{{cHas}}" hint-placeholder-val="{{ true }}"><p class="t-cap mute" style="text-align: center">Svarene er synlige for alle som ser oppslaget.</p></sc-if>
+      </div>
+      <div class="ot-foot">
+        <sc-if value="{{cDone}}" hint-placeholder-val="{{ false }}"><p class="t-small mute" style="text-align: center; padding: 8px 0">Oppslaget er avsluttet.</p></sc-if>
+        <sc-if value="{{cOpen}}" hint-placeholder-val="{{ true }}">
+          <sc-if value="{{replyTo}}" hint-placeholder-val="{{ false }}"><div style="display: flex; align-items: center; gap: 6px; margin-bottom: 6px" class="t-cap mute"><i class="i i-reply s14"></i><span class="grow">{{replyLabel}}</span><button class="ot-mini" onClick="{{cancelReply}}">Avbryt</button></div></sc-if>
+          <div style="display: flex; gap: 8px; align-items: center">
+            <span class="av av-me s32">MH</span>
+            <input class="ot-input" value="{{cDraft}}" onChange="{{onCDraft}}" maxlength="500" placeholder="{{cPh}}" aria-label="Ditt svar">
+            <button class="ib dark" onClick="{{sendComment}}" aria-label="Send svar" style="transition: opacity .2s; {{sendStyle}}"><i class="i i-send s18"></i></button>
+          </div>
+        </sc-if>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- event details -->
+  <sc-if value="{{evOpen}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeEv}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-label="{{ev.title}}">
+      <div class="grab"></div>
+      <p class="t-cap mute">{{ev.kindLine}}</p>
+      <h2 class="t-h2" style="margin-top: 6px">{{ev.title}}</h2>
+      <div style="margin-top: 10px">
+        <div class="kv"><span>Når</span><b>{{ev.longWhen}}</b></div>
+        <div class="kv"><span>Hvor</span><b>{{ev.place}}</b></div>
+        <div class="kv"><span>Svar</span><b>{{ev.goingText}}</b></div>
+      </div>
+      <sc-if value="{{ev.canRsvp}}" hint-placeholder-val="{{ true }}">
+        <div class="ot-two" role="radiogroup" aria-label="Kommer du?" style="margin-top: 8px"><sc-for list="{{ev.rsvp}}" as="r" hint-placeholder-count="2"><button class="{{r.cls}}" role="radio" aria-checked="{{r.sel}}" onClick="{{r.pick}}"><i class="i {{r.icon}} s18"></i>{{r.label}}</button></sc-for></div>
+      </sc-if>
+      <sc-if value="{{ev.chatOpen}}" hint-placeholder-val="{{ false }}"><a class="r" href="ArrangementChat.dc.html" style="padding: 8px 2px"><i class="i i-msg"></i><span class="rb"><b>Gruppechat</b><span>{{ev.chatSub}}</span></span><i class="i i-right chev"></i></a></sc-if>
+
+      <sc-if value="{{ev.hasSlots}}" hint-placeholder-val="{{ false }}">
+        <p class="ot-sub">Frivillige</p>
+        <sc-for list="{{ev.slots}}" as="sl" hint-placeholder-count="2">
+          <div class="ot-item"><div class="grow"><b class="t-small" style="font-weight: 600; display: block">{{sl.label}}</b><span class="t-cap mute">{{sl.count}}</span></div>
+            <sc-if value="{{sl.canJoin}}" hint-placeholder-val="{{ true }}"><button class="b b-white b-sm" onClick="{{sl.toggle}}">Jeg stiller</button></sc-if>
+            <sc-if value="{{sl.mine}}" hint-placeholder-val="{{ false }}"><button class="ot-mini" onClick="{{sl.toggle}}">Angre</button></sc-if>
+            <sc-if value="{{sl.full}}" hint-placeholder-val="{{ false }}"><span class="pill">Fullt</span></sc-if>
+          </div>
+        </sc-for>
+      </sc-if>
+      <div style="display: flex; align-items: center; justify-content: space-between"><p class="ot-sub">Hvem tar med hva</p><sc-if value="{{ev.bringCanOpen}}" hint-placeholder-val="{{ true }}"><button class="more" style="color: #0A1740; font-weight: 600; margin-top: 16px" onClick="{{ev.bringOpen}}"><i class="i i-plus"></i>Legg til</button></sc-if></div>
+      <sc-if value="{{ev.bringEmpty}}" hint-placeholder-val="{{ false }}"><p class="t-cap mute">Ingenting på lista ennå.</p></sc-if>
+      <sc-for list="{{ev.bring}}" as="b" hint-placeholder-count="2">
+        <div class="ot-item"><div class="grow"><span class="t-small" style="font-weight: 600; display: block">{{b.label}}</span><sc-if value="{{b.taker}}" hint-placeholder-val="{{ false }}"><span class="t-cap mute">{{b.taker}}</span></sc-if></div>
+          <sc-if value="{{b.canTake}}" hint-placeholder-val="{{ true }}"><button class="b b-white b-sm" onClick="{{b.toggle}}">Jeg tar med</button></sc-if>
+          <sc-if value="{{b.mine}}" hint-placeholder-val="{{ false }}"><button class="ot-mini" onClick="{{b.toggle}}">Angre</button></sc-if>
+        </div>
+      </sc-for>
+      <sc-if value="{{ev.bringAdding}}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; gap: 8px; margin-top: 6px"><input class="ot-input" value="{{ev.bringDraft}}" onChange="{{ev.onBringDraft}}" maxlength="60" placeholder="F.eks. grill, kake, stoler" aria-label="Legg til noe å ta med"><button class="ib dark" onClick="{{ev.bringAdd}}" aria-label="Legg til på lista"><i class="i i-plus"></i></button></div>
+      </sc-if>
+      <sc-if value="{{ev.equip}}" hint-placeholder-val="{{ false }}">
+        <p class="ot-sub">Utstyr naboene låner ut</p>
+        <div class="ot-wrap"><a class="chip" href="Utlan.dc.html">Snøfreser</a><a class="chip" href="Utlan.dc.html">Stige 6 meter</a><a class="chip" href="Utlan.dc.html">Trillebår</a></div>
+      </sc-if>
+      <button class="b b-fill b-full" style="margin-top: 20px" onClick="{{ev.calendar}}"><i class="i i-cal"></i>{{ev.calLabel}}</button>
+    </div>
+  </sc-if>
+
+  <!-- ⋯ post menu -->
+  <sc-if value="{{menuOpen}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeMenu}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-label="{{menuTitle}}">
+      <div class="grab"></div>
+      <p class="t-cap mute ell" style="text-align: center; margin-bottom: 12px">{{menuTitle}}</p>
+      <div class="group" style="box-shadow: inset 0 0 0 1px #E9E9E6">
+        <sc-if value="{{menuMine}}" hint-placeholder-val="{{ false }}">
+          <button class="r" onClick="{{menuEdit}}"><i class="i i-edit"></i><span class="rb"><b>Rediger</b></span></button>
+          <button class="r" onClick="{{menuDone}}"><i class="i {{menuDoneIcon}}"></i><span class="rb"><b>{{menuDoneLabel}}</b></span></button>
+          <button class="r danger" onClick="{{menuRemove}}"><i class="i i-trash"></i><span class="rb"><b>Fjern oppslaget</b></span></button>
+        </sc-if>
+        <sc-if value="{{menuOther}}" hint-placeholder-val="{{ true }}">
+          <button class="r" onClick="{{menuSave}}"><i class="i i-bookmark"></i><span class="rb"><b>{{menuSaveLabel}}</b></span></button>
+          <button class="r danger" onClick="{{menuReport}}"><i class="i i-flag"></i><span class="rb"><b>Rapporter</b></span></button>
+        </sc-if>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- report -->
+  <sc-if value="{{reportOpen}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeReport}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-label="{{reportTitle}}">
+      <div class="grab"></div>
+      <div class="sheet-h"><div><h2>{{reportTitle}}</h2><p class="t-cap mute" style="margin-top: 4px">Den du rapporterer får ikke vite hvem du er.</p></div></div>
+      <div style="display: flex; flex-direction: column; gap: 8px" role="radiogroup" aria-label="Grunn">
+        <sc-for list="{{reasons}}" as="r" hint-placeholder-count="5"><button class="{{r.cls}}" role="radio" aria-checked="{{r.sel}}" onClick="{{r.pick}}" style="padding: 13px 16px"><span class="{{r.rad}}"></span><span class="ob"><b>{{r.label}}</b></span></button></sc-for>
+      </div>
+      <sc-if value="{{reportErr}}" hint-placeholder-val="{{ false }}"><p class="ot-err"><i class="i i-alert s16"></i>Velg en grunn</p></sc-if>
+      <button class="b b-danger b-full" style="margin-top: 16px" onClick="{{sendReport}}">Send rapport</button>
+      <a class="tlink" href="Rapporter.dc.html" style="font-size: 14px; margin-top: 4px">Flere valg</a>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{confirmOpen}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{cancelRemove}}" aria-label="Lukk"></button>
+    <div class="dialog" role="alertdialog" aria-label="Fjerne oppslaget?">
+      <h2 class="t-h3">Fjerne oppslaget?</h2>
+      <p class="t-small mute" style="margin-top: 6px">Det forsvinner fra tavla, og svarene slettes.</p>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 18px"><button class="b b-fill" onClick="{{cancelRemove}}">Avbryt</button><button class="b b-danger" onClick="{{doRemove}}">Fjern</button></div>
+    </div>
+  </sc-if>
+
+  <!-- more -->
+  <sc-if value="{{moreOpen}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeMore}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-label="Mer">
+      <div class="grab"></div>
+      <p class="ot-sub" style="margin-top: 0">Vis oppslag fra</p>
+      <div class="seg" role="radiogroup" aria-label="Vis oppslag fra">
+        <button class="{{scopeAllCls}}" role="radio" aria-checked="{{scopeAllSel}}" onClick="{{scopeAll}}">Hele kommunen</button>
+        <button class="{{scopeMineCls}}" role="radio" aria-checked="{{scopeMineSel}}" onClick="{{scopeMine}}">Mine nabolag</button>
+      </div>
+      <p class="ot-sub">Mer i nabolaget</p>
+      <div class="group" style="box-shadow: inset 0 0 0 1px #E9E9E6">
+        <a class="r" href="Kart.dc.html"><i class="i i-map"></i><span class="rb"><b>Vis på kart</b></span><i class="i i-right chev"></i></a>
+        <a class="r" href="Utlan.dc.html"><i class="i i-package"></i><span class="rb"><b>Ting naboene låner ut</b></span><i class="i i-right chev"></i></a>
+        <a class="r" href="UkasBilde.dc.html"><i class="i i-camera"></i><span class="rb"><b>Ukas bilde</b></span><i class="i i-right chev"></i></a>
+        <a class="r" href="Foreninger.dc.html"><i class="i i-award"></i><span class="rb"><b>Lag og foreninger</b></span><i class="i i-right chev"></i></a>
+        <a class="r" href="Prosjekter.dc.html"><i class="i i-hand"></i><span class="rb"><b>Nabolagsprosjekter</b></span><i class="i i-right chev"></i></a>
+        <a class="r" href="Naboskap.dc.html"><i class="i i-smile"></i><span class="rb"><b>Språkvenn og vennetjeneste</b></span><i class="i i-right chev"></i></a>
+        <a class="r" href="Sesongsjekk.dc.html"><i class="i i-leaf"></i><span class="rb"><b>Sesongsjekk</b></span><i class="i i-right chev"></i></a>
+        <button class="r" onClick="{{openTip}}"><i class="i i-building"></i><span class="rb"><b>Tips en bedrift</b></span><i class="i i-plus chev"></i></button>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{tipOpen}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeTip}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-label="Tips en bedrift">
+      <div class="grab"></div>
+      <div class="sheet-h"><div><h2>Tips en bedrift</h2><p class="t-cap mute" style="margin-top: 4px">Hvem bør bli partner? Vi tar kontakt.</p></div></div>
+      <div class="fld"><label for="ot-tname">Navnet på bedriften</label><input id="ot-tname" class="inp" value="{{tipName}}" onChange="{{onTipName}}" maxlength="100" placeholder="F.eks. Bakeriet i Storgata"></div>
+      <div class="fld" style="margin-top: 14px"><label for="ot-twhy">Hvorfor? (valgfritt)</label><textarea id="ot-twhy" class="inp" value="{{tipWhy}}" onChange="{{onTipWhy}}" maxlength="400" placeholder="F.eks. De sponser alltid 17. mai-toget" style="min-height: 90px"></textarea></div>
+      <button class="b b-ink b-full" style="margin-top: 16px" onClick="{{sendTip}}" disabled="{{tipDisabled}}">Send tipset</button>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = {
+      filter: 'ALL', q: '', mineOnly: false, liked: {}, saved: {}, folded: {}, more: false,
+      rsvp: {}, slots: {}, bring: {}, bringExtra: {}, bringAdding: null, bringDraft: '', queue: {}, poll: {}, metoo: {}, cal: {},
+      created: [], edits: {}, done: {}, removed: {}, freshId: null,
+      commentsFor: null, replyTo: null, cDraft: '', extraComments: {}, deletedComments: {},
+      menuFor: null, confirmFor: null, report: null, moreOpen: false, tipOpen: false, tipName: '', tipWhy: '', evFor: null,
+      compose: null, toast: '', toastIcon: 'i-check'
+    };
+  }
+  componentWillUnmount() { clearTimeout(this.tt); clearTimeout(this.pt); }
+  flash(msg, icon) { clearTimeout(this.tt); this.setState({ toast: msg, toastIcon: icon || 'i-check' }); this.tt = setTimeout(() => this.setState({ toast: '' }), 2600); }
+  set(k, id, v) { const o = { ...this.state[k] }; o[id] = v; this.setState({ [k]: o }); }
+  newCompose(st) { st = st || {}; return { type: st.type || null, topic: null, topicsOpen: false, evKind: 'DUGNAD', date: null, time: '10:00', repeat: false, pollOn: false, opts: ['', ''], lcat: 'VERKTOY', title: st.title || '', body: st.body || '', photos: 0, aud: null, audOpen: false, tried: false, busy: false, editing: st.editing || null }; }
+  setC(p) { this.setState({ compose: { ...this.state.compose, ...p } }); }
+  people() { return { me: ['MH', 'av-me', 'Mari Haugen'], kh: ['KH', 'av-c', 'Kari Holm'], tl: ['TL', 'av-a', 'Thea Lund'], ob: ['OB', 'av-d', 'Ola Bakken'], gn: ['GN', 'av-e', 'Grete Nilsen'], ns: ['NS', 'av-f', 'Nora Sand'], jl: ['JL', 'av-b', 'Jonas Lie'], sb: ['SB', 'av-g', 'Sander Berg'] }; }
+  basePosts() {
+    return [
+      { id: 'p1', type: 'EVENT', ev: 'DUGNAD', by: 'kh', hood: 'Nordre Ål', pinned: true, ago: '5 t', hours: 5, title: 'Dugnad: skøytebane på Stampesletta', body: 'Vi måker og vanner isen på Stampesletta, så barna får skøytebane i romjula og vinterferien. Ta med skuffe hvis du har. Kaffe og kakao til alle som kommer! Vi starter ved paviljongen og jobber oss utover. Er det mye snø, fortsetter vi søndag.', evDay: '2', evMon: 'JAN', evWhen: 'Lør 2. jan kl. 11:00', longWhen: 'Lør 2. jan · 11:00', place: 'Stampesletta', going: 8, maybe: 3, slots: [{ id: 's1', label: 'Måke isen', needed: 4, takers: ['Jonas', 'Ola'] }, { id: 's2', label: 'Vanne banen på kvelden', needed: 1, takers: ['Sander'] }], bring: [{ id: 'b1', label: 'Kaffe og kakao', taker: 'Nora' }, { id: 'b2', label: 'Ekstra snøskuffer' }], likes: 14 },
+      { id: 'p2', type: 'GIVEAWAY', by: 'tl', place: 'Søre Ål', ago: '2 t', hours: 2, title: 'Barnesykkel 16 tommer', body: 'Blå barnesykkel som dattera har vokst fra. Kjedet trenger litt olje, ellers fin. Hentes i Søre Ål.', nPhotos: 3, queueWaiting: 2, likes: 6 },
+      { id: 'p6', type: 'GENERAL', topic: 'OUTAGE', by: 'ns', place: 'Nordseter', ago: '1 t', hours: 1, title: 'Strømmen er borte på Nordseter', body: 'Helt mørkt her siden kl. 07. Noen andre som har det samme?', metoo: 4, likes: 0 },
+      { id: 'p3', type: 'TOOL_LEND', by: 'ob', place: 'Vingrom', ago: 'i går', hours: 26, title: 'Låner ut tilhenger, 750 kg', body: 'Skaphenger med presenning. Fin til flytting og hageavfall. Hentes og leveres i Vingrom.', likes: 4 },
+      { id: 'p8', type: 'EVENT', ev: 'QUIZ', by: 'jl', place: 'Nordre Ål', ago: '3 t', hours: 3, title: 'Romjulsquiz på grendehuset', body: 'Lag på 2–6 personer. Premie til vinnerlaget, og gløgg til alle. Gratis å være med.', evDay: '26', evMon: 'DES', evWhen: 'Lør 26. des kl. 19:00', longWhen: 'I morgen · 19:00', going: 12, maybe: 2, bring: [], likes: 5 },
+      { id: 'p7', type: 'LOST_FOUND', by: 'sb', place: 'Stampesletta', ago: 'i går', hours: 30, title: 'Funnet: nøkkelknippe ved Stampesletta', body: 'Tre nøkler og en rød brikke, funnet ved inngangen til hallen. Beskriv knippet, så får du det tilbake.', likes: 1 },
+      { id: 'p5', type: 'GENERAL', topic: 'PET', by: 'gn', place: 'Søre Ål', ago: '2 d', hours: 50, title: 'Grå katt savnet ved Søre Ål', body: 'Pus heter Luna, grå med én hvit pote. Har vært borte siden søndag. Si fra om du ser henne!', nPhotos: 1, likes: 3 },
+      { id: 'p4', type: 'GENERAL', by: 'kh', hood: 'Nordre Ål', ago: '3 d', hours: 75, title: 'Når skal vi ha juletrefest i Nordre Ål?', body: 'Grendehuset er ledig begge dagene. Stem, så booker vi den som får flest stemmer!', poll: [['Lørdag 9. jan', 7], ['Søndag 10. jan', 5]], likes: 9 }
+    ];
+  }
+  baseComments() {
+    return {
+      p1: [{ id: 'c1', by: 'ns', body: 'Vi kommer fire stykker, og tar med kakao.', time: 'for 3 t siden' }, { id: 'c2', by: 'jl', body: 'Jeg tar med snøfreseren!', time: 'for 2 t siden' }, { id: 'c3', by: 'kh', parent: 'c2', body: 'Så bra, takk Jonas!', time: 'for 1 t siden' }],
+      p6: [{ id: 'c4', by: 'ob', body: 'Samme her, ingen strøm siden morgenen.', time: 'for 50 min siden' }, { id: 'c5', by: 'jl', body: 'Nettselskapet sier det skal være fikset før kl. 14.', time: 'for 20 min siden' }],
+      p2: [{ id: 'c6', by: 'gn', body: 'Så fin! Kan hente i morgen ettermiddag.', time: 'for 1 t siden' }, { id: 'c7', by: 'tl', parent: 'c6', body: 'Trykk «Jeg vil ha den», så står du i køen.', time: 'for 40 min siden' }],
+      p3: [{ id: 'c8', by: 'kh', body: 'Er den ledig 2. januar?', time: 'i går' }, { id: 'c9', by: 'ob', parent: 'c8', body: 'Ja, bare spør om lån i appen.', time: 'i går' }],
+      p4: [{ id: 'c11', by: 'tl', body: 'Lørdag passer best for oss!', time: 'for 2 dager siden' }, { id: 'c12', by: 'jl', body: 'Søndag – lørdag er det skirenn.', time: 'for 2 dager siden' }]
+    };
+  }
+  allPosts() { const s = this.state; return s.created.concat(this.basePosts()).filter((p) => !s.removed[p.id]).map((p) => ({ ...p, ...(s.edits[p.id] || {}) })); }
+  commentsOf(id) { const s = this.state; return (this.baseComments()[id] || []).concat(s.extraComments[id] || []).filter((c) => !s.deletedComments[c.id]); }
+  renderVals() {
+    const S = this.state, PP = this.people();
+    const NOTICE = { GIVEAWAY: 'Gis bort', LOST_FOUND: 'Mistet og funnet', TOOL_LEND: 'Lån ut', EVENT: 'Arrangement', GENERAL: 'Generelt' };
+    const TYPES = ['GIVEAWAY', 'LOST_FOUND', 'TOOL_LEND', 'EVENT', 'GENERAL'];
+    const TOPIC = {
+      WANT_BORROW: ['Ønsker å låne', 'Naboer som låner ut noe som passer, får beskjed.', 'F.eks. Noen som har en høytrykksspyler?'],
+      SWAP: ['Byttes', 'Bytt noe du ikke bruker mot noe du trenger.', 'F.eks. Bytter barnesykkel mot sparkesykkel'],
+      FOOD: ['Overskuddsmat', 'Avslutter seg selv etter 24 timer.', 'F.eks. To brett boller fra bursdagen'],
+      HARVEST: ['Hagens overskudd', 'Del det du ikke rekker å bruke.', 'F.eks. Masse plommer – kom og plukk'],
+      PET: ['Savnet dyr', 'Alle i nabolaget får beskjed med en gang.', 'F.eks. Grå katt savnet ved Søre Ål'],
+      RIDE: ['Samkjøring', 'Pris og betaling avtales direkte mellom dere. MinNabo håndterer ikke betaling.', 'F.eks. Kjører til Hamar lørdag kl. 10'],
+      RECOMMEND: ['Anbefalinger', 'Svarene sorteres etter hvor mange som liker dem.', 'F.eks. Beste frisør i sentrum?'],
+      OUTAGE: ['Strømbrudd', 'Naboer kan trykke «Hos meg også». Avslutter seg selv.', 'F.eks. Strømmen er borte på Nordseter']
+    };
+    const EVK = { DUGNAD: 'Dugnad', LOPPEMARKED: 'Loppemarked', QUIZ: 'Quiz', FEST: 'Fest', MOTE: 'Møte', TUR: 'Tur', ANNET: 'Annet' };
+    const ALL = this.allPosts();
+    const scoped = ALL.filter((p) => !S.mineOnly || !!p.hood);
+    const query = S.q.trim().toLowerCase();
+    const matching = query ? scoped.filter((p) => [p.title, p.body, p.place || p.hood].some((t) => t && t.toLowerCase().indexOf(query) >= 0)) : scoped;
+    const all = (S.filter === 'ALL' ? matching : matching.filter((p) => p.type === S.filter)).slice().sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+    const limit = S.more ? 99 : 4;
+    const shown = all.slice(0, limit);
+    const rsvpOf = (p) => S.rsvp[p.id] || null;
+    const goingOf = (p) => p.going + (rsvpOf(p) === 'GOING' ? 1 : 0), maybeOf = (p) => p.maybe + (rsvpOf(p) === 'MAYBE' ? 1 : 0);
+    const goingText = (p) => { const g = goingOf(p), m = maybeOf(p); if (!g && !m) return 'Ingen har svart ennå'; return [g + ' kommer', m ? m + ' kanskje' : null].filter(Boolean).join(' · '); };
+    const answer = (p, st) => { const next = rsvpOf(p) === st ? null : st; this.set('rsvp', p.id, next); this.flash(next === 'GOING' ? 'Fint! Du står på lista.' : next === 'MAYBE' ? 'Du står som «Kanskje»' : 'Du er tatt av lista', next ? 'i-check' : 'i-x'); };
+    const rsvpBtns = (p) => ['GOING', 'MAYBE'].map((st) => { const on = rsvpOf(p) === st; return { label: st === 'GOING' ? 'Kommer' : 'Kanskje', sel: on ? 'true' : 'false', icon: st === 'GOING' ? 'i-check' : 'i-hourglass', cls: 'b b-sm ' + (on ? 'b-ink' : 'b-white'), pick: () => answer(p, st) }; });
+    const chatSub = (p) => { const g = goingOf(p); return g === 1 ? 'For deg som kommer' : 'For de ' + g + ' som kommer'; };
+    const posts = shown.map((p) => {
+      const mine = p.by === 'me', T = p.topic ? TOPIC[p.topic] : null;
+      const done = !!S.done[p.id], comments = this.commentsOf(p.id), replies = comments.length;
+      const liked = !!S.liked[p.id], likes = (p.likes || 0) + (liked ? 1 : 0);
+      const isEvent = p.type === 'EVENT', isLend = p.type === 'TOOL_LEND', isQueue = p.type === 'GIVEAWAY' && !done, isPoll = !!(p.poll && p.poll.length);
+      const qPos = S.queue[p.id] || 0, myVote = S.poll[p.id];
+      const pc = isPoll ? p.poll.map((o, i) => o[1] + (myVote === i ? 1 : 0)) : [], pt = pc.reduce((a, b) => a + b, 0);
+      const long = (p.body || '').length > 150, folded = S.folded[p.id] !== false;
+      const mt = (S.metoo[p.id] ? 1 : 0) + (p.metoo || 0);
+      const kind = p.ev ? EVK[p.ev] : T ? T[0] : p.type === 'LOST_FOUND' ? 'Hittegods' : NOTICE[p.type];
+      const slotsN = (p.slots || []).length, bringN = (p.bring || []).length + (S.bringExtra[p.id] || []).length;
+      return {
+        avc: PP[p.by][1], ini: PP[p.by][0], who: PP[p.by][2],
+        meta: [p.pinned ? 'Festet' : null, kind, p.hood || p.place || 'Lillehammer', p.id === S.freshId ? 'nå' : p.ago, done ? 'avsluttet' : null, p.edited ? 'redigert' : null].filter(Boolean).join(' · '),
+        more: () => this.setState({ menuFor: p.id }), moreAria: 'Mer for ' + p.title,
+        title: p.title, body: long && folded ? p.body.slice(0, p.body.lastIndexOf(' ', 140)) + ' …' : p.body, bodyCls: '', long, foldLabel: folded ? 'Se mer' : 'Vis mindre', fold: () => this.set('folded', p.id, !folded),
+        photosText: p.nPhotos ? (p.nPhotos === 1 ? '1 bilde' : p.nPhotos + ' bilder') : '',
+        waiting: !mine && !done && !replies && (p.hours || 0) > 24,
+        outage: p.topic === 'OUTAGE' && !done,
+        metooCls: 'b b-sm ' + (S.metoo[p.id] ? 'b-ink' : 'b-white'), metooSel: S.metoo[p.id] ? 'true' : 'false', metooIcon: S.metoo[p.id] ? 'i-check' : 'i-zap', metooLabel: S.metoo[p.id] ? 'Sagt fra' : 'Hos meg også',
+        metooCount: mt ? (mt === 1 ? '1 har det samme' : mt + ' har det samme') : 'Avsluttes om 5 timer', metoo: () => this.set('metoo', p.id, !S.metoo[p.id]),
+        pet: p.topic === 'PET' && !mine && !done, seen: () => this.setState({ commentsFor: p.id, cDraft: 'Jeg tror jeg så den ', replyTo: null }),
+        isEvent, evDay: p.evDay, evMon: p.evMon, evWhen: p.evWhen,
+        goingLine: isEvent ? (p.place || p.hood || 'Lillehammer') + ' · ' + goingText(p) : '',
+        canRsvp: !mine && !done, rsvp: isEvent ? rsvpBtns(p) : [],
+        evMoreTitle: slotsN ? 'Detaljer og frivillige' : bringN ? 'Hvem tar med hva' : 'Detaljer og gruppechat',
+        openEv: () => this.setState({ evFor: p.id, bringAdding: null }),
+        isLend, lendOwner: isLend && mine, lendAsk: isLend && !mine && !done,
+        isQueue, qCanJoin: isQueue && !mine,
+        qText: mine ? 'Ingen i kø ennå' : qPos ? 'Du er nr. ' + qPos + ' i køen' : (p.queueWaiting ? p.queueWaiting + ' i kø' : 'Ingen i kø ennå'),
+        qBtn: qPos ? 'Gå ut av køen' : 'Jeg vil ha den', qBtnCls: 'b b-sm ' + (qPos ? 'b-white' : 'b-ink'),
+        qToggle: () => { if (qPos) { this.set('queue', p.id, 0); this.flash('Du er tatt ut av køen', 'i-x'); } else { const n = (p.queueWaiting || 0) + 1; this.set('queue', p.id, n); this.flash('Du er nr. ' + n + ' i køen', 'i-gift'); } },
+        isPoll, pollVotes: (pt === 1 ? '1 stemme' : pt + ' stemmer') + (done ? ' · stengt' : ''),
+        opts: isPoll ? p.poll.map((o, i) => { const on = myVote === i, pct = pt ? Math.round(pc[i] / pt * 100) : 0; return { label: o[0], pct: pct + ' %', sel: on ? 'true' : 'false', cls: 'ot-opt' + (on ? ' on' : ''), fill: 'width: ' + pct + '%', aria: o[0] + ', ' + pct + ' prosent' + (on ? ', din stemme' : ''), vote: () => { if (!done) this.set('poll', p.id, on ? undefined : i); } }; }) : [],
+        likes: likes ? String(likes) : 'Liker', replies: replies ? String(replies) : 'Svar',
+        likeCls: liked ? 'on' : '', likeIcon: liked ? 'i-heartf' : 'i-heart', likedSel: liked ? 'true' : 'false', likeAria: 'Liker, ' + likes,
+        like: () => this.set('liked', p.id, !liked),
+        reply: () => this.setState({ commentsFor: p.id, cDraft: '', replyTo: null }), replyAria: replies + ' svar. Svar på ' + p.title,
+        share: () => this.flash('Lenken er kopiert', 'i-copy'), shareAria: 'Del ' + p.title
+      };
+    });
+    const kinds = ['ALL'].concat(TYPES).map((k) => { const on = S.filter === k; return { cls: 'chip' + (on ? ' on' : ''), sel: on ? 'true' : 'false', label: k === 'ALL' ? 'Alle' : NOTICE[k], pick: () => this.setState({ filter: k, more: false }) }; });
+    const evP = ALL.find((p) => p.id === S.evFor);
+    let ev = { rsvp: [], slots: [], bring: [] };
+    if (evP) {
+      const done = !!S.done[evP.id];
+      const slots = (evP.slots || []).map((sl) => { const meIn = !!S.slots[sl.id], tk = sl.takers.concat(meIn ? ['Mari'] : []), full = tk.length >= sl.needed; return { label: sl.label, count: tk.length + ' av ' + sl.needed + (tk.length ? ' · ' + tk.join(', ') : ''), mine: meIn, canJoin: !meIn && !full && !done, full: !meIn && full, toggle: () => this.set('slots', sl.id, !meIn) }; });
+      const bring = (evP.bring || []).concat(S.bringExtra[evP.id] || []).map((b) => { const me = !!S.bring[b.id], tk = b.taker || (me ? 'me' : null); return { label: b.label, taker: tk === 'me' ? 'Du tar med' : tk ? tk + ' tar med' : '', canTake: !tk && !done, mine: tk === 'me' && !done, toggle: () => this.set('bring', b.id, !me) }; });
+      ev = { title: evP.title, kindLine: EVK[evP.ev || 'ANNET'] + ' · laget av ' + (evP.by === 'me' ? 'deg' : PP[evP.by][2]), longWhen: evP.longWhen || evP.evWhen, place: evP.place || evP.hood || 'Lillehammer',
+        goingText: goingText(evP), canRsvp: evP.by !== 'me' && !done, rsvp: rsvpBtns(evP), chatOpen: evP.by === 'me' || !!rsvpOf(evP), chatSub: chatSub(evP),
+        hasSlots: slots.length > 0, slots, bring, bringEmpty: bring.length === 0 && S.bringAdding !== evP.id,
+        bringCanOpen: !done && S.bringAdding !== evP.id, bringOpen: () => this.setState({ bringAdding: evP.id, bringDraft: '' }),
+        bringAdding: S.bringAdding === evP.id, bringDraft: S.bringDraft, onBringDraft: (e) => this.setState({ bringDraft: e.target.value }),
+        bringAdd: () => { const t = S.bringDraft.trim(); if (!t) return; const ex = { ...S.bringExtra }; ex[evP.id] = (ex[evP.id] || []).concat([{ id: 'bx' + Date.now(), label: t }]); this.setState({ bringExtra: ex, bringAdding: null, bringDraft: '' }); },
+        equip: evP.ev === 'DUGNAD', calLabel: S.cal[evP.id] ? 'Lagt i kalenderen' : 'Legg i kalenderen', calendar: () => { this.set('cal', evP.id, true); this.flash('Lagt i kalenderen', 'i-cal'); } };
+    }
+    const C = S.compose, vals = {};
+    if (C) {
+      const editing = !!C.editing, isLend = C.type === 'TOOL_LEND';
+      const audLabel = C.aud ? 'Bare ' + C.aud : 'Hele Lillehammer';
+      const titleBad = C.title.trim().length < (isLend ? 3 : 4), textBad = !isLend && C.body.trim().length < 10;
+      const filled = C.opts.map((o) => o.trim()).filter(Boolean);
+      const LC = [['VERKTOY', 'Verktøy'], ['HAGE', 'Hage'], ['FRITID', 'Fritid'], ['KJOKKEN', 'Kjøkken'], ['TRANSPORT', 'Transport'], ['ANNET', 'Annet']];
+      Object.assign(vals, {
+        composeTitle: editing ? 'Rediger oppslag' : isLend ? 'Lån ut noe' : 'Nytt oppslag',
+        audLabel: editing ? 'Vises i Lillehammer' : audLabel, audIcon: C.aud ? 'i-home' : 'i-globe', audAria: 'Hvem kan se oppslaget? ' + audLabel,
+        audOpen: C.audOpen && !editing, audOpenStr: C.audOpen ? 'true' : 'false', canPickAud: !editing, audChevron: C.audOpen ? 'i-up' : 'i-down',
+        toggleAud: () => { if (!editing) this.setC({ audOpen: !C.audOpen }); },
+        audiences: [null, 'Nordre Ål', 'Sentrum'].map((n) => ({ label: n ? 'Bare ' + n : 'Hele Lillehammer', sel: C.aud === n ? 'true' : 'false', cls: 'chip' + (C.aud === n ? ' on' : ''), pick: () => this.setC({ aud: n, audOpen: false }) })),
+        showTypes: !editing,
+        types: TYPES.map((t) => { const on = C.type === t && !C.topic; return { label: NOTICE[t], sel: on ? 'true' : 'false', cls: 'chip' + (on ? ' on' : ''), pick: () => this.setC({ type: t, topic: null, pollOn: t === 'TOOL_LEND' ? false : C.pollOn }) }; }),
+        errKind: C.tried && !C.type, showTopicsBtn: !isLend, showTopics: !isLend && (C.topicsOpen || !!C.topic),
+        topicsLabel: C.topicsOpen || C.topic ? 'Færre typer' : 'Flere typer', topicsIcon: C.topicsOpen || C.topic ? 'i-up' : 'i-down', toggleTopics: () => this.setC({ topicsOpen: !(C.topicsOpen || C.topic), topic: null, type: C.topic ? null : C.type }),
+        topics: Object.keys(TOPIC).map((tp) => { const on = C.topic === tp; return { label: TOPIC[tp][0], sel: on ? 'true' : 'false', cls: 'chip' + (on ? ' on' : ''), pick: () => this.setC({ topic: on ? null : tp, type: on ? null : 'GENERAL', topicsOpen: true }) }; }),
+        typeHint: C.topic ? TOPIC[C.topic][1] : isLend ? 'Vises også på Utlån. Du svarer på hver forespørsel selv.' : C.type === 'EVENT' ? 'De som svarer «Kommer» får en egen gruppechat.' : '',
+        showEventBox: !editing && C.type === 'EVENT',
+        eventKinds: Object.keys(EVK).map((k) => ({ label: EVK[k], sel: C.evKind === k ? 'true' : 'false', cls: 'chip' + (C.evKind === k ? ' on' : ''), pick: () => this.setC({ evKind: k }) })),
+        dateLabel: C.date || 'Velg dato', dateCls: 'inp' + (C.tried && !C.date ? ' bad' : ''), errDate: C.tried && !C.date,
+        pickDate: () => this.setC({ date: C.date === 'Lør 9. jan' ? 'Lør 16. jan' : 'Lør 9. jan' }),
+        timeLabel: C.time, pickTime: () => this.setC({ time: C.time === '10:00' ? '12:00' : C.time === '12:00' ? '18:00' : '10:00' }),
+        repeatCls: 'tgl' + (C.repeat ? ' on' : ''), repeatStr: C.repeat ? 'true' : 'false', toggleRepeat: () => this.setC({ repeat: !C.repeat }),
+        isLendDraft: isLend && !editing, lCats: LC.map((c) => ({ label: c[1], sel: C.lcat === c[0] ? 'true' : 'false', cls: 'chip' + (C.lcat === c[0] ? ' on' : ''), pick: () => this.setC({ lcat: c[0] }) })),
+        titleLabel: isLend ? 'Hva er det?' : 'Tittel', titleErr: isLend ? 'Skriv minst 3 tegn' : 'Skriv minst 4 tegn',
+        dTitle: C.title, onTitle: (e) => this.setC({ title: e.target.value }), titlePh: isLend ? 'F.eks. Stige 3 meter' : C.topic ? TOPIC[C.topic][2] : 'F.eks. Gir bort bokhylle',
+        titleCls: 'inp' + (C.tried && titleBad ? ' bad' : ''), errTitle: C.tried && titleBad,
+        bodyLabel: isLend ? 'Kort om den (valgfritt)' : 'Tekst', dBody: C.body, onBody: (e) => this.setC({ body: e.target.value }), bodyCount: C.body.length + '/400',
+        bodyCls: 'inp' + (C.tried && textBad ? ' bad' : ''), errText: C.tried && textBad,
+        canPoll: !editing && !isLend, pollOn: C.pollOn && !editing, pollStr: C.pollOn ? 'true' : 'false', pollBtnCls: 'ib' + (C.pollOn ? ' dark' : ''), togglePoll: () => this.setC({ pollOn: !C.pollOn }),
+        pollRows: C.opts.map((o, i) => ({ value: o, ph: i === 0 ? 'F.eks. Lørdag' : i === 1 ? 'F.eks. Søndag' : 'Et valg til', aria: 'Valg ' + (i + 1), onChange: (e) => this.setC({ opts: C.opts.map((x, j) => (j === i ? e.target.value : x)) }), removable: C.opts.length > 2, removeAria: 'Fjern valg ' + (i + 1), remove: () => this.setC({ opts: C.opts.filter((_, j) => j !== i) }) })),
+        canAddOpt: C.opts.length < 6, addOpt: () => this.setC({ opts: C.opts.concat(['']) }), errPoll: C.tried && C.pollOn && filled.length < 2,
+        photosHint: C.photos ? C.photos + ' av 6 bilder lagt til' : 'Bilde og avstemning (valgfritt)', addPhoto: () => { if (C.photos < 6) this.setC({ photos: C.photos + 1 }); },
+        whereStrong: (C.aud ? 'Bare for ' + C.aud + ' nabolag.' : 'Vises i Lillehammer.') + ' Bare omtrentlig område vises.',
+        publishLabel: C.busy ? 'Publiserer …' : editing ? 'Lagre endringer' : isLend ? 'Legg ut' : 'Publiser', publishing: C.busy,
+        publish: () => {
+          if (!C.type || titleBad || textBad || (C.type === 'EVENT' && !C.date && !editing) || (!editing && C.pollOn && filled.length < 2)) { this.setC({ tried: true }); return; }
+          if (C.busy) return;
+          this.setC({ busy: true }); clearTimeout(this.pt);
+          this.pt = setTimeout(() => {
+            if (editing) { const ed = { ...this.state.edits }; ed[C.editing] = { title: C.title.trim(), body: C.body.trim(), edited: true }; this.setState({ edits: ed, compose: null }); this.flash('Oppslaget er oppdatert'); return; }
+            const id = 'm' + Date.now();
+            const post = { id, type: C.type, topic: C.topic || undefined, by: 'me', hood: C.aud || undefined, place: 'Nordre Ål', ago: 'nå', hours: 0, title: C.title.trim(), body: C.body.trim(), likes: 0, nPhotos: C.photos };
+            if (C.type === 'EVENT') Object.assign(post, { ev: C.evKind, evDay: C.date.indexOf('16') >= 0 ? '16' : '9', evMon: 'JAN', evWhen: C.date + ' kl. ' + C.time, going: 0, maybe: 0, bring: [], slots: [] });
+            if (C.pollOn && filled.length >= 2) post.poll = filled.map((o) => [o, 0]);
+            if (C.topic === 'OUTAGE') post.metoo = 0;
+            this.setState({ created: [post].concat(this.state.created), compose: null, freshId: id, filter: S.filter !== 'ALL' && S.filter !== C.type ? 'ALL' : S.filter });
+            this.flash(isLend ? 'Lagt ut – naboene kan spørre nå' : 'Oppslaget er publisert');
+          }, 650);
+        }
+      });
+    }
+    const cPost = ALL.find((p) => p.id === S.commentsFor), cList = cPost ? this.commentsOf(cPost.id) : [];
+    const ordered = []; cList.filter((c) => !c.parent || !cList.some((x) => x.id === c.parent)).forEach((c) => { ordered.push(c); cList.filter((x) => x.parent === c.id).forEach((x) => ordered.push(x)); });
+    const cDone = !!(cPost && S.done[cPost.id]), mP = ALL.find((p) => p.id === S.menuFor) || {};
+    const R = S.report, REASONS = ['Spam eller reklame', 'Svindel eller lureri', 'Upassende eller hatefullt', 'Deler adresse eller personopplysninger', 'Annet'];
+    const rest = all.length - shown.length;
+    return Object.assign({
+      newPost: () => this.setState({ compose: this.newCompose({}) }),
+      openMore: () => this.setState({ moreOpen: true }), closeMore: () => this.setState({ moreOpen: false }), moreOpen: S.moreOpen,
+      openTip: () => this.setState({ moreOpen: false, tipOpen: true }), closeTip: () => this.setState({ tipOpen: false }), tipOpen: S.tipOpen,
+      tipName: S.tipName, tipWhy: S.tipWhy, onTipName: (e) => this.setState({ tipName: e.target.value }), onTipWhy: (e) => this.setState({ tipWhy: e.target.value }), tipDisabled: S.tipName.trim().length < 2,
+      sendTip: () => { this.setState({ tipOpen: false, tipName: '', tipWhy: '' }); this.flash('Takk for tipset!'); },
+      evOpen: !!evP, ev, closeEv: () => this.setState({ evFor: null }),
+      kinds, q: S.q, onQ: (e) => this.setState({ q: e.target.value }), clearQ: () => this.setState({ q: '' }),
+      scopeNote: S.mineOnly ? 'Viser bare oppslag fra nabolagene dine' : query && all.length ? (all.length === 1 ? '1 treff' : all.length + ' treff') : '',
+      scopeAllCls: !S.mineOnly ? 'on' : '', scopeMineCls: S.mineOnly ? 'on' : '', scopeAllSel: !S.mineOnly ? 'true' : 'false', scopeMineSel: S.mineOnly ? 'true' : 'false',
+      scopeAll: () => this.setState({ mineOnly: false }), scopeMine: () => this.setState({ mineOnly: true }),
+      posts, emptySearch: posts.length === 0 && !!query, searchNone: 'Ingen treff på «' + S.q.trim() + '»', emptyKind: posts.length === 0 && !query,
+      canMore: rest > 0, moreLabel: 'Vis ' + rest + ' til', showMore: () => this.setState({ more: true }),
+      composeOpen: !!C, closeCompose: () => this.setState({ compose: null }),
+      commentsOpen: !!cPost, closeComments: () => this.setState({ commentsFor: null, replyTo: null, cDraft: '' }), cPostTitle: cPost ? cPost.title : '',
+      cEmpty: cList.length === 0, cHas: cList.length > 0,
+      threads: ordered.map((c) => { const nested = !!c.parent && cList.some((x) => x.id === c.parent); const owner = cPost && c.by === cPost.by; return { cls: 'ot-cm' + (nested ? ' nested' : ''), avSize: nested ? 's28' : 's32', avc: PP[c.by][1], ini: PP[c.by][0], nameLine: PP[c.by][2] + (owner ? ' · skrev oppslaget' : ''), body: c.body, time: c.time, canReply: !cDone, replyAria: 'Svar til ' + PP[c.by][2], replyTo: () => this.setState({ replyTo: { id: nested ? c.parent : c.id, name: PP[c.by][2].split(' ')[0] } }), canDelete: c.by === 'me' || (cPost && cPost.by === 'me'), canReport: c.by !== 'me', del: () => this.set('deletedComments', c.id, true), report: () => this.setState({ report: { kind: 'svar', reason: null, tried: false } }) }; }),
+      cDone, cOpen: !cDone, replyTo: !!S.replyTo, replyLabel: S.replyTo ? 'Svarer ' + S.replyTo.name : '', cancelReply: () => this.setState({ replyTo: null }),
+      cDraft: S.cDraft, onCDraft: (e) => this.setState({ cDraft: e.target.value.slice(0, 500) }), cPh: S.replyTo ? 'Svarer ' + S.replyTo.name : 'Skriv et svar',
+      sendStyle: S.cDraft.trim() ? '' : 'opacity: .4',
+      sendComment: () => { if (!S.cDraft.trim() || !cPost) return; const ex = { ...S.extraComments }; ex[cPost.id] = (ex[cPost.id] || []).concat([{ id: 'cx' + Date.now(), by: 'me', parent: S.replyTo ? S.replyTo.id : undefined, body: S.cDraft.trim(), time: 'akkurat nå' }]); this.setState({ extraComments: ex, cDraft: '', replyTo: null }); },
+      menuOpen: !!S.menuFor, menuTitle: mP.title || '', menuMine: mP.by === 'me', menuOther: mP.by !== 'me', closeMenu: () => this.setState({ menuFor: null }),
+      menuEdit: () => this.setState({ menuFor: null, compose: this.newCompose({ type: mP.type, title: mP.title, body: mP.body, editing: mP.id }) }),
+      menuDoneLabel: S.done[S.menuFor] ? 'Åpne igjen' : 'Marker som avsluttet', menuDoneIcon: S.done[S.menuFor] ? 'i-undo' : 'i-check',
+      menuDone: () => { const id = S.menuFor, was = !!S.done[id]; this.set('done', id, !was); this.setState({ menuFor: null }); this.flash(was ? 'Oppslaget er åpnet igjen' : 'Oppslaget er avsluttet', was ? 'i-undo' : 'i-check'); },
+      menuRemove: () => this.setState({ confirmFor: S.menuFor, menuFor: null }),
+      menuSaveLabel: S.saved[S.menuFor] ? 'Fjern fra lagrede' : 'Lagre oppslaget', menuSave: () => { const id = S.menuFor, was = !!S.saved[id]; this.set('saved', id, !was); this.setState({ menuFor: null }); this.flash(was ? 'Fjernet fra lagrede' : 'Oppslaget er lagret', was ? 'i-x' : 'i-bookmark'); },
+      menuReport: () => this.setState({ menuFor: null, report: { kind: 'oppslag', reason: null, tried: false } }),
+      reportOpen: !!R, reportTitle: R && R.kind === 'svar' ? 'Rapporter svaret' : 'Rapporter oppslaget', closeReport: () => this.setState({ report: null }),
+      reasons: REASONS.map((r, i) => ({ label: r, sel: R && R.reason === i ? 'true' : 'false', cls: 'opt' + (R && R.reason === i ? ' on' : ''), rad: 'rad' + (R && R.reason === i ? ' on' : ''), pick: () => this.setState({ report: { ...R, reason: i } }) })),
+      reportErr: !!(R && R.tried && R.reason === null),
+      sendReport: () => { if (R.reason === null) { this.setState({ report: { ...R, tried: true } }); return; } this.setState({ report: null }); this.flash('Takk – moderatorene ser på det', 'i-shield'); },
+      confirmOpen: !!S.confirmFor, cancelRemove: () => this.setState({ confirmFor: null }),
+      doRemove: () => { this.set('removed', S.confirmFor, true); this.setState({ confirmFor: null }); this.flash('Oppslaget er fjernet', 'i-trash'); },
+      toast: S.toast, toastIcon: S.toastIcon
+    }, vals);
+  }
+}
+</script>
+</body>
+</html>

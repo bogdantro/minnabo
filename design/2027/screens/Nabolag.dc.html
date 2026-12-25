@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>MinNabo 2027 – Nabolag</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mn27.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&amp;family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E6E6E1}
+a{color:#0A1740}a:hover{color:#065C8F}
+.nb-rule{display:flex;gap:12px;align-items:flex-start;font:400 15px/1.45 var(--fb);color:var(--ink2);padding:7px 0}
+.nb-rule .i{width:16px;height:16px;margin-top:3px;color:var(--ink)}
+.nb-slot{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#fff;box-shadow:inset 0 0 0 1.5px #D9D9D4;color:var(--mute)}
+.nb-slot.on{background:var(--ink);box-shadow:0 0 0 3px #fff;color:var(--lime)}
+.nb-slot + .nb-slot{margin-left:-6px}
+.nb-slot .i{width:16px;height:16px}
+.nb-open{position:absolute;inset:0;z-index:1;border:0;background:none;cursor:pointer;padding:0}
+.nb-z{position:relative;z-index:2}
+.nb-rank{width:18px;font:700 17px/1 var(--fd);color:var(--mute);text-align:center;flex:none}
+.nb-lbl{font:600 13px/1 var(--fb);color:var(--mute);margin:26px 2px 10px}
+.tabs button{min-width:44px;justify-content:center}
+</style>
+</helmet>
+<div class="phone" style="width: 390px; height: 844px">
+
+  <!-- ================= PAGE: one nabolag ================= -->
+  <sc-if value="{{isPage}}" hint-placeholder-val="{{ true }}">
+    <div class="scroll">
+      <header class="navbar">
+        <a class="ib" href="Fellesskap.dc.html" aria-label="Tilbake"><i class="i i-back"></i></a>
+        <span></span>
+        <button class="ib" onClick="{{toList}}" aria-label="Alle nabolag"><i class="i i-list"></i></button>
+      </header>
+      <section class="px" style="padding-top: 10px">
+        <p class="t-small mute">{{pWhere}}</p>
+        <h1 class="t-h1" style="margin-top: 6px">{{pName}}</h1>
+        <button class="r" onClick="{{pickMembers}}" style="padding: 14px 0 0; min-height: 48px; gap: 12px">
+          <span class="stack-av"><span class="av s28 av-b">JL</span><span class="av s28 av-c">KH</span><span class="av s28 av-f">NS</span></span>
+          <span class="rb"><b style="font-size: 15px">{{countText}}</b></span>
+        </button>
+        <sc-if value="{{joined}}" hint-placeholder-val="{{ true }}">
+          <div style="display: flex; gap: 8px; margin-top: 18px">
+            <a class="b b-ink" href="Oppslagstavle.dc.html" style="flex: 1"><i class="i i-edit"></i>Skriv oppslag</a>
+            <button class="b b-white" style="flex: 1" onClick="{{openLeave}}" aria-label="Medlem. Valg for medlemskap"><i class="i i-check"></i>Medlem<i class="i i-down s16"></i></button>
+          </div>
+        </sc-if>
+        <sc-if value="{{notJoined}}" hint-placeholder-val="{{ false }}">
+          <button class="b b-ink b-full" style="margin-top: 18px" onClick="{{join}}"><i class="i i-plus"></i>Bli med</button>
+          <p class="t-cap mute" style="text-align: center; margin-top: 10px">Gratis · du kan forlate når du vil</p>
+        </sc-if>
+      </section>
+
+      <div class="tabs" role="tablist" style="margin-top: 22px">
+        <sc-for list="{{tabs}}" as="t" hint-placeholder-count="3"><button class="{{t.cls}}" role="tab" aria-selected="{{t.sel}}" onClick="{{t.pick}}">{{t.label}}</button></sc-for>
+      </div>
+
+      <!-- Oppslag -->
+      <sc-if value="{{tabOppslag}}" hint-placeholder-val="{{ true }}">
+        <div class="px" style="padding-top: 20px">
+          <sc-if value="{{joined}}" hint-placeholder-val="{{ true }}">
+            <div class="group">
+              <sc-for list="{{posts}}" as="p" hint-placeholder-count="4">
+                <div class="li">
+                  <a class="li-link" href="Oppslagstavle.dc.html" aria-label="{{p.aria}}"></a>
+                  <span class="th"><i class="i {{p.icon}}"></i></span>
+                  <div class="lb"><span class="lt">{{p.title}}</span><span class="lm">{{p.meta}}</span></div>
+                </div>
+              </sc-for>
+            </div>
+            <a class="b b-white b-full" href="Oppslagstavle.dc.html" style="margin-top: 14px">Åpne oppslagstavla</a>
+            <div class="group" style="margin-top: 26px">
+              <a class="r" href="SeAlle.dc.html"><i class="i i-brief"></i><span class="rb"><b>4 åpne oppdrag</b><span>Naboer i nærheten trenger hjelp</span></span><i class="i i-right chev"></i></a>
+            </div>
+          </sc-if>
+          <sc-if value="{{notJoined}}" hint-placeholder-val="{{ false }}">
+            <div class="empty" style="padding: 28px 12px"><div class="ei"><i class="i i-lock"></i></div><h2 class="t-h3">Bare for medlemmer</h2><p class="t-small mute">Bli med for å se oppslagene her.</p></div>
+          </sc-if>
+        </div>
+      </sc-if>
+
+      <!-- Om -->
+      <sc-if value="{{tabOm}}" hint-placeholder-val="{{ false }}">
+        <div class="px" style="padding-top: 22px">
+          <p class="t-body" style="color: #2E3448">{{aboutBody}}</p>
+          <p class="t-cap mute" style="margin-top: 8px">Åpen gruppe · moderert · opprettet mars 2023</p>
+          <p class="nb-lbl">Enkle regler</p>
+          <div class="nb-rule"><i class="i i-check"></i><span>Vær vennlig – vi er naboer.</span></div>
+          <div class="nb-rule"><i class="i i-check"></i><span>Oppgi omtrentlig sted, aldri adresse.</span></div>
+          <div class="nb-rule"><i class="i i-check"></i><span>Ingen reklame.</span></div>
+          <div class="nb-rule"><i class="i i-check"></i><span>Pris og betaling avtales direkte mellom dere. MinNabo håndterer ikke betaling.</span></div>
+          <div class="group" style="margin-top: 22px">
+            <a class="r" href="NabolagInfo.dc.html"><i class="i i-map"></i><span class="rb"><b>Om området</b><span>Skoler, butikker og nyttig info</span></span><i class="i i-right chev"></i></a>
+            <a class="r danger" href="Rapporter.dc.html"><i class="i i-flag"></i><span class="rb"><b>Rapporter innhold</b></span><i class="i i-right chev"></i></a>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- Medlemmer -->
+      <sc-if value="{{tabMembers}}" hint-placeholder-val="{{ false }}">
+        <div class="px" style="padding-top: 4px">
+          <p class="nb-lbl">Mest hjelpsomme i desember</p>
+          <div class="group">
+            <sc-for list="{{top}}" as="h" hint-placeholder-count="3">
+              <a class="r" href="Profil.dc.html" aria-label="{{h.aria}}"><span class="nb-rank">{{h.n}}</span><span class="av s40 {{h.avc}}">{{h.ini}}</span><span class="rb"><b>{{h.name}}</b></span><span class="rv">{{h.jobs}}</span></a>
+            </sc-for>
+          </div>
+          <a class="more" href="Personvern.dc.html" style="margin-top: 2px">Vil du være på lista? Slå det på i Personvern</a>
+          <p class="nb-lbl">Naboene her</p>
+          <div class="group">
+            <sc-if value="{{joined}}" hint-placeholder-val="{{ true }}"><a class="r" href="Meg.dc.html"><span class="av av-me">MH</span><span class="rb"><b>Mari Haugen (deg)</b><span>Ble med i 2024</span></span></a></sc-if>
+            <sc-for list="{{faces}}" as="f" hint-placeholder-count="5"><a class="r" href="Profil.dc.html"><span class="av {{f.avc}}">{{f.ini}}</span><span class="rb"><b>{{f.name}}</b><span>{{f.since}}</span></span><i class="i i-right chev"></i></a></sc-for>
+          </div>
+          <p class="t-small mute" style="padding: 12px 2px 0">{{restText}}</p>
+        </div>
+      </sc-if>
+      <div style="height: 60px"></div>
+    </div>
+  </sc-if>
+
+  <!-- ================= LIST: «Velg nabolag» ================= -->
+  <sc-if value="{{isList}}" hint-placeholder-val="{{ false }}">
+    <div class="scroll">
+      <header class="navbar">
+        <button class="ib" onClick="{{back}}" aria-label="Tilbake"><i class="i i-back"></i></button>
+        <h1 class="title">Velg nabolag</h1>
+        <span></span>
+      </header>
+      <div class="px" style="padding-top: 10px">
+        <div class="card" style="display: flex; align-items: center; gap: 14px">
+          <div style="display: flex" aria-hidden="true"><sc-for list="{{slots}}" as="s" hint-placeholder-count="3"><span class="{{s.cls}}"><i class="i {{s.icon}}"></i></span></sc-for></div>
+          <div class="grow"><b class="t-title" style="display: block">{{counter}}</b><span class="t-cap mute">Du kan være med i opptil 3</span></div>
+        </div>
+
+        <sc-if value="{{suggest}}" hint-placeholder-val="{{ false }}">
+          <div class="group" style="margin-top: 12px">
+            <div class="r" style="cursor: default"><i class="i i-sparkle"></i><span class="rb"><b>Bor du på Nordre Ål?</b><span>{{suggestMembers}}</span></span><button class="b b-ink b-sm" onClick="{{joinSuggest}}" aria-label="Bli med i Nordre Ål">Bli med</button></div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{hasMine}}" hint-placeholder-val="{{ true }}">
+          <p class="nb-lbl">Mine nabolag</p>
+          <div class="group">
+            <sc-for list="{{mine}}" as="n" hint-placeholder-count="2">
+              <button class="r" onClick="{{n.open}}" aria-label="{{n.aria}}"><span class="th s40"><i class="i i-home"></i></span><span class="rb"><b>{{n.name}}</b><span>{{n.meta}}</span></span><sc-if value="{{n.fresh}}" hint-placeholder-val="{{ true }}"><span class="pill ink">{{n.fresh}}</span></sc-if><sc-if value="{{n.noFresh}}" hint-placeholder-val="{{ false }}"><i class="i i-right chev"></i></sc-if></button>
+            </sc-for>
+          </div>
+        </sc-if>
+
+        <p class="nb-lbl">Alle i Lillehammer</p>
+        <div class="search"><i class="i i-search"></i><input value="{{q}}" onChange="{{onQ}}" placeholder="Søk etter nabolag" aria-label="Søk etter nabolag"><sc-if value="{{q}}" hint-placeholder-val="{{ false }}"><button class="ib" style="width: 40px; height: 40px; margin-right: -8px" onClick="{{clearQ}}" aria-label="Tøm søket"><i class="i i-x s18"></i></button></sc-if></div>
+        <div class="seg" role="radiogroup" aria-label="Sorter nabolag" style="margin-top: 12px">
+          <button class="{{sortMembersCls}}" onClick="{{sortMembers}}" role="radio" aria-checked="{{sortMembersSel}}">Flest medlemmer</button>
+          <button class="{{sortNameCls}}" onClick="{{sortName}}" role="radio" aria-checked="{{sortNameSel}}">A–Å</button>
+        </div>
+        <div class="group" style="margin-top: 12px">
+          <sc-for list="{{rows}}" as="r" hint-placeholder-count="8">
+            <div class="r" style="cursor: default">
+              <button class="nb-open" onClick="{{r.open}}" aria-label="{{r.aria}}"></button>
+              <span class="th s40"><i class="i {{r.icon}}"></i></span>
+              <span class="rb"><b>{{r.place}}</b><span>{{r.members}}</span></span>
+              <button class="{{r.btnCls}}" onClick="{{r.toggle}}" aria-label="{{r.btnAria}}" style="min-width: 84px">{{r.btn}}</button>
+            </div>
+          </sc-for>
+        </div>
+        <sc-if value="{{noHits}}" hint-placeholder-val="{{ false }}"><div class="empty" style="padding: 28px 8px"><div class="ei"><i class="i i-search"></i></div><p class="t-small mute">{{noHitsText}}</p></div></sc-if>
+      </div>
+      <div style="height: 60px"></div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{toast}}" hint-placeholder-val="{{ false }}">
+    <div class="toast" role="status" style="bottom: 28px"><i class="i {{toastIcon}}"></i><span class="grow">{{toast}}</span><sc-if value="{{toastUndo}}" hint-placeholder-val="{{ false }}"><button onClick="{{undo}}">Angre</button></sc-if></div>
+  </sc-if>
+
+  <sc-if value="{{leaveOpen}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeLeave}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-label="Medlemskap">
+      <div class="grab"></div>
+      <p class="t-cap mute" style="text-align: center; margin-bottom: 12px">{{pName}}</p>
+      <div class="group" style="box-shadow: inset 0 0 0 1px #E9E9E6">
+        <button class="r" onClick="{{toggleNotif}}" role="switch" aria-checked="{{notifStr}}"><i class="i i-bell"></i><span class="rb"><b>Varsel om nye oppslag</b></span><span class="{{notifCls}}" aria-hidden="true"></span></button>
+        <button class="r" onClick="{{share}}"><i class="i i-users"></i><span class="rb"><b>Inviter naboer</b></span></button>
+        <button class="r danger" onClick="{{leave}}"><i class="i i-logout"></i><span class="rb"><b>Forlat nabolaget</b></span></button>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"medlem":{"editor":"boolean","default":true},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    const m = p.medlem ?? true;
+    this.state = { view: 'page', open: 'n1', q: '', sort: 'members', tab: 'oppslag', members: m ? { n1: true, n2: true } : { n2: true }, notif: true, sheet: null, toast: '', toastIcon: 'i-check', toastUndo: null };
+  }
+  componentWillUnmount() { clearTimeout(this.tt); }
+  flash(msg, icon, undo) { clearTimeout(this.tt); this.setState({ toast: msg, toastIcon: icon || 'i-check', toastUndo: undo || null }); this.tt = setTimeout(() => this.setState({ toast: '', toastUndo: null }), 2800); }
+  list() { return [['n1', 'Nordre Ål', 247, 3], ['n2', 'Sentrum', 412, 0], ['n3', 'Søre Ål', 188, 1], ['n4', 'Fåberg', 154, 0], ['n5', 'Stampesletta', 96, 2], ['n6', 'Vingrom', 71, 0], ['n7', 'Kanten', 38, 0], ['n8', 'Nordseter', 1, 0]].map(([id, place, n, fresh]) => ({ id, place, n, fresh })); }
+  setMember(id, on, withUndo) {
+    const n = this.list().find((x) => x.id === id);
+    const count = Object.keys(this.state.members).filter((k) => this.state.members[k]).length;
+    if (on && count >= 3) { this.flash('Du er med i 3 nabolag. Forlat ett først.', 'i-alert'); return; }
+    this.setState({ members: { ...this.state.members, [id]: on }, sheet: null });
+    if (on) this.flash('Du er nå medlem av ' + n.place, 'i-users');
+    else this.flash('Du har forlatt ' + n.place, 'i-logout', withUndo ? () => this.setMember(id, true, false) : null);
+  }
+  renderVals() {
+    const S = this.state;
+    const L = this.list().map((x) => ({ ...x, n: x.n + (S.members[x.id] ? 1 : 0) - (x.id === 'n2' ? 1 : 0) - (x.id === 'n1' ? 1 : 0) }));
+    const joined = L.filter((x) => S.members[x.id]), full = joined.length >= 3;
+    const top = L.reduce((b, x) => (!b || x.n > b.n ? x : b), null);
+    const mw = (n) => (n === 1 ? '1 medlem' : n + ' medlemmer');
+    const q = S.q.trim().toLowerCase();
+    const hits = (q ? L.filter((x) => x.place.toLowerCase().indexOf(q) >= 0) : L).slice().sort((a, b) => (S.sort === 'name' ? a.place.localeCompare(b.place, 'nb') : b.n - a.n));
+    const sugg = L.find((x) => x.id === 'n1' && !S.members.n1);
+    const openPage = (id) => this.setState({ view: 'page', open: id, tab: 'oppslag' });
+    const P = L.find((x) => x.id === S.open) || L[0], pj = !!S.members[P.id];
+    const FACES = [['JL', 'av-b', 'Jonas Lie', 'Ble med i 2023'], ['KH', 'av-c', 'Kari Holm', 'Ble med i 2023'], ['NS', 'av-f', 'Nora Sand', 'Ble med i 2024'], ['TL', 'av-a', 'Thea Lund', 'Ble med i 2025'], ['SB', 'av-g', 'Sander Berg', 'Ble med i 2026']];
+    const POSTS = [
+      ['i-cal', 'Dugnad: skøytebane på Stampesletta', 'Dugnad · Kari Holm · 5 t'],
+      ['i-gift', 'Barnesykkel 16 tommer', 'Gis bort · Thea Lund · i går'],
+      ['i-package', 'Låner ut tilhenger, 750 kg', 'Utlån · Ola Bakken · i går'],
+      ['i-chart', 'Når skal vi ha juletrefest i ' + P.place + '?', 'Avstemning · Grete Nilsen · 3 d']
+    ];
+    const rest = Math.max(0, P.n - FACES.length - (pj ? 1 : 0));
+    const TABS = [['oppslag', 'Oppslag'], ['om', 'Om'], ['members', 'Medlemmer']];
+    return {
+      isPage: S.view === 'page', isList: S.view === 'list',
+      toList: () => this.setState({ view: 'list' }), back: () => this.setState({ view: 'page' }),
+      share: () => { this.setState({ sheet: null }); this.flash('Lenke til gruppen er kopiert', 'i-copy'); },
+      joined: pj, notJoined: !pj, pName: P.place + ' nabolag', pWhere: 'Lillehammer kommune',
+      countText: mw(P.n),
+      join: () => this.setMember(P.id, true),
+      openLeave: () => this.setState({ sheet: 'leave' }), closeLeave: () => this.setState({ sheet: null }), leaveOpen: S.sheet === 'leave',
+      leave: () => this.setMember(P.id, false, true),
+      notifCls: 'tgl' + (S.notif ? ' on' : ''), notifStr: S.notif ? 'true' : 'false',
+      toggleNotif: () => { this.setState({ notif: !S.notif }); this.flash(S.notif ? 'Varsel er slått av' : 'Varsel er slått på', 'i-bell'); },
+      tabs: TABS.map(([id, label]) => ({ label, cls: S.tab === id ? 'on' : '', sel: S.tab === id ? 'true' : 'false', pick: () => this.setState({ tab: id }) })),
+      tabOppslag: S.tab === 'oppslag', tabOm: S.tab === 'om', tabMembers: S.tab === 'members',
+      pickMembers: () => this.setState({ tab: 'members' }),
+      posts: POSTS.map((p) => ({ icon: p[0], title: p[1], meta: p[2], aria: p[1] })),
+      aboutBody: 'For alle som bor i og rundt ' + P.place + '. Her hjelper vi hverandre med småjobber, låner bort ting og holder hverandre oppdatert.',
+      top: [['1', 'JL', 'av-b', 'Jonas Lie', '6 jobber'], ['2', 'NS', 'av-f', 'Nora Sand', '4 jobber'], ['3', 'OB', 'av-d', 'Ola Bakken', '3 jobber']].map((h) => ({ n: h[0], ini: h[1], avc: h[2], name: h[3], jobs: h[4], aria: 'Nummer ' + h[0] + ': ' + h[3] + ', ' + h[4] })),
+      faces: FACES.map((f) => ({ ini: f[0], avc: f[1], name: f[2], since: f[3] })),
+      restText: '+ ' + rest + ' naboer til',
+      slots: [0, 1, 2].map((i) => ({ cls: 'nb-slot' + (joined[i] ? ' on' : ''), icon: joined[i] ? 'i-check' : 'i-plus' })),
+      counter: joined.length + ' av 3 valgt',
+      suggest: !!sugg && !full, suggestMembers: sugg ? mw(sugg.n) : '', joinSuggest: () => this.setMember('n1', true),
+      hasMine: joined.length > 0,
+      mine: joined.map((x) => { const meta = mw(x.n); return { name: x.place, meta, aria: x.place + '. ' + meta, fresh: x.fresh ? (x.fresh === 1 ? '1 ny' : x.fresh + ' nye') : '', noFresh: !x.fresh, open: () => openPage(x.id) }; }),
+      q: S.q, onQ: (e) => this.setState({ q: e.target.value }), clearQ: () => this.setState({ q: '' }),
+      sortMembersCls: S.sort === 'members' ? 'on' : '', sortNameCls: S.sort === 'name' ? 'on' : '', sortMembersSel: S.sort === 'members' ? 'true' : 'false', sortNameSel: S.sort === 'name' ? 'true' : 'false',
+      sortMembers: () => this.setState({ sort: 'members' }), sortName: () => this.setState({ sort: 'name' }),
+      rows: hits.map((x) => { const on = !!S.members[x.id]; return { place: x.place, members: mw(x.n), icon: on ? 'i-check' : 'i-home', aria: 'Se ' + x.place + ', ' + mw(x.n) + (on ? ', du er medlem' : ''), btn: on ? 'Forlat' : 'Bli med', btnCls: 'b b-sm nb-z ' + (on || full ? 'b-white' : 'b-ink'), btnAria: on ? 'Forlat ' + x.place : 'Bli med i ' + x.place, open: () => openPage(x.id), toggle: () => this.setMember(x.id, !on, false) }; }),
+      noHits: hits.length === 0, noHitsText: 'Fant ikke «' + S.q.trim() + '».',
+      toast: S.toast, toastIcon: S.toastIcon, toastUndo: !!S.toastUndo,
+      undo: () => { const u = S.toastUndo; this.setState({ toast: '', toastUndo: null }); if (u) u(); }
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>MinNabo 2027 – Trygge kontakter</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mn27.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&amp;family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E6E6E1}
+a{color:#0A1740}a:hover{color:#065C8F}
+.tk-row{max-height:120px;overflow:hidden}
+.tk-row.gone{animation:tkOut .35s var(--ease) forwards}
+@keyframes tkOut{to{opacity:0;transform:translateX(-40px);max-height:0;padding-top:0;padding-bottom:0}}
+.tk-rm{color:var(--mute);margin:-10px -10px -10px 0}
+.tk-pre{position:absolute;left:18px;font:500 16px/1 var(--fb);color:var(--mute)}
+.tk-phone.tk-phone{padding-left:58px}
+.tk-rels{display:flex;gap:8px;flex-wrap:wrap}
+</style>
+</helmet>
+<div class="phone" style="width: 390px; height: 844px">
+  <div class="scroll">
+    <header class="navbar" style="position: sticky; top: 0; background: #F6F6F3">
+      <a class="ib" href="Meg.dc.html" aria-label="Tilbake"><i class="i i-back"></i></a>
+      <div class="title"></div>
+      <button class="ib" onClick="{{openInfo}}" aria-label="Om trygge kontakter"><i class="i i-info"></i></button>
+    </header>
+
+    <div class="px" style="padding-top: 10px">
+      <h1 class="t-h1">Trygge kontakter</h1>
+      <p class="t-body mute" style="margin-top: 6px">De får SMS når du starter Trygg tur.</p>
+    </div>
+
+    <section style="margin-top: 28px" aria-labelledby="tk-h-list">
+      <div class="sec"><h2 id="tk-h-list">{{countLabel}}</h2><span class="t-small mute">Inntil 5</span></div>
+      <div class="px">
+        <sc-if value="{{hasList}}" hint-placeholder-val="{{ true }}">
+          <div class="group">
+            <sc-for list="{{contacts}}" as="c" hint-placeholder-count="2">
+              <div class="{{c.cls}}" style="cursor: default">
+                <span class="{{c.avCls}}">{{c.ini}}</span>
+                <span class="rb"><b>{{c.name}}</b><span>{{c.meta}}</span></span>
+                <button class="ib tk-rm" onClick="{{c.ask}}" aria-label="{{c.removeLabel}}"><i class="i i-trash"></i></button>
+              </div>
+            </sc-for>
+          </div>
+        </sc-if>
+        <sc-if value="{{empty}}" hint-placeholder-val="{{ false }}">
+          <div class="empty as" style="padding: 32px 24px 24px">
+            <div class="ei"><i class="i i-users"></i></div>
+            <h3 class="t-h3">Ingen kontakter ennå</h3>
+            <p class="t-small mute">Legg til en du stoler på.</p>
+          </div>
+        </sc-if>
+        <sc-if value="{{notFull}}" hint-placeholder-val="{{ true }}">
+          <button class="b b-ink b-full" style="margin-top: 16px" onClick="{{openAdd}}"><i class="i i-plus"></i>Legg til kontakt</button>
+        </sc-if>
+        <sc-if value="{{full}}" hint-placeholder-val="{{ false }}">
+          <p class="paynote" style="margin-top: 14px"><i class="i i-info"></i>Du har 5 kontakter. Fjern en for å legge til en ny.</p>
+        </sc-if>
+      </div>
+    </section>
+
+    <section class="px" style="margin-top: 30px" aria-label="Trygg tur">
+      <div class="group">
+        <a href="Sikkerhet.dc.html" class="r"><i class="i i-nav"></i><span class="rb"><b>Start Trygg tur</b><span>I Trygghetssenteret</span></span><i class="i i-right chev"></i></a>
+      </div>
+      <p class="paynote" style="margin-top: 14px"><i class="i i-lock"></i>Bare du ser hvem kontaktene dine er.</p>
+    </section>
+    <div class="pad-tab"></div>
+  </div>
+
+  <!-- info sheet -->
+  <sc-if value="{{infoOpen}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeInfo}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-label="Om trygge kontakter">
+      <div class="grab"></div>
+      <div class="sheet-h"><h2>Om trygge kontakter</h2></div>
+      <p class="t-body" style="color: #2E3448">Når du starter Trygg tur, får kontaktene en SMS med hvem du møter, omtrentlig område og når du regner med å være ferdig.</p>
+      <p class="t-body" style="color: #2E3448; margin-top: 10px">De trenger ikke MinNabo.</p>
+      <button class="b b-ink b-full" style="margin-top: 22px" onClick="{{closeInfo}}">Skjønner</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{toast}}" hint-placeholder-val="{{ false }}">
+    <div class="toast" role="status"><i class="i i-check"></i><span class="grow">{{toast}}</span></div>
+  </sc-if>
+
+  <nav class="tabbar" aria-label="Hovedmeny">
+    <a href="Hjem.dc.html"><span class="ti"><i class="i i-home"></i></span>Hjem</a>
+    <a href="Fellesskap.dc.html"><span class="ti"><i class="i i-users"></i></span>Fellesskap</a>
+    <a href="LeggUtValg.dc.html" aria-label="Legg ut"><span class="plus"><i class="i i-plus"></i></span></a>
+    <a href="Meldinger.dc.html" aria-label="Meldinger, 6 uleste"><span class="ti"><i class="i i-msg"></i><b class="bd">6</b></span>Meldinger</a>
+    <a href="Meg.dc.html" class="on" aria-current="page"><span class="ti"><span class="me">MH</span></span>Meg</a>
+  </nav>
+
+  <!-- add sheet -->
+  <sc-if value="{{addOpen}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeAdd}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-label="Ny trygg kontakt">
+      <div class="grab"></div>
+      <div class="sheet-h"><h2>Ny trygg kontakt</h2></div>
+      <div class="col" style="gap: 18px">
+        <div class="fld">
+          <label for="tk-navn">Navn</label>
+          <input id="tk-navn" class="{{nameCls}}" value="{{name}}" onChange="{{onName}}" placeholder="F.eks. Ola Haugen" autocomplete="name">
+          <sc-if value="{{nameErr}}" hint-placeholder-val="{{ false }}"><span class="err"><i class="i i-alert s16"></i>Skriv inn navnet</span></sc-if>
+        </div>
+        <div class="fld">
+          <label for="tk-tlf">Mobilnummer</label>
+          <div class="inwrap"><span class="tk-pre">+47</span><input id="tk-tlf" class="{{phoneCls}}" value="{{phone}}" onChange="{{onPhone}}" inputmode="numeric" placeholder="123 45 678" autocomplete="tel-national"></div>
+          <sc-if value="{{phoneErr}}" hint-placeholder-val="{{ false }}"><span class="err"><i class="i i-alert s16"></i>Skriv inn 8 siffer</span></sc-if>
+        </div>
+        <div class="fld">
+          <span class="lb">Relasjon</span>
+          <div class="tk-rels">
+            <sc-for list="{{rels}}" as="r" hint-placeholder-count="5">
+              <button class="{{r.cls}}" onClick="{{r.pick}}" aria-pressed="{{r.pressed}}">{{r.label}}</button>
+            </sc-for>
+          </div>
+        </div>
+        <p class="paynote"><i class="i i-info"></i>Kontakten får ingen beskjed nå.</p>
+        <button class="b b-ink b-full" onClick="{{save}}">Legg til</button>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- remove confirm -->
+  <sc-if value="{{confirm}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{cancel}}" aria-label="Lukk"></button>
+    <div class="dialog" role="alertdialog" aria-labelledby="tk-cf">
+      <h2 id="tk-cf" class="t-h3">{{confirmTitle}}</h2>
+      <p class="t-small mute" style="margin-top: 8px">Hen får ikke lenger SMS fra Trygg tur.</p>
+      <div style="display: flex; gap: 10px; margin-top: 22px">
+        <button class="b b-fill" style="flex: 1" onClick="{{cancel}}">Avbryt</button>
+        <button class="b b-danger" style="flex: 1" onClick="{{remove}}">Fjern</button>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"kontakter":{"editor":"enum","options":["To kontakter","Ingen","Fullt (5)"],"default":"To kontakter"},"$preview":{"width":390,"height":844}}'>
+const SAMPLE = [
+  { id: 1, name: 'Ola Bakken', ini: 'OB', rel: 'Familie', phone: '+47 924 11 380', c: 'b' },
+  { id: 2, name: 'Nora Sand', ini: 'NS', rel: 'Venn', phone: '+47 481 56 207', c: 'g' },
+  { id: 3, name: 'Kari Holm', ini: 'KH', rel: 'Nabo', phone: '+47 917 30 552', c: 'c' },
+  { id: 4, name: 'Jonas Lie', ini: 'JL', rel: 'Kollega', phone: '+47 452 88 104', c: 'd' },
+  { id: 5, name: 'Grete Nilsen', ini: 'GN', rel: 'Familie', phone: '+47 993 20 671', c: 'e' }
+];
+const RELS = ['Familie', 'Partner', 'Venn', 'Nabo', 'Kollega'];
+const fmt = (d) => d.replace(/(\d{3})(\d{0,2})(\d{0,3})/, (m, a, b, c) => [a, b, c].filter(Boolean).join(' '));
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { list: null, preset: null, leaving: {}, addOpen: false, infoOpen: false, name: '', phone: '', rel: 'Familie', tried: false, confirmId: null, toast: '', nextId: 10 }; }
+  componentWillUnmount() { clearTimeout(this._t); clearTimeout(this._l); }
+  flash(msg) { clearTimeout(this._t); this.setState({ toast: msg }); this._t = setTimeout(() => this.setState({ toast: '' }), 2800); }
+  renderVals() {
+    const s = this.state;
+    const preset = this.props.kontakter ?? 'To kontakter';
+    const initial = preset === 'Ingen' ? [] : preset === 'Fullt (5)' ? SAMPLE : SAMPLE.slice(0, 2);
+    const list = s.list !== null && s.preset === preset ? s.list : initial;
+    const full = list.length >= 5;
+    const digits = s.phone.replace(/\D/g, '');
+    const phoneOk = digits.length === 8, nameOk = s.name.trim().length >= 2;
+    const target = list.find((c) => c.id === s.confirmId);
+    return {
+      countLabel: list.length === 0 ? 'Dine kontakter' : list.length === 1 ? '1 kontakt' : list.length + ' kontakter',
+      hasList: list.length > 0, empty: list.length === 0, full, notFull: !full,
+      contacts: list.map((c) => ({
+        name: c.name, ini: c.ini, meta: c.rel + ' · ' + c.phone, avCls: 'av s44 av-' + c.c,
+        cls: 'r tk-row' + (s.leaving[c.id] ? ' gone' : ''),
+        removeLabel: 'Fjern ' + c.name, ask: () => this.setState({ confirmId: c.id })
+      })),
+      infoOpen: s.infoOpen, openInfo: () => this.setState({ infoOpen: true }), closeInfo: () => this.setState({ infoOpen: false }),
+      addOpen: s.addOpen,
+      openAdd: () => this.setState({ addOpen: true, name: '', phone: '', rel: 'Familie', tried: false }),
+      closeAdd: () => this.setState({ addOpen: false }),
+      name: s.name, phone: s.phone,
+      onName: (e) => this.setState({ name: e.target.value }),
+      onPhone: (e) => this.setState({ phone: fmt(e.target.value.replace(/\D/g, '').slice(0, 8)) }),
+      nameCls: 'inp' + (s.tried && !nameOk ? ' bad' : ''),
+      phoneCls: 'inp tk-phone' + (s.tried && !phoneOk ? ' bad' : ''),
+      nameErr: s.tried && !nameOk, phoneErr: s.tried && !phoneOk,
+      rels: RELS.map((label) => ({ label, cls: 'chip' + (s.rel === label ? ' on' : ''), pressed: s.rel === label ? 'true' : 'false', pick: () => this.setState({ rel: label }) })),
+      save: () => {
+        if (!nameOk || !phoneOk) { this.setState({ tried: true }); return; }
+        if (full) return;
+        const parts = s.name.trim().split(/\s+/);
+        const ini = (parts[0][0] + (parts[1] ? parts[1][0] : '')).toUpperCase();
+        const c = { id: s.nextId, name: s.name.trim(), ini, rel: s.rel, phone: '+47 ' + fmt(digits), c: 'a' };
+        this.setState({ list: list.concat([c]), preset, addOpen: false, nextId: s.nextId + 1 });
+        this.flash(parts[0] + ' er lagt til');
+      },
+      confirm: !!target, confirmTitle: target ? 'Fjerne ' + target.name.split(' ')[0] + '?' : '',
+      cancel: () => this.setState({ confirmId: null }),
+      remove: () => {
+        const id = s.confirmId;
+        this.setState({ confirmId: null, leaving: { ...s.leaving, [id]: true } });
+        this.flash('Kontakten er fjernet');
+        this._l = setTimeout(() => { const l = { ...this.state.leaving }; delete l[id]; this.setState({ list: list.filter((c) => c.id !== id), preset, leaving: l }); }, 350);
+      },
+      toast: s.toast
+    };
+  }
+}
+</script>
+</body>
+</html>

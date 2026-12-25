@@ -1,0 +1,597 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>MinNabo 2027 – Fellesskap</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mn27.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&amp;family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E6E6E1}
+a{color:#0A1740}a:hover{color:#065C8F}
+.fs-sc{flex:none;width:66px;display:flex;flex-direction:column;align-items:center;gap:8px;text-decoration:none;color:var(--ink);font:500 12.5px/1.2 var(--fb);text-align:center;position:relative}
+.fs-sc .fs-o{width:56px;height:56px;border-radius:50%;background:#fff;box-shadow:var(--sh-1);display:grid;place-items:center;color:var(--ink)}
+.fs-sc .fs-o .i{width:22px;height:22px}
+.fs-sc .fs-n{position:absolute;top:-2px;left:42px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--red);color:#fff;font:700 10.5px/18px var(--fb);box-shadow:0 0 0 2px var(--bg)}
+.fs-sc span.fs-l{white-space:nowrap}
+.fs-comp{display:flex;align-items:center;gap:12px;padding:12px;border-radius:var(--r-l);background:#fff;box-shadow:var(--sh-1)}
+.fs-comp button{flex:1;min-width:0;height:44px;border:0;border-radius:22px;background:var(--fill);text-align:left;padding:0 18px;font:400 15px/1 var(--fb);color:var(--mute);cursor:pointer}
+.fs-meta{font:400 13px/1.3 var(--fb);color:var(--mute)}
+.fs-title{display:block;font:600 16px/1.35 var(--fb);letter-spacing:-.01em}
+.fs-box{margin:0 16px 14px;padding:14px;border-radius:16px;background:var(--bg);display:flex;flex-direction:column;gap:12px}
+.fs-date{width:48px;height:52px;border-radius:12px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none;box-shadow:var(--sh-1)}
+.fs-date small{font:600 10.5px/1 var(--fb);color:var(--mute);letter-spacing:.06em}
+.fs-date b{font:700 20px/1.1 var(--fd);letter-spacing:-.03em}
+.fs-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.fs-acts{display:flex;align-items:center;gap:2px;padding:0 8px 6px;border-top:1px solid var(--line2);margin:0 8px;padding-top:4px}
+.fs-acts button{height:44px;padding:0 10px;border:0;background:none;display:flex;align-items:center;gap:7px;font:500 14px/1 var(--fb);color:var(--mute);cursor:pointer;border-radius:22px}
+.fs-acts button.on{color:var(--ink)}
+.fs-acts button.on .i-heartf{color:var(--red)}
+.fs-acts .i{width:20px;height:20px}
+.fs-sb{display:flex;flex-direction:column;max-height:90%;padding-bottom:0}
+.fs-sb .fs-body{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;margin:0 -20px;padding:0 20px 14px}
+.fs-sb .fs-foot{padding:12px 20px 26px;border-top:1px solid var(--line2);margin:0 -20px;background:#fff}
+.fs-cm{display:flex;gap:10px;align-items:flex-start}
+.fs-bub{background:var(--fill);border-radius:16px;padding:9px 13px;font:400 15px/1.4 var(--fb)}
+.fs-bub b{display:block;font:600 13.5px/1.3 var(--fb)}
+.fs-lbl{font:600 14.5px/1.2 var(--fb);margin:20px 0 10px}
+.fs-mono{font:600 13px/1 var(--fb)}
+.fs-input{flex:1;min-width:0;height:44px;border:0;border-radius:22px;background:var(--fill);padding:0 16px;font:400 16px/1 var(--fb);color:var(--ink);outline:none}
+.fs-input::placeholder{color:var(--mute)}
+.fs-pick{display:flex;align-items:center;gap:8px;text-align:left;cursor:pointer}
+.fs-pt{margin-top:30px}
+.fs-pt .sub{padding:0 20px;margin:0 0 14px;font:400 14px/1.35 var(--fb);color:var(--mute)}
+.pt-logo{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font:700 18px/1 var(--fd);letter-spacing:-.02em;flex:none}
+.tn-g{background:#E3EAD9;color:#33461F}.tn-b{background:#DCE6EE;color:#1F3C55}.tn-c{background:#EEE3DA;color:#5A3A24}.tn-e{background:#EDE7D6;color:#4F4320}.tn-f{background:#DBE8E4;color:#1E463D}
+.pt-hc{position:relative;width:300px;background:#fff;border-radius:24px;box-shadow:var(--sh-1);padding:16px;display:flex;flex-direction:column;gap:14px}
+.pt-hh{display:flex;align-items:center;gap:12px}
+.pt-hh .nm{flex:1;min-width:0}
+.pt-hh b{display:block;font:600 16.5px/1.2 var(--fb);letter-spacing:-.01em;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pt-hh .m{display:flex;align-items:center;gap:6px;margin-top:5px;font:400 13.5px/1.2 var(--fb);color:var(--mute);white-space:nowrap}
+.pt-kind{display:inline-flex;align-items:center;gap:5px;font:600 12.5px/1 var(--fb);color:var(--lime-d)}
+.pt-kind .i{width:14px;height:14px}
+.pt-offer{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:16px;background:var(--ink);color:#fff}
+.pt-offer .gi{width:34px;height:34px;border-radius:50%;background:var(--lime);color:var(--ink);display:grid;place-items:center;flex:none}
+.pt-offer .gi .i{width:17px;height:17px}
+.pt-offer b{display:block;font:600 14.5px/1.25 var(--fb);text-wrap:balance}
+.pt-offer small{display:block;margin-top:3px;font:400 12.5px/1.3 var(--fb);color:rgba(255,255,255,.7)}
+.pt-hf{display:flex;align-items:center;justify-content:space-between;gap:10px;font:500 13px/1 var(--fb);color:var(--mute)}
+.pt-hf span{display:inline-flex;align-items:center;gap:6px}
+.pt-hf .i{width:16px;height:16px}
+.pt-hf .see{font:600 14px/1 var(--fb);color:var(--ink);gap:4px}
+.pt-more{display:flex;align-items:center;gap:14px;margin:12px 20px 0;padding:14px 16px;border-radius:22px;background:#fff;box-shadow:var(--sh-1);text-decoration:none;color:var(--ink)}
+.pt-stack{display:flex;flex:none}
+.pt-stack span{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font:700 12px/1 var(--fd);box-shadow:0 0 0 2px #fff}
+.pt-stack span + span{margin-left:-8px}
+.pt-more .tx{flex:1;min-width:0}
+.pt-more b{display:block;font:600 15px/1.2 var(--fb)}
+.pt-more small{display:block;margin-top:3px;font:400 13px/1.3 var(--fb);color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pt-more > .i{width:18px;height:18px;color:var(--mute)}
+</style>
+</helmet>
+<div class="phone" style="width: 390px; height: 844px">
+  <div class="scroll">
+    <!-- header -->
+    <div style="padding: 58px 20px 0; display: flex; align-items: center; justify-content: space-between">
+      <button class="more" onClick="{{openArea}}" style="color: #0A1740; font-weight: 600; gap: 6px" aria-label="{{areaAria}}"><i class="i i-mappin" style="width: 18px; height: 18px"></i>{{areaLabel}}<i class="i i-down"></i></button>
+      <div style="display: flex; gap: 8px">
+        <a href="FellesskapSok.dc.html" class="ib card" aria-label="Søk i Fellesskap"><i class="i i-search"></i></a>
+        <a href="Varsler.dc.html" class="ib card" aria-label="Varsler, 2 nye"><i class="i i-bell"></i><span class="dot"></span></a>
+      </div>
+    </div>
+    <h1 class="t-h1 px" style="margin-top: 14px">Fellesskap</h1>
+
+    <!-- shortcuts -->
+    <nav class="rail" aria-label="Snarveier" style="margin-top: 20px; gap: 6px; padding-top: 4px; padding-bottom: 4px">
+      <a class="fs-sc" href="Oppslagstavle.dc.html" aria-label="Oppslag, 4 nye"><span class="fs-o"><i class="i i-pinned"></i></span><span class="fs-l">Oppslag</span><span class="fs-n">4</span></a>
+      <a class="fs-sc" href="Partnere.dc.html"><span class="fs-o"><i class="i i-building"></i></span><span class="fs-l">Partnere</span></a>
+      <a class="fs-sc" href="Utlan.dc.html"><span class="fs-o"><i class="i i-package"></i></span><span class="fs-l">Utlån</span></a>
+      <a class="fs-sc" href="Nabolag.dc.html"><span class="fs-o"><i class="i i-home"></i></span><span class="fs-l">Nabolaget</span></a>
+      <a class="fs-sc" href="Foreninger.dc.html"><span class="fs-o"><i class="i i-award"></i></span><span class="fs-l">Lag</span></a>
+      <a class="fs-sc" href="Prosjekter.dc.html"><span class="fs-o"><i class="i i-hand"></i></span><span class="fs-l">Prosjekter</span></a>
+      <a class="fs-sc" href="UkasBilde.dc.html"><span class="fs-o"><i class="i i-camera"></i></span><span class="fs-l">Ukas bilde</span></a>
+      <a class="fs-sc" href="Sesongsjekk.dc.html"><span class="fs-o"><i class="i i-leaf"></i></span><span class="fs-l">Sesong</span></a>
+      <a class="fs-sc" href="Naboskap.dc.html"><span class="fs-o"><i class="i i-smile"></i></span><span class="fs-l">Naboskap</span></a>
+    </nav>
+
+    <!-- composer + alert -->
+    <div class="px" style="margin-top: 22px; display: flex; flex-direction: column; gap: 10px">
+      <div class="fs-comp">
+        <span class="av av-me">MH</span>
+        <button onClick="{{openCompose}}">Del noe med naboene</button>
+      </div>
+      <sc-if value="{{showAlert}}" hint-placeholder-val="{{ true }}">
+        <div class="group">
+          <button class="r" onClick="{{openAlert}}">
+            <span class="th s40" style="color: #8A5300"><i class="i i-alert"></i></span>
+            <span class="rb"><b>Snø i Innlandet</b><span>Gult farevarsel · i dag</span></span>
+            <i class="i i-right chev"></i>
+          </button>
+        </div>
+      </sc-if>
+    </div>
+
+    <!-- partnere -->
+    <section class="fs-pt" aria-labelledby="fs-ptl">
+      <div class="sec"><h2 id="fs-ptl">Lokale partnere</h2><a href="Partnere.dc.html">Se alle<i class="i i-right"></i></a></div>
+      <p class="sub">De holder MinNabo gratis for deg.</p>
+      <div class="rail" style="padding-top: 2px; padding-bottom: 4px">
+        <article class="pt-hc">
+          <a class="li-link" href="Partner.dc.html" aria-label="Fåberg Hage og Fritid, hovedpartner. Lån tilhengeren gratis i 3 timer"></a>
+          <div class="pt-hh">
+            <span class="pt-logo tn-g" aria-hidden="true">FH</span>
+            <div class="nm"><b>Fåberg Hage og Fritid</b><span class="m"><span class="pt-kind"><i class="i i-verified"></i>Hovedpartner</span>· Hage</span></div>
+          </div>
+          <div class="pt-offer"><span class="gi"><i class="i i-gift"></i></span><div style="min-width: 0"><b>Lån tilhengeren gratis i 3 timer</b><small>Når du rydder hagen for en nabo</small></div></div>
+          <div class="pt-hf"><span><i class="i i-heart"></i>47 naboer har takket</span><span class="see">Se bedriften<i class="i i-right"></i></span></div>
+        </article>
+        <article class="pt-hc">
+          <a class="li-link" href="Partner.dc.html" aria-label="Fjellbygg AS, hovedpartner. 10 prosent på materialer til dugnad"></a>
+          <div class="pt-hh">
+            <span class="pt-logo tn-b" aria-hidden="true">FB</span>
+            <div class="nm"><b>Fjellbygg AS</b><span class="m"><span class="pt-kind"><i class="i i-verified"></i>Hovedpartner</span>· Bygg og rehab</span></div>
+          </div>
+          <div class="pt-offer"><span class="gi"><i class="i i-gift"></i></span><div style="min-width: 0"><b>10 % på materialer til dugnad</b><small>Si at du kommer fra MinNabo</small></div></div>
+          <div class="pt-hf"><span><i class="i i-heart"></i>31 naboer har takket</span><span class="see">Se bedriften<i class="i i-right"></i></span></div>
+        </article>
+      </div>
+      <a class="pt-more" href="Partnere.dc.html">
+        <span class="pt-stack" aria-hidden="true"><span class="tn-e">BS</span><span class="tn-f">SF</span><span class="tn-c">KL</span></span>
+        <span class="tx"><b>Helter og støttespillere</b><small>Bakeriet i Storgata, Kafé Lykkja og 9 til</small></span>
+        <i class="i i-right"></i>
+      </a>
+    </section>
+
+    <!-- feed -->
+    <section style="margin-top: 30px" aria-labelledby="fs-feed">
+      <div class="sec"><h2 id="fs-feed">Nytt i nabolaget</h2><a href="Oppslagstavle.dc.html">Se alle<i class="i i-right"></i></a></div>
+      <div class="px" style="display: flex; flex-direction: column; gap: 12px">
+        <sc-for list="{{posts}}" as="p" hint-placeholder-count="4">
+          <article class="post">
+            <div class="post-h" style="padding-right: 6px">
+              <span class="av {{p.avc}}">{{p.ini}}</span>
+              <div class="grow">
+                <div class="pn">{{p.who}}</div>
+                <div class="pm">{{p.meta}}</div>
+              </div>
+              <button class="ib" onClick="{{p.more}}" aria-label="{{p.moreLabel}}"><i class="i i-more" style="color: #63687A"></i></button>
+            </div>
+            <div class="post-b">
+              <b class="fs-title">{{p.title}}</b>
+              <sc-if value="{{p.body}}" hint-placeholder-val="{{ true }}"><p class="clamp2" style="margin-top: 4px; color: #2E3448">{{p.body}}</p></sc-if>
+            </div>
+
+            <sc-if value="{{p.isEvent}}" hint-placeholder-val="{{ false }}">
+              <div class="fs-box">
+                <div style="display: flex; gap: 12px; align-items: center">
+                  <span class="fs-date"><small>{{p.evMon}}</small><b>{{p.evDay}}</b></span>
+                  <div class="grow"><b class="t-title" style="display: block; font-size: 15px">{{p.evWhen}}</b><span class="fs-meta">{{p.goingText}}</span></div>
+                </div>
+                <div class="fs-two" role="group" aria-label="Svar på arrangementet">
+                  <button class="{{p.goCls}}" aria-pressed="{{p.goSel}}" onClick="{{p.go}}"><i class="i i-check s18"></i>Skal</button>
+                  <button class="{{p.intCls}}" aria-pressed="{{p.intSel}}" onClick="{{p.interested}}"><i class="i {{p.intIcon}} s18"></i>Interessert</button>
+                </div>
+                <sc-if value="{{p.chat}}" hint-placeholder-val="{{ false }}">
+                  <a class="r" href="ArrangementChat.dc.html" style="padding: 4px 2px; min-height: 48px"><i class="i i-msg"></i><span class="rb"><b>Gruppechat</b><span>For de som skal</span></span><i class="i i-right chev"></i></a>
+                </sc-if>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{p.isLend}}" hint-placeholder-val="{{ false }}">
+              <div class="fs-box" style="flex-direction: row; align-items: center; padding: 10px 10px 10px 14px">
+                <span class="tag ok grow">Ledig i dag · gratis</span>
+                <a class="b b-white b-sm" href="Utlan.dc.html">Spør om å låne</a>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{p.isProject}}" hint-placeholder-val="{{ false }}">
+              <div class="fs-box">
+                <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px"><b class="t-small" style="font-weight: 600">{{p.supportText}}</b><a class="more" href="Prosjekter.dc.html" style="min-height: 24px">Se prosjektet</a></div>
+                <div class="bar" style="background: #E8E8E3"><i style="width: 10px; {{p.barStyle}}"></i></div>
+                <button class="{{p.supCls}}" aria-pressed="{{p.supSel}}" onClick="{{p.support}}"><i class="i {{p.supIcon}} s18"></i>{{p.supLabel}}</button>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{p.isPhoto}}" hint-placeholder-val="{{ false }}">
+              <div class="fs-box" style="flex-direction: row; align-items: center; padding: 10px 10px 10px 14px">
+                <span class="tag grow">Vinneren denne uka</span>
+                <a class="b b-white b-sm" href="UkasBilde.dc.html">Se bildet</a>
+              </div>
+            </sc-if>
+
+            <div class="fs-acts">
+              <button class="{{p.likeCls}}" aria-pressed="{{p.likeSel}}" onClick="{{p.like}}" aria-label="{{p.likeAria}}"><i class="i {{p.likeIcon}}"></i>{{p.likes}}</button>
+              <button onClick="{{p.comment}}" aria-label="{{p.cAria}}"><i class="i i-comment"></i>{{p.cCount}}</button>
+              <span class="grow"></span>
+              <button onClick="{{p.share}}" aria-label="{{p.shareAria}}"><i class="i i-share"></i></button>
+            </div>
+          </article>
+        </sc-for>
+
+        <sc-if value="{{feedEmpty}}" hint-placeholder-val="{{ false }}">
+          <div class="empty" style="padding: 32px 24px">
+            <div class="ei"><i class="i i-pinned"></i></div>
+            <h3 class="t-h3">Stille i {{onlyName}}</h3>
+            <p class="t-small mute">Bli den første som deler noe.</p>
+            <button class="b b-ink b-sm" onClick="{{openCompose}}" style="margin-top: 6px">Skriv innlegg</button>
+          </div>
+        </sc-if>
+        <sc-if value="{{canMore}}" hint-placeholder-val="{{ true }}">
+          <button class="b b-white b-full" onClick="{{showMore}}">Vis flere</button>
+        </sc-if>
+        <sc-if value="{{expanded}}" hint-placeholder-val="{{ false }}">
+          <a class="b b-white b-full" href="Oppslagstavle.dc.html">Åpne oppslagstavla<i class="i i-arrow s18"></i></a>
+        </sc-if>
+      </div>
+    </section>
+
+    <!-- more -->
+    <div class="px" style="margin-top: 30px">
+      <div class="group">
+        <button class="r" onClick="{{openSupport}}"><i class="i i-gift"></i><span class="rb"><b>Støtte til lag</b><span>43 000 kr gitt videre lokalt</span></span><i class="i i-right chev"></i></button>
+        <button class="r" onClick="{{openWeek}}"><i class="i i-chart"></i><span class="rb"><b>Denne uka</b><span>38 ganger hjalp naboer hverandre</span></span><i class="i i-right chev"></i></button>
+      </div>
+    </div>
+    <div class="pad-tab"></div>
+  </div>
+
+  <sc-if value="{{toast}}" hint-placeholder-val="{{ false }}">
+    <div class="toast" role="status"><i class="i {{toastIcon}}"></i><span class="grow">{{toast}}</span><sc-if value="{{toastUndo}}" hint-placeholder-val="{{ false }}"><button onClick="{{undo}}">Angre</button></sc-if></div>
+  </sc-if>
+
+  <nav class="tabbar" aria-label="Hovedmeny">
+    <a href="Hjem.dc.html"><span class="ti"><i class="i i-home"></i></span>Hjem</a>
+    <a href="Fellesskap.dc.html" class="on" aria-current="page"><span class="ti"><i class="i i-users"></i></span>Fellesskap</a>
+    <a href="LeggUtValg.dc.html" aria-label="Legg ut"><span class="plus"><i class="i i-plus"></i></span></a>
+    <a href="Meldinger.dc.html" aria-label="Meldinger, 6 uleste"><span class="ti"><i class="i i-msg"></i><b class="bd">6</b></span>Meldinger</a>
+    <a href="Meg.dc.html"><span class="ti"><span class="me">MH</span></span>Meg</a>
+  </nav>
+
+  <!-- area / nabolag filter -->
+  <sc-if value="{{areaOpen}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{close}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-label="Vis innlegg fra">
+      <div class="grab"></div>
+      <div class="sheet-h"><h2>Vis innlegg fra</h2></div>
+      <sc-if value="{{hasNabolag}}" hint-placeholder-val="{{ true }}">
+        <div class="col gap8" role="radiogroup" aria-label="Vis innlegg fra">
+          <sc-for list="{{filters}}" as="f" hint-placeholder-count="3">
+            <button class="{{f.cls}}" role="radio" aria-checked="{{f.sel}}" onClick="{{f.pick}}"><span class="{{f.rad}}"></span><span class="ob"><b>{{f.label}}</b><span>{{f.desc}}</span></span></button>
+          </sc-for>
+        </div>
+        <a class="tlink" href="Nabolag.dc.html" style="margin-top: 6px; font-size: 14px">Endre nabolag</a>
+      </sc-if>
+      <sc-if value="{{noNabolag}}" hint-placeholder-val="{{ false }}">
+        <div class="group"><a class="r" href="Nabolag.dc.html"><i class="i i-home"></i><span class="rb"><b>Bli med i nabolaget ditt</b><span>Få varsel om nye oppslag</span></span><i class="i i-right chev"></i></a></div>
+      </sc-if>
+      <p class="t-cap mute" style="margin: 10px 2px 18px">Vi bruker bare kommunen – aldri adressen din.</p>
+      <button class="b b-ink b-full" onClick="{{close}}">Vis innlegg</button>
+    </div>
+  </sc-if>
+
+  <!-- weather -->
+  <sc-if value="{{alertOpen}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{close}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-label="Snø i Innlandet">
+      <div class="grab"></div>
+      <span class="tag warn">Gult farevarsel</span>
+      <h2 class="t-h2" style="margin-top: 10px">Snø i Innlandet</h2>
+      <p class="t-body" style="margin-top: 8px; color: #2E3448">Opptil 25 cm nysnø på 12 timer. Vanskelige kjøreforhold.</p>
+      <p class="t-cap mute" style="margin-top: 8px">Fra Meteorologisk institutt</p>
+      <a class="b b-ink b-full" href="LeggUt.dc.html" style="margin-top: 22px"><i class="i i-plus"></i>Legg ut oppdrag</a>
+      <p class="t-cap mute" style="text-align: center; margin-top: 10px">Trenger du hjelp? Naboene ser det med en gang.</p>
+    </div>
+  </sc-if>
+
+  <!-- compose -->
+  <sc-if value="{{composeOpen}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{close}}" aria-label="Lukk"></button>
+    <div class="sheet fs-sb" role="dialog" aria-label="Nytt innlegg">
+      <div class="grab"></div>
+      <div class="sheet-h"><h2>Nytt innlegg</h2><button class="ib fill" onClick="{{close}}" aria-label="Lukk"><i class="i i-x s18"></i></button></div>
+      <div class="fs-body">
+        <div style="display: flex; gap: 12px; align-items: center">
+          <span class="av av-me">MH</span>
+          <div class="grow"><b class="t-title" style="display: block">Mari Haugen</b>
+            <button class="more" onClick="{{cycleAud}}" aria-label="{{audAria}}" style="min-height: 32px; color: #0A1740; gap: 5px"><i class="i {{audIcon}}"></i>{{audLabel}}<i class="i i-down"></i></button>
+          </div>
+        </div>
+        <p class="fs-lbl">Hva vil du dele?</p>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px" role="radiogroup" aria-label="Type innlegg">
+          <sc-for list="{{types}}" as="t" hint-placeholder-count="4">
+            <button class="{{t.cls}}" role="radio" aria-checked="{{t.sel}}" onClick="{{t.pick}}" style="min-height: 76px; gap: 10px; padding: 14px"><i class="i {{t.icon}}"></i>{{t.label}}</button>
+          </sc-for>
+        </div>
+        <sc-if value="{{errType}}" hint-placeholder-val="{{ false }}"><p class="err" style="font: 500 13px/1.4 var(--fb); color: #B42318; display: flex; gap: 6px; align-items: center; margin-top: 8px"><i class="i i-alert s16"></i>Velg hva slags innlegg det er</p></sc-if>
+        <sc-if value="{{typeHint}}" hint-placeholder-val="{{ false }}"><p class="t-cap mute" style="margin-top: 10px">{{typeHint}}</p></sc-if>
+        <div class="fld" style="margin-top: 18px">
+          <label for="fs-title">Tittel</label>
+          <input id="fs-title" class="{{titleCls}}" value="{{dTitle}}" onChange="{{onTitle}}" maxlength="60" placeholder="{{titlePh}}">
+          <sc-if value="{{errTitle}}" hint-placeholder-val="{{ false }}"><span class="err"><i class="i i-alert s16"></i>Skriv minst 4 tegn</span></sc-if>
+        </div>
+        <sc-if value="{{isEventDraft}}" hint-placeholder-val="{{ false }}">
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 14px">
+            <div class="fld"><span class="lb">Dato</span><button class="{{dateCls}}" onClick="{{pickDate}}" style="display: flex; align-items: center; gap: 8px; text-align: left; cursor: pointer"><i class="i i-cal s18"></i>{{dateLabel}}</button></div>
+            <div class="fld"><span class="lb">Klokkeslett</span><button class="inp" onClick="{{pickTime}}" style="display: flex; align-items: center; gap: 8px; text-align: left; cursor: pointer"><i class="i i-clock s18"></i>{{timeLabel}}</button></div>
+          </div>
+          <sc-if value="{{errDate}}" hint-placeholder-val="{{ false }}"><p class="err" style="font: 500 13px/1.4 var(--fb); color: #B42318; margin-top: 6px; display: flex; gap: 6px; align-items: center"><i class="i i-alert s16"></i>Velg en dato</p></sc-if>
+        </sc-if>
+        <div class="fld" style="margin-top: 14px">
+          <label for="fs-body">{{bodyLabel}}</label>
+          <textarea id="fs-body" class="{{bodyCls}}" value="{{dBody}}" onChange="{{onBody}}" maxlength="400" placeholder="Skriv omtrentlig område, ikke adresse." style="min-height: 104px"></textarea>
+          <sc-if value="{{errBody}}" hint-placeholder-val="{{ false }}"><span class="err"><i class="i i-alert s16"></i>Skriv minst 10 tegn</span></sc-if>
+          <span class="hint" style="text-align: right">{{bodyCount}}</span>
+        </div>
+        <p class="paynote"><i class="i i-pin"></i>{{whereText}}</p>
+      </div>
+      <div class="fs-foot">
+        <button class="b b-ink b-full" onClick="{{publish}}"><sc-if value="{{busy}}" hint-placeholder-val="{{ false }}"><i class="i i-refresh spin"></i></sc-if>{{publishLabel}}</button>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- comments -->
+  <sc-if value="{{commentsOpen}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{close}}" aria-label="Lukk"></button>
+    <div class="sheet fs-sb" role="dialog" aria-label="Kommentarer">
+      <div class="grab"></div>
+      <div class="sheet-h"><div style="min-width: 0"><h2>Kommentarer</h2><p class="t-cap mute ell" style="margin-top: 4px">{{cTitle}}</p></div><button class="ib fill" onClick="{{close}}" aria-label="Lukk"><i class="i i-x s18"></i></button></div>
+      <div class="fs-body" style="display: flex; flex-direction: column; gap: 14px">
+        <sc-for list="{{comments}}" as="c" hint-placeholder-count="3">
+          <div class="fs-cm"><span class="av s32 {{c.avc}}">{{c.ini}}</span><div class="grow"><div class="fs-bub"><b>{{c.name}}</b>{{c.text}}</div><span class="t-cap mute" style="display: block; padding: 4px 12px 0">{{c.time}}</span></div></div>
+        </sc-for>
+        <sc-if value="{{cEmpty}}" hint-placeholder-val="{{ false }}"><div class="empty" style="padding: 24px"><div class="ei"><i class="i i-comment"></i></div><b class="t-title">Ingen kommentarer ennå</b><p class="t-small mute">Bli den første som svarer.</p></div></sc-if>
+      </div>
+      <div class="fs-foot" style="display: flex; gap: 8px; align-items: center">
+        <span class="av av-me s32">MH</span>
+        <input class="fs-input" value="{{cDraft}}" onChange="{{onCDraft}}" maxlength="500" placeholder="Skriv en kommentar" aria-label="Skriv en kommentar">
+        <button class="ib dark" onClick="{{sendComment}}" aria-label="Send kommentar" style="transition: opacity .2s; {{sendStyle}}"><i class="i i-send s18"></i></button>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- post menu -->
+  <sc-if value="{{menuOpen}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{close}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-label="{{menuTitle}}">
+      <div class="grab"></div>
+      <p class="t-cap mute ell" style="text-align: center; margin-bottom: 12px">{{menuTitle}}</p>
+      <div class="group" style="box-shadow: inset 0 0 0 1px #E9E9E6">
+        <button class="r" onClick="{{menuSave}}"><i class="i i-bookmark"></i><span class="rb"><b>{{menuSaveLabel}}</b></span></button>
+        <button class="r" onClick="{{menuHide}}"><i class="i i-eye"></i><span class="rb"><b>Skjul fra feeden</b></span></button>
+        <a class="r danger" href="Rapporter.dc.html"><i class="i i-flag"></i><span class="rb"><b>Rapporter</b></span><i class="i i-right chev"></i></a>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- partners -->
+  <sc-if value="{{partnersOpen}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{close}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-label="Lokale partnere">
+      <div class="grab"></div>
+      <div class="sheet-h"><div><h2>Lokale partnere</h2><p class="t-cap mute" style="margin-top: 4px">De holder MinNabo gratis for deg.</p></div></div>
+      <div class="group" style="box-shadow: inset 0 0 0 1px #E9E9E6">
+        <a class="r" href="Partner.dc.html"><span class="th s40 fs-mono">F</span><span class="rb"><b>Fjellbygg AS</b><span>Hovedpartner · Bygg</span></span><i class="i i-right chev"></i></a>
+        <sc-for list="{{heroes}}" as="h" hint-placeholder-count="2">
+          <button class="r" onClick="{{h.open}}"><span class="th s40 fs-mono">{{h.mono}}</span><span class="rb"><b>{{h.name}}</b><span>Lokal helt</span></span><i class="i i-right chev"></i></button>
+        </sc-for>
+      </div>
+      <p class="t-small mute" style="margin: 14px 4px 0">Også: Kafé Lykkja, Hagesenteret, Elektro Vingrom og 3 til.</p>
+      <div class="group" style="box-shadow: inset 0 0 0 1px #E9E9E6; margin-top: 16px">
+        <button class="r" onClick="{{openSupport}}"><i class="i i-gift"></i><span class="rb"><b>Støtte til lag</b><span>43 000 kr gitt videre lokalt</span></span><i class="i i-right chev"></i></button>
+      </div>
+      <a class="tlink" href="https://minnaboapp.no" style="margin-top: 8px; font-size: 14px" aria-label="Bli partner. Åpner minnaboapp.no">Driver du en bedrift? Bli partner<i class="i i-arrowur s16"></i></a>
+    </div>
+  </sc-if>
+
+  <!-- support -->
+  <sc-if value="{{supportOpen}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{close}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-label="Støtte til lag">
+      <div class="grab"></div>
+      <div class="sheet-h"><h2>Støtte til lag</h2><button class="ib fill" onClick="{{openPartners}}" aria-label="Tilbake til partnere"><i class="i i-back s18"></i></button></div>
+      <div style="display: flex; justify-content: space-between; gap: 10px"><b class="t-small" style="font-weight: 600">Neste utbetaling</b><span class="t-small mute">18 400 av 25 000 kr</span></div>
+      <div class="bar" style="margin-top: 10px"><i style="width: 74%"></i></div>
+      <p class="t-cap mute" style="margin-top: 8px">Pengene kommer fra partnerne, ikke fra naboene.</p>
+      <p class="fs-lbl" style="margin-bottom: 4px">Stem på neste</p>
+      <p class="t-cap mute">Gjelder 1. kvartal 2027</p>
+      <div style="margin-top: 6px">
+        <sc-for list="{{votes}}" as="v" hint-placeholder-count="3">
+          <div class="r" style="padding: 8px 0; cursor: default"><span class="rb"><b>{{v.name}}</b><span>{{v.count}}</span></span><button class="{{v.cls}}" onClick="{{v.vote}}" aria-label="{{v.aria}}" aria-pressed="{{v.sel}}">{{v.label}}</button></div>
+        </sc-for>
+      </div>
+      <p class="fs-lbl" style="margin-bottom: 4px">Gitt videre</p>
+      <div>
+        <sc-for list="{{donations}}" as="d" hint-placeholder-count="3">
+          <button class="r" onClick="{{d.open}}" aria-label="{{d.aria}}" style="padding: 8px 0"><span class="rb"><b>{{d.to}}</b><span>{{d.sub}}</span></span><span class="rv">{{d.amount}}</span></button>
+        </sc-for>
+      </div>
+      <a class="tlink" href="Foreninger.dc.html" style="font-size: 14px; margin-top: 4px">Se alle lag og foreninger</a>
+    </div>
+  </sc-if>
+
+  <!-- local hero -->
+  <sc-if value="{{heroOpen}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{close}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-label="{{sel.name}}">
+      <div class="grab"></div>
+      <div style="display: flex; gap: 14px; align-items: center">
+        <span class="th s56 fs-mono" style="font-size: 17px">{{sel.mono}}</span>
+        <div class="grow"><h2 class="t-h2">{{sel.name}}</h2><p class="t-small mute" style="margin-top: 2px">{{sel.line}}</p></div>
+      </div>
+      <div style="margin-top: 14px">
+        <div class="kv"><span>Nettside</span><a href="https://minnaboapp.no" style="font-weight: 600">{{sel.web}}</a></div>
+        <div class="kv"><span>Område</span><b>Lillehammer</b></div>
+      </div>
+      <p class="t-cap mute" style="text-align: center; margin-top: 12px">{{sel.thanks}}</p>
+      <sc-if value="{{selThanked}}" hint-placeholder-val="{{ false }}"><button class="b b-fill b-full" style="margin-top: 12px" disabled><i class="i i-check"></i>Du har takket</button></sc-if>
+      <sc-if value="{{selNotThanked}}" hint-placeholder-val="{{ true }}"><button class="b b-ink b-full" style="margin-top: 12px" onClick="{{thanks}}"><i class="i i-heart"></i>Takk for støtten</button></sc-if>
+    </div>
+  </sc-if>
+
+  <!-- donation story -->
+  <sc-if value="{{storyOpen}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{close}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-label="Nye skøyter til nybegynnergruppa">
+      <div class="grab"></div>
+      <p class="t-cap mute">Nordre Ål idrettslag · 15 000 kr</p>
+      <h2 class="t-h2" style="margin-top: 6px">Nye skøyter til nybegynnergruppa</h2>
+      <p class="t-body" style="margin-top: 10px; color: #2E3448">Pengene gikk til 20 par skøyter og hjelmer, så alle barna kan prøve uten å kjøpe utstyr selv. Takk til partnerne og alle naboene på MinNabo!</p>
+      <button class="b b-fill b-full" style="margin-top: 20px" onClick="{{openSupport}}">Tilbake</button>
+    </div>
+  </sc-if>
+
+  <!-- week -->
+  <sc-if value="{{weekOpen}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{close}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-label="Denne uka">
+      <div class="grab"></div>
+      <p class="t-cap mute">Denne uka i Lillehammer</p>
+      <div style="display: flex; align-items: baseline; gap: 12px; margin-top: 8px"><b class="t-num" style="font-size: 56px; line-height: 1">38</b><span class="t-title">ganger hjalp naboer hverandre</span></div>
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 22px; padding-top: 18px; border-top: 1px solid #E9E9E6">
+        <div class="stat"><b>12</b><span>jobber gjort</span></div>
+        <div class="stat"><b>9</b><span>nye oppslag</span></div>
+        <div class="stat"><b>3</b><span>arrangementer</span></div>
+      </div>
+      <button class="b b-ink b-full" style="margin-top: 22px" onClick="{{close}}">Fint</button>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"harNabolag":{"editor":"boolean","default":true},"farevarsel":{"editor":"boolean","default":true},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { only: null, liked: { n1: true }, rsvp: {}, supported: false, saved: {}, hidden: {}, created: [], extra: {}, more: false,
+      sheet: null, postId: null, cDraft: '', heroId: null, vote: null, thanked: {}, donAll: false,
+      d: null, toast: '', toastIcon: 'i-check', toastUndo: null };
+  }
+  componentWillUnmount() { clearTimeout(this.tt); clearTimeout(this.pt); }
+  flash(msg, icon, undo) { clearTimeout(this.tt); this.setState({ toast: msg, toastIcon: icon || 'i-check', toastUndo: undo || null }); this.tt = setTimeout(() => this.setState({ toast: '', toastUndo: null }), 2800); }
+  set(k, id, v) { const o = { ...this.state[k] }; o[id] = v; this.setState({ [k]: o }); }
+  compose(type) { this.setState({ sheet: 'compose', d: { type: type || null, title: '', body: '', aud: 0, date: null, time: '11:00', tried: false, busy: false } }); }
+  setD(p) { this.setState({ d: { ...this.state.d, ...p } }); }
+  renderVals() {
+    const s = this.state, P = this.props;
+    const hasNabolag = P.harNabolag ?? true;
+    const KIND = { notice: 'Gis bort', event: 'Arrangement', lend: 'Utlån', photo: 'Ukas bilde', project: 'Prosjekt', ask: 'Spørsmål', oppslag: 'Oppslag' };
+    const BASE = [
+      { id: 'e1', k: 'event', ini: 'KH', avc: 'av-c', who: 'Kari Holm', hood: 'n1', place: 'Nordre Ål', ago: '5 t', title: 'Dugnad: skøytebane på Stampesletta', body: 'Vi måker og vanner isen, så barna får skøytebane i romjula. Kaffe og kakao til alle som kommer!', evDay: '2', evMon: 'JAN', evWhen: 'Lør 2. jan kl. 11:00', evPlace: 'Stampesletta', going: 8, int: 3, likes: 14, cm: [['NS', 'av-f', 'Nora Sand', 'Vi kommer fire stykker, og tar med kakao.', 'for 3 t siden'], ['JL', 'av-b', 'Jonas Lie', 'Jeg tar med snøfreseren!', 'for 2 t siden']] },
+      { id: 'l1', k: 'lend', ini: 'OB', avc: 'av-d', who: 'Ola Bakken', hood: null, place: 'Vingrom', ago: 'i går', title: 'Låner ut tilhenger, 750 kg', body: 'Skaphenger med presenning. Fin til flytting og hageavfall.', likes: 4, cm: [['KH', 'av-c', 'Kari Holm', 'Er den ledig 2. januar?', 'i går']] },
+      { id: 'q1', k: 'ask', ini: 'SB', avc: 'av-g', who: 'Sander Berg', hood: 'n2', place: 'Sentrum', ago: '3 t', title: 'Når kommer brøytebilen i Storgata?', body: 'Vi får levert en sofa i morgen tidlig. Bør vi måke selv først?', likes: 2, cm: [] },
+      { id: 'pr1', k: 'project', ini: 'NS', avc: 'av-f', who: 'Nora Sand', hood: 'n1', place: 'Nordre Ål', ago: '2 d', title: 'Ny benk ved lekeplassen', body: 'En benk der foreldre og besteforeldre kan sitte. Vi spør kommunen når 25 naboer støtter.', support: 18, likes: 9, cm: [] },
+      { id: 'n1', k: 'notice', ini: 'TL', avc: 'av-a', who: 'Thea Lund', hood: null, place: 'Søre Ål', ago: '2 t', title: 'Barnesykkel 16 tommer', body: 'Blå barnesykkel som dattera har vokst fra. Hentes i Søre Ål.', likes: 5, cm: [['GN', 'av-e', 'Grete Nilsen', 'Så fin! Kan hente i morgen ettermiddag.', 'for 1 t siden']] },
+      { id: 'ph1', k: 'photo', ini: 'JL', avc: 'av-b', who: 'Jonas Lie', hood: null, place: 'Lillehammer', ago: 'i går', title: 'Morgentåke over Mjøsa', body: '', likes: 32, cm: [['TL', 'av-a', 'Thea Lund', 'Nydelig! Gratulerer, Jonas.', 'i går']] }
+    ];
+    const ALL = s.created.concat(BASE).filter((x) => !s.hidden[x.id]);
+    const filtered = ALL.filter((x) => !s.only || x.hood === s.only || x.mine);
+    const limit = s.more ? 6 + s.created.length : 4;
+    const shown = filtered.slice(0, limit);
+    const posts = shown.map((x) => {
+      const liked = !!s.liked[x.id], likes = (x.likes || 0) + (liked ? 1 : 0);
+      const nC = (x.cm || []).length + (s.extra[x.id] || []).length, r = s.rsvp[x.id] || null;
+      const going = (x.going || 0) + (r === 'go' ? 1 : 0), int = (x.int || 0) + (r === 'int' ? 1 : 0);
+      const sup = (x.support || 0) + (s.supported ? 1 : 0);
+      return {
+        ...x, meta: KIND[x.k] + ' · ' + x.place + ' · ' + x.ago,
+        isEvent: x.k === 'event', isLend: x.k === 'lend', isPhoto: x.k === 'photo', isProject: x.k === 'project',
+        goingText: x.evPlace + ' · ' + going + ' skal · ' + int + ' interessert',
+        goCls: 'b b-sm ' + (r === 'go' ? 'b-ink' : 'b-white'), goSel: r === 'go' ? 'true' : 'false',
+        intCls: 'b b-sm ' + (r === 'int' ? 'b-ink' : 'b-white'), intSel: r === 'int' ? 'true' : 'false', intIcon: r === 'int' ? 'i-star' : 'i-staro',
+        go: () => { const v = r === 'go' ? null : 'go'; this.set('rsvp', x.id, v); this.flash(v ? 'Fint! Du står på lista.' : 'Du er tatt av lista', v ? 'i-check' : 'i-x'); },
+        interested: () => { const v = r === 'int' ? null : 'int'; this.set('rsvp', x.id, v); this.flash(v ? 'Du får en påminnelse før dugnaden' : 'Fjernet fra interessert', v ? 'i-star' : 'i-x'); },
+        chat: r === 'go',
+        supportText: sup + ' av 25 naboer støtter', barStyle: 'width: ' + Math.round(sup / 25 * 100) + '%',
+        supCls: 'b b-sm ' + (s.supported ? 'b-ink' : 'b-white'), supSel: s.supported ? 'true' : 'false', supIcon: s.supported ? 'i-check' : 'i-thumb', supLabel: s.supported ? 'Du støtter' : 'Støtt forslaget',
+        support: () => { this.setState({ supported: !s.supported }); if (!s.supported) this.flash('Takk! Du støtter forslaget', 'i-thumb'); },
+        likes: likes ? String(likes) : 'Liker', likeAria: 'Liker, ' + likes, cCount: nC ? String(nC) : 'Kommenter', cAria: nC ? nC + ' kommentarer' : 'Kommenter',
+        likeCls: liked ? 'on' : '', likeSel: liked ? 'true' : 'false', likeIcon: liked ? 'i-heartf' : 'i-heart',
+        like: () => this.set('liked', x.id, !liked),
+        comment: () => this.setState({ sheet: 'comments', postId: x.id, cDraft: '' }),
+        share: () => this.flash('Lenken er kopiert', 'i-copy'), shareAria: 'Del ' + x.title,
+        more: () => this.setState({ sheet: 'menu', postId: x.id }), moreLabel: 'Mer for ' + x.title
+      };
+    });
+    const cur = ALL.find((x) => x.id === s.postId) || {};
+    const cList = (cur.cm || []).map((c) => ({ ini: c[0], avc: c[1], name: c[2], text: c[3], time: c[4] })).concat(s.extra[cur.id] || []);
+    const D = s.d;
+    const TYPES = [['oppslag', 'Oppslag', 'i-pinned'], ['event', 'Arrangement', 'i-cal'], ['lend', 'Lån ut', 'i-package'], ['ask', 'Spørsmål', 'i-comment']];
+    const AUD = ['Hele Lillehammer', 'Bare Nordre Ål', 'Bare Sentrum'];
+    const vals = {};
+    if (D) {
+      const tBad = D.title.trim().length < 4, bBad = D.type !== 'lend' && D.body.trim().length < 10, dBad = D.type === 'event' && !D.date;
+      Object.assign(vals, {
+        types: TYPES.map((t) => ({ label: t[1], icon: t[2], cls: 'tile' + (D.type === t[0] ? ' on' : ''), sel: D.type === t[0] ? 'true' : 'false', pick: () => this.setD({ type: t[0] }) })),
+        errType: D.tried && !D.type,
+        typeHint: D.type === 'lend' ? 'Vises også på Utlån. Du svarer på hver forespørsel selv.' : D.type === 'event' ? 'De som svarer «Skal» får en egen gruppechat.' : D.type === 'ask' ? 'Naboer som vet svaret får beskjed.' : '',
+        audLabel: AUD[D.aud], audIcon: D.aud ? 'i-home' : 'i-globe', audAria: 'Hvem kan se innlegget? ' + AUD[D.aud] + '. Trykk for å bytte.',
+        cycleAud: () => this.setD({ aud: (D.aud + 1) % 3 }),
+        whereText: (D.aud ? 'Bare for ' + AUD[D.aud].replace('Bare ', '') + ' nabolag.' : 'Vises i Lillehammer.') + ' Bare omtrentlig område vises.',
+        dTitle: D.title, onTitle: (e) => this.setD({ title: e.target.value }),
+        titlePh: D.type === 'lend' ? 'F.eks. Stige 3 meter' : D.type === 'event' ? 'F.eks. Loppemarked i gymsalen' : D.type === 'ask' ? 'F.eks. Beste frisør i sentrum?' : 'F.eks. Gir bort bokhylle',
+        titleCls: 'inp' + (D.tried && tBad ? ' bad' : ''), errTitle: D.tried && tBad,
+        bodyLabel: D.type === 'lend' ? 'Kort om den (valgfritt)' : 'Tekst', dBody: D.body, onBody: (e) => this.setD({ body: e.target.value }), bodyCount: D.body.length + '/400',
+        bodyCls: 'inp' + (D.tried && bBad ? ' bad' : ''), errBody: D.tried && bBad,
+        isEventDraft: D.type === 'event', dateLabel: D.date || 'Velg dato', dateCls: 'inp' + (D.tried && dBad ? ' bad' : ''), timeLabel: D.time, errDate: D.tried && dBad,
+        pickDate: () => this.setD({ date: D.date === 'Lør 9. jan' ? 'Lør 16. jan' : 'Lør 9. jan' }),
+        pickTime: () => this.setD({ time: D.time === '11:00' ? '18:00' : '11:00' }),
+        busy: D.busy, publishLabel: D.busy ? 'Publiserer …' : 'Publiser',
+        publish: () => {
+          if (!D.type || tBad || bBad || dBad) { this.setD({ tried: true }); return; }
+          if (D.busy) return;
+          this.setD({ busy: true }); clearTimeout(this.pt);
+          this.pt = setTimeout(() => {
+            const id = 'm' + Date.now();
+            const post = { id, mine: true, k: D.type, ini: 'MH', avc: 'av-me', who: 'Mari Haugen', hood: [null, 'n1', 'n2'][D.aud], place: D.aud ? AUD[D.aud].replace('Bare ', '') : 'Lillehammer', ago: 'nå', title: D.title.trim(), body: D.body.trim(), likes: 0, cm: [] };
+            if (D.type === 'event') Object.assign(post, { evDay: D.date.indexOf('16') >= 0 ? '16' : '9', evMon: 'JAN', evWhen: D.date + ' kl. ' + D.time, evPlace: 'Nordre Ål', going: 0, int: 0 });
+            this.setState({ created: [post].concat(this.state.created), sheet: null, d: null });
+            this.flash(D.type === 'lend' ? 'Lagt ut – naboene kan spørre nå' : 'Innlegget er publisert');
+          }, 700);
+        }
+      });
+    }
+    const HEROES = [
+      { id: 'h1', name: 'Bakeriet i Storgata', mono: 'BI', line: 'Spanderer boller på dugnadene', web: 'bakerietistorgata.no', thanks: '23 naboer har takket' },
+      { id: 'h2', name: 'Sykkelverkstedet Fåberg', mono: 'SF', line: 'Gratis sjekk av barnesykler hver vår', web: 'sykkelverkstedet.no', thanks: '12 naboer har takket' }
+    ];
+    const sel = HEROES.find((h) => h.id === s.heroId) || HEROES[0];
+    const DON = [['Nordre Ål idrettslag', '4. kvartal 2026 · Les mer', '15 000 kr', true], ['Lillehammer skolekorps', '4. kvartal 2026', '8 500 kr'], ['Frivilligsentralen', '3. kvartal 2026', '12 000 kr']];
+    const VOTES = [['o1', 'Nordre Ål idrettslag', 34], ['o2', 'Lillehammer skolekorps', 21], ['o3', 'Søre Ål vel', 9]];
+    const onlyName = s.only === 'n1' ? 'Nordre Ål' : s.only === 'n2' ? 'Sentrum' : 'Lillehammer';
+    const F = [[null, 'Hele Lillehammer', 'Alle innlegg i kommunen'], ['n1', 'Nordre Ål nabolag', '247 medlemmer'], ['n2', 'Sentrum nabolag', '412 medlemmer']];
+    return Object.assign({
+      hasNabolag, noNabolag: !hasNabolag, showAlert: P.farevarsel ?? true,
+      areaLabel: onlyName, areaAria: 'Viser innlegg fra ' + onlyName + '. Bytt',
+      filters: F.map(([id, label, desc]) => ({ label, desc, sel: s.only === id ? 'true' : 'false', cls: 'opt' + (s.only === id ? ' on' : ''), rad: 'rad' + (s.only === id ? ' on' : ''), pick: () => this.setState({ only: id }) })),
+      onlyName, posts, feedEmpty: posts.length === 0,
+      canMore: !s.more && filtered.length > 4, expanded: s.more && posts.length > 0, showMore: () => this.setState({ more: true }),
+      openCompose: () => this.compose(null), openArea: () => this.setState({ sheet: 'area' }), openAlert: () => this.setState({ sheet: 'alert' }),
+      openPartners: () => this.setState({ sheet: 'partners' }), openSupport: () => this.setState({ sheet: 'support' }), openWeek: () => this.setState({ sheet: 'week' }),
+      close: () => this.setState({ sheet: null, d: null }),
+      areaOpen: s.sheet === 'area', alertOpen: s.sheet === 'alert', composeOpen: s.sheet === 'compose' && !!D, commentsOpen: s.sheet === 'comments', menuOpen: s.sheet === 'menu',
+      partnersOpen: s.sheet === 'partners', supportOpen: s.sheet === 'support', heroOpen: s.sheet === 'hero', storyOpen: s.sheet === 'story', weekOpen: s.sheet === 'week',
+      cTitle: cur.title || '', comments: cList, cEmpty: cList.length === 0, cDraft: s.cDraft,
+      onCDraft: (e) => this.setState({ cDraft: e.target.value }),
+      sendStyle: s.cDraft.trim() ? '' : 'opacity: .4',
+      sendComment: () => { const t = s.cDraft.trim(); if (!t) return; const ex = { ...s.extra }; ex[cur.id] = (ex[cur.id] || []).concat([{ ini: 'MH', avc: 'av-me', name: 'Mari Haugen', text: t, time: 'Akkurat nå' }]); this.setState({ extra: ex, cDraft: '' }); },
+      menuTitle: cur.title || '', menuSaveLabel: s.saved[cur.id] ? 'Fjern fra lagrede' : 'Lagre innlegget',
+      menuSave: () => { const was = !!s.saved[cur.id]; this.set('saved', cur.id, !was); this.setState({ sheet: null }); this.flash(was ? 'Fjernet fra lagrede' : 'Lagret i Lagrede', was ? 'i-x' : 'i-bookmark'); },
+      menuHide: () => { const id = cur.id; this.set('hidden', id, true); this.setState({ sheet: null }); this.flash('Skjult fra feeden', 'i-eye', () => this.set('hidden', id, false)); },
+      undo: () => { const u = s.toastUndo; this.setState({ toast: '', toastUndo: null }); if (u) u(); },
+      heroes: HEROES.map((h) => ({ ...h, open: () => this.setState({ sheet: 'hero', heroId: h.id }) })),
+      sel, selThanked: !!s.thanked[sel.id], selNotThanked: !s.thanked[sel.id],
+      thanks: () => { this.set('thanked', sel.id, true); this.setState({ sheet: null }); this.flash('Takken er sendt til ' + sel.name, 'i-heartf'); },
+      votes: VOTES.map(([id, name, n]) => { const mine = s.vote === id, c = n + (mine ? 1 : 0); return { name, sel: mine ? 'true' : 'false', count: c + ' stemmer', label: mine ? 'Din stemme' : 'Stem', cls: 'b b-sm ' + (mine ? 'b-ink' : 'b-white'), aria: 'Stem: ' + name, vote: () => { this.setState({ vote: id }); this.flash('Takk for stemmen!'); } }; }),
+      donations: DON.map((d) => ({ to: d[0], amount: d[2], sub: d[1], aria: d[0] + ', ' + d[2] + ', overført', open: () => { if (d[3]) this.setState({ sheet: 'story' }); } })),
+      toast: s.toast, toastIcon: s.toastIcon, toastUndo: !!s.toastUndo
+    }, vals);
+  }
+}
+</script>
+</body>
+</html>

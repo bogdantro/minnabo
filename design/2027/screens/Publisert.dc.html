@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>MinNabo 2027 – Publisert</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mn27.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&amp;family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E6E6E1}
+a{color:#0A1740}a:hover{color:#065C8F}
+a.b-ink,a.b-ink:hover{color:#fff}
+.pb-conf{position:absolute;left:0;right:0;top:0;height:0;z-index:50;pointer-events:none}
+.pb-conf i{position:absolute;top:-24px;display:block;width:8px;height:14px;border-radius:2px;opacity:0;animation:pbFall 2.8s cubic-bezier(.25,.55,.45,1) both}
+@keyframes pbFall{0%{opacity:1;transform:translate(0,0) rotate(0)}80%{opacity:1}100%{opacity:0;transform:translate(var(--x),700px) rotate(var(--r))}}
+.pb-hero{display:flex;flex-direction:column;align-items:center;text-align:center;padding:24px 20px 0}
+.pb-ok{position:relative;width:96px;height:96px;border-radius:50%;background:var(--lime);display:grid;place-items:center;animation:pbPop .6s var(--spring) both}
+.pb-ok::before{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 0 rgba(184,238,60,.7);animation:pbRing 1.4s .35s ease-out both}
+.pb-ok svg{width:46px;height:46px}
+.pb-ok path{stroke-dasharray:30;stroke-dashoffset:0;animation:pbDraw .55s .3s var(--ease) both}
+@keyframes pbPop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.08);opacity:1}100%{transform:none}}
+@keyframes pbRing{0%{box-shadow:0 0 0 0 rgba(184,238,60,.7)}100%{box-shadow:0 0 0 34px rgba(184,238,60,0)}}
+@keyframes pbDraw{from{stroke-dashoffset:30}to{stroke-dashoffset:0}}
+.pb-cnt{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:14px;font:400 15.5px/1.35 var(--fb);color:var(--ink2)}
+.pb-cnt b{font:700 17px/1 var(--fd);letter-spacing:-.02em;color:var(--ink);font-variant-numeric:tabular-nums;display:inline-block;min-width:2ch;text-align:right}
+.pb-st{display:flex;gap:14px;align-items:center;padding:14px 16px}
+.pb-st + .pb-st{box-shadow:inset 0 1px 0 var(--line2)}
+.pb-st b{display:block;font:600 15.5px/1.3 var(--fb)}
+.pb-st span.m{display:block;font:400 13.5px/1.35 var(--fb);color:var(--mute);margin-top:2px}
+.pb-share{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.pb-share button{display:flex;flex-direction:column;align-items:center;gap:8px;background:none;border:0;cursor:pointer;font:500 13px/1.25 var(--fb);color:var(--ink);padding:4px 0;text-align:center}
+.pb-share .c{width:56px;height:56px;border-radius:50%;background:var(--fill);display:grid;place-items:center}
+.pb-card .li{padding:18px}
+@media (prefers-reduced-motion: reduce){.pb-conf{display:none}.pb-ok,.pb-ok::before,.pb-ok path{animation:none}}
+</style>
+</helmet>
+<div class="phone" style="width: 390px; height: 844px">
+  <div class="pb-conf" aria-hidden="true">
+    <i style="left: 6%; background: #B8EE3C; --x: 18px; --r: 380deg; animation-delay: .05s"></i>
+    <i style="left: 13%; background: #0A1740; --x: -14px; --r: -300deg; animation-delay: .25s; width: 6px; height: 11px"></i>
+    <i style="left: 20%; background: #0A74B4; --x: 24px; --r: 420deg; animation-delay: .1s"></i>
+    <i style="left: 27%; background: #B8EE3C; --x: -20px; --r: -460deg; animation-delay: .35s; width: 10px; height: 8px"></i>
+    <i style="left: 34%; background: #0A1740; --x: 12px; --r: 320deg; animation-delay: 0s"></i>
+    <i style="left: 41%; background: #B8EE3C; --x: -10px; --r: 520deg; animation-delay: .4s; width: 6px; height: 12px"></i>
+    <i style="left: 48%; background: #0A74B4; --x: 16px; --r: -380deg; animation-delay: .15s"></i>
+    <i style="left: 55%; background: #B8EE3C; --x: -22px; --r: 300deg; animation-delay: .3s"></i>
+    <i style="left: 62%; background: #0A1740; --x: 20px; --r: -420deg; animation-delay: .08s; width: 10px; height: 8px"></i>
+    <i style="left: 69%; background: #B8EE3C; --x: -12px; --r: 460deg; animation-delay: .45s"></i>
+    <i style="left: 76%; background: #0A74B4; --x: 14px; --r: -340deg; animation-delay: .2s; width: 6px; height: 11px"></i>
+    <i style="left: 83%; background: #B8EE3C; --x: -18px; --r: 400deg; animation-delay: .02s"></i>
+    <i style="left: 90%; background: #0A1740; --x: 10px; --r: -500deg; animation-delay: .32s"></i>
+    <i style="left: 95%; background: #B8EE3C; --x: -24px; --r: 360deg; animation-delay: .18s; width: 10px; height: 8px"></i>
+    <i style="left: 3%; background: #0A74B4; --x: 22px; --r: -360deg; animation-delay: .5s"></i>
+    <i style="left: 44%; background: #0A1740; --x: -8px; --r: 440deg; animation-delay: .55s; width: 6px; height: 12px"></i>
+    <i style="left: 73%; background: #B8EE3C; --x: 8px; --r: -320deg; animation-delay: .6s"></i>
+    <i style="left: 58%; background: #0A74B4; --x: -16px; --r: 480deg; animation-delay: .65s; width: 10px; height: 8px"></i>
+  </div>
+
+  <div class="scroll">
+    <header class="navbar">
+      <a class="ib" href="Hjem.dc.html" aria-label="Lukk"><i class="i i-x"></i></a>
+      <span class="title"></span>
+      <span></span>
+    </header>
+
+    <div class="pb-hero">
+      <div class="pb-ok" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#0A1740" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 10 17.5 19.5 7"></path></svg></div>
+      <h1 class="t-h1 au d3" style="margin-top: 26px">{{headline}}</h1>
+      <p class="pb-cnt au d4" role="status" aria-label="{{cntAria}}">
+        <span class="stack-av" aria-hidden="true"><span class="av s28 av-b">KH</span><span class="av s28 av-a">JL</span><span class="av s28 av-g">TL</span></span>
+        <span><b>{{count}}</b> {{cntTxt}}</span>
+      </p>
+    </div>
+
+    <div class="px au d5" style="margin-top: 28px">
+      <div class="group pb-card">
+        <sc-if value="{{isNeed}}" hint-placeholder-val="{{ true }}">
+          <div class="li">
+            <a class="li-link" href="Oppdragsdetaljer.dc.html" aria-label="{{rowLabel}}"></a>
+            <span class="th"><i class="i {{icon}}"></i></span>
+            <div class="lb">
+              <span class="lt">{{title}}</span>
+              <span class="lm">{{meta}}</span>
+              <span class="t-small" style="font-weight: 600; margin-top: 2px">{{price}}</span>
+            </div>
+            <sc-if value="{{urgent}}" hint-placeholder-val="{{ false }}"><span class="tag urgent">Haster</span></sc-if>
+            <sc-if value="{{notUrgent}}" hint-placeholder-val="{{ true }}"><span class="pill lime">Ute nå</span></sc-if>
+          </div>
+        </sc-if>
+        <sc-if value="{{isOffer}}" hint-placeholder-val="{{ false }}">
+          <div class="li">
+            <a class="li-link" href="TjenesteDetaljer.dc.html" aria-label="{{rowLabel}}"></a>
+            <span class="av s48 av-me">MH<span class="vb"><i class="i i-check"></i></span></span>
+            <div class="lb">
+              <span class="lt">{{title}}</span>
+              <span class="lm">{{meta}}</span>
+              <span class="t-small" style="font-weight: 600; margin-top: 2px">{{price}}</span>
+            </div>
+            <span class="pill offer">Ute nå</span>
+          </div>
+        </sc-if>
+      </div>
+    </div>
+
+    <section class="au d6" style="margin-top: 30px" aria-labelledby="pb-next">
+      <div class="sec"><h2 id="pb-next">Hva skjer nå?</h2></div>
+      <div class="px"><div class="group">
+        <sc-for list="{{steps}}" as="s" hint-placeholder-count="3">
+          <div class="pb-st"><span class="th s40"><i class="i {{s.icon}}"></i></span><div><b>{{s.t}}</b><span class="m">{{s.d}}</span></div></div>
+        </sc-for>
+      </div></div>
+      <div class="px" style="margin-top: 12px">
+        <div class="group">
+          <button class="r" onClick="{{openShare}}"><i class="i i-share"></i><span class="rb"><b>{{shareLabel}}</b><span>{{shareSub}}</span></span><i class="i i-right chev"></i></button>
+        </div>
+      </div>
+      <div class="px" style="margin-top: 4px"><a class="more" href="MineOppforinger.dc.html">Se alle under Mine oppføringer<i class="i i-right"></i></a></div>
+    </section>
+
+    <p class="paynote px" style="margin-top: 10px"><i class="i i-shield"></i>Pris og betaling avtales direkte mellom dere. MinNabo håndterer ikke betaling.</p>
+    <div class="pad-bar"></div>
+  </div>
+
+  <div class="actionbar">
+    <a class="b b-white" href="Hjem.dc.html" style="flex: 1">Til Hjem</a>
+    <a class="b b-ink" href="{{detailHref}}" style="flex: 1.4">Se oppføringen</a>
+  </div>
+
+  <sc-if value="{{shareOpen}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeShare}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-modal="true" aria-label="{{shareLabel}}">
+      <div class="grab"></div>
+      <div class="sheet-h"><h2>{{shareLabel}}</h2><button class="ib fill" onClick="{{closeShare}}" aria-label="Lukk"><i class="i i-x" style="width: 18px; height: 18px"></i></button></div>
+      <div class="pb-share">
+        <button onClick="{{copy}}"><span class="c"><i class="i i-copy"></i></span>Kopier lenke</button>
+        <button onClick="{{sms}}"><span class="c"><i class="i i-msg"></i></span>Melding</button>
+        <button onClick="{{mail}}"><span class="c"><i class="i i-mail"></i></span>E-post</button>
+        <button onClick="{{more}}"><span class="c"><i class="i i-more"></i></span>Mer</button>
+      </div>
+      <sc-if value="{{showBoard}}" hint-placeholder-val="{{ false }}">
+        <div class="group" style="margin-top: 18px; box-shadow: inset 0 0 0 1px #E9E9E6">
+          <a class="r" href="Oppslagstavle.dc.html"><i class="i i-users"></i><span class="rb"><b>Spør naboene i gata</b><span>Én hjelper kan ta flere innkjørsler.</span></span><i class="i i-right chev"></i></a>
+        </div>
+      </sc-if>
+      <p class="paynote" style="margin-top: 16px"><i class="i i-lock"></i>Lenken viser ikke adressen din.</p>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{toast}}" hint-placeholder-val="{{ false }}">
+    <div class="toast" role="status"><i class="i i-check"></i><span class="grow">{{toast}}</span></div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"type":{"editor":"enum","options":["oppdrag","tilbud"],"default":"oppdrag"},"kind":{"editor":null},"listing":{"editor":null},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { shareOpen: false, toast: null, count: 0 }; this.N = 38; }
+  componentDidMount() {
+    var reduce = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) { this.setState({ count: this.N }); return; }
+    this.st = setTimeout(() => {
+      this.iv = setInterval(() => {
+        var c = Math.min(this.N, this.state.count + 2);
+        this.setState({ count: c });
+        if (c >= this.N) clearInterval(this.iv);
+      }, 40);
+    }, 450);
+  }
+  componentWillUnmount() { clearTimeout(this.t); clearTimeout(this.st); clearInterval(this.iv); }
+  flash(msg) { clearTimeout(this.t); this.setState({ shareOpen: false, toast: msg }); this.t = setTimeout(() => this.setState({ toast: null }), 2400); }
+  renderVals() {
+    var S = this.state;
+    var kind = this.props.kind || this.props.type || 'oppdrag';
+    var need = kind !== 'tilbud';
+    var sample = need
+      ? { title: 'Måke oppkjørselen', cat: 'snomaking', icon: 'i-snomaking', place: 'Søre Ål', when: '27.–29. des', price: 'Ønsker tilbud' }
+      : { title: 'Snømåking med snøfres', cat: 'snomaking', icon: 'i-snomaking', place: 'Nordre Ål', when: 'Ledig hverdager', price: 'Fra 300 kr' };
+    var L = Object.assign({}, sample, this.props.listing || {});
+    if (!L.title) L.title = sample.title;
+    var meta = need ? L.place + ' · ' + L.when : 'Mari H. · ' + L.place;
+    var cntTxt = need ? 'naboer i nærheten får beskjed' : 'naboer i nærheten kan finne deg';
+    return {
+      isNeed: need, isOffer: !need, urgent: need && !!L.urgent, notUrgent: need && !L.urgent,
+      headline: need ? 'Oppdraget er ute!' : 'Tilbudet er ute!',
+      count: S.count, cntTxt: cntTxt, cntAria: this.N + ' ' + cntTxt,
+      title: L.title, meta: meta, price: L.price, icon: L.icon || ('i-' + (L.cat || 'annet')),
+      rowLabel: L.title + ', ' + meta + ', ' + L.price,
+      detailHref: need ? 'Oppdragsdetaljer.dc.html' : 'TjenesteDetaljer.dc.html',
+      steps: need
+        ? [{ icon: 'i-bell', t: 'Naboer sender tilbud', d: 'Du får varsel med en gang.' }, { icon: 'i-users', t: 'Sammenlign og velg', d: 'Se pris, profil og vurderinger.' }, { icon: 'i-msg', t: 'Avtal resten i chatten', d: 'Adressen deler du når dere er enige.' }]
+        : [{ icon: 'i-search', t: 'Naboer finner deg', d: 'Du vises under «Tilbyr hjelp».' }, { icon: 'i-msg', t: 'De spør deg i chatten', d: 'Du får varsel når noen tar kontakt.' }, { icon: 'i-send', t: 'Du sender et tilbud', d: 'Foreslå pris og tid. Dere avtaler resten.' }],
+      showBoard: need && (L.cat === 'snomaking' || L.cat === 'hage'),
+      shareLabel: need ? 'Del oppdraget' : 'Del tilbudet',
+      shareSub: need ? 'Flere ser det, raskere svar' : 'Flere finner deg',
+      shareOpen: S.shareOpen, toast: S.toast,
+      openShare: () => this.setState({ shareOpen: true }),
+      closeShare: () => this.setState({ shareOpen: false }),
+      copy: () => this.flash('Lenken er kopiert'),
+      sms: () => this.flash('Åpner Meldinger …'),
+      mail: () => this.flash('Åpner e-post …'),
+      more: () => this.flash('Åpner delingsmenyen …')
+    };
+  }
+}
+</script>
+</body>
+</html>

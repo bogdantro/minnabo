@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>MinNabo 2027 – Rapporter</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mn27.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&amp;family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E6E6E1}
+a{color:#0A1740}a:hover{color:#065C8F}
+.rp-opt .th{width:40px;height:40px;border-radius:12px}
+.rp-opt .th .i{width:20px;height:20px}
+.rp-quote{font:400 14px/1.4 var(--fb);color:var(--ink2);font-style:italic}
+.rp-step{display:flex;gap:14px;align-items:flex-start;position:relative;padding-bottom:20px}
+.rp-step:last-child{padding-bottom:0}
+.rp-step::before{content:"";position:absolute;left:11px;top:28px;bottom:2px;width:2px;background:var(--line)}
+.rp-step:last-child::before{display:none}
+.rp-dot{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--fill2);color:var(--mute)}
+.rp-dot.on{background:var(--ink);color:var(--lime)}
+.rp-dot .i{width:13px;height:13px}
+.rp-ring{width:24px;height:24px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 2px var(--ink);display:grid;place-items:center}
+.rp-ring::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--ink)}
+.rp-spin{width:16px;height:16px;border-radius:50%;border:2.5px solid rgba(255,255,255,.3);border-top-color:#B8EE3C}
+.rp-done{width:88px;height:88px;border-radius:50%;background:var(--ink);display:grid;place-items:center}
+.rp-shot{display:flex;align-items:center;gap:14px;padding:10px 6px 10px 12px;border-radius:16px;background:#fff;box-shadow:inset 0 0 0 1px var(--line)}
+</style>
+</helmet>
+<div class="phone" style="width: 390px; height: 844px">
+  <div class="scroll">
+    <header class="navbar" style="position: sticky; top: 0; background: #F6F6F3">
+      <sc-if value="{{backLink}}" hint-placeholder-val="{{ true }}"><a class="ib" href="Meg.dc.html" aria-label="Tilbake"><i class="i i-back"></i></a></sc-if>
+      <sc-if value="{{backBtn}}" hint-placeholder-val="{{ false }}"><button class="ib" onClick="{{prev}}" aria-label="Forrige steg"><i class="i i-back"></i></button></sc-if>
+      <sc-if value="{{isDone}}" hint-placeholder-val="{{ false }}"><span></span></sc-if>
+      <div class="title">{{navTitle}}</div>
+      <sc-if value="{{inFlow}}" hint-placeholder-val="{{ true }}"><a class="ib" href="Meg.dc.html" aria-label="Avbryt"><i class="i i-x"></i></a></sc-if>
+      <sc-if value="{{isDone}}" hint-placeholder-val="{{ false }}"><span></span></sc-if>
+    </header>
+    <sc-if value="{{inFlow}}" hint-placeholder-val="{{ true }}">
+      <div class="wz-prog" style="margin-top: 4px" aria-hidden="true"><i style="width: 33%; {{progW}}"></i></div>
+    </sc-if>
+
+    <!-- STEP 1 -->
+    <sc-if value="{{s1}}" hint-placeholder-val="{{ true }}">
+      <div class="px slideL" style="padding-top: 24px">
+        <h1 class="t-h1">Hva gjelder det?</h1>
+        <p class="t-body mute" style="margin-top: 8px">Den du rapporterer, får ikke vite at det var deg.</p>
+        <div class="col gap8" style="margin-top: 24px" role="radiogroup" aria-label="Hva gjelder det">
+          <sc-for list="{{types}}" as="t" hint-placeholder-count="2">
+            <button class="{{t.cls}}" onClick="{{t.pick}}" role="radio" aria-checked="{{t.checked}}">
+              <sc-if value="{{t.isUser}}" hint-placeholder-val="{{ false }}"><span class="av s40 av-c">TO</span></sc-if>
+              <sc-if value="{{t.notUser}}" hint-placeholder-val="{{ true }}"><span class="th"><i class="i {{t.icon}}"></i></span></sc-if>
+              <span class="ob"><b>{{t.title}}</b><span>{{t.sub}}</span></span>
+              <span class="{{t.rad}}"></span>
+            </button>
+          </sc-for>
+        </div>
+      </div>
+    </sc-if>
+
+    <!-- STEP 2 -->
+    <sc-if value="{{s2}}" hint-placeholder-val="{{ false }}">
+      <div class="px slideL" style="padding-top: 24px">
+        <h1 class="t-h1">Hva er galt?</h1>
+        <p class="t-body mute" style="margin-top: 8px">Velg det som passer best.</p>
+        <div class="col gap8" style="margin-top: 24px" role="radiogroup" aria-label="Årsak">
+          <sc-for list="{{reasons}}" as="r" hint-placeholder-count="6">
+            <button class="{{r.cls}}" onClick="{{r.pick}}" role="radio" aria-checked="{{r.checked}}">
+              <span class="ob"><b>{{r.label}}</b><span>{{r.sub}}</span></span>
+              <span class="{{r.rad}}"></span>
+            </button>
+          </sc-for>
+        </div>
+      </div>
+    </sc-if>
+
+    <!-- STEP 3 -->
+    <sc-if value="{{s3}}" hint-placeholder-val="{{ false }}">
+      <div class="px slideL" style="padding-top: 24px">
+        <h1 class="t-h1">Fortell litt mer</h1>
+        <p class="t-body mute" style="margin-top: 8px">{{summary}}</p>
+        <div class="fld" style="margin-top: 24px">
+          <label for="rp-det">{{detLabel}}</label>
+          <textarea id="rp-det" class="{{detCls}}" value="{{details}}" onChange="{{onDetails}}" placeholder="Hva skjedde, og når?" style="min-height: 120px"></textarea>
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+            <sc-if value="{{detErr}}" hint-placeholder-val="{{ false }}"><span class="err"><i class="i i-alert s16"></i>Beskriv kort hva som skjedde</span></sc-if>
+            <span class="hint" style="margin-left: auto; white-space: nowrap">{{detCount}}</span>
+          </div>
+        </div>
+        <div style="margin-top: 14px">
+          <sc-if value="{{noAttach}}" hint-placeholder-val="{{ true }}">
+            <button class="b b-white b-full" onClick="{{addShot}}"><i class="i i-image"></i>{{shotAddLabel}}</button>
+          </sc-if>
+          <sc-if value="{{hasAttach}}" hint-placeholder-val="{{ false }}">
+            <div class="rp-shot as">
+              <span class="th s40"><i class="i i-image"></i></span>
+              <span class="grow"><b class="t-small" style="display: block; font-weight: 600">Skjermbilde lagt ved</b><span class="t-cap mute">412 kB</span></span>
+              <button class="ib" onClick="{{removeShot}}" aria-label="Fjern skjermbilde"><i class="i i-x"></i></button>
+            </div>
+          </sc-if>
+        </div>
+        <sc-if value="{{canBlock}}" hint-placeholder-val="{{ true }}">
+          <div class="group" style="margin-top: 14px">
+            <div class="r" style="cursor: default"><i class="i i-ban"></i><span class="rb"><b>Blokker også Tor O.</b><span>Dere ser ikke hverandre lenger</span></span><button class="{{blockTgl}}" onClick="{{toggleBlock}}" role="switch" aria-checked="{{blockAria}}" aria-label="Blokker også Tor O."></button></div>
+          </div>
+        </sc-if>
+        <p class="paynote" style="margin-top: 16px"><i class="i i-lock"></i>Behandles fortrolig. Misbruk kan føre til utestengelse.</p>
+      </div>
+    </sc-if>
+
+    <!-- DONE -->
+    <sc-if value="{{isDone}}" hint-placeholder-val="{{ false }}">
+      <div class="px" style="display: flex; flex-direction: column; align-items: center; text-align: center; padding-top: 40px">
+        <div class="rp-done as">
+          <svg class="checkdraw" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#B8EE3C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>
+        </div>
+        <h1 class="t-h1 au d2" style="margin-top: 24px">Takk, vi ser på det</h1>
+        <p class="t-body mute au d3" style="margin-top: 8px">Du får varsel når saken er avgjort.</p>
+        <p class="t-cap mute au d3" style="margin-top: 10px">Saksnr. MN-4F2A9C</p>
+      </div>
+      <div class="px au d4" style="margin-top: 32px">
+        <div class="card" style="padding: 20px">
+          <div class="rp-step"><span class="rp-dot on"><i class="i i-check"></i></span><div class="grow"><b class="t-title" style="display: block; font-size: 15px">Mottatt</b><span class="t-small mute">I dag kl. {{sentAt}}</span></div></div>
+          <div class="rp-step"><span class="rp-ring"></span><div class="grow"><b class="t-title" style="display: block; font-size: 15px">Under behandling</b><span class="t-small mute">Vanligvis innen 2 dager</span></div></div>
+          <div class="rp-step"><span class="rp-dot"></span><div class="grow"><b class="t-title" style="display: block; font-size: 15px; color: #63687A">Avgjort</b></div></div>
+        </div>
+        <sc-if value="{{blockedNow}}" hint-placeholder-val="{{ false }}">
+          <a href="Blokkerte.dc.html" class="r" style="padding: 12px 4px; margin-top: 8px"><i class="i i-ban"></i><span class="rb"><b>Tor O. er blokkert</b></span><i class="i i-right chev"></i></a>
+        </sc-if>
+      </div>
+    </sc-if>
+    <div class="pad-bar"></div>
+  </div>
+
+  <sc-if value="{{inFlow}}" hint-placeholder-val="{{ true }}">
+    <div class="wz-foot">
+      <span class="t-small mute">{{stepLabel}}</span>
+      <button class="b b-ink" disabled="{{nextDisabled}}" onClick="{{next}}" style="min-width: 148px">
+        <sc-if value="{{sending}}" hint-placeholder-val="{{ false }}"><span class="rp-spin spin"></span></sc-if>
+        {{nextLabel}}
+      </button>
+    </div>
+  </sc-if>
+  <sc-if value="{{isDone}}" hint-placeholder-val="{{ false }}">
+    <div class="wz-foot" style="flex-direction: column; gap: 4px">
+      <a href="Meg.dc.html" class="b b-ink b-full">Ferdig</a>
+      <a href="Sikkerhet.dc.html" class="tlink" style="font-size: 14.5px">Se mine rapporter</a>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"fra":{"editor":"enum","options":["Sikkerhet (generell)","Oppføring","Profil","Tilbud","Melding","Vurdering"],"default":"Oppføring"},"$preview":{"width":390,"height":844}}'>
+const TYPES = {
+  USER: ['Bruker', 'i-user', 'Tor O.', 'Profilen · ikke verifisert'],
+  LISTING: ['Oppføring', 'i-clip', '«Rask hjelp – betal på forhånd»', 'Oppføring av Tor O. · Sentrum'],
+  PROPOSAL: ['Tilbud', 'i-tag', 'Tilbud på «Male gjerdet»', 'Fra Tor O.'],
+  MESSAGE: ['Melding', 'i-msg', 'Melding fra Tor O.', '«Må ha halve beløpet først»'],
+  REVIEW: ['Vurdering', 'i-star', 'Vurdering fra Tor O.', '«Ikke bruk denne personen»']
+};
+const GEN = { USER: 'En bruker', LISTING: 'En oppføring', PROPOSAL: 'Et tilbud', MESSAGE: 'En melding', REVIEW: 'En vurdering' };
+const ENTRY = { 'Sikkerhet (generell)': ['USER', 'LISTING', 'PROPOSAL', 'MESSAGE', 'REVIEW'], 'Oppføring': ['LISTING', 'USER'], 'Profil': ['USER'], 'Tilbud': ['PROPOSAL', 'USER'], 'Melding': ['MESSAGE', 'USER'], 'Vurdering': ['REVIEW', 'USER'] };
+const REASONS = [
+  ['svindel', 'Svindel', 'Ber om penger på forhånd'],
+  ['upassende', 'Upassende innhold', 'Støtende tekst eller bilder'],
+  ['trakassering', 'Trakassering', 'Truer, presser eller plager'],
+  ['falsk', 'Falsk profil', 'Utgir seg for å være en annen'],
+  ['farlig', 'Farlig oppdrag', 'Kan skade noen, eller ulovlig'],
+  ['annet', 'Annet', 'Noe annet som bryter reglene']
+];
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { step: 1, type: null, reason: null, details: '', attach: false, attaching: false, block: false, sending: false, sentAt: '', tried: false, blockedNow: false }; }
+  componentWillUnmount() { clearTimeout(this._s); clearTimeout(this._a); }
+  renderVals() {
+    const s = this.state, pad = (n) => (n < 10 ? '0' : '') + n;
+    const entry = this.props.fra ?? 'Oppføring';
+    const types = ENTRY[entry] || ENTRY['Oppføring'];
+    const general = entry === 'Sikkerhet (generell)';
+    const type = s.type && types.indexOf(s.type) >= 0 ? s.type : types[0];
+    const r = REASONS.find((x) => x[0] === s.reason);
+    const needDetails = general || s.reason === 'annet';
+    const detOk = !needDetails || s.details.trim().length >= 10;
+    const canBlock = !general, inFlow = s.step <= 3;
+    const nextDisabled = s.step === 2 && !s.reason;
+    return {
+      backLink: s.step === 1, backBtn: s.step === 2 || s.step === 3,
+      prev: () => this.setState({ step: s.step - 1 }),
+      navTitle: s.step === 4 ? 'Rapport sendt' : 'Rapporter',
+      inFlow, isDone: s.step === 4, s1: s.step === 1, s2: s.step === 2, s3: s.step === 3,
+      progW: 'width: ' + Math.round(Math.min(s.step, 3) / 3 * 100) + '%',
+      stepLabel: 'Steg ' + Math.min(s.step, 3) + ' av 3',
+      types: types.map((id) => ({
+        title: general ? GEN[id] : TYPES[id][2], sub: general ? '' : TYPES[id][3], icon: TYPES[id][1],
+        isUser: !general && id === 'USER', notUser: general || id !== 'USER',
+        cls: 'opt rp-opt' + (type === id ? ' on' : ''), rad: 'rad' + (type === id ? ' on' : ''),
+        checked: type === id ? 'true' : 'false', pick: () => this.setState({ type: id })
+      })),
+      reasons: REASONS.map(([id, label, sub]) => ({ label, sub, cls: 'opt' + (s.reason === id ? ' on' : ''), rad: 'rad' + (s.reason === id ? ' on' : ''), checked: s.reason === id ? 'true' : 'false', pick: () => this.setState({ reason: id, block: id === 'svindel' || id === 'trakassering' ? true : s.block }) })),
+      summary: TYPES[type][0] + ' · ' + (r ? r[1] : ''),
+      details: s.details,
+      detLabel: needDetails ? 'Hva skjedde?' : 'Hva skjedde? (valgfritt)',
+      detCls: 'inp' + (s.tried && !detOk ? ' bad' : ''), detErr: s.tried && !detOk,
+      onDetails: (e) => this.setState({ details: e.target.value.slice(0, 500) }),
+      detCount: s.details.length + ' / 500',
+      noAttach: !s.attach, hasAttach: s.attach,
+      shotAddLabel: s.attaching ? 'Laster opp …' : 'Legg ved skjermbilde',
+      addShot: () => { if (s.attaching) return; this.setState({ attaching: true }); this._a = setTimeout(() => this.setState({ attach: true, attaching: false }), 900); },
+      removeShot: () => this.setState({ attach: false }),
+      canBlock, blockTgl: 'tgl' + (s.block ? ' on' : ''), blockAria: s.block ? 'true' : 'false',
+      toggleBlock: () => this.setState({ block: !s.block }),
+      sending: s.sending,
+      nextLabel: s.sending ? 'Sender …' : s.step === 3 ? 'Send rapport' : 'Neste', nextDisabled,
+      next: () => {
+        if (s.sending) return;
+        if (s.step < 3) { if (!nextDisabled) this.setState({ step: s.step + 1, type }); return; }
+        if (!detOk) { this.setState({ tried: true }); return; }
+        const d = new Date();
+        this.setState({ sending: true, sentAt: pad(d.getHours()) + ':' + pad(d.getMinutes()) });
+        this._s = setTimeout(() => this.setState({ sending: false, step: 4, blockedNow: s.block && canBlock }), 1400);
+      },
+      sentAt: s.sentAt, blockedNow: s.blockedNow
+    };
+  }
+}
+</script>
+</body>
+</html>

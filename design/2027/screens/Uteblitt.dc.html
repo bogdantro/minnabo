@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>MinNabo 2027 – Uteblitt</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mn27.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&amp;family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E6E6E1}
+a{color:#0A1740}a:hover{color:#065C8F}
+.ub-steps{display:flex;flex-direction:column}
+.ub-step{position:relative;display:flex;gap:14px;align-items:flex-start;padding:0 0 18px}
+.ub-step:last-child{padding-bottom:0}
+.ub-step b{width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 1px var(--line);display:grid;place-items:center;font:600 13px/1 var(--fb);flex:none;position:relative;z-index:1}
+.ub-step span{font:400 15.5px/1.4 var(--fb);padding-top:3px}
+.ub-step:not(:last-child)::before{content:"";position:absolute;left:14px;top:28px;bottom:0;width:1px;background:var(--line)}
+.ub-spin{width:18px;height:18px;border-radius:50%;border:2px solid rgba(255,255,255,.3);border-top-color:#fff}
+.ub-done{width:72px;height:72px;border-radius:50%;background:#fff;box-shadow:var(--sh-1);display:grid;place-items:center}
+.ub-done .i{width:30px;height:30px}
+.ub-rule{display:flex;gap:12px;align-items:flex-start;font:400 15px/1.45 var(--fb)}
+.ub-rule b{width:26px;height:26px;border-radius:50%;background:var(--fill);display:grid;place-items:center;font:600 12.5px/1 var(--fb);flex:none}
+</style>
+</helmet>
+<div class="phone" style="width: 390px; height: 844px">
+  <div class="scroll">
+    <header class="navbar">
+      <a class="ib" href="{{backHref}}" aria-label="Tilbake"><i class="i i-back"></i></a>
+      <div class="title">{{title}}</div>
+      <button class="ib" onClick="{{openHelp}}" aria-label="Få hjelp"><i class="i i-more"></i></button>
+    </header>
+
+    <!-- ===== OWNER: what happened ===== -->
+    <sc-if value="{{ownerForm}}" hint-placeholder-val="{{ true }}">
+      <div class="px au" style="padding-top: 14px">
+        <h1 class="t-h1">Hva skjedde?</h1>
+        <p class="t-body mute" style="margin-top: 8px">Jonas Lie · Måke gangvei · i dag 08:00</p>
+      </div>
+
+      <div class="px au d1" style="margin-top: 24px">
+        <div role="radiogroup" aria-label="Hva skjedde?" style="display: flex; flex-direction: column; gap: 8px">
+          <sc-for list="{{reasons}}" as="r" hint-placeholder-count="4">
+            <button class="{{r.cls}}" role="radio" aria-checked="{{r.on}}" onClick="{{r.pick}}"><span class="{{r.rad}}"></span><span class="ob"><b>{{r.title}}</b></span></button>
+          </sc-for>
+        </div>
+        <sc-if value="{{reasonErr}}" hint-placeholder-val="{{ false }}"><p class="t-small row-c" role="alert" style="gap: 6px; margin-top: 12px; color: #B42318; font-weight: 500"><i class="i i-alert s16"></i>Velg hva som skjedde først.</p></sc-if>
+      </div>
+
+      <section class="au d2" style="margin-top: 32px" aria-labelledby="ub-h-next">
+        <div class="sec"><h2 id="ub-h-next">Dette skjer nå</h2></div>
+        <div class="px">
+          <div class="ub-steps">
+            <div class="ub-step"><b>1</b><span>Avtalen med Jonas avlyses</span></div>
+            <div class="ub-step"><b>2</b><span>Oppdraget åpnes igjen</span></div>
+            <div class="ub-step"><b>3</b><span>Jonas kan forklare seg i 48 timer</span></div>
+          </div>
+        </div>
+      </section>
+
+      <div class="px au d3" style="margin-top: 28px">
+        <div class="group">
+          <div class="r" style="cursor: default">
+            <i class="i i-zap"></i>
+            <span class="rb"><b id="ub-urg">Gjør til hasteoppdrag</b><span>Vises øverst resten av dagen</span></span>
+            <button class="{{urgCls}}" role="switch" aria-checked="{{urgOn}}" aria-label="Gjør til hasteoppdrag" onClick="{{toggleUrg}}"></button>
+          </div>
+        </div>
+      </div>
+      <div class="pad-bar"></div>
+    </sc-if>
+
+    <!-- ===== OWNER: done ===== -->
+    <sc-if value="{{ownerDone}}" hint-placeholder-val="{{ false }}">
+      <div class="px" style="display: flex; flex-direction: column; align-items: center; text-align: center; padding-top: 20px">
+        <span class="ub-done as"><i class="i i-check"></i></span>
+        <h1 class="t-h1 au d2" style="margin-top: 20px">Avtalen er avlyst</h1>
+        <p class="t-body mute au d3" style="margin-top: 8px">Vi sier fra når noen svarer.</p>
+      </div>
+
+      <section class="au d4" style="margin-top: 32px" aria-labelledby="ub-h-new">
+        <div class="sec"><h2 id="ub-h-new">Kan hjelpe i dag</h2><sc-if value="{{urgent}}" hint-placeholder-val="{{ true }}"><span class="tag urgent">Haster</span></sc-if></div>
+        <div class="px">
+          <div class="group">
+            <div class="li" style="align-items: center">
+              <span class="av s48 av-a">TL<span class="vb"><i class="i i-check"></i></span></span>
+              <div class="lb"><span class="lt">Thea Lund</span><span class="lm">ca. 400 kr · kan nå</span></div>
+              <sc-if value="{{notAccepted}}" hint-placeholder-val="{{ true }}"><button class="b b-ink b-sm" onClick="{{accept}}">Godta</button></sc-if>
+              <sc-if value="{{accepted}}" hint-placeholder-val="{{ false }}"><span class="pill ok as">Godtatt</span></sc-if>
+            </div>
+            <div class="li" style="align-items: center">
+              <a class="li-link" href="TilbudDetaljer.dc.html" aria-label="Sander Berg, se tilbud"></a>
+              <span class="av s48 av-f">SB</span>
+              <div class="lb"><span class="lt">Sander Berg</span><span class="lm">ca. 450 kr · venter på svar</span></div>
+              <i class="i i-right" style="color: #9095A3"></i>
+            </div>
+          </div>
+        </div>
+        <p class="paynote px" style="margin-top: 14px"><i class="i i-shield"></i>Pris og betaling avtales direkte mellom dere. MinNabo håndterer ikke betaling.</p>
+      </section>
+
+      <div class="px au d5" style="margin-top: 22px">
+        <div class="group">
+          <div class="r" style="cursor: default">
+            <i class="i i-hourglass"></i>
+            <span class="rb"><b>{{caseLine}}</b><span>Jonas kan forklare seg i 48 timer</span></span>
+          </div>
+        </div>
+      </div>
+      <div class="pad-bar"></div>
+    </sc-if>
+
+    <!-- ===== REPORTED: I am the one reported ===== -->
+    <sc-if value="{{reported}}" hint-placeholder-val="{{ false }}">
+      <div class="px au" style="padding-top: 14px">
+        <h1 class="t-h1">Kom ikke</h1>
+        <p class="t-body mute" style="margin-top: 8px">Mari meldte fra · Måke gangvei · i dag</p>
+      </div>
+
+      <div class="px au d1" style="margin-top: 22px">
+        <div class="group">
+          <div class="r" style="cursor: default">
+            <i class="i {{stIcon}}"></i>
+            <span class="rb"><b>{{stLabel}}</b><span>{{weight}}</span></span>
+            <button class="ib" onClick="{{openRules}}" aria-label="Slik teller det" style="margin-right: -10px"><i class="i i-info"></i></button>
+          </div>
+        </div>
+      </div>
+
+      <sc-if value="{{hasNote}}" hint-placeholder-val="{{ true }}">
+        <div class="px au d2" style="margin-top: 12px"><div class="{{noteCls}}"><i class="i {{noteIcon}}"></i><span>{{noteText}}</span></div></div>
+      </sc-if>
+
+      <sc-if value="{{explanation}}" hint-placeholder-val="{{ false }}">
+        <section class="au d2" style="margin-top: 30px" aria-labelledby="ub-h-ex">
+          <div class="sec"><h2 id="ub-h-ex">Din forklaring</h2></div>
+          <div class="px"><div class="card"><p class="t-body">{{explanation}}</p></div></div>
+        </section>
+      </sc-if>
+
+      <sc-if value="{{open}}" hint-placeholder-val="{{ true }}">
+        <div class="px au d3" style="margin-top: 30px">
+          <div class="fld">
+            <label for="ub-expl">Forklar hva som skjedde</label>
+            <textarea id="ub-expl" class="{{inpCls}}" maxlength="600" placeholder="F.eks. Jeg ble syk og fikk ikke sagt fra." value="{{text}}" onChange="{{onText}}"></textarea>
+            <div class="row-c" style="justify-content: space-between; gap: 10px">
+              <sc-if value="{{err}}" hint-placeholder-val="{{ false }}"><span class="err" role="alert"><i class="i i-alert s16"></i>{{err}}</span></sc-if>
+              <sc-if value="{{noErr}}" hint-placeholder-val="{{ true }}"><span class="hint">Mari og MinNabo ser den.</span></sc-if>
+              <span class="hint" style="flex: none">{{counter}}</span>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+
+      <div class="px au d4" style="margin-top: 24px">
+        <div class="group">
+          <a class="r" href="Chat.dc.html"><i class="i i-msg"></i><span class="rb"><b>Skriv til Mari</b></span><i class="i i-right chev"></i></a>
+          <a class="r" href="Hjelp.dc.html"><i class="i i-info"></i><span class="rb"><b>Mener du det er feil?</b><span>Kontakt MinNabo</span></span><i class="i i-right chev"></i></a>
+        </div>
+      </div>
+      <div class="pad-bar"></div>
+    </sc-if>
+  </div>
+
+  <!-- action bar: one main button -->
+  <div class="actionbar">
+    <sc-if value="{{ownerForm}}" hint-placeholder-val="{{ true }}">
+      <button class="b b-ink b-full" onClick="{{confirm}}" aria-busy="{{busyStr}}">
+        <sc-if value="{{busy}}" hint-placeholder-val="{{ false }}"><span class="ub-spin spin"></span></sc-if>{{cancelLabel}}
+      </button>
+    </sc-if>
+    <sc-if value="{{ownerDone}}" hint-placeholder-val="{{ false }}">
+      <a href="Oppdragsdetaljer.dc.html" class="b b-ink b-full">Se oppdraget</a>
+    </sc-if>
+    <sc-if value="{{open}}" hint-placeholder-val="{{ false }}">
+      <button class="{{sendCls}}" onClick="{{send}}" aria-busy="{{busyStr}}">
+        <sc-if value="{{busy}}" hint-placeholder-val="{{ false }}"><span class="ub-spin spin"></span></sc-if>{{sendLabel}}
+      </button>
+    </sc-if>
+    <sc-if value="{{closedReported}}" hint-placeholder-val="{{ false }}">
+      <a href="Hjem.dc.html" class="b b-ink b-full">Til oppdragene</a>
+    </sc-if>
+  </div>
+
+  <sc-if value="{{toast}}" hint-placeholder-val="{{ false }}">
+    <div class="toast" role="status" style="bottom: 112px"><i class="i i-check"></i><span class="grow">{{toast}}</span></div>
+  </sc-if>
+
+  <!-- help sheet -->
+  <sc-if value="{{help}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeHelp}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-label="Få hjelp">
+      <div class="grab"></div>
+      <div class="sheet-h"><h2>Få hjelp</h2><button class="ib fill" onClick="{{closeHelp}}" aria-label="Lukk"><i class="i i-x"></i></button></div>
+      <div class="group" style="box-shadow: inset 0 0 0 1px #E9E9E6">
+        <a class="r" href="Chat.dc.html"><i class="i i-msg"></i><span class="rb"><b>{{chatLabel}}</b><span>Kanskje noe kom i veien</span></span><i class="i i-right chev"></i></a>
+        <a class="r" href="Hjelp.dc.html"><i class="i i-info"></i><span class="rb"><b>Kontakt MinNabo</b><span>Vi hjelper deg videre</span></span><i class="i i-right chev"></i></a>
+        <a class="r" href="Rapporter.dc.html"><i class="i i-flag"></i><span class="rb"><b>Rapporter et problem</b><span>Hvis noe er alvorlig eller utrygt</span></span><i class="i i-right chev"></i></a>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- rules sheet -->
+  <sc-if value="{{rules}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeRules}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-label="Slik teller det">
+      <div class="grab"></div>
+      <div class="sheet-h"><h2>Slik teller det</h2><button class="ib fill" onClick="{{closeRules}}" aria-label="Lukk"><i class="i i-x"></i></button></div>
+      <div class="col" style="gap: 14px; margin-bottom: 22px">
+        <p class="ub-rule"><b>1</b><span>Uten svar innen 48 timer teller det fullt.</span></p>
+        <p class="ub-rule"><b>2</b><span>Med forklaring teller det halvt til MinNabo har sett på saken.</span></p>
+        <p class="ub-rule"><b>3</b><span>To uteblivelser på 90 dager gir 14 dagers pause fra å gi tilbud.</span></p>
+      </div>
+      <button class="b b-ink b-full" onClick="{{closeRules}}">Skjønner</button>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["jeg melder fra","venter på meg","forklart av meg","teller","fjernet"],"default":"jeg melder fra"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { reason: null, reasonErr: false, urgent: true, busy: false, done: false, accepted: false, text: '', err: '', sent: '', toast: '', help: false, rules: false };
+  }
+  componentWillUnmount() { clearTimeout(this.t1); clearTimeout(this.tt); }
+  flash(m) { clearTimeout(this.tt); this.setState({ toast: m }); this.tt = setTimeout(() => this.setState({ toast: '' }), 2600); }
+  renderVals() {
+    const S = this.state;
+    const v = this.props.variant ?? 'jeg melder fra';
+    const owner = v === 'jeg melder fra';
+    const R = [['NO_SHOW', 'Kom ikke'], ['NO_REPLY', 'Svarer ikke'], ['LATE', 'Kom for sent'], ['HELPER_CANCELLED', 'Avlyste selv']];
+    let status = v === 'teller' ? 'COUNTED' : v === 'fjernet' ? 'DISMISSED' : v === 'forklart av meg' ? 'DISPUTED' : 'PENDING';
+    if (S.sent) status = 'DISPUTED';
+    const open = !owner && status === 'PENDING';
+    const ST = {
+      PENDING: ['Venter på forklaring', 'i-clock', 'Teller ikke ennå'],
+      DISPUTED: ['MinNabo ser på saken', 'i-shield', 'Teller halvt inntil videre'],
+      COUNTED: ['Teller på påliteligheten', 'i-alert', 'Teller fullt'],
+      DISMISSED: ['Fjernet', 'i-check', 'Teller ikke'],
+    }[status];
+    const NOTE = {
+      PENDING: ['note warn', 'i-hourglass', 'Teller om 47 timer hvis du ikke svarer.'],
+      COUNTED: ['note warn', 'i-pause', 'Pause fra å gi tilbud til 8. jan.'],
+      DISMISSED: ['note ok', 'i-check', 'Saken er lukket. Den teller ikke.'],
+    }[status];
+    const len = S.text.trim().length;
+    const pick = R.filter((r) => r[0] === S.reason)[0];
+    return {
+      title: owner ? 'Noe gikk galt' : 'Uteblitt',
+      backHref: owner ? 'Jobbdag.dc.html' : 'Varsler.dc.html',
+      ownerForm: owner && !S.done, ownerDone: owner && S.done, reported: !owner,
+      reasons: R.map(([id, t]) => ({ title: t, on: S.reason === id ? 'true' : 'false', cls: 'opt' + (S.reason === id ? ' on' : ''), rad: 'rad' + (S.reason === id ? ' on' : ''), pick: () => this.setState({ reason: id, reasonErr: false }) })),
+      reasonErr: S.reasonErr,
+      caseLine: 'Meldt fra: ' + (pick ? pick[1].toLowerCase() : 'kom ikke'),
+      urgent: S.urgent, urgOn: S.urgent ? 'true' : 'false', urgCls: 'tgl' + (S.urgent ? ' on' : ''),
+      toggleUrg: () => this.setState({ urgent: !S.urgent }),
+      busy: S.busy, busyStr: S.busy ? 'true' : 'false',
+      cancelLabel: S.busy ? 'Avlyser …' : 'Avlys avtalen',
+      confirm: () => {
+        if (S.busy) return;
+        if (!S.reason) { this.setState({ reasonErr: true }); return; }
+        this.setState({ busy: true });
+        this.t1 = setTimeout(() => { this.setState({ busy: false, done: true }); }, 1000);
+      },
+      accepted: S.accepted, notAccepted: !S.accepted,
+      accept: () => { this.setState({ accepted: true }); this.flash('Ny avtale med Thea'); },
+      open, closedReported: !owner && !open,
+      stLabel: ST[0], stIcon: ST[1], weight: ST[2],
+      hasNote: !!NOTE, noteCls: NOTE ? NOTE[0] : '', noteIcon: NOTE ? NOTE[1] : '', noteText: NOTE ? NOTE[2] : '',
+      explanation: S.sent || (status === 'DISPUTED' ? 'Jeg ble syk på morgenen og fikk ikke sagt fra i tide. Beklager, Mari.' : ''),
+      text: S.text, counter: len + '/600', err: S.err, noErr: !S.err,
+      inpCls: 'inp' + (S.err ? ' bad' : ''),
+      onText: (e) => this.setState({ text: e.target.value.slice(0, 600), err: '' }),
+      sendCls: 'b b-ink b-full' + (len === 0 ? ' off' : ''),
+      sendLabel: S.busy ? 'Sender …' : 'Send forklaring',
+      send: () => {
+        if (S.busy || len === 0) return;
+        if (len < 10) { this.setState({ err: 'Skriv litt mer.' }); return; }
+        this.setState({ busy: true });
+        this.t1 = setTimeout(() => { this.setState({ busy: false, sent: S.text.trim() }); this.flash('Forklaringen er sendt'); }, 900);
+      },
+      chatLabel: owner ? 'Skriv til Jonas' : 'Skriv til Mari',
+      help: S.help, openHelp: () => this.setState({ help: true }), closeHelp: () => this.setState({ help: false }),
+      rules: S.rules, openRules: () => this.setState({ rules: true }), closeRules: () => this.setState({ rules: false }),
+      toast: S.toast,
+    };
+  }
+}
+</script>
+</body>
+</html>

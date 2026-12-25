@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>MinNabo 2027 – Sikkerhet</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mn27.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&amp;family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E6E6E1}
+a{color:#0A1740}a:hover{color:#065C8F}
+.si-banner{position:absolute;top:0;left:0;right:0;z-index:20;height:44px;display:flex;align-items:center;justify-content:center;gap:8px;padding:6px 20px 0;text-decoration:none;font:600 13.5px/1.2 var(--fb);background:var(--ink);color:#fff}
+.phone .si-banner{color:#fff}
+.si-banner.late{background:var(--danger)}
+.si-banner .si-dot{width:8px;height:8px;border-radius:50%;background:var(--lime);flex:none}
+.si-banner.late .si-dot{background:#fff}
+.si-kv{display:flex;gap:12px;align-items:center;font:400 14.5px/1.35 var(--fb);color:rgba(255,255,255,.86)}
+.si-kv .i{width:18px;height:18px;color:rgba(255,255,255,.6)}
+.si-times{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.si-times .chip{justify-content:center;padding:0 8px}
+.si-z{position:relative;z-index:2;margin:-8px -10px -8px 0}
+.si-sos > .i{color:var(--danger)}
+.si-li{display:flex;gap:12px;align-items:flex-start;padding:12px 0;font:400 15px/1.45 var(--fb);color:var(--ink2)}
+.si-li + .si-li{box-shadow:inset 0 1px 0 var(--line2)}
+.si-li .i{width:18px;height:18px;margin-top:2px;color:var(--ink)}
+.si-num{display:flex;align-items:center;gap:14px;min-height:56px;padding:8px 0;text-decoration:none;color:var(--ink)}
+.si-num + .si-num{box-shadow:inset 0 1px 0 var(--line2)}
+.si-num b{font:700 20px/1 var(--fd);letter-spacing:-.02em;width:72px}
+.si-spin{width:28px;height:28px;border-radius:50%;border:3px solid var(--fill2);border-top-color:#0A1740}
+.si-spin2{width:16px;height:16px;border-radius:50%;border:2.5px solid rgba(255,255,255,.3);border-top-color:#B8EE3C}
+.si-ghost{background:rgba(255,255,255,.12);color:#fff}
+</style>
+</helmet>
+<div class="phone" style="width: 390px; height: 844px">
+  <div class="scroll">
+    <header class="navbar" style="position: sticky; top: 0; background: #F6F6F3">
+      <a class="ib" href="Meg.dc.html" aria-label="Tilbake"><i class="i i-back"></i></a>
+      <div class="title">Sikkerhet</div>
+      <button class="ib" onClick="{{openMore}}" aria-label="Mer"><i class="i i-more"></i></button>
+    </header>
+
+    <div class="px" style="padding-top: 10px">
+      <h1 class="t-h1">Trygghetssenter</h1>
+      <p class="t-body mute" style="margin-top: 6px">Verktøy for å møte naboer trygt.</p>
+    </div>
+
+    <!-- Trygg tur -->
+    <section class="px" style="margin-top: 24px" aria-label="Trygg tur">
+      <sc-if value="{{idle}}" hint-placeholder-val="{{ true }}">
+        <div class="card" style="padding: 20px">
+          <div style="display: flex; align-items: center; gap: 14px">
+            <span class="th s48"><i class="i i-nav"></i></span>
+            <div class="grow">
+              <h2 class="t-title" style="font-size: 17px">Trygg tur</h2>
+              <p class="t-small mute" style="margin-top: 2px">Del jobbdagen trygt</p>
+            </div>
+            <button class="ib" onClick="{{openTrip}}" aria-label="Om Trygg tur" style="margin-right: -10px"><i class="i i-info"></i></button>
+          </div>
+          <p class="t-label" style="margin: 20px 0 10px">Ferdig senest</p>
+          <div class="si-times" role="radiogroup" aria-label="Ferdig senest">
+            <sc-for list="{{times}}" as="t" hint-placeholder-count="3">
+              <button class="{{t.cls}}" onClick="{{t.pick}}" role="radio" aria-checked="{{t.checked}}">{{t.label}}</button>
+            </sc-for>
+          </div>
+          <div style="display: flex; align-items: center; gap: 12px; margin-top: 16px">
+            <div class="stack-av"><span class="av s32 av-b">OB</span><span class="av s32 av-g">NS</span></div>
+            <span class="t-small grow">Ola og Nora får SMS</span>
+            <a href="TryggeKontakter.dc.html" class="tlink" style="font-size: 14.5px">Endre</a>
+          </div>
+          <button class="b b-ink b-full" style="margin-top: 12px" onClick="{{start}}">Start trygg tur</button>
+        </div>
+      </sc-if>
+      <sc-if value="{{starting}}" hint-placeholder-val="{{ false }}">
+        <div class="card" style="display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 48px 20px" role="status">
+          <span class="si-spin spin"></span>
+          <span class="t-title">Sender SMS til Ola og Nora …</span>
+        </div>
+      </sc-if>
+      <sc-if value="{{live}}" hint-placeholder-val="{{ false }}">
+        <div class="card dark" style="padding: 20px">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+            <span class="{{livePillCls}}">{{livePill}}</span>
+            <button class="ib" onClick="{{openTrip}}" aria-label="Om Trygg tur" style="color: #FFFFFF; margin: -10px -10px -10px 0"><i class="i i-info"></i></button>
+          </div>
+          <p style="font: 700 22px/1.2 'Bricolage Grotesque', sans-serif; letter-spacing: -.02em; margin-top: 10px">{{liveTitle}}</p>
+          <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 16px">
+            <div class="si-kv"><i class="i i-brief"></i><span>Måke innkjørsel hos Kari Holm</span></div>
+            <div class="si-kv"><i class="i i-mappin"></i><span>Nordre Ål (omtrentlig)</span></div>
+            <div class="si-kv"><i class="i i-clock"></i><span>{{startedLine}}</span></div>
+          </div>
+          <div style="display: flex; gap: 10px; margin-top: 20px">
+            <button class="b si-ghost" style="flex: 1" onClick="{{extend}}">Forleng 1 t</button>
+            <button class="b b-lime" style="flex: 1" onClick="{{stop}}">Jeg er trygg</button>
+          </div>
+        </div>
+      </sc-if>
+    </section>
+
+    <!-- shortcuts -->
+    <section class="px" style="margin-top: 16px" aria-label="Snarveier">
+      <div class="group">
+        <a class="r" href="Rapporter.dc.html"><i class="i i-flag"></i><span class="rb"><b>Rapporter noe</b></span><i class="i i-right chev"></i></a>
+        <a class="r" href="TryggeKontakter.dc.html"><i class="i i-users"></i><span class="rb"><b>Trygge kontakter</b></span><span class="rv">2</span><i class="i i-right chev"></i></a>
+        <a class="r" href="Blokkerte.dc.html"><i class="i i-ban"></i><span class="rb"><b>Blokkerte</b></span><span class="rv">3</span><i class="i i-right chev"></i></a>
+        <a class="r" href="Personvern.dc.html"><i class="i i-lock"></i><span class="rb"><b>Personvern</b></span><i class="i i-right chev"></i></a>
+      </div>
+    </section>
+
+    <!-- tips -->
+    <section style="margin-top: 30px" aria-labelledby="si-h-tips">
+      <div class="sec"><h2 id="si-h-tips">Tips for trygge avtaler</h2></div>
+      <div class="px"><div class="group">
+        <sc-for list="{{tips}}" as="t" hint-placeholder-count="5">
+          <button class="r" onClick="{{t.open}}"><i class="i {{t.icon}}"></i><span class="rb"><b>{{t.q}}</b></span><i class="i i-right chev"></i></button>
+        </sc-for>
+      </div></div>
+    </section>
+
+    <!-- emergency -->
+    <section class="px" style="margin-top: 16px" aria-label="Nødnummer">
+      <div class="group">
+        <div class="r si-sos">
+          <a class="li-link" href="tel:112" aria-label="Akutt fare? Ring 112"></a>
+          <i class="i i-phone"></i>
+          <span class="rb"><b>Akutt fare? Ring 112</b></span>
+          <button class="ib si-z" onClick="{{openSos}}" aria-label="Andre nødnumre"><i class="i i-info"></i></button>
+        </div>
+      </div>
+    </section>
+    <div class="pad-tab"></div>
+  </div>
+
+  <!-- global trip banner -->
+  <sc-if value="{{live}}" hint-placeholder-val="{{ false }}">
+    <a href="Avtale.dc.html" class="{{bannerCls}}"><span class="si-dot"></span><span>{{bannerText}}</span><i class="i i-right s14"></i></a>
+  </sc-if>
+
+  <!-- tip sheet -->
+  <sc-if value="{{tipOpen}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{close}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-label="{{tip.q}}">
+      <div class="grab"></div>
+      <span class="th s48" style="margin-bottom: 16px"><i class="i {{tip.icon}}"></i></span>
+      <div class="sheet-h" style="margin-bottom: 8px"><h2>{{tip.q}}</h2></div>
+      <p class="t-body" style="color: #2E3448">{{tip.a}}</p>
+      <button class="b b-ink b-full" style="margin-top: 22px" onClick="{{close}}">Skjønner</button>
+    </div>
+  </sc-if>
+
+  <!-- trip info -->
+  <sc-if value="{{tripOpen}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{close}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-label="Om Trygg tur">
+      <div class="grab"></div>
+      <div class="sheet-h"><h2>Om Trygg tur</h2></div>
+      <div>
+        <div class="si-li"><i class="i i-send"></i><span>Kontaktene får SMS med hvem du møter, område og sluttid.</span></div>
+        <div class="si-li"><i class="i i-check"></i><span>Du stopper selv når du er trygt ferdig.</span></div>
+        <div class="si-li"><i class="i i-bell"></i><span>Glemmer du å stoppe, får du en påminnelse.</span></div>
+        <div class="si-li"><i class="i i-lock"></i><span>Kontaktene får bare SMS-ene du sender selv.</span></div>
+      </div>
+      <button class="b b-ink b-full" style="margin-top: 18px" onClick="{{close}}">Skjønner</button>
+    </div>
+  </sc-if>
+
+  <!-- emergency numbers -->
+  <sc-if value="{{sosOpen}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{close}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-label="Nødnumre">
+      <div class="grab"></div>
+      <div class="sheet-h"><h2>Nødnumre</h2></div>
+      <div>
+        <a class="si-num" href="tel:112"><b style="color: #B42318">112</b><span class="grow">Politi</span><i class="i i-phone" style="color: #B42318"></i></a>
+        <a class="si-num" href="tel:113"><b>113</b><span class="grow">Ambulanse</span><i class="i i-phone"></i></a>
+        <a class="si-num" href="tel:110"><b>110</b><span class="grow">Brann</span><i class="i i-phone"></i></a>
+        <a class="si-num" href="tel:02800"><b>02800</b><span class="grow">Politiet, når det ikke haster</span><i class="i i-phone"></i></a>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- more -->
+  <sc-if value="{{moreOpen}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{close}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-label="Mer">
+      <div class="grab"></div>
+      <div class="sheet-h"><h2>Mer</h2></div>
+      <div class="group" style="box-shadow: inset 0 0 0 1px #E9E9E6">
+        <sc-if value="{{hasReports}}" hint-placeholder-val="{{ true }}">
+          <button class="r" onClick="{{openReports}}"><i class="i i-file"></i><span class="rb"><b>Mine rapporter</b></span><span class="rv">2</span><i class="i i-right chev"></i></button>
+        </sc-if>
+        <sc-if value="{{canLock}}" hint-placeholder-val="{{ true }}">
+          <div class="r" style="cursor: default"><i class="i i-key"></i><span class="rb"><b>Lås med Face ID</b><span>Når appen åpnes</span></span><button class="{{lockTgl}}" onClick="{{toggleLock}}" role="switch" aria-checked="{{lockAria}}" aria-label="Lås med Face ID"></button></div>
+        </sc-if>
+        <button class="r" onClick="{{openShake}}"><i class="i i-alert"></i><span class="rb"><b>Meld fra om feil</b></span><i class="i i-right chev"></i></button>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- my reports -->
+  <sc-if value="{{reportsOpen}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{close}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-label="Mine rapporter">
+      <div class="grab"></div>
+      <div class="sheet-h"><h2>Mine rapporter</h2></div>
+      <div>
+        <sc-for list="{{reports}}" as="r" hint-placeholder-count="2">
+          <div class="si-li" style="align-items: center"><span class="th s40"><i class="i {{r.icon}}"></i></span><span class="grow" style="display: flex; flex-direction: column; gap: 4px"><b class="t-title" style="font-size: 15px">{{r.title}}</b><span class="t-small mute">{{r.sub}}</span><span class="{{r.tagCls}}">{{r.status}}</span></span></div>
+        </sc-for>
+      </div>
+      <a href="Rapporter.dc.html" class="b b-ink b-full" style="margin-top: 18px">Rapporter noe</a>
+    </div>
+  </sc-if>
+
+  <!-- shake to report -->
+  <sc-if value="{{shakeOpen}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeShake}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-label="Meld fra om et problem">
+      <div class="grab"></div>
+      <div class="sheet-h"><h2>Meld fra om et problem</h2></div>
+      <div class="fld">
+        <label for="si-body">Hva skjedde?</label>
+        <textarea id="si-body" class="inp" value="{{shakeText}}" onChange="{{onShake}}" placeholder="F.eks. «Send tilbud gjorde ingenting»" style="min-height: 104px"></textarea>
+      </div>
+      <div class="r" style="padding: 12px 0; cursor: default; margin-top: 6px"><i class="i i-image"></i><span class="rb"><b>Ta med skjermbilde</b><span>Bare MinNabo ser det</span></span><button class="{{shotTgl}}" onClick="{{toggleShot}}" role="switch" aria-checked="{{shotAria}}" aria-label="Ta med skjermbilde"></button></div>
+      <button class="b b-ink b-full" disabled="{{shakeDisabled}}" onClick="{{sendShake}}" style="margin-top: 8px">
+        <sc-if value="{{shakeSending}}" hint-placeholder-val="{{ false }}"><span class="si-spin2 spin"></span></sc-if>
+        Send til MinNabo
+      </button>
+      <p class="t-cap mute" style="text-align: center; margin-top: 12px">Svaret kommer i chatten. Slå av risting i <a href="Innstillinger.dc.html">Innstillinger</a>.</p>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{toast}}" hint-placeholder-val="{{ false }}">
+    <div class="toast" role="status"><i class="i {{toastIcon}}"></i><span class="grow">{{toast}}</span></div>
+  </sc-if>
+
+  <nav class="tabbar" aria-label="Hovedmeny">
+    <a href="Hjem.dc.html"><span class="ti"><i class="i i-home"></i></span>Hjem</a>
+    <a href="Fellesskap.dc.html"><span class="ti"><i class="i i-users"></i></span>Fellesskap</a>
+    <a href="LeggUtValg.dc.html" aria-label="Legg ut"><span class="plus"><i class="i i-plus"></i></span></a>
+    <a href="Meldinger.dc.html" aria-label="Meldinger, 6 uleste"><span class="ti"><i class="i i-msg"></i><b class="bd">6</b></span>Meldinger</a>
+    <a href="Meg.dc.html" class="on" aria-current="page"><span class="ti"><span class="me">MH</span></span>Meg</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"tryggTur":{"editor":"enum","options":["Ikke startet","Aktiv","Tiden har gått ut"],"default":"Ikke startet"},"faceId":{"editor":"boolean","default":true},"mineRapporter":{"editor":"boolean","default":true},"ristMeldFra":{"editor":"boolean","default":false},"$preview":{"width":390,"height":844}}'>
+const pad = (n) => (n < 10 ? '0' : '') + n;
+const hhmm = (d) => pad(d.getHours()) + ':' + pad(d.getMinutes());
+const TIPS = [
+  ['i-sun', 'Møt i dagslys', 'Avtal første jobb på dagtid. Da er det lettere å finne fram og se hvem du møter.'],
+  ['i-ban', 'Ikke betal på forhånd', 'Ber noen om forskudd før jobben er gjort, er det et vanlig tegn på svindel.'],
+  ['i-msg', 'Hold avtalen i chatten', 'Da har dere begge pris, tid og innhold samlet. Det gjør det enklere for oss å hjelpe.'],
+  ['i-nav', 'Del jobbdagen', 'Start Trygg tur før du drar, så vet noen hvor du er og når du er ferdig.'],
+  ['i-smile', 'Stol på magefølelsen', 'Føles noe feil, kan du avlyse. Blokker og rapporter den som presser deg.']
+];
+const REP = [['Krav om forhåndsbetaling', 'Oppføring · 14. des', 'Under behandling', 'tag warn', 'i-hourglass'], ['Trakassering', 'Melding · 2. des', 'Avgjort', 'tag ok', 'i-check']];
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { until: '15:00', trip: null, startedAt: '09:40', lock: true, sheet: null, tip: 0, shakeClosed: false, shakeText: '', withShot: true, shakeSending: false, toast: '', toastIcon: 'i-check' }; }
+  componentWillUnmount() { clearTimeout(this._t); clearTimeout(this._s); clearTimeout(this._k); }
+  flash(msg, icon) { clearTimeout(this._t); this.setState({ toast: msg, toastIcon: icon || 'i-check' }); this._t = setTimeout(() => this.setState({ toast: '' }), 2800); }
+  renderVals() {
+    const s = this.state;
+    const P = this.props.tryggTur ?? 'Ikke startet';
+    const trip = s.trip !== null ? s.trip : (P === 'Aktiv' ? 'live' : P === 'Tiden har gått ut' ? 'overdue' : 'idle');
+    const live = trip === 'live' || trip === 'overdue', late = trip === 'overdue';
+    const t = TIPS[s.tip] || TIPS[0];
+    const shakeOk = s.shakeText.trim().length >= 3;
+    const close = () => this.setState({ sheet: null });
+    return {
+      idle: trip === 'idle', starting: trip === 'starting', live,
+      times: ['13:00', '15:00', '17:00'].map((x) => ({ label: 'kl. ' + x, cls: 'chip' + (s.until === x ? ' on' : ''), checked: s.until === x ? 'true' : 'false', pick: () => this.setState({ until: x }) })),
+      start: () => { this.setState({ trip: 'starting', startedAt: hhmm(new Date()) }); this._s = setTimeout(() => { this.setState({ trip: 'live' }); this.flash('Trygg tur er startet', 'i-send'); }, 1200); },
+      livePill: late ? 'Tiden har gått ut' : 'Aktiv', livePillCls: late ? 'pill danger' : 'pill lime',
+      liveTitle: 'Ola og Nora vet hvor du er til kl. ' + s.until,
+      startedLine: 'Startet kl. ' + s.startedAt + ' · ferdig kl. ' + s.until,
+      extend: () => { const nu = pad((parseInt(s.until, 10) + 1) % 24) + s.until.slice(2); this.setState({ until: nu, trip: 'live' }); this.flash('Forlenget til kl. ' + nu, 'i-clock'); },
+      stop: () => { this.setState({ trip: 'idle', until: '15:00' }); this.flash('Trygg tur er avsluttet'); },
+      bannerCls: 'si-banner' + (late ? ' late' : ''),
+      bannerText: (late ? 'Tiden har gått ut' : 'Trygg tur aktiv') + ' · tilbake ' + s.until,
+      tips: TIPS.map(([icon, q], i) => ({ icon, q, open: () => this.setState({ sheet: 'tip', tip: i }) })),
+      tip: { icon: t[0], q: t[1], a: t[2] }, tipOpen: s.sheet === 'tip',
+      tripOpen: s.sheet === 'trip', openTrip: () => this.setState({ sheet: 'trip' }),
+      sosOpen: s.sheet === 'sos', openSos: () => this.setState({ sheet: 'sos' }),
+      moreOpen: s.sheet === 'more', openMore: () => this.setState({ sheet: 'more' }),
+      reportsOpen: s.sheet === 'reports', openReports: () => this.setState({ sheet: 'reports' }),
+      close,
+      hasReports: this.props.mineRapporter ?? true,
+      reports: REP.map(([title, sub, status, tagCls, icon]) => ({ title, sub, status, tagCls, icon })),
+      canLock: this.props.faceId ?? true,
+      lockTgl: 'tgl' + (s.lock ? ' on' : ''), lockAria: s.lock ? 'true' : 'false',
+      toggleLock: () => { const on = !s.lock; this.setState({ lock: on }); this.flash(on ? 'Appen låses med Face ID' : 'Appen låses ikke lenger', 'i-lock'); },
+      shakeOpen: s.sheet === 'shake' || ((this.props.ristMeldFra ?? false) && !s.shakeClosed && s.sheet === null),
+      openShake: () => this.setState({ sheet: 'shake' }),
+      closeShake: () => this.setState({ shakeClosed: true, sheet: null }),
+      shakeText: s.shakeText,
+      onShake: (e) => this.setState({ shakeText: e.target.value.slice(0, 1500) }),
+      shotTgl: 'tgl' + (s.withShot ? ' on' : ''), shotAria: s.withShot ? 'true' : 'false',
+      toggleShot: () => this.setState({ withShot: !s.withShot }),
+      shakeSending: s.shakeSending, shakeDisabled: !shakeOk,
+      sendShake: () => { if (!shakeOk || s.shakeSending) return; this.setState({ shakeSending: true }); this._k = setTimeout(() => { this.setState({ shakeSending: false, shakeClosed: true, sheet: null, shakeText: '' }); this.flash('Takk! Vi har fått meldingen'); }, 1000); },
+      toast: s.toast, toastIcon: s.toastIcon
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>MinNabo 2027 – MinNabo</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mn27.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&amp;family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E6E6E1}
+a{color:#0A1740}a:hover{color:#065C8F}
+.mn-h{flex:none;position:relative;z-index:10;background:#fff;box-shadow:0 1px 0 var(--line)}
+.mn-bar{display:flex;align-items:center;gap:2px;padding:52px 8px 6px}
+.mn-who{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:2px 4px;min-height:48px}
+.mn-wt{min-width:0;display:flex;flex-direction:column;gap:3px}
+.mn-wt b{display:flex;align-items:center;gap:6px;font:600 16.5px/1.2 var(--fb)}
+.mn-wt small{font:400 13px/1.2 var(--fb);color:var(--mute)}
+.mn-logo{background:#fff;box-shadow:inset 0 0 0 1px var(--line)}
+.mn-logo img{width:62%;height:62%;display:block}
+.mn-ctx{display:flex;align-items:center;gap:12px;margin:2px 12px 12px;padding:8px;border-radius:18px;background:var(--bg)}
+.mn-ctx .th{width:48px;height:48px;border-radius:13px}
+.mn-ct{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+.mn-ct > b{font:600 15px/1.2 var(--fb);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mn-ct > span{font:400 13px/1.25 var(--fb);color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mn-ctx .b{height:40px;padding:0 16px;font-size:14px}
+.mn-sc{background:#F2F1EC}
+.mn-row{display:flex;align-items:flex-end;gap:8px;margin-top:2px}
+.mn-row.first{margin-top:12px}
+.mn-row.me{justify-content:flex-end}
+.mn-row .avsp{width:28px;flex:none}
+.mn-col{display:flex;flex-direction:column;align-items:flex-start;max-width:84%;min-width:0}
+.mn-row.me .mn-col{align-items:flex-end;max-width:78%}
+.mn-col .bub{max-width:100%;padding:8px 11px 8px 13px;border-radius:20px;line-height:17px}
+.mn-col .bub.rich{padding:12px 14px 9px}
+.mn-tx{display:inline-block;max-width:100%;white-space:pre-wrap;vertical-align:top;line-height:1.42}
+.mn-sp{display:inline-flex;align-items:center;gap:3px;visibility:hidden;font:400 11px/1 var(--fb);margin-left:10px;height:11px}
+.mn-sp .i,.mn-st .i{width:15px;height:15px}
+.mn-st{position:absolute;right:10px;bottom:7px;display:flex;align-items:center;gap:3px;font:400 11px/1 var(--fb);color:var(--mute);white-space:nowrap}
+.bub.me .mn-st{color:rgba(255,255,255,.66)}
+.bub.me .mn-st .i{color:var(--lime)}
+.mn-stb{display:flex;justify-content:flex-end;margin-top:8px;font:400 11px/1 var(--fb);color:var(--mute)}
+.mn-kind{display:flex;align-items:center;gap:6px;margin-bottom:6px;font:500 12.5px/1.2 var(--fb);color:var(--mute)}
+.mn-kind .i{width:14px;height:14px}
+.mn-title{font:600 16px/1.3 var(--fb);margin-bottom:4px}
+.mn-body{font:400 15.5px/1.42 var(--fb);white-space:pre-wrap}
+.mn-opt{position:relative;overflow:hidden;display:flex;align-items:center;gap:10px;width:100%;min-height:46px;padding:0 14px;border-radius:14px;border:0;background:#fff;box-shadow:inset 0 0 0 1px var(--line);font:500 14.5px/1.3 var(--fb);color:var(--ink);cursor:pointer;text-align:left}
+.mn-opt.mine{box-shadow:inset 0 0 0 1.5px var(--ink);font-weight:600}
+.mn-opt[disabled]{cursor:default}
+.mn-opt > span,.mn-opt > b,.mn-opt > i{position:relative}
+.mn-opt > .mn-fill{position:absolute;left:0;top:0;bottom:0;background:var(--fill)}
+.mn-opt b{font-weight:600;font-size:13px}
+.mn-card{display:flex;align-items:center;gap:12px;padding:8px 12px 8px 8px;border-radius:16px;background:var(--bg);text-decoration:none;color:inherit;min-height:56px}
+.phone a.mn-card:hover{color:inherit}
+.mn-card .th{background:#fff}
+.mn-card b{display:block;font:600 14.5px/1.3 var(--fb)}
+.mn-card small{display:block;font:400 13px/1.3 var(--fb);color:var(--mute)}
+.mn-pill{align-self:center;margin:14px 0 4px;padding:7px 12px;border-radius:12px;background:rgba(255,255,255,.9);box-shadow:var(--sh-1);font:500 12.5px/1 var(--fb);color:var(--ink2)}
+.mn-comp{flex:none;position:relative;z-index:10;background:#F2F1EC;padding:2px 0 28px}
+.mn-in{display:flex;align-items:flex-end;gap:6px;padding:4px 10px 0 12px}
+.mn-in .field{flex:1;min-width:0;min-height:46px;border-radius:23px;background:#fff;box-shadow:var(--sh-1),inset 0 0 0 1px var(--line);display:flex;align-items:center;padding:0 16px}
+.mn-in input{flex:1;min-width:0;border:0;background:none;outline:none;font:400 16px/1.3 var(--fb);padding:12px 0;color:var(--ink)}
+.mn-in input::placeholder{color:var(--mute)}
+.mn-go{width:46px;height:46px;border-radius:50%;border:0;background:var(--ink);color:var(--lime);display:grid;place-items:center;cursor:pointer;flex:none;padding:0}
+.mn-go .i{width:21px;height:21px}
+.mn-go[disabled]{background:#fff;color:#8D92A0;box-shadow:var(--sh-1),inset 0 0 0 1px var(--line);cursor:default}
+</style>
+</helmet>
+<div class="phone" style="width: 390px; height: 844px; display: flex; flex-direction: column">
+  <header class="mn-h">
+    <div class="mn-bar">
+      <a class="ib" href="Meldinger.dc.html" aria-label="Tilbake"><i class="i i-back"></i></a>
+      <div class="mn-who">
+        <span class="av s40 mn-logo"><img src="../assets/minnabo-mark.png" alt=""></span>
+        <span class="mn-wt"><b>MinNabo<span class="vchk"><i class="i i-check"></i></span></b><small>Offisiell konto</small></span>
+      </div>
+      <a class="ib" href="Hjelp.dc.html" aria-label="Hjelpesenter"><i class="i i-info"></i></a>
+    </div>
+    <div class="mn-ctx">
+      <span class="th white"><i class="i i-shield"></i></span>
+      <span class="mn-ct"><b>Trygt på MinNabo</b><span>Vi ber aldri om koder eller betaling</span></span>
+      <a class="b b-white b-sm" href="Sikkerhet.dc.html">Tips</a>
+    </div>
+  </header>
+
+  <div class="scroll mn-sc" ref="{{setScroll}}" style="position: relative; inset: auto; flex: 1; min-height: 0">
+    <div style="padding: 4px 12px 16px; display: flex; flex-direction: column">
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 20px 16px 4px; text-align: center">
+        <span class="av s56 mn-logo"><img src="../assets/minnabo-mark.png" alt=""></span>
+        <h1 class="t-title" style="margin-top: 4px">MinNabo</h1>
+        <p class="t-small mute">Hjelp og nyheter. Du kan svare oss her.</p>
+      </div>
+
+      <sc-if value="{{loading}}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; flex-direction: column; gap: 12px; padding-top: 12px" aria-hidden="true">
+          <span class="sk" style="height: 72px; width: 76%; border-radius: 21px"></span>
+          <span class="sk" style="height: 42px; width: 50%; border-radius: 21px; align-self: flex-end"></span>
+          <span class="sk" style="height: 96px; width: 80%; border-radius: 21px"></span>
+        </div>
+      </sc-if>
+      <sc-if value="{{error}}" hint-placeholder-val="{{ false }}">
+        <div class="empty" style="padding-top: 24px">
+          <div class="ei"><i class="i i-wifioff"></i></div>
+          <h2 class="t-h3">Ingen forbindelse</h2>
+          <p class="t-small mute">Sjekk nettet og prøv igjen.</p>
+          <button class="b b-white b-sm" onClick="{{retry}}" style="margin-top: 6px"><i class="i i-refresh"></i>{{retryLabel}}</button>
+        </div>
+      </sc-if>
+      <sc-if value="{{empty}}" hint-placeholder-val="{{ false }}">
+        <p class="t-small mute" style="text-align: center; padding: 16px 0">Ingen meldinger ennå.</p>
+      </sc-if>
+
+      <sc-for list="{{messages}}" as="m" hint-placeholder-count="5">
+        <sc-if value="{{m.day}}" hint-placeholder-val="{{ false }}"><div class="mn-pill">{{m.day}}</div></sc-if>
+        <div class="{{m.rowCls}}">
+          <sc-if value="{{m.showAv}}" hint-placeholder-val="{{ false }}"><span class="av s28 mn-logo"><img src="../assets/minnabo-mark.png" alt=""></span></sc-if>
+          <sc-if value="{{m.avSpace}}" hint-placeholder-val="{{ false }}"><span class="avsp"></span></sc-if>
+          <div class="mn-col">
+            <div class="{{m.bubCls}}">
+              <sc-if value="{{m.plain}}" hint-placeholder-val="{{ true }}">
+                <span class="mn-tx">{{m.body}}</span><span class="mn-sp" aria-hidden="true">{{m.time}}<sc-if value="{{m.mine}}" hint-placeholder-val="{{ false }}"><i class="i i-checks"></i></sc-if></span><span class="mn-st">{{m.time}}<sc-if value="{{m.mine}}" hint-placeholder-val="{{ false }}"><i class="i i-checks"></i></sc-if></span>
+              </sc-if>
+              <sc-if value="{{m.rich}}" hint-placeholder-val="{{ false }}">
+                <sc-if value="{{m.kindLabel}}" hint-placeholder-val="{{ false }}"><span class="mn-kind"><i class="i {{m.kindIcon}}"></i>{{m.kindLabel}}</span></sc-if>
+                <sc-if value="{{m.title}}" hint-placeholder-val="{{ false }}"><h2 class="mn-title">{{m.title}}</h2></sc-if>
+                <sc-if value="{{m.body}}" hint-placeholder-val="{{ true }}"><p class="mn-body">{{m.body}}</p></sc-if>
+                <sc-if value="{{m.isPoll}}" hint-placeholder-val="{{ false }}">
+                  <div role="radiogroup" aria-label="{{m.title}}" style="display: flex; flex-direction: column; gap: 8px; margin-top: 12px">
+                    <sc-for list="{{m.options}}" as="o" hint-placeholder-count="3">
+                      <button class="{{o.cls}}" role="radio" aria-checked="{{o.checked}}" aria-label="{{o.a11y}}" disabled="{{m.closed}}" onClick="{{o.pick}}">
+                        <sc-if value="{{o.hasPct}}" hint-placeholder-val="{{ false }}"><span class="mn-fill" style="width: 0; {{o.fill}}"></span></sc-if>
+                        <span class="grow">{{o.label}}</span>
+                        <sc-if value="{{o.mine}}" hint-placeholder-val="{{ false }}"><i class="i i-check s16"></i></sc-if>
+                        <sc-if value="{{o.hasPct}}" hint-placeholder-val="{{ false }}"><b>{{o.pct}}</b></sc-if>
+                      </button>
+                    </sc-for>
+                    <span class="t-cap mute">{{m.pollMeta}}</span>
+                  </div>
+                </sc-if>
+                <sc-if value="{{m.hasLinks}}" hint-placeholder-val="{{ false }}">
+                  <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 12px">
+                    <sc-for list="{{m.buttons}}" as="l" hint-placeholder-count="1"><a href="{{l.href}}" class="b b-fill b-sm b-full">{{l.label}}</a></sc-for>
+                    <sc-for list="{{m.cards}}" as="c" hint-placeholder-count="1">
+                      <a href="{{c.href}}" class="mn-card" aria-label="{{c.a11y}}">
+                        <span class="th s40"><i class="i {{c.icon}}"></i></span>
+                        <span class="grow" style="min-width: 0"><b class="ell">{{c.name}}</b><small class="ell">{{c.sub}}</small></span>
+                        <i class="i i-right s16"></i>
+                      </a>
+                    </sc-for>
+                  </div>
+                </sc-if>
+                <span class="mn-stb">{{m.time}}</span>
+              </sc-if>
+            </div>
+          </div>
+        </div>
+      </sc-for>
+
+      <sc-if value="{{typing}}" hint-placeholder-val="{{ false }}">
+        <div class="mn-row first"><span class="av s28 mn-logo"><img src="../assets/minnabo-mark.png" alt=""></span><div class="typing" role="status" aria-label="MinNabo skriver"><i></i><i></i><i></i></div></div>
+      </sc-if>
+    </div>
+  </div>
+
+  <div class="mn-comp">
+    <sc-if value="{{showTopics}}" hint-placeholder-val="{{ true }}">
+      <div class="qr" aria-label="Velg et tema" style="padding: 4px 10px 6px">
+        <sc-for list="{{topics}}" as="t" hint-placeholder-count="4"><button onClick="{{t.pick}}">{{t.label}}</button></sc-for>
+      </div>
+    </sc-if>
+    <div class="mn-in">
+      <div class="field"><input type="text" aria-label="Melding til MinNabo" maxlength="2000" placeholder="Skriv til oss" value="{{draft}}" onChange="{{type}}" onKeyDown="{{onKey}}"></div>
+      <button class="mn-go" onClick="{{send}}" aria-label="Send" disabled="{{cantSend}}"><i class="i i-send"></i></button>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"tilstand":{"editor":"enum","options":["meldinger","laster","feil","tom"],"default":"meldinger","section":"Hva vises"},"ungdom":{"editor":"boolean","default":false,"section":"Hva vises"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.seq = 1; this.tm = [];
+    this.state = { draft: '', sent: [], vote: null, typing: false, used: {}, retrying: false, retried: false };
+  }
+  componentDidMount() { this.toEnd(); }
+  componentDidUpdate() {
+    const sig = this.state.sent.length + ':' + (this.state.typing ? 1 : 0);
+    if (sig !== this._sig) { this._sig = sig; this.toEnd(); }
+  }
+  componentWillUnmount() { this.tm.forEach((t) => clearTimeout(t)); }
+  toEnd() { const el = this.sc; if (el) this.tm.push(setTimeout(() => { el.scrollTop = el.scrollHeight; }, 30)); }
+  now() { this.mins = Math.min((this.mins || 33) + 1, 59); return '10:' + this.mins; }
+  ask(question, answer) {
+    this.setState({ sent: this.state.sent.concat([{ id: 'me' + (this.seq++), admin: false, time: this.now(), body: question }]), draft: '' });
+    this.tm.push(setTimeout(() => this.setState({ typing: true }), 600));
+    this.tm.push(setTimeout(() => this.setState({ typing: false, sent: this.state.sent.concat([Object.assign({ id: 'mn' + (this.seq++), admin: true, kind: 'HELP', time: this.now() }, answer)]) }), 1800));
+  }
+  renderVals() {
+    const S = this.state;
+    const mode = S.retried ? 'meldinger' : (this.props.tilstand ?? 'meldinger');
+    const youth = this.props.ungdom ?? false;
+    const PLACES = {
+      fellesskap: { href: 'Fellesskap.dc.html', label: 'Se Fellesskap' },
+      legg_ut: { href: 'LeggUtValg.dc.html', label: 'Legg ut et oppdrag', adultsOnly: true },
+      utlan: { href: 'Utlan.dc.html', label: 'Se Utlån' },
+      hjelp: { href: 'Hjelp.dc.html', label: 'Les mer i Hjelp' },
+      rapporter: { href: 'Rapporter.dc.html', label: 'Rapporter en bruker' },
+      sikkerhet: { href: 'Sikkerhet.dc.html', label: 'Tips om trygghet' },
+      ung: { href: 'Ungdomskonto.dc.html', label: 'Om ungdomskonto' }
+    };
+    const CARD = { lag: ['i-award', 'Foreninger.dc.html'], nabolag: ['i-home', 'Nabolag.dc.html'] };
+    const MSGS = [
+      { id: 1, admin: true, kind: 'MESSAGE', day: 'Man 14. des', time: '10:12', body: 'Hei, Mari! Velkommen til MinNabo. Her får du beskjed fra oss, og du kan alltid svare.', links: [{ type: 'route', key: 'fellesskap' }, { type: 'route', key: 'legg_ut' }] },
+      { id: 2, admin: true, kind: 'NEWS', day: 'Fre 18. des', time: '09:00', title: 'Nå kan du låne av naboen', body: 'Stige, tilhenger eller vaffeljern? Se hva naboene låner ut.', links: [{ type: 'route', key: 'utlan' }] },
+      { id: 3, admin: false, time: '09:41', body: 'Så bra! Kan lag og foreninger også låne ut ting?' },
+      { id: 4, admin: true, kind: 'MESSAGE', time: '11:05', body: 'Ikke ennå, men det kommer. Imens kan du se hva som skjer i nærheten:', links: [{ type: 'lag', name: 'Nordre Ål Vel', sub: 'Velforening · Lillehammer' }, { type: 'nabolag', name: 'Nordre Ål nabolag', sub: 'Lillehammer' }] },
+      { id: 5, admin: true, kind: 'POLL', day: 'Man 21. des', time: '08:30', title: 'Hvilken dag passer for juletrefesten?', body: '', options: ['Lørdag 2. jan', 'Søndag 3. jan', 'En kveld i uka'], counts: [114, 66, 32], myVote: 1, closed: true },
+      { id: 6, admin: true, kind: 'POLL', day: 'I dag', time: '10:30', title: 'Hva vil du ha mer av i Fellesskap?', body: 'Ett trykk holder.', options: ['Flere arrangementer', 'Mer utlån', 'Lag og foreninger', 'Nabolagsprosjekter'], base: [61, 44, 23, 18], live: true },
+      { id: 7, admin: true, kind: 'HELP', time: '10:31', body: 'Lurer du på noe? Velg et tema under, eller skriv til oss.' }
+    ];
+    const TOPICS = [
+      { k: 'pay', label: 'Hvordan betaler vi?', q: 'Hvordan betaler vi?', a: { body: 'Pris og betaling avtales direkte mellom dere. MinNabo håndterer ikke betaling.', links: [{ type: 'route', key: 'hjelp' }] } },
+      { k: 'scam', label: 'Noen ber om forskudd', q: 'Noen ber om betaling på forhånd. Hva gjør jeg?', a: { body: 'Ikke betal. Det er et vanlig tegn på svindel. Rapporter personen fra chatten.', links: [{ type: 'route', key: 'rapporter' }, { type: 'route', key: 'sikkerhet' }] } },
+      { k: 'vipps', label: 'Hvorfor Vipps?', q: 'Hvorfor må jeg logge inn med Vipps?', a: { body: 'Vipps bekrefter hvem du er. Det brukes bare til innlogging, aldri til betaling.' } },
+      { k: 'addr', label: 'Hvem ser adressen min?', q: 'Hva ser andre av adressen min?', a: { body: 'Bare et omtrentlig område. Adressen deler du selv i chatten når dere har avtalt.' } },
+      { k: 'offer', label: 'Hvor lenge gjelder et tilbud?', q: 'Hvor lenge gjelder et tilbud?', a: { body: 'I 14 dager. Dere får et varsel dagen før det går ut.' } },
+      { k: 'ung', label: 'Under 18 år?', q: 'Kan jeg bruke appen under 18 år?', a: { body: 'Ja, fra 15 år med ungdomskonto. Den blir vanlig når du fyller 18.', links: [{ type: 'route', key: 'ung' }] } },
+      { k: 'human', label: 'Snakk med oss', q: 'Jeg vil gjerne snakke med noen hos MinNabo.', a: { body: 'Skriv her, så svarer en av oss så snart vi kan. Er du i akutt fare, ring 112.' } }
+    ];
+    const all = mode === 'meldinger' ? MSGS.concat(S.sent) : [];
+    const messages = all.map((m, i) => {
+      const nx = all[i + 1], pv = all[i - 1];
+      const first = !pv || pv.admin !== m.admin || !!m.day;
+      const last = !nx || nx.admin !== m.admin || !!nx.day;
+      const pos = first && last ? '' : first ? ' f' : last ? ' l' : ' m';
+      const rich = !!(m.admin && (m.title || m.kind === 'POLL' || (m.links && m.links.length) || m.kind === 'NEWS'));
+      const base = { mine: !m.admin, rich, plain: !rich, day: m.day || '', rowCls: 'mn-row' + (m.admin ? '' : ' me') + (first ? ' first' : ''), showAv: m.admin && last, avSpace: m.admin && !last, time: m.time, body: m.body, kindLabel: '', kindIcon: '', title: '', isPoll: false, options: [], pollMeta: '', closed: false, hasLinks: false, buttons: [], cards: [] };
+      if (!m.admin) return Object.assign(base, { bubCls: 'bub me' + pos });
+      base.bubCls = 'bub them' + pos + (rich ? ' rich' : '');
+      let options = [], pollMeta = '';
+      const isPoll = m.kind === 'POLL';
+      if (isPoll) {
+        const myVote = m.live ? S.vote : m.myVote;
+        const counts = m.live ? (S.vote ? m.base.map((c, j) => c + (j + 1 === S.vote ? 1 : 0)) : null) : m.counts;
+        const total = counts ? counts.reduce((a, b) => a + b, 0) : 0;
+        options = m.options.map((label, j) => {
+          const opt = j + 1, mine = myVote === opt, pct = counts ? Math.round((counts[j] / total) * 100) : null;
+          return { label, mine, checked: mine ? 'true' : 'false', cls: 'mn-opt' + (mine ? ' mine' : ''), hasPct: pct !== null, pct: pct === null ? '' : pct + ' %', fill: 'width: ' + (pct || 0) + '%',
+            a11y: label + (pct === null ? '' : ', ' + pct + ' %') + (mine ? ', ditt svar' : ''), pick: () => { if (!m.closed && m.live && S.vote !== opt) this.setState({ vote: opt }); } };
+        });
+        pollMeta = m.closed ? 'Avsluttet · ' + total + ' svar' : myVote ? 'Takk! ' + total + ' svar' : '';
+      }
+      const links = (m.links || []).filter((a) => a.type !== 'route' || (PLACES[a.key] && !(youth && PLACES[a.key].adultsOnly)));
+      return Object.assign(base, {
+        bubCls: base.bubCls, kindLabel: m.kind === 'POLL' ? 'Spørsmål' : m.kind === 'NEWS' ? 'Nyhet' : '',
+        kindIcon: m.kind === 'POLL' ? 'i-chart' : 'i-sparkle', title: m.title || '', isPoll, options, pollMeta, closed: !!m.closed,
+        hasLinks: links.length > 0,
+        buttons: links.filter((a) => a.type === 'route').map((a) => { const p = PLACES[a.key]; return { label: p.label, href: p.href }; }),
+        cards: links.filter((a) => a.type !== 'route').map((a) => { const c = CARD[a.type]; return { name: a.name, sub: a.sub, icon: c[0], href: c[1], a11y: a.name + ', ' + a.sub }; })
+      });
+    });
+    const canSend = S.draft.trim().length > 0;
+    const send = () => {
+      const body = S.draft.trim();
+      if (!body) return;
+      this.ask(body, { body: 'Takk! Vi svarer her så snart vi kan.' });
+    };
+    return {
+      setScroll: (el) => { this.sc = el; },
+      loading: mode === 'laster', error: mode === 'feil', empty: mode === 'tom',
+      retry: () => { this.setState({ retrying: true }); this.tm.push(setTimeout(() => this.setState({ retrying: false, retried: true }), 1200)); },
+      retryLabel: S.retrying ? 'Prøver …' : 'Prøv igjen',
+      messages, typing: S.typing,
+      showTopics: mode === 'meldinger' && !S.typing,
+      topics: TOPICS.filter((t) => !S.used[t.k]).map((t) => ({ label: t.label, pick: () => { const u = Object.assign({}, S.used); u[t.k] = true; this.setState({ used: u }); this.ask(t.q, t.a); } })),
+      draft: S.draft, type: (e) => this.setState({ draft: e.target.value.slice(0, 2000) }),
+      onKey: (e) => { if (e.key === 'Enter') send(); },
+      cantSend: !canSend, send
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>MinNabo 2027 – UkasBilde</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mn27.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&amp;family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E6E6E1}
+a{color:#0A1740}a:hover{color:#065C8F}
+.ub-open{position:absolute;inset:0;z-index:1;border:0;background:none;padding:0;cursor:pointer;border-radius:var(--r-l);width:100%}
+.ub-lead{position:relative;padding:20px}
+.ub-lead .ub-t{font:600 20px/1.25 var(--fb);letter-spacing:-.02em;margin-top:14px}
+.ub-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ub-card{position:relative;display:flex;flex-direction:column;min-height:156px;padding:16px;border-radius:var(--r-l);background:#fff;box-shadow:var(--sh-1)}
+.ub-card .ub-t{font:600 16px/1.3 var(--fb);letter-spacing:-.01em}
+.ub-a{font:500 14px/1.3 var(--fb);color:var(--ink2);margin-top:10px}
+.ub-m{font:400 13.5px/1.3 var(--fb);color:var(--mute);margin-top:2px}
+.ub-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;padding-top:12px;min-height:44px}
+.ub-like{position:relative;z-index:2;height:40px;min-width:64px;padding:0 12px;border-radius:20px;border:0;background:var(--fill);display:inline-flex;align-items:center;justify-content:center;gap:6px;font:600 14.5px/1 var(--fb);color:var(--ink);cursor:pointer;flex:none;font-variant-numeric:tabular-nums}
+.ub-like .i{width:18px;height:18px}
+.ub-like.on .i{color:var(--red)}
+.ub-card .ub-like{margin-right:-6px;margin-bottom:-6px}
+.ub-lead .ub-like{background:rgba(255,255,255,.1);color:#fff}
+.ub-lead .ub-like.on .i{color:var(--lime)}
+.ub-step{display:flex;gap:14px;align-items:flex-start;font:400 15px/1.45 var(--fb)}
+.ub-n{width:24px;height:24px;border-radius:50%;background:var(--fill);display:grid;place-items:center;flex:none;font:600 12.5px/1 var(--fb)}
+.ub-file{display:flex;align-items:center;gap:14px;padding:12px 14px 12px 12px;border-radius:18px;box-shadow:inset 0 0 0 1px var(--line)}
+</style>
+</helmet>
+<div class="phone" style="width: 390px; height: 844px">
+  <div class="scroll">
+    <header class="navbar" style="grid-template-columns: 96px 1fr 96px">
+      <a class="ib" href="Fellesskap.dc.html" aria-label="Tilbake"><i class="i i-back"></i></a>
+      <h1 class="title" style="margin: 0">Ukas bilde</h1>
+      <div style="display: flex; gap: 8px; justify-content: flex-end">
+        <button class="ib" onClick="{{openInfo}}" aria-label="Slik fungerer det"><i class="i i-info"></i></button>
+        <button class="ib card" onClick="{{pick}}" aria-label="Send inn bilde"><i class="i i-camera"></i></button>
+      </div>
+    </header>
+    <p class="px t-small mute" style="margin-top: 4px; text-align: center">Flest hjerter vinner. Avstemningen slutter søndag.</p>
+
+    <sc-if value="{{hasPhotos}}" hint-placeholder-val="{{ true }}">
+      <div class="px" style="margin-top: 20px">
+        <div class="card dark ub-lead">
+          <button class="ub-open" onClick="{{top.open}}" aria-label="{{top.openLabel}}"></button>
+          <div class="row-c" style="gap: 8px; color: #B8EE3C"><i class="i i-trophy s18"></i><span class="t-cap" style="color: #B8EE3C">Leder denne uka</span></div>
+          <h2 class="ub-t">{{top.title}}</h2>
+          <div class="row-c" style="justify-content: space-between; gap: 12px; margin-top: 14px">
+            <span class="t-small" style="color: rgba(255,255,255,.72)">{{top.by}}</span>
+            <button class="{{top.likeCls}}" onClick="{{top.like}}" aria-pressed="{{top.pressed}}" aria-label="{{top.likeA11y}}"><i class="i {{top.heart}}"></i>{{top.likes}}</button>
+          </div>
+        </div>
+      </div>
+
+      <section style="margin-top: 30px" aria-labelledby="h-week">
+        <div class="sec"><h2 id="h-week">Denne uka</h2><span class="t-small mute">{{countLine}}</span></div>
+        <div class="px">
+          <div class="seg" role="tablist" aria-label="Sorter">
+            <button class="{{byLikesCls}}" role="tab" aria-selected="{{byLikesSel}}" onClick="{{sortLikes}}">Flest hjerter</button>
+            <button class="{{byNewCls}}" role="tab" aria-selected="{{byNewSel}}" onClick="{{sortNew}}">Nyeste</button>
+          </div>
+          <div class="ub-grid" style="margin-top: 14px">
+            <sc-for list="{{rest}}" as="p" hint-placeholder-count="4">
+              <div class="ub-card">
+                <button class="ub-open" onClick="{{p.open}}" aria-label="{{p.openLabel}}"></button>
+                <span class="ub-t clamp2">{{p.title}}</span>
+                <span class="ub-a ell">{{p.who}}</span>
+                <span class="ub-m ell">{{p.area}}</span>
+                <div class="ub-foot">
+                  <sc-if value="{{p.isMine}}" hint-placeholder-val="{{ false }}"><span class="tag ok">Ditt</span></sc-if>
+                  <sc-if value="{{p.notMine}}" hint-placeholder-val="{{ true }}"><span></span></sc-if>
+                  <button class="{{p.likeCls}}" onClick="{{p.like}}" aria-pressed="{{p.pressed}}" aria-label="{{p.likeA11y}}"><i class="i {{p.heart}}"></i>{{p.likes}}</button>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+          <sc-if value="{{canMore}}" hint-placeholder-val="{{ true }}">
+            <div style="display: flex; justify-content: center; margin-top: 8px"><button class="more" onClick="{{showMore}}">{{moreLabel}}<i class="i i-down"></i></button></div>
+          </sc-if>
+        </div>
+      </section>
+    </sc-if>
+    <sc-if value="{{empty}}" hint-placeholder-val="{{ false }}">
+      <div class="empty" style="padding-top: 72px">
+        <div class="ei"><i class="i i-image"></i></div>
+        <h2 class="t-h3">Ingen bilder denne uka</h2>
+        <p class="t-small mute">Send inn det første!</p>
+      </div>
+    </sc-if>
+    <div class="pad-tab" style="height: 190px"></div>
+  </div>
+
+
+
+  <nav class="tabbar" aria-label="Hovedmeny">
+    <a href="Hjem.dc.html"><span class="ti"><i class="i i-home"></i></span>Hjem</a>
+    <a href="Fellesskap.dc.html" class="on" aria-current="page"><span class="ti"><i class="i i-users"></i></span>Fellesskap</a>
+    <a href="LeggUtValg.dc.html" aria-label="Legg ut"><span class="plus"><i class="i i-plus"></i></span></a>
+    <a href="Meldinger.dc.html" aria-label="Meldinger, 6 uleste"><span class="ti"><i class="i i-msg"></i><b class="bd">6</b></span>Meldinger</a>
+    <a href="Meg.dc.html"><span class="ti"><span class="me">MH</span></span>Meg</a>
+  </nav>
+
+  <!-- how it works -->
+  <sc-if value="{{infoOpen}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeAll}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-label="Slik fungerer det">
+      <div class="grab"></div>
+      <div class="sheet-h"><h2>Slik fungerer det</h2><button class="ib fill" onClick="{{closeAll}}" aria-label="Lukk"><i class="i i-x"></i></button></div>
+      <div class="col gap16">
+        <div class="ub-step"><span class="ub-n">1</span><span>Send inn ett bilde fra stedet ditt.</span></div>
+        <div class="ub-step"><span class="ub-n">2</span><span>Naboene gir hjerter.</span></div>
+        <div class="ub-step"><span class="ub-n">3</span><span>Flest hjerter søndag kveld vinner.</span></div>
+      </div>
+      <p class="paynote" style="margin-top: 22px"><i class="i i-shield"></i>Ikke ta bilder av folk som ikke vil være med, og ikke av hus der man kan se adressen.</p>
+      <button class="b b-ink b-full" onClick="{{closeAll}}" style="margin-top: 20px">Skjønner</button>
+    </div>
+  </sc-if>
+
+  <!-- viewer -->
+  <sc-if value="{{hasView}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeAll}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-label="{{v.title}}">
+      <div class="grab"></div>
+      <div class="sheet-h" style="align-items: flex-start">
+        <h2>{{v.title}}</h2>
+        <button class="ib fill" onClick="{{closeAll}}" aria-label="Lukk"><i class="i i-x"></i></button>
+      </div>
+      <sc-if value="{{v.winner}}" hint-placeholder-val="{{ false }}"><span class="tag ok" style="margin-top: -6px">Leder denne uka</span></sc-if>
+      <div style="margin-top: 10px">
+        <div class="kv"><span>Fotograf</span><b>{{v.who}}</b></div>
+        <div class="kv"><span>Område</span><b>{{v.area}}</b></div>
+        <div class="kv"><span>Sendt inn</span><b>{{v.when}}</b></div>
+      </div>
+      <button class="{{v.bigCls}}" onClick="{{v.like}}" aria-pressed="{{v.pressed}}" style="margin-top: 16px"><i class="i {{v.heart}}"></i>{{v.bigLabel}}</button>
+      <div style="display: flex; justify-content: center; margin-top: 6px"><a class="more" href="Rapporter.dc.html">Rapporter bildet</a></div>
+    </div>
+  </sc-if>
+
+  <!-- submit -->
+  <sc-if value="{{sheetOpen}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeAll}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-label="Send inn bilde">
+      <div class="grab"></div>
+      <div class="sheet-h"><h2>Send inn bilde</h2><button class="ib fill" onClick="{{closeAll}}" aria-label="Lukk"><i class="i i-x"></i></button></div>
+      <div class="ub-file">
+        <span class="th"><i class="i i-image"></i></span>
+        <span class="grow" style="min-width: 0"><b class="t-title ell" style="display: block">{{fileName}}</b><span class="t-small mute">Fra galleriet</span></span>
+        <button class="tlink" onClick="{{repick}}" style="font-size: 14.5px">Bytt</button>
+      </div>
+      <div class="fld" style="margin-top: 18px">
+        <label for="ub-cap">Bildetekst</label>
+        <input id="ub-cap" class="{{capCls}}" value="{{caption}}" onChange="{{typeCaption}}" maxlength="80" placeholder="F.eks. Morgentåke over Mjøsa">
+        <sc-if value="{{capErr}}" hint-placeholder-val="{{ false }}"><span class="err"><i class="i i-alert s16"></i>Skriv en kort bildetekst.</span></sc-if>
+        <span class="hint" style="text-align: right">{{capLen}}</span>
+      </div>
+      <p class="paynote" style="margin-top: 6px"><i class="i i-shield"></i>Ingen folk som ikke vil være med, og ingen synlige adresser.</p>
+      <button class="b b-ink b-full" onClick="{{send}}" style="margin-top: 18px"><sc-if value="{{sending}}" hint-placeholder-val="{{ false }}"><i class="i i-refresh spin"></i></sc-if>Send inn</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{toast}}" hint-placeholder-val="{{ false }}">
+    <div class="toast" role="status" style="bottom: 168px"><i class="i i-check"></i><span class="grow">{{toast}}</span></div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"tom":{"editor":"boolean","default":false,"section":"Hva vises"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = {
+      photos: [
+        { id: 'a', age: 5, caption: 'Morgentåke over Mjøsa', by: 'Kari Holm', place: 'Lillehammer', likes: 48, liked: false },
+        { id: 'b', age: 4, caption: 'Første snø i Nordre Ål', by: 'Jonas Lie', place: 'Nordre Ål', likes: 31, liked: true },
+        { id: 'c', age: 2, caption: 'Julelys i Storgata', by: 'Thea Lund', place: 'Sentrum', likes: 22, liked: false },
+        { id: 'e', age: 1, caption: 'Skiløype på Nordseter', by: 'Sander Berg', place: 'Fåberg', likes: 14, liked: false },
+        { id: 'g', age: 6, caption: 'Kveld over Stampesletta', by: 'Grete Nilsen', place: 'Stampesletta', likes: 11, liked: false },
+        { id: 'f', age: 3, caption: 'Rimfrost på Søre Ål', by: 'Nora Sand', place: 'Søre Ål', likes: 9, liked: false },
+        { id: 'd', age: 0, caption: 'Solnedgang over åkrene', by: 'Ola Bakken', place: 'Vingrom', likes: 6, liked: false }
+      ],
+      sort: 'likes', all: false, sheet: null, view: null, picking: false, file: 'IMG_2041.jpg', caption: '', capTried: false, sending: false, toast: ''
+    };
+  }
+  componentWillUnmount() { clearTimeout(this._t); clearTimeout(this._p); clearTimeout(this._s); }
+  flash(msg) { clearTimeout(this._t); this.setState({ toast: msg }); this._t = setTimeout(() => this.setState({ toast: '' }), 2600); }
+  renderVals() {
+    const s = this.state;
+    const shown = (this.props.tom ?? false) ? [] : s.photos;
+    const byLikes = shown.slice().sort((a, b) => b.likes - a.likes);
+    const topId = byLikes.length ? byLikes[0].id : null;
+    const ago = (d) => d < 0 ? 'Nå nettopp' : d === 0 ? 'I dag' : d === 1 ? 'I går' : 'For ' + d + ' dager siden';
+    const card = (p) => ({
+      id: p.id, isMine: !!p.mine, notMine: !p.mine, winner: p.id === topId,
+      title: p.caption, who: p.by, area: p.place, by: p.by + ' · ' + p.place, when: ago(p.age),
+      likes: String(p.likes), pressed: p.liked ? 'true' : 'false',
+      heart: p.liked ? 'i-heartf' : 'i-heart',
+      likeCls: 'ub-like' + (p.liked ? ' on' : ''),
+      bigCls: 'b b-full ' + (p.liked ? 'b-fill' : 'b-white'),
+      bigLabel: (p.liked ? 'Du ga et hjerte · ' : 'Gi et hjerte · ') + p.likes,
+      likeA11y: (p.liked ? 'Fjern hjerte, ' : 'Gi hjerte, ') + (p.likes === 1 ? '1 hjerte' : p.likes + ' hjerter'),
+      openLabel: 'Vis: ' + p.caption,
+      open: () => this.setState({ view: p.id, sheet: 'view' }),
+      like: () => this.setState({ photos: this.state.photos.map((x) => (x.id === p.id ? { ...x, liked: !x.liked, likes: x.likes + (x.liked ? -1 : 1) } : x)) })
+    });
+    const others = shown.filter((p) => p.id !== topId);
+    const sorted = s.sort === 'likes' ? others.sort((a, b) => b.likes - a.likes) : others.sort((a, b) => a.age - b.age);
+    const rest = (s.all ? sorted : sorted.slice(0, 4)).map(card);
+    const vp = s.view ? s.photos.find((p) => p.id === s.view) : null;
+    const lk = s.sort === 'likes';
+    const okCap = s.caption.trim().length >= 2;
+    return {
+      hasPhotos: shown.length > 0, empty: shown.length === 0,
+      top: topId ? card(byLikes[0]) : {}, rest,
+      canMore: !s.all && sorted.length > 4, moreLabel: 'Vis alle ' + sorted.length, showMore: () => this.setState({ all: true }),
+      countLine: shown.length + ' bilder',
+      byLikesCls: lk ? 'on' : '', byNewCls: lk ? '' : 'on', byLikesSel: lk ? 'true' : 'false', byNewSel: lk ? 'false' : 'true',
+      sortLikes: () => this.setState({ sort: 'likes' }), sortNew: () => this.setState({ sort: 'new' }),
+      infoOpen: s.sheet === 'info', openInfo: () => this.setState({ sheet: 'info' }),
+      hasView: s.sheet === 'view' && !!vp, v: vp ? card(vp) : {},
+      closeAll: () => this.setState({ sheet: null }),
+      picking: s.picking, notPicking: !s.picking,
+      pick: () => {
+        if (this.state.picking) return;
+        this.setState({ picking: true });
+        this._p = setTimeout(() => this.setState({ picking: false, sheet: 'submit', capTried: false }), 800);
+      },
+      fileName: s.file,
+      repick: () => this.setState({ file: this.state.file === 'IMG_2041.jpg' ? 'IMG_2057.jpg' : 'IMG_2041.jpg' }),
+      sheetOpen: s.sheet === 'submit',
+      caption: s.caption, capLen: s.caption.length + '/80', typeCaption: (e) => this.setState({ caption: e.target.value.slice(0, 80) }),
+      capErr: s.capTried && !okCap, capCls: 'inp' + (s.capTried && !okCap ? ' bad' : ''),
+      sending: s.sending,
+      send: () => {
+        if (!okCap) { this.setState({ capTried: true }); return; }
+        if (this.state.sending) return;
+        this.setState({ sending: true });
+        this._s = setTimeout(() => {
+          const add = { id: 'n' + Date.now(), age: -1, mine: true, caption: this.state.caption.trim(), by: 'Mari Haugen', place: 'Nordre Ål', likes: 0, liked: false };
+          this.setState({ sending: false, sheet: null, caption: '', sort: 'new', all: false, photos: this.state.photos.concat([add]) });
+          this.flash('Bildet er sendt inn');
+        }, 900);
+      },
+      toast: s.toast
+    };
+  }
+}
+</script>
+</body>
+</html>

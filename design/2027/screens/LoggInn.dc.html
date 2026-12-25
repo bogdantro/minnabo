@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>MinNabo 2027 – Logg inn med Vipps</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mn27.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&amp;family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E6E6E1}
+.lg-top{position:absolute;left:8px;right:8px;top:54px;height:52px;display:grid;grid-template-columns:52px 1fr 52px;align-items:center;z-index:5}
+.lg-top .tt{text-align:center;font:600 16px/1 var(--fb);color:var(--ink)}
+.lg-stage{position:absolute;left:20px;right:20px;top:116px;height:380px;border-radius:32px;overflow:hidden;transition:background .5s var(--ease)}
+.lg-stage.navy{background:var(--ink)}
+.lg-stage.lime{background:var(--lime)}
+.lg-stage.paper{background:#ECEDE7}
+.lg-in{animation:fadeUp .5s var(--ease) both}
+
+/* handoff */
+.lg-hand{position:absolute;left:0;right:0;top:64px;display:flex;align-items:center;justify-content:center;gap:14px}
+.lg-tile{width:80px;height:80px;border-radius:24px;display:grid;place-items:center;flex:none;position:relative}
+.lg-tile.mn{background:#fff}
+.lg-tile.mn img{width:50px;height:50px}
+.lg-tile.vp{background:#FF5B24}
+.lg-tile.vp::after{content:"";position:absolute;inset:-8px;border-radius:30px;box-shadow:0 0 0 2px rgba(255,91,36,.55);opacity:0}
+.lg-tile.vp.wait::after{animation:lgRing 1.8s ease-out infinite}
+@keyframes lgRing{0%{transform:scale(.92);opacity:1}100%{transform:scale(1.22);opacity:0}}
+.lg-dots{display:flex;gap:7px}
+.lg-dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.22)}
+.lg-dots.go i{animation:lgDot 1.2s ease-in-out infinite}
+.lg-dots.go i:nth-child(2){animation-delay:.15s}.lg-dots.go i:nth-child(3){animation-delay:.3s}.lg-dots.go i:nth-child(4){animation-delay:.45s}
+.lg-dots.back{flex-direction:row-reverse}
+@keyframes lgDot{0%,100%{background:rgba(255,255,255,.22)}35%{background:var(--lime)}}
+.lg-dots.wait i{background:rgba(255,255,255,.35)}
+.lg-where{position:absolute;left:0;right:0;top:162px;text-align:center;font:500 13px/1 var(--fb);color:rgba(255,255,255,.6)}
+.lg-steps{position:absolute;left:24px;right:24px;bottom:22px;list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.lg-steps li{display:flex;align-items:center;gap:12px;height:42px;font:500 15px/1 var(--fb);color:rgba(255,255,255,.5)}
+.lg-steps li + li{box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.lg-steps li.done,.lg-steps li.now{color:#fff}
+.lg-st{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;flex:none;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.25)}
+.lg-steps li.done .lg-st{background:var(--lime);color:var(--ink);box-shadow:none}
+.lg-steps li.done .lg-st .i{width:14px;height:14px}
+.lg-steps li.now .lg-st{box-shadow:inset 0 0 0 2px rgba(255,255,255,.18)}
+.lg-steps li.now .lg-st::before{content:"";width:24px;height:24px;border-radius:50%;box-sizing:border-box;border:2px solid transparent;border-top-color:var(--lime);border-right-color:var(--lime);animation:spin .9s linear infinite}
+.lg-steps li .m{margin-left:auto;font:400 13px/1 var(--fb);color:rgba(255,255,255,.55)}
+
+/* identity */
+.lg-id{position:absolute;left:20px;right:20px;top:50%;transform:translateY(-50%);background:#fff;border-radius:24px;padding:22px 20px 8px;box-shadow:0 18px 40px -18px rgba(10,23,64,.45)}
+.lg-idh{display:flex;flex-direction:column;align-items:center;text-align:center}
+.lg-idh .av{margin:0;width:76px;height:76px;font:700 26px/1 var(--fd);box-shadow:none;animation:lgPop .6s var(--spring) .1s both}
+@keyframes lgPop{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}
+.lg-idh .vb{position:absolute;right:0;bottom:0;width:24px;height:24px;border-radius:50%;background:var(--lime);color:var(--ink);display:grid;place-items:center;box-shadow:0 0 0 3px #fff;animation:lgPop .45s var(--spring) .55s both}
+.lg-idh .vb .i{width:14px;height:14px}
+.lg-idh b{margin-top:14px;font:700 22px/1.1 var(--fd);letter-spacing:-.025em;color:var(--ink)}
+.lg-idh span.v{display:inline-flex;align-items:center;gap:6px;margin-top:6px;font:500 14px/1 var(--fb);color:var(--mute)}
+.lg-idr{display:flex;align-items:center;justify-content:space-between;height:48px;font:400 14.5px/1 var(--fb);color:var(--mute)}
+.lg-idr:first-of-type{margin-top:16px}
+.lg-idr + .lg-idr{box-shadow:inset 0 1px 0 var(--line2)}
+.lg-idr b{font:600 14.5px/1 var(--fb);color:var(--ink)}
+.lg-age{height:26px;padding:0 10px;border-radius:13px;background:var(--ink);color:var(--lime);display:inline-flex;align-items:center;font:700 13px/1 var(--fb)}
+.lg-age.y{background:var(--lime);color:var(--ink)}
+
+/* calm */
+.lg-calm{position:absolute;inset:0;display:grid;place-items:center}
+.lg-calm span{position:relative;width:96px;height:96px;border-radius:50%;background:#fff;display:grid;place-items:center;color:var(--ink);box-shadow:var(--sh-2);animation:lgPop .5s var(--spring) both}
+.lg-calm span::before,.lg-calm span::after{content:"";position:absolute;border-radius:50%;box-shadow:inset 0 0 0 1.5px rgba(10,23,64,.08)}
+.lg-calm span::before{inset:-36px}.lg-calm span::after{inset:-76px;box-shadow:inset 0 0 0 1.5px rgba(10,23,64,.05)}
+.lg-calm .i{width:38px;height:38px}
+
+.lg-copy{position:absolute;left:24px;right:24px;top:522px}
+.lg-copy h1{font:700 35px/1.03 var(--fd);letter-spacing:-.04em;color:var(--ink);text-wrap:balance}
+.lg-copy p{margin-top:12px;font:400 16.5px/1.45 var(--fb);color:var(--mute);text-wrap:pretty}
+.lg-why{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin-top:6px;margin-left:-2px;padding:0 2px;border:0;background:none;font:600 15px/1 var(--fb);color:var(--ink);cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.lg-why .i{width:18px;height:18px}
+.lg-foot{position:absolute;left:0;right:0;bottom:0;padding:0 20px 26px;display:flex;flex-direction:column;align-items:center}
+.lg-foot .b{height:56px;font-size:16.5px}
+.phone a.lg-ink,.phone a.lg-ink:hover{color:#fff}
+.lg-sub{min-height:44px;display:inline-flex;align-items:center;justify-content:center;margin-top:4px;padding:0 12px;border:0;background:none;font:600 15px/1 var(--fb);color:var(--ink);cursor:pointer}
+.lg-lock{display:flex;align-items:center;gap:6px;margin-top:4px;font:400 12.5px/1.4 var(--fb);color:var(--mute)}
+.lg-lock .i{width:14px;height:14px}
+.lg-sp{height:44px;margin-top:4px}
+</style>
+</helmet>
+<div class="phone" style="width: 390px; height: 844px">
+  <header class="lg-top">
+    <a class="ib" href="Main.dc.html" aria-label="Tilbake"><i class="i i-back"></i></a>
+    <span class="tt">Logg inn</span>
+    <span></span>
+  </header>
+
+  <div class="{{stageCls}}" aria-hidden="true">
+    <sc-if value="{{vVipps}}" hint-placeholder-val="{{ true }}">
+      <div class="lg-hand">
+        <span class="lg-tile mn"><img src="../assets/minnabo-mark.png" alt=""></span>
+        <span class="{{dotsCls}}"><i></i><i></i><i></i><i></i></span>
+        <span class="{{vpCls}}"><svg width="46" height="46" viewBox="0 0 512 512"><path fill="#fff" d="M310.9 209.4c19.6 0 36.4-14.8 36.4-36.2S330.5 137 310.9 137s-36.3 14.9-36.3 36.2 16.7 36.2 36.3 36.2zm47.6 58.6c-24.3 31.5-49.9 53.4-95.1 53.4-46.1 0-82-27.9-110-68.7-11.2-16.7-28.4-20.4-41-11.6-11.6 8.4-14.4 26-3.7 41.3 38.7 59 92.3 93.3 154.7 93.3 57.3 0 102-27.9 137-74.3 13-17.2 12.6-34.8 0-44.6-11.7-9.3-28.9-6-41.9 11.2z"></path></svg></span>
+      </div>
+      <p class="lg-where">{{where}}</p>
+      <ol class="lg-steps">
+        <sc-for list="{{steps}}" as="st" hint-placeholder-count="3">
+          <li class="{{st.cls}}"><span class="lg-st"><sc-if value="{{st.done}}" hint-placeholder-val="{{ false }}"><i class="i i-check"></i></sc-if></span>{{st.label}}<span class="m">{{st.meta}}</span></li>
+        </sc-for>
+      </ol>
+    </sc-if>
+    <sc-if value="{{vDone}}" hint-placeholder-val="{{ false }}">
+      <div class="lg-id">
+        <div class="lg-idh">
+          <span class="av av-me" style="position: relative">{{ini}}<span class="vb"><i class="i i-check"></i></span></span>
+          <b>{{fullName}}</b>
+          <span class="v"><span class="vchk"><i class="i i-check"></i></span>Bekreftet med Vipps</span>
+        </div>
+        <div class="lg-idr"><span>Alder</span><span class="{{ageCls}}">{{ageValue}}</span></div>
+        <div class="lg-idr"><span>Telefon</span><b>+47 ••• •• 234</b></div>
+      </div>
+    </sc-if>
+    <sc-if value="{{vCalm}}" hint-placeholder-val="{{ false }}">
+      <div class="lg-calm"><span><i class="i {{calmIcon}}"></i></span></div>
+    </sc-if>
+  </div>
+
+  <div class="lg-copy" aria-live="polite">
+    <h1>{{title}}</h1>
+    <p>{{body}}</p>
+    <sc-if value="{{showId}}" hint-placeholder-val="{{ false }}">
+      <button class="lg-why" onClick="{{openInfo}}"><i class="i i-info"></i>Hva henter vi fra Vipps?</button>
+    </sc-if>
+  </div>
+
+  <div class="lg-foot">
+    <sc-if value="{{fCancel}}" hint-placeholder-val="{{ false }}">
+      <button class="b b-white b-full" onClick="{{cancel}}">Avbryt</button>
+      <span class="lg-sp" aria-hidden="true"></span>
+    </sc-if>
+    <sc-if value="{{fVipps}}" hint-placeholder-val="{{ true }}">
+      <button class="b b-vipps b-full" onClick="{{start}}">
+        <svg width="22" height="22" viewBox="0 0 512 512" aria-hidden="true"><circle cx="256" cy="256" r="256" fill="#ffffff"></circle><path fill="#FF5B24" d="M310.9 209.4c19.6 0 36.4-14.8 36.4-36.2S330.5 137 310.9 137s-36.3 14.9-36.3 36.2 16.7 36.2 36.3 36.2zm47.6 58.6c-24.3 31.5-49.9 53.4-95.1 53.4-46.1 0-82-27.9-110-68.7-11.2-16.7-28.4-20.4-41-11.6-11.6 8.4-14.4 26-3.7 41.3 38.7 59 92.3 93.3 154.7 93.3 57.3 0 102-27.9 137-74.3 13-17.2 12.6-34.8 0-44.6-11.7-9.3-28.9-6-41.9 11.2z"></path></svg>
+        {{retryLabel}}
+      </button>
+      <sc-if value="{{fWaitCancel}}" hint-placeholder-val="{{ true }}"><button class="lg-sub" onClick="{{cancel}}">Avbryt</button></sc-if>
+      <sc-if value="{{fRetryBack}}" hint-placeholder-val="{{ false }}"><a class="lg-sub" href="Main.dc.html" style="text-decoration: none">Til startsiden</a></sc-if>
+    </sc-if>
+    <sc-if value="{{fNext}}" hint-placeholder-val="{{ false }}">
+      <a href="{{nextHref}}" class="b b-ink b-full lg-ink">{{nextLabel}}<i class="i i-arrow"></i></a>
+      <sc-if value="{{isNew}}" hint-placeholder-val="{{ true }}"><button class="lg-sub" onClick="{{cancel}}">Ikke deg? Avbryt</button></sc-if>
+      <sc-if value="{{returning}}" hint-placeholder-val="{{ false }}"><span class="lg-sp" aria-hidden="true"></span></sc-if>
+    </sc-if>
+    <sc-if value="{{fClosed}}" hint-placeholder-val="{{ false }}">
+      <a href="Main.dc.html" class="b b-ink b-full lg-ink">Til startsiden</a>
+      <span class="lg-sp" aria-hidden="true"></span>
+    </sc-if>
+    <p class="lg-lock"><i class="i i-lock"></i>Vipps brukes kun til innlogging – aldri til betaling.</p>
+  </div>
+
+  <sc-if value="{{info}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeInfo}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="lg-fv">
+      <div class="grab"></div>
+      <div class="sheet-h"><h2 id="lg-fv" class="t-h2">Fra Vipps</h2><button class="ib fill" onClick="{{closeInfo}}" aria-label="Lukk"><i class="i i-x" style="width: 18px; height: 18px"></i></button></div>
+      <div class="group" style="box-shadow: inset 0 0 0 1px #E9E9E6">
+        <div class="r"><i class="i i-user"></i><span class="rb"><b>Navn og fødselsdato</b></span></div>
+        <div class="r"><i class="i i-phone"></i><span class="rb"><b>Telefonnummer</b></span></div>
+        <div class="r"><i class="i i-mail"></i><span class="rb"><b>E-postadresse</b></span></div>
+      </div>
+      <p class="paynote" style="margin: 14px 2px 18px"><i class="i i-lock"></i>Ingen betalingsinformasjon. Andre ser aldri fødselsdatoen din.</p>
+      <button class="b b-ink b-full" onClick="{{closeInfo}}">Skjønner</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{toast}}" hint-placeholder-val="{{ false }}">
+    <div class="toast" role="status" style="bottom: 160px"><i class="i i-check"></i><span class="grow">{{toast}}</span></div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844},"vippsResult":{"editor":"enum","options":["ok","slow","error"],"default":"ok"},"youth":{"editor":"boolean","default":false},"returning":{"editor":"boolean","default":false},"registrationOpen":{"editor":"boolean","default":true}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { v: 'opening', slow: false, toast: '', info: false }; }
+  componentDidMount() { this.start(); }
+  componentDidUpdate(pp) {
+    if (pp.vippsResult !== this.props.vippsResult || pp.youth !== this.props.youth || pp.returning !== this.props.returning || pp.registrationOpen !== this.props.registrationOpen) this.start();
+  }
+  componentWillUnmount() { this.clear(); clearTimeout(this._tt); }
+  clear() { clearTimeout(this._a); clearTimeout(this._b); clearTimeout(this._c); }
+  flash(m) { clearTimeout(this._tt); this.setState({ toast: m }); this._tt = setTimeout(() => this.setState({ toast: '' }), 2600); }
+  start() {
+    const res = this.props.vippsResult ?? 'ok';
+    const closed = !(this.props.registrationOpen ?? true) && !(this.props.returning ?? false);
+    this.clear();
+    this.setState({ v: 'opening', slow: false, info: false });
+    this._a = setTimeout(() => this.setState({ v: 'waiting' }), 1600);
+    if (res === 'slow') { this._b = setTimeout(() => this.setState({ slow: true }), 4600); return; }
+    if (res === 'error') { this._b = setTimeout(() => this.setState({ v: 'error' }), 3800); return; }
+    this._b = setTimeout(() => this.setState({ v: 'signing' }), 3800);
+    this._c = setTimeout(() => {
+      if (closed) { this.setState({ v: 'closed' }); return; }
+      this.setState({ v: 'done' });
+      if (this.props.returning) this.flash('Du er logget inn');
+    }, 5200);
+  }
+  renderVals() {
+    const s = this.state, v = s.v;
+    const youth = this.props.youth ?? false, returning = this.props.returning ?? false;
+    const first = youth ? 'Emil' : 'Mari';
+    const T = {
+      opening: ['Åpner Vipps', 'Et øyeblikk …'],
+      waiting: s.slow ? ['Godkjenn i Vipps', 'Fikk du ikke opp Vipps? Åpne appen igjen.'] : ['Godkjenn i Vipps', 'Bekreft i appen, så er du inne.'],
+      signing: ['Logger inn', 'Vipps har bekreftet hvem du er.'],
+      done: returning ? ['Velkommen tilbake, ' + first, 'Alt er som du forlot det.'] : (youth ? ['Hei, ' + first + '!', 'Du får en ungdomskonto.'] : ['Hei, ' + first + '!', 'Vi fant deg i Vipps.']),
+      error: ['Det gikk ikke', 'Vi fikk ikke kontakt med Vipps. Prøv igjen om litt.'],
+      cancelled: ['Innlogging avbrutt', 'Ingenting er lagret.'],
+      closed: ['Snart plass til deg', 'Vi tar ikke imot nye brukere akkurat nå.'],
+    }[v];
+    const vipps = v === 'opening' || v === 'waiting' || v === 'signing';
+    const calm = v === 'error' || v === 'cancelled' || v === 'closed';
+    const idx = { opening: 0, waiting: 1, signing: 2 }[v];
+    const LAB = ['Åpne Vipps', 'Godkjenn i appen', 'Logg inn'];
+    const cancel = () => { this.clear(); this.setState({ v: 'cancelled', slow: false }); };
+    return {
+      stageCls: 'lg-stage ' + (vipps ? 'navy' : (v === 'done' ? 'lime' : 'paper')),
+      vVipps: vipps, vDone: v === 'done', vCalm: calm,
+      dotsCls: 'lg-dots' + (v === 'waiting' ? ' wait' : ' go') + (v === 'signing' ? ' back' : ''),
+      vpCls: 'lg-tile vp' + (v === 'waiting' ? ' wait' : ''),
+      where: v === 'waiting' ? 'Venter på deg i Vipps' : (v === 'signing' ? 'Tilbake til MinNabo' : 'Sender deg til Vipps'),
+      steps: LAB.map((l, i) => ({ label: l, done: idx > i, cls: idx > i ? 'done' : (idx === i ? 'now' : ''), meta: idx === i && i === 1 ? 'i Vipps' : '' })),
+      calmIcon: v === 'error' ? 'i-wifioff' : (v === 'closed' ? 'i-hourglass' : 'i-undo'),
+      title: T[0], body: T[1],
+      showId: v === 'done' && !returning, isNew: !returning, returning: returning,
+      ini: youth ? 'EB' : 'MH',
+      fullName: youth ? 'Emil Bakken' : 'Mari Haugen',
+      ageValue: youth ? '16 år' : '18+', ageCls: 'lg-age' + (youth ? ' y' : ''),
+      fCancel: v === 'opening' || v === 'signing',
+      fVipps: v === 'waiting' || v === 'error' || v === 'cancelled',
+      retryLabel: v === 'waiting' ? 'Åpne Vipps igjen' : 'Prøv igjen',
+      fWaitCancel: v === 'waiting', fRetryBack: v === 'error' || v === 'cancelled',
+      fNext: v === 'done', fClosed: v === 'closed',
+      nextHref: returning ? 'Hjem.dc.html' : (youth ? 'Ungdomskonto.dc.html' : 'Oppsett.dc.html'),
+      nextLabel: returning ? 'Til forsiden' : (youth ? 'Til ungdomskonto' : 'Fortsett'),
+      start: () => this.start(), cancel,
+      info: s.info, openInfo: () => this.setState({ info: true }), closeInfo: () => this.setState({ info: false }),
+      toast: s.toast,
+    };
+  }
+}
+</script>
+</body>
+</html>

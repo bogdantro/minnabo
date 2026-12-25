@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>MinNabo 2027 – MineAvtaler</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mn27.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&amp;family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E6E6E1}
+a{color:#0A1740}a:hover{color:#065C8F}
+.ma-date{width:48px;height:52px;border-radius:14px;background:var(--fill);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;flex:none}
+.ma-date small{font:600 10.5px/1 var(--fb);letter-spacing:.05em;color:var(--mute)}
+.ma-date b{font:700 20px/1.05 var(--fd);letter-spacing:-.03em}
+.ma-date .i{width:20px;height:20px;color:var(--mute)}
+.ma-date.now{background:var(--ink);color:#fff}
+.ma-date.now small{color:var(--lime)}
+.ma-row{align-items:center}
+.ma-row .lb{gap:3px}
+.ma-row .tag{margin-top:4px}
+.ma-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.ma-d{height:60px;border:0;border-radius:14px;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;padding:0;color:var(--ink)}
+.ma-d small{font:500 11.5px/1 var(--fb);color:var(--mute)}
+.ma-d b{font:600 16px/1 var(--fb)}
+.ma-d i{width:5px;height:5px;border-radius:50%;background:transparent}
+.ma-d i.has{background:var(--ink)}
+.ma-d.today b{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1.5px}
+.ma-d.past b{color:var(--mute)}
+.ma-d.on{background:var(--ink)}
+.ma-d.on b,.ma-d.on small{color:#fff}
+.ma-d.on i.has{background:var(--lime)}
+.ma-wk{font:500 12.5px/1 var(--fb);color:var(--mute);margin:14px 2px 8px}
+.ma-skel{display:flex;gap:14px;align-items:center;padding:16px}
+</style>
+</helmet>
+<div class="phone" style="width: 390px; height: 844px">
+  <div class="scroll">
+    <header class="navbar">
+      <a class="ib" href="Meg.dc.html" aria-label="Tilbake"><i class="i i-back"></i></a>
+      <div class="title">Mine avtaler</div>
+      <button class="ib" onClick="{{openCal}}" aria-label="Kalender"><i class="i i-cal"></i></button>
+    </header>
+
+    <div class="px" style="padding-top: 10px">
+      <div class="seg" role="tablist" aria-label="Vis avtaler">
+        <sc-for list="{{segs}}" as="s" hint-placeholder-count="3">
+          <button class="{{s.cls}}" role="tab" aria-selected="{{s.sel}}" onClick="{{s.pick}}">{{s.label}}</button>
+        </sc-for>
+      </div>
+    </div>
+
+    <!-- loading -->
+    <sc-if value="{{loading}}" hint-placeholder-val="{{ false }}">
+      <div class="px" style="margin-top: 24px" aria-busy="true" aria-label="Laster avtaler">
+        <div class="group">
+          <sc-for list="{{skeletons}}" as="k" hint-placeholder-count="3">
+            <div class="ma-skel"><span class="sk" style="width: 48px; height: 52px; border-radius: 14px; flex: none"></span><span class="col grow" style="gap: 8px"><span class="sk" style="width: 70%; height: 15px"></span><span class="sk" style="width: 45%; height: 12px"></span></span></div>
+          </sc-for>
+        </div>
+      </div>
+    </sc-if>
+
+    <!-- error -->
+    <sc-if value="{{error}}" hint-placeholder-val="{{ false }}">
+      <div class="empty" style="padding-top: 72px">
+        <div class="ei"><i class="i i-wifioff"></i></div>
+        <h2 class="t-h3">Noe gikk galt</h2>
+        <p class="t-small mute">Vi fikk ikke kontakt. Prøv igjen om litt.</p>
+        <button class="b b-white b-sm" style="margin-top: 6px" onClick="{{retry}}"><i class="i {{retryIcon}}"></i>{{retryLabel}}</button>
+      </div>
+    </sc-if>
+
+    <!-- KOMMENDE -->
+    <sc-if value="{{isUp}}" hint-placeholder-val="{{ true }}">
+      <sc-if value="{{hasDay}}" hint-placeholder-val="{{ false }}">
+        <div class="px" style="margin-top: 16px"><button class="chip on as" onClick="{{clearDay}}" aria-label="{{dayChipAria}}">{{dayChip}}<i class="i i-x"></i></button></div>
+      </sc-if>
+      <div class="px" style="margin-top: 20px">
+        <sc-if value="{{hasUp}}" hint-placeholder-val="{{ true }}">
+          <div class="group">
+            <sc-for list="{{up}}" as="g" hint-placeholder-count="4">
+              <div class="li ma-row">
+                <a class="li-link" href="Avtale.dc.html" aria-label="{{g.aria}}"></a>
+                <span class="{{g.dateCls}}" aria-hidden="true">
+                  <sc-if value="{{g.dated}}" hint-placeholder-val="{{ true }}"><small>{{g.wd}}</small><b>{{g.n}}</b></sc-if>
+                  <sc-if value="{{g.undated}}" hint-placeholder-val="{{ false }}"><i class="i i-cal"></i></sc-if>
+                </span>
+                <div class="lb">
+                  <span class="lt ell">{{g.title}}</span>
+                  <span class="lm ell">{{g.meta}}</span>
+                  <span class="{{g.tagCls}}">{{g.status}}</span>
+                </div>
+                <i class="i i-right" style="color: #9095A3; width: 18px; height: 18px"></i>
+              </div>
+            </sc-for>
+          </div>
+        </sc-if>
+        <sc-if value="{{dayEmpty}}" hint-placeholder-val="{{ false }}">
+          <div class="empty as" style="padding: 40px 12px">
+            <div class="ei"><i class="i i-cal"></i></div>
+            <h2 class="t-h3">{{dayEmptyTitle}}</h2>
+            <p class="t-small mute">En rolig dag.</p>
+            <button class="b b-white b-sm" style="margin-top: 6px" onClick="{{clearDay}}">Vis alle</button>
+          </div>
+        </sc-if>
+      </div>
+    </sc-if>
+
+    <!-- PÅGÅR -->
+    <sc-if value="{{isNow}}" hint-placeholder-val="{{ false }}">
+      <div class="px" style="margin-top: 20px">
+        <div class="group">
+          <div class="li ma-row">
+            <a class="li-link" href="Jobbdag.dc.html" aria-label="Handle til eldre nabo, pågår nå"></a>
+            <span class="ma-date now" aria-hidden="true"><small>FRE</small><b>25</b></span>
+            <div class="lb">
+              <span class="lt ell">Handle til eldre nabo</span>
+              <span class="lm ell">Du hjelper Ola · startet 11:30</span>
+              <span class="tag ok">Pågår nå</span>
+            </div>
+            <i class="i i-right" style="color: #9095A3; width: 18px; height: 18px"></i>
+          </div>
+          <div class="li ma-row">
+            <a class="li-link" href="Fullforing.dc.html" aria-label="Måke garasjetaket, venter på at du bekrefter"></a>
+            <span class="ma-date" aria-hidden="true"><small>FRE</small><b>25</b></span>
+            <div class="lb">
+              <span class="lt ell">Måke garasjetaket</span>
+              <span class="lm ell">Jonas hjelper deg · ferdig 11:10</span>
+              <span class="tag warn">Bekreft at den er gjort</span>
+            </div>
+            <i class="i i-right" style="color: #9095A3; width: 18px; height: 18px"></i>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+
+    <!-- FULLFØRT -->
+    <sc-if value="{{isDone}}" hint-placeholder-val="{{ false }}">
+      <div class="px" style="margin-top: 20px">
+        <div class="group">
+          <div class="li ma-row">
+            <a class="li-link" href="Vurdering.dc.html" aria-label="Sette opp ny iPad, mangler vurdering"></a>
+            <span class="ma-date" aria-hidden="true"><small>SØN</small><b>13</b></span>
+            <div class="lb">
+              <span class="lt ell">Sette opp ny iPad</span>
+              <span class="lm ell">Du hjalp Grete Nilsen</span>
+              <span class="tag warn">Gi vurdering</span>
+            </div>
+            <i class="i i-right" style="color: #9095A3; width: 18px; height: 18px"></i>
+          </div>
+          <div class="li ma-row">
+            <a class="li-link" href="Avtale.dc.html" aria-label="Henge opp julelys, vurdert"></a>
+            <span class="ma-date" aria-hidden="true"><small>LØR</small><b>5</b></span>
+            <div class="lb">
+              <span class="lt ell">Henge opp julelys</span>
+              <span class="lm ell">Thea Lund hjalp deg</span>
+              <span class="tag ok">Vurdert 5 av 5</span>
+            </div>
+            <i class="i i-right" style="color: #9095A3; width: 18px; height: 18px"></i>
+          </div>
+          <div class="li ma-row">
+            <a class="li-link" href="Avtale.dc.html" aria-label="Kjøre til gjenvinning, avlyst"></a>
+            <span class="ma-date" aria-hidden="true"><small>LØR</small><b>12</b></span>
+            <div class="lb">
+              <span class="lt ell" style="color: #63687A">Kjøre til gjenvinning</span>
+              <span class="lm ell">Ola Bakken</span>
+              <span class="tag">Avlyst</span>
+            </div>
+            <i class="i i-right" style="color: #9095A3; width: 18px; height: 18px"></i>
+          </div>
+        </div>
+      </div>
+
+      <div class="px" style="margin-top: 12px">
+        <div class="group">
+          <a class="r" href="AvtaltSum.dc.html"><i class="i i-chart"></i><span class="rb"><b>Avtalt sum i år</b></span><span class="rv">7 750 kr</span><i class="i i-right chev"></i></a>
+          <a class="r" href="AretDitt.dc.html"><i class="i i-sparkle"></i><span class="rb"><b>Året ditt 2026</b></span><i class="i i-right chev"></i></a>
+        </div>
+      </div>
+    </sc-if>
+
+    <!-- EMPTY per segment -->
+    <sc-if value="{{segEmpty}}" hint-placeholder-val="{{ false }}">
+      <div class="empty" style="padding-top: 72px">
+        <div class="ei"><i class="i {{emptyIcon}}"></i></div>
+        <h2 class="t-h3">{{emptyTitle}}</h2>
+        <p class="t-small mute">{{emptySub}}</p>
+        <a href="Hjem.dc.html" class="b b-ink b-sm" style="margin-top: 6px">Finn en småjobb</a>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{content}}" hint-placeholder-val="{{ true }}">
+      <p class="paynote px" style="margin-top: 22px"><i class="i i-shield"></i>Pris og betaling avtales direkte mellom dere. MinNabo håndterer ikke betaling.</p>
+    </sc-if>
+    <div style="height: 48px"></div>
+  </div>
+
+  <sc-if value="{{toast}}" hint-placeholder-val="{{ false }}">
+    <div class="toast" role="status" style="bottom: 30px"><i class="i i-cal"></i><span class="grow">{{toast}}</span></div>
+  </sc-if>
+
+  <!-- calendar sheet -->
+  <sc-if value="{{cal}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeCal}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-label="Kalender">
+      <div class="grab"></div>
+      <div class="sheet-h"><h2>Kalender</h2><button class="ib fill" onClick="{{closeCal}}" aria-label="Lukk"><i class="i i-x"></i></button></div>
+      <p class="ma-wk">Uke 52</p>
+      <div class="ma-days" role="group" aria-label="Uke 52">
+        <sc-for list="{{week1}}" as="d" hint-placeholder-count="7">
+          <button class="{{d.cls}}" onClick="{{d.pick}}" aria-pressed="{{d.sel}}" aria-label="{{d.aria}}"><small>{{d.wd}}</small><b>{{d.n}}</b><i class="{{d.dot}}"></i></button>
+        </sc-for>
+      </div>
+      <p class="ma-wk">Uke 53</p>
+      <div class="ma-days" role="group" aria-label="Uke 53">
+        <sc-for list="{{week2}}" as="d" hint-placeholder-count="7">
+          <button class="{{d.cls}}" onClick="{{d.pick}}" aria-pressed="{{d.sel}}" aria-label="{{d.aria}}"><small>{{d.wd}}</small><b>{{d.n}}</b><i class="{{d.dot}}"></i></button>
+        </sc-for>
+      </div>
+      <button class="b b-white b-full" style="margin-top: 22px" onClick="{{calAll}}"><i class="i i-download"></i>Legg i kalenderen</button>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"tilstand":{"editor":"enum","options":["Innhold","Tom","Laster","Feil"],"default":"Innhold"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { seg: 'up', day: null, cal: false, toast: '', retrying: false, recovered: false }; }
+  componentWillUnmount() { clearTimeout(this.tt); clearTimeout(this.rt); }
+  flash(m) { clearTimeout(this.tt); this.setState({ toast: m }); this.tt = setTimeout(() => this.setState({ toast: '' }), 2600); }
+  renderVals() {
+    const S = this.state;
+    const til = S.recovered ? 'Innhold' : (this.props.tilstand ?? 'Innhold');
+    const content = til === 'Innhold', empty = til === 'Tom';
+    // two weeks from Mon 21 Dec 2026; today = Fri 25 Dec
+    const WD = ['Man', 'Tir', 'Ons', 'Tor', 'Fre', 'Lør', 'Søn'];
+    const DAYS = [];
+    for (let i = 0; i < 14; i++) { const d = 21 + i, n = d > 31 ? d - 31 : d, mon = d > 31 ? 'jan' : 'des'; DAYS.push({ key: mon + n, n: String(n), wd: WD[i % 7], mon, idx: i }); }
+    const todayIdx = 4;
+    const ITEMS = [
+      { day: 'des26', wd: 'LØR', n: '26', label: 'lør 26. des', title: 'Måke innkjørsel', meta: 'Du hjelper Kari · 10:00', status: 'I morgen', tag: 'tag ok' },
+      { day: 'des28', wd: 'MAN', n: '28', label: 'man 28. des', title: 'Bære inn ved til boden', meta: 'Du hjelper Grete · 17:00', status: 'Bekreftet', tag: 'tag ok' },
+      { day: 'jan2', wd: 'LØR', n: '2', label: 'lør 2. jan', title: 'Montere IKEA-skap', meta: 'Jonas hjelper deg · 11:00', status: 'Venter på Jonas', tag: 'tag warn' },
+      { day: null, label: 'uten dato', title: 'Lufte hund i romjula', meta: 'Du hjelper Nora', status: 'Avtal tid i chatten', tag: 'tag warn' },
+    ];
+    const byDay = {};
+    ITEMS.forEach((it) => { if (it.day) byDay[it.day] = true; });
+    const sel = DAYS.filter((d) => d.key === S.day)[0];
+    const list = ITEMS.filter((it) => !S.day || it.day === S.day);
+    const SEGS = [['up', 'Kommende'], ['now', 'Pågår'], ['done', 'Fullført']];
+    const EMPTY = { up: ['i-cal', 'Ingen kommende avtaler', 'Godtatte tilbud dukker opp her.'], now: ['i-clock', 'Ingenting pågår nå', 'Jobber som har startet vises her.'], done: ['i-check', 'Ingen fullførte ennå', 'Når begge har bekreftet, havner den her.'] }[S.seg];
+    const dayObj = (d) => {
+      const on = S.day === d.key;
+      return { wd: d.wd, n: d.n, sel: on ? 'true' : 'false', dot: byDay[d.key] ? 'has' : '',
+        cls: 'ma-d' + (d.idx === todayIdx ? ' today' : '') + (d.idx < todayIdx && !on ? ' past' : '') + (on ? ' on' : ''),
+        aria: d.wd + ' ' + d.n + '. ' + d.mon + (d.idx === todayIdx ? ', i dag' : '') + (byDay[d.key] ? ', har avtale' : ''),
+        pick: () => this.setState({ day: on ? null : d.key, cal: false }) };
+    };
+    return {
+      loading: til === 'Laster', error: til === 'Feil', content,
+      skeletons: [1, 2, 3],
+      retryIcon: S.retrying ? 'i-hourglass' : 'i-refresh', retryLabel: S.retrying ? 'Prøver …' : 'Prøv igjen',
+      retry: () => { if (S.retrying) return; this.setState({ retrying: true }); this.rt = setTimeout(() => this.setState({ retrying: false, recovered: true }), 1200); },
+      segs: SEGS.map(([id, label]) => ({ label, cls: S.seg === id ? 'on' : '', sel: S.seg === id ? 'true' : 'false', pick: () => this.setState({ seg: id }) })),
+      isUp: content && S.seg === 'up', isNow: content && S.seg === 'now', isDone: content && S.seg === 'done',
+      segEmpty: empty, emptyIcon: EMPTY[0], emptyTitle: EMPTY[1], emptySub: EMPTY[2],
+      up: list.map((it) => ({
+        title: it.title, meta: it.meta, status: it.status, tagCls: it.tag,
+        dated: !!it.day, undated: !it.day, wd: it.wd, n: it.n,
+        dateCls: 'ma-date' + (it.day === 'des26' ? ' now' : ''),
+        aria: it.title + ', ' + it.label + ', ' + it.status,
+      })),
+      hasUp: list.length > 0,
+      hasDay: !!S.day, clearDay: () => this.setState({ day: null }),
+      dayChip: sel ? sel.wd + ' ' + sel.n + '. ' + sel.mon : '',
+      dayChipAria: sel ? 'Fjern filter ' + sel.wd + ' ' + sel.n + '. ' + sel.mon : '',
+      dayEmpty: !!S.day && list.length === 0,
+      dayEmptyTitle: sel ? 'Ingen avtaler ' + sel.wd.toLowerCase() + ' ' + sel.n + '. ' + sel.mon : '',
+      week1: DAYS.slice(0, 7).map(dayObj), week2: DAYS.slice(7).map(dayObj),
+      cal: S.cal, openCal: () => this.setState({ cal: true }), closeCal: () => this.setState({ cal: false }),
+      calAll: () => { this.setState({ cal: false }); this.flash(empty ? 'Ingen avtaler å legge til' : '3 avtaler lagt i kalenderen'); },
+      toast: S.toast,
+    };
+  }
+}
+</script>
+</body>
+</html>

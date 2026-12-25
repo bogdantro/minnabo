@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>MinNabo 2027 – Sok</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mn27.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&amp;family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E6E6E1}
+a{color:#0A1740}a:hover{color:#065C8F}
+.sk-top{display:flex;align-items:center;gap:8px;padding:52px 12px 0}
+.sk-q{height:56px;padding:0 4px 0 18px;flex:1;min-width:0;box-shadow:inset 0 0 0 1.5px var(--ink),var(--sh-1);cursor:text}
+.sk-q input{font-size:17px}
+.sk-q input::-webkit-search-cancel-button{display:none}
+.sk-rec{display:flex;align-items:center;min-height:48px}
+.sk-rec + .sk-rec{box-shadow:inset 0 1px 0 var(--line)}
+.sk-rec .r{padding:0;min-height:48px;gap:14px}
+.sk-rec .r > .i{color:var(--mute);width:19px;height:19px}
+.sk-rec .ib{margin-right:-12px;color:var(--mute)}
+.sk-rec .ib .i{width:18px;height:18px}
+.sk-cats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:0 20px}
+.sk-cat{height:52px;border:0;border-radius:16px;background:#fff;box-shadow:var(--sh-1);font:500 14.5px/1.2 var(--fb);color:var(--ink);cursor:pointer;padding:0 8px;display:flex;align-items:center;justify-content:center;gap:6px;text-align:center}
+.sk-cat.on{background:var(--ink);color:#fff;box-shadow:none}
+.sk-cat .i{width:14px;height:14px;color:var(--lime)}
+.sk-sug .r{min-height:60px}
+.sk-sug .r .chev{color:var(--mute)}
+.sk-voice{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:72px 32px 0}
+.sk-mic{width:88px;height:88px;border-radius:50%;background:var(--ink);color:var(--lime);display:grid;place-items:center;margin-bottom:14px;animation:skRing 1.8s ease-out infinite}
+.sk-mic .i{width:32px;height:32px}
+@keyframes skRing{0%{box-shadow:0 0 0 0 rgba(10,23,64,.18)}100%{box-shadow:0 0 0 26px rgba(10,23,64,0)}}
+.sk-lab{font:600 14.5px/1.2 var(--fb);margin:22px 0 10px}
+.sk-wrap{display:flex;flex-wrap:wrap;gap:8px}
+.sk-sheet .opt{padding:14px 16px}
+.sk-sheet .r{padding-left:0;padding-right:0}
+.sk-spin{width:18px;height:18px;border-radius:50%;border:2px solid rgba(10,23,64,.15);border-top-color:var(--ink)}
+</style>
+</helmet>
+<div class="phone" style="width: 390px; height: 844px">
+  <div class="scroll">
+    <h1 class="sr" style="text-overflow: ellipsis">Søk</h1>
+    <div class="sk-top">
+      <a class="ib" href="Hjem.dc.html" aria-label="Lukk søket"><i class="i i-x"></i></a>
+      <label class="search sk-q">
+        <i class="i i-search"></i>
+        <input type="search" value="{{q}}" onChange="{{onQ}}" placeholder="{{ph}}" aria-label="Søk">
+        <sc-if value="{{noQ}}" hint-placeholder-val="{{ true }}"><button class="ib" onClick="{{startVoice}}" aria-label="Søk med stemmen"><i class="i i-mic"></i></button></sc-if>
+        <sc-if value="{{hasQ}}" hint-placeholder-val="{{ false }}"><button class="ib" onClick="{{clearQ}}" aria-label="Tøm søkefeltet"><i class="i i-x" style="width: 18px; height: 18px"></i></button></sc-if>
+      </label>
+      <button class="ib" onClick="{{openSaved}}" aria-label="{{savedA11y}}"><i class="i i-bookmark"></i></button>
+    </div>
+
+    <sc-if value="{{listening}}" hint-placeholder-val="{{ false }}">
+      <div class="sk-voice" role="status">
+        <span class="sk-mic"><i class="i i-mic"></i></span>
+        <h2 class="t-h3">Lytter …</h2>
+        <p class="t-small mute">Si for eksempel «snømåking».</p>
+        <button class="b b-white b-sm" onClick="{{stopVoice}}" style="margin-top: 10px">Avbryt</button>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{notListening}}" hint-placeholder-val="{{ true }}">
+      <div>
+        <div class="px" style="margin-top: 16px">
+          <div class="seg" role="tablist" aria-label="Hva vil du finne">
+            <button class="{{needCls}}" role="tab" aria-selected="{{needSel}}" onClick="{{showNeed}}">Trenger hjelp</button>
+            <button class="{{offerCls}}" role="tab" aria-selected="{{offerSel}}" onClick="{{showOffer}}">Tilbyr hjelp</button>
+          </div>
+        </div>
+
+        <div class="px" style="margin-top: 16px">
+          <div class="group">
+            <button class="r" onClick="{{openHvor}}"><i class="i i-mappin"></i><span class="rb"><span>Hvor</span><b class="ell">{{hvorSum}}</b></span><i class="i i-right chev"></i></button>
+            <button class="r" onClick="{{openNar}}"><i class="i i-cal"></i><span class="rb"><span>Når</span><b class="ell">{{narSum}}</b></span><i class="i i-right chev"></i></button>
+          </div>
+        </div>
+
+        <!-- typing: suggestions -->
+        <sc-if value="{{showSug}}" hint-placeholder-val="{{ false }}">
+          <div class="px sk-sug" style="margin-top: 28px">
+            <div class="group">
+              <sc-for list="{{sugs}}" as="s" hint-placeholder-count="3">
+                <button class="r" onClick="{{s.use}}"><span class="th s40"><i class="i {{s.icon}}"></i></span><span class="rb"><b class="ell">{{s.label}}</b><span>{{s.sub}}</span></span><i class="i i-arrowur chev"></i></button>
+              </sc-for>
+            </div>
+          </div>
+        </sc-if>
+        <sc-if value="{{noHits}}" hint-placeholder-val="{{ false }}">
+          <div class="empty" style="padding-top: 40px">
+            <div class="ei"><i class="i i-search"></i></div>
+            <h2 class="t-h3">{{noHitsTitle}}</h2>
+            <p class="t-small mute">Prøv et annet ord.</p>
+            <div class="sk-wrap" style="justify-content: center; margin-top: 6px">
+              <sc-for list="{{tryInstead}}" as="p" hint-placeholder-count="3"><button class="chip" onClick="{{p.use}}">{{p.text}}</button></sc-for>
+            </div>
+            <a class="b b-ink b-sm" href="LeggUt.dc.html" style="margin-top: 12px">Legg ut oppdrag</a>
+          </div>
+        </sc-if>
+
+        <!-- empty field -->
+        <sc-if value="{{noQ}}" hint-placeholder-val="{{ true }}">
+          <div>
+            <sc-if value="{{hasRecents}}" hint-placeholder-val="{{ true }}">
+              <section style="margin-top: 30px" aria-labelledby="sk-h-r">
+                <div class="sec"><h2 id="sk-h-r">Nylige søk</h2><button onClick="{{clearRecents}}">Tøm</button></div>
+                <div class="px">
+                  <sc-for list="{{recents}}" as="r" hint-placeholder-count="3">
+                    <div class="sk-rec">
+                      <button class="r" onClick="{{r.use}}"><i class="i i-clock"></i><span class="rb"><b>{{r.text}}</b></span></button>
+                      <button class="ib" onClick="{{r.remove}}" aria-label="{{r.a11y}}"><i class="i i-x"></i></button>
+                    </div>
+                  </sc-for>
+                </div>
+              </section>
+            </sc-if>
+
+            <section style="margin-top: 26px" aria-labelledby="sk-h-p">
+              <div class="sec"><h2 id="sk-h-p">Populært</h2></div>
+              <div class="chips">
+                <sc-for list="{{popular}}" as="p" hint-placeholder-count="6"><button class="chip" onClick="{{p.use}}">{{p.text}}</button></sc-for>
+              </div>
+            </section>
+
+            <section style="margin-top: 30px" aria-labelledby="sk-h-c">
+              <div class="sec"><h2 id="sk-h-c">Kategorier</h2><sc-if value="{{hasCats}}" hint-placeholder-val="{{ false }}"><button onClick="{{clearCats}}">Fjern valg</button></sc-if></div>
+              <div class="sk-cats">
+                <sc-for list="{{cats}}" as="c" hint-placeholder-count="9">
+                  <button class="{{c.cls}}" onClick="{{c.pick}}" aria-pressed="{{c.on}}"><sc-if value="{{c.sel}}" hint-placeholder-val="{{ false }}"><i class="i i-check"></i></sc-if>{{c.label}}</button>
+                </sc-for>
+              </div>
+              <div class="px" style="margin-top: 6px"><button class="more" onClick="{{toggleAllCats}}">{{allCatsLabel}}<i class="i {{allCatsIcon}}"></i></button></div>
+            </section>
+          </div>
+        </sc-if>
+      </div>
+    </sc-if>
+    <div class="pad-bar"></div>
+  </div>
+
+  <sc-if value="{{toast}}" hint-placeholder-val="{{ false }}">
+    <div class="toast" role="status"><i class="i {{toastIcon}}"></i><span class="grow">{{toast}}</span><sc-if value="{{toastUndo}}" hint-placeholder-val="{{ false }}"><button onClick="{{undo}}">Angre</button></sc-if></div>
+  </sc-if>
+
+  <div class="actionbar">
+    <button class="tlink" onClick="{{resetAll}}" disabled="{{resetOff}}" style="padding: 0 4px; {{resetStyle}}">Nullstill</button>
+    <a class="{{goCls}}" href="SeAlle.dc.html" aria-disabled="{{goOff}}" style="flex: 1">{{goLabel}}</a>
+  </div>
+
+  <!-- Hvor -->
+  <sc-if value="{{hvorOpen}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeSheet}}" aria-label="Lukk"></button>
+    <div class="sheet sk-sheet" role="dialog" aria-label="Hvor vil du lete?">
+      <div class="grab"></div>
+      <div class="sheet-h"><h2>Hvor vil du lete?</h2></div>
+      <button class="opt" onClick="{{locate}}" aria-busy="{{locBusy}}">
+        <span class="th s40 round">
+          <sc-if value="{{locating}}" hint-placeholder-val="{{ false }}"><span class="sk-spin spin"></span></sc-if>
+          <sc-if value="{{found}}" hint-placeholder-val="{{ false }}"><i class="i i-check" style="color: #1F7A44"></i></sc-if>
+          <sc-if value="{{gpsIdle}}" hint-placeholder-val="{{ true }}"><i class="i i-locate"></i></sc-if>
+        </span>
+        <span class="ob"><b>{{gpsTitle}}</b><span>Bare kommunen, aldri adressen.</span></span>
+      </button>
+      <p class="sk-lab">Kommune</p>
+      <div class="sk-wrap" role="radiogroup" aria-label="Kommune">
+        <sc-for list="{{kommuner}}" as="k" hint-placeholder-count="8"><button class="{{k.cls}}" role="radio" aria-checked="{{k.on}}" onClick="{{k.pick}}">{{k.name}}</button></sc-for>
+      </div>
+      <p class="sk-lab">Hvor langt unna?</p>
+      <div class="col gap8" role="radiogroup" aria-label="Hvor langt unna?">
+        <sc-for list="{{reaches}}" as="r" hint-placeholder-count="3">
+          <button class="{{r.cls}}" role="radio" aria-checked="{{r.on}}" onClick="{{r.pick}}"><span class="ob"><b>{{r.name}}</b><span>{{r.desc}}</span></span><span class="{{r.rad}}"></span></button>
+        </sc-for>
+      </div>
+      <sc-if value="{{waitLink}}" hint-placeholder-val="{{ true }}">
+        <button class="r" onClick="{{openWait}}" style="margin-top: 6px"><i class="i i-bell"></i><span class="rb"><b>Bor du et annet sted?</b></span><i class="i i-right chev"></i></button>
+      </sc-if>
+      <sc-if value="{{waitForm}}" hint-placeholder-val="{{ false }}">
+        <div class="fld" style="margin-top: 18px">
+          <label for="sk-wait">Hvilken kommune bor du i?</label>
+          <div style="display: flex; gap: 8px">
+            <input id="sk-wait" class="{{waitCls}}" value="{{waitVal}}" onChange="{{waitType}}" placeholder="F.eks. Elverum" style="flex: 1; min-width: 0">
+            <button class="b b-ink" onClick="{{waitSend}}" style="height: 56px">Si fra</button>
+          </div>
+          <sc-if value="{{waitErr}}" hint-placeholder-val="{{ false }}"><span class="err"><i class="i i-alert s16"></i>{{waitErr}}</span></sc-if>
+        </div>
+      </sc-if>
+      <sc-if value="{{waitDone}}" hint-placeholder-val="{{ false }}">
+        <p class="t-small" style="margin-top: 18px; display: flex; gap: 8px; align-items: center"><i class="i i-check s18" style="color: #1F7A44"></i>{{waitDone}}</p>
+      </sc-if>
+      <button class="b b-ink b-full" onClick="{{closeSheet}}" style="margin-top: 20px">{{sheetGo}}</button>
+    </div>
+  </sc-if>
+
+  <!-- Når -->
+  <sc-if value="{{narOpen}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeSheet}}" aria-label="Lukk"></button>
+    <div class="sheet sk-sheet" role="dialog" aria-label="Når passer det?">
+      <div class="grab"></div>
+      <div class="sheet-h"><h2>Når passer det?</h2></div>
+      <div class="sk-wrap" role="radiogroup" aria-label="Når">
+        <sc-for list="{{whens}}" as="w" hint-placeholder-count="6"><button class="{{w.cls}}" role="radio" aria-checked="{{w.on}}" onClick="{{w.pick}}">{{w.label}}</button></sc-for>
+      </div>
+      <div class="r" style="margin-top: 12px; cursor: default">
+        <i class="i i-moon"></i>
+        <span class="rb"><b>Etter jobb</b><span>{{eveningSub}}</span></span>
+        <button class="{{eveCls}}" onClick="{{toggleEvening}}" role="switch" aria-checked="{{eveOn}}" aria-label="Etter jobb"></button>
+      </div>
+      <button class="b b-ink b-full" onClick="{{closeSheet}}" style="margin-top: 16px">{{sheetGo}}</button>
+    </div>
+  </sc-if>
+
+  <!-- Lagrede søk -->
+  <sc-if value="{{savedOpen}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeSheet}}" aria-label="Lukk"></button>
+    <div class="sheet sk-sheet" role="dialog" aria-label="Lagrede søk">
+      <div class="grab"></div>
+      <div class="sheet-h"><h2>Lagrede søk</h2></div>
+      <div class="r" style="cursor: default">
+        <i class="i i-bell"></i>
+        <span class="rb"><b>Lagre dette søket</b><span>Få varsel om nye treff</span></span>
+        <button class="{{saveCls}}" onClick="{{toggleSave}}" role="switch" aria-checked="{{saveOn}}" aria-label="Lagre dette søket"></button>
+      </div>
+      <div class="hr" style="margin: 6px 0"></div>
+      <sc-for list="{{savedSearches}}" as="s" hint-placeholder-count="3">
+        <button class="r" onClick="{{s.use}}"><i class="i i-bookmark"></i><span class="rb"><b>{{s.name}}</b><span>{{s.sub}}</span></span><i class="i i-right chev"></i></button>
+      </sc-for>
+      <a class="b b-white b-full" href="Lagrede.dc.html" style="margin-top: 14px">Se alle lagrede</a>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = {
+      kind: 'need', sheet: null, q: '', cats: [], kommune: 'Lillehammer', reach: 1, when: 'any', evening: false,
+      listening: false, allCats: false, saved: false,
+      recents: ['snømåking', 'flyttehjelp', 'datahjelp'],
+      locating: false, found: null, waitOpen: false, waitVal: '', waitErr: null, waitDone: null,
+      toast: '', toastIcon: 'i-check', toastUndo: null
+    };
+  }
+  componentWillUnmount() { clearTimeout(this.tt); clearTimeout(this.vt); clearTimeout(this.lt); }
+  flash(msg, icon, undo) {
+    clearTimeout(this.tt);
+    this.setState({ toast: msg, toastIcon: icon || 'i-check', toastUndo: undo || null });
+    this.tt = setTimeout(() => this.setState({ toast: '', toastUndo: null }), 2800);
+  }
+  run(text) {
+    const t = text.toLowerCase();
+    this.setState({ q: text, recents: [t].concat(this.state.recents.filter((r) => r !== t)).slice(0, 4) });
+  }
+  renderVals() {
+    const S = this.state, need = S.kind === 'need';
+    const LBL = { snomaking: 'Snømåking', flytting: 'Flytting', montering: 'Montering', data: 'Datahjelp', dyrepass: 'Dyrepass', rengjoring: 'Rengjøring', handling: 'Handling', ved: 'Ved og fyring', transport: 'Transport', hage: 'Hage', maling: 'Maling', snekring: 'Snekring', vinduspuss: 'Vinduspuss', bilpleie: 'Bilpleie', leksehjelp: 'Leksehjelp', husvakt: 'Husvakt', bortkjoring: 'Bortkjøring', sykkel: 'Sykkel', matlaging: 'Matlaging', selskap: 'Selskap', barnevakt: 'Barnevakt', arrangement: 'Arrangement', annet: 'Annet' };
+    const SYN = { snomaking: 'snø måke måking brøyt', hage: 'plen hekk gress', flytting: 'flytt flyttehjelp bære sofa varebil', rengjoring: 'vask flyttevask', dyrepass: 'hund katt lufte hundelufting', data: 'pc mobil wifi skriver bankid', montering: 'ikea tv skap', transport: 'kjøre hente levering', ved: 'ved kløyve', bortkjoring: 'søppel tømme', leksehjelp: 'matte lekser' };
+    const NEED = [['n1','snomaking','Måke oppkjørselen før kl. 8','Nordre Ål','Lillehammer',1,0],['n2','flytting','Bære sofa ned fra 3. etasje','Stampesletta','Lillehammer',2,0],['n3','dyrepass','Mate katten mens vi er bortreist','Nordre Ål','Lillehammer',3,1],['n4','data','Hjelp med ny mobil og BankID','Søre Ål','Lillehammer',1,1],['n5','snomaking','Måke garasjetaket etter snøfall','Follebu','Gausdal',-1,0],['n6','snomaking','Rydde snø ved barnehagen','Sentrum','Lillehammer',2,0],['n7','montering','Montere TV på veggen','Søre Ål','Lillehammer',-1,1],['n8','rengjoring','Vaske leiligheten etter julebesøk','Kanten','Lillehammer',3,1],['n9','handling','Handle til eldre nabo','Søre Ål','Lillehammer',0,0],['n10','dyrepass','Lufte hund i lunsjen','Vingrom','Lillehammer',0,0],['n11','ved','Bære inn ved til boden','Fåberg','Lillehammer',1,0],['n12','montering','Montere IKEA-skap','Nordre Ål','Lillehammer',0,1],['n13','transport','Hente juletre og kjøre det hjem','Vingrom','Lillehammer',1,0],['n14','leksehjelp','Leksehjelp i matte, 9. trinn','Stampesletta','Lillehammer',4,1],['n15','bortkjoring','Kjøre bort gammel sofa','Fåberg','Lillehammer',5,0],['n16','snomaking','Måke trapp og sti hver morgen','Tretten','Øyer',-1,0],['n17','data','Koble opp skriver og wifi','Stampesletta','Lillehammer',4,1],['n18','hage','Klippe hekken når snøen går','Søre Ål','Lillehammer',-1,0],['n19','maling','Male en vegg på soverommet','Nordre Ål','Lillehammer',8,0],['n20','barnevakt','Barnevakt nyttårsaften','Kanten','Lillehammer',6,1],['n21','snekring','Fikse en skjev dør','Brumunddal','Ringsaker',3,0],['n22','flytting','Bærehjelp ved flytting','Gjøvik','Gjøvik',8,0],['n23','vinduspuss','Vaske vinduene i stua','Moelv','Ringsaker',5,0],['n24','matlaging','Lage middag til eldre far','Dokka','Nordre Land',3,1],['n25','snomaking','Måke taket på hytta','Hamar','Hamar',2,0],['n26','flytting','Flytte et piano','Elverum','Elverum',6,0]];
+    const OFFER = [['o1','snomaking','Snømåking med fres','Nordre Ål','Lillehammer','A',0],['o2','rengjoring','Grundig vask av hjem og hytte','Søre Ål','Lillehammer','V',0],['o3','flytting','Varebil og bærehjelp','Fåberg','Lillehammer','H',0],['o4','data','Datahjelp for seniorer','Stampesletta','Lillehammer','V',1],['o5','dyrepass','Hundelufting og kattepass','Vingrom','Lillehammer','A',0],['o6','hage','Plenklipp og hekkeklipp','Nordre Ål','Lillehammer','V',1],['o7','montering','Montering av møbler og hyller','Sentrum','Lillehammer','A',1],['o8','leksehjelp','Leksehjelp i matte og norsk','Kanten','Lillehammer','V',1],['o9','ved','Kløyving og stabling av ved','Follebu','Gausdal','H',0],['o10','sykkel','Sykkelservice og reparasjon','Brumunddal','Ringsaker','A',1],['o11','barnevakt','Barnevakt kvelder og helg','Gjøvik','Gjøvik','H',1],['o12','transport','Kjøring med henger','Hamar','Hamar','A',0]];
+    const GROUPS = { Lillehammer: ['Lillehammer', 'Øyer', 'Gausdal'], 'Øyer': ['Øyer', 'Lillehammer', 'Gausdal'], Gausdal: ['Gausdal', 'Lillehammer', 'Øyer'], Hamar: ['Hamar', 'Ringsaker', 'Stange'], Ringsaker: ['Ringsaker', 'Hamar', 'Stange'], Stange: ['Stange', 'Hamar', 'Ringsaker'] };
+    const NEIGH = { Lillehammer: ['Ringsaker', 'Gjøvik', 'Nordre Land', 'Ringebu', 'Sør-Fron'], 'Øyer': ['Ringebu', 'Ringsaker', 'Gjøvik'], Gausdal: ['Nordre Land', 'Sør-Fron', 'Ringebu'], Ringsaker: ['Gjøvik', 'Østre Toten', 'Løten'], Hamar: ['Gjøvik', 'Løten', 'Elverum'], Stange: ['Løten', 'Eidsvoll', 'Østre Toten'], 'Gjøvik': ['Østre Toten', 'Vestre Toten', 'Nordre Land', 'Ringsaker', 'Lillehammer'], 'Nordre Land': ['Gausdal', 'Gjøvik', 'Søndre Land', 'Etnedal'] };
+    const LAUNCH = ['Lillehammer', 'Øyer', 'Gausdal', 'Ringsaker', 'Gjøvik', 'Nordre Land', 'Hamar', 'Stange'];
+    const group = (k) => GROUPS[k] || [k];
+    const names = (a) => a.length > 1 ? a.slice(0, -1).join(', ') + ' og ' + a[a.length - 1] : a[0];
+    const covered = (k, r) => r === 0 ? group(k) : Array.from(new Set(group(k).concat(...group(k).map((g) => NEIGH[g] || []))));
+    const inReach = (kom) => S.reach === 2 || covered(S.kommune, S.reach).indexOf(kom) >= 0;
+    const whenOk = (x, w, offer) => {
+      if (w === 'any') return true;
+      const d = x[5];
+      if (offer) { if (d === 'A') return true; if (d === 'H') return w !== 'idag'; return w !== 'imorgen' && w !== 'helg'; }
+      if (d < 0) return w === 'uka' || w === 'nesteuke';
+      return { idag: d === 0, imorgen: d === 1, uka: d <= 2, helg: d === 1 || d === 2, nesteuke: d >= 3 && d <= 9 }[w];
+    };
+    const STOP = ['i', 'på', 'og', 'nær', 'meg', 'med', 'til'];
+    const words = (q) => q.toLowerCase().split(/\s+/).filter((w) => w.length > 1 && STOP.indexOf(w) < 0);
+    const hay = (x) => (x[2] + ' ' + LBL[x[1]] + ' ' + (SYN[x[1]] || '') + ' ' + x[3] + ' ' + x[4]).toLowerCase();
+    const ws = words(S.q);
+    const hits = (need ? NEED : OFFER).filter((x) => ws.every((w) => hay(x).indexOf(w) >= 0)
+      && (!S.cats.length || S.cats.indexOf(x[1]) >= 0) && inReach(x[4]) && whenOk(x, S.when, !need) && (!S.evening || x[6] === 1));
+    const n = hits.length;
+    const term = S.q.trim(), hasQ = term.length > 0;
+    const unit = (k) => need ? k + ' oppdrag' : (k === 1 ? '1 nabo' : k + ' naboer');
+
+    const sugCats = {};
+    if (hasQ) hits.forEach((x) => { sugCats[x[1]] = (sugCats[x[1]] || 0) + 1; });
+    const sugs = [{ label: '«' + term + '»', sub: unit(n), icon: 'i-search', use: () => this.run(term) }]
+      .concat(Object.keys(sugCats).slice(0, 3).map((c) => ({ label: LBL[c], sub: unit(sugCats[c]), icon: 'i-' + c, use: () => this.setState({ cats: [c], q: '' }) })));
+
+    const WH = [['any', 'Når som helst'], ['idag', 'I dag'], ['imorgen', 'I morgen'], ['uka', 'Denne uka'], ['helg', 'Helg'], ['nesteuke', 'Neste uke']];
+    const whenLabel = WH.find((w) => w[0] === S.when)[1];
+    const catKeys = Object.keys(LBL);
+    const shownCats = S.allCats ? catKeys : catKeys.slice(0, 9);
+    const toggleCat = (c) => { const on = S.cats.indexOf(c) >= 0; this.setState({ cats: on ? S.cats.filter((z) => z !== c) : S.cats.concat([c]) }); };
+    const near = [S.kommune].concat(NEIGH[S.kommune] || []).filter((k) => LAUNCH.indexOf(k) >= 0);
+    const options = Array.from(new Set(near.concat(LAUNCH)));
+    const REACH = [['Bare min kommune', names(group(S.kommune))], ['Nabokommuner', S.kommune + ' og kommunene rundt'], ['Hele Innlandet', 'Alle kommuner i fylket']];
+    const dirty = S.q || S.cats.length || S.when !== 'any' || S.evening || S.reach !== 1 || S.kommune !== 'Lillehammer';
+    const WAIT = ['Elverum', 'Løten', 'Østre Toten', 'Vestre Toten', 'Ringebu', 'Sør-Fron', 'Nord-Fron', 'Etnedal', 'Søndre Land', 'Åmot'];
+    const close = () => this.setState({ sheet: null });
+
+    return {
+      ph: need ? 'Søk etter oppdrag' : 'Søk etter hjelp',
+      needCls: need ? 'on' : '', offerCls: need ? '' : 'on', needSel: need ? 'true' : 'false', offerSel: need ? 'false' : 'true',
+      showNeed: () => this.setState({ kind: 'need' }), showOffer: () => this.setState({ kind: 'offer' }),
+      hvorSum: this.reachName(S), narSum: whenLabel + (S.evening ? ', etter jobb' : ''),
+      openHvor: () => this.setState({ sheet: 'hvor' }), openNar: () => this.setState({ sheet: 'nar' }), openSaved: () => this.setState({ sheet: 'saved' }),
+      hvorOpen: S.sheet === 'hvor', narOpen: S.sheet === 'nar', savedOpen: S.sheet === 'saved', closeSheet: close,
+      sheetGo: n === 0 ? 'Ingen treff' : 'Vis ' + unit(n),
+      q: S.q, hasQ, noQ: !hasQ,
+      onQ: (e) => this.setState({ q: e.target.value }),
+      clearQ: () => this.setState({ q: '' }),
+      listening: S.listening, notListening: !S.listening,
+      startVoice: () => { this.setState({ listening: true }); clearTimeout(this.vt); this.vt = setTimeout(() => { this.setState({ listening: false }); this.run('snømåking'); }, 1800); },
+      stopVoice: () => { clearTimeout(this.vt); this.setState({ listening: false }); },
+      showSug: hasQ && n > 0, sugs, noHits: hasQ && n === 0,
+      noHitsTitle: 'Ingen treff på «' + term + '»',
+      tryInstead: ['Snømåking', 'Flytting', 'Datahjelp'].map((t) => ({ text: t, use: () => this.run(t) })),
+      hasRecents: S.recents.length > 0,
+      recents: S.recents.map((r) => ({ text: r, a11y: 'Fjern ' + r, use: () => this.run(r), remove: () => this.setState({ recents: this.state.recents.filter((z) => z !== r) }) })),
+      clearRecents: () => this.setState({ recents: [] }),
+      popular: ['Snømåking', 'Ved', 'Flyttevask', 'Hundelufting', 'Montering', 'Varebil'].map((t) => ({ text: t, use: () => this.run(t) })),
+      cats: shownCats.map((c) => { const on = S.cats.indexOf(c) >= 0; return { label: LBL[c], sel: on, on: on ? 'true' : 'false', cls: 'sk-cat' + (on ? ' on' : ''), pick: () => toggleCat(c) }; }),
+      hasCats: S.cats.length > 0, clearCats: () => this.setState({ cats: [] }),
+      toggleAllCats: () => this.setState({ allCats: !S.allCats }),
+      allCatsLabel: S.allCats ? 'Vis færre' : 'Alle ' + catKeys.length + ' kategorier', allCatsIcon: S.allCats ? 'i-up' : 'i-down',
+
+      locating: S.locating, found: !!S.found && !S.locating, gpsIdle: !S.locating && !S.found, locBusy: S.locating ? 'true' : 'false',
+      gpsTitle: S.locating ? 'Finner kommunen …' : S.found ? 'Fant deg i ' + S.found : 'Bruk posisjonen min',
+      locate: () => { if (S.locating) return; this.setState({ locating: true }); clearTimeout(this.lt); this.lt = setTimeout(() => this.setState({ locating: false, found: 'Lillehammer', kommune: 'Lillehammer' }), 1400); },
+      kommuner: options.map((k) => { const on = S.kommune === k; return { name: k, on: on ? 'true' : 'false', cls: 'chip' + (on ? ' on' : ''), pick: () => this.setState({ kommune: k, found: null }) }; }),
+      reaches: [0, 1, 2].map((r) => ({ name: REACH[r][0], desc: REACH[r][1], on: S.reach === r ? 'true' : 'false', cls: 'opt' + (S.reach === r ? ' on' : ''), rad: 'rad' + (S.reach === r ? ' on' : ''), pick: () => this.setState({ reach: r }) })),
+      waitLink: !S.waitOpen && !S.waitDone, waitForm: S.waitOpen && !S.waitDone, waitDone: S.waitDone,
+      openWait: () => this.setState({ waitOpen: true }),
+      waitVal: S.waitVal, waitErr: S.waitErr, waitCls: 'inp' + (S.waitErr ? ' bad' : ''),
+      waitType: (e) => this.setState({ waitVal: e.target.value.slice(0, 60), waitErr: null }),
+      waitSend: () => {
+        const v = S.waitVal.trim();
+        if (v.length < 2) return this.setState({ waitErr: 'Skriv navnet på kommunen' });
+        const hit = LAUNCH.find((k) => k.toLowerCase() === v.toLowerCase());
+        if (hit) return this.setState({ waitErr: hit + ' er allerede med. Velg den over.' });
+        const nice = WAIT.find((k) => k.toLowerCase() === v.toLowerCase()) || v;
+        this.setState({ waitDone: 'Vi sier fra når vi kommer til ' + nice + '.' });
+      },
+
+      whens: WH.map(([id, label]) => ({ label, on: S.when === id ? 'true' : 'false', cls: 'chip' + (S.when === id ? ' on' : ''), pick: () => this.setState({ when: id }) })),
+      eveningSub: need ? 'Bare etter kl. 16' : 'Ledige på kvelden',
+      eveCls: 'tgl' + (S.evening ? ' on' : ''), eveOn: S.evening ? 'true' : 'false',
+      toggleEvening: () => this.setState({ evening: !S.evening }),
+
+      savedA11y: S.saved ? 'Lagrede søk, dette søket er lagret' : 'Lagrede søk',
+      saveCls: 'tgl' + (S.saved ? ' on' : ''), saveOn: S.saved ? 'true' : 'false',
+      toggleSave: () => {
+        if (S.saved) { this.setState({ saved: false }); this.flash('Søket er ikke lagret lenger', 'i-x', () => this.setState({ saved: true, toast: '' })); }
+        else { this.setState({ saved: true }); this.flash('Lagret. Du får varsel om nye treff.', 'i-bell'); }
+      },
+      savedSearches: [['Snømåking nær meg', 'snømåking', 1, 'any', 3], ['Flytting i helgen', 'flytting', 1, 'helg', 0], ['Datahjelp', 'datahjelp', 1, 'any', 1]].map(([name, q, reach, when, k]) => ({
+        name, sub: k ? (k === 1 ? '1 nytt treff' : k + ' nye treff') : 'Ingen nye treff',
+        use: () => { this.setState({ q, reach, when, cats: [], saved: true, sheet: null }); }
+      })),
+
+      goLabel: n === 0 ? 'Ingen treff' : 'Vis ' + unit(n), goOff: n === 0 ? 'true' : 'false',
+      goCls: 'b b-ink' + (n === 0 ? ' off' : ''),
+      resetOff: !dirty, resetStyle: dirty ? '' : 'opacity: .4',
+      resetAll: () => this.setState({ q: '', cats: [], when: 'any', evening: false, reach: 1, kommune: 'Lillehammer', found: null }),
+      toast: S.toast, toastIcon: S.toastIcon, toastUndo: !!S.toastUndo,
+      undo: () => { const u = S.toastUndo; if (u) u(); }
+    };
+  }
+  reachName(S) {
+    return S.reach === 2 ? 'Hele Innlandet' : S.reach === 1 ? S.kommune + ' + nabokommuner' : 'Bare ' + S.kommune;
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,726 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>MinNabo 2027 – Meldinger</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mn27.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&amp;family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E6E6E1}
+a{color:#0A1740}a:hover{color:#065C8F}
+.i.ml-off{--m:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'><path d='M8.7 3A6 6 0 0 1 18 8a21.3 21.3 0 0 0 .6 5'/><path d='M17 17H3s3-2 3-9a4.67 4.67 0 0 1 .3-1.7'/><path d='M10.3 21a1.94 1.94 0 0 0 3.4 0'/><path d='m2 2 20 20'/></svg>")}
+.i.ml-tk1{--m:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M20 6 9 17l-5-5'/></svg>")}
+.ml-list{display:flex;flex-direction:column}
+.ml-row{position:relative;user-select:none;-webkit-touch-callout:none}
+.ml-cv{position:relative;display:flex;align-items:center;gap:16px;padding:10px 20px;min-height:86px;text-decoration:none;color:inherit;transition:background .15s}
+.phone a.ml-cv:hover{color:inherit}
+.ml-cv:active{background:rgba(10,23,64,.04)}
+.ml-th{position:relative;width:56px;height:56px;flex:none}
+.ml-face{position:absolute;right:-7px;bottom:-7px;box-shadow:0 0 0 2.5px var(--bg)}
+.ml-logo{display:grid;place-items:center;width:56px;height:56px;border-radius:16px;background:#fff;box-shadow:inset 0 0 0 1px var(--line)}
+.ml-logo img{width:60%;height:60%;display:block}
+.ml-b{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.ml-l1{display:flex;align-items:center;gap:6px;min-width:0}
+.ml-name{flex:0 1 auto;min-width:0;font:500 16px/1.25 var(--fb);letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ml-cv.unread .ml-name{font-weight:650}
+.ml-t{margin-left:auto;padding-left:8px;font:400 13px/1 var(--fb);color:var(--mute);white-space:nowrap;flex:none}
+.ml-t.u{color:var(--ink);font-weight:600}
+.ml-l2{display:flex;align-items:center;gap:6px;min-width:0;min-height:20px}
+.ml-pv{flex:1;min-width:0;font:400 14.5px/1.3 var(--fb);color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ml-cv.unread .ml-pv{color:var(--ink);font-weight:500}
+.ml-l2 > .i{width:16px;height:16px;flex:none;color:var(--mute)}
+.ml-l2 > .i.ml-read{color:#0A74B4}
+.ml-l2 > .i.ml-warn{color:var(--danger)}
+.ml-typ{color:var(--ok)!important;font-weight:500}
+.ml-draft{color:var(--danger);font-weight:500}
+.ml-n{min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--ink);color:#fff;font:600 11.5px/20px var(--fb);text-align:center;flex:none;margin-left:2px}
+.ml-l3{font:500 13px/1.3 var(--fb);min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.ml-st{color:var(--mute);white-space:nowrap}
+.ml-opt{position:absolute;right:12px;top:50%;margin-top:-22px;z-index:2;width:44px;height:44px;border-radius:50%;border:0;background:#fff;box-shadow:var(--sh-2);display:grid;place-items:center;color:var(--ink);cursor:pointer;opacity:0;transition:opacity .15s;padding:0}
+.ml-row:hover .ml-opt,.ml-opt:focus-visible{opacity:1}
+.ml-sel{width:24px;height:24px;border-radius:50%;box-shadow:inset 0 0 0 1.5px #B4B7C0;display:grid;place-items:center;flex:none;color:#fff;background:#fff}
+.ml-sel.on{background:var(--ink);box-shadow:none}
+.ml-sel .i{width:14px;height:14px}
+.story .av{overflow:visible}
+.story .av .on{width:14px;height:14px;border-color:var(--bg)}
+.ml-arch{display:flex;align-items:center;gap:16px;width:100%;min-height:52px;padding:4px 20px;border:0;background:none;font:500 15.5px/1.2 var(--fb);color:var(--ink);cursor:pointer;text-align:left}
+.ml-arch .ml-ai{width:56px;display:grid;place-items:center;flex:none;color:var(--ink2)}
+.ml-arch .ml-ai .i{width:21px;height:21px}
+.ml-arch .ml-c{font:500 14px/1 var(--fb);color:var(--mute)}
+.ml-ah{display:flex;align-items:center;gap:6px;padding:0 20px 0 10px}
+.ml-sl{background:var(--bg);border-radius:20px;overflow:hidden}
+.ml-sl .r + .r{box-shadow:inset 0 1px 0 var(--line)}
+.ml-bulk{position:absolute;left:14px;right:14px;bottom:108px;z-index:31;display:flex;align-items:center;gap:2px;padding:6px 6px 6px 18px;border-radius:30px;background:var(--ink);color:#fff;box-shadow:var(--sh-3)}
+.ml-bulk .ib{color:#fff}
+.ml-bulk .ib[disabled]{opacity:.4;pointer-events:none}
+.ml-mark{background:#F4E9B8;color:inherit;border-radius:3px;padding:0 1px}
+.ml-sk{display:flex;align-items:center;gap:16px;padding:10px 20px;min-height:86px}
+.ml-hit{display:flex;align-items:center;gap:14px;padding:10px 20px;min-height:68px;text-decoration:none;color:inherit}
+.phone a.ml-hit:hover{color:inherit}
+.ml-hit .cb{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.ml-hit .cn{display:flex;align-items:baseline;gap:8px;font:600 15.5px/1.25 var(--fb)}
+.ml-hit .cn > span:first-child{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ml-hit .ct{font:400 13px/1 var(--fb);color:var(--mute);white-space:nowrap}
+.ml-hit .cp{font:400 14.5px/1.3 var(--fb);color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+</style>
+</helmet>
+<div class="phone" style="width: 390px; height: 844px">
+  <div class="scroll">
+    <header class="hdr">
+      <h1>Meldinger</h1>
+      <div class="acts">
+        <a href="StartSamtale.dc.html" class="ib card" aria-label="Ny samtale"><i class="i i-edit"></i></a>
+        <button class="ib card" onClick="{{openMore}}" aria-label="Flere valg for meldinger"><i class="i i-more"></i></button>
+      </div>
+    </header>
+
+    <div class="px" style="margin-top: 4px">
+      <label class="search">
+        <i class="i i-search"></i>
+        <input type="search" value="{{q}}" onChange="{{onQ}}" placeholder="Søk i meldinger" aria-label="Søk i meldinger">
+        <sc-if value="{{hasQ}}" hint-placeholder-val="{{ false }}"><button class="ib" onClick="{{clearQ}}" aria-label="Tøm søket" style="margin-right: -12px"><i class="i i-x s18"></i></button></sc-if>
+      </label>
+    </div>
+
+    <sc-if value="{{showFaces}}" hint-placeholder-val="{{ true }}">
+      <div class="stories" aria-label="Aktive nå" style="margin-top: 18px">
+        <sc-for list="{{faces}}" as="p" hint-placeholder-count="6">
+          <a class="story" href="{{p.href}}" aria-label="{{p.aria}}">
+            <span class="av s56 {{p.av}}">{{p.ini}}<sc-if value="{{p.online}}" hint-placeholder-val="{{ true }}"><span class="on"></span></sc-if></span>
+            <span>{{p.first}}</span>
+          </a>
+        </sc-for>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{hasQ}}" hint-placeholder-val="{{ false }}">
+      <div class="chips" style="margin-top: 14px" aria-label="Avgrens søket">
+        <sc-for list="{{refine}}" as="f" hint-placeholder-count="3">
+          <button class="{{f.cls}}" onClick="{{f.pick}}" aria-pressed="{{f.on}}">{{f.label}}</button>
+        </sc-for>
+      </div>
+    </sc-if>
+    <sc-if value="{{showChips}}" hint-placeholder-val="{{ true }}">
+      <div class="chips" role="tablist" aria-label="Filtrer samtaler" style="margin-top: 16px">
+        <sc-for list="{{filters}}" as="f" hint-placeholder-count="5">
+          <button class="{{f.cls}}" role="tab" aria-selected="{{f.on}}" onClick="{{f.pick}}" aria-label="{{f.aria}}">{{f.label}}<sc-if value="{{f.n}}" hint-placeholder-val="{{ false }}"><span class="n">{{f.n}}</span></sc-if></button>
+        </sc-for>
+        <sc-if value="{{advChip}}" hint-placeholder-val="{{ false }}">
+          <button class="chip on" onClick="{{showAll}}" aria-label="{{advAria}}">{{advChip}}<i class="i i-x"></i></button>
+        </sc-if>
+      </div>
+    </sc-if>
+    <sc-if value="{{inArchive}}" hint-placeholder-val="{{ false }}">
+      <div class="ml-ah" style="margin-top: 14px">
+        <button class="ib" onClick="{{showAll}}" aria-label="Tilbake til innboksen"><i class="i i-back"></i></button>
+        <h2 class="t-h3">Arkivert</h2>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{showHits}}" hint-placeholder-val="{{ false }}">
+      <h2 class="t-label px" style="margin: 24px 0 4px">{{hitHead}}</h2>
+      <sc-for list="{{hits}}" as="h" hint-placeholder-count="2">
+        <a class="ml-hit" href="Chat.dc.html" aria-label="{{h.aria}}">
+          <span class="av s44 {{h.av}}">{{h.ini}}</span>
+          <span class="cb"><span class="cn"><span>{{h.name}}</span><span class="ct">{{h.when}}</span></span>
+          <span class="cp">{{h.pre}}<mark class="ml-mark">{{h.hit}}</mark>{{h.post}}</span></span>
+        </a>
+      </sc-for>
+      <sc-if value="{{hasRows}}" hint-placeholder-val="{{ true }}"><h2 class="t-label px" style="margin: 18px 0 4px">Samtaler</h2></sc-if>
+    </sc-if>
+
+    <div style="margin-top: 8px">
+      <sc-if value="{{showArchRow}}" hint-placeholder-val="{{ true }}">
+        <button class="ml-arch" onClick="{{showArchive}}" aria-label="{{archAria}}"><span class="ml-ai"><i class="i i-archive"></i></span><span class="grow">Arkivert</span><span class="ml-c">{{archN}}</span></button>
+      </sc-if>
+      <sc-if value="{{loading}}" hint-placeholder-val="{{ false }}">
+        <sc-for list="{{skeletons}}" as="s" hint-placeholder-count="5">
+          <div class="ml-sk" aria-hidden="true"><span class="sk" style="width: 56px; height: 56px; border-radius: 16px; flex: none"></span><span style="flex: 1; display: flex; flex-direction: column; gap: 9px"><span class="sk" style="height: 13px; width: 46%"></span><span class="sk" style="height: 11px; width: 78%"></span><span class="sk" style="height: 10px; width: 36%"></span></span></div>
+        </sc-for>
+      </sc-if>
+      <sc-if value="{{error}}" hint-placeholder-val="{{ false }}">
+        <div class="empty">
+          <div class="ei"><i class="i i-wifioff"></i></div>
+          <h2 class="t-h3">Ingen forbindelse</h2>
+          <p class="t-small mute">Sjekk nettet og prøv igjen.</p>
+          <button class="b b-white b-sm" onClick="{{retry}}" style="margin-top: 6px"><i class="i i-refresh"></i>{{retryLabel}}</button>
+        </div>
+      </sc-if>
+
+      <div class="ml-list">
+      <sc-if value="{{R.minnabo.show}}" hint-placeholder-val="{{ true }}">
+        <div class="ml-row" style="order: 0; {{R.minnabo.ord}}">
+          <a class="{{R.minnabo.cls}}" href="MinNabo.dc.html" aria-label="{{R.minnabo.aria}}" onClick="{{R.minnabo.click}}" onPointerDown="{{R.minnabo.down}}" onPointerUp="{{R.minnabo.up}}" onPointerLeave="{{R.minnabo.cancel}}" onContextMenu="{{R.minnabo.menu}}">
+            <sc-if value="{{selecting}}" hint-placeholder-val="{{ false }}"><span class="{{R.minnabo.selCls}}"><i class="i i-check"></i></span></sc-if>
+            <div class="ml-th"><span class="ml-logo"><img src="../assets/minnabo-mark.png" alt=""></span></div>
+            <span class="ml-b">
+              <span class="ml-l1"><span class="ml-name">MinNabo</span><span class="vchk" aria-hidden="true"><i class="i i-check"></i></span><span class="{{R.minnabo.tCls}}">10:30</span></span>
+              <span class="ml-l2"><span class="ml-pv">Slik får du svar raskere på oppdraget ditt</span><sc-if value="{{R.minnabo.muted}}" hint-placeholder-val="{{ false }}"><i class="i ml-off" aria-hidden="true"></i></sc-if><sc-if value="{{R.minnabo.pinned}}" hint-placeholder-val="{{ false }}"><i class="i i-pinned" aria-hidden="true"></i></sc-if><sc-if value="{{R.minnabo.unread}}" hint-placeholder-val="{{ false }}"><b class="ml-n">{{R.minnabo.n}}</b></sc-if></span>
+              <span class="ml-st ml-l3">Offisiell konto</span>
+            </span>
+          </a>
+          <sc-if value="{{R.minnabo.opt}}" hint-placeholder-val="{{ true }}"><button class="ml-opt" onClick="{{R.minnabo.menu}}" aria-label="Valg for MinNabo"><i class="i i-more"></i></button></sc-if>
+        </div>
+      </sc-if>
+      <sc-if value="{{R.kari.show}}" hint-placeholder-val="{{ true }}">
+        <div class="ml-row" style="order: 1; {{R.kari.ord}}">
+          <a class="{{R.kari.cls}}" href="Chat.dc.html" aria-label="{{R.kari.aria}}" onClick="{{R.kari.click}}" onPointerDown="{{R.kari.down}}" onPointerUp="{{R.kari.up}}" onPointerLeave="{{R.kari.cancel}}" onContextMenu="{{R.kari.menu}}">
+            <sc-if value="{{selecting}}" hint-placeholder-val="{{ false }}"><span class="{{R.kari.selCls}}"><i class="i i-check"></i></span></sc-if>
+            <div class="ml-th"><div data-picture-slot style="width: 56px; height: 56px; background: #E6E5DF; border-radius: 16px; display: grid; place-items: center; font: 500 12px/1 'Figtree', sans-serif; color: #5B606F">Bilde</div><span class="av s24 av-c ml-face">KH</span></div>
+            <span class="ml-b">
+              <span class="ml-l1"><span class="ml-name">Kari Holm</span><span class="{{R.kari.tCls}}">08:20</span></span>
+              <span class="ml-l2"><span class="ml-pv">Supert, sees i morgen kl. 10!</span><sc-if value="{{R.kari.muted}}" hint-placeholder-val="{{ false }}"><i class="i ml-off" aria-hidden="true"></i></sc-if><sc-if value="{{R.kari.pinned}}" hint-placeholder-val="{{ false }}"><i class="i i-pinned" aria-hidden="true"></i></sc-if><sc-if value="{{R.kari.unread}}" hint-placeholder-val="{{ false }}"><b class="ml-n">{{R.kari.n}}</b></sc-if></span>
+              <span class="tag ok ml-l3">Avtalt · lør 26. des</span>
+            </span>
+          </a>
+          <sc-if value="{{R.kari.opt}}" hint-placeholder-val="{{ true }}"><button class="ml-opt" onClick="{{R.kari.menu}}" aria-label="Valg for Kari Holm"><i class="i i-more"></i></button></sc-if>
+        </div>
+      </sc-if>
+      <sc-if value="{{R.jonas.show}}" hint-placeholder-val="{{ true }}">
+        <div class="ml-row" style="order: 2; {{R.jonas.ord}}">
+          <a class="{{R.jonas.cls}}" href="Chat.dc.html" aria-label="{{R.jonas.aria}}" onClick="{{R.jonas.click}}" onPointerDown="{{R.jonas.down}}" onPointerUp="{{R.jonas.up}}" onPointerLeave="{{R.jonas.cancel}}" onContextMenu="{{R.jonas.menu}}">
+            <sc-if value="{{selecting}}" hint-placeholder-val="{{ false }}"><span class="{{R.jonas.selCls}}"><i class="i i-check"></i></span></sc-if>
+            <div class="ml-th"><div data-picture-slot style="width: 56px; height: 56px; background: #E6E5DF; border-radius: 16px; display: grid; place-items: center; font: 500 12px/1 'Figtree', sans-serif; color: #5B606F">Bilde</div><span class="av s24 av-b ml-face">JL</span></div>
+            <span class="ml-b">
+              <span class="ml-l1"><span class="ml-name">Jonas Lie</span><span class="{{R.jonas.tCls}}">09:27</span></span>
+              <span class="ml-l2"><span class="ml-pv">Der kom tilbudet. Si fra om noe er uklart!</span><sc-if value="{{R.jonas.muted}}" hint-placeholder-val="{{ false }}"><i class="i ml-off" aria-hidden="true"></i></sc-if><sc-if value="{{R.jonas.pinned}}" hint-placeholder-val="{{ false }}"><i class="i i-pinned" aria-hidden="true"></i></sc-if><sc-if value="{{R.jonas.unread}}" hint-placeholder-val="{{ false }}"><b class="ml-n">{{R.jonas.n}}</b></sc-if></span>
+              <span class="tag warn ml-l3">Nytt tilbud · ca. 1 200 kr</span>
+            </span>
+          </a>
+          <sc-if value="{{R.jonas.opt}}" hint-placeholder-val="{{ true }}"><button class="ml-opt" onClick="{{R.jonas.menu}}" aria-label="Valg for Jonas Lie"><i class="i i-more"></i></button></sc-if>
+        </div>
+      </sc-if>
+      <sc-if value="{{R.grete.show}}" hint-placeholder-val="{{ true }}">
+        <div class="ml-row" style="order: 3; {{R.grete.ord}}">
+          <a class="{{R.grete.cls}}" href="Chat.dc.html" aria-label="{{R.grete.aria}}" onClick="{{R.grete.click}}" onPointerDown="{{R.grete.down}}" onPointerUp="{{R.grete.up}}" onPointerLeave="{{R.grete.cancel}}" onContextMenu="{{R.grete.menu}}">
+            <sc-if value="{{selecting}}" hint-placeholder-val="{{ false }}"><span class="{{R.grete.selCls}}"><i class="i i-check"></i></span></sc-if>
+            <div class="ml-th"><span class="th s56 white"><i class="i i-data"></i></span><span class="av s24 av-e ml-face">GN</span></div>
+            <span class="ml-b">
+              <span class="ml-l1"><span class="ml-name">Grete Nilsen</span><span class="{{R.grete.tCls}}">09:05</span></span>
+              <span class="ml-l2"><span class="ml-pv ml-typ">skriver …</span><sc-if value="{{R.grete.muted}}" hint-placeholder-val="{{ false }}"><i class="i ml-off" aria-hidden="true"></i></sc-if><sc-if value="{{R.grete.pinned}}" hint-placeholder-val="{{ false }}"><i class="i i-pinned" aria-hidden="true"></i></sc-if><sc-if value="{{R.grete.unread}}" hint-placeholder-val="{{ false }}"><b class="ml-n">{{R.grete.n}}</b></sc-if></span>
+              <span class="tag warn ml-l3">Venter på deg</span>
+            </span>
+          </a>
+          <sc-if value="{{R.grete.opt}}" hint-placeholder-val="{{ true }}"><button class="ml-opt" onClick="{{R.grete.menu}}" aria-label="Valg for Grete Nilsen"><i class="i i-more"></i></button></sc-if>
+        </div>
+      </sc-if>
+      <sc-if value="{{R.sander.show}}" hint-placeholder-val="{{ true }}">
+        <div class="ml-row" style="order: 4; {{R.sander.ord}}">
+          <a class="{{R.sander.cls}}" href="Chat.dc.html" aria-label="{{R.sander.aria}}" onClick="{{R.sander.click}}" onPointerDown="{{R.sander.down}}" onPointerUp="{{R.sander.up}}" onPointerLeave="{{R.sander.cancel}}" onContextMenu="{{R.sander.menu}}">
+            <sc-if value="{{selecting}}" hint-placeholder-val="{{ false }}"><span class="{{R.sander.selCls}}"><i class="i i-check"></i></span></sc-if>
+            <div class="ml-th"><div data-picture-slot style="width: 56px; height: 56px; background: #E6E5DF; border-radius: 16px; display: grid; place-items: center; font: 500 12px/1 'Figtree', sans-serif; color: #5B606F">Bilde</div><span class="av s24 av-f ml-face">SB</span></div>
+            <span class="ml-b">
+              <span class="ml-l1"><span class="ml-name">Sander Berg</span><span class="{{R.sander.tCls}}">08:02</span></span>
+              <span class="ml-l2"><span class="ml-pv">Har sendt deg et tilbud. Tar med egen stige.</span><sc-if value="{{R.sander.muted}}" hint-placeholder-val="{{ false }}"><i class="i ml-off" aria-hidden="true"></i></sc-if><sc-if value="{{R.sander.pinned}}" hint-placeholder-val="{{ false }}"><i class="i i-pinned" aria-hidden="true"></i></sc-if><sc-if value="{{R.sander.unread}}" hint-placeholder-val="{{ false }}"><b class="ml-n">{{R.sander.n}}</b></sc-if></span>
+              <span class="tag warn ml-l3">Nytt tilbud · ca. 1 400 kr</span>
+            </span>
+          </a>
+          <sc-if value="{{R.sander.opt}}" hint-placeholder-val="{{ true }}"><button class="ml-opt" onClick="{{R.sander.menu}}" aria-label="Valg for Sander Berg"><i class="i i-more"></i></button></sc-if>
+        </div>
+      </sc-if>
+      <sc-if value="{{R.dugnad.show}}" hint-placeholder-val="{{ true }}">
+        <div class="ml-row" style="order: 5; {{R.dugnad.ord}}">
+          <a class="{{R.dugnad.cls}}" href="ArrangementChat.dc.html" aria-label="{{R.dugnad.aria}}" onClick="{{R.dugnad.click}}" onPointerDown="{{R.dugnad.down}}" onPointerUp="{{R.dugnad.up}}" onPointerLeave="{{R.dugnad.cancel}}" onContextMenu="{{R.dugnad.menu}}">
+            <sc-if value="{{selecting}}" hint-placeholder-val="{{ false }}"><span class="{{R.dugnad.selCls}}"><i class="i i-check"></i></span></sc-if>
+            <div class="ml-th"><span class="th s56 white"><i class="i i-users"></i></span><span class="av s24 av-g ml-face">NS</span></div>
+            <span class="ml-b">
+              <span class="ml-l1"><span class="ml-name">Dugnad: skøytebane</span><span class="{{R.dugnad.tCls}}">I går</span></span>
+              <span class="ml-l2"><span class="ml-pv">Nora: Kan noen ta med en ekstra spade?</span><sc-if value="{{R.dugnad.muted}}" hint-placeholder-val="{{ false }}"><i class="i ml-off" aria-hidden="true"></i></sc-if><sc-if value="{{R.dugnad.pinned}}" hint-placeholder-val="{{ false }}"><i class="i i-pinned" aria-hidden="true"></i></sc-if><sc-if value="{{R.dugnad.unread}}" hint-placeholder-val="{{ false }}"><b class="ml-n">{{R.dugnad.n}}</b></sc-if></span>
+              <span class="ml-st ml-l3">Lør 2. jan · 12 deltakere</span>
+            </span>
+          </a>
+          <sc-if value="{{R.dugnad.opt}}" hint-placeholder-val="{{ true }}"><button class="ml-opt" onClick="{{R.dugnad.menu}}" aria-label="Valg for Dugnad: skøytebane"><i class="i i-more"></i></button></sc-if>
+        </div>
+      </sc-if>
+      <sc-if value="{{R.nora.show}}" hint-placeholder-val="{{ true }}">
+        <div class="ml-row" style="order: 6; {{R.nora.ord}}">
+          <a class="{{R.nora.cls}}" href="Chat.dc.html" aria-label="{{R.nora.aria}}" onClick="{{R.nora.click}}" onPointerDown="{{R.nora.down}}" onPointerUp="{{R.nora.up}}" onPointerLeave="{{R.nora.cancel}}" onContextMenu="{{R.nora.menu}}">
+            <sc-if value="{{selecting}}" hint-placeholder-val="{{ false }}"><span class="{{R.nora.selCls}}"><i class="i i-check"></i></span></sc-if>
+            <div class="ml-th"><span class="th s56 white"><i class="i i-dyrepass"></i></span><span class="av s24 av-g ml-face">NS</span></div>
+            <span class="ml-b">
+              <span class="ml-l1"><span class="ml-name">Nora Sand</span><span class="{{R.nora.tCls}}">I går</span></span>
+              <span class="ml-l2"><i class="{{R.nora.tk}}" aria-hidden="true"></i><span class="ml-pv">Fredag ettermiddag passer fint.</span><sc-if value="{{R.nora.muted}}" hint-placeholder-val="{{ false }}"><i class="i ml-off" aria-hidden="true"></i></sc-if><sc-if value="{{R.nora.pinned}}" hint-placeholder-val="{{ false }}"><i class="i i-pinned" aria-hidden="true"></i></sc-if><sc-if value="{{R.nora.unread}}" hint-placeholder-val="{{ false }}"><b class="ml-n">{{R.nora.n}}</b></sc-if></span>
+              <span class="tag offer ml-l3">Tilbud sendt · ca. 450 kr</span>
+            </span>
+          </a>
+          <sc-if value="{{R.nora.opt}}" hint-placeholder-val="{{ true }}"><button class="ml-opt" onClick="{{R.nora.menu}}" aria-label="Valg for Nora Sand"><i class="i i-more"></i></button></sc-if>
+        </div>
+      </sc-if>
+      <sc-if value="{{R.thea.show}}" hint-placeholder-val="{{ true }}">
+        <div class="ml-row" style="order: 7; {{R.thea.ord}}">
+          <a class="{{R.thea.cls}}" href="Chat.dc.html" aria-label="{{R.thea.aria}}" onClick="{{R.thea.click}}" onPointerDown="{{R.thea.down}}" onPointerUp="{{R.thea.up}}" onPointerLeave="{{R.thea.cancel}}" onContextMenu="{{R.thea.menu}}">
+            <sc-if value="{{selecting}}" hint-placeholder-val="{{ false }}"><span class="{{R.thea.selCls}}"><i class="i i-check"></i></span></sc-if>
+            <div class="ml-th"><div data-picture-slot style="width: 56px; height: 56px; background: #E6E5DF; border-radius: 16px; display: grid; place-items: center; font: 500 12px/1 'Figtree', sans-serif; color: #5B606F">Bilde</div><span class="av s24 av-a ml-face">TL</span></div>
+            <span class="ml-b">
+              <span class="ml-l1"><span class="ml-name">Thea Lund</span><span class="{{R.thea.tCls}}">I går</span></span>
+              <span class="ml-l2"><i class="{{R.thea.tk}}" aria-hidden="true"></i><span class="ml-pv">Kunne du startet litt tidligere på dagen?</span><sc-if value="{{R.thea.muted}}" hint-placeholder-val="{{ false }}"><i class="i ml-off" aria-hidden="true"></i></sc-if><sc-if value="{{R.thea.pinned}}" hint-placeholder-val="{{ false }}"><i class="i i-pinned" aria-hidden="true"></i></sc-if><sc-if value="{{R.thea.unread}}" hint-placeholder-val="{{ false }}"><b class="ml-n">{{R.thea.n}}</b></sc-if></span>
+              <span class="ml-st ml-l3">Venter på svar</span>
+            </span>
+          </a>
+          <sc-if value="{{R.thea.opt}}" hint-placeholder-val="{{ true }}"><button class="ml-opt" onClick="{{R.thea.menu}}" aria-label="Valg for Thea Lund"><i class="i i-more"></i></button></sc-if>
+        </div>
+      </sc-if>
+      <sc-if value="{{R.ola.show}}" hint-placeholder-val="{{ true }}">
+        <div class="ml-row" style="order: 8; {{R.ola.ord}}">
+          <a class="{{R.ola.cls}}" href="Chat.dc.html" aria-label="{{R.ola.aria}}" onClick="{{R.ola.click}}" onPointerDown="{{R.ola.down}}" onPointerUp="{{R.ola.up}}" onPointerLeave="{{R.ola.cancel}}" onContextMenu="{{R.ola.menu}}">
+            <sc-if value="{{selecting}}" hint-placeholder-val="{{ false }}"><span class="{{R.ola.selCls}}"><i class="i i-check"></i></span></sc-if>
+            <div class="ml-th"><span class="th s56 white"><i class="i i-montering"></i></span><span class="av s24 av-d ml-face">OB</span></div>
+            <span class="ml-b">
+              <span class="ml-l1"><span class="ml-name">Ola Bakken</span><span class="{{R.ola.tCls}}">I går</span></span>
+              <span class="ml-l2"><span class="ml-pv"><span class="ml-draft">Utkast:</span> Jeg kan ta med ekstra skruer hvis</span><sc-if value="{{R.ola.muted}}" hint-placeholder-val="{{ false }}"><i class="i ml-off" aria-hidden="true"></i></sc-if><sc-if value="{{R.ola.pinned}}" hint-placeholder-val="{{ false }}"><i class="i i-pinned" aria-hidden="true"></i></sc-if><sc-if value="{{R.ola.unread}}" hint-placeholder-val="{{ false }}"><b class="ml-n">{{R.ola.n}}</b></sc-if></span>
+              <span class="tag offer ml-l3">Tilbud sendt · ca. 500 kr</span>
+            </span>
+          </a>
+          <sc-if value="{{R.ola.opt}}" hint-placeholder-val="{{ true }}"><button class="ml-opt" onClick="{{R.ola.menu}}" aria-label="Valg for Ola Bakken"><i class="i i-more"></i></button></sc-if>
+        </div>
+      </sc-if>
+      <sc-if value="{{R.per.show}}" hint-placeholder-val="{{ true }}">
+        <div class="ml-row" style="order: 9; {{R.per.ord}}">
+          <a class="{{R.per.cls}}" href="Chat.dc.html" aria-label="{{R.per.aria}}" onClick="{{R.per.click}}" onPointerDown="{{R.per.down}}" onPointerUp="{{R.per.up}}" onPointerLeave="{{R.per.cancel}}" onContextMenu="{{R.per.menu}}">
+            <sc-if value="{{selecting}}" hint-placeholder-val="{{ false }}"><span class="{{R.per.selCls}}"><i class="i i-check"></i></span></sc-if>
+            <div class="ml-th"><span class="th s56 white"><i class="i i-snomaking"></i></span><span class="av s24 av-e ml-face">PK</span></div>
+            <span class="ml-b">
+              <span class="ml-l1"><span class="ml-name">Per Kristiansen</span><span class="{{R.per.tCls}}">Ons</span></span>
+              <span class="ml-l2"><i class="i i-alert ml-warn" aria-hidden="true"></i><span class="ml-pv">Kan du vippse 500 kr i forskudd, så kommer jeg?</span><sc-if value="{{R.per.muted}}" hint-placeholder-val="{{ false }}"><i class="i ml-off" aria-hidden="true"></i></sc-if><sc-if value="{{R.per.pinned}}" hint-placeholder-val="{{ false }}"><i class="i i-pinned" aria-hidden="true"></i></sc-if><sc-if value="{{R.per.unread}}" hint-placeholder-val="{{ false }}"><b class="ml-n">{{R.per.n}}</b></sc-if></span>
+              <span class="tag urgent ml-l3">Ber om forskudd</span>
+            </span>
+          </a>
+          <sc-if value="{{R.per.opt}}" hint-placeholder-val="{{ true }}"><button class="ml-opt" onClick="{{R.per.menu}}" aria-label="Valg for Per Kristiansen"><i class="i i-more"></i></button></sc-if>
+        </div>
+      </sc-if>
+      <sc-if value="{{R.jule.show}}" hint-placeholder-val="{{ true }}">
+        <div class="ml-row" style="order: 10; {{R.jule.ord}}">
+          <a class="{{R.jule.cls}}" href="ArrangementChat.dc.html" aria-label="{{R.jule.aria}}" onClick="{{R.jule.click}}" onPointerDown="{{R.jule.down}}" onPointerUp="{{R.jule.up}}" onPointerLeave="{{R.jule.cancel}}" onContextMenu="{{R.jule.menu}}">
+            <sc-if value="{{selecting}}" hint-placeholder-val="{{ false }}"><span class="{{R.jule.selCls}}"><i class="i i-check"></i></span></sc-if>
+            <div class="ml-th"><span class="th s56 white"><i class="i i-selskap"></i></span><span class="av s24 av-a ml-face">TL</span></div>
+            <span class="ml-b">
+              <span class="ml-l1"><span class="ml-name">Julegrøt på Fåberg</span><span class="{{R.jule.tCls}}">Man</span></span>
+              <span class="ml-l2"><span class="ml-pv">Thea: Takk for en koselig kveld!</span><sc-if value="{{R.jule.muted}}" hint-placeholder-val="{{ false }}"><i class="i ml-off" aria-hidden="true"></i></sc-if><sc-if value="{{R.jule.pinned}}" hint-placeholder-val="{{ false }}"><i class="i i-pinned" aria-hidden="true"></i></sc-if><sc-if value="{{R.jule.unread}}" hint-placeholder-val="{{ false }}"><b class="ml-n">{{R.jule.n}}</b></sc-if></span>
+              <span class="ml-st ml-l3">Ferdig · chatten stenger 30. des</span>
+            </span>
+          </a>
+          <sc-if value="{{R.jule.opt}}" hint-placeholder-val="{{ true }}"><button class="ml-opt" onClick="{{R.jule.menu}}" aria-label="Valg for Julegrøt på Fåberg"><i class="i i-more"></i></button></sc-if>
+        </div>
+      </sc-if>
+      <sc-if value="{{R.sofie.show}}" hint-placeholder-val="{{ true }}">
+        <div class="ml-row" style="order: 11; {{R.sofie.ord}}">
+          <a class="{{R.sofie.cls}}" href="Chat.dc.html" aria-label="{{R.sofie.aria}}" onClick="{{R.sofie.click}}" onPointerDown="{{R.sofie.down}}" onPointerUp="{{R.sofie.up}}" onPointerLeave="{{R.sofie.cancel}}" onContextMenu="{{R.sofie.menu}}">
+            <sc-if value="{{selecting}}" hint-placeholder-val="{{ false }}"><span class="{{R.sofie.selCls}}"><i class="i i-check"></i></span></sc-if>
+            <div class="ml-th"><div data-picture-slot style="width: 56px; height: 56px; background: #E6E5DF; border-radius: 16px; display: grid; place-items: center; font: 500 12px/1 'Figtree', sans-serif; color: #5B606F">Bilde</div><span class="av s24 av-g ml-face">SN</span></div>
+            <span class="ml-b">
+              <span class="ml-l1"><span class="ml-name">Sofie Nygård</span><span class="{{R.sofie.tCls}}">14. des</span></span>
+              <span class="ml-l2"><span class="ml-pv">Takk for sist, og lykke til i den nye leiligheten!</span><sc-if value="{{R.sofie.muted}}" hint-placeholder-val="{{ false }}"><i class="i ml-off" aria-hidden="true"></i></sc-if><sc-if value="{{R.sofie.pinned}}" hint-placeholder-val="{{ false }}"><i class="i i-pinned" aria-hidden="true"></i></sc-if><sc-if value="{{R.sofie.unread}}" hint-placeholder-val="{{ false }}"><b class="ml-n">{{R.sofie.n}}</b></sc-if></span>
+              <span class="ml-st ml-l3">Fullført · 12. des</span>
+            </span>
+          </a>
+          <sc-if value="{{R.sofie.opt}}" hint-placeholder-val="{{ true }}"><button class="ml-opt" onClick="{{R.sofie.menu}}" aria-label="Valg for Sofie Nygård"><i class="i i-more"></i></button></sc-if>
+        </div>
+      </sc-if>
+      <sc-if value="{{R.erik.show}}" hint-placeholder-val="{{ true }}">
+        <div class="ml-row" style="order: 12; {{R.erik.ord}}">
+          <a class="{{R.erik.cls}}" href="Chat.dc.html" aria-label="{{R.erik.aria}}" onClick="{{R.erik.click}}" onPointerDown="{{R.erik.down}}" onPointerUp="{{R.erik.up}}" onPointerLeave="{{R.erik.cancel}}" onContextMenu="{{R.erik.menu}}">
+            <sc-if value="{{selecting}}" hint-placeholder-val="{{ false }}"><span class="{{R.erik.selCls}}"><i class="i i-check"></i></span></sc-if>
+            <div class="ml-th"><span class="th s56 white"><i class="i i-snomaking"></i></span><span class="av s24 av-b ml-face">EM</span></div>
+            <span class="ml-b">
+              <span class="ml-l1"><span class="ml-name">Erik Moen</span><span class="{{R.erik.tCls}}">2. nov</span></span>
+              <span class="ml-l2"><i class="{{R.erik.tk}}" aria-hidden="true"></i><span class="ml-pv">Takk for i vinter!</span><sc-if value="{{R.erik.muted}}" hint-placeholder-val="{{ false }}"><i class="i ml-off" aria-hidden="true"></i></sc-if><sc-if value="{{R.erik.pinned}}" hint-placeholder-val="{{ false }}"><i class="i i-pinned" aria-hidden="true"></i></sc-if><sc-if value="{{R.erik.unread}}" hint-placeholder-val="{{ false }}"><b class="ml-n">{{R.erik.n}}</b></sc-if></span>
+              <span class="ml-st ml-l3">Fullført · 1. nov</span>
+            </span>
+          </a>
+          <sc-if value="{{R.erik.opt}}" hint-placeholder-val="{{ true }}"><button class="ml-opt" onClick="{{R.erik.menu}}" aria-label="Valg for Erik Moen"><i class="i i-more"></i></button></sc-if>
+        </div>
+      </sc-if>
+      </div>
+
+      <sc-if value="{{emptySearch}}" hint-placeholder-val="{{ false }}">
+        <div class="empty">
+          <div class="ei"><i class="i i-search"></i></div>
+          <h2 class="t-h3">Ingen treff</h2>
+          <p class="t-small mute">Prøv et navn eller et ord fra meldingen.</p>
+          <button class="b b-white b-sm" onClick="{{clearQ}}" style="margin-top: 6px">Tøm søket</button>
+        </div>
+      </sc-if>
+      <sc-if value="{{emptyState}}" hint-placeholder-val="{{ false }}">
+        <div class="empty">
+          <div class="ei"><i class="i {{emptyIcon}}"></i></div>
+          <h2 class="t-h3">{{emptyTitle}}</h2>
+          <sc-if value="{{emptySub}}" hint-placeholder-val="{{ false }}"><p class="t-small mute">{{emptySub}}</p></sc-if>
+          <sc-if value="{{emptyFind}}" hint-placeholder-val="{{ false }}"><a href="Hjem.dc.html" class="b b-ink b-sm" style="margin-top: 6px">Finn oppdrag</a></sc-if>
+          <sc-if value="{{emptyShowAll}}" hint-placeholder-val="{{ false }}"><button class="b b-white b-sm" onClick="{{showAll}}" style="margin-top: 6px">Vis alle</button></sc-if>
+        </div>
+      </sc-if>
+    </div>
+    <div class="pad-tab"></div>
+  </div>
+
+  <sc-if value="{{selecting}}" hint-placeholder-val="{{ false }}">
+    <div class="ml-bulk au" role="toolbar" aria-label="Valgte samtaler">
+      <b class="grow" style="font-size: 15px; font-weight: 600">{{pickedLabel}}</b>
+      <button class="ib" onClick="{{bulkRead}}" disabled="{{noPicked}}" aria-label="Merk som lest"><i class="i i-checks"></i></button>
+      <button class="ib" onClick="{{bulkMute}}" disabled="{{noPicked}}" aria-label="Demp"><i class="i ml-off"></i></button>
+      <button class="ib" onClick="{{bulkArchive}}" disabled="{{noPicked}}" aria-label="Arkiver"><i class="i i-archive"></i></button>
+      <button class="b b-lime b-sm" onClick="{{toggleSelect}}" style="margin-left: 4px">Ferdig</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{toast}}" hint-placeholder-val="{{ false }}">
+    <div class="toast" role="status"><i class="i {{toastIcon}}"></i><span class="grow">{{toast}}</span><sc-if value="{{toastUndo}}" hint-placeholder-val="{{ false }}"><button onClick="{{undo}}">Angre</button></sc-if></div>
+  </sc-if>
+
+  <nav class="tabbar" aria-label="Hovedmeny">
+    <a href="Hjem.dc.html"><span class="ti"><i class="i i-home"></i></span>Hjem</a>
+    <a href="Fellesskap.dc.html"><span class="ti"><i class="i i-users"></i></span>Fellesskap</a>
+    <a href="LeggUtValg.dc.html" aria-label="Legg ut"><span class="plus"><i class="i i-plus"></i></span></a>
+    <a href="Meldinger.dc.html" class="on" aria-current="page" aria-label="{{navAria}}"><span class="ti"><i class="i i-msg"></i><sc-if value="{{navCount}}" hint-placeholder-val="{{ true }}"><b class="bd">{{navCount}}</b></sc-if></span>Meldinger</a>
+    <a href="Meg.dc.html"><span class="ti"><span class="me">MH</span></span>Meg</a>
+  </nav>
+
+  <sc-if value="{{sheetOpen}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeSheet}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-label="{{sheetTitle}}">
+      <div class="grab"></div>
+
+      <!-- conversation actions (long-press / swipe / …) -->
+      <sc-if value="{{sMenu}}" hint-placeholder-val="{{ false }}">
+        <div class="sheet-h" style="justify-content: flex-start; gap: 14px">
+          <sc-if value="{{menu.isOfficial}}" hint-placeholder-val="{{ false }}"><span class="ml-logo" style="width: 48px; height: 48px; border-radius: 14px"><img src="../assets/minnabo-mark.png" alt=""></span></sc-if>
+          <sc-if value="{{menu.isGrp}}" hint-placeholder-val="{{ false }}"><span class="th"><i class="i {{menu.icon}}"></i></span></sc-if>
+          <sc-if value="{{menu.isPerson}}" hint-placeholder-val="{{ true }}"><span class="av s48 {{menu.av}}">{{menu.ini}}</span></sc-if>
+          <div style="min-width: 0"><h2 class="t-h3 ell">{{menu.name}}</h2><p class="t-small mute ell">{{menu.listing}}</p></div>
+        </div>
+        <div class="ml-sl">
+          <sc-if value="{{menu.canReply}}" hint-placeholder-val="{{ true }}"><button class="r" onClick="{{menuReply}}"><i class="i i-reply"></i><span class="rb"><b>Svar</b></span></button></sc-if>
+          <button class="r" onClick="{{menuRead}}"><i class="i {{menu.readIcon}}"></i><span class="rb"><b>{{menu.readLabel}}</b></span></button>
+          <sc-if value="{{menu.full}}" hint-placeholder-val="{{ true }}"><button class="r" onClick="{{menuPin}}"><i class="i i-pinned"></i><span class="rb"><b>{{menu.pinLabel}}</b></span></button></sc-if>
+          <button class="r" onClick="{{toMute}}"><i class="i ml-off"></i><span class="rb"><b>{{menu.muteLabel}}</b></span><i class="i i-right chev"></i></button>
+          <sc-if value="{{menu.full}}" hint-placeholder-val="{{ true }}"><button class="r" onClick="{{toSnooze}}"><i class="i i-clock"></i><span class="rb"><b>Minn meg på</b></span><i class="i i-right chev"></i></button></sc-if>
+          <sc-if value="{{menu.offer}}" hint-placeholder-val="{{ false }}"><a class="r" href="Sammenlign.dc.html"><i class="i i-list"></i><span class="rb"><b>Sammenlign tilbud</b></span><span class="rv">2</span><i class="i i-right chev"></i></a></sc-if>
+          <sc-if value="{{menu.full}}" hint-placeholder-val="{{ true }}"><button class="r" onClick="{{menuArchive}}"><i class="i i-archive"></i><span class="rb"><b>{{menu.archLabel}}</b></span></button></sc-if>
+        </div>
+        <sc-if value="{{menu.full}}" hint-placeholder-val="{{ true }}">
+          <div class="ml-sl" style="margin-top: 12px">
+            <a class="r" href="Rapporter.dc.html"><i class="i i-flag"></i><span class="rb"><b>Rapporter</b></span><i class="i i-right chev"></i></a>
+            <sc-if value="{{menu.isPerson}}" hint-placeholder-val="{{ true }}"><button class="r danger" onClick="{{menuBlock}}"><i class="i i-ban"></i><span class="rb"><b>Blokker</b></span></button></sc-if>
+            <button class="r danger" onClick="{{menuDelete}}"><i class="i i-trash"></i><span class="rb"><b>Slett samtalen</b><span>Bare for deg</span></span></button>
+          </div>
+        </sc-if>
+      </sc-if>
+
+      <!-- mute / snooze -->
+      <sc-if value="{{sPick}}" hint-placeholder-val="{{ false }}">
+        <div class="sheet-h" style="justify-content: flex-start; gap: 4px">
+          <button class="ib" onClick="{{backToMenu}}" aria-label="Tilbake" style="margin-left: -12px"><i class="i i-back"></i></button>
+          <h2>{{pickTitle}}</h2>
+        </div>
+        <div class="ml-sl">
+          <sc-for list="{{pickOpts}}" as="o" hint-placeholder-count="3">
+            <button class="r" onClick="{{o.pick}}"><i class="i {{o.icon}}"></i><span class="rb"><b>{{o.label}}</b></span></button>
+          </sc-for>
+        </div>
+      </sc-if>
+
+      <!-- quick reply -->
+      <sc-if value="{{sQuick}}" hint-placeholder-val="{{ false }}">
+        <div class="sheet-h"><div style="min-width: 0"><h2>{{quickTitle}}</h2><p class="t-small mute ell" style="margin-top: 4px">{{quickSub}}</p></div></div>
+        <textarea aria-label="Skriv et svar" class="inp" value="{{quickText}}" onChange="{{onQuick}}" placeholder="Skriv et svar" style="min-height: 104px"></textarea>
+        <button class="{{quickBtnCls}}" onClick="{{sendQuick}}" style="margin-top: 16px"><sc-if value="{{quickSending}}" hint-placeholder-val="{{ false }}"><i class="i i-refresh spin"></i></sc-if>Send</button>
+      </sc-if>
+
+      <!-- more -->
+      <sc-if value="{{sMore}}" hint-placeholder-val="{{ false }}">
+        <div class="sheet-h"><h2>Meldinger</h2></div>
+        <div class="ml-sl">
+          <button class="r" onClick="{{toggleSelect}}"><i class="i i-list"></i><span class="rb"><b>Velg samtaler</b></span></button>
+          <sc-if value="{{canMarkAll}}" hint-placeholder-val="{{ true }}"><button class="r" onClick="{{markAll}}"><i class="i i-checks"></i><span class="rb"><b>Merk alle som lest</b></span></button></sc-if>
+          <button class="r" onClick="{{toFolders}}"><i class="i i-filter"></i><span class="rb"><b>Mapper</b></span><span class="rv">{{folderVal}}</span><i class="i i-right chev"></i></button>
+          <button class="r" onClick="{{showArchive}}"><i class="i i-archive"></i><span class="rb"><b>Arkivert</b></span><span class="rv">{{archN}}</span><i class="i i-right chev"></i></button>
+          <button class="r" onClick="{{toSettings}}"><i class="i i-gear"></i><span class="rb"><b>Innstillinger</b></span><i class="i i-right chev"></i></button>
+        </div>
+      </sc-if>
+
+      <!-- folders -->
+      <sc-if value="{{sFolders}}" hint-placeholder-val="{{ false }}">
+        <div class="sheet-h" style="justify-content: flex-start; gap: 4px">
+          <button class="ib" onClick="{{openMore}}" aria-label="Tilbake" style="margin-left: -12px"><i class="i i-back"></i></button>
+          <h2>Mapper</h2>
+        </div>
+        <div class="ml-sl" role="radiogroup" aria-label="Mappe">
+          <sc-for list="{{folders}}" as="f" hint-placeholder-count="8">
+            <button class="r" role="radio" aria-checked="{{f.on}}" onClick="{{f.pick}}"><i class="i {{f.icon}}"></i><span class="rb"><b>{{f.label}}</b></span><sc-if value="{{f.n}}" hint-placeholder-val="{{ false }}"><span class="rv">{{f.n}}</span></sc-if><span class="{{f.rad}}"></span></button>
+          </sc-for>
+        </div>
+      </sc-if>
+
+      <!-- settings -->
+      <sc-if value="{{sSettings}}" hint-placeholder-val="{{ false }}">
+        <div class="sheet-h" style="justify-content: flex-start; gap: 4px">
+          <button class="ib" onClick="{{openMore}}" aria-label="Tilbake" style="margin-left: -12px"><i class="i i-back"></i></button>
+          <h2>Innstillinger</h2>
+        </div>
+        <div class="ml-sl">
+          <div class="r" style="cursor: default"><i class="i i-moon"></i><span class="rb"><b>Borte-modus</b><span>{{awaySub}}</span></span><button class="{{awayTgl}}" onClick="{{toggleAway}}" role="switch" aria-checked="{{awayStr}}" aria-label="Borte-modus"></button></div>
+          <sc-if value="{{awayForm}}" hint-placeholder-val="{{ false }}">
+            <div style="padding: 4px 18px 18px; display: flex; flex-direction: column; gap: 12px">
+              <div class="fld"><label for="ml-ad">Borte til og med</label><input id="ml-ad" class="inp" type="date" value="{{awayDay}}" onChange="{{onAwayDay}}"></div>
+              <div class="fld"><label for="ml-am">Autosvar</label><textarea id="ml-am" class="inp" maxlength="300" placeholder="Er på hytta – svarer når jeg er hjemme." style="min-height: 84px"></textarea></div>
+              <button class="{{awaySaveCls}}" onClick="{{awaySave}}">Slå på</button>
+            </div>
+          </sc-if>
+          <sc-for list="{{settingRows}}" as="s" hint-placeholder-count="3">
+            <div class="r" style="cursor: default"><i class="i {{s.icon}}"></i><span class="rb"><b>{{s.title}}</b><span>{{s.sub}}</span></span><button class="{{s.cls}}" onClick="{{s.toggle}}" role="switch" aria-checked="{{s.on}}" aria-label="{{s.title}}"></button></div>
+          </sc-for>
+        </div>
+      </sc-if>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"screenState":{"editor":"enum","options":["normal","laster","feil","tom"],"default":"normal"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = {
+      q: '', filter: 'alle', onlyMedia: false, days: null,
+      read: {}, unreadMark: {}, pinned: { kari: true }, muted: { ola: true }, archived: { erik: true, sofie: true }, snoozed: {}, deleted: {},
+      selecting: false, picked: {}, sheet: null, menuFor: null,
+      quickText: '', quickSending: false,
+      awayOn: false, awayForm: false, awayDay: '', receipts: true, online: true, autoArchive: false,
+      retrying: false, forceOk: false, toast: null, toastIcon: 'i-check', undoFn: null
+    };
+  }
+  componentWillUnmount() { clearTimeout(this.tt); clearTimeout(this.lp); clearTimeout(this.st); }
+  flash(msg, icon, undoFn) {
+    clearTimeout(this.tt);
+    this.setState({ toast: msg, toastIcon: icon || 'i-check', undoFn: undoFn || null });
+    this.tt = setTimeout(() => this.setState({ toast: null, undoFn: null }), 3200);
+  }
+  patch(key, id, val, extra) { const o = Object.assign({}, this.state[key]); o[id] = val; const s = Object.assign({}, extra || {}); s[key] = o; this.setState(s); return o; }
+  renderVals() {
+    const S = this.state;
+    const mode = S.forceOk ? 'normal' : (this.props.screenState ?? 'normal');
+    const ALL = [
+      { id: 'minnabo', official: true, name: 'MinNabo', kind: 'official', role: 'official', listing: 'Offisiell konto', t: 200, age: 0, msg: 'Slik får du svar raskere på oppdraget ditt', unread: 1, folders: [] },
+      { id: 'jonas', ini: 'JL', av: 'av-b', name: 'Jonas Lie', online: true, kind: 'need', role: 'client', listing: 'Fjerne snø fra taket', status: 'Nytt tilbud, ca. 1 200 kr', t: 99, age: 0, msg: 'Der kom tilbudet. Si fra om noe er uklart!', unread: 2, offer: true, folders: ['waitingMe'], media: true },
+      { id: 'grete', ini: 'GN', av: 'av-e', name: 'Grete Nilsen', online: true, kind: 'need', role: 'helper', listing: 'Sette opp ny iPad', status: 'Venter på deg', t: 96, age: 0, msg: 'Passer det en kveld i romjula?', unread: 1, typing: true, folders: ['waitingMe'] },
+      { id: 'kari', ini: 'KH', av: 'av-c', name: 'Kari Holm', online: true, kind: 'need', role: 'helper', listing: 'Måke innkjørsel', status: 'Avtalt lør 26. des', t: 90, age: 0, msg: 'Supert, sees i morgen kl. 10!', unread: 0, folders: ['agreed'], media: true },
+      { id: 'sander', ini: 'SB', av: 'av-f', name: 'Sander Berg', online: false, kind: 'need', role: 'client', listing: 'Fjerne snø fra taket', status: 'Nytt tilbud, ca. 1 400 kr', t: 88, age: 0, msg: 'Har sendt deg et tilbud. Tar med egen stige.', unread: 1, offer: true, folders: ['waitingMe'] },
+      { id: 'dugnad', grp: true, icon: 'i-users', name: 'Dugnad: skøytebane', kind: 'group', role: 'group', listing: 'Lør 2. jan kl. 11:00 · 12 deltakere', t: 86, age: 1, msg: 'Nora: Kan noen ta med en ekstra spade?', unread: 3, folders: [] },
+      { id: 'nora', ini: 'NS', av: 'av-g', name: 'Nora Sand', online: true, kind: 'offer', role: 'client', listing: 'Hundelufting og kattepass', status: 'Tilbud sendt, ca. 450 kr', t: 85, age: 1, mine: true, delivery: 'READ', msg: 'Fredag ettermiddag passer fint.', unread: 0, folders: ['waitingThem'] },
+      { id: 'thea', ini: 'TL', av: 'av-a', name: 'Thea Lund', online: false, kind: 'need', role: 'client', listing: 'Bære sofa til 3. etasje', status: 'Venter på svar', t: 80, age: 1, mine: true, delivery: 'READ', msg: 'Kunne du startet litt tidligere på dagen?', unread: 0, folders: ['waitingThem'], media: true },
+      { id: 'ola', ini: 'OB', av: 'av-d', name: 'Ola Bakken', online: false, kind: 'need', role: 'helper', listing: 'Montere garderobeskap', status: 'Tilbud sendt, ca. 500 kr', t: 78, age: 1, mine: true, delivery: 'DELIVERED', msg: 'Jeg har eget verktøy.', unread: 0, draft: 'Jeg kan ta med ekstra skruer hvis', folders: ['waitingThem'] },
+      { id: 'per', ini: 'PK', av: 'av-e', name: 'Per Kristiansen', online: false, kind: 'need', role: 'client', listing: 'Måke oppkjørselen i vinter', status: 'Ber om forskudd', t: 74, age: 2, msg: 'Kan du vippse 500 kr i forskudd, så kommer jeg?', unread: 1, warn: true, folders: ['waitingMe', 'requests', 'suspicious'] },
+      { id: 'jule', grp: true, icon: 'i-selskap', name: 'Julegrøt på Fåberg', kind: 'group', role: 'group', listing: 'Ferdig · chatten stenger 30. des', t: 60, age: 4, msg: 'Thea: Takk for en koselig kveld!', unread: 0, folders: [] },
+      { id: 'sofie', ini: 'SN', av: 'av-g', name: 'Sofie Nygård', online: false, kind: 'offer', role: 'client', listing: 'Flyttevask av 3-roms', status: 'Fullført', t: 40, age: 11, msg: 'Takk for sist, og lykke til i den nye leiligheten!', unread: 0, folders: ['done'], media: true },
+      { id: 'erik', ini: 'EM', av: 'av-b', name: 'Erik Moen', online: false, kind: 'need', role: 'helper', listing: 'Snørydding med fres', status: 'Fullført', t: 10, age: 53, mine: true, delivery: 'READ', msg: 'Takk for i vinter!', unread: 0, folders: ['done'] }
+    ];
+    const MSGS = [
+      { conv: 'jonas', text: 'Der kom tilbudet. Si fra om noe er uklart!', when: '09:27' },
+      { conv: 'jonas', text: 'Taket er ca. 80 kvadrat, så det tar et par timer', when: 'I går' },
+      { conv: 'sander', text: 'Har sendt deg et tilbud. Tar med egen stige.', when: '08:02' },
+      { conv: 'kari', text: 'Spaden står i boden ved garasjen', when: 'I går' },
+      { conv: 'thea', text: 'Kunne du startet litt tidligere på dagen?', when: 'I går', mine: true },
+      { conv: 'grete', text: 'Passer det en kveld i romjula?', when: '09:05' },
+      { conv: 'sofie', text: 'Takk for sist, og lykke til i den nye leiligheten!', when: '14. des' }
+    ];
+    const live = ALL.filter((c) => !S.deleted[c.id]);
+    const isUnread = (c) => !!S.unreadMark[c.id] || (c.unread > 0 && !S.read[c.id]);
+    const arch = (c) => !!S.archived[c.id];
+    const snz = (c) => !!S.snoozed[c.id];
+    const convs = live.filter((c) => !arch(c));
+    const awake = convs.filter((c) => !snz(c));
+    const archivedList = live.filter(arch);
+    const inFolder = (f, c) => (f === 'snoozed' ? snz(c) : f === 'client' || f === 'helper' ? c.role === f : c.folders.indexOf(f) >= 0 && (f !== 'waitingMe' || isUnread(c)));
+    const count = (f) => (f === 'snoozed' ? convs.filter(snz).length : awake.filter((c) => inFolder(f, c)).length);
+    const unreadN = awake.filter(isUnread).length;
+    const needle = S.q.trim().toLowerCase();
+    const F = S.filter;
+    const MAIN = ['alle', 'uleste', 'need', 'offer', 'group'];
+    const adv = MAIN.indexOf(F) < 0;
+    const base = F === 'arkiv' ? archivedList : F === 'snoozed' ? convs : awake;
+    const ok = mode === 'normal' || mode === 'tom';
+    const list = mode !== 'normal' ? [] : base.filter((c) => {
+      if (c.official && F !== 'alle' && F !== 'uleste') return false;
+      if (c.official && S.selecting) return false;
+      if (F === 'uleste' && !isUnread(c)) return false;
+      if ((F === 'need' || F === 'offer' || F === 'group') && c.kind !== F) return false;
+      if (adv && F !== 'arkiv' && !inFolder(F, c)) return false;
+      if (S.onlyMedia && !c.media) return false;
+      if (S.days && c.age > S.days) return false;
+      return !needle || (c.name + ' ' + c.listing + ' ' + c.msg).toLowerCase().indexOf(needle) >= 0;
+    }).sort((a, b) => (b.official ? 1 : 0) - (a.official ? 1 : 0) || (S.pinned[b.id] ? 1 : 0) - (S.pinned[a.id] ? 1 : 0) || b.t - a.t);
+
+    const R = {};
+    ALL.forEach((c) => {
+      const ix = list.indexOf(c), u = isUnread(c), n = Math.max(c.unread, 1);
+      const open = (e) => { if (e && e.preventDefault) e.preventDefault(); clearTimeout(this.lp); if (!S.selecting) this.setState({ sheet: 'menu', menuFor: c.id }); };
+      R[c.id] = {
+        show: ix >= 0, ord: 'order: ' + Math.max(ix, 0),
+        cls: 'ml-cv' + (u ? ' unread' : ''), tCls: 'ml-t' + (u ? ' u' : ''),
+        unread: u, n: String(n), pinned: !!S.pinned[c.id] || !!c.official, muted: !!S.muted[c.id],
+        tk: 'i ' + (c.delivery === 'READ' && S.receipts ? 'i-checks ml-read' : c.delivery === 'DELIVERED' ? 'i-checks' : 'ml-tk1'),
+        selCls: 'ml-sel' + (S.picked[c.id] ? ' on' : ''), opt: !S.selecting,
+        aria: c.name + ', ' + c.listing + (c.status ? ', ' + c.status : '') + '. ' + (c.typing ? 'skriver' : (c.mine ? 'Du: ' : '') + c.msg) + (u ? '. ' + n + (n === 1 ? ' ulest' : ' uleste') : '') + (S.selecting ? (S.picked[c.id] ? ', valgt' : ', ikke valgt') : '. Hold inne for valg'),
+        down: (e) => { this.px = e.clientX; this.long = false; clearTimeout(this.lp); this.lp = setTimeout(() => { this.long = true; if (!this.state.selecting) this.setState({ sheet: 'menu', menuFor: c.id }); }, 500); },
+        up: (e) => { clearTimeout(this.lp); const dx = e.clientX - (this.px == null ? e.clientX : this.px); this.px = null; if (dx < -50 && !S.selecting) { this.long = true; this.setState({ sheet: 'menu', menuFor: c.id }); } },
+        cancel: () => clearTimeout(this.lp),
+        menu: open,
+        click: (e) => {
+          if (this.long || S.selecting) {
+            e.preventDefault(); this.long = false;
+            if (S.selecting) this.patch('picked', c.id, !S.picked[c.id]);
+          }
+        }
+      };
+    });
+
+    const faces = awake.filter((c) => !c.grp && !c.official && !c.warn).sort((a, b) => (b.online ? 1 : 0) - (a.online ? 1 : 0) || b.t - a.t).slice(0, 8).map((c) => ({
+      ini: c.ini, av: c.av, first: c.name.split(' ')[0], online: c.online && S.online, href: 'Chat.dc.html',
+      aria: c.name + (c.online && S.online ? ', aktiv nå' : '')
+    }));
+
+    const hits = needle && mode === 'normal' ? MSGS.filter((m) => m.text.toLowerCase().indexOf(needle) >= 0 && !arch(ALL.find((c) => c.id === m.conv))).map((m) => {
+      const c = ALL.find((x) => x.id === m.conv);
+      const full = (m.mine ? 'Du: ' : '') + m.text;
+      const i = full.toLowerCase().indexOf(needle), from = Math.max(0, i - 24);
+      return { ini: c.ini, av: c.av, name: c.name, when: m.when, aria: c.name + ': ' + full, pre: (from ? '…' : '') + full.slice(from, i), hit: full.slice(i, i + needle.length), post: full.slice(i + needle.length) };
+    }) : [];
+
+    const CH = [{ f: 'alle', label: 'Alle' }, { f: 'uleste', label: 'Uleste', n: mode === 'normal' ? unreadN : 0 }, { f: 'need', label: 'Oppdrag' }, { f: 'offer', label: 'Tilbyr hjelp' }, { f: 'group', label: 'Grupper' }];
+    const FOLD = [
+      { f: 'waitingMe', label: 'Venter på deg', icon: 'i-hourglass' }, { f: 'waitingThem', label: 'Venter på svar', icon: 'i-clock' },
+      { f: 'client', label: 'Mine oppdrag', icon: 'i-clip' }, { f: 'helper', label: 'Jeg hjelper', icon: 'i-hand' },
+      { f: 'requests', label: 'Forespørsler', icon: 'i-mail' }, { f: 'suspicious', label: 'Mistenkelig', icon: 'i-alert' },
+      { f: 'agreed', label: 'Avtalt', icon: 'i-check' }, { f: 'done', label: 'Fullført', icon: 'i-award' }, { f: 'snoozed', label: 'Slumrer', icon: 'i-moon' }
+    ];
+    const advF = F === 'arkiv' ? null : FOLD.find((x) => x.f === F);
+    const EMPTY = {
+      waitingMe: 'Ingen venter på deg', waitingThem: 'Du venter ikke på noen', agreed: 'Ingen avtaler her', done: 'Ingen fullførte ennå',
+      requests: 'Ingen forespørsler', suspicious: 'Ingenting mistenkelig', snoozed: 'Ingen slumrer', client: 'Ingen samtaler om dine oppdrag',
+      helper: 'Ingen samtaler der du hjelper', arkiv: 'Arkivet er tomt', need: 'Ingen samtaler om oppdrag', offer: 'Ingen samtaler om «Tilbyr hjelp»', group: 'Ingen gruppechatter'
+    };
+    const none = ok && list.length === 0;
+    const emptySearch = none && !!needle && !hits.length;
+    const emptyState = none && !needle;
+    let emptyTitle = 'Ingen samtaler ennå', emptySub = '', emptyIcon = 'i-msg';
+    if (F === 'uleste') { emptyTitle = 'Alt er lest'; emptyIcon = 'i-checks'; }
+    else if (F === 'group') { emptyTitle = EMPTY.group; emptySub = 'Svar «Kommer» på et arrangement for å bli med.'; emptyIcon = 'i-users'; }
+    else if (F === 'arkiv') { emptyTitle = EMPTY.arkiv; emptyIcon = 'i-archive'; }
+    else if (F !== 'alle') emptyTitle = EMPTY[F];
+    else emptySub = 'Send en melding på et oppdrag for å starte.';
+
+    const pickedIds = Object.keys(S.picked).filter((k) => S.picked[k]);
+    const bulk = (key, icon) => {
+      const o = Object.assign({}, S[key]); pickedIds.forEach((id) => { o[id] = true; });
+      const st = { selecting: false, picked: {} }; st[key] = o; this.setState(st);
+      this.flash(pickedIds.length === 1 ? '1 samtale oppdatert' : pickedIds.length + ' samtaler oppdatert', icon);
+    };
+    const mc = S.menuFor ? ALL.find((c) => c.id === S.menuFor) : null;
+    const close = (extra) => this.setState(Object.assign({ sheet: null }, extra || {}));
+    const sh = S.sheet;
+    const TITLES = { menu: mc ? mc.name : '', mute: 'Demp varsler', snooze: 'Minn meg på', quick: 'Svar', more: 'Meldinger', folders: 'Mapper', settings: 'Innstillinger' };
+    const muteOpts = mc && S.muted[mc.id]
+      ? [{ label: 'Slå på varsler', icon: 'i-bell', pick: () => { this.patch('muted', mc.id, false); close(); this.flash('Varsler er på', 'i-bell'); } }]
+      : [['1 time', 'i-clock'], ['Til i morgen', 'i-sun'], ['Alltid', 'i-moon']].map((o) => ({ label: o[0], icon: o[1], pick: () => { this.patch('muted', mc.id, true); close(); this.flash('Varsler er dempet', 'ml-off'); } }));
+    const snoozeOpts = [['Om en time', 'i-clock'], ['I morgen kl. 08', 'i-sun'], ['Neste uke', 'i-cal']].map((o) => ({ label: o[0], icon: o[1], pick: () => { this.patch('snoozed', mc.id, true); close(); this.flash('Kommer tilbake som ulest', 'i-clock'); } }));
+    const navUnread = mode === 'normal' ? unreadN : 0;
+    const showLists = mode === 'normal' && !needle && !S.selecting;
+
+    return {
+      R,
+      selecting: S.selecting,
+      toggleSelect: () => this.setState({ selecting: !S.selecting, picked: {}, sheet: null }),
+      q: S.q, hasQ: S.q.length > 0,
+      onQ: (e) => this.setState({ q: e.target.value }), clearQ: () => this.setState({ q: '' }),
+      refine: [['media', 'Har bilder', S.onlyMedia], ['7', 'Siste uke', S.days === 7], ['30', 'Siste måned', S.days === 30]].map((r) => ({
+        label: r[1], cls: 'chip' + (r[2] ? ' on' : ''), on: r[2] ? 'true' : 'false',
+        pick: () => (r[0] === 'media' ? this.setState({ onlyMedia: !S.onlyMedia }) : this.setState({ days: S.days === +r[0] ? null : +r[0] }))
+      })),
+      showFaces: showLists && F === 'alle', faces,
+      showChips: mode === 'normal' && !needle && F !== 'arkiv',
+      inArchive: mode === 'normal' && !needle && F === 'arkiv',
+      showArchRow: showLists && F === 'alle' && archivedList.length > 0,
+      archAria: 'Arkivert, ' + archivedList.length + (archivedList.length === 1 ? ' samtale' : ' samtaler'),
+      filters: CH.map((ch) => ({
+        label: ch.label, n: ch.n ? String(ch.n) : '', on: F === ch.f ? 'true' : 'false', cls: 'chip' + (F === ch.f ? ' on' : ''),
+        aria: ch.n ? ch.label + ', ' + ch.n + ' uleste' : ch.label, pick: () => this.setState({ filter: ch.f })
+      })),
+      advChip: adv && advF ? advF.label : '', advAria: adv && advF ? advF.label + '. Fjern filteret' : '',
+      showHits: hits.length > 0, hits, hitHead: hits.length === 1 ? '1 melding' : hits.length + ' meldinger', hasRows: list.length > 0,
+      loading: mode === 'laster', skeletons: [1, 2, 3, 4, 5], error: mode === 'feil',
+      retryLabel: S.retrying ? 'Prøver …' : 'Prøv igjen',
+      retry: () => { this.setState({ retrying: true }); clearTimeout(this.st); this.st = setTimeout(() => this.setState({ retrying: false, forceOk: true }), 1200); },
+      emptySearch, emptyState, emptyTitle, emptySub, emptyIcon,
+      emptyFind: emptyState && F === 'alle', emptyShowAll: emptyState && F !== 'alle' && F !== 'arkiv', showAll: () => this.setState({ filter: 'alle' }),
+      pickedLabel: pickedIds.length === 0 ? 'Velg samtaler' : pickedIds.length + ' valgt', noPicked: pickedIds.length === 0,
+      bulkRead: () => bulk('read', 'i-checks'), bulkMute: () => bulk('muted', 'ml-off'), bulkArchive: () => bulk('archived', 'i-archive'),
+      navCount: navUnread ? String(navUnread) : '', navAria: navUnread ? 'Meldinger, ' + navUnread + ' uleste' : 'Meldinger',
+      toast: S.toast, toastIcon: S.toastIcon, toastUndo: !!S.undoFn,
+      undo: () => { clearTimeout(this.tt); if (S.undoFn) S.undoFn(); this.setState({ toast: null, undoFn: null }); },
+
+      sheetOpen: !!sh, sheetTitle: TITLES[sh] || '', closeSheet: () => close(),
+      sMenu: sh === 'menu' && !!mc, sPick: (sh === 'mute' || sh === 'snooze') && !!mc, sQuick: sh === 'quick' && !!mc,
+      sMore: sh === 'more', sFolders: sh === 'folders', sSettings: sh === 'settings',
+      pickTitle: sh === 'snooze' ? 'Minn meg på' : 'Demp varsler', pickOpts: !mc ? [] : sh === 'snooze' ? snoozeOpts : muteOpts,
+      backToMenu: () => this.setState({ sheet: 'menu' }),
+      toMute: () => this.setState({ sheet: 'mute' }), toSnooze: () => this.setState({ sheet: 'snooze' }),
+      menu: mc ? {
+        name: mc.name, listing: mc.listing, ini: mc.ini || '', av: mc.av || '', icon: mc.icon || 'i-users',
+        isOfficial: !!mc.official, isGrp: !!mc.grp, isPerson: !mc.grp && !mc.official,
+        full: !mc.official, canReply: !mc.official, offer: !!mc.offer,
+        readLabel: isUnread(mc) ? 'Merk som lest' : 'Merk som ulest', readIcon: isUnread(mc) ? 'i-checks' : 'i-mail',
+        pinLabel: S.pinned[mc.id] ? 'Løsne' : 'Fest øverst', archLabel: arch(mc) ? 'Flytt til innboksen' : 'Arkiver',
+        muteLabel: S.muted[mc.id] ? 'Varsler er dempet' : 'Demp varsler'
+      } : { name: '', listing: '', ini: '', av: '', icon: 'i-users', isOfficial: false, isGrp: false, isPerson: true, full: true, canReply: true, offer: false, readLabel: '', readIcon: 'i-checks', pinLabel: '', archLabel: '', muteLabel: '' },
+      menuReply: () => this.setState({ sheet: 'quick', quickText: '' }),
+      menuRead: () => {
+        const id = S.menuFor, u = isUnread(mc);
+        const r = Object.assign({}, S.read), m = Object.assign({}, S.unreadMark);
+        if (u) { r[id] = true; m[id] = false; } else { m[id] = true; }
+        close({ read: r, unreadMark: m }); this.flash(u ? 'Merket som lest' : 'Merket som ulest', u ? 'i-checks' : 'i-mail');
+      },
+      menuPin: () => { const on = !S.pinned[S.menuFor]; this.patch('pinned', S.menuFor, on, { sheet: null }); this.flash(on ? 'Festet øverst' : 'Løsnet', 'i-pinned'); },
+      menuArchive: () => {
+        const id = S.menuFor, on = !S.archived[id];
+        this.patch('archived', id, on, { sheet: null });
+        this.flash(on ? 'Arkivert' : 'Flyttet til innboksen', 'i-archive', () => this.patch('archived', id, !on));
+      },
+      menuBlock: () => { const n = mc ? mc.name.split(' ')[0] : ''; close(); this.flash(n + ' er blokkert', 'i-ban'); },
+      menuDelete: () => { const id = S.menuFor; this.patch('deleted', id, true, { sheet: null }); this.flash('Samtalen er slettet', 'i-trash', () => this.patch('deleted', id, false)); },
+      quickTitle: mc ? 'Svar ' + (mc.grp ? 'gruppen' : mc.name.split(' ')[0]) : '', quickSub: mc ? mc.msg : '',
+      quickText: S.quickText, onQuick: (e) => this.setState({ quickText: e.target.value }),
+      quickBtnCls: 'b b-ink b-full' + (S.quickText.trim() ? '' : ' off'), quickSending: S.quickSending,
+      sendQuick: () => {
+        if (!S.quickText.trim() || S.quickSending) return;
+        this.setState({ quickSending: true }); clearTimeout(this.st);
+        this.st = setTimeout(() => { this.setState({ quickSending: false, sheet: null, quickText: '' }); this.flash('Sendt', 'i-send'); }, 900);
+      },
+      openMore: () => this.setState({ sheet: 'more' }),
+      canMarkAll: mode === 'normal' && unreadN > 0,
+      markAll: () => { const prev = S.read, prevM = S.unreadMark, r = Object.assign({}, S.read); awake.forEach((c) => { r[c.id] = true; }); this.setState({ read: r, unreadMark: {}, sheet: null }); this.flash('Alt er merket som lest', 'i-checks', () => this.setState({ read: prev, unreadMark: prevM })); },
+      toFolders: () => this.setState({ sheet: 'folders' }), folderVal: adv && advF ? advF.label : '',
+      showArchive: () => this.setState({ filter: 'arkiv', sheet: null, q: '' }), archN: String(archivedList.length),
+      toSettings: () => this.setState({ sheet: 'settings' }),
+      folders: FOLD.map((x) => ({ label: x.label, icon: x.icon, n: count(x.f) ? String(count(x.f)) : '', on: F === x.f ? 'true' : 'false', rad: 'rad' + (F === x.f ? ' on' : ''), pick: () => this.setState({ filter: x.f, sheet: null }) })),
+      awayTgl: 'tgl' + (S.awayOn || S.awayForm ? ' on' : ''), awayStr: S.awayOn || S.awayForm ? 'true' : 'false',
+      awaySub: S.awayOn ? 'Borte til 2. jan' : 'Naboer får et autosvar', awayForm: S.awayForm && !S.awayOn,
+      toggleAway: () => { if (S.awayOn) { this.setState({ awayOn: false, awayForm: false, awayDay: '' }); this.flash('Borte-modus er av'); } else this.setState({ awayForm: !S.awayForm }); },
+      awayDay: S.awayDay, onAwayDay: (e) => this.setState({ awayDay: e.target.value }),
+      awaySaveCls: 'b b-ink b-sm' + (S.awayDay ? '' : ' off'),
+      awaySave: () => { if (!S.awayDay) return; this.setState({ awayOn: true, awayForm: false }); this.flash('Borte-modus er på', 'i-moon'); },
+      settingRows: [
+        { k: 'receipts', icon: 'i-checks', title: 'Lesebekreftelser', sub: 'Vis når du har lest' },
+        { k: 'online', icon: 'i-eye', title: 'Vis når jeg er aktiv', sub: 'Andre ser «aktiv nå»' },
+        { k: 'autoArchive', icon: 'i-archive', title: 'Arkiver gamle samtaler', sub: '30 dager etter avsluttet oppdrag' }
+      ].map((s) => ({ title: s.title, sub: s.sub, icon: s.icon, on: S[s.k] ? 'true' : 'false', cls: 'tgl' + (S[s.k] ? ' on' : ''), toggle: () => { const o = {}; o[s.k] = !S[s.k]; this.setState(o); this.flash('Lagret'); } }))
+    };
+  }
+}
+</script>
+</body>
+</html>

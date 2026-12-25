@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>MinNabo 2027 – Sesongsjekk</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mn27.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&amp;family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E6E6E1}
+a{color:#0A1740}a:hover{color:#065C8F}
+.ss-dot{width:6px;height:6px;border-radius:50%;background:var(--lime-d);flex:none}
+.ss-dot.off{display:none}
+.ss-ring{position:relative;width:56px;height:56px;flex:none;display:grid;place-items:center}
+.ss-ring svg{position:absolute;inset:0}
+.ss-ring b{position:relative;font:600 14px/1 var(--fb);letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.ss-ring .ss-ok{position:relative;width:22px;height:22px;color:var(--ink)}
+.ss-row{display:flex;align-items:center;gap:6px;padding:10px 14px 10px 6px;min-height:72px}
+.group .ss-row + .ss-row{box-shadow:inset 0 1px 0 var(--line2)}
+.ss-chk{width:44px;height:44px;display:grid;place-items:center;border:0;background:none;padding:0;cursor:pointer;flex:none}
+.ss-b{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.ss-t{font:600 16px/1.3 var(--fb);letter-spacing:-.01em}
+.ss-t.done{color:var(--mute);text-decoration:line-through;text-decoration-thickness:1px;font-weight:500}
+.ss-why{font:400 14px/1.35 var(--fb);color:var(--mute)}
+.ss-help{flex:none;font-size:14px;padding:0 4px}
+</style>
+</helmet>
+<div class="phone" style="width: 390px; height: 844px">
+  <div class="scroll">
+    <header class="navbar">
+      <a class="ib" href="Fellesskap.dc.html" aria-label="Tilbake"><i class="i i-back"></i></a>
+      <h1 class="title" style="margin: 0">Sesongsjekk</h1>
+      <span></span>
+    </header>
+
+    <div class="px" style="padding-top: 10px">
+      <div class="seg" role="tablist" aria-label="Sesong">
+        <sc-for list="{{seasons}}" as="s" hint-placeholder-count="4">
+          <button class="{{s.cls}}" role="tab" aria-selected="{{s.sel}}" aria-label="{{s.a11y}}" onClick="{{s.pick}}"><span class="{{s.dotCls}}" aria-hidden="true"></span>{{s.label}}</button>
+        </sc-for>
+      </div>
+    </div>
+
+    <div class="px" style="margin-top: 16px">
+      <div class="card" style="display: flex; align-items: center; gap: 16px; padding: 16px 18px">
+        <div class="ss-ring" role="img" aria-label="{{progress}}">
+          <svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true">
+            <circle cx="28" cy="28" r="24" fill="none" stroke="#E8E8E3" stroke-width="5"></circle>
+            <circle cx="28" cy="28" r="24" fill="none" stroke="#0A1740" stroke-width="5" stroke-linecap="round" stroke-dasharray="{{dash}}" stroke-opacity="{{ringOp}}" transform="rotate(-90 28 28)"></circle>
+          </svg>
+          <sc-if value="{{notAllDone}}" hint-placeholder-val="{{ true }}"><b>{{ratio}}</b></sc-if>
+          <sc-if value="{{allDone}}" hint-placeholder-val="{{ false }}"><i class="i i-check ss-ok"></i></sc-if>
+        </div>
+        <div class="grow">
+          <div class="t-title">{{heroTitle}}</div>
+          <div class="t-small mute" style="margin-top: 3px">{{heroSub}}</div>
+        </div>
+      </div>
+    </div>
+
+    <section style="margin-top: 30px" aria-labelledby="h-list">
+      <div class="sec"><h2 id="h-list">{{listTitle}}</h2></div>
+      <div class="px"><div class="group">
+        <sc-for list="{{tasks}}" as="t" hint-placeholder-count="4">
+          <div class="ss-row">
+            <button class="ss-chk" role="checkbox" aria-checked="{{t.checked}}" aria-label="{{t.a11y}}" onClick="{{t.toggle}}"><span class="{{t.chkCls}}"><i class="i i-check"></i></span></button>
+            <div class="ss-b">
+              <span class="{{t.titleCls}}">{{t.title}}</span>
+              <span class="ss-why">{{t.why}}</span>
+            </div>
+            <sc-if value="{{t.open}}" hint-placeholder-val="{{ true }}">
+              <a class="tlink ss-help" href="LeggUt.dc.html" aria-label="{{t.helpA11y}}">Få hjelp</a>
+            </sc-if>
+          </div>
+        </sc-for>
+      </div></div>
+    </section>
+
+    <p class="paynote px" style="margin-top: 16px"><i class="i i-info"></i>«Få hjelp» fyller ut et oppdrag for deg i Legg ut.</p>
+    <div class="pad-tab"></div>
+  </div>
+
+  <sc-if value="{{toast}}" hint-placeholder-val="{{ false }}">
+    <div class="toast" role="status"><i class="i i-check"></i><span class="grow">{{toast}}</span></div>
+  </sc-if>
+
+  <nav class="tabbar" aria-label="Hovedmeny">
+    <a href="Hjem.dc.html"><span class="ti"><i class="i i-home"></i></span>Hjem</a>
+    <a href="Fellesskap.dc.html" class="on" aria-current="page"><span class="ti"><i class="i i-users"></i></span>Fellesskap</a>
+    <a href="LeggUtValg.dc.html" aria-label="Legg ut"><span class="plus"><i class="i i-plus"></i></span></a>
+    <a href="Meldinger.dc.html" aria-label="Meldinger, 6 uleste"><span class="ti"><i class="i i-msg"></i><b class="bd">6</b></span>Meldinger</a>
+    <a href="Meg.dc.html"><span class="ti"><span class="me">MH</span></span>Meg</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    // 25. desember: vinter (desember–februar)
+    this.state = { season: 'VINTER', done: { 'vin-sno': true }, toast: '' };
+  }
+  componentWillUnmount() { clearTimeout(this._t); }
+  flash(msg) { clearTimeout(this._t); this.setState({ toast: msg }); this._t = setTimeout(() => this.setState({ toast: '' }), 2600); }
+  renderVals() {
+    const s = this.state, NOW = 'VINTER';
+    const TASKS = {
+      VAR: [
+        ['var-renner', 'Rense takrenner', 'Løv og grus tetter rennene.'],
+        ['var-vindu', 'Vaske vinduer', 'Vintersalt gjør dem matte.'],
+        ['var-hage', 'Rake plenen', 'Gir lys og luft til graset.'],
+        ['var-sykkel', 'Gjøre sykkelen klar', 'Kjede, bremser og dekk.'],
+        ['var-bort', 'Kjøre bort hageavfall', 'Gjenbruksstasjonen har vårtider.']
+      ],
+      SOMMER: [
+        ['som-plen', 'Klippe plenen', 'Hver uke i vekstsesongen.'],
+        ['som-maling', 'Male eller beise huset', 'Tørt og varmt vær er best.'],
+        ['som-husvakt', 'Husvakt i ferien', 'Vanning, post og et tent lys.'],
+        ['som-terrasse', 'Olje terrassen', 'Treverket tåler vinteren bedre.']
+      ],
+      HOST: [
+        ['host-lov', 'Rake løv', 'Vått løv kveler plenen.'],
+        ['host-ved', 'Bære inn ved', 'Tørr ved før frosten.'],
+        ['host-renner', 'Rense takrenner', 'Løvet faller i oktober.'],
+        ['host-hagemobler', 'Sette bort hagemøbler', 'Snø og is ødelegger dem.'],
+        ['host-dekk', 'Skifte til vinterdekk', 'Før første snø, ikke etter.']
+      ],
+      VINTER: [
+        ['vin-sno', 'Måke snø', 'Før snøen blir tung og våt.'],
+        ['vin-tak', 'Måke snø av taket', 'Tung snø kan skade taket.'],
+        ['vin-stro', 'Strø trapp og innkjørsel', 'Mindre fare for fall.'],
+        ['vin-handling', 'Handlehjelp når det er glatt', 'Spør heller enn å gå på isen.']
+      ]
+    };
+    const LABELS = { VAR: 'Vår', SOMMER: 'Sommer', HOST: 'Høst', VINTER: 'Vinter' };
+    const DEF = { VAR: 'våren', SOMMER: 'sommeren', HOST: 'høsten', VINTER: 'vinteren' };
+    const list = TASKS[s.season];
+    const count = list.filter((t) => s.done[t[0]]).length;
+    const all = count === list.length;
+    const C = 2 * Math.PI * 24;
+    const tasks = list.map(([id, title, why]) => {
+      const ticked = !!s.done[id];
+      return {
+        title, why,
+        titleCls: 'ss-t' + (ticked ? ' done' : ''),
+        checked: ticked ? 'true' : 'false', chkCls: 'chk' + (ticked ? ' on' : ''),
+        a11y: title + (ticked ? ', gjort' : ', ikke gjort'), helpA11y: 'Få hjelp: ' + title,
+        open: !ticked,
+        toggle: () => {
+          const done = { ...this.state.done, [id]: !this.state.done[id] };
+          this.setState({ done });
+          if (!ticked && list.every((t) => done[t[0]])) this.flash('Huset er klart for ' + DEF[s.season]);
+        }
+      };
+    });
+    const cap = DEF[s.season].charAt(0).toUpperCase() + DEF[s.season].slice(1);
+    return {
+      seasons: ['VAR', 'SOMMER', 'HOST', 'VINTER'].map((k) => ({
+        label: LABELS[k], a11y: LABELS[k] + (k === NOW ? ', nå' : ''), dotCls: 'ss-dot' + (k === NOW ? '' : ' off'),
+        cls: s.season === k ? 'on' : '', sel: s.season === k ? 'true' : 'false', pick: () => this.setState({ season: k })
+      })),
+      heroTitle: cap + ' i Lillehammer',
+      heroSub: all ? 'Alt er gjort. Godt jobbet!' : count + ' av ' + list.length + ' gjort',
+      listTitle: s.season === NOW ? 'Lurt å gjøre nå' : 'Lurt å gjøre om ' + DEF[s.season],
+      progress: count + ' av ' + list.length + ' gjort', ratio: count + '/' + list.length,
+      dash: (count === 0 ? 0.01 : (C * count) / list.length).toFixed(1) + ' ' + C.toFixed(1),
+      ringOp: count === 0 ? '0' : '1',
+      allDone: all, notAllDone: !all,
+      tasks, toast: s.toast
+    };
+  }
+}
+</script>
+</body>
+</html>

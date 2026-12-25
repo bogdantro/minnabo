@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>MinNabo 2027 – AvtaltSum</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mn27.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&amp;family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E6E6E1}
+a{color:#0A1740}a:hover{color:#065C8F}
+.as-hero{padding:24px 22px 22px;display:flex;flex-direction:column}
+.as-row{width:100%;display:flex;flex-direction:column;gap:10px;padding:16px;background:none;border:0;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.as-p + .as-p{box-shadow:inset 0 1px 0 var(--line2)}
+.as-bar{height:3px;border-radius:2px;background:var(--fill2);overflow:hidden}
+.as-bar i{display:block;height:100%;border-radius:2px;background:var(--ink);animation:growW .9s .15s var(--ease) both}
+.as-bar i.over{background:#D08700}
+.as-warn{color:var(--warn);font-weight:600}
+.as-jobs{padding:0 16px 10px 60px;display:flex;flex-direction:column}
+.as-job{display:flex;justify-content:space-between;gap:12px;padding:10px 0;font:400 14px/1.35 var(--fb)}
+.as-job + .as-job{box-shadow:inset 0 1px 0 var(--line2)}
+.as-job b{font-weight:600;white-space:nowrap}
+.as-job em{display:block;font-style:normal;font-size:12.5px;color:var(--mute);margin-top:2px}
+@media (prefers-reduced-motion: reduce){.as-bar i{animation:none}}
+</style>
+</helmet>
+<div class="phone" style="width: 390px; height: 844px">
+  <div class="scroll">
+    <header class="navbar">
+      <a class="ib" href="MineAvtaler.dc.html" aria-label="Tilbake"><i class="i i-back"></i></a>
+      <div class="title">Avtalt sum i år</div>
+      <button class="ib" onClick="{{openInfo}}" aria-label="Om tallene og skatt"><i class="i i-info"></i></button>
+    </header>
+
+    <div class="px" style="padding-top: 10px">
+      <sc-if value="{{loading}}" hint-placeholder-val="{{ false }}">
+        <div class="col" style="gap: 12px" aria-busy="true" aria-label="Laster">
+          <div class="sk" style="height: 150px; border-radius: 22px"></div>
+          <div class="sk" style="height: 230px; border-radius: 22px; margin-top: 30px"></div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{error}}" hint-placeholder-val="{{ false }}">
+        <div class="empty" style="padding-top: 72px">
+          <div class="ei"><i class="i i-wifioff"></i></div>
+          <h2 class="t-h3">Noe gikk galt</h2>
+          <p class="t-small mute">Vi fikk ikke kontakt. Prøv igjen om litt.</p>
+          <button class="b b-white b-sm" style="margin-top: 6px" onClick="{{retry}}"><i class="i {{retryIcon}}"></i>{{retryLabel}}</button>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{content}}" hint-placeholder-val="{{ true }}">
+        <div class="card dark as-hero au">
+          <span class="t-cap" style="color: rgba(255,255,255,.66)">Avtalt på fullførte jobber</span>
+          <span class="t-num" style="font-size: 52px; line-height: 1; margin-top: 14px">{{total}}</span>
+          <span class="t-small" style="color: #B8EE3C; margin-top: 12px">{{jobs}}</span>
+        </div>
+        <p class="paynote" style="margin-top: 14px"><i class="i i-shield"></i>Pris og betaling avtales direkte mellom dere. MinNabo håndterer ikke betaling.</p>
+      </sc-if>
+    </div>
+
+    <sc-if value="{{content}}" hint-placeholder-val="{{ true }}">
+      <section class="au d2" style="margin-top: 30px" aria-labelledby="as-h-p">
+        <div class="sec"><h2 id="as-h-p">Per oppdragsgiver</h2></div>
+        <div class="px">
+          <sc-if value="{{hasPeople}}" hint-placeholder-val="{{ true }}">
+            <div class="group">
+              <sc-for list="{{people}}" as="p" hint-placeholder-count="3">
+                <div class="as-p">
+                  <button class="as-row" onClick="{{p.toggle}}" aria-expanded="{{p.exp}}" aria-label="{{p.aria}}">
+                    <span class="row-c" style="gap: 12px; width: 100%">
+                      <span class="av s32 {{p.avc}}">{{p.ini}}</span>
+                      <span class="grow t-title ell">{{p.name}}</span>
+                      <span style="font: 600 15px/1 'Figtree', sans-serif; white-space: nowrap">{{p.kr}}</span>
+                      <i class="i {{p.chev}} s18" style="color: #9095A3"></i>
+                    </span>
+                    <span style="padding-left: 44px; width: 100%; display: flex; flex-direction: column; gap: 8px">
+                      <span class="as-bar" aria-hidden="true"><i class="{{p.barCls}}" style="width: 10px; {{p.fill}}"></i></span>
+                      <span class="{{p.leftCls}}">{{p.left}}</span>
+                    </span>
+                  </button>
+                  <sc-if value="{{p.open}}" hint-placeholder-val="{{ false }}">
+                    <div class="as-jobs ai">
+                      <sc-for list="{{p.jobs}}" as="j" hint-placeholder-count="2">
+                        <div class="as-job"><span>{{j.t}}<em>{{j.d}}</em></span><b>{{j.kr}}</b></div>
+                      </sc-for>
+                    </div>
+                  </sc-if>
+                </div>
+              </sc-for>
+            </div>
+          </sc-if>
+          <sc-if value="{{noPeople}}" hint-placeholder-val="{{ false }}">
+            <div class="empty" style="padding: 32px 20px">
+              <div class="ei"><i class="i i-chart"></i></div>
+              <h3 class="t-h3">Ingen fullførte jobber ennå</h3>
+              <p class="t-small mute">Avtalte summer samles her.</p>
+              <a href="Hjem.dc.html" class="b b-ink b-sm" style="margin-top: 6px">Finn en småjobb</a>
+            </div>
+          </sc-if>
+        </div>
+      </section>
+    </sc-if>
+    <div style="height: 48px"></div>
+  </div>
+
+  <sc-if value="{{info}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeInfo}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-label="Om tallene">
+      <div class="grab"></div>
+      <div class="sheet-h"><h2>Om tallene</h2><button class="ib fill" onClick="{{closeInfo}}" aria-label="Lukk"><i class="i i-x"></i></button></div>
+      <div class="col" style="gap: 14px">
+        <p class="t-body">Småjobber i private hjem er normalt skattefrie opp til 6 000 kr i året fra hver husstand. Går du over, er hele beløpet skattepliktig.</p>
+        <p class="t-body mute">Tallene er prisene dere avtalte. Vi vet ikke hva som faktisk ble betalt.</p>
+      </div>
+      <a class="tlink" href="https://www.skatteetaten.no" style="margin-top: 8px">Sjekk reglene hos Skatteetaten<i class="i i-arrowur s16"></i></a>
+      <button class="b b-ink b-full" style="margin-top: 14px" onClick="{{closeInfo}}">Skjønner</button>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"tilstand":{"editor":"enum","options":["Innhold","Tom","Laster","Feil"],"default":"Innhold"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { open: null, info: false, retrying: false, recovered: false }; }
+  componentWillUnmount() { clearTimeout(this.rt); }
+  renderVals() {
+    const S = this.state;
+    const til = S.recovered ? 'Innhold' : (this.props.tilstand ?? 'Innhold');
+    const empty = til === 'Tom';
+    const LIMIT = 6000;
+    const fmt = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+    const PEOPLE = empty ? [] : [
+      { id: 'kh', name: 'Kari Holm', ini: 'KH', avc: 'av-c', jobs: [['Beise terrassen', '14. aug', 4200], ['Rake løv', '3. okt', 800], ['Måke innkjørsel, 4 ganger', 'desember', 1400]] },
+      { id: 'tl', name: 'Thea Lund', ini: 'TL', avc: 'av-a', jobs: [['Henge opp julelys', '5. des', 600], ['Henge opp hyller', '28. sep', 450]] },
+      { id: 'gn', name: 'Grete Nilsen', ini: 'GN', avc: 'av-e', jobs: [['Sette opp ny iPad', '13. des', 300]] },
+    ];
+    let total = 0, n = 0;
+    const people = PEOPLE.map((p) => {
+      const kr = p.jobs.reduce((a, j) => a + j[2], 0); total += kr; n += p.jobs.length;
+      const over = kr > LIMIT, open = S.open === p.id;
+      return {
+        name: p.name, ini: p.ini, avc: p.avc, kr: fmt(kr) + ' kr', open, exp: open ? 'true' : 'false', chev: open ? 'i-up' : 'i-down',
+        aria: p.name + ', ' + fmt(kr) + ' kr' + (over ? ', over 6 000 kr' : '') + '. Vis jobber',
+        barCls: over ? 'over' : '', fill: 'width: ' + Math.round(Math.min(1, kr / LIMIT) * 100) + '%',
+        left: over ? 'Over 6 000 kr i år' : fmt(LIMIT - kr) + ' kr til 6 000 kr',
+        leftCls: over ? 't-cap' : 't-cap mute',
+        jobs: p.jobs.map((j) => ({ t: j[0], d: j[1], kr: fmt(j[2]) + ' kr' })),
+        toggle: () => this.setState({ open: open ? null : p.id }),
+      };
+    });
+    return {
+      loading: til === 'Laster', error: til === 'Feil', content: til === 'Innhold' || empty,
+      retryIcon: S.retrying ? 'i-hourglass' : 'i-refresh', retryLabel: S.retrying ? 'Prøver …' : 'Prøv igjen',
+      retry: () => { if (S.retrying) return; this.setState({ retrying: true }); this.rt = setTimeout(() => this.setState({ retrying: false, recovered: true }), 1200); },
+      total: fmt(total) + ' kr', jobs: (n === 1 ? '1 fullført jobb' : n + ' fullførte jobber') + ' i 2026',
+      people, hasPeople: people.length > 0, noPeople: people.length === 0,
+      info: S.info, openInfo: () => this.setState({ info: true }), closeInfo: () => this.setState({ info: false }),
+    };
+  }
+}
+</script>
+</body>
+</html>

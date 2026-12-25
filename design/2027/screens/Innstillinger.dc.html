@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>MinNabo 2027 – Innstillinger</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mn27.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&amp;family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E6E6E1}
+a{color:#0A1740}a:hover{color:#065C8F}
+.in-g{margin:0 20px}
+.in-cap{display:flex;gap:6px;align-items:center;font:400 13px/1.4 var(--fb);color:var(--mute);margin:10px 22px 0}
+.in-cap .i{width:14px;height:14px}
+.in-rv{max-width:150px;overflow:hidden;text-overflow:ellipsis}
+.in-info{width:36px;height:36px;margin:-4px 0;color:var(--mute)}
+.in-info .i{width:18px;height:18px}
+.in-demo{font:400 15.5px/1.45 var(--fb);color:var(--ink2);transition:font-size .3s var(--ease)}
+.in-demo.big{font-size:19px;line-height:1.4}
+.in-k{min-height:48px;padding:0 12px 0 14px;border-radius:14px;border:0;box-shadow:inset 0 0 0 1px var(--line);background:#fff;display:flex;align-items:center;gap:6px;font:500 14.5px/1.2 var(--fb);color:var(--ink);cursor:pointer;text-align:left}
+.in-k.along{background:var(--fill);box-shadow:none}
+.in-k.on{background:var(--ink);color:#fff;box-shadow:none;font-weight:600}
+.in-k .km{font:500 12.5px/1 var(--fb);color:var(--mute);flex:none}
+.in-k .i{width:16px;height:16px;color:var(--lime);flex:none}
+.in-h3{font:600 16px/1.25 var(--fb);letter-spacing:-.01em}
+.in-spin{width:18px;height:18px;border-radius:50%;border:2px solid rgba(10,23,64,.15);border-top-color:#0A1740;display:block}
+.in-spin.w{border-color:rgba(255,255,255,.35);border-top-color:#fff}
+.in-foot{text-align:center;font:400 13px/1.4 var(--fb);color:var(--mute);margin-top:22px}
+</style>
+</helmet>
+<div class="phone" style="width: 390px; height: 844px">
+  <div class="scroll">
+    <header class="navbar" style="position: sticky; top: 0; background: #F6F6F3">
+      <a class="ib" href="Meg.dc.html" aria-label="Tilbake"><i class="i i-back"></i></a>
+      <div class="title">Innstillinger</div>
+      <span></span>
+    </header>
+
+    <!-- profile -->
+    <div class="in-g" style="margin-top: 12px">
+      <div class="group">
+        <a href="RedigerProfil.dc.html" class="li" style="align-items: center">
+          <span class="av av-me s56">MH<span class="vb"><i class="i i-check"></i></span></span>
+          <span class="lb"><span class="lt" style="font-size: 17px">Mari Haugen</span><span class="lm">Bekreftet med Vipps</span></span>
+          <i class="i i-right" style="width: 18px; height: 18px; color: #63687A"></i>
+        </a>
+      </div>
+    </div>
+
+    <!-- Konto -->
+    <h2 class="glabel">Konto</h2>
+    <div class="in-g group">
+      <a href="Verifisering.dc.html" class="r"><i class="i i-phone"></i><span class="rb"><b>Telefon</b></span><span class="rv">••• •• 567</span><i class="i i-right chev"></i></a>
+      <a href="Verifisering.dc.html" class="r"><i class="i i-mail"></i><span class="rb"><b>E-post</b></span><span class="rv in-rv">mari.haugen@epost.no</span><i class="i i-right chev"></i></a>
+      <button class="r" onClick="{{openLoc}}" aria-label="{{placeAria}}"><i class="i i-mappin"></i><span class="rb"><b>Område</b></span><span class="rv">{{placeVal}}</span><i class="i i-right chev"></i></button>
+    </div>
+    <p class="in-cap"><i class="i i-shield"></i>Andre ser bare kommunen – aldri adressen din.</p>
+
+    <!-- Varsler -->
+    <h2 class="glabel">Varsler</h2>
+    <div class="in-g group">
+      <div class="r"><i class="i i-bell"></i><span class="rb"><b>Push-varsler</b></span><button class="{{pushCls}}" role="switch" aria-checked="{{pushChecked}}" aria-label="Push-varsler" onClick="{{flipPush}}"></button></div>
+      <div class="r"><i class="i i-mail"></i><span class="rb"><b>E-post</b></span><button class="{{mailCls}}" role="switch" aria-checked="{{mailChecked}}" aria-label="E-post-varsler" onClick="{{flipMail}}"></button></div>
+      <a href="Varslinger.dc.html" class="r"><i class="i i-sliders"></i><span class="rb"><b>Tilpass varsler</b></span><i class="i i-right chev"></i></a>
+    </div>
+
+    <!-- Visning -->
+    <h2 class="glabel">Visning</h2>
+    <div class="in-g group">
+      <button class="r" onClick="{{openText}}"><i class="i i-eye"></i><span class="rb"><b>Tekststørrelse</b></span><span class="rv">{{sizeVal}}</span><i class="i i-right chev"></i></button>
+      <div class="r"><i class="i i-home"></i><span class="rb"><b>Enkel visning</b></span><button class="{{seniorCls}}" role="switch" aria-checked="{{seniorChecked}}" aria-label="Enkel visning" onClick="{{flipSenior}}"></button></div>
+      <sc-if value="{{senior}}" hint-placeholder-val="{{ false }}">
+        <a href="EnkelVisning.dc.html" class="r au"><i class="i i-arrowur"></i><span class="rb"><b>Se Enkel visning</b></span><i class="i i-right chev"></i></a>
+      </sc-if>
+      <div class="r" style="cursor: default"><i class="i i-globe"></i><span class="rb"><b>Språk</b></span><span class="rv">Bokmål</span></div>
+    </div>
+
+    <!-- Mer -->
+    <h2 class="glabel">Mer</h2>
+    <div class="in-g group">
+      <div class="r">
+        <i class="i i-sun"></i>
+        <span class="rb"><b>Feriemodus</b><sc-if value="{{ferie}}" hint-placeholder-val="{{ false }}"><span>2 oppføringer er skjult</span></sc-if></span>
+        <button class="ib in-info" onClick="{{openFerie}}" aria-label="Om feriemodus"><i class="i i-info"></i></button>
+        <button class="{{ferieCls}}" role="switch" aria-checked="{{ferieChecked}}" aria-label="Feriemodus" onClick="{{flipFerie}}"></button>
+      </div>
+      <div class="r"><i class="i i-phone"></i><span class="rb"><b>Rist for å melde fra</b></span><button class="{{shakeCls}}" role="switch" aria-checked="{{shakeChecked}}" aria-label="Rist for å melde fra om feil" onClick="{{flipShake}}"></button></div>
+      <button class="r" onClick="{{openGuardian}}" aria-label="{{guardAria}}"><i class="i i-users"></i><span class="rb"><b>Foresatt</b></span><span class="rv">{{guardVal}}</span><i class="i i-right chev"></i></button>
+    </div>
+
+    <!-- Personvern og hjelp -->
+    <h2 class="glabel">Personvern og hjelp</h2>
+    <div class="in-g group">
+      <a href="Personvern.dc.html" class="r"><i class="i i-lock"></i><span class="rb"><b>Personvern</b></span><i class="i i-right chev"></i></a>
+      <a href="Sikkerhet.dc.html" class="r"><i class="i i-shield"></i><span class="rb"><b>Sikkerhet</b></span><i class="i i-right chev"></i></a>
+      <a href="Hjelp.dc.html" class="r"><i class="i i-info"></i><span class="rb"><b>Hjelp</b></span><i class="i i-right chev"></i></a>
+      <a href="Vilkar.dc.html" class="r"><i class="i i-file"></i><span class="rb"><b>Vilkår for bruk</b></span><i class="i i-right chev"></i></a>
+    </div>
+
+    <!-- logg ut / slett -->
+    <div class="in-g group" style="margin-top: 30px">
+      <button class="r" onClick="{{askLogout}}"><i class="i i-logout"></i><span class="rb"><b>Logg ut</b></span></button>
+      <button class="r" onClick="{{askLogoutAll}}"><i class="i i-lock"></i><span class="rb"><b>Logg ut på alle enheter</b></span></button>
+    </div>
+    <div class="in-g group" style="margin-top: 16px">
+      <a href="SlettKonto.dc.html" class="r danger"><i class="i i-trash"></i><span class="rb"><b>Slett konto</b></span><i class="i i-right chev"></i></a>
+    </div>
+    <p class="in-foot">MinNabo 1.3.0</p>
+    <div style="height: 56px"></div>
+  </div>
+
+  <sc-if value="{{toast}}" hint-placeholder-val="{{ false }}">
+    <div class="toast" role="status" style="bottom: 34px"><i class="i {{toastIcon}}"></i><span class="grow">{{toast}}</span></div>
+  </sc-if>
+
+  <!-- Tekststørrelse -->
+  <sc-if value="{{textOpen}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeSheets}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-label="Tekststørrelse">
+      <div class="grab"></div>
+      <div class="sheet-h"><h2>Tekststørrelse</h2></div>
+      <div class="seg" role="tablist" aria-label="Tekststørrelse">
+        <sc-for list="{{sizes}}" as="s" hint-placeholder-count="2">
+          <button class="{{s.cls}}" role="tab" aria-selected="{{s.checked}}" onClick="{{s.pick}}">{{s.label}}</button>
+        </sc-for>
+      </div>
+      <div class="card fill" style="margin-top: 14px; padding: 16px 18px">
+        <p class="{{demoCls}}">Slik ser teksten ut i appen.</p>
+      </div>
+      <sc-if value="{{big}}" hint-placeholder-val="{{ false }}">
+        <div class="au" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px">
+          <p class="t-small mute">Følger tekststørrelsen på telefonen.</p>
+          <button class="b b-fill b-sm" onClick="{{phoneSettings}}">Åpne</button>
+        </div>
+      </sc-if>
+      <button class="b b-ink b-full" onClick="{{closeSheets}}" style="margin-top: 20px">Ferdig</button>
+    </div>
+  </sc-if>
+
+  <!-- Feriemodus info -->
+  <sc-if value="{{ferieOpen}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeSheets}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-label="Feriemodus">
+      <div class="grab"></div>
+      <div class="sheet-h"><h2>Feriemodus</h2></div>
+      <div class="col gap12">
+        <p class="t-body" style="display: flex; gap: 12px"><i class="i i-eye" style="margin-top: 2px"></i><span>Oppføringene dine skjules, og du får ingen nye forespørsler.</span></p>
+        <p class="t-body" style="display: flex; gap: 12px"><i class="i i-msg" style="margin-top: 2px"></i><span>Samtaler og avtaler fortsetter som før.</span></p>
+      </div>
+      <button class="b b-ink b-full" onClick="{{closeSheets}}" style="margin-top: 22px">Skjønner</button>
+    </div>
+  </sc-if>
+
+  <!-- Foresatt -->
+  <sc-if value="{{guardianOpen}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeGuardian}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-label="Foresatt">
+      <div class="grab"></div>
+      <div class="sheet-h" style="align-items: flex-start">
+        <div>
+          <h2>Foresatt</h2>
+          <p class="t-small mute" style="margin-top: 4px">Få beskjed når ungdommen din får en avtale.</p>
+        </div>
+        <button class="ib fill" onClick="{{closeGuardian}}" aria-label="Lukk"><i class="i i-x"></i></button>
+      </div>
+      <sc-if value="{{gLoading}}" hint-placeholder-val="{{ false }}">
+        <div style="height: 160px; display: grid; place-items: center"><span class="spin in-spin" style="width: 24px; height: 24px"></span></div>
+      </sc-if>
+      <sc-if value="{{gReady}}" hint-placeholder-val="{{ true }}">
+        <div class="col gap16">
+          <sc-for list="{{youths}}" as="y" hint-placeholder-count="0">
+            <div class="card fill au" style="display: flex; align-items: center; gap: 12px; padding: 12px 8px 12px 14px">
+              <span class="av av-b">EH</span>
+              <span class="grow col" style="gap: 2px"><b class="t-title">{{y.name}}</b><span class="t-small mute">{{y.sub}}</span></span>
+              <button class="tlink" onClick="{{y.remove}}" style="padding: 0 10px">Fjern</button>
+            </div>
+          </sc-for>
+          <div class="fld">
+            <label for="in-gcode">Kode fra ungdommen</label>
+            <input id="in-gcode" class="inp" value="{{code}}" onChange="{{typeCode}}" placeholder="ABC 234" autocomplete="off" style="font: 600 20px/1 'Figtree', sans-serif; letter-spacing: 3px; text-transform: uppercase">
+            <span class="hint">Ungdommen finner koden under Profil → Foresatt.</span>
+          </div>
+          <button class="{{connectCls}}" onClick="{{connect}}" aria-busy="{{connBusy}}">
+            <sc-if value="{{connecting}}" hint-placeholder-val="{{ false }}"><span class="spin in-spin w"></span></sc-if>
+            Koble til
+          </button>
+          <p class="paynote"><i class="i i-shield"></i>Du ser hvem avtalen er med og når – ikke samtalene.</p>
+        </div>
+      </sc-if>
+    </div>
+  </sc-if>
+
+  <!-- Område -->
+  <sc-if value="{{locOpen}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeLoc}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-label="Hvor vil du se oppdrag?" style="height: 90%; max-height: 90%; padding: 8px 0 0; display: flex; flex-direction: column; overflow: hidden">
+      <div class="grab" style="flex: none"></div>
+      <div style="flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; padding: 0 20px 24px">
+        <div class="sheet-h">
+          <h2>Hvor vil du se oppdrag?</h2>
+          <button class="ib fill" onClick="{{closeLoc}}" aria-label="Lukk"><i class="i i-x"></i></button>
+        </div>
+
+        <button class="opt" onClick="{{locate}}" aria-busy="{{locBusy}}">
+          <span class="th s40 round">
+            <sc-if value="{{locating}}" hint-placeholder-val="{{ false }}"><span class="spin in-spin"></span></sc-if>
+            <sc-if value="{{found}}" hint-placeholder-val="{{ false }}"><i class="i i-check" style="color: #1F7A44"></i></sc-if>
+            <sc-if value="{{gpsIdle}}" hint-placeholder-val="{{ true }}"><i class="i i-locate"></i></sc-if>
+          </span>
+          <span class="ob"><b class="ell">{{gpsTitle}}</b><span>{{gpsSub}}</span></span>
+        </button>
+
+        <h3 class="in-h3" style="margin: 24px 0 10px">Kommune</h3>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px" role="radiogroup" aria-label="Kommune">
+          <sc-for list="{{kommuner}}" as="k" hint-placeholder-count="8">
+            <button class="{{k.cls}}" role="radio" aria-checked="{{k.pressed}}" onClick="{{k.pick}}">
+              <span class="ell" style="flex: 1; min-width: 0">{{k.name}}</span>
+              <sc-if value="{{k.on}}" hint-placeholder-val="{{ false }}"><i class="i i-check"></i></sc-if>
+              <sc-if value="{{k.along}}" hint-placeholder-val="{{ false }}"><span class="km">Med</span></sc-if>
+            </button>
+          </sc-for>
+        </div>
+        <sc-if value="{{groupNote}}" hint-placeholder-val="{{ true }}">
+          <p class="t-cap mute" style="margin-top: 10px">{{groupNote}}</p>
+        </sc-if>
+
+        <div style="margin-top: 6px">
+          <sc-if value="{{waitLink}}" hint-placeholder-val="{{ true }}">
+            <button class="more" onClick="{{openWait}}" style="color: #0A1740">Bor du i en annen kommune?<i class="i i-right"></i></button>
+          </sc-if>
+          <sc-if value="{{waitForm}}" hint-placeholder-val="{{ false }}">
+            <div class="card fill au col gap12" style="margin-top: 6px">
+              <label for="in-wait" class="t-title" style="font-size: 15px">Hvilken kommune bor du i?</label>
+              <input id="in-wait" class="{{waitInputCls}}" value="{{waitVal}}" onChange="{{waitType}}" placeholder="F.eks. Elverum">
+              <sc-if value="{{waitErr}}" hint-placeholder-val="{{ false }}"><span class="t-cap" role="alert" style="color: #B42318">{{waitErr}}</span></sc-if>
+              <button class="b b-ink b-sm" onClick="{{waitSend}}">Si fra til meg</button>
+            </div>
+          </sc-if>
+          <sc-if value="{{waitDone}}" hint-placeholder-val="{{ false }}">
+            <p class="paynote au" style="margin-top: 8px; color: #1F7A44"><i class="i i-check"></i>{{waitDone}}</p>
+          </sc-if>
+        </div>
+
+        <h3 class="in-h3" style="margin: 22px 0 10px">Hvor langt unna?</h3>
+        <div class="col gap8" role="radiogroup" aria-label="Hvor langt unna?">
+          <sc-for list="{{reaches}}" as="r" hint-placeholder-count="3">
+            <button class="{{r.cls}}" role="radio" aria-checked="{{r.pressed}}" onClick="{{r.pick}}">
+              <span class="{{r.radCls}}"></span>
+              <span class="ob"><b>{{r.name}}</b><span>{{r.desc}}</span></span>
+            </button>
+          </sc-for>
+        </div>
+        <sc-if value="{{coverLine}}" hint-placeholder-val="{{ true }}">
+          <p class="t-cap mute" style="margin-top: 12px">{{coverLine}}</p>
+        </sc-if>
+      </div>
+      <div style="flex: none; padding: 12px 20px 26px; background: #ffffff; box-shadow: 0 -1px 0 #E9E9E6">
+        <button class="{{applyCls}}" onClick="{{applyLoc}}">Vis oppdrag</button>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- Logge ut? -->
+  <sc-if value="{{logoutOpen}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeDialogs}}" aria-label="Lukk"></button>
+    <div class="dialog" role="alertdialog" aria-labelledby="in-lo-t" style="text-align: center">
+      <h2 id="in-lo-t" class="t-h2">Logge ut?</h2>
+      <p class="t-body mute" style="margin-top: 8px">Neste gang logger du inn med Vipps.</p>
+      <div class="col gap8" style="margin-top: 22px">
+        <a href="LoggInn.dc.html" class="b b-ink b-full">Logg ut</a>
+        <button class="b b-ghost b-full" onClick="{{closeDialogs}}">Avbryt</button>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- Logge ut overalt? -->
+  <sc-if value="{{logoutAllOpen}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeDialogs}}" aria-label="Lukk"></button>
+    <div class="dialog" role="alertdialog" aria-labelledby="in-la-t" style="text-align: center">
+      <h2 id="in-la-t" class="t-h2">Logge ut overalt?</h2>
+      <p class="t-body mute" style="margin-top: 8px">Alle telefoner må logge inn med Vipps igjen, også denne.</p>
+      <div class="col gap8" style="margin-top: 22px">
+        <a href="LoggInn.dc.html" class="b b-ink b-full">Logg ut overalt</a>
+        <button class="b b-ghost b-full" onClick="{{closeDialogs}}">Avbryt</button>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = {
+      push: true, mail: false, ferie: false, shake: true, big: false, senior: false,
+      logout: false, logoutAll: false, textOpen: false, ferieOpen: false,
+      guardian: false, gLoading: false, code: '', connecting: false, youths: [],
+      kommune: 'Lillehammer', reach: 0,
+      locOpen: false, draftK: 'Lillehammer', draftR: 0, locating: false, found: null,
+      waitOpen: false, waitVal: '', waitErr: null, waitDone: null,
+      toast: '', toastIcon: 'i-check'
+    };
+  }
+  componentWillUnmount() { clearTimeout(this.tt); clearTimeout(this.gt); clearTimeout(this.ct); clearTimeout(this.lt); }
+  flash(msg, icon) {
+    clearTimeout(this.tt);
+    this.setState({ toast: msg, toastIcon: icon || 'i-check' });
+    this.tt = setTimeout(() => this.setState({ toast: '' }), 2600);
+  }
+  renderVals() {
+    const S = this.state;
+    const tg = (on) => 'tgl' + (on ? ' on' : '');
+    const GROUPS = { Lillehammer: ['Lillehammer', 'Øyer', 'Gausdal'], 'Øyer': ['Øyer', 'Lillehammer', 'Gausdal'], Gausdal: ['Gausdal', 'Lillehammer', 'Øyer'], Hamar: ['Hamar', 'Ringsaker', 'Stange'], Ringsaker: ['Ringsaker', 'Hamar', 'Stange'], Stange: ['Stange', 'Hamar', 'Ringsaker'] };
+    const NEIGH = { Lillehammer: ['Ringsaker', 'Gjøvik', 'Nordre Land', 'Ringebu', 'Sør-Fron'], 'Øyer': ['Ringebu', 'Ringsaker', 'Gjøvik'], Gausdal: ['Nordre Land', 'Sør-Fron', 'Ringebu'], Ringsaker: ['Gjøvik', 'Østre Toten', 'Løten'], Hamar: ['Gjøvik', 'Løten', 'Elverum'], Stange: ['Løten', 'Eidsvoll', 'Østre Toten'], 'Gjøvik': ['Østre Toten', 'Vestre Toten', 'Nordre Land', 'Ringsaker', 'Lillehammer'], 'Nordre Land': ['Gausdal', 'Gjøvik', 'Søndre Land', 'Etnedal'] };
+    const LAUNCH = ['Lillehammer', 'Øyer', 'Gausdal', 'Ringsaker', 'Gjøvik', 'Nordre Land', 'Hamar', 'Stange'];
+    const group = (k) => GROUPS[k] || [k];
+    const names = (arr) => arr.length > 1 ? arr.slice(0, -1).join(', ') + ' og ' + arr[arr.length - 1] : arr[0];
+    const expand = (k, r) => r === 0 ? group(k) : Array.from(new Set(group(k).concat(...group(k).map((g) => NEIGH[g] || []))));
+    const REACH = [
+      { name: 'Bare min kommune', short: 'Kommunen', desc: (k) => 'Kun ' + names(group(k)) },
+      { name: 'Nabokommuner', short: '+ naboer', desc: (k) => k + ' og kommunene rundt' },
+      { name: 'Hele Innlandet', short: 'Innlandet', desc: () => 'Alle kommuner i fylket' }
+    ];
+    const base = S.found || S.kommune || S.draftK;
+    const near = base ? [base].concat(NEIGH[base] || []).filter((k) => LAUNCH.includes(k)) : [];
+    const options = Array.from(new Set(near.concat(LAUNCH)));
+    if (S.draftK && !options.includes(S.draftK)) options.unshift(S.draftK);
+    const along = S.draftK ? group(S.draftK).slice(1) : [];
+    const who = S.draftK || base || '';
+    const covered = who ? expand(who, S.draftR) : [];
+    const coverLine = !who ? null : 'Du ser oppdrag fra ' + (S.draftR === 2 ? 'hele Innlandet.' : covered.length <= 4 ? names(covered) + '.' : covered.slice(0, 3).join(', ') + ' og ' + (covered.length - 3) + ' til.');
+    const reaches = [0, 1, 2].map((r) => {
+      const on = S.draftR === r;
+      return {
+        name: REACH[r].name, pressed: on ? 'true' : 'false', desc: REACH[r].desc(who || 'din'),
+        cls: 'opt' + (on ? ' on' : ''), radCls: 'rad' + (on ? ' on' : ''),
+        pick: () => this.setState({ draftR: r })
+      };
+    });
+    const codeOk = S.code.replace(/\s/g, '').length >= 6;
+    const placeVal = S.reach === 0 ? S.kommune : S.reach === 1 ? S.kommune + ' + naboer' : 'Hele Innlandet';
+    return {
+      placeVal, placeAria: 'Område: ' + S.kommune + ', ' + REACH[S.reach].name.toLowerCase() + '. Endre',
+      pushCls: tg(S.push), pushChecked: S.push ? 'true' : 'false',
+      flipPush: () => { const on = !S.push; this.setState({ push: on }); this.flash('Push-varsler er slått ' + (on ? 'på' : 'av'), on ? 'i-bell' : 'i-x'); },
+      mailCls: tg(S.mail), mailChecked: S.mail ? 'true' : 'false',
+      flipMail: () => { const on = !S.mail; this.setState({ mail: on }); this.flash('E-post er slått ' + (on ? 'på' : 'av'), on ? 'i-mail' : 'i-x'); },
+      ferie: S.ferie, ferieCls: tg(S.ferie), ferieChecked: S.ferie ? 'true' : 'false',
+      flipFerie: () => { const on = !S.ferie; this.setState({ ferie: on }); this.flash(on ? 'Feriemodus er på. God tur!' : 'Velkommen tilbake! Oppføringene vises igjen', on ? 'i-sun' : 'i-check'); },
+      ferieOpen: S.ferieOpen, openFerie: () => this.setState({ ferieOpen: true }),
+      shakeCls: tg(S.shake), shakeChecked: S.shake ? 'true' : 'false',
+      flipShake: () => this.setState({ shake: !S.shake }),
+      sizeVal: S.big ? 'Stor' : 'Standard',
+      textOpen: S.textOpen, openText: () => this.setState({ textOpen: true }),
+      closeSheets: () => this.setState({ textOpen: false, ferieOpen: false }),
+      sizes: [['std', 'Standard'], ['big', 'Stor']].map(([id, label]) => {
+        const on = (id === 'big') === S.big;
+        return { label, cls: on ? 'on' : '', checked: on ? 'true' : 'false', pick: () => this.setState({ big: id === 'big' }) };
+      }),
+      big: S.big, demoCls: 'in-demo' + (S.big ? ' big' : ''),
+      phoneSettings: () => this.flash('Åpner telefonens innstillinger', 'i-gear'),
+      senior: S.senior, seniorCls: tg(S.senior), seniorChecked: S.senior ? 'true' : 'false',
+      flipSenior: () => { const on = !S.senior; this.setState({ senior: on }); this.flash(on ? 'Enkel visning er slått på' : 'Enkel visning er slått av', 'i-home'); },
+
+      guardVal: S.youths.length ? S.youths[0].name.split(' ')[0] : 'Ingen',
+      guardAria: 'Foresatt for en ungdomskonto: ' + (S.youths.length ? S.youths[0].name : 'ingen koblet'),
+      guardianOpen: S.guardian,
+      openGuardian: () => { this.setState({ guardian: true, gLoading: true }); clearTimeout(this.gt); this.gt = setTimeout(() => this.setState({ gLoading: false }), 600); },
+      closeGuardian: () => { clearTimeout(this.ct); this.setState({ guardian: false, connecting: false }); },
+      gLoading: S.gLoading, gReady: !S.gLoading,
+      youths: S.youths.map((y) => ({ name: y.name, sub: y.sub, remove: () => { this.setState({ youths: this.state.youths.filter((x) => x.id !== y.id) }); this.flash('Koblingen er fjernet', 'i-x'); } })),
+      code: S.code,
+      typeCode: (e) => this.setState({ code: e.target.value.toUpperCase().replace(/[^A-Z0-9 ]/g, '').slice(0, 7) }),
+      connecting: S.connecting, connBusy: S.connecting ? 'true' : 'false',
+      connectCls: 'b b-ink b-full' + (codeOk && !S.connecting ? '' : ' off'),
+      connect: () => {
+        if (!codeOk || S.connecting) return;
+        this.setState({ connecting: true });
+        clearTimeout(this.ct);
+        this.ct = setTimeout(() => { this.setState({ connecting: false, code: '', youths: this.state.youths.concat([{ id: 'emma', name: 'Emma Haugen', sub: 'Ungdomskonto · 15 år' }]) }); this.flash('Du får beskjed når Emma får en avtale'); }, 900);
+      },
+
+      locOpen: S.locOpen,
+      openLoc: () => this.setState({ locOpen: true, draftK: S.kommune, draftR: S.reach, found: null, locating: false, waitOpen: false, waitDone: null, waitErr: null }),
+      closeLoc: () => { clearTimeout(this.lt); this.setState({ locOpen: false, locating: false }); },
+      locating: S.locating, found: !!S.found && !S.locating, gpsIdle: !S.locating && !S.found, locBusy: S.locating ? 'true' : 'false',
+      gpsTitle: S.locating ? 'Finner posisjonen din …' : S.found ? 'Fant deg: ' + S.found : 'Bruk posisjonen min',
+      gpsSub: S.found ? 'Kommunen er valgt under.' : 'Vi finner kommunen – aldri adressen.',
+      locate: () => { if (S.locating) return; this.setState({ locating: true }); clearTimeout(this.lt); this.lt = setTimeout(() => this.setState({ locating: false, found: 'Lillehammer', draftK: 'Lillehammer' }), 1500); },
+      kommuner: options.map((k) => {
+        const on = S.draftK === k, comes = along.includes(k);
+        return { name: k, on, along: !on && comes, pressed: on ? 'true' : 'false', cls: 'in-k' + (on ? ' on' : comes ? ' along' : ''), pick: () => this.setState({ draftK: k }) };
+      }),
+      groupNote: along.length ? names(group(S.draftK)) + ' regnes som ett område.' : null,
+      waitLink: !S.waitOpen && !S.waitDone, waitForm: S.waitOpen && !S.waitDone, waitDone: S.waitDone,
+      openWait: () => this.setState({ waitOpen: true }),
+      waitVal: S.waitVal, waitErr: S.waitErr,
+      waitInputCls: 'inp' + (S.waitErr ? ' bad' : ''),
+      waitType: (e) => this.setState({ waitVal: e.target.value.slice(0, 60), waitErr: null }),
+      waitSend: () => {
+        const name = S.waitVal.trim();
+        if (name.length < 2) return this.setState({ waitErr: 'Skriv navnet på kommunen' });
+        const hit = LAUNCH.find((k) => k.toLowerCase() === name.toLowerCase());
+        if (hit) return this.setState({ waitErr: 'MinNabo er allerede i ' + hit + ' – velg den i listen.' });
+        this.setState({ waitDone: 'Takk! Vi sier fra når vi kommer til ' + name + '.' });
+      },
+      reaches, coverLine,
+      applyCls: 'b b-ink b-full' + (S.draftK ? '' : ' off'),
+      applyLoc: () => { if (!S.draftK) return; this.setState({ locOpen: false, kommune: S.draftK, reach: S.draftR }); this.flash('Viser ' + REACH[S.draftR].name.toLowerCase() + ' · ' + S.draftK, 'i-mappin'); },
+
+      logoutOpen: S.logout, logoutAllOpen: S.logoutAll,
+      askLogout: () => this.setState({ logout: true }),
+      askLogoutAll: () => this.setState({ logoutAll: true }),
+      closeDialogs: () => this.setState({ logout: false, logoutAll: false }),
+      toast: S.toast, toastIcon: S.toastIcon
+    };
+  }
+}
+</script>
+</body>
+</html>

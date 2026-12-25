@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>MinNabo 2027 – For bedrifter</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mn27.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&amp;family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E6E6E1}
+a{color:#0A1740}a:hover{color:#065C8F}
+.bd-d .r{cursor:default}
+.bd-tl{display:flex;gap:14px;align-items:center;min-height:60px;padding:10px 18px}
+.bd-tl + .bd-tl{box-shadow:inset 0 1px 0 var(--line2)}
+.bd-tl .dc{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--fill);color:var(--mute)}
+.bd-tl .dc .i{width:14px;height:14px}
+.bd-tl.done .dc{background:var(--ink);color:var(--lime)}
+.bd-tl.now .dc{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.bd-tl b{display:block;font:500 15.5px/1.3 var(--fb)}
+.bd-tl small{display:block;font:400 13px/1.35 var(--fb);color:var(--mute);margin-top:2px}
+.bd-tl.todo b{color:var(--mute)}
+</style>
+</helmet>
+<div class="phone" style="width: 390px; height: 844px">
+  <div class="scroll">
+    <header class="navbar" style="position: sticky; top: 0; background: #F6F6F3">
+      <a class="ib" href="Innstillinger.dc.html" aria-label="Tilbake"><i class="i i-back"></i></a>
+      <div class="title">For bedrifter</div>
+      <span></span>
+    </header>
+
+    <!-- info (registration flagged off in the app) -->
+    <sc-if value="{{isInfo}}" hint-placeholder-val="{{ true }}">
+      <div class="px" style="padding-top: 16px">
+        <span class="pill warn"><i class="i i-eye"></i>Skjult i appen nå</span>
+        <h1 class="t-h1" style="margin-top: 16px">Registrer bedriften</h1>
+        <p class="t-body mute" style="margin-top: 8px">For firma som vil hjelpe naboer i Innlandet.</p>
+      </div>
+      <div class="group bd-d" style="margin: 28px 20px 0">
+        <div class="r"><i class="i i-verified"></i><span class="rb"><b>Verifisert-merke</b><span>Sjekkes mot Enhetsregisteret</span></span></div>
+        <div class="r"><i class="i i-brief"></i><span class="rb"><b>Firmanavnet vises</b><span>På profilen og oppføringene</span></span></div>
+        <div class="r"><i class="i i-shield"></i><span class="rb"><b>Samme regler for alle</b><span>Ingen bedre plass i søket</span></span></div>
+      </div>
+    </sc-if>
+
+    <!-- status (existing registration) -->
+    <sc-if value="{{isStatus}}" hint-placeholder-val="{{ false }}">
+      <div class="px" style="padding-top: 16px">
+        <span class="pill warn"><i class="i i-eye"></i>Skjult i appen nå</span>
+        <h1 class="t-h1" style="margin-top: 16px">{{stTitle}}</h1>
+        <p class="t-body mute" style="margin-top: 8px">{{stBody}}</p>
+      </div>
+      <sc-if value="{{isRejected}}" hint-placeholder-val="{{ false }}">
+        <div class="note danger" style="margin: 20px 20px 0"><i class="i i-info"></i><span>Org.nr. hører til et annet firma enn det som ble oppgitt.</span></div>
+      </sc-if>
+      <div class="group" style="margin: 24px 20px 0">
+        <div class="bd-tl done"><span class="dc"><i class="i i-check"></i></span><span><b>Sendt</b><small>20. des kl. 14:32</small></span></div>
+        <div class="{{tl2}}"><span class="dc"><i class="i {{tl2Icon}}"></i></span><span><b>Til verifisering</b><small>{{tl2Sub}}</small></span></div>
+        <div class="{{tl3}}"><span class="dc"><i class="i {{tl3Icon}}"></i></span><span><b>Verifisert</b><small>Merket vises på profilen</small></span></div>
+      </div>
+      <div class="card" style="margin: 16px 20px 0; padding: 2px 18px">
+        <div class="kv"><span>Firmanavn</span><b>Nordre Ål Hage AS</b></div>
+        <div class="kv"><span>Org.nr.</span><b>912 345 678</b></div>
+        <div class="kv"><span>Kontaktperson</span><b>Mari Haugen</b></div>
+        <div class="kv"><span>Kategorier</span><b>Hage, Snømåking</b></div>
+      </div>
+    </sc-if>
+    <div class="pad-bar"></div>
+  </div>
+
+  <div class="actionbar">
+    <sc-if value="{{isInfo}}" hint-placeholder-val="{{ true }}">
+      <button class="b b-ink b-full" onClick="{{register}}">Registrer bedriften</button>
+    </sc-if>
+    <sc-if value="{{isRejected}}" hint-placeholder-val="{{ false }}">
+      <button class="b b-ink b-full" onClick="{{edit}}">Send inn på nytt</button>
+    </sc-if>
+    <sc-if value="{{isOkOrPending}}" hint-placeholder-val="{{ false }}">
+      <a href="Innstillinger.dc.html" class="b b-white b-full">Til innstillinger</a>
+    </sc-if>
+  </div>
+
+  <sc-if value="{{toast}}" hint-placeholder-val="{{ false }}">
+    <div class="toast" role="status"><i class="i i-eye"></i><span class="grow">{{toast}}</span></div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"registration":{"editor":"enum","options":["ingen (som i appen nå)","venter","verifisert","avvist"],"default":"ingen (som i appen nå)","section":"Tilstand"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { editing: false, toast: '', reg: null }; }
+  componentWillUnmount() { clearTimeout(this.tt); }
+  componentDidUpdate() {
+    const r = this.props.registration;
+    if (this.state.reg !== r && this.state.reg !== null) this.setState({ editing: false, reg: r });
+    else if (this.state.reg === null && r !== undefined) this.setState({ reg: r });
+  }
+  renderVals() {
+    const reg = this.props.registration ?? 'ingen (som i appen nå)';
+    const has = reg === 'venter' || reg === 'verifisert' || reg === 'avvist';
+    const status = has && !this.state.editing;
+    const ok = reg === 'verifisert', rej = reg === 'avvist';
+    return {
+      isInfo: !status, isStatus: status,
+      isRejected: status && rej, isOkOrPending: status && !rej,
+      stTitle: ok ? 'Bedriften er verifisert' : rej ? 'Ikke godkjent' : 'Til verifisering',
+      stBody: ok ? 'Merket vises nå på profilen din.' : rej ? 'Sjekk opplysningene og send inn på nytt.' : 'Vi sjekker opplysningene mot Enhetsregisteret.',
+      tl2: 'bd-tl ' + (ok ? 'done' : rej ? 'todo' : 'now'),
+      tl2Icon: ok ? 'i-check' : rej ? 'i-x' : 'i-hourglass',
+      tl2Sub: ok ? '21. des' : rej ? 'Avvist 21. des' : 'Vanligvis noen få virkedager',
+      tl3: 'bd-tl ' + (ok ? 'done' : 'todo'),
+      tl3Icon: ok ? 'i-check' : 'i-award',
+      edit: () => this.setState({ editing: true }),
+      register: () => { clearTimeout(this.tt); this.setState({ toast: 'Registrering er skjult i appen nå' }); this.tt = setTimeout(() => this.setState({ toast: '' }), 2600); },
+      toast: this.state.toast
+    };
+  }
+}
+</script>
+</body>
+</html>

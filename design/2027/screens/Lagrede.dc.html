@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>MinNabo 2027 – Lagrede</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mn27.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&amp;family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E6E6E1}
+a{color:#0A1740}a:hover{color:#065C8F}
+.lg-pl{display:flex;align-items:center;gap:12px;margin-top:2px;font:600 14px/1.3 var(--fb)}
+.li .lg-more{position:relative;z-index:2;width:44px;height:44px;margin:-10px -10px -10px 0;border:0;background:none;display:grid;place-items:center;color:var(--mute);cursor:pointer;padding:0;flex:none}
+.li .lg-hits{font:600 14px/1.3 var(--fb);margin-top:2px}
+.li .lg-hits.none{font-weight:400;color:var(--mute);font-size:13.5px}
+.li.lg-c{align-items:center}
+.li .lg-fol{position:relative;z-index:2}
+.lg-tabs{background:transparent}
+</style>
+</helmet>
+<div class="phone" style="width: 390px; height: 844px">
+  <div class="scroll">
+    <header class="navbar">
+      <a class="ib" href="Meg.dc.html" aria-label="Tilbake"><i class="i i-back"></i></a>
+      <div class="title">Lagrede</div>
+      <a class="ib" href="Sok.dc.html" aria-label="Søk"><i class="i i-search"></i></a>
+    </header>
+    <nav class="tabs lg-tabs" role="tablist" aria-label="Lagrede" style="margin-top: 4px">
+      <sc-for list="{{tabs}}" as="t" hint-placeholder-count="3">
+        <button class="{{t.cls}}" role="tab" aria-selected="{{t.sel}}" onClick="{{t.pick}}">{{t.label}}</button>
+      </sc-for>
+    </nav>
+
+    <!-- LISTINGS -->
+    <sc-if value="{{tabList}}" hint-placeholder-val="{{ true }}">
+      <sc-if value="{{hasListings}}" hint-placeholder-val="{{ true }}">
+        <div class="px" style="display: flex; align-items: center; justify-content: space-between; margin-top: 14px; min-height: 44px">
+          <span class="t-small mute">{{countLabel}}</span>
+          <button class="more" onClick="{{openKind}}" style="color: #0A1740; font-weight: 600; gap: 4px" aria-label="{{kindAria}}">{{kindLabel}}<i class="i i-down"></i></button>
+        </div>
+      </sc-if>
+      <sc-if value="{{hasShown}}" hint-placeholder-val="{{ true }}">
+        <div class="px" style="margin-top: 4px"><div class="group">
+          <sc-for list="{{listings}}" as="l" hint-placeholder-count="5">
+            <div class="li">
+              <a class="li-link" href="{{l.href}}" aria-label="{{l.aria}}"></a>
+              <span class="th"><i class="i {{l.icon}}"></i></span>
+              <div class="lb">
+                <span class="lt">{{l.title}}</span>
+                <span class="lm">{{l.meta}}</span>
+                <span class="lg-pl"><span>{{l.price}}</span><span class="{{l.tagCls}}">{{l.tag}}</span></span>
+              </div>
+              <button class="save on" onClick="{{l.remove}}" aria-label="{{l.rmLabel}}" aria-pressed="true"><i class="i i-heartf"></i></button>
+            </div>
+          </sc-for>
+        </div></div>
+        <p class="paynote px" style="margin-top: 22px"><i class="i i-shield"></i>Pris og betaling avtales direkte mellom dere. MinNabo håndterer ikke betaling.</p>
+      </sc-if>
+      <sc-if value="{{noShown}}" hint-placeholder-val="{{ false }}">
+        <div class="empty">
+          <div class="ei"><i class="i i-heart"></i></div>
+          <h2 class="t-h3">{{emptyListTitle}}</h2>
+          <p class="t-small mute">Trykk på hjertet for å lagre.</p>
+          <a href="Hjem.dc.html" class="b b-ink b-sm" style="margin-top: 6px">Utforsk</a>
+        </div>
+      </sc-if>
+    </sc-if>
+
+    <!-- SEARCHES -->
+    <sc-if value="{{tabSearch}}" hint-placeholder-val="{{ false }}">
+      <sc-if value="{{hasSearches}}" hint-placeholder-val="{{ true }}">
+        <p class="t-small mute px" style="margin: 18px 0 12px">Få varsel når det dukker opp nye treff.</p>
+        <div class="px"><div class="group">
+          <sc-for list="{{searches}}" as="q" hint-placeholder-count="3">
+            <div class="li">
+              <a class="li-link" href="Sok.dc.html" aria-label="{{q.aria}}"></a>
+              <span class="th"><i class="i i-search"></i></span>
+              <div class="lb">
+                <span class="lt">{{q.title}}</span>
+                <span class="lm">{{q.filters}}</span>
+                <span class="{{q.hitsCls}}">{{q.hits}}</span>
+              </div>
+              <button class="lg-more" onClick="{{q.open}}" aria-label="{{q.moreLabel}}"><i class="i i-more"></i></button>
+            </div>
+          </sc-for>
+        </div></div>
+      </sc-if>
+      <sc-if value="{{noSearches}}" hint-placeholder-val="{{ false }}">
+        <div class="empty">
+          <div class="ei"><i class="i i-bookmark"></i></div>
+          <h2 class="t-h3">Ingen lagrede søk</h2>
+          <p class="t-small mute">Lagre et søk for å få varsel om nye treff.</p>
+          <a href="Sok.dc.html" class="b b-ink b-sm" style="margin-top: 6px">Gå til søk</a>
+        </div>
+      </sc-if>
+    </sc-if>
+
+    <!-- HELPERS -->
+    <sc-if value="{{tabHelpers}}" hint-placeholder-val="{{ false }}">
+      <sc-if value="{{hasHelpers}}" hint-placeholder-val="{{ true }}">
+        <p class="t-small mute px" style="margin: 18px 0 12px">Du får beskjed når de legger ut noe nytt.</p>
+        <div class="px"><div class="group">
+          <sc-for list="{{helpers}}" as="h" hint-placeholder-count="2">
+            <div class="li lg-c">
+              <a class="li-link" href="Profil.dc.html" aria-label="{{h.name}}"></a>
+              <span class="av s48 {{h.av}}">{{h.ini}}<span class="vb"><i class="i i-check"></i></span></span>
+              <div class="lb">
+                <span class="lt">{{h.name}}</span>
+                <span class="lm" style="display: flex; align-items: center; gap: 5px"><i class="i i-star s14" style="color: #0A1740"></i>{{h.meta}}</span>
+              </div>
+              <button class="b b-fill b-sm lg-fol" onClick="{{h.unfollow}}" aria-label="{{h.rmLabel}}">Følger</button>
+            </div>
+          </sc-for>
+        </div></div>
+      </sc-if>
+      <sc-if value="{{noHelpers}}" hint-placeholder-val="{{ false }}">
+        <div class="empty">
+          <div class="ei"><i class="i i-users"></i></div>
+          <h2 class="t-h3">Du følger ingen ennå</h2>
+          <p class="t-small mute">Trykk «Følg» på profilen til en hjelper.</p>
+        </div>
+      </sc-if>
+    </sc-if>
+    <div style="height: 80px"></div>
+  </div>
+
+  <!-- type sheet -->
+  <sc-if value="{{kindOpen}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeSheet}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-labelledby="h-kind">
+      <div class="grab"></div>
+      <div class="sheet-h"><h2 id="h-kind">Vis</h2></div>
+      <div class="col gap8" role="radiogroup" aria-label="Type">
+        <sc-for list="{{kinds}}" as="k" hint-placeholder-count="3">
+          <button class="{{k.cls}}" role="radio" aria-checked="{{k.on}}" onClick="{{k.pick}}"><span class="{{k.rad}}"></span><span class="ob"><b>{{k.label}}</b></span></button>
+        </sc-for>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- search sheet -->
+  <sc-if value="{{searchOpen}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeSheet}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-labelledby="h-q">
+      <div class="grab"></div>
+      <div class="sheet-h"><h2 id="h-q">{{sq.title}}</h2></div>
+      <p class="t-small mute" style="margin: -8px 0 14px">{{sq.meta}}</p>
+      <div class="group" style="box-shadow: inset 0 0 0 1px #E9E9E6">
+        <div class="r">
+          <i class="i i-bell"></i>
+          <span class="rb"><b>Varsel om nye treff</b></span>
+          <button class="{{sq.tglCls}}" role="switch" aria-checked="{{sq.on}}" aria-label="Varsel om nye treff" onClick="{{sq.toggle}}"></button>
+        </div>
+        <button class="r danger" onClick="{{sq.remove}}"><i class="i i-trash"></i><span class="rb"><b>Slett søket</b></span></button>
+      </div>
+      <a href="Sok.dc.html" class="b b-ink b-full" style="margin-top: 18px">Kjør søket</a>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{toast}}" hint-placeholder-val="{{ false }}">
+    <div class="toast" role="status" style="bottom: 30px"><i class="i {{toastIcon}}"></i><span class="grow">{{toast}}</span><sc-if value="{{canUndo}}" hint-placeholder-val="{{ false }}"><button onClick="{{undo}}">Angre</button></sc-if></div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"tom":{"editor":"boolean","default":false},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    const empty = !!p.tom;
+    this.state = {
+      tab: 'list', kind: 'alle', sheet: null, sq: null, toast: '', toastIcon: 'i-check', last: null, canUndo: false,
+      listings: empty ? [] : [
+        { id: 'l5', offer: false, cat: 'snomaking', title: 'Måke taket på garasjen', place: 'Nordre Ål', when: 'lør 9. jan', price: 'ca. 400 kr' },
+        { id: 'l1', offer: false, cat: 'flytting', title: 'Bære sofa til 3. etasje', place: 'Stampesletta', when: 'tor 7. jan', price: 'ca. 350 kr' },
+        { id: 'l3', offer: true, cat: 'dyrepass', title: 'Hundelufting og dyrepass', place: 'Nora S. · Søre Ål', when: '', price: 'etter avtale' },
+        { id: 'l2', offer: false, cat: 'montering', title: 'Montere garderobeskap', place: 'Søre Ål', when: 'denne uka', price: 'ønsker tilbud' },
+        { id: 'l6', offer: true, cat: 'data', title: 'Hjelp med PC og mobil', place: 'Sander B. · Sentrum', when: '', price: 'fra 250 kr' },
+        { id: 'l4', offer: false, taken: true, cat: 'rengjoring', title: 'Flyttevask av 3-roms', place: 'Fåberg', when: 'fre 15. jan', price: 'ca. 1 200 kr' },
+      ],
+      searches: empty ? [] : [
+        { id: 's1', q: 'snømåking', filters: 'Trenger hjelp · Nabokommuner', nye: 3, alert: true, meta: 'Lagret 14. nov' },
+        { id: 's2', q: 'flyttehjelp', filters: 'Flytting · Bare min kommune', nye: 0, alert: false, meta: 'Lagret 2. sep' },
+        { id: 's3', q: 'datahjelp', filters: 'Tilbyr hjelp · Nyeste først', nye: 1, alert: true, meta: 'Lagret 28. aug' },
+      ],
+      helpers: empty ? [] : [
+        { id: 'h1', name: 'Jonas Lie', ini: 'JL', av: 'av-b', meta: '5,0 · 6 jobber' },
+        { id: 'h2', name: 'Thea Lund', ini: 'TL', av: 'av-a', meta: '4,9 · 14 jobber' },
+      ],
+    };
+  }
+  componentWillUnmount() { clearTimeout(this._t); }
+  flash(msg, icon, undo) {
+    clearTimeout(this._t);
+    this.setState({ toast: msg, toastIcon: icon || 'i-check', canUndo: !!undo });
+    this._t = setTimeout(() => this.setState({ toast: '', last: null }), 3600);
+  }
+  removeFrom(key, id, msg, icon) {
+    const arr = this.state[key], idx = arr.findIndex((x) => x.id === id);
+    this.setState({ [key]: arr.filter((x) => x.id !== id), last: { key, item: arr[idx], idx }, sheet: null });
+    this.flash(msg, icon, true);
+  }
+  renderVals() {
+    const s = this.state;
+    const shown = s.listings.filter((x) => s.kind === 'alle' || (s.kind === 'offer') === x.offer);
+    const KINDS = [['alle', 'Alle typer'], ['need', 'Trenger hjelp'], ['offer', 'Tilbyr hjelp']];
+    const kindLabel = KINDS.find((k) => k[0] === s.kind)[1];
+    const q = s.searches.find((x) => x.id === s.sq) || s.searches[0] || { q: '', filters: '', meta: '', alert: false, id: '' };
+    const close = () => this.setState({ sheet: null });
+    return {
+      tabs: [['list', 'Oppføringer'], ['search', 'Søk'], ['helpers', 'Hjelpere']].map(([id, label]) => ({ label, cls: s.tab === id ? 'on' : '', sel: s.tab === id ? 'true' : 'false', pick: () => this.setState({ tab: id }) })),
+      tabList: s.tab === 'list', tabSearch: s.tab === 'search', tabHelpers: s.tab === 'helpers',
+      hasListings: s.listings.length > 0,
+      kindLabel, kindAria: 'Filtrer på type: ' + kindLabel,
+      kindOpen: s.sheet === 'kind', openKind: () => this.setState({ sheet: 'kind' }), closeSheet: close,
+      kinds: KINDS.map(([id, label]) => ({ label, cls: s.kind === id ? 'opt on' : 'opt', rad: s.kind === id ? 'rad on' : 'rad', on: s.kind === id ? 'true' : 'false', pick: () => this.setState({ kind: id, sheet: null }) })),
+      listings: shown.map((x) => ({
+        title: x.title, icon: 'i-' + x.cat, price: x.price,
+        meta: x.when ? x.place + ' · ' + x.when : x.place,
+        href: x.offer ? 'TjenesteDetaljer.dc.html' : 'Oppdragsdetaljer.dc.html',
+        tag: x.taken ? 'Tatt' : (x.offer ? 'Tilbyr hjelp' : 'Trenger hjelp'),
+        tagCls: x.taken ? 'tag' : (x.offer ? 'tag offer' : 'tag need'),
+        aria: x.title + ', ' + (x.taken ? 'tatt' : (x.offer ? 'tilbyr hjelp' : 'trenger hjelp')) + ', ' + x.price,
+        rmLabel: 'Fjern ' + x.title + ' fra lagrede',
+        remove: () => this.removeFrom('listings', x.id, 'Fjernet fra Lagrede', 'i-heart'),
+      })),
+      hasShown: shown.length > 0, noShown: shown.length === 0,
+      countLabel: shown.length === 1 ? '1 lagret' : shown.length + ' lagret',
+      emptyListTitle: s.kind === 'offer' ? 'Ingen lagrede hjelpere' : s.kind === 'need' ? 'Ingen lagrede oppdrag' : 'Ingenting lagret ennå',
+      hasSearches: s.searches.length > 0, noSearches: s.searches.length === 0,
+      searches: s.searches.map((x) => ({
+        title: '«' + x.q + '»', filters: x.filters,
+        hits: (x.nye ? x.nye + (x.nye === 1 ? ' nytt treff' : ' nye treff') : 'Ingen nye treff') + (x.alert ? '' : ' · varsel av'),
+        hitsCls: x.nye ? 'lg-hits' : 'lg-hits none',
+        aria: 'Kjør søket ' + x.q, moreLabel: 'Valg for søket ' + x.q,
+        open: () => this.setState({ sheet: 'search', sq: x.id }),
+      })),
+      searchOpen: s.sheet === 'search',
+      sq: {
+        title: '«' + q.q + '»', meta: q.filters + ' · ' + q.meta,
+        tglCls: q.alert ? 'tgl on' : 'tgl', on: q.alert ? 'true' : 'false',
+        toggle: () => { const on = !q.alert; this.setState({ searches: s.searches.map((y) => (y.id === q.id ? { ...y, alert: on } : y)) }); this.flash(on ? 'Varsel er på' : 'Varsel er av', on ? 'i-bell' : 'i-x'); },
+        remove: () => this.removeFrom('searches', q.id, 'Søket er slettet', 'i-trash'),
+      },
+      helpers: s.helpers.map((h) => ({ ...h, rmLabel: 'Slutt å følge ' + h.name, unfollow: () => this.removeFrom('helpers', h.id, 'Du følger ikke ' + h.name.split(' ')[0] + ' lenger', 'i-users') })),
+      hasHelpers: s.helpers.length > 0, noHelpers: s.helpers.length === 0,
+      toast: s.toast, toastIcon: s.toastIcon, canUndo: !!s.canUndo && !!s.last,
+      undo: () => { const L = s.last; if (!L) return; clearTimeout(this._t); const arr = s[L.key].slice(); arr.splice(Math.min(L.idx, arr.length), 0, L.item); this.setState({ [L.key]: arr, last: null, toast: '' }); },
+    };
+  }
+}
+</script>
+</body>
+</html>

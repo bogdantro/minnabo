@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>MinNabo 2027 – Foresatt</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mn27.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&amp;family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E6E6E1}
+a{color:#0A1740}a:hover{color:#065C8F}
+.fo-trip{display:flex;align-items:center;gap:10px;min-height:44px;padding:10px 14px;border-radius:14px;background:var(--fill);font:500 14.5px/1.35 var(--fb);color:var(--ink2)}
+.fo-trip .i{width:18px;height:18px;flex:none}
+.fo-trip.ok .i{color:var(--ok)}
+.fo-trip.sen{background:var(--danger-t);color:var(--danger);font-weight:600}
+.fo-date{width:44px;height:48px;border-radius:12px;background:var(--fill);display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none}
+.fo-date span{font:600 10.5px/1 var(--fb);letter-spacing:.04em;color:var(--mute)}
+.fo-date b{font:700 19px/1.1 var(--fd);letter-spacing:-.02em}
+.fo-job{display:flex;align-items:center;gap:14px;padding:12px 0}
+.fo-job + .fo-job{box-shadow:inset 0 1px 0 var(--line2)}
+.fo-spin{width:18px;height:18px;border-radius:50%;border:2.5px solid rgba(255,255,255,.3);border-top-color:#fff;flex:none}
+.fo-code{text-transform:uppercase;letter-spacing:.14em;font:600 20px/1 var(--fb);text-align:center}
+.fo-ir{display:flex;align-items:center;gap:14px;padding:12px 0;font:500 15.5px/1.35 var(--fb);color:var(--ink2)}
+.fo-ir + .fo-ir{box-shadow:inset 0 1px 0 var(--line2)}
+.fo-ir .i{width:19px;height:19px;color:var(--mute)}
+.fo-more{width:44px;height:44px;margin:-8px -10px -8px 0}
+</style>
+</helmet>
+<div class="phone" style="width: 390px; height: 844px">
+  <div class="scroll">
+    <header class="navbar">
+      <a class="ib" href="Meg.dc.html" aria-label="Tilbake"><i class="i i-back"></i></a>
+      <div class="title">Ungdom jeg følger</div>
+      <button class="ib" onClick="{{openInfo}}" aria-label="Hva ser du?"><i class="i i-info"></i></button>
+    </header>
+    <p class="t-body mute px" style="margin-top: 10px">Se avtalene deres og om de er på «Trygg tur».</p>
+
+    <div class="px" style="margin-top: 22px; display: flex; flex-direction: column; gap: 12px">
+      <sc-if value="{{loading}}" hint-placeholder-val="{{ false }}">
+        <div class="card" aria-busy="true" aria-label="Laster" style="display: flex; flex-direction: column; gap: 16px">
+          <div class="row-c" style="gap: 14px"><span class="sk" style="width: 48px; height: 48px; border-radius: 50%"></span><span style="flex: 1; display: flex; flex-direction: column; gap: 8px"><span class="sk" style="width: 55%; height: 16px"></span><span class="sk" style="width: 35%; height: 12px"></span></span></div>
+          <span class="sk" style="height: 44px; border-radius: 14px"></span>
+          <span class="sk" style="height: 48px; width: 80%"></span>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{error}}" hint-placeholder-val="{{ false }}">
+        <div class="empty" style="padding: 32px 20px">
+          <div class="ei"><i class="i i-wifioff"></i></div>
+          <h2 class="t-h3">Noe gikk galt</h2>
+          <p class="t-small mute">Prøv igjen om litt.</p>
+          <button class="b b-ink b-sm" onClick="{{retry}}" aria-busy="{{retryAttr}}" style="margin-top: 6px">
+            <sc-if value="{{retrying}}" hint-placeholder-val="{{ false }}"><span class="fo-spin spin"></span></sc-if>
+            <sc-if value="{{notRetrying}}" hint-placeholder-val="{{ true }}"><i class="i i-refresh"></i></sc-if>
+            {{retryLabel}}
+          </button>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{empty}}" hint-placeholder-val="{{ false }}">
+        <div class="empty" style="padding: 32px 20px">
+          <div class="ei"><i class="i i-users"></i></div>
+          <h2 class="t-h3">Du følger ingen ennå</h2>
+          <p class="t-small mute">Be ungdommen lage en kode i sin app.</p>
+          <button class="b b-ink b-sm" onClick="{{openLink}}" style="margin-top: 6px">Skriv inn kode</button>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{showList}}" hint-placeholder-val="{{ true }}">
+        <sc-for list="{{youths}}" as="y" hint-placeholder-count="1">
+          <article class="card au" aria-label="{{y.name}}" style="display: flex; flex-direction: column; gap: 16px">
+            <div class="row-c" style="gap: 14px">
+              <span class="av s48 {{y.avc}}">{{y.ini}}</span>
+              <div class="grow">
+                <h2 class="t-title">{{y.name}}</h2>
+                <p class="t-small mute" style="margin-top: 2px">{{y.meta}}</p>
+              </div>
+              <button class="ib fo-more" onClick="{{y.manage}}" aria-label="{{y.manageAria}}"><i class="i i-more"></i></button>
+            </div>
+            <div class="{{y.tripCls}}" role="status" aria-live="{{y.live}}"><i class="i {{y.tripIcon}}"></i><span class="grow">{{y.tripText}}</span></div>
+            <div>
+              <p class="t-label" style="margin-bottom: 4px">Avtalt framover</p>
+              <sc-for list="{{y.jobs}}" as="j" hint-placeholder-count="2">
+                <div class="fo-job">
+                  <div class="fo-date"><span>{{j.dow}}</span><b>{{j.day}}</b></div>
+                  <div class="grow"><div class="t-title" style="font-size: 15px">{{j.title}}</div><div class="t-cap mute" style="margin-top: 3px">{{j.meta}}</div></div>
+                </div>
+              </sc-for>
+              <sc-if value="{{y.noJobs}}" hint-placeholder-val="{{ false }}"><p class="t-small mute" style="padding: 10px 0 2px">Ingen avtalte jobber.</p></sc-if>
+            </div>
+          </article>
+        </sc-for>
+        <button class="b b-white b-full" onClick="{{openLink}}" style="margin-top: 4px"><i class="i i-plus"></i>Koble til en til</button>
+        <p class="paynote" style="margin-top: 14px"><i class="i i-shield"></i>Pris og betaling avtales direkte mellom dere. MinNabo håndterer ikke betaling.</p>
+      </sc-if>
+
+    </div>
+    <div style="height: 60px"></div>
+  </div>
+
+  <sc-if value="{{toast}}" hint-placeholder-val="{{ false }}">
+    <div class="toast" role="status" style="bottom: 32px"><i class="i {{toastIcon}}"></i><span class="grow">{{toast}}</span></div>
+  </sc-if>
+
+  <!-- link with code -->
+  <sc-if value="{{linkOpen}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeSheet}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-label="Koble til en ungdom">
+      <div class="grab"></div>
+      <div class="sheet-h"><h2>Koble til en ungdom</h2></div>
+      <div class="fld">
+        <label for="fo-code-in">Kode fra ungdommen</label>
+        <input id="fo-code-in" class="{{inpCls}}" value="{{code}}" onChange="{{onCode}}" placeholder="ABC 234" maxlength="7" autocomplete="off" aria-describedby="fo-code-help" aria-invalid="{{invalid}}">
+        <sc-if value="{{codeErr}}" hint-placeholder-val="{{ false }}"><span class="err" role="alert"><i class="i i-alert s16"></i>{{codeErr}}</span></sc-if>
+        <span id="fo-code-help" class="hint">De lager koden under Meg → Foresatt.</span>
+      </div>
+      <button class="b b-ink b-full" onClick="{{connect}}" aria-busy="{{linkAttr}}" style="margin-top: 22px">
+        <sc-if value="{{linking}}" hint-placeholder-val="{{ false }}"><span class="fo-spin spin"></span></sc-if>
+        {{linkLabel}}
+      </button>
+    </div>
+  </sc-if>
+
+  <!-- manage -->
+  <sc-if value="{{manageOpen}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeSheet}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-label="{{manageTitle}}">
+      <div class="grab"></div>
+      <div class="sheet-h"><h2>{{manageTitle}}</h2></div>
+      <p class="t-body mute">Du får ikke lenger beskjed om avtalene.</p>
+      <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 22px">
+        <button class="b b-danger b-full" onClick="{{removeLink}}">Fjern koblingen</button>
+        <button class="b b-white b-full" onClick="{{closeSheet}}">Avbryt</button>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- info -->
+  <sc-if value="{{info}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeSheet}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-label="Hva ser du?">
+      <div class="grab"></div>
+      <div class="sheet-h"><h2>Hva ser du?</h2></div>
+      <ul style="list-style: none; margin: 0; padding: 0">
+        <li class="fo-ir"><i class="i i-cal"></i>Hvem avtalen er med, og når</li>
+        <li class="fo-ir"><i class="i i-mappin"></i>Område – aldri adresse</li>
+        <li class="fo-ir"><i class="i i-shield"></i>Om de er på «Trygg tur»</li>
+        <li class="fo-ir"><i class="i i-eye"></i>Ikke samtalene deres</li>
+      </ul>
+      <p class="t-small mute" style="margin-top: 12px">Ungdommen kan fjerne koblingen når som helst.</p>
+      <button class="b b-ink b-full" onClick="{{closeSheet}}" style="margin-top: 20px">Skjønner</button>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844},"state":{"editor":"enum","options":["liste","laster","tom","feil"],"default":"liste"},"trip":{"editor":"enum","options":["på tur","sen","sjekket inn","ingen"],"default":"på tur"}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { retrying: false, code: '', codeErr: '', linking: false, linkOpen: false, manage: null, info: false, toast: '', toastIcon: 'i-check', removed: {}, added: false };
+  }
+  componentWillUnmount() { clearTimeout(this._r); clearTimeout(this._l); clearTimeout(this._t); }
+  flash(m, icon) { clearTimeout(this._t); this.setState({ toast: m, toastIcon: icon || 'i-check' }); this._t = setTimeout(() => this.setState({ toast: '' }), 2600); }
+  renderVals() {
+    const s = this.state, mode = this.props.state ?? 'liste', trip = this.props.trip ?? 'på tur';
+    const TRIP = {
+      'på tur': { text: 'På «Trygg tur» til kl. 12:00', icon: 'i-shield', cls: 'fo-trip ok', live: 'off' },
+      'sen': { text: 'Har ikke sjekket inn', icon: 'i-alert', cls: 'fo-trip sen', live: 'assertive' },
+      'sjekket inn': { text: 'Sjekket inn kl. 11:52', icon: 'i-check', cls: 'fo-trip ok', live: 'off' },
+      'ingen': { text: 'Ingen «Trygg tur» nå', icon: 'i-shield', cls: 'fo-trip', live: 'off' },
+    };
+    const emil = { id: 'e', name: 'Emil Bakken', first: 'Emil', ini: 'EB', avc: 'av-b', age: '16 år', trip: TRIP[trip], jobs: [
+      { dow: 'LØR', day: '26', title: 'Strø trappa hos Grete', meta: 'kl. 10:00 · Fåberg · Grete Nilsen' },
+      { dow: 'MAN', day: '28', title: 'Koble opp skriver og wifi', meta: 'kl. 17:00 · Stampesletta · Grete Nilsen' },
+    ] };
+    const sara = { id: 's', name: 'Sara Bakken', first: 'Sara', ini: 'SB', avc: 'av-g', age: '15 år', trip: TRIP['ingen'], jobs: [] };
+    const okList = mode === 'liste' || mode === 'tom';
+    let list = mode === 'liste' ? [emil] : [];
+    if (okList && s.added) list = list.concat([sara]);
+    const youths = list.filter((y) => !s.removed[y.id]).map((y) => ({
+      name: y.name, ini: y.ini, avc: y.avc, meta: y.age + ' · Ungdomskonto', jobs: y.jobs, noJobs: y.jobs.length === 0,
+      tripText: y.trip.text, tripIcon: y.trip.icon, tripCls: y.trip.cls, live: y.trip.live,
+      manageAria: 'Valg for ' + y.name,
+      manage: () => this.setState({ manage: y.id }),
+    }));
+    const cur = list.find((y) => y.id === s.manage);
+    const clean = s.code.replace(/\s/g, '');
+    return {
+      loading: mode === 'laster', error: mode === 'feil',
+      empty: okList && youths.length === 0,
+      showList: okList && youths.length > 0, youths,
+      retrying: s.retrying, notRetrying: !s.retrying, retryAttr: s.retrying ? 'true' : 'false', retryLabel: s.retrying ? 'Prøver …' : 'Prøv igjen',
+      retry: () => { if (s.retrying) return; this.setState({ retrying: true }); this._r = setTimeout(() => this.setState({ retrying: false }), 1200); },
+      linkOpen: s.linkOpen, openLink: () => this.setState({ linkOpen: true, code: '', codeErr: '' }),
+      code: s.code, codeErr: s.codeErr, invalid: s.codeErr ? 'true' : 'false',
+      inpCls: 'inp fo-code' + (s.codeErr ? ' bad' : ''),
+      onCode: (e) => this.setState({ code: (e.target.value || '').toUpperCase().replace(/[^A-Z0-9 ]/g, '').slice(0, 7), codeErr: '' }),
+      linking: s.linking, linkAttr: s.linking ? 'true' : 'false', linkLabel: s.linking ? 'Kobler til …' : 'Koble til',
+      connect: () => {
+        if (s.linking) return;
+        if (clean.length < 6) { this.setState({ codeErr: 'Koden har 6 tegn, for eksempel ABC 234.' }); return; }
+        this.setState({ linking: true });
+        this._l = setTimeout(() => {
+          this.setState({ linking: false, linkOpen: false, code: '', added: true, removed: { ...this.state.removed, s: false } });
+          this.flash('Du får nå beskjed om Saras avtaler');
+        }, 1100);
+      },
+      manageOpen: !!cur, manageTitle: cur ? 'Slutte å følge ' + cur.first + '?' : '',
+      removeLink: () => { const id = s.manage; this.setState({ manage: null, removed: { ...this.state.removed, [id]: true } }); this.flash('Koblingen er fjernet', 'i-x'); },
+      info: s.info, openInfo: () => this.setState({ info: true }),
+      closeSheet: () => this.setState({ linkOpen: false, manage: null, info: false }),
+      toast: s.toast, toastIcon: s.toastIcon,
+    };
+  }
+}
+</script>
+</body>
+</html>

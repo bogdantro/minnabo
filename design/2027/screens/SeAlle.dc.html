@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>MinNabo 2027 – SeAlle</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mn27.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&amp;family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E6E6E1}
+a{color:#0A1740}a:hover{color:#065C8F}
+.sa-top{display:flex;align-items:center;gap:6px;padding:52px 12px 0}
+.sa-q{flex:1;min-width:0;height:52px;padding:0 16px;gap:12px;box-shadow:var(--sh-1)}
+.phone .sa-q .sa-qt{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.sa-qt b{font:600 15px/1.15 var(--fb);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sa-qt small{font:400 12.5px/1.2 var(--fb);color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sa-fn{min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--lime);color:var(--ink);font:700 11.5px/20px var(--fb);text-align:center}
+.sa-pr{display:flex;align-items:center;gap:10px;margin-top:3px;min-height:24px;font:600 14.5px/1.3 var(--fb)}
+.sa-pr .i{width:14px;height:14px;color:var(--red)}
+.sa-pr .grow{flex:1}
+.li .sa-pr .save{margin:-10px -10px -10px 0}
+.li .sa-more{color:var(--mute)}
+.li .sa-more .i{width:20px;height:20px;color:var(--mute)}
+.sa-li{align-items:center;padding:14px 16px}
+.sa-li.of{align-items:flex-start;padding:16px}
+.sa-th{position:relative;z-index:2;display:block;flex:none;width:72px;height:72px;border-radius:16px;text-decoration:none}
+.th.sa-t72{width:72px;height:72px;border-radius:16px}
+.th.sa-t72 .i{width:26px;height:26px}
+.sa-cnt{position:absolute;right:5px;bottom:5px;height:20px;padding:0 6px;border-radius:10px;background:rgba(10,23,64,.74);color:#fff;font:600 11px/1 var(--fb);display:inline-flex;align-items:center;gap:3px;pointer-events:none}
+.sa-pr .sa-cnt .i,.sa-cnt .i{width:11px;height:11px;color:#fff}
+.sa-strip{position:relative;z-index:2;display:flex;gap:6px;width:max-content;margin-top:10px;border-radius:10px;text-decoration:none}
+.sa-lab{font:600 14.5px/1.2 var(--fb);margin:24px 0 10px}
+.sa-lab:first-child{margin-top:12px}
+.sa-wrap{display:flex;flex-wrap:wrap;gap:8px}
+.sa-sheet .opt{padding:14px 16px}
+.sa-menu .r{padding-left:0;padding-right:0}
+</style>
+</helmet>
+<div class="phone" style="width: 390px; height: 844px">
+  <div class="scroll">
+    <div class="sa-top">
+      <a class="ib" href="Hjem.dc.html" aria-label="Tilbake"><i class="i i-back"></i></a>
+      <a class="search sa-q" href="Sok.dc.html" aria-label="Endre søket: {{pillTitle}}, {{pillSub}}">
+        <i class="i i-search"></i>
+        <span class="sa-qt"><b>{{pillTitle}}</b><small>{{pillSub}}</small></span>
+      </a>
+      <a class="ib" href="Kart.dc.html" aria-label="Vis på kart"><i class="i i-map"></i></a>
+    </div>
+    <div class="chips" style="margin-top: 14px" aria-label="Filtre">
+      <button class="{{fChip}}" onClick="{{openFilters}}" aria-label="{{filterA11y}}"><i class="i i-sliders"></i>Filtre<sc-if value="{{hasActive}}" hint-placeholder-val="{{ false }}"><span class="sa-fn">{{activeN}}</span></sc-if></button>
+      <sc-for list="{{quick}}" as="c" hint-placeholder-count="4"><button class="{{c.cls}}" onClick="{{c.pick}}" aria-pressed="{{c.on}}">{{c.label}}</button></sc-for>
+    </div>
+
+    <!-- loading -->
+    <sc-if value="{{loading}}" hint-placeholder-val="{{ false }}">
+      <div class="px" style="margin-top: 28px">
+        <div class="sk" style="width: 150px; height: 30px"></div>
+        <div class="group" style="margin-top: 22px">
+          <sc-for list="{{skels}}" as="k" hint-placeholder-count="4">
+            <div class="li sa-li"><span class="sk" style="width: 72px; height: 72px; border-radius: 16px; flex: none"></span><div class="lb" style="gap: 10px; padding-top: 10px"><span class="sk" style="width: 75%; height: 14px"></span><span class="sk" style="width: 50%; height: 12px"></span></div></div>
+          </sc-for>
+        </div>
+      </div>
+    </sc-if>
+    <!-- error -->
+    <sc-if value="{{isError}}" hint-placeholder-val="{{ false }}">
+      <div class="empty" style="padding-top: 80px">
+        <div class="ei"><i class="i i-wifioff"></i></div>
+        <h2 class="t-h3">Noe gikk galt</h2>
+        <p class="t-small mute">Sjekk nettet og prøv igjen.</p>
+        <button class="b b-ink b-sm" onClick="{{retry}}" style="margin-top: 6px">{{retryLabel}}</button>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ready}}" hint-placeholder-val="{{ true }}">
+      <div>
+        <div class="px" style="display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-top: 26px">
+          <div style="min-width: 0">
+            <h1 class="t-h1">{{countLabel}}</h1>
+            <sc-if value="{{hasItems}}" hint-placeholder-val="{{ true }}"><p class="t-small mute" style="margin-top: 6px">{{sortLine}}</p></sc-if>
+          </div>
+          <sc-if value="{{hasItems}}" hint-placeholder-val="{{ true }}"><button class="{{saveSearchCls}}" onClick="{{toggleSearch}}" aria-pressed="{{saveSearchOn}}"><i class="i i-bookmark"></i>{{saveSearchText}}</button></sc-if>
+        </div>
+        <sc-if value="{{hiddenLine}}" hint-placeholder-val="{{ false }}">
+          <div class="px" style="margin-top: 4px"><button class="more" onClick="{{showHidden}}">{{hiddenLine}}</button></div>
+        </sc-if>
+
+        <sc-if value="{{hasItems}}" hint-placeholder-val="{{ true }}">
+          <div class="px" style="margin-top: 18px"><div class="group" style="display: flex; flex-direction: column">
+            <sc-if value="{{ph.n2.show}}" hint-placeholder-val="{{ false }}">
+              <div class="li sa-li" style="display: flex; {{ph.n2.ordS}}">
+                <a class="li-link" href="Oppdragsdetaljer.dc.html" aria-label="{{ph.n2.a11y}}"></a>
+                <a class="sa-th" href="Oppdragsdetaljer.dc.html" aria-label="Bilder av Bære sofa ned fra 3. etasje"><div data-picture-slot style="width: 72px; height: 72px; border-radius: 16px; background: #E6E5DF; display: grid; place-items: center; font: 500 12px/1 'Figtree', sans-serif; color: #575C6D">Bilde</div><span class="sa-cnt"><i class="i i-camera"></i>3</span></a>
+                <div class="lb">
+                  <span class="lt">Bære sofa ned fra 3. etasje</span>
+                  <span class="lm ell">Stampesletta · søn 27. des</span>
+                  <div class="sa-pr"><span>{{ph.n2.price}}</span><sc-if value="{{ph.n2.urgent}}" hint-placeholder-val="{{ false }}"><span class="tag urgent">Haster</span></sc-if><sc-if value="{{ph.n2.saved}}" hint-placeholder-val="{{ false }}"><i class="i i-heartf" role="img" aria-label="Lagret"></i></sc-if><span class="grow"></span><button class="save sa-more" onClick="{{ph.n2.menu}}" aria-label="Flere valg for {{ph.n2.title}}"><i class="i i-more"></i></button></div>
+                </div>
+              </div>
+            </sc-if>
+            <sc-if value="{{ph.n3.show}}" hint-placeholder-val="{{ false }}">
+              <div class="li sa-li" style="display: flex; {{ph.n3.ordS}}">
+                <a class="li-link" href="Oppdragsdetaljer.dc.html" aria-label="{{ph.n3.a11y}}"></a>
+                <a class="sa-th" href="Oppdragsdetaljer.dc.html" aria-label="Bilder av Mate katten mens vi er bortreist"><div data-picture-slot style="width: 72px; height: 72px; border-radius: 16px; background: #E6E5DF; display: grid; place-items: center; font: 500 12px/1 'Figtree', sans-serif; color: #575C6D">Bilde</div><span class="sa-cnt"><i class="i i-camera"></i>2</span></a>
+                <div class="lb">
+                  <span class="lt">Mate katten mens vi er bortreist</span>
+                  <span class="lm ell">Nordre Ål · 28.–31. des</span>
+                  <div class="sa-pr"><span>{{ph.n3.price}}</span><sc-if value="{{ph.n3.urgent}}" hint-placeholder-val="{{ false }}"><span class="tag urgent">Haster</span></sc-if><sc-if value="{{ph.n3.saved}}" hint-placeholder-val="{{ false }}"><i class="i i-heartf" role="img" aria-label="Lagret"></i></sc-if><span class="grow"></span><button class="save sa-more" onClick="{{ph.n3.menu}}" aria-label="Flere valg for {{ph.n3.title}}"><i class="i i-more"></i></button></div>
+                </div>
+              </div>
+            </sc-if>
+            <sc-if value="{{ph.n19.show}}" hint-placeholder-val="{{ false }}">
+              <div class="li sa-li" style="display: flex; {{ph.n19.ordS}}">
+                <a class="li-link" href="Oppdragsdetaljer.dc.html" aria-label="{{ph.n19.a11y}}"></a>
+                <a class="sa-th" href="Oppdragsdetaljer.dc.html" aria-label="Bilder av Male en vegg på soverommet"><div data-picture-slot style="width: 72px; height: 72px; border-radius: 16px; background: #E6E5DF; display: grid; place-items: center; font: 500 12px/1 'Figtree', sans-serif; color: #575C6D">Bilde</div></a>
+                <div class="lb">
+                  <span class="lt">Male en vegg på soverommet</span>
+                  <span class="lm ell">Nordre Ål · lør 2. jan</span>
+                  <div class="sa-pr"><span>{{ph.n19.price}}</span><sc-if value="{{ph.n19.urgent}}" hint-placeholder-val="{{ false }}"><span class="tag urgent">Haster</span></sc-if><sc-if value="{{ph.n19.saved}}" hint-placeholder-val="{{ false }}"><i class="i i-heartf" role="img" aria-label="Lagret"></i></sc-if><span class="grow"></span><button class="save sa-more" onClick="{{ph.n19.menu}}" aria-label="Flere valg for {{ph.n19.title}}"><i class="i i-more"></i></button></div>
+                </div>
+              </div>
+            </sc-if>
+            <sc-if value="{{ph.n7.show}}" hint-placeholder-val="{{ false }}">
+              <div class="li sa-li" style="display: flex; {{ph.n7.ordS}}">
+                <a class="li-link" href="Oppdragsdetaljer.dc.html" aria-label="{{ph.n7.a11y}}"></a>
+                <a class="sa-th" href="Oppdragsdetaljer.dc.html" aria-label="Bilder av Montere TV på veggen"><div data-picture-slot style="width: 72px; height: 72px; border-radius: 16px; background: #E6E5DF; display: grid; place-items: center; font: 500 12px/1 'Figtree', sans-serif; color: #575C6D">Bilde</div></a>
+                <div class="lb">
+                  <span class="lt">Montere TV på veggen</span>
+                  <span class="lm ell">Søre Ål · denne uka</span>
+                  <div class="sa-pr"><span>{{ph.n7.price}}</span><sc-if value="{{ph.n7.urgent}}" hint-placeholder-val="{{ false }}"><span class="tag urgent">Haster</span></sc-if><sc-if value="{{ph.n7.saved}}" hint-placeholder-val="{{ false }}"><i class="i i-heartf" role="img" aria-label="Lagret"></i></sc-if><span class="grow"></span><button class="save sa-more" onClick="{{ph.n7.menu}}" aria-label="Flere valg for {{ph.n7.title}}"><i class="i i-more"></i></button></div>
+                </div>
+              </div>
+            </sc-if>
+            <sc-if value="{{ph.n13.show}}" hint-placeholder-val="{{ false }}">
+              <div class="li sa-li" style="display: flex; {{ph.n13.ordS}}">
+                <a class="li-link" href="Oppdragsdetaljer.dc.html" aria-label="{{ph.n13.a11y}}"></a>
+                <a class="sa-th" href="Oppdragsdetaljer.dc.html" aria-label="Bilder av Hente juletre og kjøre det hjem"><div data-picture-slot style="width: 72px; height: 72px; border-radius: 16px; background: #E6E5DF; display: grid; place-items: center; font: 500 12px/1 'Figtree', sans-serif; color: #575C6D">Bilde</div><span class="sa-cnt"><i class="i i-camera"></i>2</span></a>
+                <div class="lb">
+                  <span class="lt">Hente juletre og kjøre det hjem</span>
+                  <span class="lm ell">Vingrom · lør 26. des</span>
+                  <div class="sa-pr"><span>{{ph.n13.price}}</span><sc-if value="{{ph.n13.urgent}}" hint-placeholder-val="{{ false }}"><span class="tag urgent">Haster</span></sc-if><sc-if value="{{ph.n13.saved}}" hint-placeholder-val="{{ false }}"><i class="i i-heartf" role="img" aria-label="Lagret"></i></sc-if><span class="grow"></span><button class="save sa-more" onClick="{{ph.n13.menu}}" aria-label="Flere valg for {{ph.n13.title}}"><i class="i i-more"></i></button></div>
+                </div>
+              </div>
+            </sc-if>
+            <sc-if value="{{ph.n22.show}}" hint-placeholder-val="{{ false }}">
+              <div class="li sa-li" style="display: flex; {{ph.n22.ordS}}">
+                <a class="li-link" href="Oppdragsdetaljer.dc.html" aria-label="{{ph.n22.a11y}}"></a>
+                <a class="sa-th" href="Oppdragsdetaljer.dc.html" aria-label="Bilder av Bærehjelp ved flytting"><div data-picture-slot style="width: 72px; height: 72px; border-radius: 16px; background: #E6E5DF; display: grid; place-items: center; font: 500 12px/1 'Figtree', sans-serif; color: #575C6D">Bilde</div><span class="sa-cnt"><i class="i i-camera"></i>4</span></a>
+                <div class="lb">
+                  <span class="lt">Bærehjelp ved flytting</span>
+                  <span class="lm ell">Gjøvik · lør 2. jan</span>
+                  <div class="sa-pr"><span>{{ph.n22.price}}</span><sc-if value="{{ph.n22.urgent}}" hint-placeholder-val="{{ false }}"><span class="tag urgent">Haster</span></sc-if><sc-if value="{{ph.n22.saved}}" hint-placeholder-val="{{ false }}"><i class="i i-heartf" role="img" aria-label="Lagret"></i></sc-if><span class="grow"></span><button class="save sa-more" onClick="{{ph.n22.menu}}" aria-label="Flere valg for {{ph.n22.title}}"><i class="i i-more"></i></button></div>
+                </div>
+              </div>
+            </sc-if>
+            <sc-if value="{{ph.n25.show}}" hint-placeholder-val="{{ false }}">
+              <div class="li sa-li" style="display: flex; {{ph.n25.ordS}}">
+                <a class="li-link" href="Oppdragsdetaljer.dc.html" aria-label="{{ph.n25.a11y}}"></a>
+                <a class="sa-th" href="Oppdragsdetaljer.dc.html" aria-label="Bilder av Måke taket på hytta"><div data-picture-slot style="width: 72px; height: 72px; border-radius: 16px; background: #E6E5DF; display: grid; place-items: center; font: 500 12px/1 'Figtree', sans-serif; color: #575C6D">Bilde</div><span class="sa-cnt"><i class="i i-camera"></i>3</span></a>
+                <div class="lb">
+                  <span class="lt">Måke taket på hytta</span>
+                  <span class="lm ell">Hamar · søn 27. des</span>
+                  <div class="sa-pr"><span>{{ph.n25.price}}</span><sc-if value="{{ph.n25.urgent}}" hint-placeholder-val="{{ false }}"><span class="tag urgent">Haster</span></sc-if><sc-if value="{{ph.n25.saved}}" hint-placeholder-val="{{ false }}"><i class="i i-heartf" role="img" aria-label="Lagret"></i></sc-if><span class="grow"></span><button class="save sa-more" onClick="{{ph.n25.menu}}" aria-label="Flere valg for {{ph.n25.title}}"><i class="i i-more"></i></button></div>
+                </div>
+              </div>
+            </sc-if>
+            <sc-if value="{{ph.o1.show}}" hint-placeholder-val="{{ false }}">
+              <div class="li sa-li of" style="display: flex; {{ph.o1.ordS}}">
+                <a class="li-link" href="TjenesteDetaljer.dc.html" aria-label="{{ph.o1.a11y}}"></a>
+                <span class="av s48 av-b">JL<span class="vb"><i class="i i-check"></i></span></span>
+                <div class="lb">
+                  <span class="lt">Snømåking med fres</span>
+                  <span class="lm ell">Jonas L. · Nordre Ål</span>
+                  <div class="sa-pr"><span>{{ph.o1.price}}</span><span class="stars mute" style="font-weight: 500"><i class="i i-star" style="color: #0A1740"></i>5,0</span><sc-if value="{{ph.o1.urgent}}" hint-placeholder-val="{{ false }}"><span class="tag urgent">Haster</span></sc-if><sc-if value="{{ph.o1.saved}}" hint-placeholder-val="{{ false }}"><i class="i i-heartf" role="img" aria-label="Lagret"></i></sc-if><span class="grow"></span><button class="save sa-more" onClick="{{ph.o1.menu}}" aria-label="Flere valg for {{ph.o1.title}}"><i class="i i-more"></i></button></div>
+                  <a class="sa-strip" href="TjenesteDetaljer.dc.html" aria-label="Bilder fra Jonas L."><div data-picture-slot style="width: 72px; height: 54px; border-radius: 10px; background: #E6E5DF; display: grid; place-items: center; font: 500 12px/1 'Figtree', sans-serif; color: #575C6D">Bilde</div><div data-picture-slot style="width: 72px; height: 54px; border-radius: 10px; background: #E6E5DF; display: grid; place-items: center; font: 500 12px/1 'Figtree', sans-serif; color: #575C6D">Bilde</div><div data-picture-slot style="width: 72px; height: 54px; border-radius: 10px; background: #E6E5DF; display: grid; place-items: center; font: 500 12px/1 'Figtree', sans-serif; color: #575C6D">Bilde</div></a>
+                </div>
+              </div>
+            </sc-if>
+            <sc-if value="{{ph.o3.show}}" hint-placeholder-val="{{ false }}">
+              <div class="li sa-li of" style="display: flex; {{ph.o3.ordS}}">
+                <a class="li-link" href="TjenesteDetaljer.dc.html" aria-label="{{ph.o3.a11y}}"></a>
+                <span class="av s48 av-d">OB<span class="vb"><i class="i i-check"></i></span></span>
+                <div class="lb">
+                  <span class="lt">Varebil og bærehjelp</span>
+                  <span class="lm ell">Ola B. · Fåberg</span>
+                  <div class="sa-pr"><span>{{ph.o3.price}}</span><span class="stars mute" style="font-weight: 500"><i class="i i-star" style="color: #0A1740"></i>4,6</span><sc-if value="{{ph.o3.urgent}}" hint-placeholder-val="{{ false }}"><span class="tag urgent">Haster</span></sc-if><sc-if value="{{ph.o3.saved}}" hint-placeholder-val="{{ false }}"><i class="i i-heartf" role="img" aria-label="Lagret"></i></sc-if><span class="grow"></span><button class="save sa-more" onClick="{{ph.o3.menu}}" aria-label="Flere valg for {{ph.o3.title}}"><i class="i i-more"></i></button></div>
+                  <a class="sa-strip" href="TjenesteDetaljer.dc.html" aria-label="Bilder fra Ola B."><div data-picture-slot style="width: 72px; height: 54px; border-radius: 10px; background: #E6E5DF; display: grid; place-items: center; font: 500 12px/1 'Figtree', sans-serif; color: #575C6D">Bilde</div><div data-picture-slot style="width: 72px; height: 54px; border-radius: 10px; background: #E6E5DF; display: grid; place-items: center; font: 500 12px/1 'Figtree', sans-serif; color: #575C6D">Bilde</div></a>
+                </div>
+              </div>
+            </sc-if>
+            <sc-if value="{{ph.o6.show}}" hint-placeholder-val="{{ false }}">
+              <div class="li sa-li of" style="display: flex; {{ph.o6.ordS}}">
+                <a class="li-link" href="TjenesteDetaljer.dc.html" aria-label="{{ph.o6.a11y}}"></a>
+                <span class="av s48 av-c">TL<span class="vb"><i class="i i-check"></i></span></span>
+                <div class="lb">
+                  <span class="lt">Plenklipp og hekkeklipp</span>
+                  <span class="lm ell">Thea L. · Nordre Ål</span>
+                  <div class="sa-pr"><span>{{ph.o6.price}}</span><span class="stars mute" style="font-weight: 500"><i class="i i-star" style="color: #0A1740"></i>4,9</span><sc-if value="{{ph.o6.urgent}}" hint-placeholder-val="{{ false }}"><span class="tag urgent">Haster</span></sc-if><sc-if value="{{ph.o6.saved}}" hint-placeholder-val="{{ false }}"><i class="i i-heartf" role="img" aria-label="Lagret"></i></sc-if><span class="grow"></span><button class="save sa-more" onClick="{{ph.o6.menu}}" aria-label="Flere valg for {{ph.o6.title}}"><i class="i i-more"></i></button></div>
+                  <a class="sa-strip" href="TjenesteDetaljer.dc.html" aria-label="Bilder fra Thea L."><div data-picture-slot style="width: 72px; height: 54px; border-radius: 10px; background: #E6E5DF; display: grid; place-items: center; font: 500 12px/1 'Figtree', sans-serif; color: #575C6D">Bilde</div><div data-picture-slot style="width: 72px; height: 54px; border-radius: 10px; background: #E6E5DF; display: grid; place-items: center; font: 500 12px/1 'Figtree', sans-serif; color: #575C6D">Bilde</div></a>
+                </div>
+              </div>
+            </sc-if>
+            <sc-if value="{{ph.o9.show}}" hint-placeholder-val="{{ false }}">
+              <div class="li sa-li of" style="display: flex; {{ph.o9.ordS}}">
+                <a class="li-link" href="TjenesteDetaljer.dc.html" aria-label="{{ph.o9.a11y}}"></a>
+                <span class="av s48 av-d">OB<span class="vb"><i class="i i-check"></i></span></span>
+                <div class="lb">
+                  <span class="lt">Kløyving og stabling av ved</span>
+                  <span class="lm ell">Ola B. · Follebu</span>
+                  <div class="sa-pr"><span>{{ph.o9.price}}</span><span class="stars mute" style="font-weight: 500"><i class="i i-star" style="color: #0A1740"></i>4,6</span><sc-if value="{{ph.o9.urgent}}" hint-placeholder-val="{{ false }}"><span class="tag urgent">Haster</span></sc-if><sc-if value="{{ph.o9.saved}}" hint-placeholder-val="{{ false }}"><i class="i i-heartf" role="img" aria-label="Lagret"></i></sc-if><span class="grow"></span><button class="save sa-more" onClick="{{ph.o9.menu}}" aria-label="Flere valg for {{ph.o9.title}}"><i class="i i-more"></i></button></div>
+                  <a class="sa-strip" href="TjenesteDetaljer.dc.html" aria-label="Bilder fra Ola B."><div data-picture-slot style="width: 72px; height: 54px; border-radius: 10px; background: #E6E5DF; display: grid; place-items: center; font: 500 12px/1 'Figtree', sans-serif; color: #575C6D">Bilde</div><div data-picture-slot style="width: 72px; height: 54px; border-radius: 10px; background: #E6E5DF; display: grid; place-items: center; font: 500 12px/1 'Figtree', sans-serif; color: #575C6D">Bilde</div><div data-picture-slot style="width: 72px; height: 54px; border-radius: 10px; background: #E6E5DF; display: grid; place-items: center; font: 500 12px/1 'Figtree', sans-serif; color: #575C6D">Bilde</div></a>
+                </div>
+              </div>
+            </sc-if>
+            <sc-for list="{{items}}" as="l" hint-placeholder-count="6">
+              <div class="{{l.cls}}" style="display: flex; {{l.ordS}}">
+                <a class="li-link" href="{{l.href}}" aria-label="{{l.a11y}}"></a>
+                <sc-if value="{{l.need}}" hint-placeholder-val="{{ true }}"><span class="th sa-t72"><i class="i {{l.icon}}"></i></span></sc-if>
+                <sc-if value="{{l.offer}}" hint-placeholder-val="{{ false }}"><span class="av s48 {{l.avc}}">{{l.ini}}<span class="vb"><i class="i i-check"></i></span></span></sc-if>
+                <div class="lb">
+                  <span class="lt">{{l.title}}</span>
+                  <span class="lm ell">{{l.meta}}</span>
+                  <div class="sa-pr"><span>{{l.price}}</span><sc-if value="{{l.rating}}" hint-placeholder-val="{{ false }}"><span class="stars mute" style="font-weight: 500"><i class="i i-star" style="color: #0A1740"></i>{{l.rating}}</span></sc-if><sc-if value="{{l.urgent}}" hint-placeholder-val="{{ false }}"><span class="tag urgent">Haster</span></sc-if><sc-if value="{{l.saved}}" hint-placeholder-val="{{ false }}"><i class="i i-heartf" role="img" aria-label="Lagret"></i></sc-if><span class="grow"></span><button class="save sa-more" onClick="{{l.menu}}" aria-label="{{l.menuA11y}}"><i class="i i-more"></i></button></div>
+                </div>
+              </div>
+            </sc-for>
+          </div></div>
+        </sc-if>
+
+        <sc-if value="{{showMore}}" hint-placeholder-val="{{ false }}">
+          <div class="px" style="margin-top: 16px"><button class="b b-white b-full" onClick="{{more}}">{{moreLabel}}</button></div>
+        </sc-if>
+
+        <sc-if value="{{empty}}" hint-placeholder-val="{{ false }}">
+          <div class="empty" style="padding-top: 36px">
+            <div class="ei"><i class="i i-search"></i></div>
+            <p class="t-body mute">Fjern et filter eller se lenger unna.</p>
+            <div class="row-c" style="gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 8px">
+              <button class="b b-ink b-sm" onClick="{{resetAll}}">Fjern filtre</button>
+              <sc-if value="{{canWiden}}" hint-placeholder-val="{{ true }}"><button class="b b-white b-sm" onClick="{{widen}}">Hele Innlandet</button></sc-if>
+            </div>
+            <a class="tlink" href="LeggUt.dc.html" style="margin-top: 6px">Legg ut selv</a>
+          </div>
+        </sc-if>
+
+        <p class="paynote px" style="margin-top: 22px"><i class="i i-shield"></i>Pris og betaling avtales direkte mellom dere. MinNabo håndterer ikke betaling.</p>
+      </div>
+    </sc-if>
+    <div class="pad-tab"></div>
+  </div>
+
+  <sc-if value="{{toast}}" hint-placeholder-val="{{ false }}">
+    <div class="toast" role="status"><i class="i {{toastIcon}}"></i><span class="grow">{{toast}}</span><sc-if value="{{toastUndo}}" hint-placeholder-val="{{ false }}"><button onClick="{{undo}}">Angre</button></sc-if></div>
+  </sc-if>
+
+  <nav class="tabbar" aria-label="Hovedmeny">
+    <a href="Hjem.dc.html" class="on" aria-current="page"><span class="ti"><i class="i i-home"></i></span>Hjem</a>
+    <a href="Fellesskap.dc.html"><span class="ti"><i class="i i-users"></i></span>Fellesskap</a>
+    <a href="LeggUtValg.dc.html" aria-label="Legg ut"><span class="plus"><i class="i i-plus"></i></span></a>
+    <a href="Meldinger.dc.html" aria-label="Meldinger, 6 uleste"><span class="ti"><i class="i i-msg"></i><b class="bd">6</b></span>Meldinger</a>
+    <a href="Meg.dc.html"><span class="ti"><span class="me">MH</span></span>Meg</a>
+  </nav>
+
+  <!-- row menu -->
+  <sc-if value="{{menuOpen}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeMenu}}" aria-label="Lukk"></button>
+    <div class="sheet sa-menu" role="dialog" aria-label="{{menuTitle}}">
+      <div class="grab"></div>
+      <div class="sheet-h"><h2 class="ell">{{menuTitle}}</h2></div>
+      <button class="r" onClick="{{menuSave}}"><i class="i {{menuSaveIcon}}"></i><span class="rb"><b>{{menuSaveLabel}}</b></span></button>
+      <button class="r" onClick="{{menuShare}}"><i class="i i-share"></i><span class="rb"><b>Del</b></span></button>
+      <button class="r" onClick="{{menuHide}}"><i class="i i-eye"></i><span class="rb"><b>Ikke vis meg dette</b></span></button>
+      <button class="r" onClick="{{menuHideCat}}"><i class="i i-ban"></i><span class="rb"><b>{{menuHideCatLabel}}</b></span></button>
+      <a class="r danger" href="Rapporter.dc.html"><i class="i i-flag"></i><span class="rb"><b>Rapporter</b></span></a>
+    </div>
+  </sc-if>
+
+  <!-- filters -->
+  <sc-if value="{{fOpen}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeFilters}}" aria-label="Lukk"></button>
+    <div class="sheet sa-sheet" role="dialog" aria-label="Filtre" style="padding: 8px 0 0; display: flex; flex-direction: column; overflow: hidden">
+      <div class="grab"></div>
+      <div class="sheet-h" style="padding: 0 20px; margin-bottom: 8px"><h2>Filtre</h2></div>
+      <div style="flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; padding: 0 20px 20px">
+        <p class="sa-lab">Vis</p>
+        <div class="seg" role="radiogroup" aria-label="Type">
+          <sc-for list="{{dKinds}}" as="k" hint-placeholder-count="2"><button class="{{k.cls}}" role="radio" aria-checked="{{k.on}}" onClick="{{k.pick}}">{{k.label}}</button></sc-for>
+        </div>
+        <p class="sa-lab">Sorter</p>
+        <div class="sa-wrap" role="radiogroup" aria-label="Sorter">
+          <sc-for list="{{dSorts}}" as="s" hint-placeholder-count="4"><button class="{{s.cls}}" role="radio" aria-checked="{{s.on}}" onClick="{{s.pick}}">{{s.label}}</button></sc-for>
+        </div>
+        <p class="sa-lab">Kategori</p>
+        <div class="sa-wrap">
+          <sc-for list="{{dCats}}" as="c" hint-placeholder-count="8"><button class="{{c.cls}}" onClick="{{c.pick}}" aria-pressed="{{c.on}}">{{c.label}}</button></sc-for>
+        </div>
+        <p class="sa-lab">Hvor langt unna?</p>
+        <div class="col gap8" role="radiogroup" aria-label="Hvor langt unna?">
+          <sc-for list="{{dReach}}" as="r" hint-placeholder-count="3"><button class="{{r.cls}}" role="radio" aria-checked="{{r.on}}" onClick="{{r.pick}}"><span class="ob"><b>{{r.name}}</b><span>{{r.desc}}</span></span><span class="{{r.rad}}"></span></button></sc-for>
+        </div>
+        <p class="sa-lab">Pris</p>
+        <div class="sa-wrap">
+          <sc-for list="{{dPrices}}" as="b" hint-placeholder-count="3"><button class="{{b.cls}}" onClick="{{b.pick}}" aria-pressed="{{b.on}}">{{b.label}}</button></sc-for>
+        </div>
+        <div class="r" style="padding: 12px 0 0; cursor: default; margin-top: 12px">
+          <span class="rb"><b>Bare de som haster</b></span>
+          <button class="{{dUrgCls}}" onClick="{{dToggleUrg}}" role="switch" aria-checked="{{dUrgOn}}" aria-label="Bare de som haster"></button>
+        </div>
+      </div>
+      <div style="flex: none; display: flex; align-items: center; gap: 14px; padding: 12px 20px 22px; box-shadow: 0 -1px 0 #E9E9E6">
+        <button class="tlink" onClick="{{draftReset}}">Nullstill</button>
+        <button class="{{applyCls}}" onClick="{{applyFilters}}" style="flex: 1">{{applyLabel}}</button>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"tilstand":{"editor":"enum","options":["liste","laster","feil"],"default":"liste"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = {
+      kind: 'need', limit: 8, sort: 'near', cats: [], reach: 1, minKr: 0, urgent: false, when: 'any', evening: false,
+      hidden: [], hiddenCats: [], saved: { n3: true }, savedSearch: false, menuFor: null, fOpen: false, d: null, retrying: false,
+      toast: '', toastIcon: 'i-check', toastUndo: null
+    };
+  }
+  componentWillUnmount() { clearTimeout(this.tt); clearTimeout(this.rt); }
+  flash(msg, icon, undo) {
+    clearTimeout(this.tt);
+    this.setState({ toast: msg, toastIcon: icon || 'i-check', toastUndo: undo || null });
+    this.tt = setTimeout(() => this.setState({ toast: '', toastUndo: null }), 3000);
+  }
+  data() {
+    const P = [['Kari Holm', 'KH', 'av-a', '4,9'], ['Jonas Lie', 'JL', 'av-b', '5,0'], ['Thea Lund', 'TL', 'av-c', '4,9'], ['Sander Berg', 'SB', 'av-f', '5,0'], ['Nora Sand', 'NS', 'av-g', '4,7'], ['Grete Nilsen', 'GN', 'av-e', '4,8'], ['Ola Bakken', 'OB', 'av-d', '4,6']];
+    const KM = { 'Nordre Ål': 1.2, Sentrum: 1.9, Stampesletta: 2.8, 'Søre Ål': 3.1, Kanten: 3.4, Vingrom: 5.2, 'Fåberg': 6, Follebu: 14, Tretten: 26, Moelv: 30, Brumunddal: 38, 'Gjøvik': 45, Dokka: 60, Hamar: 60, Elverum: 90 };
+    // [id, cat, title, area, kommune, day, evening, urgent, when, price, pnum, ageMin, person]
+    const NEED = [['n1','snomaking','Måke oppkjørselen før kl. 8','Nordre Ål','Lillehammer',1,0,1,'lør 26. des','ca. 300 kr',300,120,0],['n2','flytting','Bære sofa ned fra 3. etasje','Stampesletta','Lillehammer',2,0,1,'søn 27. des','ca. 450 kr',450,300,6],['n3','dyrepass','Mate katten mens vi er bortreist','Nordre Ål','Lillehammer',3,1,0,'28.–31. des','ca. 600 kr',600,1300,4],['n4','data','Hjelp med ny mobil og BankID','Søre Ål','Lillehammer',1,1,0,'lør 26. des','etter avtale',null,180,5],['n5','snomaking','Måke garasjetaket etter snøfall','Follebu','Gausdal',-1,0,0,'ved neste snøfall','ca. 400 kr',400,1500,0],['n6','snomaking','Rydde snø ved barnehagen','Sentrum','Lillehammer',2,0,0,'søn 27. des','dugnad',null,360,4],['n7','montering','Montere TV på veggen','Søre Ål','Lillehammer',-1,1,0,'denne uka','ca. 500 kr',500,2900,2],['n8','rengjoring','Vaske leiligheten etter julebesøk','Kanten','Lillehammer',3,1,0,'man 28. des','ca. 250 kr/t',750,480,0],['n9','handling','Handle til eldre nabo','Søre Ål','Lillehammer',0,0,1,'i dag før 15','ca. 200 kr',200,60,5],['n10','dyrepass','Lufte hund i lunsjen','Vingrom','Lillehammer',0,0,0,'i dag 12:00','ca. 150 kr',150,90,3],['n11','ved','Bære inn ved til boden','Fåberg','Lillehammer',1,0,0,'i morgen','ca. 300 kr',300,700,5],['n12','montering','Montere IKEA-skap','Nordre Ål','Lillehammer',0,1,0,'i dag etter 16','ca. 500 kr',500,200,1],['n13','transport','Hente juletre og kjøre det hjem','Vingrom','Lillehammer',1,0,0,'lør 26. des','ca. 250 kr',250,400,6],['n14','leksehjelp','Leksehjelp i matte, 9. trinn','Stampesletta','Lillehammer',4,1,0,'tir 29. des','ca. 200 kr/t',200,900,0],['n15','bortkjoring','Kjøre bort gammel sofa','Fåberg','Lillehammer',5,0,0,'ons 30. des','ca. 400 kr',400,2000,6],['n16','snomaking','Måke trapp og sti hver morgen','Tretten','Øyer',-1,0,0,'hele januar','ca. 150 kr',150,1800,6],['n17','data','Koble opp skriver og wifi','Stampesletta','Lillehammer',4,1,0,'tir 29. des','ca. 350 kr',350,600,2],['n18','hage','Klippe hekken når snøen går','Søre Ål','Lillehammer',-1,0,0,'fleksibel','etter avtale',null,5000,2],['n19','maling','Male en vegg på soverommet','Nordre Ål','Lillehammer',8,0,0,'lør 2. jan','ca. 800 kr',800,3000,3],['n20','barnevakt','Barnevakt nyttårsaften','Kanten','Lillehammer',6,1,1,'tor 31. des','ca. 900 kr',900,240,3],['n21','snekring','Fikse en skjev dør','Brumunddal','Ringsaker',3,0,0,'man 28. des','ca. 400 kr',400,1200,1],['n22','flytting','Bærehjelp ved flytting','Gjøvik','Gjøvik',8,0,0,'lør 2. jan','ca. 1 500 kr',1500,2500,1],['n23','vinduspuss','Vaske vinduene i stua','Moelv','Ringsaker',5,0,0,'ons 30. des','ca. 500 kr',500,3100,4],['n24','matlaging','Lage middag til eldre far','Dokka','Nordre Land',3,1,0,'man–fre','ca. 300 kr',300,1600,5],['n25','snomaking','Måke taket på hytta','Hamar','Hamar',2,0,1,'søn 27. des','ca. 1 200 kr',1200,500,0],['n26','flytting','Flytte et piano','Elverum','Elverum',6,0,0,'tor 31. des','ca. 1 000 kr',1000,2200,6]];
+    const OFFER = [['o1','snomaking','Snømåking med fres','Nordre Ål','Lillehammer','A',0,0,'','fra 300 kr',300,4300,1],['o2','rengjoring','Grundig vask av hjem og hytte','Søre Ål','Lillehammer','V',0,0,'','fra 350 kr/t',350,10000,4],['o3','flytting','Varebil og bærehjelp','Fåberg','Lillehammer','H',0,0,'','fra 900 kr',900,2900,6],['o4','data','Datahjelp for seniorer','Stampesletta','Lillehammer','V',1,0,'','etter avtale',null,7200,3],['o5','dyrepass','Hundelufting og kattepass','Vingrom','Lillehammer','A',0,0,'','fra 150 kr',150,240,4],['o6','hage','Plenklipp og hekkeklipp','Nordre Ål','Lillehammer','V',1,0,'','fra 300 kr',300,5000,2],['o7','montering','Montering av møbler og hyller','Sentrum','Lillehammer','A',1,0,'','fra 400 kr',400,1400,1],['o8','leksehjelp','Leksehjelp i matte og norsk','Kanten','Lillehammer','V',1,0,'','fra 200 kr/t',200,3000,5],['o9','ved','Kløyving og stabling av ved','Follebu','Gausdal','H',0,0,'','etter avtale',null,6000,6],['o10','sykkel','Sykkelservice og reparasjon','Brumunddal','Ringsaker','A',1,0,'','fra 250 kr',250,8000,3],['o11','barnevakt','Barnevakt kvelder og helg','Gjøvik','Gjøvik','H',1,0,'','fra 180 kr/t',180,900,2],['o12','transport','Kjøring med henger','Hamar','Hamar','A',0,0,'','fra 400 kr',400,700,0]];
+    const map = (x, offer) => ({ id: x[0], cat: x[1], title: x[2], area: x[3], kom: x[4], day: x[5], eve: x[6] === 1, urgent: x[7] === 1, when: x[8], price: x[9], pnum: x[10], age: x[11], p: P[x[12]], offer, km: KM[x[3]] || 50 });
+    return NEED.map((x) => map(x, false)).concat(OFFER.map((x) => map(x, true)));
+  }
+  renderVals() {
+    const S = this.state;
+    const mode = this.props.tilstand ?? 'liste';
+    const LBL = { snomaking: 'Snømåking', flytting: 'Flytting', montering: 'Montering', data: 'Datahjelp', dyrepass: 'Dyrepass', rengjoring: 'Rengjøring', handling: 'Handling', ved: 'Ved og fyring', transport: 'Transport', hage: 'Hage', maling: 'Maling', snekring: 'Snekring', vinduspuss: 'Vinduspuss', leksehjelp: 'Leksehjelp', bortkjoring: 'Bortkjøring', sykkel: 'Sykkel', matlaging: 'Matlaging', barnevakt: 'Barnevakt' };
+    const GROUP = ['Lillehammer', 'Øyer', 'Gausdal'], NABO = GROUP.concat(['Ringsaker', 'Gjøvik', 'Nordre Land', 'Ringebu', 'Sør-Fron']);
+    const REACHN = ['Bare Lillehammer', 'Lillehammer + nabokommuner', 'Hele Innlandet'];
+    const WHEN = { any: 'Når som helst', idag: 'I dag', helg: 'Helg' };
+    const ALL = this.data();
+    const whenOk = (x, w) => {
+      if (w === 'any') return true;
+      if (x.offer) return x.day === 'A' || (w === 'helg' ? x.day === 'H' : x.day === 'V');
+      return w === 'idag' ? x.day === 0 : (x.day === 1 || x.day === 2);
+    };
+    const filter = (f) => ALL.filter((x) => x.offer === (f.kind === 'offer')
+      && (f.reach === 2 || (f.reach === 1 ? NABO : GROUP).indexOf(x.kom) >= 0)
+      && (!f.cats.length || f.cats.indexOf(x.cat) >= 0)
+      && (!f.minKr || (x.pnum !== null && x.pnum >= f.minKr))
+      && (!f.urgent || x.urgent) && whenOk(x, f.when) && (!f.evening || x.eve)
+      && S.hidden.indexOf(x.id) < 0 && S.hiddenCats.indexOf(x.cat) < 0);
+    const sortIt = (arr, s) => {
+      const a = arr.slice();
+      if (s === 'near') a.sort((p, q) => p.km - q.km);
+      if (s === 'new') a.sort((p, q) => p.age - q.age);
+      if (s === 'urgent') a.sort((p, q) => (q.urgent - p.urgent) || p.km - q.km);
+      if (s === 'low') a.sort((p, q) => (p.pnum === null ? 1e6 : p.pnum) - (q.pnum === null ? 1e6 : q.pnum));
+      return a;
+    };
+    const list = sortIt(filter(S), S.sort);
+    const n = list.length, need = S.kind === 'need';
+    const short = (name) => name.split(' ')[0] + ' ' + name.split(' ')[1].charAt(0) + '.';
+    const PHOTO = ['n2', 'n3', 'n19', 'n7', 'n13', 'n22', 'n25', 'o1', 'o3', 'o6', 'o9'];
+    const vis = list.slice(0, S.limit);
+    const row = (x, i) => {
+      const on = !!S.saved[x.id];
+      return {
+        title: x.title, icon: 'i-' + x.cat, need: !x.offer, offer: x.offer, ini: x.p[1], avc: x.p[2],
+        cls: x.offer ? 'li sa-li of' : 'li sa-li',
+        ordS: 'order: ' + i + '; box-shadow: ' + (i === 0 ? 'none' : 'inset 0 1px 0 #F0F0EE'),
+        href: x.offer ? 'TjenesteDetaljer.dc.html' : 'Oppdragsdetaljer.dc.html',
+        meta: x.offer ? short(x.p[0]) + ' · ' + x.area : x.area + ' · ' + x.when,
+        price: x.price, urgent: x.urgent, saved: on, rating: x.offer ? x.p[3] : '',
+        menu: () => this.setState({ menuFor: x.id }), menuA11y: 'Flere valg for ' + x.title,
+        a11y: [x.title, x.urgent ? 'Haster' : '', x.area, x.when, x.price].filter(Boolean).join(', ')
+      };
+    };
+    const items = vis.map((x, i) => (PHOTO.indexOf(x.id) < 0 ? row(x, i) : null)).filter(Boolean);
+    const ph = {};
+    PHOTO.forEach((id) => {
+      const i = vis.findIndex((x) => x.id === id);
+      ph[id] = i < 0 ? { show: false, ordS: '', a11y: '', price: '', title: '', urgent: false, saved: false, menu: () => {} } : { show: true, ...row(vis[i], i) };
+    });
+    const SORTS = [['near', 'Nærmest'], ['new', 'Nyeste'], ['urgent', 'Haster først'], ['low', 'Lavest pris']];
+    const activeN = S.cats.length + (S.minKr ? 1 : 0) + (S.urgent ? 1 : 0) + (S.sort !== 'near' ? 1 : 0) + (S.reach !== 1 ? 1 : 0) + (need ? 0 : 1);
+    const menuItem = S.menuFor ? ALL.find((x) => x.id === S.menuFor) : null;
+    const hidN = S.hidden.length + S.hiddenCats.length;
+    const unit = (k, offer) => offer ? (k === 1 ? '1 nabo' : k + ' naboer') : k + ' oppdrag';
+
+    const D = S.d || { kind: S.kind, sort: S.sort, cats: S.cats, reach: S.reach, minKr: S.minKr, urgent: S.urgent, when: S.when, evening: S.evening };
+    const setD = (p) => this.setState({ d: Object.assign({}, D, p) });
+    const dn = filter(D).length;
+    const presentCats = Object.keys(LBL).filter((c) => ALL.some((x) => x.cat === c && x.offer === (D.kind === 'offer')));
+    const quick = [['Haster', S.urgent, () => this.setState({ urgent: !S.urgent })], ['I dag', S.when === 'idag', () => this.setState({ when: S.when === 'idag' ? 'any' : 'idag' })], ['Helg', S.when === 'helg', () => this.setState({ when: S.when === 'helg' ? 'any' : 'helg' })], ['Etter jobb', S.evening, () => this.setState({ evening: !S.evening })]];
+    return {
+      pillTitle: S.cats.length === 1 ? LBL[S.cats[0]] : need ? 'Alle oppdrag' : 'Naboer som tilbyr hjelp',
+      pillSub: REACHN[S.reach] + (S.when !== 'any' ? ' · ' + WHEN[S.when] : ''),
+      openFilters: () => this.setState({ fOpen: true, d: null }),
+      fChip: 'chip' + (activeN ? ' on' : ''),
+      filterA11y: activeN ? 'Filtre, ' + activeN + ' valgt' : 'Filtre', hasActive: activeN > 0, activeN: String(activeN),
+      quick: quick.map(([label, on, pick]) => ({ label, on: on ? 'true' : 'false', cls: 'chip' + (on ? ' on' : ''), pick })),
+      loading: mode === 'laster', isError: mode === 'feil', ready: mode === 'liste', skels: [1, 2, 3, 4],
+      retry: () => { this.setState({ retrying: true }); clearTimeout(this.rt); this.rt = setTimeout(() => this.setState({ retrying: false }), 1200); },
+      retryLabel: S.retrying ? 'Prøver …' : 'Prøv igjen',
+      hasItems: n > 0,
+      countLabel: n === 0 ? 'Ingen treff' : unit(n, !need),
+      sortLine: { near: 'Nærmest først', new: 'Nyeste først', urgent: 'Haster først', low: 'Lavest pris først' }[S.sort],
+      showMore: n > S.limit, moreLabel: 'Vis flere', more: () => this.setState({ limit: S.limit + 8 }),
+      saveSearchCls: 'b b-sm ' + (S.savedSearch ? 'b-ink' : 'b-white'), saveSearchOn: S.savedSearch ? 'true' : 'false',
+      saveSearchText: S.savedSearch ? 'Lagret' : 'Lagre søk',
+      toggleSearch: () => {
+        if (S.savedSearch) { this.setState({ savedSearch: false }); this.flash('Søket er ikke lagret lenger', 'i-x'); return; }
+        this.setState({ savedSearch: true }); this.flash('Lagret. Du får varsel om nye treff.', 'i-bell');
+      },
+      hiddenLine: hidN ? hidN + ' skjult · Vis igjen' : '',
+      showHidden: () => this.setState({ hidden: [], hiddenCats: [] }),
+      items, ph, empty: n === 0,
+      canWiden: S.reach < 2,
+      widen: () => this.setState({ reach: 2 }),
+      resetAll: () => this.setState({ cats: [], minKr: 0, urgent: false, when: 'any', evening: false, sort: 'near' }),
+      toast: S.toast, toastIcon: S.toastIcon, toastUndo: !!S.toastUndo,
+      undo: () => { const u = S.toastUndo; this.setState({ toast: '', toastUndo: null }); if (u) u(); },
+
+      menuOpen: !!menuItem, menuTitle: menuItem ? menuItem.title : '',
+      menuSaveLabel: menuItem && S.saved[menuItem.id] ? 'Fjern fra lagrede' : 'Lagre', menuSaveIcon: menuItem && S.saved[menuItem.id] ? 'i-heartf' : 'i-heart',
+      menuHideCatLabel: menuItem ? 'Skjul all ' + (LBL[menuItem.cat] || '').toLowerCase() : '',
+      closeMenu: () => this.setState({ menuFor: null }),
+      menuSave: () => { const id = S.menuFor; this.setState({ menuFor: null }); this.toggleSave(id); },
+      menuShare: () => { this.setState({ menuFor: null }); this.flash('Lenken er kopiert', 'i-copy'); },
+      menuHide: () => { const id = S.menuFor; this.setState({ menuFor: null, hidden: S.hidden.concat([id]) }); this.flash('Skjult', 'i-eye', () => this.setState({ hidden: this.state.hidden.filter((h) => h !== id) })); },
+      menuHideCat: () => { const c = menuItem.cat; this.setState({ menuFor: null, hiddenCats: S.hiddenCats.concat([c]) }); this.flash(LBL[c] + ' er skjult', 'i-ban', () => this.setState({ hiddenCats: this.state.hiddenCats.filter((h) => h !== c) })); },
+
+      fOpen: S.fOpen, closeFilters: () => this.setState({ fOpen: false, d: null }),
+      dKinds: [['need', 'Trenger hjelp'], ['offer', 'Tilbyr hjelp']].map(([id, label]) => ({ label, on: D.kind === id ? 'true' : 'false', cls: D.kind === id ? 'on' : '', pick: () => setD({ kind: id, cats: [] }) })),
+      dSorts: SORTS.map(([id, label]) => ({ label, on: D.sort === id ? 'true' : 'false', cls: 'chip' + (D.sort === id ? ' on' : ''), pick: () => setD({ sort: id }) })),
+      dCats: presentCats.map((c) => { const on = D.cats.indexOf(c) >= 0; return { label: LBL[c], on: on ? 'true' : 'false', cls: 'chip' + (on ? ' on' : ''), pick: () => setD({ cats: on ? D.cats.filter((z) => z !== c) : D.cats.concat([c]) }) }; }),
+      dReach: [['Bare min kommune', 'Lillehammer, Øyer og Gausdal'], ['Nabokommuner', 'Lillehammer og kommunene rundt'], ['Hele Innlandet', 'Alle kommuner i fylket']].map(([name, desc], r) => ({ name, desc, on: D.reach === r ? 'true' : 'false', cls: 'opt' + (D.reach === r ? ' on' : ''), rad: 'rad' + (D.reach === r ? ' on' : ''), pick: () => setD({ reach: r }) })),
+      dPrices: [300, 500, 1000].map((k) => ({ label: 'Fra ' + (k >= 1000 ? '1 000' : k) + ' kr', on: D.minKr === k ? 'true' : 'false', cls: 'chip' + (D.minKr === k ? ' on' : ''), pick: () => setD({ minKr: D.minKr === k ? 0 : k }) })),
+      dUrgCls: 'tgl' + (D.urgent ? ' on' : ''), dUrgOn: D.urgent ? 'true' : 'false', dToggleUrg: () => setD({ urgent: !D.urgent }),
+      draftReset: () => setD({ kind: 'need', sort: 'near', cats: [], reach: 1, minKr: 0, urgent: false, when: 'any', evening: false }),
+      applyLabel: dn === 0 ? 'Ingen treff' : 'Vis ' + unit(dn, D.kind === 'offer'),
+      applyCls: 'b b-ink' + (dn === 0 ? ' off' : ''),
+      applyFilters: () => { if (!dn) return; this.setState(Object.assign({ fOpen: false, d: null, limit: 8 }, D)); }
+    };
+  }
+  toggleSave(id) {
+    const saved = Object.assign({}, this.state.saved), on = !saved[id];
+    saved[id] = on; this.setState({ saved });
+    this.flash(on ? 'Lagret' : 'Fjernet fra lagrede', on ? 'i-heartf' : 'i-x', on ? () => { const s2 = Object.assign({}, this.state.saved); s2[id] = false; this.setState({ saved: s2 }); } : null);
+  }
+}
+</script>
+</body>
+</html>

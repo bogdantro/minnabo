@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>MinNabo 2027 – Blokkerte</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mn27.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&amp;family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E6E6E1}
+a{color:#0A1740}a:hover{color:#065C8F}
+.bl-row{max-height:120px;overflow:hidden}
+.bl-row.out{animation:blOut .4s var(--ease) forwards}
+@keyframes blOut{to{opacity:0;max-height:0;padding-top:0;padding-bottom:0}}
+.bl-btn{min-width:96px}
+.bl-spin{width:16px;height:16px;border-radius:50%;border:2.5px solid rgba(10,23,64,.18);border-top-color:#0A1740}
+.bl-spinw{width:16px;height:16px;border-radius:50%;border:2.5px solid rgba(255,255,255,.3);border-top-color:#B8EE3C}
+</style>
+</helmet>
+<div class="phone" style="width: 390px; height: 844px">
+  <div class="scroll">
+    <header class="navbar" style="position: sticky; top: 0; background: #F6F6F3">
+      <a class="ib" href="Meg.dc.html" aria-label="Tilbake"><i class="i i-back"></i></a>
+      <div class="title"></div>
+      <span></span>
+    </header>
+
+    <div class="px" style="padding-top: 10px">
+      <h1 class="t-h1">Blokkerte</h1>
+      <p class="t-body mute" style="margin-top: 6px">De kan ikke se deg eller skrive til deg.</p>
+    </div>
+
+    <div class="px" style="margin-top: 28px">
+      <!-- loading -->
+      <sc-if value="{{isLoading}}" hint-placeholder-val="{{ false }}">
+        <div class="group" style="padding: 4px 18px" role="status" aria-label="Laster">
+          <sc-for list="{{skel}}" as="k" hint-placeholder-count="3">
+            <div style="display: flex; align-items: center; gap: 14px; padding: 14px 0">
+              <span class="sk" style="width: 44px; height: 44px; border-radius: 22px; flex: none"></span>
+              <div class="grow" style="display: flex; flex-direction: column; gap: 8px"><span class="sk" style="width: 55%; height: 13px"></span><span class="sk" style="width: 35%; height: 11px"></span></div>
+              <span class="sk" style="width: 88px; height: 44px; border-radius: 22px"></span>
+            </div>
+          </sc-for>
+        </div>
+      </sc-if>
+
+      <!-- error -->
+      <sc-if value="{{isError}}" hint-placeholder-val="{{ false }}">
+        <div class="empty" aria-live="polite" style="padding-top: 32px">
+          <div class="ei"><i class="i i-wifioff"></i></div>
+          <h2 class="t-h3">Noe gikk galt</h2>
+          <p class="t-small mute">Vi fikk ikke kontakt. Prøv igjen om litt.</p>
+          <button class="b b-ink b-sm" style="margin-top: 8px" onClick="{{retry}}">
+            <sc-if value="{{retrying}}" hint-placeholder-val="{{ false }}"><span class="bl-spinw spin"></span></sc-if>
+            {{retryLabel}}
+          </button>
+        </div>
+      </sc-if>
+
+      <!-- list -->
+      <sc-if value="{{hasRows}}" hint-placeholder-val="{{ true }}">
+        <div class="group">
+          <sc-for list="{{rows}}" as="r" hint-placeholder-count="3">
+            <div class="{{r.cls}}" style="cursor: default">
+              <span class="{{r.avCls}}">{{r.ini}}</span>
+              <span class="rb"><b>{{r.name}}</b><span>{{r.meta}}</span></span>
+              <button class="b b-fill b-sm bl-btn" onClick="{{r.ask}}" aria-label="{{r.aria}}">
+                <sc-if value="{{r.pending}}" hint-placeholder-val="{{ false }}"><span class="bl-spin spin"></span></sc-if>
+                <sc-if value="{{r.idle}}" hint-placeholder-val="{{ true }}">Opphev</sc-if>
+              </button>
+            </div>
+          </sc-for>
+        </div>
+        <p class="paynote" style="margin-top: 14px"><i class="i i-info"></i>Vi sier ikke fra når du blokkerer eller opphever.</p>
+      </sc-if>
+
+      <!-- empty -->
+      <sc-if value="{{isEmpty}}" hint-placeholder-val="{{ false }}">
+        <div class="empty as" style="padding-top: 32px">
+          <div class="ei"><i class="i i-check"></i></div>
+          <h2 class="t-h3">Du har ikke blokkert noen</h2>
+          <p class="t-small mute">Blokker fra en profil, en chat eller en rapport.</p>
+          <a href="Sikkerhet.dc.html" class="b b-white b-sm" style="margin-top: 8px">Trygghetssenter</a>
+        </div>
+      </sc-if>
+    </div>
+    <div class="pad-tab"></div>
+  </div>
+
+  <sc-if value="{{toast}}" hint-placeholder-val="{{ false }}">
+    <div class="toast" role="status"><i class="i i-check"></i><span class="grow">{{toast}}</span><button onClick="{{undo}}">Angre</button></div>
+  </sc-if>
+
+  <nav class="tabbar" aria-label="Hovedmeny">
+    <a href="Hjem.dc.html"><span class="ti"><i class="i i-home"></i></span>Hjem</a>
+    <a href="Fellesskap.dc.html"><span class="ti"><i class="i i-users"></i></span>Fellesskap</a>
+    <a href="LeggUtValg.dc.html" aria-label="Legg ut"><span class="plus"><i class="i i-plus"></i></span></a>
+    <a href="Meldinger.dc.html" aria-label="Meldinger, 6 uleste"><span class="ti"><i class="i i-msg"></i><b class="bd">6</b></span>Meldinger</a>
+    <a href="Meg.dc.html" class="on" aria-current="page"><span class="ti"><span class="me">MH</span></span>Meg</a>
+  </nav>
+
+  <!-- confirm -->
+  <sc-if value="{{asking}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{cancel}}" aria-label="Lukk"></button>
+    <div class="dialog" role="alertdialog" aria-labelledby="bl-cf">
+      <h2 id="bl-cf" class="t-h3">{{cfTitle}}</h2>
+      <p class="t-small mute" style="margin-top: 8px">{{cfBody}}</p>
+      <div style="display: flex; gap: 10px; margin-top: 22px">
+        <button class="b b-fill" style="flex: 1" onClick="{{cancel}}">Avbryt</button>
+        <button class="b b-ink" style="flex: 1" onClick="{{confirm}}">Opphev</button>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"tilstand":{"editor":"enum","options":["liste","tom","laster","feil"],"default":"liste"},"$preview":{"width":390,"height":844}}'>
+const PEOPLE = [
+  { id: 'tb', name: 'Tor Bakken', meta: 'Gjøvik', ini: 'TB', av: 'av-c' },
+  { id: 'sm', name: 'Stian Moe', meta: 'Hamar', ini: 'SM', av: 'av-e' },
+  { id: 'ld', name: 'Lise Dahl', meta: 'Lillehammer', ini: 'LD', av: 'av-f' }
+];
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { removed: {}, leaving: {}, pending: null, asking: null, toast: '', lastId: null, retrying: false, fixed: false }; }
+  componentWillUnmount() { clearTimeout(this._a); clearTimeout(this._b); clearTimeout(this._t); clearTimeout(this._r); }
+  showToast(msg, id) { clearTimeout(this._t); this.setState({ toast: msg, lastId: id }); this._t = setTimeout(() => this.setState({ toast: '' }), 5000); }
+  renderVals() {
+    const s = this.state;
+    const mode = this.props.tilstand ?? 'liste';
+    const loading = mode === 'laster', error = mode === 'feil' && !s.fixed;
+    const list = mode === 'tom' ? [] : PEOPLE.filter((p) => !s.removed[p.id]);
+    const cf = PEOPLE.find((p) => p.id === s.asking);
+    const first = cf ? cf.name.split(' ')[0] : '';
+    return {
+      skel: [1, 2, 3], isLoading: loading, isError: error,
+      hasRows: !loading && !error && list.length > 0,
+      isEmpty: !loading && !error && list.length === 0,
+      retrying: s.retrying, retryLabel: s.retrying ? 'Prøver …' : 'Prøv igjen',
+      retry: () => { if (s.retrying) return; this.setState({ retrying: true }); this._r = setTimeout(() => this.setState({ retrying: false, fixed: true }), 1300); },
+      rows: list.map((p) => ({
+        ...p, cls: 'r bl-row' + (s.leaving[p.id] ? ' out' : ''), avCls: 'av s44 ' + p.av,
+        aria: 'Opphev blokkering av ' + p.name, pending: s.pending === p.id, idle: s.pending !== p.id,
+        ask: () => { if (!s.pending) this.setState({ asking: p.id }); }
+      })),
+      asking: !!cf,
+      cfTitle: cf ? 'Oppheve blokkering av ' + first + '?' : '',
+      cfBody: cf ? first + ' kan igjen se oppføringene dine og sende meldinger.' : '',
+      cancel: () => this.setState({ asking: null }),
+      confirm: () => {
+        const id = s.asking, name = cf ? cf.name : '';
+        this.setState({ asking: null, pending: id });
+        this._a = setTimeout(() => {
+          this.setState({ pending: null, leaving: { ...this.state.leaving, [id]: true } });
+          this.showToast(name.split(' ')[0] + ' er ikke lenger blokkert', id);
+          this._b = setTimeout(() => this.setState({ removed: { ...this.state.removed, [id]: true } }), 400);
+        }, 900);
+      },
+      undo: () => {
+        const id = s.lastId; clearTimeout(this._t);
+        const removed = { ...s.removed }, leaving = { ...s.leaving }; delete removed[id]; delete leaving[id];
+        this.setState({ removed, leaving, toast: '', lastId: null });
+      },
+      toast: s.toast
+    };
+  }
+}
+</script>
+</body>
+</html>

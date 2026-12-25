@@ -1,0 +1,965 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-25T09:00:00Z"
+ },
+ "title": "MinNabo design 2027",
+ "launch": {
+  "view": "canvas",
+  "page": "start"
+ },
+ "pages": [
+  {
+   "id": "start",
+   "name": "Kom i gang"
+  },
+  {
+   "id": "hjem",
+   "name": "Hjem og utforsk"
+  },
+  {
+   "id": "oppforing",
+   "name": "Oppføringer"
+  },
+  {
+   "id": "tilbud",
+   "name": "Tilbud og avtale"
+  },
+  {
+   "id": "etter",
+   "name": "Etter jobben"
+  },
+  {
+   "id": "meldinger",
+   "name": "Meldinger"
+  },
+  {
+   "id": "leggut",
+   "name": "Legg ut"
+  },
+  {
+   "id": "meg",
+   "name": "Meg"
+  },
+  {
+   "id": "fellesskap",
+   "name": "Fellesskap"
+  },
+  {
+   "id": "trygghet",
+   "name": "Tillit og trygghet"
+  },
+  {
+   "id": "innstillinger",
+   "name": "Innstillinger og hjelp"
+  },
+  {
+   "id": "ungdom",
+   "name": "Ungdom"
+  },
+  {
+   "id": "system",
+   "name": "Designsystem"
+  }
+ ],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Velkommen (sveip-intro)",
+   "page": "start",
+   "is_interactive": true,
+   "radius": 44
+  },
+  "LoggInn.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Logg inn med Vipps",
+   "page": "start",
+   "is_interactive": true,
+   "radius": 44
+  },
+  "Oppsett.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Oppsett (samtykke → område → rolle → interesser → varsler)",
+   "page": "start",
+   "is_interactive": true,
+   "radius": 44
+  },
+  "Suspendert.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Konto suspendert",
+   "page": "start",
+   "is_interactive": true,
+   "radius": 44
+  },
+  "Hjem.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Hjem",
+   "page": "hjem",
+   "is_interactive": true,
+   "radius": 44
+  },
+  "Sok.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Søk",
+   "page": "hjem",
+   "is_interactive": true,
+   "radius": 44
+  },
+  "SeAlle.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Resultater",
+   "page": "hjem",
+   "is_interactive": true,
+   "radius": 44
+  },
+  "Kart.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Kart",
+   "page": "hjem",
+   "is_interactive": true,
+   "radius": 44
+  },
+  "Varsler.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Varsler",
+   "page": "hjem",
+   "is_interactive": true,
+   "radius": 44
+  },
+  "ForMeg.dc.html": {
+   "x": 2350,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Oppdrag for meg",
+   "page": "hjem",
+   "is_interactive": true,
+   "radius": 44
+  },
+  "EnkelVisning.dc.html": {
+   "x": 2820,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Enkel visning",
+   "page": "hjem",
+   "is_interactive": true,
+   "radius": 44
+  },
+  "Oppdragsdetaljer.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Oppdrag (detalj + gi tilbud)",
+   "page": "oppforing",
+   "is_interactive": true,
+   "radius": 44
+  },
+  "TjenesteDetaljer.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Tilbyr hjelp (detalj)",
+   "page": "oppforing",
+   "is_interactive": true,
+   "radius": 44
+  },
+  "StartSamtale.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Start samtale",
+   "page": "oppforing",
+   "is_interactive": true,
+   "radius": 44
+  },
+  "Profil.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Profil (offentlig)",
+   "page": "oppforing",
+   "is_interactive": true,
+   "radius": 44
+  },
+  "Partner.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Partner",
+   "page": "oppforing",
+   "is_interactive": true,
+   "radius": 44
+  },
+  "MottatteTilbud.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Mottatte tilbud",
+   "page": "tilbud",
+   "is_interactive": true,
+   "radius": 44
+  },
+  "TilbudDetaljer.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Tilbud",
+   "page": "tilbud",
+   "is_interactive": true,
+   "radius": 44
+  },
+  "Sammenlign.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Sammenlign tilbud",
+   "page": "tilbud",
+   "is_interactive": true,
+   "radius": 44
+  },
+  "Avtale.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Avtalen er klar",
+   "page": "tilbud",
+   "is_interactive": true,
+   "radius": 44
+  },
+  "Jobbdag.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Jobbdagen",
+   "page": "tilbud",
+   "is_interactive": true,
+   "radius": 44
+  },
+  "Fullforing.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Fullført",
+   "page": "etter",
+   "is_interactive": true,
+   "radius": 44
+  },
+  "Vurdering.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Vurdering",
+   "page": "etter",
+   "is_interactive": true,
+   "radius": 44
+  },
+  "Uteblitt.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Noe gikk galt",
+   "page": "etter",
+   "is_interactive": true,
+   "radius": 44
+  },
+  "MineAvtaler.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Mine avtaler",
+   "page": "etter",
+   "is_interactive": true,
+   "radius": 44
+  },
+  "AvtaltSum.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Avtalt sum i år",
+   "page": "etter",
+   "is_interactive": true,
+   "radius": 44
+  },
+  "AretDitt.dc.html": {
+   "x": 2350,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Året ditt",
+   "page": "etter",
+   "is_interactive": true,
+   "radius": 44
+  },
+  "Meldinger.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Meldinger",
+   "page": "meldinger",
+   "is_interactive": true,
+   "radius": 44
+  },
+  "Chat.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Samtale",
+   "page": "meldinger",
+   "is_interactive": true,
+   "radius": 44
+  },
+  "MinNabo.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "MinNabo-tråd",
+   "page": "meldinger",
+   "is_interactive": true,
+   "radius": 44
+  },
+  "ArrangementChat.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Gruppechat",
+   "page": "meldinger",
+   "is_interactive": true,
+   "radius": 44
+  },
+  "LeggUtValg.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Hva vil du legge ut?",
+   "page": "leggut",
+   "is_interactive": true,
+   "radius": 44
+  },
+  "LeggUt.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Legg ut oppdrag (veiviser)",
+   "page": "leggut",
+   "is_interactive": true,
+   "radius": 44
+  },
+  "LeggUtTilbyr.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Tilby hjelp (veiviser)",
+   "page": "leggut",
+   "is_interactive": true,
+   "radius": 44
+  },
+  "Publisert.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Publisert",
+   "page": "leggut",
+   "is_interactive": true,
+   "radius": 44
+  },
+  "Meg.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Meg",
+   "page": "meg",
+   "is_interactive": true,
+   "radius": 44
+  },
+  "MineOppforinger.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Mine oppføringer",
+   "page": "meg",
+   "is_interactive": true,
+   "radius": 44
+  },
+  "Lagrede.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Lagrede",
+   "page": "meg",
+   "is_interactive": true,
+   "radius": 44
+  },
+  "RedigerProfil.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Rediger profil",
+   "page": "meg",
+   "is_interactive": true,
+   "radius": 44
+  },
+  "Husstand.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Husstand",
+   "page": "meg",
+   "is_interactive": true,
+   "radius": 44
+  },
+  "Fellesskap.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Fellesskap",
+   "page": "fellesskap",
+   "is_interactive": true,
+   "radius": 44
+  },
+  "Oppslagstavle.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Oppslagstavla",
+   "page": "fellesskap",
+   "is_interactive": true,
+   "radius": 44
+  },
+  "Utlan.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Utlån",
+   "page": "fellesskap",
+   "is_interactive": true,
+   "radius": 44
+  },
+  "FellesskapSok.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Søk i Fellesskap",
+   "page": "fellesskap",
+   "is_interactive": true,
+   "radius": 44
+  },
+  "Nabolag.dc.html": {
+   "x": 2350,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Nabolaget",
+   "page": "fellesskap",
+   "is_interactive": true,
+   "radius": 44
+  },
+  "NabolagInfo.dc.html": {
+   "x": 2820,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Om nabolaget",
+   "page": "fellesskap",
+   "is_interactive": true,
+   "radius": 44
+  },
+  "Foreninger.dc.html": {
+   "x": 3290,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Lag og foreninger",
+   "page": "fellesskap",
+   "is_interactive": true,
+   "radius": 44
+  },
+  "Prosjekter.dc.html": {
+   "x": 3760,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Prosjekter",
+   "page": "fellesskap",
+   "is_interactive": true,
+   "radius": 44
+  },
+  "UkasBilde.dc.html": {
+   "x": 4230,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Ukas bilde",
+   "page": "fellesskap",
+   "is_interactive": true,
+   "radius": 44
+  },
+  "Naboskap.dc.html": {
+   "x": 4700,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Naboskap",
+   "page": "fellesskap",
+   "is_interactive": true,
+   "radius": 44
+  },
+  "Sesongsjekk.dc.html": {
+   "x": 5170,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Sesongsjekk",
+   "page": "fellesskap",
+   "is_interactive": true,
+   "radius": 44
+  },
+  "Verifisering.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Verifisering",
+   "page": "trygghet",
+   "is_interactive": true,
+   "radius": 44
+  },
+  "Sikkerhet.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Trygghetssenter",
+   "page": "trygghet",
+   "is_interactive": true,
+   "radius": 44
+  },
+  "Rapporter.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Rapporter",
+   "page": "trygghet",
+   "is_interactive": true,
+   "radius": 44
+  },
+  "TryggeKontakter.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Trygge kontakter",
+   "page": "trygghet",
+   "is_interactive": true,
+   "radius": 44
+  },
+  "Blokkerte.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Blokkerte",
+   "page": "trygghet",
+   "is_interactive": true,
+   "radius": 44
+  },
+  "Personvern.dc.html": {
+   "x": 2350,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Personvern",
+   "page": "trygghet",
+   "is_interactive": true,
+   "radius": 44
+  },
+  "Innstillinger.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Innstillinger",
+   "page": "innstillinger",
+   "is_interactive": true,
+   "radius": 44
+  },
+  "Varslinger.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Varslinger",
+   "page": "innstillinger",
+   "is_interactive": true,
+   "radius": 44
+  },
+  "Vilkar.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Vilkår",
+   "page": "innstillinger",
+   "is_interactive": true,
+   "radius": 44
+  },
+  "SlettKonto.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Slett konto",
+   "page": "innstillinger",
+   "is_interactive": true,
+   "radius": 44
+  },
+  "Hjelp.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Hjelp",
+   "page": "innstillinger",
+   "is_interactive": true,
+   "radius": 44
+  },
+  "Bedrift.dc.html": {
+   "x": 2350,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "For bedrifter (skjult i appen)",
+   "page": "innstillinger",
+   "is_interactive": true,
+   "radius": 44
+  },
+  "Ungdomskonto.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Ungdomskonto",
+   "page": "ungdom",
+   "is_interactive": true,
+   "radius": 44
+  },
+  "UngHjem.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Ungdom – hjem",
+   "page": "ungdom",
+   "is_interactive": true,
+   "radius": 44
+  },
+  "UngMineTilbud.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Ungdom – mine tilbud",
+   "page": "ungdom",
+   "is_interactive": true,
+   "radius": 44
+  },
+  "UngProfil.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Ungdom – meg",
+   "page": "ungdom",
+   "is_interactive": true,
+   "radius": 44
+  },
+  "Foresatt.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Foresatt",
+   "page": "ungdom",
+   "is_interactive": true,
+   "radius": 44
+  },
+  "Komponenter.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1865,
+   "title": "Komponenter",
+   "page": "system",
+   "is_interactive": true
+  },
+  "Tilstander.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Tilstander",
+   "page": "system",
+   "is_interactive": true,
+   "radius": 44
+  },
+  "Partnere.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Lokale partnere",
+   "page": "fellesskap",
+   "is_interactive": true,
+   "radius": 44
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "LoggInn.dc.html",
+  "Oppsett.dc.html",
+  "Suspendert.dc.html",
+  "Hjem.dc.html",
+  "Sok.dc.html",
+  "SeAlle.dc.html",
+  "Kart.dc.html",
+  "Varsler.dc.html",
+  "ForMeg.dc.html",
+  "EnkelVisning.dc.html",
+  "Oppdragsdetaljer.dc.html",
+  "TjenesteDetaljer.dc.html",
+  "StartSamtale.dc.html",
+  "Profil.dc.html",
+  "Partner.dc.html",
+  "MottatteTilbud.dc.html",
+  "TilbudDetaljer.dc.html",
+  "Sammenlign.dc.html",
+  "Avtale.dc.html",
+  "Jobbdag.dc.html",
+  "Fullforing.dc.html",
+  "Vurdering.dc.html",
+  "Uteblitt.dc.html",
+  "MineAvtaler.dc.html",
+  "AvtaltSum.dc.html",
+  "AretDitt.dc.html",
+  "Meldinger.dc.html",
+  "Chat.dc.html",
+  "MinNabo.dc.html",
+  "ArrangementChat.dc.html",
+  "LeggUtValg.dc.html",
+  "LeggUt.dc.html",
+  "LeggUtTilbyr.dc.html",
+  "Publisert.dc.html",
+  "Meg.dc.html",
+  "MineOppforinger.dc.html",
+  "Lagrede.dc.html",
+  "RedigerProfil.dc.html",
+  "Husstand.dc.html",
+  "Fellesskap.dc.html",
+  "Partnere.dc.html",
+  "Oppslagstavle.dc.html",
+  "Utlan.dc.html",
+  "FellesskapSok.dc.html",
+  "Nabolag.dc.html",
+  "NabolagInfo.dc.html",
+  "Foreninger.dc.html",
+  "Prosjekter.dc.html",
+  "UkasBilde.dc.html",
+  "Naboskap.dc.html",
+  "Sesongsjekk.dc.html",
+  "Verifisering.dc.html",
+  "Sikkerhet.dc.html",
+  "Rapporter.dc.html",
+  "TryggeKontakter.dc.html",
+  "Blokkerte.dc.html",
+  "Personvern.dc.html",
+  "Innstillinger.dc.html",
+  "Varslinger.dc.html",
+  "Vilkar.dc.html",
+  "SlettKonto.dc.html",
+  "Hjelp.dc.html",
+  "Bedrift.dc.html",
+  "Ungdomskonto.dc.html",
+  "UngHjem.dc.html",
+  "UngMineTilbud.dc.html",
+  "UngProfil.dc.html",
+  "Foresatt.dc.html",
+  "Komponenter.dc.html",
+  "Tilstander.dc.html"
+ ],
+ "notes": {
+  "t_start": {
+   "x": 0,
+   "y": -300,
+   "text": "Kom i gang",
+   "kind": "title1",
+   "maxW": 1800,
+   "page": "start"
+  },
+  "t_hjem": {
+   "x": 0,
+   "y": -300,
+   "text": "Hjem og utforsk",
+   "kind": "title1",
+   "maxW": 3210,
+   "page": "hjem"
+  },
+  "t_oppforing": {
+   "x": 0,
+   "y": -300,
+   "text": "Oppføringer",
+   "kind": "title1",
+   "maxW": 2270,
+   "page": "oppforing"
+  },
+  "t_tilbud": {
+   "x": 0,
+   "y": -300,
+   "text": "Tilbud og avtale",
+   "kind": "title1",
+   "maxW": 2270,
+   "page": "tilbud"
+  },
+  "t_etter": {
+   "x": 0,
+   "y": -300,
+   "text": "Etter jobben",
+   "kind": "title1",
+   "maxW": 2740,
+   "page": "etter"
+  },
+  "t_meldinger": {
+   "x": 0,
+   "y": -300,
+   "text": "Meldinger",
+   "kind": "title1",
+   "maxW": 1800,
+   "page": "meldinger"
+  },
+  "t_leggut": {
+   "x": 0,
+   "y": -300,
+   "text": "Legg ut",
+   "kind": "title1",
+   "maxW": 1800,
+   "page": "leggut"
+  },
+  "t_meg": {
+   "x": 0,
+   "y": -300,
+   "text": "Meg",
+   "kind": "title1",
+   "maxW": 2270,
+   "page": "meg"
+  },
+  "t_fellesskap": {
+   "x": 0,
+   "y": -300,
+   "text": "Fellesskap",
+   "kind": "title1",
+   "maxW": 5090,
+   "page": "fellesskap"
+  },
+  "t_trygghet": {
+   "x": 0,
+   "y": -300,
+   "text": "Tillit og trygghet",
+   "kind": "title1",
+   "maxW": 2740,
+   "page": "trygghet"
+  },
+  "t_innstillinger": {
+   "x": 0,
+   "y": -300,
+   "text": "Innstillinger og hjelp",
+   "kind": "title1",
+   "maxW": 2740,
+   "page": "innstillinger"
+  },
+  "t_ungdom": {
+   "x": 0,
+   "y": -300,
+   "text": "Ungdom",
+   "kind": "title1",
+   "maxW": 2270,
+   "page": "ungdom"
+  },
+  "t_system": {
+   "x": 0,
+   "y": -300,
+   "text": "Designsystem",
+   "kind": "title1",
+   "maxW": 1910,
+   "page": "system"
+  },
+  "n_start": {
+   "x": 0,
+   "y": 980,
+   "w": 560,
+   "page": "start",
+   "fill": "green",
+   "text": "MinNabo design 2027 · v2 «Stille».\n\nSamme logo, farger og fonter. Rolig og eksklusivt: varme grå flater, hvite kort, tynne ikoner, få farger, kort tekst og én tydelig neste handling på hver skjerm. Ingen bilder eller illustrasjoner.\n\nMeny: Hjem · Fellesskap · + · Meldinger · Meg.\nRegler beholdt: kun Vipps, ingen betaling i appen, ungdomskonto, bare omtrentlig sted.\n\nForrige versjon: «MinNabo design 2026»."
+  }
+ },
+ "designSystems": []
+}

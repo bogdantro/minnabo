@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>MinNabo 2027 – Slett konto</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mn27.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&amp;family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E6E6E1}
+a{color:#0A1740}a:hover{color:#065C8F}
+.sk-h{padding:24px 20px 0}
+.sk-step{font:500 13px/1 var(--fb);color:var(--mute)}
+.sk-d .r{cursor:default}
+.sk-inp{height:64px;text-align:center;font:600 24px/1 var(--fb);letter-spacing:8px;padding:0 18px 0 26px}
+.sk-inp.ok{box-shadow:inset 0 0 0 1.5px var(--ink)}
+.sk-shake{animation:shake .35s}
+.sk-spin{width:18px;height:18px;border-radius:50%;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;display:block}
+.sk-done{position:absolute;inset:0;background:var(--bg);display:flex;flex-direction:column;padding:0 20px 34px}
+.sk-ring{width:88px;height:88px;border-radius:50%;background:#fff;box-shadow:var(--sh-2);display:grid;place-items:center}
+.sk-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%}
+</style>
+</helmet>
+<div class="phone" style="width: 390px; height: 844px">
+  <sc-if value="{{notDone}}" hint-placeholder-val="{{ true }}">
+  <div class="scroll">
+    <header class="navbar" style="position: sticky; top: 0; background: #F6F6F3">
+      <sc-if value="{{s1}}" hint-placeholder-val="{{ true }}"><a class="ib" href="Innstillinger.dc.html" aria-label="Tilbake"><i class="i i-back"></i></a></sc-if>
+      <sc-if value="{{notS1}}" hint-placeholder-val="{{ false }}"><button class="ib" onClick="{{back}}" aria-label="Forrige steg"><i class="i i-back"></i></button></sc-if>
+      <div class="title">Slett konto</div>
+      <a class="ib" href="Innstillinger.dc.html" aria-label="Avbryt og behold kontoen"><i class="i i-x"></i></a>
+    </header>
+    <div class="wz-prog" aria-hidden="true" style="margin-top: 4px"><i style="width: 33%; {{progStyle}}"></i></div>
+
+    <!-- STEP 1 -->
+    <sc-if value="{{s1}}" hint-placeholder-val="{{ true }}">
+      <div class="slideL">
+        <div class="sk-h">
+          <p class="sk-step">Steg 1 av 3</p>
+          <h1 class="t-h1" style="margin-top: 10px">Dette blir slettet</h1>
+          <p class="t-body mute" style="margin-top: 8px">Kontoen kan ikke gjenopprettes etterpå.</p>
+        </div>
+        <div class="group sk-d" style="margin: 24px 20px 0">
+          <div class="r"><i class="i i-user"></i><span class="rb"><b>Profilen din</b><span>Navn, bilde og Vipps-bekreftelse</span></span></div>
+          <div class="r"><i class="i i-clip"></i><span class="rb"><b>Oppføringene dine</b><span>2 oppføringer</span></span></div>
+          <div class="r"><i class="i i-msg"></i><span class="rb"><b>Meldinger</b><span>Andre ser «Slettet bruker»</span></span></div>
+          <div class="r"><i class="i i-staro"></i><span class="rb"><b>Vurderinger</b><span>11 vurderinger og 14 jobber</span></span></div>
+          <div class="r"><i class="i i-heart"></i><span class="rb"><b>Lagrede og innstillinger</b><span>Varsler og trygge kontakter</span></span></div>
+        </div>
+        <p class="t-cap mute" style="margin: 10px 22px 0">Noen opplysninger kan vi være pålagt å lagre en tid.</p>
+        <div class="group" style="margin: 24px 20px 0">
+          <a href="Personvern.dc.html" class="r"><i class="i i-download"></i><span class="rb"><b>Last ned dataene dine</b><span>Få en kopi først</span></span><i class="i i-right chev"></i></a>
+        </div>
+      </div>
+    </sc-if>
+
+    <!-- STEP 2 -->
+    <sc-if value="{{s2}}" hint-placeholder-val="{{ false }}">
+      <div class="slideL">
+        <div class="sk-h">
+          <p class="sk-step">Steg 2 av 3</p>
+          <h1 class="t-h1" style="margin-top: 10px">Før du går</h1>
+          <p class="t-body mute" style="margin-top: 8px">{{s2Help}}</p>
+        </div>
+        <sc-if value="{{hasAg}}" hint-placeholder-val="{{ true }}">
+          <div class="group" style="margin: 24px 20px 0">
+            <sc-for list="{{agreements}}" as="a" hint-placeholder-count="1">
+              <div class="li" style="align-items: center">
+                <a class="li-link" href="Avtale.dc.html" aria-label="{{a.title}}"></a>
+                <span class="th"><i class="i {{a.icon}}"></i></span>
+                <span class="lb"><span class="lt">{{a.title}}</span><span class="lm">{{a.meta}}</span></span>
+                <span class="pill">Avtalt</span>
+              </div>
+            </sc-for>
+          </div>
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 12px 20px 0">
+            <p class="t-small mute">{{agNote}}</p>
+            <sc-if value="{{single}}" hint-placeholder-val="{{ true }}"><a href="Chat.dc.html" class="b b-white b-sm" style="position: relative; z-index: 2">Skriv til Kari</a></sc-if>
+          </div>
+          <p class="paynote px" style="margin-top: 14px"><i class="i i-shield"></i>Pris og betaling avtales direkte mellom dere. MinNabo håndterer ikke betaling.</p>
+        </sc-if>
+
+        <div style="display: flex; align-items: baseline; justify-content: space-between; margin: 30px 22px 10px">
+          <h2 class="t-label" id="sk-why" style="font-size: 13px">Hvorfor sletter du?</h2>
+          <span class="t-cap mute">Valgfritt</span>
+        </div>
+        <div class="col gap8 px" role="radiogroup" aria-labelledby="sk-why">
+          <sc-for list="{{reasons}}" as="r" hint-placeholder-count="5">
+            <button class="{{r.cls}}" role="radio" aria-checked="{{r.checked}}" onClick="{{r.pick}}" style="padding: 14px 16px"><span class="{{r.radCls}}"></span><span class="ob"><b style="font-weight: 500">{{r.label}}</b></span></button>
+          </sc-for>
+        </div>
+        <sc-if value="{{isOther}}" hint-placeholder-val="{{ false }}">
+          <div class="fld au px" style="margin-top: 12px">
+            <label for="sk-other">Fortell gjerne litt mer</label>
+            <textarea id="sk-other" class="inp" style="min-height: 96px" placeholder="Valgfritt" value="{{other}}" onChange="{{onOther}}"></textarea>
+          </div>
+        </sc-if>
+      </div>
+    </sc-if>
+
+    <!-- STEP 3 -->
+    <sc-if value="{{s3}}" hint-placeholder-val="{{ false }}">
+      <div class="slideL">
+        <div class="sk-h">
+          <p class="sk-step">Steg 3 av 3</p>
+          <h1 class="t-h1" style="margin-top: 10px">Bekreft sletting</h1>
+          <p class="t-body mute" style="margin-top: 8px">Skriv SLETT med store bokstaver.</p>
+        </div>
+        <div class="fld px" style="margin-top: 28px">
+          <div class="{{wrapCls}}">
+            <input id="sk-confirm" aria-label="Skriv SLETT for å bekrefte" class="{{inputCls}}" value="{{typed}}" onChange="{{onType}}" placeholder="SLETT" maxlength="10" autocomplete="off" autocapitalize="characters">
+          </div>
+          <sc-if value="{{wrong}}" hint-placeholder-val="{{ false }}"><p class="err" role="alert"><i class="i i-alert s16"></i>Det stemmer ikke. Skriv SLETT.</p></sc-if>
+          <sc-if value="{{match}}" hint-placeholder-val="{{ false }}"><p class="hint au" style="display: flex; gap: 6px; align-items: center; color: #0A1740"><i class="i i-check s16"></i>Klar. Dette kan ikke angres.</p></sc-if>
+        </div>
+        <p class="paynote px" style="margin-top: 18px"><i class="i i-logout"></i>Du blir logget ut med en gang.</p>
+      </div>
+    </sc-if>
+    <div style="height: 140px"></div>
+  </div>
+
+  <div class="wz-foot">
+    <div class="sk-foot">
+      <a href="Innstillinger.dc.html" class="tlink">Behold kontoen</a>
+      <sc-if value="{{notS3}}" hint-placeholder-val="{{ true }}">
+        <button class="b b-ink" onClick="{{next}}">Fortsett</button>
+      </sc-if>
+      <sc-if value="{{s3}}" hint-placeholder-val="{{ false }}">
+        <button class="{{delCls}}" onClick="{{del}}" aria-busy="{{busy}}" aria-disabled="{{delDisabled}}">
+          <sc-if value="{{deleting}}" hint-placeholder-val="{{ false }}"><span class="spin sk-spin"></span></sc-if>
+          {{delLabel}}
+        </button>
+      </sc-if>
+    </div>
+  </div>
+
+  <sc-if value="{{toast}}" hint-placeholder-val="{{ false }}">
+    <div class="toast" role="alert" style="bottom: 110px"><i class="i i-alert"></i><span class="grow">{{toast}}</span></div>
+  </sc-if>
+  </sc-if>
+
+  <!-- done -->
+  <sc-if value="{{done}}" hint-placeholder-val="{{ false }}">
+    <div class="sk-done">
+      <div style="flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 12px">
+        <div class="sk-ring as">
+          <svg class="checkdraw" width="40" height="40" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5 10 17.5 19.5 7" stroke="#0A1740" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+        </div>
+        <h1 class="t-h1 au d4" style="margin-top: 16px">Kontoen er slettet</h1>
+        <p class="t-body mute au d5" style="max-width: 290px">Takk for at du var med, Mari. Du er alltid velkommen tilbake.</p>
+      </div>
+      <a href="LoggInn.dc.html" class="b b-ink b-full au d6">Til startsiden</a>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"activeAgreements":{"editor":"int","default":1,"min":0,"max":2,"section":"Data"},"deleteFails":{"editor":"boolean","default":false,"section":"Data"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { step: 1, reason: null, other: '', typed: '', wrong: false, shake: false, deleting: false, toast: '' }; }
+  componentWillUnmount() { clearTimeout(this.st); clearTimeout(this.dt); clearTimeout(this.tt); }
+  doShake() {
+    clearTimeout(this.st);
+    this.setState({ shake: false, wrong: true });
+    this.st = setTimeout(() => { this.setState({ shake: true }); this.st = setTimeout(() => this.setState({ shake: false }), 400); }, 20);
+  }
+  renderVals() {
+    const S = this.state;
+    const n = Math.max(0, Math.min(2, this.props.activeAgreements ?? 1));
+    const fails = this.props.deleteFails ?? false;
+    const REASONS = ['Jeg bruker ikke appen lenger', 'Jeg fant ikke det jeg trengte', 'Jeg er bekymret for personvernet', 'Jeg har en annen konto', 'Annet'];
+    const AG = [
+      { title: 'Måke innkjørsel hos Kari', icon: 'i-snomaking', meta: 'Lør 26. des · Kari Holm' },
+      { title: 'Bære inn ved', icon: 'i-ved', meta: 'Lør 9. jan · Jonas Lie' }
+    ].slice(0, n);
+    const T = 'SLETT';
+    const match = S.typed === T;
+    const go = (s) => this.setState({ step: s });
+    return {
+      s1: S.step === 1, s2: S.step === 2, s3: S.step === 3, notS1: S.step !== 1, notS3: S.step !== 3,
+      done: S.step === 4, notDone: S.step !== 4,
+      progStyle: 'width: ' + Math.round(Math.min(S.step, 3) / 3 * 100) + '%',
+      back: () => { this.setState({ typed: '', wrong: false }); go(Math.max(1, S.step - 1)); },
+      next: () => go(S.step + 1),
+      s2Help: n ? (n === 1 ? 'Du har 1 aktiv avtale. Den blir avlyst.' : 'Du har ' + n + ' aktive avtaler. De blir avlyst.') : 'Fortell oss gjerne hvorfor.',
+      hasAg: n > 0, single: n === 1,
+      agNote: n === 1 ? 'Kari får beskjed. Si gjerne fra først.' : 'De andre får beskjed.',
+      agreements: AG,
+      reasons: REASONS.map((label, i) => ({
+        label, cls: 'opt' + (S.reason === i ? ' on' : ''), radCls: 'rad' + (S.reason === i ? ' on' : ''),
+        checked: S.reason === i ? 'true' : 'false',
+        pick: () => this.setState({ reason: S.reason === i ? null : i })
+      })),
+      isOther: S.reason === 4, other: S.other,
+      onOther: (e) => this.setState({ other: e.target.value }),
+      typed: S.typed,
+      onType: (e) => {
+        const v = e.target.value;
+        this.setState({ typed: v, wrong: false });
+        if (v.length >= T.length && v !== T) this.doShake();
+      },
+      wrong: S.wrong && !match, match,
+      wrapCls: S.shake ? 'sk-shake' : '',
+      inputCls: 'inp sk-inp' + (match ? ' ok' : S.wrong ? ' bad' : ''),
+      delCls: 'b b-danger' + (match || S.deleting ? '' : ' off'),
+      delDisabled: match ? 'false' : 'true', busy: S.deleting ? 'true' : 'false',
+      delLabel: S.deleting ? 'Sletter …' : 'Slett konto',
+      del: () => {
+        if (S.deleting) return;
+        if (!match) { this.doShake(); return; }
+        this.setState({ deleting: true });
+        clearTimeout(this.dt);
+        this.dt = setTimeout(() => {
+          if (fails) {
+            this.setState({ deleting: false, toast: 'Kontoen kunne ikke slettes. Prøv igjen.' });
+            clearTimeout(this.tt); this.tt = setTimeout(() => this.setState({ toast: '' }), 3200);
+          } else this.setState({ step: 4, deleting: false });
+        }, 1500);
+      },
+      deleting: S.deleting,
+      toast: S.toast
+    };
+  }
+}
+</script>
+</body>
+</html>

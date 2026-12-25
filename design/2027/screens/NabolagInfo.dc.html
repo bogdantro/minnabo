@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>MinNabo 2027 – NabolagInfo</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mn27.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&amp;family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E6E6E1}
+a{color:#0A1740}a:hover{color:#065C8F}
+.ni-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:18px 4px}
+.ni-stats .stat{align-items:center;text-align:center;padding:0 8px}
+.ni-stats .stat + .stat{box-shadow:inset 1px 0 0 var(--line)}
+.ni-rule{display:flex;gap:14px;align-items:flex-start;padding:14px 0;font:400 15.5px/1.45 var(--fb);color:var(--ink)}
+.ni-rule + .ni-rule{box-shadow:inset 0 1px 0 var(--line2)}
+.ni-num{width:24px;height:24px;border-radius:50%;background:var(--fill);color:var(--ink);display:grid;place-items:center;flex:none;font:600 12.5px/1 var(--fb);margin-top:-1px}
+.ni-hi{position:relative;z-index:2;align-self:center}
+.ni-step{display:flex;gap:12px;align-items:flex-start;font:400 15px/1.45 var(--fb)}
+</style>
+</helmet>
+<div class="phone" style="width: 390px; height: 844px">
+  <div class="scroll">
+    <header class="navbar">
+      <a class="ib" href="Fellesskap.dc.html" aria-label="Tilbake"><i class="i i-back"></i></a>
+      <span class="title">Nabolaget</span>
+      <button class="ib" onClick="{{openInfo}}" aria-label="Om området"><i class="i i-info"></i></button>
+    </header>
+
+    <div class="px" style="padding-top: 10px">
+      <h1 class="t-h1">Nordre Ål</h1>
+      <p class="t-small mute" style="margin-top: 6px">Lillehammer · omtrentlig område</p>
+    </div>
+
+    <div class="px" style="margin-top: 22px">
+      <div class="card ni-stats">
+        <div class="stat"><b>140</b><span>naboer med</span></div>
+        <div class="stat"><b>{{hostCount}}</b><span>{{hostLabel}}</span></div>
+        <div class="stat"><b>{{newCount}}</b><span>nye i desember</span></div>
+      </div>
+    </div>
+
+    <!-- husregler -->
+    <section style="margin-top: 30px" aria-labelledby="h-rules">
+      <div class="sec">
+        <h2 id="h-rules">Husregler</h2>
+        <sc-if value="{{canEdit}}" hint-placeholder-val="{{ false }}"><button onClick="{{editRules}}">Endre<i class="i i-right"></i></button></sc-if>
+      </div>
+      <div class="px">
+        <sc-if value="{{showRules}}" hint-placeholder-val="{{ true }}">
+          <div class="card" style="padding: 4px 18px">
+            <sc-for list="{{ruleLines}}" as="r" hint-placeholder-count="3">
+              <div class="ni-rule"><span class="ni-num">{{r.n}}</span><span>{{r.t}}</span></div>
+            </sc-for>
+          </div>
+        </sc-if>
+        <sc-if value="{{noRules}}" hint-placeholder-val="{{ false }}">
+          <div class="card"><p class="t-small mute">Ingen husregler ennå.</p></div>
+        </sc-if>
+        <sc-if value="{{editing}}" hint-placeholder-val="{{ false }}">
+          <div class="card fld">
+            <textarea class="inp" aria-label="Husregler" value="{{rules}}" onChange="{{onRules}}" maxlength="1200" placeholder="F.eks. Hold det vennlig. Ingen reklame."></textarea>
+            <span class="hint">Én regel per linje.</span>
+            <div class="row-c" style="gap: 8px; margin-top: 4px">
+              <button class="b b-ink b-sm" onClick="{{saveRules}}"><sc-if value="{{savingRules}}" hint-placeholder-val="{{ false }}"><i class="i i-refresh spin"></i></sc-if>Lagre</button>
+              <button class="b b-ghost b-sm" onClick="{{cancelRules}}">Avbryt</button>
+            </div>
+          </div>
+        </sc-if>
+      </div>
+    </section>
+
+    <!-- nye naboer -->
+    <section style="margin-top: 30px" aria-labelledby="h-new">
+      <div class="sec"><h2 id="h-new">Nye naboer</h2></div>
+      <sc-if value="{{hasNew}}" hint-placeholder-val="{{ true }}">
+        <div class="px"><div class="group">
+          <sc-for list="{{newbies}}" as="p" hint-placeholder-count="3">
+            <div class="li">
+              <span class="av s44 {{p.avc}}">{{p.ini}}</span>
+              <div class="lb">
+                <span class="lt">{{p.name}}</span>
+                <span class="lm clamp2">{{p.line}}</span>
+              </div>
+              <button class="{{p.btnCls}}" onClick="{{p.wave}}" aria-label="{{p.aria}}" aria-pressed="{{p.pressed}}"><sc-if value="{{p.said}}" hint-placeholder-val="{{ false }}"><i class="i i-check"></i></sc-if>{{p.btn}}</button>
+            </div>
+          </sc-for>
+        </div></div>
+      </sc-if>
+      <sc-if value="{{noNew}}" hint-placeholder-val="{{ false }}">
+        <div class="px"><div class="card"><p class="t-small mute">Ingen nye naboer har presentert seg ennå.</p></div></div>
+      </sc-if>
+    </section>
+
+    <!-- mer -->
+    <div class="px" style="margin-top: 30px">
+      <div class="group">
+        <button class="r" onClick="{{openIntro}}"><i class="i i-user"></i><span class="rb"><b>Presenter deg</b><span>{{introLine}}</span></span><i class="i i-right chev"></i></button>
+        <button class="r" onClick="{{openHosts}}"><i class="i i-award"></i><span class="rb"><b>Verter</b><span>{{hostNames}}</span></span><i class="i i-right chev"></i></button>
+        <a class="r" href="Oppslagstavle.dc.html"><i class="i i-pinned"></i><span class="rb"><b>Festede oppslag</b><span>Dugnad på skøytebanen og 1 til</span></span><i class="i i-right chev"></i></a>
+      </div>
+    </div>
+    <div class="pad-tab"></div>
+  </div>
+
+  <!-- info sheet -->
+  <sc-if value="{{info}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeAll}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-label="Om området">
+      <div class="grab"></div>
+      <div class="sheet-h"><h2>Om området</h2><button class="ib fill" onClick="{{closeAll}}" aria-label="Lukk"><i class="i i-x"></i></button></div>
+      <div class="col gap16">
+        <div class="ni-step"><i class="i i-mappin"></i><span>Vi viser bare omtrentlig område – aldri adresser.</span></div>
+        <div class="ni-step"><i class="i i-shield"></i><span>Del aldri full adresse i nabolaget.</span></div>
+      </div>
+      <button class="b b-ink b-full" onClick="{{closeAll}}" style="margin-top: 24px">Skjønner</button>
+    </div>
+  </sc-if>
+
+  <!-- hosts sheet -->
+  <sc-if value="{{hostsOpen}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeAll}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-label="Verter">
+      <div class="grab"></div>
+      <div class="sheet-h"><h2>Verter</h2><button class="ib fill" onClick="{{closeAll}}" aria-label="Lukk"><i class="i i-x"></i></button></div>
+      <p class="t-small mute" style="margin-top: -6px">Verter tar imot nye naboer og kan feste oppslag.</p>
+      <div class="col" style="margin-top: 10px">
+        <sc-for list="{{hosts}}" as="h" hint-placeholder-count="1">
+          <a class="r" href="{{h.href}}" style="padding-left: 0; padding-right: 0">
+            <span class="av s44 {{h.avc}}">{{h.ini}}</span>
+            <span class="rb"><b>{{h.name}}</b><span>{{h.line}}</span></span>
+            <i class="i i-right chev"></i>
+          </a>
+        </sc-for>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- intro sheet -->
+  <sc-if value="{{introOpen}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeAll}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-label="Presenter deg">
+      <div class="grab"></div>
+      <div class="sheet-h"><h2>Presenter deg</h2><button class="ib fill" onClick="{{closeAll}}" aria-label="Lukk"><i class="i i-x"></i></button></div>
+      <div class="fld">
+        <label for="ni-intro">Én setning om deg</label>
+        <input id="ni-intro" class="{{introCls}}" value="{{intro}}" onChange="{{onIntro}}" maxlength="140" placeholder="F.eks. Kari, flyttet hit i høst med to barn">
+        <sc-if value="{{introErr}}" hint-placeholder-val="{{ false }}"><span class="err"><i class="i i-alert s16"></i>Skriv én setning først.</span></sc-if>
+        <span class="hint" style="text-align: right">{{introLen}}</span>
+      </div>
+      <div class="row-c" style="gap: 14px; margin-top: 12px">
+        <div class="grow">
+          <b class="t-title" style="display: block">Vis meg under «Nye naboer»</b>
+          <span class="t-small mute">Fornavn og setningen, i 30 dager.</span>
+        </div>
+        <button class="{{tglCls}}" onClick="{{toggleNew}}" role="switch" aria-checked="{{showNewStr}}" aria-label="Vis meg under «Nye naboer»"></button>
+      </div>
+      <button class="b b-ink b-full" onClick="{{saveIntro}}" style="margin-top: 24px"><sc-if value="{{savingIntro}}" hint-placeholder-val="{{ false }}"><i class="i i-refresh spin"></i></sc-if>Lagre</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{toast}}" hint-placeholder-val="{{ false }}">
+    <div class="toast" role="status"><i class="i i-check"></i><span class="grow">{{toast}}</span></div>
+  </sc-if>
+
+  <nav class="tabbar" aria-label="Hovedmeny">
+    <a href="Hjem.dc.html"><span class="ti"><i class="i i-home"></i></span>Hjem</a>
+    <a href="Fellesskap.dc.html" class="on" aria-current="page"><span class="ti"><i class="i i-users"></i></span>Fellesskap</a>
+    <a href="LeggUtValg.dc.html" aria-label="Legg ut"><span class="plus"><i class="i i-plus"></i></span></a>
+    <a href="Meldinger.dc.html" aria-label="Meldinger, 6 uleste"><span class="ti"><i class="i i-msg"></i><b class="bd">6</b></span>Meldinger</a>
+    <a href="Meg.dc.html"><span class="ti"><span class="me">MH</span></span>Meg</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"vert":{"editor":"boolean","default":false,"section":"Hva vises"},"nyeNaboer":{"editor":"boolean","default":true,"section":"Hva vises"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = {
+      rules: 'Hold det vennlig og lokalt. Ingen reklame.\nDel aldri full adresse – skriv omtrentlig område.\nHunder i bånd rundt lekeplassen.',
+      draft: '', editing: false, savingRules: false,
+      intro: 'Mari, har bodd i Nordre Ål i ti år og hjelper gjerne med hagen', showNew: false, introShared: false, introTried: false, savingIntro: false,
+      waved: {}, sheet: null, toast: ''
+    };
+  }
+  componentWillUnmount() { clearTimeout(this._t); clearTimeout(this._l); }
+  flash(msg) { clearTimeout(this._t); this.setState({ toast: msg }); this._t = setTimeout(() => this.setState({ toast: '' }), 2600); }
+  renderVals() {
+    const s = this.state;
+    const host = this.props.vert ?? false;
+    const showNewbies = this.props.nyeNaboer ?? true;
+    const editing = s.editing && host;
+    const lines = s.rules.split('\n').map((t) => t.trim()).filter(Boolean);
+    const NEW = [
+      { id: 'a', ini: 'IB', avc: 'av-d', name: 'Ingrid Bakke', intro: 'Flyttet hit fra Bergen med to katter. Glad i ski!' },
+      { id: 'b', ini: 'SN', avc: 'av-a', name: 'Sander Nygård', intro: '', joined: 'Kom for 4 dager siden' },
+      { id: 'c', ini: 'AS', avc: 'av-g', name: 'Amira Saleh', intro: 'Ny i Norge og vil gjerne bli kjent med naboene.' }
+    ];
+    const newbies = showNewbies ? NEW.map((p) => {
+      const said = !!s.waved[p.id];
+      return {
+        ini: p.ini, avc: p.avc, name: p.name, line: p.intro || p.joined, said, pressed: said ? 'true' : 'false',
+        btn: said ? 'Sendt' : 'Si hei',
+        btnCls: 'b b-sm ni-hi ' + (said ? 'b-fill' : 'b-white'), aria: said ? 'Hilsen sendt til ' + p.name : 'Si hei til ' + p.name,
+        wave: () => { if (said) return; this.setState({ waved: { ...this.state.waved, [p.id]: true } }); this.flash(p.name.split(' ')[0] + ' fikk hilsenen din'); }
+      };
+    }) : [];
+    const hosts = [{ name: 'Kari Holm', ini: 'KH', avc: 'av-c', line: 'Vert siden 2025', href: 'Profil.dc.html' }];
+    if (host) hosts.push({ name: 'Mari Haugen', ini: 'MH', avc: 'av-me', line: 'Deg', href: 'Meg.dc.html' });
+    const okIntro = s.intro.trim().length > 0;
+    const close = () => this.setState({ sheet: null });
+    return {
+      canEdit: host && !editing, editing,
+      showRules: !editing && lines.length > 0, noRules: !editing && lines.length === 0,
+      ruleLines: lines.map((t, i) => ({ n: String(i + 1), t })),
+      rules: s.draft, onRules: (e) => this.setState({ draft: e.target.value.slice(0, 1200) }),
+      editRules: () => this.setState({ editing: true, draft: this.state.rules }),
+      cancelRules: () => this.setState({ editing: false }),
+      savingRules: s.savingRules,
+      saveRules: () => {
+        if (this.state.savingRules) return;
+        this.setState({ savingRules: true });
+        clearTimeout(this._l);
+        this._l = setTimeout(() => { this.setState({ savingRules: false, editing: false, rules: this.state.draft }); this.flash('Husreglene er lagret'); }, 700);
+      },
+      hosts, hostCount: String(hosts.length), hostLabel: hosts.length === 1 ? 'vert' : 'verter',
+      hostNames: hosts.map((h) => h.name.split(' ')[0]).join(' og '),
+      newbies, hasNew: newbies.length > 0, noNew: newbies.length === 0, newCount: String(newbies.length),
+      introLine: s.introShared ? 'Synlig for naboene i 30 dager' : 'Ikke synlig ennå',
+      info: s.sheet === 'info', hostsOpen: s.sheet === 'hosts', introOpen: s.sheet === 'intro',
+      openInfo: () => this.setState({ sheet: 'info' }), openHosts: () => this.setState({ sheet: 'hosts' }),
+      openIntro: () => this.setState({ sheet: 'intro', introTried: false }), closeAll: close,
+      intro: s.intro, introLen: s.intro.length + '/140', onIntro: (e) => this.setState({ intro: e.target.value.slice(0, 140) }),
+      introErr: s.introTried && !okIntro, introCls: 'inp' + (s.introTried && !okIntro ? ' bad' : ''),
+      tglCls: 'tgl' + (s.showNew ? ' on' : ''), showNewStr: s.showNew ? 'true' : 'false',
+      toggleNew: () => this.setState({ showNew: !this.state.showNew }),
+      savingIntro: s.savingIntro,
+      saveIntro: () => {
+        if (this.state.savingIntro) return;
+        if (!okIntro) { this.setState({ introTried: true }); return; }
+        this.setState({ savingIntro: true });
+        clearTimeout(this._l);
+        this._l = setTimeout(() => { this.setState({ savingIntro: false, sheet: null, introShared: this.state.showNew }); this.flash('Presentasjonen er lagret'); }, 700);
+      },
+      toast: s.toast
+    };
+  }
+}
+</script>
+</body>
+</html>

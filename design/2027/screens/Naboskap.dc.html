@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>MinNabo 2027 – Naboskap</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mn27.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&amp;family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E6E6E1}
+a{color:#0A1740}a:hover{color:#065C8F}
+.nb-card{display:flex;flex-direction:column;gap:16px}
+.nb-acts{display:flex;align-items:center;gap:8px}
+.nb-step{display:flex;gap:14px;align-items:flex-start}
+.nb-n{width:28px;height:28px;border-radius:50%;background:var(--fill);display:grid;place-items:center;flex:none;font:600 13px/1 var(--fb)}
+.nb-step b{display:block;font:600 15.5px/1.3 var(--fb)}
+.nb-step div > span{display:block;font:400 14px/1.4 var(--fb);color:var(--mute);margin-top:2px}
+</style>
+</helmet>
+<div class="phone" style="width: 390px; height: 844px">
+  <div class="scroll">
+    <header class="navbar">
+      <a class="ib" href="Fellesskap.dc.html" aria-label="Tilbake"><i class="i i-back"></i></a>
+      <span class="title">Naboskap</span>
+      <button class="ib" onClick="{{openHow}}" aria-label="Slik fungerer det"><i class="i i-info"></i></button>
+    </header>
+
+    <div class="px" style="padding-top: 10px">
+      <h1 class="t-h1">Bli kjent med en nabo</h1>
+      <p class="t-small mute" style="margin-top: 8px">Vi finner en som passer. Påmeldingen er privat.</p>
+    </div>
+
+    <div class="px" style="margin-top: 26px; display: flex; flex-direction: column; gap: 12px">
+      <sc-for list="{{programs}}" as="g" hint-placeholder-count="2">
+        <section class="card nb-card" aria-label="{{g.title}}">
+          <div class="row-c" style="gap: 14px; align-items: flex-start">
+            <span class="th"><i class="i {{g.icon}}"></i></span>
+            <div class="grow">
+              <h2 class="t-title" style="font-size: 17px">{{g.title}}</h2>
+              <p class="t-small mute" style="margin-top: 3px">{{g.body}}</p>
+            </div>
+          </div>
+          <sc-if value="{{g.notSigned}}" hint-placeholder-val="{{ true }}">
+            <button class="b b-white b-full" onClick="{{g.open}}">Meld meg på</button>
+          </sc-if>
+          <sc-if value="{{g.signed}}" hint-placeholder-val="{{ false }}">
+            <div class="col gap8" style="padding-top: 14px; box-shadow: inset 0 1px 0 #F0F0EE">
+              <span class="{{g.tagCls}}">{{g.statusTitle}}</span>
+              <span class="t-small mute">{{g.statusLine}}</span>
+              <div class="nb-acts" style="margin-top: 4px">
+                <sc-if value="{{g.paired}}" hint-placeholder-val="{{ false }}"><a class="b b-ink b-sm" href="MinNabo.dc.html">Åpne tråden</a></sc-if>
+                <button class="tlink" onClick="{{g.leave}}" style="font-size: 14.5px; margin-left: auto">Meld meg av</button>
+              </div>
+            </div>
+          </sc-if>
+        </section>
+      </sc-for>
+    </div>
+
+    <sc-if value="{{youth}}" hint-placeholder-val="{{ false }}">
+      <p class="paynote px" style="margin-top: 14px"><i class="i i-info"></i>Vennetjenesten er for voksne.</p>
+    </sc-if>
+    <p class="paynote px" style="margin-top: 18px"><i class="i i-shield"></i>Møt første gang et offentlig sted.</p>
+    <div class="pad-tab"></div>
+  </div>
+
+  <!-- how it works -->
+  <sc-if value="{{howOpen}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeAll}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-label="Slik fungerer det">
+      <div class="grab"></div>
+      <div class="sheet-h"><h2>Slik fungerer det</h2><button class="ib fill" onClick="{{closeAll}}" aria-label="Lukk"><i class="i i-x"></i></button></div>
+      <div class="col" style="gap: 18px">
+        <div class="nb-step"><span class="nb-n">1</span><div><b>Meld deg på</b><span>Velg hva du ønsker.</span></div></div>
+        <div class="nb-step"><span class="nb-n">2</span><div><b>Vi finner en som passer</b><span>En nabo i nærheten.</span></div></div>
+        <div class="nb-step"><span class="nb-n">3</span><div><b>Dere får en tråd</b><span>Der avtaler dere å møtes.</span></div></div>
+      </div>
+      <p class="paynote" style="margin-top: 22px"><i class="i i-lock"></i>Ingen ser at du har meldt deg på.</p>
+      <button class="b b-ink b-full" onClick="{{closeAll}}" style="margin-top: 20px">Skjønner</button>
+    </div>
+  </sc-if>
+
+  <!-- signup sheet -->
+  <sc-if value="{{signOpen}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeAll}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-label="{{f.title}}">
+      <div class="grab"></div>
+      <div class="sheet-h"><h2>{{f.title}}</h2><button class="ib fill" onClick="{{closeAll}}" aria-label="Lukk"><i class="i i-x"></i></button></div>
+      <div class="col gap8" role="radiogroup" aria-label="Hva ønsker du?">
+        <sc-for list="{{f.roles}}" as="r" hint-placeholder-count="2">
+          <button class="{{r.cls}}" role="radio" aria-checked="{{r.checked}}" onClick="{{r.pick}}"><span class="{{r.radCls}}"></span><span class="ob"><b>{{r.label}}</b></span></button>
+        </sc-for>
+      </div>
+      <div class="fld" style="margin-top: 18px">
+        <label for="nb-note">Noe vi bør vite? (valgfritt)</label>
+        <textarea id="nb-note" class="inp" value="{{f.note}}" onChange="{{f.type}}" maxlength="300" placeholder="F.eks. språk du snakker, eller når du passer best" style="min-height: 92px"></textarea>
+      </div>
+      <p class="paynote" style="margin-top: 12px"><i class="i i-lock"></i>Ingen ser at du har meldt deg på.</p>
+      <button class="b b-ink b-full" onClick="{{f.join}}" style="margin-top: 18px"><sc-if value="{{busy}}" hint-placeholder-val="{{ false }}"><i class="i i-refresh spin"></i></sc-if>Meld meg på</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{toast}}" hint-placeholder-val="{{ false }}">
+    <div class="toast" role="status"><i class="i i-check"></i><span class="grow">{{toast}}</span><sc-if value="{{canUndo}}" hint-placeholder-val="{{ false }}"><button onClick="{{undo}}">Angre</button></sc-if></div>
+  </sc-if>
+
+  <nav class="tabbar" aria-label="Hovedmeny">
+    <a href="Hjem.dc.html"><span class="ti"><i class="i i-home"></i></span>Hjem</a>
+    <a href="Fellesskap.dc.html" class="on" aria-current="page"><span class="ti"><i class="i i-users"></i></span>Fellesskap</a>
+    <a href="LeggUtValg.dc.html" aria-label="Legg ut"><span class="plus"><i class="i i-plus"></i></span></a>
+    <a href="Meldinger.dc.html" aria-label="Meldinger, 6 uleste"><span class="ti"><i class="i i-msg"></i><b class="bd">6</b></span>Meldinger</a>
+    <a href="Meg.dc.html"><span class="ti"><span class="me">MH</span></span>Meg</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"ungdom":{"editor":"boolean","default":false,"section":"Hva vises"},"sprakvenn":{"editor":"enum","options":["ikke påmeldt","venter","paret"],"default":"ikke påmeldt","section":"Hva vises"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { over: {}, role: { SPRAKVENN: 'WANTS', VENNETJENESTE: 'GIVES' }, note: { SPRAKVENN: '', VENNETJENESTE: '' }, sheet: null, busy: false, toast: '', undo: null };
+  }
+  componentWillUnmount() { clearTimeout(this._t); clearTimeout(this._b); }
+  flash(msg, undo) { clearTimeout(this._t); this.setState({ toast: msg, undo: undo || null }); this._t = setTimeout(() => this.setState({ toast: '', undo: null }), 3200); }
+  renderVals() {
+    const s = this.state;
+    const youth = this.props.ungdom ?? false;
+    const sv = this.props.sprakvenn ?? 'ikke påmeldt';
+    const start = { SPRAKVENN: sv === 'ikke påmeldt' ? null : { role: 'GIVES', paired: sv === 'paret' }, VENNETJENESTE: null };
+    const PROGS = [
+      { id: 'SPRAKVENN', icon: 'i-globe', title: 'Språkvenn', body: 'Øv på norsk over en kaffe – eller hjelp noen med det.', roles: { WANTS: 'Jeg vil øve på norsk', GIVES: 'Jeg vil være språkvenn' } },
+      { id: 'VENNETJENESTE', icon: 'i-home', title: 'Vennetjeneste', body: 'En nabo ser innom når det er kaldt eller glatt.', roles: { WANTS: 'Jeg vil at noen ser innom', GIVES: 'Jeg kan se innom en nabo' } }
+    ];
+    const signupOf = (id) => (id in s.over ? s.over[id] : start[id]);
+    const programs = PROGS.filter((g) => !(youth && g.id === 'VENNETJENESTE')).map((g) => {
+      const signup = signupOf(g.id), paired = !!(signup && signup.paired);
+      return {
+        icon: g.icon, title: g.title, body: g.body,
+        signed: !!signup, notSigned: !signup, paired,
+        tagCls: paired ? 'tag ok' : 'tag warn',
+        statusTitle: paired ? 'Vi har funnet en nabo' : 'Vi leter etter en nabo',
+        statusLine: signup ? 'Du er påmeldt: ' + g.roles[signup.role].charAt(0).toLowerCase() + g.roles[signup.role].slice(1) : '',
+        open: () => this.setState({ sheet: g.id }),
+        leave: () => {
+          const prev = signup;
+          this.setState({ over: { ...this.state.over, [g.id]: null } });
+          this.flash('Du er meldt av', () => this.setState({ over: { ...this.state.over, [g.id]: prev }, toast: '', undo: null }));
+        }
+      };
+    });
+    const fg = PROGS.find((g) => g.id === s.sheet);
+    const f = fg ? {
+      title: fg.title,
+      roles: ['WANTS', 'GIVES'].map((r) => ({ label: fg.roles[r], checked: s.role[fg.id] === r ? 'true' : 'false', cls: 'opt' + (s.role[fg.id] === r ? ' on' : ''), radCls: 'rad' + (s.role[fg.id] === r ? ' on' : ''), pick: () => this.setState({ role: { ...this.state.role, [fg.id]: r } }) })),
+      note: s.note[fg.id],
+      type: (e) => this.setState({ note: { ...this.state.note, [fg.id]: e.target.value.slice(0, 300) } }),
+      join: () => {
+        if (this.state.busy) return;
+        this.setState({ busy: true });
+        this._b = setTimeout(() => {
+          this.setState({ busy: false, sheet: null, over: { ...this.state.over, [fg.id]: { role: this.state.role[fg.id], paired: false } }, note: { ...this.state.note, [fg.id]: '' } });
+          this.flash('Du er påmeldt. Vi tar kontakt.');
+        }, 900);
+      }
+    } : {};
+    return {
+      programs, youth, f, busy: s.busy,
+      howOpen: s.sheet === 'how', signOpen: !!fg,
+      openHow: () => this.setState({ sheet: 'how' }), closeAll: () => this.setState({ sheet: null }),
+      toast: s.toast, canUndo: !!s.undo, undo: () => s.undo && s.undo()
+    };
+  }
+}
+</script>
+</body>
+</html>

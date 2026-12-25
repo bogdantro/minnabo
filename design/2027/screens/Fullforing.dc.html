@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>MinNabo 2027 – Fullforing</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mn27.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&amp;family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E6E6E1}
+a{color:#0A1740}a:hover{color:#065C8F}
+.ff-duo{display:grid;grid-template-columns:minmax(0,1fr) 56px minmax(0,1fr);align-items:start;padding:22px 12px 20px}
+.ff-node{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;min-width:0}
+.ff-node b{font:600 16px/1.25 var(--fb)}
+.ff-st{display:flex;flex-direction:column;align-items:center;gap:6px}
+.ff-mark{position:absolute;right:-3px;bottom:-3px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;border:2px solid #fff;background:var(--fill2);color:var(--mute)}
+.ff-mark.ok{background:var(--ink);color:var(--lime)}
+.ff-mark .i{width:11px;height:11px}
+.ff-link{height:56px;display:flex;align-items:center;justify-content:center;position:relative}
+.ff-link::before{content:"";position:absolute;left:-26px;right:-26px;top:50%;height:1px;background:var(--line)}
+.ff-link.ok::before{background:var(--ink)}
+.ff-dot{position:relative;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 1px var(--line);display:grid;place-items:center;color:var(--mute)}
+.ff-link.ok .ff-dot{background:var(--ink);box-shadow:none;color:var(--lime)}
+.ff-dot .i{width:14px;height:14px}
+.ff-check{width:80px;height:80px;border-radius:50%;background:var(--lime);display:grid;place-items:center}
+.ff-spin{width:18px;height:18px;border-radius:50%;border:2px solid rgba(255,255,255,.3);border-top-color:#fff}
+.ff-cards{display:flex;flex-wrap:wrap;gap:8px}
+</style>
+</helmet>
+<div class="phone" style="width: 390px; height: 844px">
+  <div class="scroll">
+    <header class="navbar">
+      <a class="ib" href="Jobbdag.dc.html" aria-label="Tilbake"><i class="i i-back"></i></a>
+      <div class="title">{{navTitle}}</div>
+      <button class="ib" onClick="{{openMore}}" aria-label="Flere valg"><i class="i i-more"></i></button>
+    </header>
+
+    <!-- header: confirm -->
+    <sc-if value="{{notDone}}" hint-placeholder-val="{{ true }}">
+      <div class="px au" style="padding-top: 14px">
+        <h1 class="t-h1">Er jobben gjort?</h1>
+        <p class="t-body mute" style="margin-top: 8px">{{sub}}</p>
+      </div>
+    </sc-if>
+
+    <!-- header: success -->
+    <sc-if value="{{done}}" hint-placeholder-val="{{ false }}">
+      <div class="px" style="padding-top: 20px; display: flex; flex-direction: column; align-items: center; text-align: center">
+        <div class="ff-check as"><svg class="checkdraw" width="44" height="44" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#0A1740" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></div>
+        <h1 class="t-h1 au d2" style="margin-top: 22px">Jobben er fullført</h1>
+        <p class="t-body mute au d3" style="margin-top: 8px">Begge har bekreftet. Takk for innsatsen.</p>
+      </div>
+    </sc-if>
+
+    <!-- both sides -->
+    <div class="px au d1" style="margin-top: 26px">
+      <div class="group">
+        <div class="ff-duo">
+          <div class="ff-node">
+            <span class="{{meAvCls}}">{{meIni}}<span class="{{meMarkCls}}"><i class="i {{meMarkIcon}}"></i></span></span>
+            <div class="ff-st"><b>Deg</b><span class="{{meTagCls}}">{{meSt}}</span></div>
+          </div>
+          <div class="{{linkCls}}" aria-hidden="true"><span class="ff-dot"><i class="i i-check"></i></span></div>
+          <div class="ff-node">
+            <span class="{{otherAvCls}}">{{otherIni}}<span class="{{thMarkCls}}"><i class="i {{thMarkIcon}}"></i></span></span>
+            <div class="ff-st"><b>{{otherFirst}}</b><span class="{{thTagCls}}">{{thSt}}</span></div>
+          </div>
+        </div>
+        <div class="hr" style="margin: 0 16px"></div>
+        <button class="r" onClick="{{openSum}}" aria-label="{{sumAria}}">
+          <i class="i i-tag"></i>
+          <span class="rb"><b>Avtalt sum</b><span>Valgfritt, for din oversikt</span></span>
+          <span class="rv">{{sumValue}}</span>
+          <i class="i i-right chev"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- success: next things -->
+    <sc-if value="{{done}}" hint-placeholder-val="{{ false }}">
+      <div class="px au d4" style="margin-top: 12px">
+        <div class="group">
+          <button class="r" onClick="{{openThanks}}">
+            <i class="i i-heart"></i>
+            <span class="rb"><b>{{thanksLabel}}</b><span>{{thanksSub}}</span></span>
+            <i class="i i-right chev"></i>
+          </button>
+          <sc-if value="{{canPortfolio}}" hint-placeholder-val="{{ false }}">
+            <button class="r" onClick="{{toPortfolio}}">
+              <i class="i i-image"></i>
+              <span class="rb"><b>{{pfLabel}}</b><span>Vis før og etter på profilen</span></span>
+              <i class="i {{pfIcon}} chev"></i>
+            </button>
+          </sc-if>
+          <a class="r" href="Avtale.dc.html">
+            <i class="i i-file"></i>
+            <span class="rb"><b>Se avtalen</b></span>
+            <i class="i i-right chev"></i>
+          </a>
+        </div>
+      </div>
+    </sc-if>
+
+    <p class="paynote px" style="margin-top: 22px"><i class="i i-shield"></i>Pris og betaling avtales direkte mellom dere. MinNabo håndterer ikke betaling.</p>
+
+    <sc-if value="{{notDone}}" hint-placeholder-val="{{ true }}">
+      <div style="display: flex; justify-content: center; margin-top: 18px">
+        <button class="more" onClick="{{openIssue}}" style="color: #0A1740; font-weight: 600">Noe er ikke i orden?</button>
+      </div>
+    </sc-if>
+    <div class="pad-bar"></div>
+  </div>
+
+  <!-- action bar -->
+  <div class="actionbar">
+    <sc-if value="{{showConfirm}}" hint-placeholder-val="{{ true }}">
+      <button class="b b-ink b-full" onClick="{{confirm}}" aria-busy="{{busyStr}}">
+        <sc-if value="{{busy}}" hint-placeholder-val="{{ false }}"><span class="ff-spin spin"></span></sc-if>{{confirmLabel}}
+      </button>
+    </sc-if>
+    <sc-if value="{{waiting}}" hint-placeholder-val="{{ false }}">
+      <button class="b b-fill b-full" disabled="true"><i class="i i-hourglass"></i>{{waitLabel}}</button>
+    </sc-if>
+    <sc-if value="{{done}}" hint-placeholder-val="{{ false }}">
+      <a href="Vurdering.dc.html" class="b b-ink b-full">Gi vurdering</a>
+    </sc-if>
+  </div>
+
+  <sc-if value="{{toast}}" hint-placeholder-val="{{ false }}">
+    <div class="toast" role="status" style="bottom: 112px"><i class="i i-check"></i><span class="grow">{{toast}}</span></div>
+  </sc-if>
+
+  <!-- agreed sum sheet -->
+  <sc-if value="{{sumOpen}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeSum}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-label="Avtalt sum">
+      <div class="grab"></div>
+      <div class="sheet-h"><h2>Avtalt sum</h2><button class="ib fill" onClick="{{closeSum}}" aria-label="Lukk"><i class="i i-x"></i></button></div>
+      <div class="fld">
+        <label for="ff-sum">Summen dere ble enige om</label>
+        <div class="inwrap"><input id="ff-sum" class="{{sumInpCls}}" inputmode="numeric" value="{{sumDraft}}" onChange="{{onSum}}" placeholder="600"><span class="suf">kr</span></div>
+        <sc-if value="{{sumErr}}" hint-placeholder-val="{{ false }}"><span class="err" role="alert"><i class="i i-alert s16"></i>{{sumErr}}</span></sc-if>
+        <span class="hint">Vises bare i «Avtalt sum i år». Ikke en betaling.</span>
+      </div>
+      <button class="b b-ink b-full" style="margin-top: 22px" onClick="{{saveSum}}">Lagre</button>
+    </div>
+  </sc-if>
+
+  <!-- issue sheet -->
+  <sc-if value="{{issue}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeIssue}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-label="Noe er ikke i orden?">
+      <div class="grab"></div>
+      <div class="sheet-h"><h2>Noe er ikke i orden?</h2><button class="ib fill" onClick="{{closeIssue}}" aria-label="Lukk"><i class="i i-x"></i></button></div>
+      <p class="t-small mute" style="margin: -6px 0 16px">Jobben er ikke fullført før du bekrefter.</p>
+      <div class="group" style="box-shadow: inset 0 0 0 1px #E9E9E6">
+        <a class="r" href="Chat.dc.html"><i class="i i-msg"></i><span class="rb"><b>{{chatLabel}}</b><span>Det meste løses i chatten</span></span><i class="i i-right chev"></i></a>
+        <a class="r" href="Uteblitt.dc.html"><i class="i i-clock"></i><span class="rb"><b>{{noShowLabel}}</b><span>Meld fra og finn en ny</span></span><i class="i i-right chev"></i></a>
+        <a class="r" href="Rapporter.dc.html"><i class="i i-flag"></i><span class="rb"><b>Rapporter et problem</b><span>Hvis noe er alvorlig eller utrygt</span></span><i class="i i-right chev"></i></a>
+      </div>
+      <p class="t-cap mute" style="margin: 14px 2px 0">MinNabo kan ikke holde igjen penger. Uenighet om pris løser dere direkte.</p>
+    </div>
+  </sc-if>
+
+  <!-- more sheet -->
+  <sc-if value="{{more}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeMore}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-label="Flere valg">
+      <div class="grab"></div>
+      <div class="group" style="box-shadow: inset 0 0 0 1px #E9E9E6">
+        <a class="r" href="Avtale.dc.html"><i class="i i-file"></i><span class="rb"><b>Se avtalen</b></span><i class="i i-right chev"></i></a>
+        <a class="r" href="Jobbdag.dc.html"><i class="i i-image"></i><span class="rb"><b>Bilder fra jobben</b><span>5 bilder · før og etter</span></span><i class="i i-right chev"></i></a>
+        <a class="r" href="Chat.dc.html"><i class="i i-msg"></i><span class="rb"><b>{{chatLabel}}</b></span><i class="i i-right chev"></i></a>
+        <button class="r" onClick="{{moreToIssue}}"><i class="i i-alert"></i><span class="rb"><b>Noe er ikke i orden?</b></span><i class="i i-right chev"></i></button>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- thank-you card sheet -->
+  <sc-if value="{{thanksOpen}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeThanks}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-label="Send takkekort">
+      <div class="grab"></div>
+      <div class="sheet-h"><h2>{{thanksTitle}}</h2><button class="ib fill" onClick="{{closeThanks}}" aria-label="Lukk"><i class="i i-x"></i></button></div>
+      <p class="t-small mute" style="margin: -6px 0 16px">Kortet vises på profilen.</p>
+      <div class="ff-cards" role="radiogroup" aria-label="Velg takkekort">
+        <sc-for list="{{cards}}" as="c" hint-placeholder-count="5">
+          <button class="{{c.cls}}" onClick="{{c.pick}}" role="radio" aria-checked="{{c.on}}">{{c.label}}</button>
+        </sc-for>
+      </div>
+      <textarea id="ff-msg" aria-label="Hilsen på kortet" class="inp" maxlength="200" placeholder="Liten hilsen (valgfritt)" value="{{thankMsg}}" onChange="{{onThankMsg}}" style="min-height: 92px; margin-top: 16px"></textarea>
+      <button class="{{sendCls}}" style="margin-top: 18px" onClick="{{sendThanks}}">
+        <sc-if value="{{thankBusy}}" hint-placeholder-val="{{ false }}"><span class="ff-spin spin"></span></sc-if>{{sendLabel}}
+      </button>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"confirmations":{"editor":"enum","options":["ingen","den andre","bare meg","begge"],"default":"den andre"},"role":{"editor":"enum","options":["oppdragsgiver","hjelper"],"default":"oppdragsgiver"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { mineNow: null, busy: false, issue: false, more: false, toast: '', pf: 'idle', card: null, thankMsg: '', thankState: 'idle', thanksOpen: false, sum: 600, sumOpen: false, sumDraft: '', sumErr: '' };
+  }
+  componentWillUnmount() { clearTimeout(this.t1); clearTimeout(this.t2); clearTimeout(this.tt); }
+  flash(msg) { clearTimeout(this.tt); this.setState({ toast: msg }); this.tt = setTimeout(() => this.setState({ toast: '' }), 2600); }
+  renderVals() {
+    const S = this.state;
+    const conf = this.props.confirmations ?? 'den andre';
+    const helper = (this.props.role ?? 'oppdragsgiver') === 'hjelper';
+    const mine = S.mineNow != null ? S.mineNow : (conf === 'bare meg' || conf === 'begge');
+    const theirs = conf === 'den andre' || conf === 'begge';
+    const done = mine && theirs;
+    const first = helper ? 'Mari' : 'Jonas';
+    const fmt = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+    const CARDS = [['KIND', 'Hyggelig nabo'], ['SAVED', 'Reddet dagen'], ['STRONG', 'Sterk innsats'], ['PRECISE', 'Kom presis'], ['TIDY', 'Ryddig og fint']];
+    const pfDone = S.pf === 'done';
+    const sent = S.thankState === 'sent';
+    const job = 'Måke garasjetaket';
+    return {
+      navTitle: done ? 'Fullført' : 'Bekreft jobben',
+      done, notDone: !done,
+      showConfirm: !mine, waiting: mine && !theirs,
+      busy: S.busy, busyStr: S.busy ? 'true' : 'false',
+      confirmLabel: S.busy ? 'Bekrefter …' : 'Bekreft',
+      waitLabel: 'Venter på ' + first,
+      sub: job + ' · ' + (helper ? 'hos Mari' : 'med Jonas') + ' · i dag',
+      meIni: helper ? 'JL' : 'MH', meAvCls: 'av s64 ' + (helper ? 'av-b' : 'av-me'),
+      otherIni: helper ? 'MH' : 'JL', otherAvCls: 'av s64 ' + (helper ? 'av-me' : 'av-b'),
+      otherFirst: first,
+      meMarkCls: 'ff-mark' + (mine ? ' ok as' : ''), meMarkIcon: mine ? 'i-check' : 'i-hourglass',
+      meSt: mine ? 'Bekreftet' : 'Venter på deg', meTagCls: mine ? 'tag ok' : 'tag warn',
+      thMarkCls: 'ff-mark' + (theirs ? ' ok' : ''), thMarkIcon: theirs ? 'i-check' : 'i-hourglass',
+      thSt: theirs ? 'Bekreftet 11:12' : 'Venter', thTagCls: theirs ? 'tag ok' : 'tag',
+      linkCls: 'ff-link' + (done ? ' ok' : ''),
+      confirm: () => {
+        if (S.busy || mine) return;
+        this.setState({ busy: true });
+        this.t1 = setTimeout(() => { this.setState({ busy: false, mineNow: true }); if (!theirs) this.flash('Bekreftet. Vi sier fra når ' + first + ' bekrefter.'); }, 1100);
+      },
+      sumValue: S.sum ? fmt(S.sum) + ' kr' : 'Legg til',
+      sumAria: 'Avtalt sum: ' + (S.sum ? fmt(S.sum) + ' kr. Endre' : 'ikke lagt inn. Legg til'),
+      sumOpen: S.sumOpen, sumDraft: S.sumDraft, sumErr: S.sumErr,
+      sumInpCls: 'inp' + (S.sumErr ? ' bad' : ''),
+      openSum: () => this.setState({ sumOpen: true, sumDraft: S.sum ? String(S.sum) : '', sumErr: '' }),
+      closeSum: () => this.setState({ sumOpen: false }),
+      onSum: (e) => this.setState({ sumDraft: e.target.value, sumErr: '' }),
+      saveSum: () => {
+        const raw = String(S.sumDraft).replace(/\s/g, '');
+        if (raw === '') { this.setState({ sum: 0, sumOpen: false }); this.flash('Avtalt sum fjernet'); return; }
+        if (!/^\d+$/.test(raw) || Number(raw) < 1 || Number(raw) > 100000) { this.setState({ sumErr: 'Skriv hele kroner, for eksempel 600.' }); return; }
+        this.setState({ sum: Number(raw), sumOpen: false });
+        this.flash('Lagret i «Avtalt sum i år»');
+      },
+      canPortfolio: done && helper,
+      pfIcon: pfDone ? 'i-check' : 'i-right', pfLabel: S.pf === 'busy' ? 'Legger til …' : pfDone ? 'Lagt i porteføljen' : 'Legg i porteføljen',
+      toPortfolio: () => {
+        if (S.pf !== 'idle') return;
+        this.setState({ pf: 'busy' });
+        this.t2 = setTimeout(() => { this.setState({ pf: 'done' }); this.flash('Lagt i porteføljen din'); }, 900);
+      },
+      thanksLabel: sent ? 'Takkekort sendt' : 'Send takkekort',
+      thanksSub: sent ? 'Vises på profilen til ' + first : 'Betyr mye for en nabo',
+      thanksTitle: 'Takk ' + first,
+      thanksOpen: S.thanksOpen,
+      openThanks: () => { if (!sent) this.setState({ thanksOpen: true }); else this.flash('Takkekortet er allerede sendt'); },
+      closeThanks: () => this.setState({ thanksOpen: false }),
+      cards: CARDS.map((c) => ({ label: c[1], cls: 'chip' + (S.card === c[0] ? ' on' : ''), on: S.card === c[0] ? 'true' : 'false', pick: () => this.setState({ card: c[0] }) })),
+      thankMsg: S.thankMsg, onThankMsg: (e) => this.setState({ thankMsg: e.target.value.slice(0, 200) }),
+      thankBusy: S.thankState === 'busy',
+      sendCls: 'b b-ink b-full' + (S.card ? '' : ' off'),
+      sendLabel: S.thankState === 'busy' ? 'Sender …' : 'Send kortet',
+      sendThanks: () => {
+        if (!S.card || S.thankState === 'busy') return;
+        this.setState({ thankState: 'busy' });
+        this.t2 = setTimeout(() => { this.setState({ thankState: 'sent', thanksOpen: false }); this.flash('Takkekortet er sendt'); }, 900);
+      },
+      chatLabel: 'Skriv til ' + first, noShowLabel: first + ' kom ikke',
+      issue: S.issue,
+      openIssue: () => this.setState({ issue: true }),
+      closeIssue: () => this.setState({ issue: false }),
+      more: S.more,
+      openMore: () => this.setState({ more: true }),
+      closeMore: () => this.setState({ more: false }),
+      moreToIssue: () => this.setState({ more: false, issue: true }),
+      toast: S.toast,
+    };
+  }
+}
+</script>
+</body>
+</html>

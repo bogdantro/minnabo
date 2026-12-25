@@ -1,0 +1,513 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>MinNabo 2027 – Utlån</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mn27.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&amp;family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E6E6E1}
+a{color:#0A1740}a:hover{color:#065C8F}
+.ul-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:0 20px}
+.ul-card{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0;padding:16px;border-radius:var(--r-l);background:#fff;box-shadow:var(--sh-1);border:0;text-align:left;cursor:pointer;font:inherit;color:inherit}
+.ul-card .th{margin-bottom:14px}
+.ul-n{font:600 15.5px/1.3 var(--fb);letter-spacing:-.01em;min-height:40px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;width:100%}
+.ul-m{font:400 13.5px/1.35 var(--fb);color:var(--mute);width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ul-card .tag{margin-top:10px}
+.ul-tabn{min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--red);color:#fff;font:700 10.5px/18px var(--fb);text-align:center}
+.ul-day{flex:none;width:40px;height:52px;border-radius:12px;background:#fff;box-shadow:inset 0 0 0 1px var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:500 11.5px/1 var(--fb);color:var(--mute)}
+.ul-day b{font:600 15px/1 var(--fb);color:var(--ink)}
+.ul-day.busy{background:var(--ink);box-shadow:none;color:rgba(255,255,255,.7)}.ul-day.busy b{color:#fff}
+.ul-sb{display:flex;flex-direction:column;max-height:92%;padding-bottom:0}
+.ul-sb .ul-body{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;margin:0 -20px;padding:0 20px 16px}
+.ul-sb .ul-foot{padding:12px 20px 26px;border-top:1px solid var(--line2);margin:0 -20px;background:#fff}
+.ul-bub{padding:10px 14px;border-radius:16px;background:var(--fill);font:400 14.5px/1.45 var(--fb)}
+.ul-bub small{display:block;font:500 12.5px/1.3 var(--fb);color:var(--mute);margin-bottom:2px}
+.ul-err{font:500 13px/1.4 var(--fb);color:var(--danger);display:flex;gap:6px;align-items:center}
+.ul-lbl{font:600 14.5px/1.2 var(--fb);margin:20px 0 10px}
+.ul-link{position:absolute;inset:0;z-index:1;border:0;background:none;cursor:pointer;padding:0;border-radius:0}
+.ul-z{position:relative;z-index:2}
+.ul-wrap{display:flex;flex-wrap:wrap;gap:8px}
+</style>
+</helmet>
+<div class="phone" style="width: 390px; height: 844px">
+  <div class="scroll">
+    <header class="navbar">
+      <a class="ib" href="Fellesskap.dc.html" aria-label="Tilbake"><i class="i i-back"></i></a>
+      <h1 class="title">Utlån<small>Lillehammer</small></h1>
+      <button class="ib" onClick="{{openNew}}" aria-label="Lån ut noe"><i class="i i-plus"></i></button>
+    </header>
+
+    <div class="tabs" role="tablist" aria-label="Utlån" style="margin-top: 4px">
+      <sc-for list="{{tabs}}" as="t" hint-placeholder-count="3">
+        <button class="{{t.cls}}" role="tab" aria-selected="{{t.sel}}" aria-label="{{t.a11y}}" onClick="{{t.pick}}">{{t.label}}<sc-if value="{{t.count}}" hint-placeholder-val="{{ false }}"><span class="ul-tabn">{{t.count}}</span></sc-if></button>
+      </sc-for>
+    </div>
+
+    <!-- ===== Lån ===== -->
+    <sc-if value="{{tabAll}}" hint-placeholder-val="{{ true }}">
+      <div class="px" style="padding-top: 18px">
+        <div class="search"><i class="i i-search"></i><input value="{{q}}" onChange="{{typeQ}}" placeholder="Stige, tilhenger, telt …" aria-label="Søk i ting å låne"><sc-if value="{{q}}" hint-placeholder-val="{{ false }}"><button class="ib" style="width: 40px; height: 40px; margin-right: -8px" onClick="{{clearQ}}" aria-label="Tøm søket"><i class="i i-x s18"></i></button></sc-if></div>
+      </div>
+      <sc-if value="{{showChips}}" hint-placeholder-val="{{ true }}">
+        <div class="chips" style="margin-top: 14px" role="radiogroup" aria-label="Hva slags ting">
+          <sc-for list="{{kinds}}" as="k" hint-placeholder-count="7">
+            <button class="{{k.cls}}" role="radio" aria-checked="{{k.pressed}}" onClick="{{k.pick}}">{{k.label}}</button>
+          </sc-for>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{allLoading}}" hint-placeholder-val="{{ false }}">
+        <div class="ul-grid" style="margin-top: 20px" aria-label="Laster">
+          <div class="card" style="height: 178px"><div class="sk" style="width: 48px; height: 48px; border-radius: 14px"></div><div class="sk" style="height: 14px; margin-top: 18px; width: 80%"></div><div class="sk" style="height: 12px; margin-top: 10px; width: 55%"></div></div>
+          <div class="card" style="height: 178px"><div class="sk" style="width: 48px; height: 48px; border-radius: 14px"></div><div class="sk" style="height: 14px; margin-top: 18px; width: 70%"></div><div class="sk" style="height: 12px; margin-top: 10px; width: 45%"></div></div>
+          <div class="card" style="height: 178px"><div class="sk" style="width: 48px; height: 48px; border-radius: 14px"></div><div class="sk" style="height: 14px; margin-top: 18px; width: 60%"></div></div>
+          <div class="card" style="height: 178px"><div class="sk" style="width: 48px; height: 48px; border-radius: 14px"></div><div class="sk" style="height: 14px; margin-top: 18px; width: 75%"></div></div>
+        </div>
+      </sc-if>
+      <sc-if value="{{showError}}" hint-placeholder-val="{{ false }}">
+        <div class="empty"><div class="ei"><i class="i i-wifioff"></i></div><h2 class="t-h3">Noe gikk galt</h2><p class="t-small mute">Vi fikk ikke kontakt. Prøv igjen om litt.</p><button class="b b-ink b-sm" onClick="{{retry}}" style="margin-top: 6px">Prøv igjen</button></div>
+      </sc-if>
+      <sc-if value="{{hasShown}}" hint-placeholder-val="{{ true }}">
+        <div class="ul-grid" style="margin-top: 20px">
+          <sc-for list="{{shown}}" as="it" hint-placeholder-count="6">
+            <button class="ul-card" onClick="{{it.open}}" aria-label="{{it.a11y}}">
+              <span class="th"><i class="i {{it.icon}}"></i></span>
+              <span class="ul-n">{{it.title}}</span>
+              <span class="ul-m">{{it.who}}</span>
+              <span class="{{it.tagCls}}">{{it.stateLabel}}</span>
+            </button>
+          </sc-for>
+        </div>
+        <sc-if value="{{canMore}}" hint-placeholder-val="{{ true }}">
+          <div class="px" style="margin-top: 16px"><button class="b b-white b-full" onClick="{{showAll}}">{{moreLabel}}</button></div>
+        </sc-if>
+      </sc-if>
+      <sc-if value="{{showEmpty}}" hint-placeholder-val="{{ false }}">
+        <div class="empty"><div class="ei"><i class="i i-package"></i></div><h2 class="t-h3">{{emptyTitle}}</h2><p class="t-small mute">{{emptyBody}}</p>
+          <sc-if value="{{emptyAction}}" hint-placeholder-val="{{ true }}"><button class="b b-ink b-sm" onClick="{{openNew}}" style="margin-top: 6px">Lån ut noe</button></sc-if>
+          <sc-if value="{{emptyReset}}" hint-placeholder-val="{{ false }}"><button class="b b-white b-sm" onClick="{{resetFilter}}" style="margin-top: 6px">Vis alle ting</button></sc-if>
+        </div>
+      </sc-if>
+      <div class="px" style="margin-top: 26px"><p class="paynote"><i class="i i-shield"></i>Pris og betaling avtales direkte mellom dere. MinNabo håndterer ikke betaling.</p></div>
+    </sc-if>
+
+    <!-- ===== Mine ting ===== -->
+    <sc-if value="{{tabMine}}" hint-placeholder-val="{{ false }}">
+      <div class="px" style="padding-top: 20px; display: flex; flex-direction: column; gap: 12px">
+        <sc-if value="{{waiting}}" hint-placeholder-val="{{ true }}">
+          <div class="group"><button class="r" onClick="{{toAsks}}"><i class="i i-msg"></i><span class="rb"><b>{{waitLine}}</b><span>Svar så fort du kan</span></span><i class="i i-right chev"></i></button></div>
+        </sc-if>
+        <sc-if value="{{youth}}" hint-placeholder-val="{{ false }}"><p class="t-cap mute" style="display: flex; gap: 6px; align-items: center"><i class="i i-info s16"></i>Som ungdom kan du låne ut én ting om gangen.</p></sc-if>
+        <p class="t-label" style="margin: 10px 2px 0">{{mineTitle}}</p>
+        <div class="group">
+          <sc-for list="{{mine}}" as="m" hint-placeholder-count="3">
+            <div class="r" style="cursor: default; {{m.dim}}">
+              <button class="ul-link" onClick="{{m.menu}}" aria-label="{{m.menuA11y}}"></button>
+              <span class="th s40"><i class="i {{m.icon}}"></i></span>
+              <span class="rb"><b>{{m.title}}</b><span>{{m.meta}}</span></span>
+              <button class="{{m.tglCls}} ul-z" role="switch" aria-checked="{{m.checked}}" aria-label="{{m.visA11y}}" onClick="{{m.toggle}}"></button>
+            </div>
+          </sc-for>
+        </div>
+        <sc-if value="{{canAdd}}" hint-placeholder-val="{{ true }}">
+          <button class="b b-white b-full" onClick="{{openNew}}" style="margin-top: 4px"><i class="i i-plus"></i>Lån ut noe</button>
+        </sc-if>
+        <sc-if value="{{youthFull}}" hint-placeholder-val="{{ false }}">
+          <p class="t-small mute" style="display: flex; gap: 8px; align-items: center; padding: 4px 2px"><i class="i i-lock s18"></i>Du låner allerede ut én ting.</p>
+        </sc-if>
+      </div>
+    </sc-if>
+
+    <!-- ===== Forespørsler ===== -->
+    <sc-if value="{{tabAsks}}" hint-placeholder-val="{{ false }}">
+      <sc-for list="{{sections}}" as="sec" hint-placeholder-count="2">
+        <section class="px" style="padding-top: 22px">
+          <p class="t-label" style="margin: 0 2px 12px">{{sec.title}}</p>
+          <div style="display: flex; flex-direction: column; gap: 12px">
+            <sc-for list="{{sec.items}}" as="r" hint-placeholder-count="2">
+              <div class="card" style="display: flex; flex-direction: column; gap: 12px; padding: 16px; {{r.dim}}">
+                <div style="display: flex; gap: 12px; align-items: center">
+                  <span class="th s40"><i class="i {{r.icon}}"></i></span>
+                  <div class="grow"><b class="t-title" style="display: block">{{r.itemTitle}}</b><span class="t-small mute">{{r.who}}</span></div>
+                  <span class="{{r.pillCls}}">{{r.status}}</span>
+                </div>
+                <div class="t-small" style="display: flex; gap: 8px; align-items: center"><i class="i i-cal s18"></i><span class="grow">{{r.period}}</span></div>
+                <sc-if value="{{r.note}}" hint-placeholder-val="{{ true }}"><div class="ul-bub"><small>{{r.noteLabel}}</small>{{r.note}}</div></sc-if>
+                <sc-if value="{{r.reply}}" hint-placeholder-val="{{ false }}"><div class="ul-bub"><small>{{r.replyLabel}}</small>{{r.reply}}</div></sc-if>
+                <sc-if value="{{r.answerBtns}}" hint-placeholder-val="{{ false }}"><div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px"><button class="b b-white b-sm" onClick="{{r.decline}}">Avslå</button><button class="b b-ink b-sm" onClick="{{r.accept}}">Godta</button></div></sc-if>
+                <sc-if value="{{r.anyLinks}}" hint-placeholder-val="{{ true }}">
+                  <div style="display: flex; gap: 8px">
+                    <sc-if value="{{r.chat}}" hint-placeholder-val="{{ true }}"><a class="b b-fill b-sm" href="Chat.dc.html" style="flex: 1"><i class="i i-msg s18"></i>{{r.chatLabel}}</a></sc-if>
+                    <sc-if value="{{r.cancelBtn}}" hint-placeholder-val="{{ false }}"><button class="b b-dline b-sm" style="flex: 1" onClick="{{r.cancel}}">{{r.cancelLabel}}</button></sc-if>
+                  </div>
+                </sc-if>
+              </div>
+            </sc-for>
+          </div>
+        </section>
+      </sc-for>
+      <sc-if value="{{noAsks}}" hint-placeholder-val="{{ false }}">
+        <div class="empty"><div class="ei"><i class="i i-msg"></i></div><h2 class="t-h3">Ingen forespørsler ennå</h2><p class="t-small mute">Når noen vil låne av deg, ser du det her.</p></div>
+      </sc-if>
+    </sc-if>
+    <div style="height: 60px"></div>
+  </div>
+
+  <sc-if value="{{toast}}" hint-placeholder-val="{{ false }}">
+    <div class="toast" role="status" style="bottom: 28px"><i class="i {{toastIcon}}"></i><span class="grow">{{toast}}</span></div>
+  </sc-if>
+
+  <!-- ===== item: view → ask → sent ===== -->
+  <sc-if value="{{itemOpen}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeItem}}" aria-label="Lukk"></button>
+    <div class="sheet ul-sb" role="dialog" aria-label="{{it1.title}}">
+      <div class="grab"></div>
+      <sc-if value="{{stepView}}" hint-placeholder-val="{{ true }}">
+        <div class="ul-body">
+          <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 12px">
+            <span class="th s56"><i class="i {{it1.icon}}"></i></span>
+            <button class="ib fill" onClick="{{closeItem}}" aria-label="Lukk"><i class="i i-x s18"></i></button>
+          </div>
+          <p class="t-cap mute" style="margin-top: 14px">{{it1.catLabel}}</p>
+          <h2 class="t-h2" style="margin-top: 4px">{{it1.title}}</h2>
+          <p style="margin-top: 8px"><span class="{{it1.tagCls}}">{{it1.freeLine}}</span></p>
+          <sc-if value="{{it1.note}}" hint-placeholder-val="{{ true }}"><p class="t-body" style="margin-top: 10px; color: #2E3448">{{it1.note}}</p></sc-if>
+          <div style="margin-top: 20px" role="img" aria-label="{{it1.availA11y}}">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px"><span class="t-label">Neste 14 dager</span><span class="t-cap mute">Mørk = utlånt</span></div>
+            <div style="display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 -20px; padding: 0 20px">
+              <sc-for list="{{it1.strip}}" as="d" hint-placeholder-count="14"><span class="{{d.cls}}">{{d.w}}<b>{{d.n}}</b></span></sc-for>
+            </div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 14px; margin-top: 20px; padding-top: 18px; border-top: 1px solid #E9E9E6">
+            <span class="av s48 {{it1.avc}}">{{it1.ini}}</span>
+            <div class="grow"><b class="t-title" style="display: block">{{it1.owner}}</b><span class="t-small mute">{{it1.ownerMeta}}</span></div>
+            <sc-if value="{{it1.notMine}}" hint-placeholder-val="{{ true }}"><a class="tlink" href="Profil.dc.html" style="font-size: 14px">Profil</a></sc-if>
+          </div>
+          <sc-if value="{{it1.hasMore}}" hint-placeholder-val="{{ true }}">
+            <p class="t-label" style="margin: 20px 0 10px">{{it1.moreFrom}}</p>
+            <div class="ul-wrap"><sc-for list="{{it1.more}}" as="mm" hint-placeholder-count="1"><button class="chip" onClick="{{mm.open}}">{{mm.title}}</button></sc-for></div>
+          </sc-if>
+          <sc-if value="{{it1.mine}}" hint-placeholder-val="{{ false }}"><p class="t-small mute" style="margin-top: 18px">Dette er din egen ting.</p></sc-if>
+        </div>
+        <sc-if value="{{viewFooter}}" hint-placeholder-val="{{ true }}">
+          <div class="ul-foot" style="display: flex; align-items: center; gap: 14px">
+            <div class="grow"><b class="t-title" style="display: block">Gratis</b><span class="t-cap mute">{{it1.replyLine}}</span></div>
+            <button class="b b-ink" onClick="{{toAsk}}">Spør om å låne</button>
+          </div>
+        </sc-if>
+      </sc-if>
+
+      <sc-if value="{{stepAsk}}" hint-placeholder-val="{{ false }}">
+        <div class="sheet-h"><button class="ib fill" onClick="{{backToView}}" aria-label="Tilbake"><i class="i i-back s18"></i></button><button class="ib fill" onClick="{{closeItem}}" aria-label="Lukk"><i class="i i-x s18"></i></button></div>
+        <div class="ul-body">
+          <h2 class="t-h2">{{askTitle}}</h2>
+          <p class="t-small mute" style="margin-top: 4px">{{askSub}}</p>
+          <p class="ul-lbl">Når trenger du den?</p>
+          <div class="ul-wrap" role="radiogroup" aria-label="Når trenger du den?">
+            <sc-for list="{{picks}}" as="pk" hint-placeholder-count="4"><button class="{{pk.cls}}" role="radio" aria-checked="{{pk.checked}}" onClick="{{pk.pick}}">{{pk.label}}</button></sc-for>
+          </div>
+          <sc-if value="{{custom}}" hint-placeholder-val="{{ false }}">
+            <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 12px">
+              <div class="fld"><span class="lb">Fra</span><button class="inp" onClick="{{pickFrom}}" style="display: flex; align-items: center; gap: 8px; cursor: pointer; text-align: left"><i class="i i-cal s18"></i>{{fromLabel}}</button></div>
+              <div class="fld"><span class="lb">Til</span><button class="inp" onClick="{{pickTo}}" style="display: flex; align-items: center; gap: 8px; cursor: pointer; text-align: left"><i class="i i-cal s18"></i>{{toLabel}}</button></div>
+            </div>
+          </sc-if>
+          <sc-if value="{{summary}}" hint-placeholder-val="{{ false }}"><p class="t-small" style="margin-top: 12px; display: flex; gap: 8px; align-items: center; font-weight: 600" role="status"><i class="i i-cal s18"></i>{{summary}}</p></sc-if>
+          <sc-if value="{{askError}}" hint-placeholder-val="{{ false }}"><p class="ul-err" style="margin-top: 10px"><i class="i i-alert s16"></i>{{askError}}</p></sc-if>
+          <div class="fld" style="margin-top: 18px"><label for="ul-ask">{{noteLabel}}</label><textarea id="ul-ask" class="inp" value="{{askNote}}" onChange="{{typeAskNote}}" maxlength="300" placeholder="F.eks. Trenger den til takrennene på lørdag." style="min-height: 96px"></textarea><span class="hint" style="text-align: right">{{noteCount}}</span></div>
+          <p class="paynote"><i class="i i-shield"></i>Pris og betaling avtales direkte mellom dere. MinNabo håndterer ikke betaling.</p>
+        </div>
+        <div class="ul-foot"><button class="b b-ink b-full" onClick="{{sendAsk}}"><sc-if value="{{asking}}" hint-placeholder-val="{{ false }}"><i class="i i-refresh spin"></i></sc-if>{{askBtn}}</button></div>
+      </sc-if>
+
+      <sc-if value="{{stepSent}}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; padding: 18px 0 26px">
+          <span class="icirc as" style="width: 72px; height: 72px; background: #0A1740; color: #B8EE3C"><i class="i i-check s32"></i></span>
+          <h2 class="t-h2" style="margin-top: 8px">Forespørselen er sendt</h2>
+          <p class="t-body mute">{{sentBody}}</p>
+          <a class="b b-ink b-full" href="Chat.dc.html" style="margin-top: 12px">{{it1.chatWith}}</a>
+          <button class="b b-fill b-full" onClick="{{seeAsks}}">Se forespørsler</button>
+        </div>
+      </sc-if>
+    </div>
+  </sc-if>
+
+  <!-- mine item menu -->
+  <sc-if value="{{mineMenuOpen}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeMineMenu}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-label="{{mm1.title}}">
+      <div class="grab"></div>
+      <p class="t-cap mute ell" style="text-align: center; margin-bottom: 12px">{{mm1.title}}</p>
+      <div class="group" style="box-shadow: inset 0 0 0 1px #E9E9E6">
+        <button class="r" onClick="{{mm1.view}}"><i class="i i-eye"></i><span class="rb"><b>Se som nabo</b></span></button>
+        <button class="r" onClick="{{mm1.edit}}"><i class="i i-edit"></i><span class="rb"><b>Endre</b></span></button>
+        <button class="r danger" onClick="{{mm1.remove}}"><i class="i i-trash"></i><span class="rb"><b>Fjern</b></span></button>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- Godta / Avslå -->
+  <sc-if value="{{answerOpen}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeAnswer}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-label="{{answerTitle}}">
+      <div class="grab"></div>
+      <div class="sheet-h"><div><h2>{{answerTitle}}</h2><p class="t-cap mute" style="margin-top: 4px">{{answerPeriod}}</p></div></div>
+      <div class="fld"><label for="ul-reply">{{replyLabel}}</label><textarea id="ul-reply" class="inp" value="{{reply}}" onChange="{{typeReply}}" maxlength="300" placeholder="{{replyPh}}" style="min-height: 96px"></textarea><span class="hint" style="text-align: right">{{replyCount}}</span></div>
+      <button class="{{answerBtnCls}}" onClick="{{sendAnswer}}" style="margin-top: 10px"><sc-if value="{{answering}}" hint-placeholder-val="{{ false }}"><i class="i i-refresh spin"></i></sc-if>{{answerBtn}}</button>
+    </div>
+  </sc-if>
+
+  <!-- Lån ut noe / Endre -->
+  <sc-if value="{{formOpen}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeForm}}" aria-label="Lukk"></button>
+    <div class="sheet ul-sb" role="dialog" aria-label="{{formTitle}}">
+      <div class="grab"></div>
+      <div class="sheet-h"><h2>{{formTitle}}</h2><button class="ib fill" onClick="{{closeForm}}" aria-label="Lukk"><i class="i i-x s18"></i></button></div>
+      <div class="ul-body">
+        <sc-if value="{{fHasPhoto}}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 18px; box-shadow: inset 0 0 0 1px #E9E9E6">
+            <span class="th s56"><i class="i i-image"></i></span>
+            <span class="grow t-small" style="font-weight: 600">Bilde lagt til</span>
+            <button class="b b-fill b-sm" onClick="{{addPhoto}}">Bytt</button>
+            <button class="ib" onClick="{{removePhoto}}" aria-label="Fjern bildet"><i class="i i-trash s18"></i></button>
+          </div>
+        </sc-if>
+        <sc-if value="{{fNoPhoto}}" hint-placeholder-val="{{ true }}">
+          <button class="photo-add" onClick="{{addPhoto}}" style="width: 100%; height: 112px"><span style="display: flex; flex-direction: column; align-items: center; gap: 6px"><sc-if value="{{fPhotoBusy}}" hint-placeholder-val="{{ false }}"><i class="i i-refresh spin s24"></i></sc-if><sc-if value="{{fPhotoIdle}}" hint-placeholder-val="{{ true }}"><i class="i i-camera s24" style="color: #0A1740"></i></sc-if><b class="t-small" style="font-weight: 600; color: #0A1740">Legg til bilde</b><span class="t-cap mute">Valgfritt</span></span></button>
+        </sc-if>
+        <div class="fld" style="margin-top: 18px"><label for="ul-name">Hva er det?</label><input id="ul-name" class="{{fTitleCls}}" value="{{fTitle}}" onChange="{{typeFTitle}}" maxlength="60" placeholder="F.eks. Stige 3 meter"><sc-if value="{{fErr}}" hint-placeholder-val="{{ false }}"><span class="err"><i class="i i-alert s16"></i>Skriv minst 3 tegn</span></sc-if></div>
+        <p class="ul-lbl">Hva slags ting?</p>
+        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px" role="radiogroup" aria-label="Hva slags ting?">
+          <sc-for list="{{fCats}}" as="c" hint-placeholder-count="6"><button class="{{c.cls}}" role="radio" aria-checked="{{c.checked}}" onClick="{{c.pick}}" style="min-height: 84px; padding: 14px; gap: 10px; font-size: 14px"><i class="i {{c.icon}} s22"></i>{{c.label}}</button></sc-for>
+        </div>
+        <div class="fld" style="margin-top: 18px"><label for="ul-desc">Kort om den</label><textarea id="ul-desc" class="inp" value="{{fNote}}" onChange="{{typeFNote}}" maxlength="300" placeholder="F.eks. Hentes i Sentrum." style="min-height: 90px"></textarea><span class="hint" style="text-align: right">{{fNoteCount}}</span></div>
+        <sc-if value="{{formIsNew}}" hint-placeholder-val="{{ true }}">
+          <p class="ul-lbl" style="margin-top: 8px">Hvem kan låne den?</p>
+          <div class="ul-wrap" role="radiogroup" aria-label="Hvem kan låne den?"><sc-for list="{{fAud}}" as="a" hint-placeholder-count="2"><button class="{{a.cls}}" role="radio" aria-checked="{{a.checked}}" onClick="{{a.pick}}">{{a.label}}</button></sc-for></div>
+          <p class="t-cap mute" style="margin-top: 12px">Vises også på Oppslagstavla. Du svarer på hver forespørsel.</p>
+        </sc-if>
+        <sc-if value="{{formIsEdit}}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; gap: 12px; align-items: center; padding: 6px 0"><div class="grow"><b class="t-small" style="font-weight: 600; display: block">Synlig for naboene</b><span class="t-cap mute">{{fVisLine}}</span></div><button class="{{fTglCls}}" role="switch" aria-checked="{{fActiveA}}" aria-label="Synlig for naboene" onClick="{{toggleFActive}}"></button></div>
+        </sc-if>
+      </div>
+      <div class="ul-foot"><button class="b b-ink b-full" onClick="{{submitForm}}"><sc-if value="{{fSaving}}" hint-placeholder-val="{{ false }}"><i class="i i-refresh spin"></i></sc-if>{{fSubmit}}</button></div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{removeOpen}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{keep}}" aria-label="Behold"></button>
+    <div class="dialog" role="alertdialog" aria-label="{{removeTitle}}">
+      <h2 class="t-h3">{{removeTitle}}</h2>
+      <p class="t-small mute" style="margin-top: 6px">Avtaler som er godtatt, står.</p>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 18px"><button class="b b-fill" onClick="{{keep}}">Behold</button><button class="b b-danger" onClick="{{confirmRemove}}">Fjern</button></div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"startfane":{"editor":"enum","options":["Lån","Mine ting","Forespørsler"],"default":"Lån","section":"Hva vises"},"liste":{"editor":"enum","options":["ting","laster","feil","tom"],"default":"ting","section":"Hva vises"},"ungdom":{"editor":"boolean","default":false,"section":"Hva vises"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const f = props.startfane, youth = props.ungdom ?? false;
+    const MINE = [
+      { id: 'm1', title: 'Skiboks til bil', cat: 'TRANSPORT', note: 'Thule, 420 liter. Passer de fleste takstativ.', active: true, busy: [] },
+      { id: 'm2', title: 'Kjøkkenmaskin med eltekrok', cat: 'KJOKKEN', note: 'Hentes i gangen.', active: true, busy: [[2, 3]] },
+      { id: 'm3', title: 'Partytelt 3 × 6 m', cat: 'FRITID', note: 'Med sidevegger. To personer trengs for å sette det opp.', active: false, busy: [] }
+    ];
+    this.state = {
+      tab: f === 'Mine ting' ? 'mine' : f === 'Forespørsler' ? 'asks' : 'all', q: '', cat: 'ALL', retrying: false, failedOnce: false, showAll: false,
+      openId: null, step: 'view', pick: null, fromOff: null, toOff: null, askNote: '', tried: false, asking: false, mineMenu: null,
+      mine: youth ? MINE.slice(0, 1) : MINE,
+      reqs: [
+        { id: 'r1', own: true, itemId: 'm1', itemTitle: 'Skiboks til bil', who: 'Sander Berg', ini: 'SB', av: 'av-g', from: 8, to: 10, status: 'PENDING', note: 'Skal til Hafjell over nyttår. Kan jeg hente fredag kveld?', reply: '' },
+        { id: 'r2', own: true, itemId: 'm2', itemTitle: 'Kjøkkenmaskin med eltekrok', who: 'Nora Sand', ini: 'NS', av: 'av-f', from: 2, to: 3, status: 'ACCEPTED', note: 'Skal bake til nyttårsselskapet.', reply: 'Hentes i gangen etter kl. 17. God bakst!' },
+        { id: 'r3', own: false, itemId: 'o1', itemTitle: 'Stige 3 meter', who: 'Jonas Lie', ini: 'JL', av: 'av-b', from: 6, to: 6, status: 'PENDING', note: 'Trenger den til å ta ned julelysene på taket.', reply: '' },
+        { id: 'r4', own: false, itemId: 'o2', itemTitle: 'Tilhenger 750 kg', who: 'Kari Holm', ini: 'KH', av: 'av-c', from: -6, to: -5, status: 'DECLINED', note: 'Skal kjøre hageavfall til Roverudmyra.', reply: 'Den er på hytta den helgen, beklager!' }
+      ],
+      answer: null, reply: '', answering: false,
+      form: null, fTitle: '', fCat: 'VERKTOY', fNote: '', fActive: true, fPhoto: false, fPhotoBusy: false, fAud: 'all', fTried: false, fSaving: false,
+      removeId: null, toast: '', toastIcon: 'i-check'
+    };
+  }
+  componentWillUnmount() { [this.tt, this.rt, this.at, this.ans, this.ft, this.pt].forEach((t) => clearTimeout(t)); }
+  flash(msg, icon) { clearTimeout(this.tt); this.setState({ toast: msg, toastIcon: icon || 'i-check' }); this.tt = setTimeout(() => this.setState({ toast: '' }), 2800); }
+  openForm(item) { this.setState({ mineMenu: null, form: { editId: item ? item.id : null }, fTitle: item ? item.title : '', fCat: item ? item.cat : 'VERKTOY', fNote: item ? item.note : '', fActive: item ? item.active : true, fPhoto: false, fPhotoBusy: false, fAud: 'all', fTried: false, fSaving: false }); }
+  renderVals() {
+    const S = this.state, P = this.props;
+    const mode = (P.liste ?? 'ting') === 'feil' && S.failedOnce ? 'ting' : (P.liste ?? 'ting'), youth = P.ungdom ?? false;
+    const DAYS = ['søn', 'man', 'tir', 'ons', 'tor', 'fre', 'lør'], WK = ['S', 'M', 'T', 'O', 'T', 'F', 'L'], MON = ['jan', 'feb', 'mar', 'apr', 'mai', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'des'];
+    const dt = (o) => new Date(2026, 11, 25 + o, 12);
+    const shortD = (o) => { const d = dt(o); const w = DAYS[d.getDay()]; return w.charAt(0).toUpperCase() + w.slice(1) + ' ' + d.getDate() + '. ' + MON[d.getMonth()]; };
+    const dayM = (o) => { const d = dt(o); return d.getDate() + '. ' + MON[d.getMonth()]; };
+    const period = (a, b) => (a === b ? shortD(a) : shortD(a) + ' – ' + shortD(b));
+    const CATS = { VERKTOY: 'Verktøy', HAGE: 'Hage', FRITID: 'Fritid', KJOKKEN: 'Kjøkken', TRANSPORT: 'Transport', ANNET: 'Annet' };
+    const ORDER = ['VERKTOY', 'HAGE', 'FRITID', 'KJOKKEN', 'TRANSPORT', 'ANNET'];
+    const ICON = { VERKTOY: 'i-montering', HAGE: 'i-hage', FRITID: 'i-sykkel', KJOKKEN: 'i-matlaging', TRANSPORT: 'i-transport', ANNET: 'i-package' };
+    const PEOPLE = {
+      jonas: ['Jonas Lie', 'JL', 'av-b', 'Nordre Ål', '4,9', 23], kari: ['Kari Holm', 'KH', 'av-c', 'Vingrom', '4,9', 31], ola: ['Ola Bakken', 'OB', 'av-d', 'Søre Ål', '4,7', 8],
+      thea: ['Thea Lund', 'TL', 'av-a', 'Stampesletta', '4,8', 12], nora: ['Nora Sand', 'NS', 'av-f', 'Nordre Ål', '4,8', 15], grete: ['Grete Nilsen', 'GN', 'av-e', 'Sentrum', '4,7', 9], me: ['Mari Haugen', 'MH', 'av-me', 'Nordre Ål', '4,9', 18]
+    };
+    const OTHERS = [
+      { id: 'o1', owner: 'jonas', title: 'Stige 3 meter', cat: 'VERKTOY', note: 'Aluminiumsstige, tåler 150 kg. Hentes i garasjen.', busy: [[3, 4]] },
+      { id: 'o2', owner: 'kari', title: 'Tilhenger 750 kg', cat: 'TRANSPORT', note: 'Med presenning og lysbrett. Vanlig førerkort holder.', busy: [[-1, 2]] },
+      { id: 'o3', owner: 'jonas', title: 'Høytrykksspyler', cat: 'VERKTOY', note: 'Med terrassebørste.', busy: [] },
+      { id: 'o4', owner: 'ola', title: 'Løvblåser', cat: 'HAGE', note: 'Batteri, to ladde batterier følger med.', busy: [] },
+      { id: 'o5', owner: 'thea', title: 'Telt for fire', cat: 'FRITID', note: 'Lett telt med to absider.', busy: [[5, 8]] },
+      { id: 'o6', owner: 'nora', title: 'Vaffeljern', cat: 'KJOKKEN', note: 'Dobbelt hjertejern.', busy: [[0, 1]] },
+      { id: 'o7', owner: 'grete', title: 'Bord og åtte stoler til selskap', cat: 'ANNET', note: 'Klappbord 180 cm og stabelstoler.', busy: [] }
+    ];
+    const MINE = S.mine.map((m) => ({ owner: 'me', ...m }));
+    const busyToday = (b) => b.find((r) => 0 >= r[0] && 0 <= r[1]) || null;
+    const loading = mode === 'laster' || S.retrying;
+    const others = mode === 'tom' || loading || mode === 'feil' ? [] : OTHERS;
+    const needle = S.q.trim().toLowerCase();
+    const shownRaw = others.filter((i) => (S.cat === 'ALL' || i.cat === S.cat) && (!needle || (i.title + ' ' + i.note).toLowerCase().includes(needle)));
+    const shownCut = S.showAll ? shownRaw : shownRaw.slice(0, 6);
+    const incoming = S.reqs.filter((r) => r.own), outgoing = S.reqs.filter((r) => !r.own);
+    const waiting = incoming.filter((r) => r.status === 'PENDING').length;
+    const canAdd = !youth || MINE.length < 1;
+    const openItem = (id) => this.setState({ openId: id, step: 'view', pick: null, fromOff: null, toOff: null, askNote: '', tried: false, mineMenu: null });
+    const all = OTHERS.concat(MINE);
+    const it = S.openId ? all.find((i) => i.id === S.openId) : null;
+    let it1 = { strip: [], more: [] }, askRange = null, askError = null, askDays = 0;
+    if (it) {
+      const p = PEOPLE[it.owner], first = p[0].split(' ')[0];
+      const isBusy = (o) => it.busy.some((r) => o >= r[0] && o <= r[1]);
+      const strip = Array.from({ length: 14 }, (_, o) => ({ w: WK[dt(o).getDay()], n: String(dt(o).getDate()), cls: 'ul-day' + (isBusy(o) ? ' busy' : '') }));
+      const free = strip.filter((_, o) => !isBusy(o)).length, out = busyToday(it.busy);
+      const more = all.filter((x) => x.owner === it.owner && x.id !== it.id && (x.active === undefined || x.active)).map((x) => ({ title: x.title, open: () => openItem(x.id) }));
+      it1 = { icon: ICON[it.cat], title: it.title, note: it.note, catLabel: CATS[it.cat], strip, availA11y: 'Ledig ' + free + ' av de neste 14 dagene',
+        avc: p[2], ini: p[1], owner: it.owner === 'me' ? p[0] + ' (deg)' : p[0], ownerMeta: p[3] + ' · ' + p[4] + ' av 5 (' + p[5] + ')',
+        mine: it.owner === 'me', notMine: it.owner !== 'me', hasMore: more.length > 0, more, moreFrom: 'Mer fra ' + first, first, chatWith: 'Chat med ' + first,
+        replyLine: first + ' svarer i appen', freeLine: out ? 'Utlånt til ' + dayM(out[1]) : 'Ledig i dag', tagCls: out ? 'tag warn' : 'tag ok' };
+      const rng = S.pick === 'today' ? [0, 0] : S.pick === 'tomorrow' ? [1, 1] : S.pick === 'weekend' ? [1, 2] : S.pick === 'custom' && S.fromOff !== null && S.toOff !== null ? [S.fromOff, S.toOff] : null;
+      const order = rng && rng[1] < rng[0];
+      askDays = rng && !order ? rng[1] - rng[0] + 1 : 0;
+      const taken = rng && !order ? it.busy.find((b) => !(rng[1] < b[0] || rng[0] > b[1])) : null;
+      askError = !rng ? 'Velg når du trenger den.' : order ? 'Til-datoen kan ikke være før fra-datoen.' : askDays > 30 ? 'Du kan låne i opptil 30 dager.' : taken ? (taken[0] === taken[1] ? 'Den er utlånt ' + dayM(taken[0]) + '. Velg en annen dag.' : 'Den er utlånt ' + dayM(taken[0]) + '–' + dayM(taken[1]) + '. Velg andre dager.') : null;
+      askRange = rng;
+    }
+    const FROM_OPTS = [3, 7, 10], TO_OPTS = [4, 9, 12, 2];
+    const ST = { PENDING: ['Venter', 'pill warn'], ACCEPTED: ['Godtatt', 'pill ok'], DECLINED: ['Avslått', 'pill'], CANCELLED: ['Trukket', 'pill'] };
+    const reqCard = (r) => {
+      const item = all.find((i) => i.id === r.itemId), open = r.status === 'PENDING' || r.status === 'ACCEPTED', first = r.who.split(' ')[0];
+      return { icon: ICON[item ? item.cat : 'ANNET'], dim: open ? '' : 'opacity: .7', itemTitle: r.itemTitle,
+        chatLabel: 'Chat med ' + first, who: r.own ? first + ' vil låne' : 'Fra ' + first, status: ST[r.status][0], pillCls: ST[r.status][1],
+        period: period(r.from, r.to) + ' · ' + ((r.to - r.from + 1) === 1 ? '1 dag' : (r.to - r.from + 1) + ' dager'),
+        note: r.note, noteLabel: r.own ? first + ' skrev' : 'Du skrev', reply: r.reply, replyLabel: r.own ? 'Ditt svar' : first + ' svarte',
+        answerBtns: r.status === 'PENDING' && r.own, chat: open, cancelBtn: open && !r.own, anyLinks: open, cancelLabel: r.status === 'ACCEPTED' ? 'Avlys' : 'Trekk',
+        accept: () => this.setState({ answer: { id: r.id, status: 'ACCEPTED' }, reply: '' }), decline: () => this.setState({ answer: { id: r.id, status: 'DECLINED' }, reply: '' }),
+        cancel: () => { this.setState({ reqs: this.state.reqs.map((x) => (x.id === r.id ? { ...x, status: 'CANCELLED' } : x)) }); this.flash('Forespørselen er trukket', 'i-x'); } };
+    };
+    const sections = [];
+    if (incoming.length) sections.push({ title: 'Til deg', items: incoming.map(reqCard) });
+    if (outgoing.length) sections.push({ title: 'Du har spurt', items: outgoing.map(reqCard) });
+    const ans = S.answer ? S.reqs.find((r) => r.id === S.answer.id) : null;
+    const yes = S.answer && S.answer.status === 'ACCEPTED', otherFirst = ans ? ans.who.split(' ')[0] : '';
+    const fBad = S.fTitle.trim().length < 3, isEdit = !!(S.form && S.form.editId), nm = MINE.length;
+    const mmItem = S.mineMenu ? MINE.find((m) => m.id === S.mineMenu) : null;
+    const tab = S.tab;
+    return {
+      openNew: () => { if (!canAdd) { this.setState({ tab: 'mine' }); this.flash('Som ungdom kan du låne ut én ting om gangen', 'i-lock'); return; } this.openForm(null); },
+      showChips: others.length > 0,
+      tabs: [['all', 'Lån'], ['mine', 'Mine ting'], ['asks', 'Forespørsler']].map(([k, label]) => { const c = k === 'asks' && waiting ? String(waiting) : null; return { label, count: c, a11y: c ? label + ', ' + c + ' venter' : label, cls: tab === k ? 'on' : '', sel: tab === k ? 'true' : 'false', pick: () => this.setState({ tab: k }) }; }),
+      tabAll: tab === 'all', tabMine: tab === 'mine', tabAsks: tab === 'asks',
+      q: S.q, typeQ: (e) => this.setState({ q: e.target.value }), clearQ: () => this.setState({ q: '' }),
+      kinds: [{ k: 'ALL', label: 'Alle' }].concat(ORDER.map((k) => ({ k, label: CATS[k] }))).map((x) => { const on = S.cat === x.k; return { label: x.label, cls: 'chip' + (on ? ' on' : ''), pressed: on ? 'true' : 'false', pick: () => this.setState({ cat: x.k }) }; }),
+      allLoading: loading, showError: mode === 'feil' && !S.retrying,
+      retry: () => { this.setState({ retrying: true }); clearTimeout(this.rt); this.rt = setTimeout(() => this.setState({ retrying: false, failedOnce: true }), 1200); },
+      hasShown: !loading && shownRaw.length > 0,
+      canMore: shownRaw.length > shownCut.length, moreLabel: 'Vis alle ' + shownRaw.length, showAll: () => this.setState({ showAll: true }),
+      shown: shownCut.map((i) => { const p = PEOPLE[i.owner], out = busyToday(i.busy); return { icon: ICON[i.cat], title: i.title, who: p[0].split(' ')[0] + ' · ' + p[3], stateLabel: out ? 'Utlånt' : 'Ledig', tagCls: out ? 'tag warn' : 'tag ok', a11y: [i.title, 'Lånes ut av ' + p[0].split(' ')[0], out ? 'Utlånt til ' + dayM(out[1]) : 'Ledig'].join(', '), open: () => openItem(i.id) }; }),
+      showEmpty: !loading && mode !== 'feil' && shownRaw.length === 0,
+      emptyTitle: S.q || S.cat !== 'ALL' ? 'Fant ingenting' : 'Ingen låner ut noe ennå',
+      emptyBody: S.q || S.cat !== 'ALL' ? 'Prøv et annet ord, eller velg «Alle».' : 'Bli den første i Lillehammer.',
+      emptyAction: !S.q && S.cat === 'ALL', emptyReset: !!(S.q || S.cat !== 'ALL'), resetFilter: () => this.setState({ q: '', cat: 'ALL' }),
+      youth, canAdd, youthFull: !canAdd,
+      mineTitle: nm === 0 ? 'Du låner ikke ut noe ennå' : nm === 1 ? 'Du låner ut 1 ting' : 'Du låner ut ' + nm + ' ting',
+      waitLine: waiting === 1 ? '1 forespørsel venter' : waiting + ' forespørsler venter',
+      waiting: waiting > 0, toAsks: () => this.setState({ tab: 'asks' }),
+      mine: MINE.map((m) => ({ icon: ICON[m.cat], title: m.title, dim: m.active ? '' : 'opacity: .7',
+        meta: m.busy[0] ? 'Utlånt ' + dayM(m.busy[0][0]) + '–' + dayM(m.busy[0][1]) : m.active ? 'Synlig for naboene' : 'Skjult',
+        tglCls: 'tgl' + (m.active ? ' on' : ''), checked: m.active ? 'true' : 'false', visA11y: m.title + ' synlig for naboene', menuA11y: 'Valg for ' + m.title,
+        toggle: () => { this.setState({ mine: this.state.mine.map((x) => (x.id === m.id ? { ...x, active: !x.active } : x)) }); this.flash(m.active ? 'Skjult for naboene' : 'Synlig for naboene', m.active ? 'i-eye' : 'i-check'); },
+        menu: () => this.setState({ mineMenu: m.id }) })),
+      mineMenuOpen: !!mmItem, closeMineMenu: () => this.setState({ mineMenu: null }),
+      mm1: mmItem ? { title: mmItem.title, view: () => openItem(mmItem.id), edit: () => this.openForm(mmItem), remove: () => this.setState({ mineMenu: null, removeId: mmItem.id }) } : { title: '' },
+      sections, noAsks: sections.length === 0,
+      toast: S.toast, toastIcon: S.toastIcon,
+      itemOpen: !!it, it1, closeItem: () => this.setState({ openId: null, step: 'view' }),
+      stepView: S.step === 'view', stepAsk: S.step === 'ask', stepSent: S.step === 'sent', viewFooter: !!it && it.owner !== 'me',
+      toAsk: () => this.setState({ step: 'ask' }), backToView: () => this.setState({ step: 'view' }),
+      askTitle: it ? 'Låne ' + it.title.toLowerCase() : '', askSub: it ? it1.first + ' får forespørselen og svarer i appen.' : '', noteLabel: it ? 'Melding til ' + it1.first : '',
+      picks: [['today', 'I dag'], ['tomorrow', 'I morgen'], ['weekend', 'Helgen'], ['custom', 'Velg dager']].map(([k, label]) => ({ label, cls: 'chip' + (S.pick === k ? ' on' : ''), checked: S.pick === k ? 'true' : 'false', pick: () => this.setState({ pick: k }) })),
+      custom: S.pick === 'custom', fromLabel: S.fromOff === null ? 'Velg dato' : shortD(S.fromOff), toLabel: S.toOff === null ? 'Velg dato' : shortD(S.toOff),
+      pickFrom: () => this.setState({ fromOff: FROM_OPTS[(FROM_OPTS.indexOf(S.fromOff) + 1) % FROM_OPTS.length] }), pickTo: () => this.setState({ toOff: TO_OPTS[(TO_OPTS.indexOf(S.toOff) + 1) % TO_OPTS.length] }),
+      summary: askRange && !askError ? (askDays === 1 ? shortD(askRange[0]) + ' · 1 dag' : shortD(askRange[0]) + ' – ' + shortD(askRange[1]) + ' · ' + askDays + ' dager') : '',
+      askError: (S.tried || askRange) && askError ? askError : '',
+      askNote: S.askNote, noteCount: S.askNote.length + '/300', typeAskNote: (e) => this.setState({ askNote: e.target.value.slice(0, 300) }),
+      asking: S.asking, askBtn: S.asking ? 'Sender …' : 'Send forespørsel',
+      sendAsk: () => {
+        if (askError || !askRange) { this.setState({ tried: true }); return; }
+        if (S.asking) return;
+        this.setState({ asking: true }); const p = PEOPLE[it.owner];
+        const req = { id: 'r' + Date.now(), own: false, itemId: it.id, itemTitle: it.title, who: p[0], ini: p[1], av: p[2], from: askRange[0], to: askRange[1], status: 'PENDING', note: S.askNote.trim(), reply: '' };
+        clearTimeout(this.at); this.at = setTimeout(() => this.setState({ asking: false, step: 'sent', reqs: this.state.reqs.concat([req]) }), 900);
+      },
+      sentBody: it ? 'Du får beskjed når ' + it1.first + ' svarer.' : '',
+      seeAsks: () => this.setState({ openId: null, step: 'view', tab: 'asks' }),
+      answerOpen: !!ans, closeAnswer: () => { if (!S.answering) this.setState({ answer: null }); },
+      answerTitle: ans ? (yes ? 'Låne ut til ' + otherFirst + '?' : 'Si nei til ' + otherFirst + '?') : '',
+      answerPeriod: ans ? ans.itemTitle + ' · ' + period(ans.from, ans.to) : '',
+      replyLabel: yes ? 'Hvor og når kan den hentes?' : 'Kort grunn (valgfritt)',
+      reply: S.reply, replyCount: S.reply.length + '/300', typeReply: (e) => this.setState({ reply: e.target.value.slice(0, 300) }),
+      replyPh: yes ? 'F.eks. Hentes i garasjen etter kl. 17.' : 'F.eks. Den er på hytta den helgen.',
+      answerBtnCls: yes ? 'b b-ink b-full' : 'b b-danger b-full', answerBtn: S.answering ? 'Sender …' : yes ? 'Godta' : 'Avslå',
+      answering: S.answering,
+      sendAnswer: () => {
+        if (S.answering) return; this.setState({ answering: true });
+        const id = S.answer.id, st = S.answer.status, rep = S.reply.trim();
+        clearTimeout(this.ans); this.ans = setTimeout(() => {
+          const mineCh = st === 'ACCEPTED' ? this.state.mine.map((m) => (m.id === ans.itemId && !m.busy.length ? { ...m, busy: [[ans.from, ans.to]] } : m)) : this.state.mine;
+          this.setState({ answering: false, answer: null, mine: mineCh, reqs: this.state.reqs.map((x) => (x.id === id ? { ...x, status: st, reply: rep } : x)) });
+          this.flash(st === 'ACCEPTED' ? 'Godtatt – naboen får beskjed' : 'Avslått – naboen får beskjed', st === 'ACCEPTED' ? 'i-check' : 'i-x');
+        }, 800);
+      },
+      formOpen: !!S.form, formIsNew: !isEdit, formIsEdit: isEdit, formTitle: isEdit ? 'Endre tingen' : 'Lån ut noe',
+      closeForm: () => { if (!S.fSaving) this.setState({ form: null }); },
+      fHasPhoto: S.fPhoto, fNoPhoto: !S.fPhoto, fPhotoBusy: S.fPhotoBusy, fPhotoIdle: !S.fPhotoBusy,
+      addPhoto: () => { if (S.fPhotoBusy) return; this.setState({ fPhotoBusy: true, fPhoto: false }); clearTimeout(this.pt); this.pt = setTimeout(() => this.setState({ fPhotoBusy: false, fPhoto: true }), 900); },
+      removePhoto: () => this.setState({ fPhoto: false }),
+      fTitle: S.fTitle, fTitleCls: 'inp' + (S.fTried && fBad ? ' bad' : ''), typeFTitle: (e) => this.setState({ fTitle: e.target.value.slice(0, 60) }), fErr: S.fTried && fBad,
+      fCats: ORDER.map((k) => ({ icon: ICON[k], label: CATS[k], checked: S.fCat === k ? 'true' : 'false', cls: 'tile' + (S.fCat === k ? ' on' : ''), pick: () => this.setState({ fCat: k }) })),
+      fNote: S.fNote, fNoteCount: S.fNote.length + '/300', typeFNote: (e) => this.setState({ fNote: e.target.value.slice(0, 300) }),
+      fAud: [['all', 'Hele Lillehammer'], ['nabolag', 'Bare Nordre Ål']].map(([k, label]) => ({ label, cls: 'chip' + (S.fAud === k ? ' on' : ''), checked: S.fAud === k ? 'true' : 'false', pick: () => this.setState({ fAud: k }) })),
+      fVisLine: S.fActive ? 'Naboene kan se den og spørre.' : 'Skjult – ingen kan spørre nå.',
+      fTglCls: 'tgl' + (S.fActive ? ' on' : ''), fActiveA: S.fActive ? 'true' : 'false', toggleFActive: () => this.setState({ fActive: !S.fActive }),
+      fSaving: S.fSaving, fSubmit: S.fSaving ? 'Lagrer …' : isEdit ? 'Lagre' : 'Legg ut',
+      submitForm: () => {
+        if (fBad) { this.setState({ fTried: true }); return; }
+        if (S.fSaving) return; this.setState({ fSaving: true });
+        clearTimeout(this.ft); this.ft = setTimeout(() => {
+          const st = this.state, data = { title: st.fTitle.trim(), cat: st.fCat, note: st.fNote.trim(), active: st.fActive };
+          const mine = isEdit ? st.mine.map((m) => (m.id === st.form.editId ? { ...m, ...data } : m)) : st.mine.concat([{ id: 'm' + Date.now(), busy: [], ...data }]);
+          this.setState({ fSaving: false, form: null, mine, tab: isEdit ? st.tab : 'mine' });
+          this.flash(isEdit ? 'Lagret' : 'Lagt ut – naboene kan spørre nå');
+        }, 900);
+      },
+      removeOpen: !!S.removeId, removeTitle: S.removeId ? 'Fjerne «' + (S.mine.find((m) => m.id === S.removeId) || { title: '' }).title + '»?' : '',
+      keep: () => this.setState({ removeId: null }),
+      confirmRemove: () => { this.setState({ mine: S.mine.filter((m) => m.id !== S.removeId), removeId: null }); this.flash('Fjernet fra lista', 'i-trash'); }
+    };
+  }
+}
+</script>
+</body>
+</html>

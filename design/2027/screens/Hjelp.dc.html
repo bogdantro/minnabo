@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>MinNabo 2027 – Hjelp</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mn27.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&amp;family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E6E6E1}
+a{color:#0A1740}a:hover{color:#065C8F}
+.hj-clear{width:36px;height:36px;border-radius:50%;background:var(--fill);border:0;display:grid;place-items:center;color:var(--ink);cursor:pointer;padding:0;flex:none;margin-right:-8px}
+.hj-topics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:0 20px}
+.hj-topic{display:flex;flex-direction:column;align-items:flex-start;gap:14px;padding:14px;border-radius:18px;background:#fff;border:0;box-shadow:var(--sh-1);cursor:pointer;text-align:left;font:inherit;color:var(--ink)}
+.hj-topic.on{box-shadow:inset 0 0 0 1.5px var(--ink)}
+.hj-topic b{display:block;font:600 15px/1.25 var(--fb)}
+.hj-topic small{display:block;font:400 13px/1.3 var(--fb);color:var(--mute);margin-top:3px}
+.hj-q + .hj-q{box-shadow:inset 0 1px 0 var(--line2)}
+.hj-qh{width:100%;min-height:60px;display:flex;align-items:center;gap:12px;padding:14px 16px 14px 18px;background:none;border:0;cursor:pointer;text-align:left;font:inherit;color:var(--ink)}
+.hj-qt{flex:1;font:500 15.5px/1.35 var(--fb)}
+.hj-cv{width:18px;height:18px;color:var(--mute);flex:none;transition:transform .2s var(--ease)}
+.hj-q.open .hj-qt{font-weight:600}
+.hj-q.open .hj-cv{transform:rotate(180deg);color:var(--ink)}
+.hj-ans{font:400 15px/1.55 var(--fb);color:var(--ink2);padding:0 46px 18px 18px;margin:-4px 0 0}
+@media (prefers-reduced-motion: reduce){.hj-cv{transition:none}}
+</style>
+</helmet>
+<div class="phone" style="width: 390px; height: 844px">
+  <div class="scroll">
+    <header class="navbar" style="position: sticky; top: 0; background: #F6F6F3">
+      <a class="ib" href="Meg.dc.html" aria-label="Tilbake"><i class="i i-back"></i></a>
+      <div class="title">Hjelp</div>
+      <span></span>
+    </header>
+
+    <div class="px" style="margin-top: 12px">
+      <label class="search">
+        <i class="i i-search"></i>
+        <input type="search" value="{{q}}" onChange="{{onQ}}" placeholder="Søk i hjelpen" aria-label="Søk i hjelpen">
+        <sc-if value="{{hasQ}}" hint-placeholder-val="{{ false }}"><button class="hj-clear" onClick="{{clear}}" aria-label="Tøm søket"><i class="i i-x s16"></i></button></sc-if>
+      </label>
+    </div>
+
+    <!-- topics -->
+    <sc-if value="{{browsing}}" hint-placeholder-val="{{ true }}">
+      <section style="margin-top: 30px" aria-labelledby="hj-cat-h">
+        <div class="sec"><h2 id="hj-cat-h">Emner</h2></div>
+        <div class="hj-topics">
+          <sc-for list="{{topics}}" as="t" hint-placeholder-count="4">
+            <button class="{{t.cls}}" onClick="{{t.pick}}" aria-pressed="{{t.pressed}}">
+              <span class="th s40"><i class="i {{t.icon}}"></i></span>
+              <span><b>{{t.title}}</b><small>{{t.count}}</small></span>
+            </button>
+          </sc-for>
+        </div>
+      </section>
+    </sc-if>
+
+    <!-- questions -->
+    <section style="margin-top: 30px" aria-labelledby="hj-q-h">
+      <div class="sec">
+        <h2 id="hj-q-h">{{listTitle}}</h2>
+        <sc-if value="{{hasTopic}}" hint-placeholder-val="{{ false }}"><button onClick="{{allTopics}}">Alle emner</button></sc-if>
+        <sc-if value="{{showHits}}" hint-placeholder-val="{{ false }}"><span class="t-small mute" role="status">{{hitsLabel}}</span></sc-if>
+      </div>
+      <sc-if value="{{hasItems}}" hint-placeholder-val="{{ true }}">
+        <div class="px"><div class="group">
+          <sc-for list="{{items}}" as="it" hint-placeholder-count="5">
+            <div class="{{it.cls}}">
+              <button class="hj-qh" onClick="{{it.toggle}}" aria-expanded="{{it.expanded}}">
+                <span class="hj-qt">{{it.q}}</span>
+                <i class="i i-down hj-cv"></i>
+              </button>
+              <sc-if value="{{it.open}}" hint-placeholder-val="{{ false }}"><p class="hj-ans ai">{{it.a}}</p></sc-if>
+            </div>
+          </sc-for>
+        </div></div>
+      </sc-if>
+      <sc-if value="{{noHits}}" hint-placeholder-val="{{ false }}">
+        <div class="empty" style="padding: 24px 32px">
+          <div class="ei"><i class="i i-search"></i></div>
+          <h3 class="t-h3">Fant ikke noe svar</h3>
+          <p class="t-small mute">Prøv et annet ord, eller skriv til oss.</p>
+          <button class="b b-white b-sm" onClick="{{clear}}" style="margin-top: 6px">Tøm søket</button>
+        </div>
+      </sc-if>
+    </section>
+
+    <!-- contact -->
+    <section style="margin-top: 30px" aria-labelledby="hj-c-h">
+      <div class="sec"><h2 id="hj-c-h">Fant du ikke svaret?</h2></div>
+      <div class="px"><div class="group">
+        <a href="MinNabo.dc.html" class="li" style="align-items: center">
+          <span class="th"><i class="i i-msg"></i></span>
+          <span class="lb"><span class="lt">Kontakt oss</span><span class="lm">Vi svarer i chatten</span></span>
+          <i class="i i-right" style="width: 18px; height: 18px; color: #63687A"></i>
+        </a>
+      </div></div>
+    </section>
+
+    <!-- more -->
+    <div class="group" style="margin: 16px 20px 0">
+      <a href="Sikkerhet.dc.html" class="r"><i class="i i-shield"></i><span class="rb"><b>Sikkerhet</b></span><i class="i i-right chev"></i></a>
+      <a href="Vilkar.dc.html" class="r"><i class="i i-file"></i><span class="rb"><b>Vilkår for bruk</b></span><i class="i i-right chev"></i></a>
+      <a href="Personvern.dc.html" class="r"><i class="i i-lock"></i><span class="rb"><b>Personvern</b></span><i class="i i-right chev"></i></a>
+    </div>
+    <p class="paynote" style="margin: 16px 22px 0"><i class="i i-alert"></i>Er du i akutt fare, ring 112.</p>
+    <div style="height: 60px"></div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"youth":{"editor":"boolean","default":false,"section":"Konto"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { q: '', topic: null, open: {} }; }
+  renderVals() {
+    const S = this.state;
+    const youth = this.props.youth ?? false;
+    const ICON = ['i-compass', 'i-clip', 'i-shield', 'i-user'];
+    const GROUPS = [
+      { title: 'Komme i gang', items: [
+        { q: 'Koster det noe å bruke MinNabo?', a: 'Nei. Det er gratis å legge ut oppdrag, gi tilbud og chatte. Lokale bedrifter betaler for synlighet på Fellesskap, aldri for plass i søket.', top: 1 },
+        { q: 'Hvorfor må jeg logge inn med Vipps?', a: 'Vipps bekrefter hvem du er. Det gjør MinNabo tryggere for alle. Vipps brukes kun til innlogging, aldri til betaling.', top: 2 },
+        { q: 'Hvilke områder dekker dere?', a: 'MinNabo er i Innlandet. Er ikke kommunen din med ennå, kan du si fra i kommunelisten, så gir vi beskjed.' }
+      ] },
+      { title: 'Oppdrag og tilbud', adultsOnly: true, items: [
+        { q: 'Hvordan betaler vi?', a: 'Pris og betaling avtales direkte mellom dere. MinNabo håndterer ikke betaling, så dere velger selv hvordan.', top: 3 },
+        { q: 'Hva er forskjellen på «Trenger hjelp» og «Tilbyr hjelp»?', a: 'Et oppdrag er noe du trenger hjelp til, og naboer sender deg tilbud. «Tilbyr hjelp» er en nabo som forteller hva de kan, og du kan ta kontakt.' },
+        { q: 'Kan jeg ha flere hjelpere på samme oppdrag?', a: 'Ja. Velg antall hjelpere når du legger ut. Oppdraget ligger ute til du har godtatt så mange.' },
+        { q: 'Hvor lenge gjelder et tilbud?', a: 'Et tilbud gjelder i 14 dager. Dere får et varsel dagen før det går ut.' }
+      ] },
+      { title: 'Trygghet', items: [
+        { q: 'Hva ser andre av adressen min?', a: 'Bare et omtrentlig område. Nøyaktig adresse deler du selv i chatten når dere har avtalt.', top: 4 },
+        { q: 'Noen ber om betaling på forhånd. Hva gjør jeg?', a: 'Ikke betal. Det er et vanlig tegn på svindel. Rapporter personen fra chatten eller profilen.', top: 5 },
+        { q: 'Hva gjør jeg hvis noe går galt?', a: 'Er du i akutt fare, ring 112. Ellers kan du rapportere under Sikkerhet, eller velge «Noe er ikke i orden?» på avtalen.' },
+        { q: 'Hva er Trygg tur?', a: 'Du deler hvem du møter og når du regner med å være ferdig med en trygg kontakt, og stopper turen når du er hjemme.' }
+      ] },
+      { title: 'Konto og data', items: [
+        { q: 'Kan jeg bruke appen under 18 år?', a: 'Ja, fra 15 år med ungdomskonto. Du kan gi tilbud og tilby hjelp. Kontoen blir vanlig automatisk når du fyller 18.' },
+        { q: 'Hvordan sletter jeg kontoen?', a: 'Gå til Innstillinger og velg Slett konto. Du kan også laste ned dataene dine under Personvern.' },
+        { q: 'Jeg har mistet telefonen. Hva gjør jeg?', a: 'Logg inn på en annen telefon, og velg «Logg ut på alle enheter» i Innstillinger.', top: 6 }
+      ] }
+    ];
+    const count = (n) => (n === 1 ? '1 spørsmål' : n + ' spørsmål');
+    const all = GROUPS.map((g, i) => ({ ...g, icon: ICON[i] })).filter((g) => !(youth && g.adultsOnly));
+    const needle = S.q.trim().toLowerCase();
+    const topicG = S.topic ? all.find((g) => g.title === S.topic) : null;
+    const flat = [].concat(...all.map((g) => g.items));
+    let raw;
+    if (needle) raw = flat.filter((it) => (it.q + ' ' + it.a).toLowerCase().includes(needle));
+    else if (topicG) raw = topicG.items;
+    else raw = flat.filter((it) => it.top).sort((a, b) => a.top - b.top).slice(0, 5);
+    const autoOpen = !!needle && raw.length <= 2;
+    return {
+      q: S.q,
+      onQ: (e) => this.setState({ q: e.target.value }),
+      clear: () => this.setState({ q: '' }),
+      hasQ: S.q.length > 0, browsing: !needle,
+      topics: all.map((g) => {
+        const on = S.topic === g.title;
+        return {
+          title: g.title, count: count(g.items.length), icon: g.icon,
+          cls: 'hj-topic' + (on ? ' on' : ''), pressed: on ? 'true' : 'false',
+          pick: () => this.setState({ topic: on ? null : g.title })
+        };
+      }),
+      listTitle: needle ? 'Søkeresultat' : topicG ? topicG.title : 'Vanlige spørsmål',
+      hasTopic: !!topicG && !needle,
+      allTopics: () => this.setState({ topic: null }),
+      hitsLabel: raw.length === 1 ? '1 svar' : raw.length + ' svar',
+      showHits: !!needle && raw.length > 0,
+      hasItems: raw.length > 0, noHits: raw.length === 0,
+      items: raw.map((it) => {
+        const open = !!S.open[it.q] || (autoOpen && S.open[it.q] !== false);
+        return {
+          q: it.q, a: it.a, open, expanded: open ? 'true' : 'false',
+          cls: 'hj-q' + (open ? ' open' : ''),
+          toggle: () => this.setState({ open: { ...this.state.open, [it.q]: !open } })
+        };
+      })
+    };
+  }
+}
+</script>
+</body>
+</html>

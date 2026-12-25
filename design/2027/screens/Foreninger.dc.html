@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>MinNabo 2027 – Foreninger</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mn27.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&amp;family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E6E6E1}
+a{color:#0A1740}a:hover{color:#065C8F}
+.fo-li{align-items:center}
+.fo-open{position:absolute;inset:0;z-index:1;border:0;background:none;padding:0;cursor:pointer;width:100%}
+.fo-name{display:block;font:600 16px/1.3 var(--fb);letter-spacing:-.01em}
+.fo-name .vchk{display:inline-grid;vertical-align:-2px;margin-left:6px}
+.fo-f{position:relative;z-index:2;min-width:84px;padding:0 14px}
+.fo-vote{display:flex;align-items:center;gap:14px;padding:14px 16px}
+.fo-vote .ob > span{margin-top:0}
+.fo-n{font:500 13.5px/1 var(--fb);color:var(--mute);white-space:nowrap}
+</style>
+</helmet>
+<div class="phone" style="width: 390px; height: 844px">
+  <div class="scroll">
+    <header class="navbar">
+      <a class="ib" href="Fellesskap.dc.html" aria-label="Tilbake"><i class="i i-back"></i></a>
+      <h1 class="title" style="margin: 0">Lag og foreninger</h1>
+      <a class="ib" href="FellesskapSok.dc.html" aria-label="Søk i Fellesskap"><i class="i i-search"></i></a>
+    </header>
+    <p class="px t-small mute" style="margin-top: 4px; text-align: center">Idrettslag, korps og frivillige i Lillehammer</p>
+
+    <sc-if value="{{hasOrgs}}" hint-placeholder-val="{{ true }}">
+      <div class="px" style="margin-top: 20px">
+        <div class="group">
+          <button class="r" onClick="{{openPay}}" style="min-height: 68px">
+            <span class="th s40"><i class="i i-trophy"></i></span>
+            <span class="rb"><b>Neste utbetaling</b><span>{{payLine}}</span></span>
+            <i class="i i-right chev"></i>
+          </button>
+        </div>
+      </div>
+    </sc-if>
+
+    <div class="chips" role="tablist" aria-label="Kategorier" style="margin-top: 24px">
+      <sc-for list="{{kinds}}" as="k" hint-placeholder-count="6">
+        <button class="{{k.cls}}" role="tab" aria-selected="{{k.sel}}" onClick="{{k.pick}}">{{k.label}}</button>
+      </sc-for>
+    </div>
+
+    <sc-if value="{{hasList}}" hint-placeholder-val="{{ true }}">
+      <section style="margin-top: 20px" aria-label="Lag">
+        <div class="px"><div class="group">
+          <sc-for list="{{orgs}}" as="o" hint-placeholder-count="4">
+            <div class="li fo-li">
+              <button class="fo-open" onClick="{{o.open}}" aria-label="{{o.openLabel}}"></button>
+              <span class="th"><i class="i {{o.icon}}"></i></span>
+              <div class="lb">
+                <span class="fo-name">{{o.nameHead}}<span style="white-space: nowrap">{{o.nameTail}}<sc-if value="{{o.verified}}" hint-placeholder-val="{{ true }}"><span class="vchk" role="img" aria-label="Bekreftet"><i class="i i-check"></i></span></sc-if></span></span>
+                <span class="lm">{{o.meta}}</span>
+                <sc-if value="{{o.fromSearch}}" hint-placeholder-val="{{ false }}"><span class="tag offer">Fra søket ditt</span></sc-if>
+              </div>
+              <button class="{{o.followCls}}" onClick="{{o.follow}}" aria-pressed="{{o.following}}" aria-label="{{o.followA11y}}">{{o.followLabel}}</button>
+            </div>
+          </sc-for>
+        </div></div>
+        <sc-if value="{{canMore}}" hint-placeholder-val="{{ true }}">
+          <div style="display: flex; justify-content: center; margin-top: 4px"><button class="more" onClick="{{showMore}}">{{moreLabel}}<i class="i i-down"></i></button></div>
+        </sc-if>
+      </section>
+    </sc-if>
+    <sc-if value="{{emptyKind}}" hint-placeholder-val="{{ false }}">
+      <div class="empty" style="padding-top: 40px">
+        <div class="ei"><i class="i i-award"></i></div>
+        <h2 class="t-h3">{{emptyTitle}}</h2>
+        <p class="t-small mute">{{emptySub}}</p>
+        <sc-if value="{{canReset}}" hint-placeholder-val="{{ true }}"><button class="b b-white b-sm" onClick="{{resetKind}}" style="margin-top: 6px">Vis alle lag</button></sc-if>
+      </div>
+    </sc-if>
+
+    <p class="t-small mute" style="display: flex; justify-content: center; align-items: center; gap: 6px; margin-top: 20px">Mangler et lag?<button class="tlink" onClick="{{openTip}}" style="font-size: 14px">Tips oss</button></p>
+    <div class="pad-tab"></div>
+  </div>
+
+  <!-- payout + vote sheet -->
+  <sc-if value="{{payOpen}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeAll}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-label="Neste utbetaling">
+      <div class="grab"></div>
+      <div class="sheet-h"><h2>Neste utbetaling</h2><button class="ib fill" onClick="{{closeAll}}" aria-label="Lukk"><i class="i i-x"></i></button></div>
+      <div class="row-c" style="justify-content: space-between; align-items: baseline; gap: 12px">
+        <span class="t-num" style="font-size: 36px; line-height: 1">6 400 kr</span>
+        <span class="t-small mute">av 10 000 kr</span>
+      </div>
+      <div class="bar" role="img" aria-label="6 400 kr av 10 000 kr" style="margin-top: 14px"><i style="width: 64%"></i></div>
+      <p class="t-small mute" style="margin-top: 12px">Pengene kommer fra partnerne, ikke fra naboene. 2026, kvartal 4.</p>
+      <h3 class="t-title" style="margin: 24px 0 10px">Hvem skal få den?</h3>
+      <div class="col gap8" role="radiogroup" aria-label="Stem på et lag">
+        <sc-for list="{{ballot}}" as="o" hint-placeholder-count="5">
+          <button class="{{o.optCls}}" role="radio" aria-checked="{{o.checked}}" onClick="{{o.pickVote}}">
+            <span class="{{o.radCls}}"></span>
+            <span class="ob"><b>{{o.name}}</b></span>
+            <span class="fo-n">{{o.votes}}</span>
+          </button>
+        </sc-for>
+      </div>
+      <button class="{{voteBtnCls}}" onClick="{{castVote}}" style="margin-top: 18px">{{voteBtn}}</button>
+    </div>
+  </sc-if>
+
+  <!-- detail sheet -->
+  <sc-if value="{{hasDetail}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeAll}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-label="{{d.name}}">
+      <div class="grab"></div>
+      <div class="sheet-h" style="align-items: flex-start">
+        <h2>{{d.name}}</h2>
+        <button class="ib fill" onClick="{{closeAll}}" aria-label="Lukk"><i class="i i-x"></i></button>
+      </div>
+      <div class="row-c" style="gap: 14px; margin-top: -6px; flex-wrap: wrap">
+        <sc-if value="{{d.verified}}" hint-placeholder-val="{{ true }}"><span class="tag ok">Bekreftet</span></sc-if>
+        <span class="t-small mute">{{d.metaLong}}</span>
+      </div>
+      <p class="t-body" style="margin-top: 14px">{{d.about}}</p>
+      <div style="margin-top: 10px">
+        <a class="kv" href="Oppslagstavle.dc.html" style="text-decoration: none; color: inherit"><span>Neste arrangement</span><b>{{d.nextLine}}</b></a>
+        <div class="kv"><span>Stemmer</span><b>{{d.votes}}</b></div>
+      </div>
+      <button class="{{d.followBig}}" onClick="{{d.follow}}" aria-pressed="{{d.following}}" style="margin-top: 16px">{{d.followLong}}</button>
+      <div class="row-c" style="gap: 10px; margin-top: 10px">
+        <button class="{{d.voteCls}}" onClick="{{d.vote}}" aria-pressed="{{d.voted}}" style="flex: 1">{{d.voteLabel}}</button>
+        <sc-if value="{{d.url}}" hint-placeholder-val="{{ true }}"><button class="b b-white" onClick="{{d.site}}" aria-label="{{d.siteLabel}}" style="flex: 1"><i class="i i-arrowur"></i>Nettside</button></sc-if>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- tip sheet -->
+  <sc-if value="{{tipOpen}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeAll}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-label="Tips om et lag">
+      <div class="grab"></div>
+      <div class="sheet-h"><h2>Tips om et lag</h2><button class="ib fill" onClick="{{closeAll}}" aria-label="Lukk"><i class="i i-x"></i></button></div>
+      <p class="t-small mute" style="margin-top: -6px">Vi tar kontakt med dem.</p>
+      <div class="fld" style="margin-top: 16px">
+        <label for="tip-name">Navnet på laget</label>
+        <input id="tip-name" class="{{tipNameCls}}" value="{{tipName}}" onChange="{{typeName}}" maxlength="100" placeholder="F.eks. Fåberg IL">
+        <sc-if value="{{tipErr}}" hint-placeholder-val="{{ false }}"><span class="err"><i class="i i-alert s16"></i>Skriv minst to tegn.</span></sc-if>
+      </div>
+      <div class="fld" style="margin-top: 14px">
+        <label for="tip-why">Hvorfor? (valgfritt)</label>
+        <textarea id="tip-why" class="inp" value="{{tipWhy}}" onChange="{{typeWhy}}" maxlength="400" placeholder="F.eks. De lager alltid 17. mai-toget" style="min-height: 96px"></textarea>
+      </div>
+      <button class="b b-ink b-full" onClick="{{sendTip}}" style="margin-top: 20px"><sc-if value="{{sending}}" hint-placeholder-val="{{ false }}"><i class="i i-refresh spin"></i></sc-if>Send tipset</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{toast}}" hint-placeholder-val="{{ false }}">
+    <div class="toast" role="status"><i class="i i-check"></i><span class="grow">{{toast}}</span></div>
+  </sc-if>
+
+  <nav class="tabbar" aria-label="Hovedmeny">
+    <a href="Hjem.dc.html"><span class="ti"><i class="i i-home"></i></span>Hjem</a>
+    <a href="Fellesskap.dc.html" class="on" aria-current="page"><span class="ti"><i class="i i-users"></i></span>Fellesskap</a>
+    <a href="LeggUtValg.dc.html" aria-label="Legg ut"><span class="plus"><i class="i i-plus"></i></span></a>
+    <a href="Meldinger.dc.html" aria-label="Meldinger, 6 uleste"><span class="ti"><i class="i i-msg"></i><b class="bd">6</b></span>Meldinger</a>
+    <a href="Meg.dc.html"><span class="ti"><span class="me">MH</span></span>Meg</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"visning":{"editor":"enum","options":["lag","fra søk","tom"],"default":"lag","section":"Hva vises"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = {
+      kind: 'alle', voted: null, pick: null, follow: { vel: true, frivillig: true }, all: false,
+      counts: { ski: 31, vel: 24, korps: 12, frivillig: 18, fau: 9 },
+      sheet: null, detail: null, tipName: '', tipWhy: '', tipTried: false, sending: false, toast: ''
+    };
+  }
+  componentWillUnmount() { clearTimeout(this._t); clearTimeout(this._s); }
+  flash(msg) { clearTimeout(this._t); this.setState({ toast: msg }); this._t = setTimeout(() => this.setState({ toast: '' }), 2600); }
+  vote(id) {
+    const counts = { ...this.state.counts }; const prev = this.state.voted;
+    if (prev === id) return;
+    if (prev) counts[prev] -= 1;
+    counts[id] += 1;
+    this.setState({ voted: id, pick: id, counts }); this.flash('Takk for stemmen!');
+  }
+  follow(o) {
+    const on = !this.state.follow[o.id];
+    this.setState({ follow: { ...this.state.follow, [o.id]: on } });
+    this.flash(on ? 'Du følger ' + o.name : 'Du følger ikke laget lenger');
+  }
+  renderVals() {
+    const s = this.state, mode = this.props.visning ?? 'lag';
+    const ORGS = [
+      { id: 'ski', name: 'Lillehammer Skiklubb', kind: 'IDRETT', icon: 'i-snomaking', members: 412, verified: true, about: 'Langrenn, hopp og alpint for alle aldre. Vi trenger alltid frivillige til renn og løypekjøring.', next: 'Nyttårsrenn', date: '2. jan.', url: true },
+      { id: 'vel', name: 'Nordre Ål Vel', kind: 'VEL', icon: 'i-home', members: 138, verified: true, about: 'Vi drifter lekeplassen, akebakken og juletreet på Ål. Alle i området er velkomne.', next: 'Juletrefest', date: '3. jan.', url: false },
+      { id: 'korps', name: 'Lillehammer Skolekorps', kind: 'KORPS', icon: 'i-mic', members: 64, verified: false, about: 'Korps for barn fra 3. klasse. Vi øver på tirsdager på Kringsjå skole.', next: null, url: true },
+      { id: 'frivillig', name: 'Frivilligsentralen', kind: 'FRIVILLIG', icon: 'i-heart', members: 226, verified: true, about: 'Besøksvenn, handlehjelp og turvenn. Vi kobler folk som vil hjelpe med folk som trenger det.', next: 'Strikkekafé', date: '7. jan.', url: false },
+      { id: 'fau', name: 'FAU Kringsjå skole', kind: 'SKOLE', icon: 'i-leksehjelp', members: 87, verified: true, about: 'Foreldrene på Kringsjå skole. Vi lager skolefest, natteravn og trygg skolevei.', next: 'Natteravn-møte', date: '9. jan.', url: false }
+    ];
+    const KINDS = [['alle', 'Alle'], ['FOLGER', 'Følger'], ['IDRETT', 'Idrett'], ['VEL', 'Velforening'], ['KORPS', 'Korps'], ['KULTUR', 'Kultur'], ['FRIVILLIG', 'Frivillig'], ['SKOLE', 'Skole og FAU']];
+    const kindLabel = (k) => (KINDS.find((x) => x[0] === k) || KINDS[0])[1];
+    let base = mode === 'tom' ? [] : ORGS;
+    if (mode === 'fra søk') base = [ORGS[3]].concat(ORGS.filter((o) => o.id !== 'frivillig'));
+    const card = (o) => {
+      const following = !!s.follow[o.id], voted = s.voted === o.id, n = s.counts[o.id];
+      return {
+        id: o.id, name: o.name, nameHead: o.name.split(' ').slice(0, -1).join(' ') + (o.name.indexOf(' ') > 0 ? ' ' : ''), nameTail: o.name.split(' ').slice(-1)[0], icon: o.icon, about: o.about, verified: o.verified, url: o.url,
+        meta: kindLabel(o.kind), metaLong: kindLabel(o.kind) + ' · ' + o.members + ' medlemmer',
+        fromSearch: mode === 'fra søk' && o.id === 'frivillig',
+        nextLine: o.next ? o.next + ' · ' + o.date : 'Ingen planlagt',
+        openLabel: 'Åpne ' + o.name, siteLabel: 'Nettside: ' + o.name,
+        following: following ? 'true' : 'false', voted: voted ? 'true' : 'false',
+        followCls: 'b b-sm fo-f ' + (following ? 'b-fill' : 'b-white'), followLabel: following ? 'Følger' : 'Følg',
+        followA11y: (following ? 'Følger ' : 'Følg ') + o.name,
+        followBig: 'b b-full ' + (following ? 'b-fill' : 'b-ink'), followLong: following ? 'Du følger laget' : 'Følg laget',
+        voteCls: 'b ' + (voted ? 'b-fill' : 'b-white'), voteLabel: voted ? 'Din stemme' : 'Stem på laget',
+        votes: n === 1 ? '1 stemme' : n + ' stemmer',
+        open: () => this.setState({ detail: o.id, sheet: 'detail' }),
+        follow: () => this.follow(o), vote: () => this.vote(o.id),
+        site: () => this.flash('Åpner nettsiden'),
+        optCls: 'opt fo-vote' + (s.pick === o.id ? ' on' : ''), radCls: 'rad' + (s.pick === o.id ? ' on' : ''),
+        checked: s.pick === o.id ? 'true' : 'false', pickVote: () => this.setState({ pick: o.id })
+      };
+    };
+    const filtered = base.filter((o) => s.kind === 'alle' || (s.kind === 'FOLGER' ? s.follow[o.id] : o.kind === s.kind));
+    const orgs = (s.all ? filtered : filtered.slice(0, 4)).map(card);
+    const d = s.detail ? card(ORGS.find((o) => o.id === s.detail)) : {};
+    const okTip = s.tipName.trim().length >= 2;
+    const close = () => this.setState({ sheet: null });
+    const votedName = s.voted ? ORGS.find((o) => o.id === s.voted).name : '';
+    const same = s.pick && s.pick === s.voted;
+    return {
+      kinds: KINDS.map(([k, label]) => ({ label, cls: 'chip' + (s.kind === k ? ' on' : ''), sel: s.kind === k ? 'true' : 'false', pick: () => this.setState({ kind: k, all: false }) })),
+      orgs, hasList: orgs.length > 0, emptyKind: orgs.length === 0, hasOrgs: base.length > 0,
+      canMore: !s.all && filtered.length > 4, moreLabel: 'Vis alle ' + filtered.length, showMore: () => this.setState({ all: true }),
+      emptyTitle: base.length === 0 ? 'Ingen lag her ennå' : (s.kind === 'FOLGER' ? 'Du følger ingen lag ennå' : 'Ingen lag i «' + kindLabel(s.kind) + '»'),
+      emptySub: base.length === 0 ? 'Kjenner du et lag? Tips oss.' : 'Prøv en annen kategori.', canReset: base.length > 0, resetKind: () => this.setState({ kind: 'alle' }),
+      payLine: s.voted ? 'Du stemte på ' + votedName : '6 400 av 10 000 kr · stem på et lag',
+      payOpen: s.sheet === 'pay', openPay: () => this.setState({ sheet: 'pay', pick: this.state.voted }),
+      ballot: base.map(card),
+      voteBtnCls: 'b b-ink b-full' + (!s.pick || same ? ' off' : ''), voteBtn: same ? 'Du har stemt' : 'Stem',
+      castVote: () => { if (!this.state.pick) return; this.vote(this.state.pick); this.setState({ sheet: null }); },
+      hasDetail: s.sheet === 'detail' && !!s.detail, d, closeAll: close,
+      tipOpen: s.sheet === 'tip', tipName: s.tipName, tipWhy: s.tipWhy,
+      tipErr: s.tipTried && !okTip, tipNameCls: 'inp' + (s.tipTried && !okTip ? ' bad' : ''),
+      openTip: () => this.setState({ sheet: 'tip', tipTried: false }),
+      typeName: (e) => this.setState({ tipName: e.target.value.slice(0, 100) }),
+      typeWhy: (e) => this.setState({ tipWhy: e.target.value.slice(0, 400) }),
+      sending: s.sending,
+      sendTip: () => {
+        if (!okTip) { this.setState({ tipTried: true }); return; }
+        if (this.state.sending) return;
+        this.setState({ sending: true });
+        this._s = setTimeout(() => { this.setState({ sending: false, sheet: null, tipName: '', tipWhy: '' }); this.flash('Takk for tipset!'); }, 900);
+      },
+      toast: s.toast
+    };
+  }
+}
+</script>
+</body>
+</html>

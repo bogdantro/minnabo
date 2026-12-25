@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>MinNabo 2027 – Hjem</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mn27.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&amp;family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E6E6E1}
+a{color:#0A1740}a:hover{color:#065C8F}
+.hj-uc{position:relative;width:256px;padding:6px;border-radius:24px;background:#fff;box-shadow:var(--sh-1);display:flex;flex-direction:column;color:var(--ink)}
+.hj-uc.dark{background:var(--ink);color:#fff;box-shadow:none}
+.hj-media{position:relative;display:block;height:132px;border-radius:18px;background:var(--fill)}
+.hj-uc.dark .hj-media{background:rgba(255,255,255,.07)}
+a.hj-media{z-index:2;height:auto}
+.hj-mi{position:absolute;left:12px;bottom:12px;display:flex;align-items:center;gap:10px;font:500 14px/1 var(--fb);color:var(--ink2)}
+.hj-uc.dark .hj-mi{color:rgba(255,255,255,.78)}
+.hj-media,.hj-th,.hj-strip{text-decoration:none}
+.hj-flag{position:absolute;left:10px;top:10px;height:26px;padding:0 10px;border-radius:13px;background:#fff;color:var(--danger);font:600 12.5px/1 var(--fb);display:inline-flex;align-items:center;gap:6px;box-shadow:var(--sh-1);pointer-events:none}
+.hj-flag::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--red)}
+.hj-cnt{position:absolute;right:8px;bottom:8px;height:24px;padding:0 8px;border-radius:12px;background:rgba(10,23,64,.74);color:#fff;font:600 12px/1 var(--fb);display:inline-flex;align-items:center;gap:5px;pointer-events:none}
+.hj-cnt .i{width:13px;height:13px}
+.hj-cnt.sm{right:5px;bottom:5px;height:20px;padding:0 6px;border-radius:10px;font-size:11px;gap:3px}
+.hj-cnt.sm .i{width:11px;height:11px}
+.hj-ub{padding:12px 10px 8px;display:flex;flex-direction:column;gap:3px}
+.hj-ut{font:600 17px/1.28 var(--fb);letter-spacing:-.015em}
+.hj-um{font:400 14px/1.35 var(--fb);color:var(--mute)}
+.hj-uc.dark .hj-um{color:rgba(255,255,255,.68)}
+.hj-uf{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-top:12px}
+.hj-uf .hj-um{font-size:12.5px}
+.hj-li{align-items:center;padding:14px 16px}
+.hj-th{position:relative;z-index:2;display:block;flex:none;width:72px;height:72px;border-radius:16px}
+.th.hj-t72{width:72px;height:72px;border-radius:16px}
+.th.hj-t72 .i{width:26px;height:26px}
+.hj-lp{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:3px;min-height:24px}
+.hj-lp > b{font:600 14.5px/1.3 var(--fb)}
+.li .hj-lp .save{margin:-10px -10px -10px 0}
+.hj-strip{position:relative;z-index:2;display:flex;gap:6px;width:max-content;margin-top:10px;border-radius:10px}
+.hj-fm{display:flex;align-items:center;gap:14px;margin:26px 20px 0;padding:16px;border-radius:22px;background:var(--ink);color:#fff;text-decoration:none}
+.phone a.hj-fm,.phone a.hj-fm:hover{color:#fff}
+.hj-fm .ic{width:44px;height:44px;border-radius:14px;background:var(--lime);color:var(--ink);display:grid;place-items:center;flex:none}
+.hj-fm .tx{flex:1;min-width:0}
+.hj-fm b{display:block;font:600 16px/1.2 var(--fb)}
+.hj-fm small{display:block;margin-top:4px;font:400 13.5px/1.3 var(--fb);color:rgba(255,255,255,.72)}
+.hj-fm .go{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.1);display:grid;place-items:center;flex:none}
+.hj-fm .go .i{width:18px;height:18px}
+</style>
+</helmet>
+<div class="phone" style="width: 390px; height: 844px">
+  <div class="scroll">
+    <!-- header -->
+    <div style="padding: 58px 20px 0; display: flex; align-items: center; justify-content: space-between">
+      <button class="more" onClick="{{openArea}}" style="color: #0A1740; font-weight: 600; gap: 6px"><i class="i i-mappin" style="width: 18px; height: 18px"></i>Lillehammer<i class="i i-down"></i></button>
+      <div style="display: flex; gap: 8px">
+        <a href="Kart.dc.html" class="ib card" aria-label="Kart"><i class="i i-map"></i></a>
+        <a href="Varsler.dc.html" class="ib card" aria-label="Varsler, 2 nye"><i class="i i-bell"></i><span class="dot"></span></a>
+      </div>
+    </div>
+    <h1 class="t-h1 px" style="margin-top: 14px">God morgen, Mari</h1>
+    <div class="px" style="margin-top: 18px">
+      <a href="Sok.dc.html" class="search" aria-label="Søk"><i class="i i-search"></i><span>{{searchPh}}</span><i class="i i-sliders" style="color: #63687A"></i></a>
+    </div>
+
+    <!-- up next -->
+    <div class="px" style="margin-top: 16px">
+      <a href="MineAvtaler.dc.html" class="card dark" style="display: flex; align-items: center; gap: 14px; text-decoration: none; padding: 16px">
+        <div style="width: 52px; height: 56px; border-radius: 14px; background: rgba(255,255,255,.08); display: flex; flex-direction: column; align-items: center; justify-content: center; flex: none">
+          <span style="font: 600 11px/1 'Figtree', sans-serif; color: #B8EE3C; letter-spacing: .04em">LØR</span>
+          <span class="t-num" style="font-size: 22px; line-height: 1.1">26</span>
+        </div>
+        <div style="flex: 1; min-width: 0">
+          <div class="t-cap" style="color: rgba(255,255,255,.6)">Neste avtale · i morgen 10:00</div>
+          <div class="t-title ell" style="margin-top: 4px">Måke innkjørsel hos Kari</div>
+        </div>
+        <i class="i i-right" style="color: rgba(255,255,255,.5)"></i>
+      </a>
+    </div>
+
+    <!-- kind + categories -->
+    <div class="px" style="margin-top: 26px">
+      <div class="seg" role="tablist" aria-label="Hva vil du se">
+        <button class="{{needCls}}" role="tab" aria-selected="{{needSel}}" onClick="{{showNeed}}">Trenger hjelp</button>
+        <button class="{{offerCls}}" role="tab" aria-selected="{{offerSel}}" onClick="{{showOffer}}">Tilbyr hjelp</button>
+      </div>
+    </div>
+    <div class="chips" style="margin-top: 14px" aria-label="Kategorier">
+      <sc-for list="{{cats}}" as="c" hint-placeholder-count="6">
+        <button class="{{c.cls}}" onClick="{{c.pick}}" aria-pressed="{{c.on}}">{{c.label}}</button>
+      </sc-for>
+    </div>
+
+    <sc-if value="{{isNeed}}" hint-placeholder-val="{{ true }}">
+      <sc-if value="{{hasUrgent}}" hint-placeholder-val="{{ true }}">
+        <section style="margin-top: 30px" aria-labelledby="h-u">
+          <div class="sec"><h2 id="h-u">Haster nå</h2><a href="SeAlle.dc.html">Se alle<i class="i i-right"></i></a></div>
+          <div class="rail" style="padding-bottom: 4px">
+            <sc-if value="{{u1.show}}" hint-placeholder-val="{{ true }}">
+              <div class="hj-uc dark">
+                <a class="li-link" href="Oppdragsdetaljer.dc.html" aria-label="Måke innkjørsel før kl. 7, haster"></a>
+                <div class="hj-media"><span class="hj-flag">Haster</span><span class="hj-mi"><span class="th lime s40"><i class="i i-snomaking"></i></span>Snømåking</span></div>
+                <div class="hj-ub">
+                  <div class="hj-ut ell">Måke innkjørsel før kl. 7</div>
+                  <div class="hj-um">Nordre Ål · i morgen</div>
+                  <div class="hj-uf"><span class="t-title">ca. 400 kr</span><span class="hj-um">Ingen tilbud ennå</span></div>
+                </div>
+              </div>
+            </sc-if>
+            <sc-if value="{{u2.show}}" hint-placeholder-val="{{ true }}">
+              <div class="hj-uc">
+                <a class="li-link" href="Oppdragsdetaljer.dc.html" aria-label="Lufte hund i lunsjen, haster"></a>
+                <a class="hj-media" href="Oppdragsdetaljer.dc.html" aria-label="Bilder av Lufte hund i lunsjen">
+                  <div data-picture-slot style="width: 100%; height: 132px; border-radius: 18px; background: #E6E5DF; display: grid; place-items: center; font: 500 12px/1 'Figtree', sans-serif; color: #575C6D">Bilde</div>
+                  <span class="hj-flag">Haster</span><span class="hj-cnt"><i class="i i-camera"></i>2</span>
+                </a>
+                <div class="hj-ub">
+                  <div class="hj-ut ell">Lufte hund i lunsjen</div>
+                  <div class="hj-um">Vingrom · i dag 12:00</div>
+                  <div class="hj-uf"><span class="t-title">ca. 150 kr</span><span class="hj-um">2 tilbud</span></div>
+                </div>
+              </div>
+            </sc-if>
+            <sc-if value="{{u3.show}}" hint-placeholder-val="{{ true }}">
+              <div class="hj-uc">
+                <a class="li-link" href="Oppdragsdetaljer.dc.html" aria-label="Handle til eldre nabo, haster"></a>
+                <div class="hj-media"><span class="hj-flag">Haster</span><span class="hj-mi"><span class="th white s40"><i class="i i-handling"></i></span>Handling</span></div>
+                <div class="hj-ub">
+                  <div class="hj-ut ell">Handle til eldre nabo</div>
+                  <div class="hj-um">Søre Ål · i dag</div>
+                  <div class="hj-uf"><span class="t-title">ca. 200 kr</span><span class="hj-um">1 tilbud</span></div>
+                </div>
+              </div>
+            </sc-if>
+          </div>
+        </section>
+      </sc-if>
+
+      <a class="hj-fm" href="ForMeg.dc.html">
+        <span class="ic"><i class="i i-sparkle"></i></span>
+        <span class="tx"><b>Oppdrag for meg</b><small>8 småjobber som passer det du kan</small></span>
+        <span class="go"><i class="i i-right"></i></span>
+      </a>
+
+      <section style="margin-top: 30px" aria-labelledby="h-n">
+        <div class="sec"><h2 id="h-n">Nye i nærheten</h2><a href="SeAlle.dc.html">24 oppdrag<i class="i i-right"></i></a></div>
+        <sc-if value="{{hasList}}" hint-placeholder-val="{{ true }}">
+          <div class="px"><div class="group">
+              <sc-if value="{{n1.show}}" hint-placeholder-val="{{ true }}">
+                <div class="li hj-li">
+                  <a class="li-link" href="Oppdragsdetaljer.dc.html" aria-label="Bære sofa til 3. etasje"></a>
+                  <a class="hj-th" href="Oppdragsdetaljer.dc.html" aria-label="Bilder av Bære sofa til 3. etasje"><div data-picture-slot style="width: 72px; height: 72px; border-radius: 16px; background: #E6E5DF; display: grid; place-items: center; font: 500 12px/1 'Figtree', sans-serif; color: #575C6D">Bilde</div><span class="hj-cnt sm"><i class="i i-camera"></i>3</span></a>
+                  <div class="lb">
+                    <span class="lt">Bære sofa til 3. etasje</span>
+                    <span class="lm">Stampesletta · i morgen 17:00</span>
+                    <div class="hj-lp"><b>ca. 600 kr</b><button class="{{n1.saveCls}}" onClick="{{n1.save}}" aria-label="{{n1.saveLabel}}" aria-pressed="{{n1.saved}}"><i class="i {{n1.heart}}"></i></button></div>
+                  </div>
+                </div>
+              </sc-if>
+              <sc-if value="{{n2.show}}" hint-placeholder-val="{{ true }}">
+                <div class="li hj-li">
+                  <a class="li-link" href="Oppdragsdetaljer.dc.html" aria-label="Montere IKEA-skap"></a>
+                  <span class="th hj-t72"><i class="i i-montering"></i></span>
+                  <div class="lb">
+                    <span class="lt">Montere IKEA-skap</span>
+                    <span class="lm">Nordre Ål · i dag etter 16</span>
+                    <div class="hj-lp"><b>ca. 500 kr</b><button class="{{n2.saveCls}}" onClick="{{n2.save}}" aria-label="{{n2.saveLabel}}" aria-pressed="{{n2.saved}}"><i class="i {{n2.heart}}"></i></button></div>
+                  </div>
+                </div>
+              </sc-if>
+              <sc-if value="{{n3.show}}" hint-placeholder-val="{{ true }}">
+                <div class="li hj-li">
+                  <a class="li-link" href="Oppdragsdetaljer.dc.html" aria-label="Bære inn ved til boden"></a>
+                  <a class="hj-th" href="Oppdragsdetaljer.dc.html" aria-label="Bilder av Bære inn ved til boden"><div data-picture-slot style="width: 72px; height: 72px; border-radius: 16px; background: #E6E5DF; display: grid; place-items: center; font: 500 12px/1 'Figtree', sans-serif; color: #575C6D">Bilde</div></a>
+                  <div class="lb">
+                    <span class="lt">Bære inn ved til boden</span>
+                    <span class="lm">Fåberg · i morgen</span>
+                    <div class="hj-lp"><b>ca. 300 kr</b><button class="{{n3.saveCls}}" onClick="{{n3.save}}" aria-label="{{n3.saveLabel}}" aria-pressed="{{n3.saved}}"><i class="i {{n3.heart}}"></i></button></div>
+                  </div>
+                </div>
+              </sc-if>
+              <sc-if value="{{n4.show}}" hint-placeholder-val="{{ true }}">
+                <div class="li hj-li">
+                  <a class="li-link" href="Oppdragsdetaljer.dc.html" aria-label="Sette opp ny ruter"></a>
+                  <span class="th hj-t72"><i class="i i-data"></i></span>
+                  <div class="lb">
+                    <span class="lt">Sette opp ny ruter</span>
+                    <span class="lm">Sentrum · denne uka</span>
+                    <div class="hj-lp"><b>ca. 350 kr</b><button class="{{n4.saveCls}}" onClick="{{n4.save}}" aria-label="{{n4.saveLabel}}" aria-pressed="{{n4.saved}}"><i class="i {{n4.heart}}"></i></button></div>
+                  </div>
+                </div>
+              </sc-if>
+          </div></div>
+        </sc-if>
+        <sc-if value="{{emptyNeed}}" hint-placeholder-val="{{ false }}">
+          <div class="empty" style="padding-top: 24px">
+            <div class="ei"><i class="i i-search"></i></div>
+            <h3 class="t-h3">Ingen {{catLower}} akkurat nå</h3>
+            <p class="t-small mute">Prøv en annen kategori.</p>
+            <button class="b b-white b-sm" onClick="{{resetCat}}" style="margin-top: 6px">Vis alle</button>
+          </div>
+        </sc-if>
+      </section>
+    </sc-if>
+
+    <sc-if value="{{isOffer}}" hint-placeholder-val="{{ false }}">
+      <section style="margin-top: 30px" aria-labelledby="h-o">
+        <div class="sec"><h2 id="h-o">Naboer som kan hjelpe</h2><a href="SeAlle.dc.html">11 naboer<i class="i i-right"></i></a></div>
+        <sc-if value="{{hasOffers}}" hint-placeholder-val="{{ true }}">
+          <div class="px"><div class="group">
+              <sc-if value="{{o1.show}}" hint-placeholder-val="{{ true }}">
+                <div class="li" style="padding: 16px">
+                  <a class="li-link" href="TjenesteDetaljer.dc.html" aria-label="Snømåking og strøing"></a>
+                  <span class="av s48 av-b">JL<span class="vb"><i class="i i-check"></i></span></span>
+                  <div class="lb">
+                    <span class="lt">Snømåking og strøing</span>
+                    <span class="lm">Jonas L. · Søre Ål</span>
+                    <div class="hj-lp"><span class="t-small" style="display: flex; gap: 10px"><b style="font-weight: 600">fra 300 kr</b><span class="stars mute" style="font-weight: 500"><i class="i i-star"></i>4,9</span></span><button class="{{o1.saveCls}}" onClick="{{o1.save}}" aria-label="{{o1.saveLabel}}" aria-pressed="{{o1.saved}}"><i class="i {{o1.heart}}"></i></button></div>
+                    <a class="hj-strip" href="TjenesteDetaljer.dc.html" aria-label="Bilder fra Jonas L."><div data-picture-slot style="width: 72px; height: 54px; border-radius: 10px; background: #E6E5DF; display: grid; place-items: center; font: 500 12px/1 'Figtree', sans-serif; color: #575C6D">Bilde</div><div data-picture-slot style="width: 72px; height: 54px; border-radius: 10px; background: #E6E5DF; display: grid; place-items: center; font: 500 12px/1 'Figtree', sans-serif; color: #575C6D">Bilde</div><div data-picture-slot style="width: 72px; height: 54px; border-radius: 10px; background: #E6E5DF; display: grid; place-items: center; font: 500 12px/1 'Figtree', sans-serif; color: #575C6D">Bilde</div></a>
+                  </div>
+                </div>
+              </sc-if>
+              <sc-if value="{{o2.show}}" hint-placeholder-val="{{ true }}">
+                <div class="li" style="padding: 16px">
+                  <a class="li-link" href="TjenesteDetaljer.dc.html" aria-label="Hjelp med PC og mobil"></a>
+                  <span class="av s48 av-f">SB<span class="vb"><i class="i i-check"></i></span></span>
+                  <div class="lb">
+                    <span class="lt">Hjelp med PC og mobil</span>
+                    <span class="lm">Sander B. · Sentrum</span>
+                    <div class="hj-lp"><span class="t-small" style="display: flex; gap: 10px"><b style="font-weight: 600">fra 250 kr</b><span class="stars mute" style="font-weight: 500"><i class="i i-star"></i>5,0</span></span><button class="{{o2.saveCls}}" onClick="{{o2.save}}" aria-label="{{o2.saveLabel}}" aria-pressed="{{o2.saved}}"><i class="i {{o2.heart}}"></i></button></div>
+                  </div>
+                </div>
+              </sc-if>
+              <sc-if value="{{o3.show}}" hint-placeholder-val="{{ true }}">
+                <div class="li" style="padding: 16px">
+                  <a class="li-link" href="TjenesteDetaljer.dc.html" aria-label="Hundelufting og kattepass"></a>
+                  <span class="av s48 av-g">NS<span class="vb"><i class="i i-check"></i></span></span>
+                  <div class="lb">
+                    <span class="lt">Hundelufting og kattepass</span>
+                    <span class="lm">Nora S. · Vingrom</span>
+                    <div class="hj-lp"><span class="t-small" style="display: flex; gap: 10px"><b style="font-weight: 600">etter avtale</b><span class="stars mute" style="font-weight: 500"><i class="i i-star"></i>4,7</span></span><button class="{{o3.saveCls}}" onClick="{{o3.save}}" aria-label="{{o3.saveLabel}}" aria-pressed="{{o3.saved}}"><i class="i {{o3.heart}}"></i></button></div>
+                  </div>
+                </div>
+              </sc-if>
+              <sc-if value="{{o4.show}}" hint-placeholder-val="{{ true }}">
+                <div class="li" style="padding: 16px">
+                  <a class="li-link" href="TjenesteDetaljer.dc.html" aria-label="Plenklipp og hekk"></a>
+                  <span class="av s48 av-a">TL<span class="vb"><i class="i i-check"></i></span></span>
+                  <div class="lb">
+                    <span class="lt">Plenklipp og hekk</span>
+                    <span class="lm">Thea L. · Nordre Ål</span>
+                    <div class="hj-lp"><span class="t-small" style="display: flex; gap: 10px"><b style="font-weight: 600">fra 300 kr</b><span class="stars mute" style="font-weight: 500"><i class="i i-star"></i>4,9</span></span><button class="{{o4.saveCls}}" onClick="{{o4.save}}" aria-label="{{o4.saveLabel}}" aria-pressed="{{o4.saved}}"><i class="i {{o4.heart}}"></i></button></div>
+                    <a class="hj-strip" href="TjenesteDetaljer.dc.html" aria-label="Bilder fra Thea L."><div data-picture-slot style="width: 72px; height: 54px; border-radius: 10px; background: #E6E5DF; display: grid; place-items: center; font: 500 12px/1 'Figtree', sans-serif; color: #575C6D">Bilde</div><div data-picture-slot style="width: 72px; height: 54px; border-radius: 10px; background: #E6E5DF; display: grid; place-items: center; font: 500 12px/1 'Figtree', sans-serif; color: #575C6D">Bilde</div></a>
+                  </div>
+                </div>
+              </sc-if>
+          </div></div>
+        </sc-if>
+        <sc-if value="{{emptyOffer}}" hint-placeholder-val="{{ false }}">
+          <div class="empty" style="padding-top: 24px">
+            <div class="ei"><i class="i i-hand"></i></div>
+            <h3 class="t-h3">Ingen tilbyr {{catLower}} ennå</h3>
+            <p class="t-small mute">Kan du det selv? Fortell naboene.</p>
+            <a class="b b-ink b-sm" href="LeggUtTilbyr.dc.html" style="margin-top: 6px">Tilby hjelp</a>
+          </div>
+        </sc-if>
+      </section>
+    </sc-if>
+
+    <p class="paynote px" style="margin-top: 22px"><i class="i i-shield"></i>Pris og betaling avtales direkte mellom dere. MinNabo håndterer ikke betaling.</p>
+    <div class="pad-tab"></div>
+  </div>
+
+
+  <sc-if value="{{area}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeArea}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-label="Hvor vil du se oppdrag?">
+      <div class="grab"></div>
+      <div class="sheet-h"><h2>Hvor vil du se oppdrag?</h2></div>
+      <div class="col gap8">
+        <sc-for list="{{reach}}" as="r" hint-placeholder-count="3">
+          <button class="{{r.cls}}" onClick="{{r.pick}}"><span class="{{r.rad}}"></span><span class="ob"><b>{{r.name}}</b><span>{{r.desc}}</span></span></button>
+        </sc-for>
+      </div>
+      <p class="t-cap mute" style="margin: 14px 2px 18px">Vi bruker bare kommunen – aldri adressen din.</p>
+      <button class="b b-ink b-full" onClick="{{closeArea}}">Vis oppdrag</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{toast}}" hint-placeholder-val="{{ false }}">
+    <div class="toast" role="status"><i class="i i-heartf"></i><span class="grow">{{toast}}</span><a href="Lagrede.dc.html">Se lagrede</a></div>
+  </sc-if>
+
+  <nav class="tabbar" aria-label="Hovedmeny">
+    <a href="Hjem.dc.html" class="on" aria-current="page"><span class="ti"><i class="i i-home"></i></span>Hjem</a>
+    <a href="Fellesskap.dc.html"><span class="ti"><i class="i i-users"></i></span>Fellesskap</a>
+    <a href="LeggUtValg.dc.html" aria-label="Legg ut"><span class="plus"><i class="i i-plus"></i></span></a>
+    <a href="Meldinger.dc.html" aria-label="Meldinger, 6 uleste"><span class="ti"><i class="i i-msg"></i><b class="bd">6</b></span>Meldinger</a>
+    <a href="Meg.dc.html"><span class="ti"><span class="me">MH</span></span>Meg</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { kind: 'need', cat: 'alle', saved: { n2: true }, toast: '', area: false, reach: 1 }; }
+  componentWillUnmount() { clearTimeout(this._t); }
+  save(id) {
+    const saved = { ...this.state.saved, [id]: !this.state.saved[id] };
+    this.setState({ saved, toast: saved[id] ? 'Lagret' : '' });
+    clearTimeout(this._t); this._t = setTimeout(() => this.setState({ toast: '' }), 2600);
+  }
+  renderVals() {
+    const s = this.state, need = s.kind === 'need';
+    const C = [['alle', 'Alle'], ['snomaking', 'Snømåking'], ['hage', 'Hage'], ['flytting', 'Flytting'], ['montering', 'Montering'], ['dyrepass', 'Dyrepass'], ['data', 'Datahjelp']];
+    const sv = (l) => ({ ...l, saved: s.saved[l.id] ? 'true' : 'false', saveCls: s.saved[l.id] ? 'save on' : 'save', heart: s.saved[l.id] ? 'i-heartf' : 'i-heart', saveLabel: s.saved[l.id] ? 'Fjern fra lagrede' : 'Lagre', save: () => this.save(l.id) });
+    const show = (cat) => s.cat === 'alle' || cat === s.cat;
+    const UC = { u1: 'snomaking', u2: 'dyrepass', u3: 'handling' };
+    const NC = { n1: 'flytting', n2: 'montering', n3: 'ved', n4: 'data' };
+    const OC = { o1: 'snomaking', o2: 'data', o3: 'dyrepass', o4: 'hage' };
+    const rows = {};
+    Object.keys(UC).forEach((id) => { rows[id] = { show: show(UC[id]) }; });
+    Object.keys(NC).concat(Object.keys(OC)).forEach((id) => { rows[id] = { show: show(NC[id] || OC[id]), ...sv({ id }) }; });
+    const nU = Object.keys(UC).filter((id) => rows[id].show).length;
+    const nN = Object.keys(NC).filter((id) => rows[id].show).length;
+    const nO = Object.keys(OC).filter((id) => rows[id].show).length;
+    const R = [['Bare min kommune', 'Kun Lillehammer'], ['Nabokommuner', 'Lillehammer og kommunene rundt'], ['Hele Innlandet', 'Alle kommuner i fylket']];
+    const catLabel = (C.find((c) => c[0] === s.cat) || C[0])[1];
+    return {
+      isNeed: need, isOffer: !need,
+      needCls: need ? 'on' : '', offerCls: need ? '' : 'on', needSel: need ? 'true' : 'false', offerSel: need ? 'false' : 'true',
+      showNeed: () => this.setState({ kind: 'need' }), showOffer: () => this.setState({ kind: 'offer' }),
+      searchPh: need ? 'Søk etter oppdrag' : 'Søk etter en nabo som kan hjelpe',
+      cats: C.map(([id, label]) => ({ label, on: s.cat === id ? 'true' : 'false', cls: s.cat === id ? 'chip on' : 'chip', pick: () => this.setState({ cat: id }) })),
+      ...rows,
+      hasUrgent: nU > 0, hasList: nN > 0, hasOffers: nO > 0,
+      emptyNeed: need && !nN, emptyOffer: !need && !nO,
+      catLower: catLabel.toLowerCase(), resetCat: () => this.setState({ cat: 'alle' }),
+      area: s.area, openArea: () => this.setState({ area: true }), closeArea: () => this.setState({ area: false }),
+      reach: R.map(([name, desc], i) => ({ name, desc, cls: s.reach === i ? 'opt on' : 'opt', rad: s.reach === i ? 'rad on' : 'rad', pick: () => this.setState({ reach: i }) })),
+      toast: s.toast,
+    };
+  }
+}
+</script>
+</body>
+</html>

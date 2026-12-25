@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>MinNabo 2027 – Ungdomskonto</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mn27.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&amp;family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E6E6E1}
+a{color:#0A1740}a:hover{color:#065C8F}
+.uk-row{display:flex;align-items:center;gap:14px;min-height:54px;padding:10px 18px;font:500 15.5px/1.35 var(--fb);color:var(--ink)}
+.uk-row + .uk-row{box-shadow:inset 0 1px 0 var(--line2)}
+.uk-ok{width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--lime);display:grid;place-items:center;flex:none}
+.uk-ok .i{width:12px;height:12px}
+.uk-row.lock{color:var(--ink2)}
+.uk-locked{background:var(--fill);box-shadow:none}
+.uk-locked .uk-row + .uk-row{box-shadow:inset 0 1px 0 rgba(10,23,64,.06)}
+.uk-row.lock > .i{width:19px;height:19px;color:var(--mute);margin:0 2px}
+.uk-code{font:700 38px/1 var(--fd);letter-spacing:.1em;color:var(--ink);font-variant-numeric:tabular-nums}
+.uk-done{width:56px;height:56px;border-radius:50%;background:var(--ink);color:var(--lime);display:grid;place-items:center}
+.uk-done .i{width:26px;height:26px}
+.uk-spin{width:18px;height:18px;border-radius:50%;border:2.5px solid rgba(255,255,255,.3);border-top-color:#fff;flex:none}
+.uk-spin.d{border-color:rgba(10,23,64,.18);border-top-color:var(--ink)}
+.uk-num{width:28px;height:28px;border-radius:50%;background:var(--fill);display:grid;place-items:center;font:600 13px/1 var(--fb);flex:none}
+.uk-ib{width:44px;height:44px;margin:-12px -10px -12px 0}
+</style>
+</helmet>
+<div class="phone" style="width: 390px; height: 844px">
+  <div class="scroll">
+    <div class="wz-top">
+      <sc-if value="{{isStep1}}" hint-placeholder-val="{{ true }}">
+        <a class="ib" href="LoggInn.dc.html" aria-label="Tilbake"><i class="i i-back"></i></a>
+      </sc-if>
+      <sc-if value="{{notStep1}}" hint-placeholder-val="{{ false }}">
+        <button class="ib" onClick="{{back}}" aria-label="Tilbake"><i class="i i-back"></i></button>
+      </sc-if>
+      <span class="t-label">{{stepLabel}}</span>
+      <span style="width: 44px"></span>
+    </div>
+    <div class="wz-prog" aria-hidden="true"><i style="width: 33%; {{progW}}"></i></div>
+
+    <!-- STEP 1 -->
+    <sc-if value="{{isStep1}}" hint-placeholder-val="{{ true }}">
+      <div class="au">
+        <h1 class="t-h1 px" style="margin-top: 28px">Hei, Emil</h1>
+        <p class="t-body mute px" style="margin-top: 8px">Du er 16, så du får en ungdomskonto.</p>
+        <p class="t-cap mute px" style="margin-top: 12px; display: flex; align-items: center; gap: 6px"><i class="i i-shield s16" style="color: #0A1740"></i>Alder bekreftet med Vipps</p>
+
+        <section style="margin-top: 30px" aria-labelledby="uk-can">
+          <div class="sec"><h2 id="uk-can">Du kan</h2></div>
+          <div class="px"><ul class="group" style="list-style: none; margin: 0; padding: 0">
+            <li class="uk-row"><span class="uk-ok"><i class="i i-check"></i></span>Gi tilbud på oppdrag</li>
+            <li class="uk-row"><span class="uk-ok"><i class="i i-check"></i></span>Tilby hjelp selv</li>
+            <li class="uk-row"><span class="uk-ok"><i class="i i-check"></i></span>Chatte om tilbudene dine</li>
+            <li class="uk-row"><span class="uk-ok"><i class="i i-check"></i></span>Bruke Fellesskap og Utlån</li>
+          </ul></div>
+        </section>
+
+        <section style="margin-top: 30px" aria-labelledby="uk-no">
+          <div class="sec"><h2 id="uk-no">Låst til 18</h2></div>
+          <div class="px"><ul class="group uk-locked" style="list-style: none; margin: 0; padding: 0">
+            <li class="uk-row lock"><i class="i i-lock"></i>Legge ut oppdrag</li>
+            <li class="uk-row lock"><i class="i i-lock"></i>Se andre hjelpere</li>
+            <li class="uk-row lock"><i class="i i-lock"></i>Starte samtaler selv</li>
+            <li class="uk-row lock"><i class="i i-lock"></i>Nabolag og bedriftskonto</li>
+          </ul></div>
+        </section>
+
+        <div class="px" style="margin-top: 14px">
+          <button class="tlink" onClick="{{openInfo}}" style="text-decoration: none; color: #63687A; font-weight: 500; gap: 8px"><i class="i i-info s18"></i>Les mer om ungdomskonto</button>
+        </div>
+      </div>
+    </sc-if>
+
+    <!-- STEP 2 -->
+    <sc-if value="{{isStep2}}" hint-placeholder-val="{{ false }}">
+      <div class="slideL">
+        <h1 class="t-h1 px" style="margin-top: 28px">Godta vilkårene</h1>
+        <p class="t-body mute px" style="margin-top: 8px">Kryss av alle tre for å fortsette.</p>
+        <div class="px" role="group" aria-label="Vilkår" style="margin-top: 26px; display: flex; flex-direction: column; gap: 10px">
+          <sc-for list="{{checks}}" as="c" hint-placeholder-count="3">
+            <button class="{{c.cls}}" role="checkbox" aria-checked="{{c.pressed}}" onClick="{{c.toggle}}">
+              <span class="{{c.chk}}"><i class="i i-check"></i></span>
+              <span class="ob"><b>{{c.label}}</b></span>
+            </button>
+          </sc-for>
+        </div>
+        <sc-if value="{{err}}" hint-placeholder-val="{{ false }}">
+          <p class="fld px" style="margin-top: 12px"><span class="err" role="alert"><i class="i i-alert s16"></i>Kryss av alle tre for å opprette kontoen.</span></p>
+        </sc-if>
+        <div class="px" style="margin-top: 14px; display: flex; gap: 22px">
+          <a class="tlink" href="Vilkar.dc.html">Vilkår</a>
+          <a class="tlink" href="Personvern.dc.html">Personvern</a>
+        </div>
+        <p class="t-cap mute px" style="margin-top: 18px">Du må være minst 15 år. Foresatte trenger ikke samtykke.</p>
+      </div>
+    </sc-if>
+
+    <!-- STEP 3 -->
+    <sc-if value="{{isStep3}}" hint-placeholder-val="{{ false }}">
+      <div class="slideL">
+        <div class="px" style="margin-top: 30px"><span class="uk-done as"><i class="i i-check"></i></span></div>
+        <h1 class="t-h1 px" style="margin-top: 20px">Kontoen er klar</h1>
+        <p class="t-body mute px" style="margin-top: 8px">Skal en forelder få beskjed om avtaler?</p>
+
+        <div class="px" style="margin-top: 28px">
+          <div class="card" style="display: flex; flex-direction: column; gap: 16px">
+            <div class="row-c" style="gap: 14px">
+              <span class="th s40"><i class="i i-key"></i></span>
+              <div class="grow"><div class="t-title">Kode til en forelder</div><div class="t-small mute" style="margin-top: 2px">Frivillig · kan gjøres senere</div></div>
+              <button class="ib uk-ib" onClick="{{openHow}}" aria-label="Slik fungerer koden"><i class="i i-info"></i></button>
+            </div>
+            <sc-if value="{{code}}" hint-placeholder-val="{{ false }}">
+              <div class="as" role="group" aria-label="Koden din er K 7 P 2 4 9. Gjelder i 7 dager." style="display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 20px 12px; border-radius: 16px; background: #F0F0EC">
+                <span class="uk-code" aria-hidden="true">K7P 249</span>
+                <span class="t-cap mute">Gjelder i 7 dager</span>
+              </div>
+              <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+                <button class="b b-fill b-sm" onClick="{{copy}}"><i class="i i-copy"></i>Kopier</button>
+                <button class="b b-white b-sm" onClick="{{makeCode}}" aria-busy="{{codeBusyAttr}}">
+                  <sc-if value="{{codeBusy}}" hint-placeholder-val="{{ false }}"><span class="uk-spin d spin"></span></sc-if>
+                  Ny kode
+                </button>
+              </div>
+            </sc-if>
+            <sc-if value="{{noCode}}" hint-placeholder-val="{{ true }}">
+              <button class="b b-fill b-full" onClick="{{makeCode}}" aria-busy="{{codeBusyAttr}}">
+                <sc-if value="{{codeBusy}}" hint-placeholder-val="{{ false }}"><span class="uk-spin d spin"></span></sc-if>
+                {{codeBtnLabel}}
+              </button>
+            </sc-if>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+    <div class="pad-bar"></div>
+  </div>
+
+  <footer class="wz-foot">
+    <sc-if value="{{isStep1}}" hint-placeholder-val="{{ true }}">
+      <a class="tlink" href="LoggInn.dc.html" style="text-decoration: none; font-weight: 500; color: #63687A">Avbryt</a>
+      <button class="b b-ink" onClick="{{next}}" style="min-width: 150px">Neste<i class="i i-arrow"></i></button>
+    </sc-if>
+    <sc-if value="{{isStep2}}" hint-placeholder-val="{{ false }}">
+      <button class="tlink" onClick="{{back}}" style="text-decoration: none; font-weight: 500; color: #63687A">Tilbake</button>
+      <button class="b b-ink" onClick="{{create}}" aria-busy="{{busyAttr}}" style="min-width: 190px">
+        <sc-if value="{{busy}}" hint-placeholder-val="{{ false }}"><span class="uk-spin spin"></span></sc-if>
+        {{createLabel}}
+      </button>
+    </sc-if>
+    <sc-if value="{{isStep3}}" hint-placeholder-val="{{ false }}">
+      <sc-if value="{{noCode}}" hint-placeholder-val="{{ true }}"><a class="tlink" href="UngHjem.dc.html" style="text-decoration: none; font-weight: 500; color: #63687A">Hopp over</a></sc-if>
+      <sc-if value="{{code}}" hint-placeholder-val="{{ false }}"><span></span></sc-if>
+      <a class="b b-ink" href="UngHjem.dc.html" style="min-width: 170px">Finn oppdrag<i class="i i-arrow"></i></a>
+    </sc-if>
+  </footer>
+
+  <sc-if value="{{toast}}" hint-placeholder-val="{{ false }}">
+    <div class="toast" role="status" style="bottom: 104px"><i class="i i-check"></i><span class="grow">{{toast}}</span></div>
+  </sc-if>
+
+  <!-- info sheet -->
+  <sc-if value="{{info}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeSheet}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-label="Om ungdomskonto">
+      <div class="grab"></div>
+      <div class="sheet-h"><h2>Om ungdomskonto</h2></div>
+      <ul style="list-style: none; margin: 0; padding: 0">
+        <li class="uk-row" style="padding: 10px 0"><i class="i i-eye" style="color: #63687A"></i>Naboer ser at tilbudet er fra en ungdomskonto.</li>
+        <li class="uk-row" style="padding: 10px 0"><i class="i i-staro" style="color: #63687A"></i>MinNabo sjekker vurderinger før de vises.</li>
+        <li class="uk-row" style="padding: 10px 0"><i class="i i-package" style="color: #63687A"></i>Du kan låne av naboer og låne ut én ting.</li>
+        <li class="uk-row" style="padding: 10px 0"><i class="i i-bookmark" style="color: #63687A"></i>Du kan lagre søk og få varsel.</li>
+        <li class="uk-row" style="padding: 10px 0"><i class="i i-cal" style="color: #63687A"></i>Kontoen blir vanlig når du fyller 18.</li>
+      </ul>
+      <button class="b b-ink b-full" onClick="{{closeSheet}}" style="margin-top: 18px">Skjønner</button>
+    </div>
+  </sc-if>
+
+  <!-- how the code works -->
+  <sc-if value="{{how}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeSheet}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-label="Slik fungerer koden">
+      <div class="grab"></div>
+      <div class="sheet-h"><h2>Slik fungerer koden</h2></div>
+      <ol style="list-style: none; margin: 0; padding: 0">
+        <li class="uk-row" style="padding: 10px 0"><span class="uk-num">1</span>Lag en kode her</li>
+        <li class="uk-row" style="padding: 10px 0"><span class="uk-num">2</span>Gi den til en forelder</li>
+        <li class="uk-row" style="padding: 10px 0"><span class="uk-num">3</span>De skriver den inn under Meg → Ungdom jeg følger</li>
+      </ol>
+      <p class="t-small mute" style="margin-top: 14px">De ser hvem avtalen er med og når. Ikke samtalene dine.</p>
+      <button class="b b-ink b-full" onClick="{{closeSheet}}" style="margin-top: 20px">Skjønner</button>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { step: 1, c: [false, false, false], err: false, busy: false, code: false, codeBusy: false, info: false, how: false, toast: '' }; }
+  componentWillUnmount() { clearTimeout(this._b); clearTimeout(this._c); clearTimeout(this._t); }
+  flash(m) { clearTimeout(this._t); this.setState({ toast: m }); this._t = setTimeout(() => this.setState({ toast: '' }), 2400); }
+  renderVals() {
+    const s = this.state, all = s.c.every(Boolean);
+    const L = ['Jeg godtar vilkårene', 'Jeg har lest om personvern', 'Jeg forstår hva kontoen kan'];
+    return {
+      isStep1: s.step === 1, notStep1: s.step !== 1, isStep2: s.step === 2, isStep3: s.step === 3,
+      stepLabel: 'Steg ' + s.step + ' av 3',
+      progW: 'width: ' + Math.round((s.step / 3) * 100) + '%',
+      checks: L.map((label, i) => ({
+        label, pressed: s.c[i] ? 'true' : 'false',
+        cls: 'opt' + (s.c[i] ? ' on' : ''), chk: 'chk' + (s.c[i] ? ' on' : ''),
+        toggle: () => { const c = this.state.c.slice(); c[i] = !c[i]; this.setState({ c, err: false }); },
+      })),
+      err: s.err,
+      busy: s.busy, busyAttr: s.busy ? 'true' : 'false', createLabel: s.busy ? 'Oppretter …' : 'Opprett konto',
+      next: () => this.setState({ step: 2 }),
+      back: () => this.setState({ step: Math.max(1, s.step - 1), err: false }),
+      create: () => {
+        if (s.busy) return;
+        if (!all) { this.setState({ err: true }); return; }
+        this.setState({ busy: true });
+        this._b = setTimeout(() => this.setState({ busy: false, step: 3 }), 1100);
+      },
+      code: s.code, noCode: !s.code,
+      codeBusy: s.codeBusy, codeBusyAttr: s.codeBusy ? 'true' : 'false',
+      codeBtnLabel: s.codeBusy ? 'Lager kode …' : 'Lag kode',
+      makeCode: () => {
+        if (s.codeBusy) return;
+        const had = s.code;
+        this.setState({ codeBusy: true });
+        this._c = setTimeout(() => { this.setState({ codeBusy: false, code: true }); if (had) this.flash('Ny kode laget'); }, 900);
+      },
+      copy: () => this.flash('Koden er kopiert'),
+      info: s.info, how: s.how,
+      openInfo: () => this.setState({ info: true }), openHow: () => this.setState({ how: true }),
+      closeSheet: () => this.setState({ info: false, how: false }),
+      toast: s.toast,
+    };
+  }
+}
+</script>
+</body>
+</html>

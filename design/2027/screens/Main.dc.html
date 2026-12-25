@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>MinNabo 2027 – Velkommen</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mn27.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&amp;family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E6E6E1}
+/* ---- story frame ---- */
+.st-bars{position:absolute;left:20px;right:20px;top:44px;display:flex;gap:6px;z-index:6}
+.st-bar{flex:1;height:24px;display:flex;align-items:center}
+.st-bar .trk{display:block;width:100%;height:3px;border-radius:2px;background:rgba(10,23,64,.12);overflow:hidden}
+.st-bar i{display:block;height:100%;background:var(--ink);border-radius:2px;transition:width .12s linear}
+.st-top{position:absolute;left:20px;right:12px;top:66px;height:52px;display:flex;align-items:center;justify-content:space-between;z-index:5}
+.st-logo{display:flex;align-items:center;gap:9px;font:700 19px/1 var(--fd);letter-spacing:-.03em;color:var(--ink)}
+.st-logo img{width:32px;height:32px;border-radius:9px;background:#fff;padding:3px;box-sizing:border-box;box-shadow:0 0 0 1px var(--line)}
+.st-view{position:absolute;left:0;right:0;top:124px;height:566px;overflow:hidden}
+.st-track{display:flex;height:100%;transition:transform .55s var(--ease);will-change:transform}
+.st-track.drag{transition:none}
+.st-slide{flex:none;width:390px;height:100%;padding:0 20px;box-sizing:border-box;position:relative}
+.st-stage{position:relative;height:400px;border-radius:32px;overflow:hidden;user-select:none;-webkit-user-select:none}
+.st-stage.navy{background:var(--ink)}
+.st-stage.lime{background:var(--lime)}
+.st-stage.paper{background:#ECEDE7}
+.st-tap{position:absolute;top:0;bottom:0;z-index:4;border:0;background:transparent;padding:0;cursor:pointer}
+.st-tap.l{left:0;width:34%}.st-tap.r{right:0;width:66%}
+.st-tap:focus-visible{outline:2px solid var(--ink);outline-offset:-4px;border-radius:32px}
+.st-copy{padding:26px 4px 0}
+.st-copy h1{font:700 35px/1.03 var(--fd);letter-spacing:-.04em;color:var(--ink);text-wrap:balance}
+.st-copy p{margin-top:12px;font:400 16.5px/1.45 var(--fb);color:var(--mute);max-width:330px;text-wrap:pretty}
+.st-foot{position:absolute;left:0;right:0;bottom:0;padding:0 20px 26px;display:flex;flex-direction:column;align-items:center;z-index:5}
+.st-foot .b-vipps{height:56px;font-size:16.5px}
+.phone a.st-vp,.phone a.st-vp:hover{color:#fff}
+.st-young{min-height:44px;display:inline-flex;align-items:center;gap:4px;margin-top:4px;font:600 15px/1 var(--fb);color:var(--ink);text-decoration:none}
+.st-legal{font:400 12.5px/1.5 var(--fb);color:var(--mute);text-align:center}
+.st-legal a{color:var(--ink);text-underline-offset:2px}
+
+/* ---- staged entrance: children with .e animate when the slide is active ---- */
+.st-slide .e{opacity:0;transform:translateY(14px)}
+.st-slide.on .e{animation:stIn .6s var(--ease) both}
+.st-slide.on .e1{animation-delay:.12s}.st-slide.on .e2{animation-delay:.5s}.st-slide.on .e3{animation-delay:.95s}.st-slide.on .e4{animation-delay:1.4s}.st-slide.on .e5{animation-delay:1.85s}
+@keyframes stIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.st-slide.on .pop{animation:stPop .5s var(--spring) 1.3s both}
+@keyframes stPop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){.st-slide .e{opacity:1;transform:none}.st-slide.on .e,.st-slide.on .pop{animation:none}.st-track{transition:none}}
+
+/* slide 1 – offers */
+.s1-job{position:absolute;left:20px;right:20px;top:24px;background:#fff;border-radius:22px;padding:16px;display:flex;gap:14px;align-items:center;box-shadow:0 18px 40px -16px rgba(0,0,0,.5)}
+.s1-job .th{width:48px;height:48px;border-radius:14px}
+.s1-job b{display:block;font:600 16.5px/1.25 var(--fb);color:var(--ink);letter-spacing:-.01em}
+.s1-job small{display:block;margin-top:3px;font:400 13.5px/1.3 var(--fb);color:var(--mute)}
+.s1-job .pr{margin-left:auto;text-align:right;font:700 17px/1 var(--fd);color:var(--ink);letter-spacing:-.02em;white-space:nowrap}
+.s1-lab{position:absolute;left:24px;top:132px;display:flex;align-items:center;gap:8px;font:600 13px/1 var(--fb);color:rgba(255,255,255,.72);letter-spacing:.01em}
+.s1-lab .n{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--lime);color:var(--ink);font:700 12.5px/1 var(--fb)}
+.s1-offers{position:absolute;left:20px;right:20px;top:168px;display:flex;flex-direction:column;gap:8px}
+.s1-of{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.s1-of .av{margin:0;box-shadow:none;width:38px;height:38px;font-size:13px}
+.s1-of .nm{flex:1;min-width:0}
+.s1-of .nm b{display:block;font:600 15px/1.2 var(--fb);color:#fff}
+.s1-of .nm span{display:flex;align-items:center;gap:4px;margin-top:3px;font:400 13px/1 var(--fb);color:rgba(255,255,255,.66)}
+.s1-of .nm .i{width:13px;height:13px;color:var(--lime)}
+.s1-of .p{font:700 16px/1 var(--fd);color:#fff;letter-spacing:-.02em}
+.s1-of.best{background:#fff;box-shadow:none}
+.s1-of.best .nm b,.s1-of.best .p{color:var(--ink)}
+.s1-of.best .nm span{color:var(--mute)}
+.s1-of.best .nm .i{color:var(--ink)}
+.s1-of .vb{position:absolute;right:-3px;bottom:-3px;width:16px;height:16px;border-radius:50%;background:var(--ink);color:var(--lime);display:grid;place-items:center;box-shadow:0 0 0 2px #fff}
+.s1-of .vb .i{width:10px;height:10px}
+.s1-of.dim{background:rgba(255,255,255,.05)}
+.s1-of.dim .nm b,.s1-of.dim .p{color:rgba(255,255,255,.7)}
+
+/* slide 2 – chat + agreement */
+.s2-msgs{position:absolute;left:20px;right:20px;top:28px;display:flex;flex-direction:column;gap:8px}
+.s2-in{display:flex;align-items:flex-end;gap:8px}
+.s2-in .av{margin:0;width:30px;height:30px;font-size:11px;box-shadow:none;background:#fff;color:var(--ink)}
+.s2-b{max-width:236px;padding:11px 15px;border-radius:20px;font:500 15px/1.35 var(--fb)}
+.s2-in .s2-b{background:#fff;color:var(--ink);border-bottom-left-radius:6px}
+.s2-out{align-self:flex-end;background:var(--ink);color:#fff;border-bottom-right-radius:6px;display:flex;align-items:flex-end;gap:8px}
+.s2-out small{display:inline-flex;align-items:center;gap:2px;font:500 11px/1 var(--fb);color:rgba(255,255,255,.6);white-space:nowrap;margin-bottom:1px}
+.s2-out small .i{width:14px;height:14px;color:var(--lime)}
+.s2-deal{position:absolute;left:20px;right:20px;top:146px;background:#fff;border-radius:22px;padding:16px;box-shadow:0 18px 40px -18px rgba(10,23,64,.45)}
+.s2-dh{display:flex;align-items:center;gap:12px}
+.s2-ok{width:40px;height:40px;border-radius:50%;background:var(--ink);color:var(--lime);display:grid;place-items:center;flex:none}
+.s2-ok .i{width:20px;height:20px}
+.s2-dh b{display:block;font:600 16px/1.2 var(--fb);color:var(--ink)}
+.s2-dh small{display:block;margin-top:3px;font:400 13.5px/1.2 var(--fb);color:var(--mute)}
+.s2-dm{display:flex;gap:8px;margin-top:14px}
+.s2-dm span{flex:1;display:flex;flex-direction:column;gap:5px;padding:10px 12px;border-radius:14px;background:var(--bg);font:400 12px/1 var(--fb);color:var(--mute)}
+.s2-dm span b{font:600 14.5px/1.1 var(--fb);color:var(--ink);white-space:nowrap}
+.s2-earn{position:absolute;left:20px;bottom:20px;display:inline-flex;align-items:center;gap:10px;height:44px;padding:0 16px 0 8px;border-radius:22px;background:var(--ink);color:#fff;font:500 14px/1 var(--fb)}
+.s2-earn .u{width:28px;height:28px;border-radius:50%;background:var(--lime);color:var(--ink);display:grid;place-items:center}
+.s2-earn .u .i{width:16px;height:16px}
+.s2-earn b{font:700 15px/1 var(--fd);letter-spacing:-.01em}
+
+/* slide 3 – map + verified profile */
+.s3-map{position:absolute;inset:0}
+.s3-map .road{position:absolute;background:#fff}
+.s3-map .water{position:absolute;background:#DCE6EA}
+.s3-map .park{position:absolute;background:#E2E8D9;border-radius:24px}
+.s3-zone{position:absolute;left:50%;top:146px;width:168px;height:168px;margin:-84px 0 0 -84px;border-radius:50%;background:rgba(184,238,60,.32);box-shadow:inset 0 0 0 1.5px rgba(10,23,64,.28)}
+.st-slide.on .s3-zone{animation:zoneIn 1s var(--ease) .15s both}
+@keyframes zoneIn{from{opacity:0;transform:scale(.55)}to{opacity:1;transform:none}}
+.s3-zone::after{content:"";position:absolute;inset:-14px;border-radius:50%;box-shadow:inset 0 0 0 1.5px rgba(10,23,64,.14);animation:zonePulse 3s ease-out 1.2s infinite}
+@keyframes zonePulse{0%{transform:scale(.9);opacity:1}100%{transform:scale(1.25);opacity:0}}
+.s3-zl{position:absolute;left:50%;top:130px;margin-left:-62px;width:124px;justify-content:center;height:32px;border-radius:16px;background:#fff;display:inline-flex;align-items:center;gap:6px;font:600 13.5px/1 var(--fb);color:var(--ink);box-shadow:var(--sh-2);white-space:nowrap}
+.s3-zl .i{width:15px;height:15px}
+.s3-chip{position:absolute;left:16px;top:16px;height:30px;padding:0 12px;border-radius:15px;background:rgba(255,255,255,.92);display:inline-flex;align-items:center;gap:6px;font:500 12.5px/1 var(--fb);color:var(--ink2)}
+.s3-chip .i{width:15px;height:15px}
+.s3-card{position:absolute;left:16px;right:16px;bottom:16px;background:#fff;border-radius:22px;padding:14px 16px;box-shadow:0 18px 40px -16px rgba(10,23,64,.35)}
+.s3-ch{display:flex;align-items:center;gap:12px}
+.s3-ch .av{margin:0;width:46px;height:46px;font-size:15px;box-shadow:none}
+.s3-ch .vb{position:absolute;right:-2px;bottom:-2px;width:18px;height:18px;border-radius:50%;background:var(--ink);color:var(--lime);display:grid;place-items:center;box-shadow:0 0 0 2px #fff}
+.s3-ch .vb .i{width:11px;height:11px}
+.s3-ch b{display:block;font:600 16px/1.2 var(--fb);color:var(--ink)}
+.s3-ch small{display:flex;align-items:center;gap:5px;margin-top:3px;font:400 13.5px/1.2 var(--fb);color:var(--mute)}
+.s3-ch small .i{width:14px;height:14px;color:var(--ink)}
+.s3-ch .rt{margin-left:auto;display:inline-flex;align-items:center;gap:4px;font:700 15px/1 var(--fd);color:var(--ink)}
+.s3-ch .rt .i{width:14px;height:14px}
+.s3-lock{display:flex;align-items:center;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line2);font:500 13.5px/1.3 var(--fb);color:var(--ink2)}
+.s3-lock .i{width:16px;height:16px;color:var(--ink)}
+</style>
+</helmet>
+<div class="phone" style="width: 390px; height: 844px">
+  <div class="st-bars" role="img" aria-label="{{barsLabel}}">
+    <sc-for list="{{bars}}" as="b" hint-placeholder-count="3">
+      <span class="st-bar"><span class="trk"><i style="width: 0%; {{b.w}}"></i></span></span>
+    </sc-for>
+  </div>
+  <div class="st-top">
+    <span class="st-logo"><img src="../assets/minnabo-mark.png" alt="">MinNabo</span>
+    <button class="ib" onClick="{{togglePlay}}" aria-label="{{playLabel}}"><i class="i {{playIcon}}" style="width: 20px; height: 20px"></i></button>
+  </div>
+
+  <div class="st-view">
+    <div class="{{trackCls}}" style="transform: translateX(0px); {{trackStyle}}" onPointerDown="{{down}}" onPointerMove="{{move}}" onPointerUp="{{up}}" onPointerCancel="{{cancel}}">
+
+      <!-- 1 · Få hjelp -->
+      <section class="{{c1}}" aria-hidden="{{h1}}" aria-label="Side 1 av 3">
+        <div class="st-stage navy">
+          <div class="s1-job e e1">
+            <span class="th"><i class="i i-snomaking"></i></span>
+            <div style="min-width: 0"><b>Måke innkjørsel</b><small>Nordre Ål · i morgen</small></div>
+            <span class="pr">ca. 400 kr</span>
+          </div>
+          <p class="s1-lab e e2"><span class="n">3</span>tilbud fra naboer</p>
+          <div class="s1-offers">
+            <div class="s1-of best e e3">
+              <span class="av av-b" style="position: relative">JL<span class="vb"><i class="i i-check"></i></span></span>
+              <span class="nm"><b>Jonas Lie</b><span><i class="i i-star"></i>4,9 · 38 jobber</span></span>
+              <span class="p">350 kr</span>
+            </div>
+            <div class="s1-of e e4">
+              <span class="av av-a" style="position: relative">TL<span class="vb"><i class="i i-check"></i></span></span>
+              <span class="nm"><b>Thea Lund</b><span><i class="i i-star"></i>4,8 · 52 jobber</span></span>
+              <span class="p">400 kr</span>
+            </div>
+            <div class="s1-of dim e e5">
+              <span class="av av-c" style="position: relative">SB<span class="vb"><i class="i i-check"></i></span></span>
+              <span class="nm"><b>Sander Berg</b><span><i class="i i-star"></i>4,6 · 2 jobber</span></span>
+              <span class="p">380 kr</span>
+            </div>
+          </div>
+          <button class="st-tap l" onClick="{{prev}}" aria-label="Forrige" tabindex="{{ta1}}"></button>
+          <button class="st-tap r" onClick="{{next}}" aria-label="Neste" tabindex="{{ta1}}"></button>
+        </div>
+        <div class="st-copy">
+          <h1>Få hjelp av naboen.</h1>
+          <p>Legg ut det du trenger. Naboer i nærheten sender tilbud.</p>
+        </div>
+      </section>
+
+      <!-- 2 · Hjelp og tjen -->
+      <section class="{{c2}}" aria-hidden="{{h2}}" aria-label="Side 2 av 3">
+        <div class="st-stage lime">
+          <div class="s2-msgs">
+            <div class="s2-in e e1"><span class="av">KH</span><span class="s2-b">Kan du måke i morgen tidlig?</span></div>
+            <div class="s2-b s2-out e e2"><span>Ja! Jeg kommer kl. 07.</span><small>07:42<i class="i i-checks"></i></small></div>
+          </div>
+          <div class="s2-deal e e3">
+            <div class="s2-dh">
+              <span class="s2-ok pop"><i class="i i-check"></i></span>
+              <div><b>Avtalt med Kari</b><small>Måke innkjørselen</small></div>
+            </div>
+            <div class="s2-dm">
+              <span>Når<b>Lør kl. 07</b></span>
+              <span>Hvor<b>Nordre Ål</b></span>
+              <span>Pris<b>ca. 400 kr</b></span>
+            </div>
+          </div>
+          <div class="s2-earn e e4"><span class="u"><i class="i i-chart"></i></span>Avtalt i år <b>7 750 kr</b></div>
+          <button class="st-tap l" onClick="{{prev}}" aria-label="Forrige" tabindex="{{ta2}}"></button>
+          <button class="st-tap r" onClick="{{next}}" aria-label="Neste" tabindex="{{ta2}}"></button>
+        </div>
+        <div class="st-copy">
+          <h1>Hjelp til, og tjen litt.</h1>
+          <p>Svar på oppdrag eller tilby det du er god på. Dere avtaler pris selv.</p>
+        </div>
+      </section>
+
+      <!-- 3 · Trygt -->
+      <section class="{{c3}}" aria-hidden="{{h3}}" aria-label="Side 3 av 3">
+        <div class="st-stage paper">
+          <div class="s3-map" aria-hidden="true">
+            <span class="water" style="left: -30px; top: 210px; width: 220px; height: 120px; border-radius: 70px"></span>
+            <span class="water" style="left: 70px; top: -20px; width: 40px; height: 220px; border-radius: 22px; transform: rotate(-22deg)"></span>
+            <span class="park" style="left: 250px; top: 40px; width: 110px; height: 60px"></span>
+            <span class="park" style="left: 20px; top: 70px; width: 70px; height: 40px"></span>
+            <span class="road" style="left: 0; right: 0; top: 96px; height: 7px"></span>
+            <span class="road" style="left: 232px; top: 0; bottom: 0; width: 7px"></span>
+            <span class="road" style="left: 120px; top: 170px; width: 320px; height: 6px; transform: rotate(-12deg)"></span>
+            <span class="road" style="left: 40px; top: 0; height: 200px; width: 5px; transform: rotate(18deg)"></span>
+          </div>
+          <span class="s3-zone"></span>
+          <span class="s3-zl e e2"><i class="i i-mappin"></i>Nordre Ål</span>
+          <span class="s3-chip e e1"><i class="i i-eye"></i>Bare omtrentlig område</span>
+          <div class="s3-card e e3">
+            <div class="s3-ch">
+              <span class="av av-b" style="position: relative">JL<span class="vb pop"><i class="i i-check"></i></span></span>
+              <div style="min-width: 0"><b>Jonas Lie</b><small><i class="i i-verified"></i>Bekreftet med Vipps</small></div>
+              <span class="rt"><i class="i i-star"></i>4,9</span>
+            </div>
+            <p class="s3-lock"><i class="i i-lock"></i>Adressen deles først når dere har avtalt</p>
+          </div>
+          <button class="st-tap l" onClick="{{prev}}" aria-label="Forrige" tabindex="{{ta3}}"></button>
+          <button class="st-tap r" onClick="{{next}}" aria-label="Neste" tabindex="{{ta3}}"></button>
+        </div>
+        <div class="st-copy">
+          <h1>Ekte naboer. Trygt.</h1>
+          <p>Alle logger inn med Vipps. Ingen ser adressen din før dere har avtalt.</p>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div class="st-foot">
+    <a href="LoggInn.dc.html" class="b b-vipps b-full st-vp">
+      <svg width="24" height="24" viewBox="0 0 512 512" aria-hidden="true"><circle cx="256" cy="256" r="256" fill="#ffffff"></circle><path fill="#FF5B24" d="M310.9 209.4c19.6 0 36.4-14.8 36.4-36.2S330.5 137 310.9 137s-36.3 14.9-36.3 36.2 16.7 36.2 36.3 36.2zm47.6 58.6c-24.3 31.5-49.9 53.4-95.1 53.4-46.1 0-82-27.9-110-68.7-11.2-16.7-28.4-20.4-41-11.6-11.6 8.4-14.4 26-3.7 41.3 38.7 59 92.3 93.3 154.7 93.3 57.3 0 102-27.9 137-74.3 13-17.2 12.6-34.8 0-44.6-11.7-9.3-28.9-6-41.9 11.2z"></path></svg>
+      Fortsett med Vipps
+    </a>
+    <a href="Ungdomskonto.dc.html" class="st-young">Under 18? Ungdomskonto<i class="i i-right" style="width: 16px; height: 16px"></i></a>
+    <p class="st-legal">Ved å fortsette godtar du <a href="Vilkar.dc.html">vilkårene</a> og <a href="Personvern.dc.html">personvernet</a>.</p>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844},"side":{"editor":"enum","options":["1","2","3"],"default":"1"},"autoplay":{"editor":"boolean","default":true}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.D = 6500;
+    this.state = { i: this.clampSide(p.side), t: 0, paused: false, dx: 0, drag: false };
+  }
+  clampSide(s) { const n = parseInt(s ?? '1', 10) - 1; return Math.max(0, Math.min(2, isNaN(n) ? 0 : n)); }
+  reduced() { return typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; }
+  componentDidMount() {
+    if (this.reduced()) this.setState({ paused: true });
+    this._iv = setInterval(() => this.tick(), 100);
+  }
+  componentDidUpdate(pp) {
+    if (pp.side !== this.props.side) this.go(this.clampSide(this.props.side));
+    if (pp.autoplay !== this.props.autoplay) this.setState({ paused: false, t: 0 });
+  }
+  componentWillUnmount() { clearInterval(this._iv); }
+  playing() { return (this.props.autoplay ?? true) && !this.state.paused && !this.state.drag; }
+  tick() {
+    if (!this.playing()) return;
+    const S = this.state;
+    if (S.i === 2 && S.t >= this.D) return;
+    const t = S.t + 100;
+    if (t >= this.D && S.i < 2) { this.setState({ i: S.i + 1, t: 0 }); return; }
+    this.setState({ t: Math.min(t, this.D) });
+  }
+  go(n) { this.setState({ i: Math.max(0, Math.min(2, n)), t: 0, dx: 0, drag: false }); }
+  renderVals() {
+    const S = this.state, i = S.i;
+    const auto = this.props.autoplay ?? true;
+    const fill = (k) => k < i ? 100 : (k > i ? 0 : (auto ? Math.round(S.t / this.D * 100) : 100));
+    const cls = (k) => 'st-slide' + (k === i ? ' on' : '');
+    const dx = S.drag ? Math.max(-160, Math.min(160, S.dx)) : 0;
+    const stopped = S.paused || !auto;
+    return {
+      bars: [0, 1, 2].map((k) => ({ w: 'width: ' + fill(k) + '%', sel: k === i ? 'true' : 'false', label: 'Gå til side ' + (k + 1) + ' av 3', go: () => this.go(k) })),
+      ta1: i === 0 ? '0' : '-1', ta2: i === 1 ? '0' : '-1', ta3: i === 2 ? '0' : '-1',
+      barsLabel: 'Side ' + (i + 1) + ' av 3',
+      c1: cls(0), c2: cls(1), c3: cls(2),
+      h1: i === 0 ? 'false' : 'true', h2: i === 1 ? 'false' : 'true', h3: i === 2 ? 'false' : 'true',
+      trackCls: 'st-track' + (S.drag ? ' drag' : ''),
+      trackStyle: 'transform: translateX(' + (-i * 390 + dx) + 'px)',
+      playLabel: stopped ? 'Spill av introduksjonen' : 'Sett introduksjonen på pause',
+      playIcon: stopped ? 'i-play' : 'i-pause',
+      togglePlay: () => {
+        if (!auto) return;
+        const atEnd = i === 2 && S.t >= this.D;
+        if (S.paused || atEnd) this.setState({ paused: false, i: atEnd ? 0 : i, t: atEnd ? 0 : S.t });
+        else this.setState({ paused: true });
+      },
+      prev: () => { if (this._moved) return; this.go(i - 1); },
+      next: () => { if (this._moved) return; if (i < 2) this.go(i + 1); },
+      down: (e) => { this._x0 = e.clientX; this._moved = false; },
+      move: (e) => {
+        if (this._x0 == null) return;
+        const d = e.clientX - this._x0;
+        if (!S.drag && Math.abs(d) < 8) return;
+        this._moved = true;
+        const edge = (i === 0 && d > 0) || (i === 2 && d < 0);
+        this.setState({ drag: true, dx: edge ? d / 3 : d });
+      },
+      up: (e) => {
+        if (this._x0 == null) return;
+        const d = e.clientX - this._x0; this._x0 = null;
+        if (this._moved) {
+          if (d < -60 && i < 2) this.go(i + 1); else if (d > 60 && i > 0) this.go(i - 1); else this.setState({ drag: false, dx: 0 });
+          setTimeout(() => { this._moved = false; }, 0);
+        }
+      },
+      cancel: () => { this._x0 = null; this._moved = false; this.setState({ drag: false, dx: 0 }); },
+    };
+  }
+}
+</script>
+</body>
+</html>

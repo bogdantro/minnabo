@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>MinNabo 2027 – Mine oppføringer</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mn27.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&amp;family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E6E6E1}
+a{color:#0A1740}a:hover{color:#065C8F}
+.mo-st{display:flex;align-items:center;gap:10px;margin-top:4px;min-height:26px}
+.li .mo-more{position:relative;z-index:2;width:44px;height:44px;margin:-10px -10px -10px 0;border:0;background:none;display:grid;place-items:center;color:var(--mute);cursor:pointer;padding:0;flex:none}
+.mo-sh{display:flex;gap:14px;align-items:center;padding-bottom:16px;margin-bottom:4px;box-shadow:inset 0 -1px 0 var(--line2)}
+.mo-sh h2{font:600 17px/1.25 var(--fb);letter-spacing:-.015em}
+.mo-acts .r{padding:12px 4px}
+</style>
+</helmet>
+<div class="phone" style="width: 390px; height: 844px">
+  <div class="scroll">
+    <header class="navbar">
+      <a class="ib" href="Meg.dc.html" aria-label="Tilbake"><i class="i i-back"></i></a>
+      <div class="title">Mine oppføringer</div>
+      <a class="ib" href="{{newHref}}" aria-label="{{newLabel}}"><i class="i i-plus"></i></a>
+    </header>
+
+    <div class="px" style="padding-top: 10px">
+      <div class="seg" role="tablist" aria-label="Status">
+        <sc-for list="{{tabs}}" as="t" hint-placeholder-count="3">
+          <button class="{{t.cls}}" role="tab" aria-selected="{{t.sel}}" onClick="{{t.pick}}">{{t.label}}</button>
+        </sc-for>
+      </div>
+    </div>
+
+    <div class="px" style="display: flex; align-items: center; justify-content: space-between; margin-top: 14px; min-height: 44px">
+      <span class="t-small mute">{{countLabel}}</span>
+      <sc-if value="{{notYouth}}" hint-placeholder-val="{{ true }}">
+        <button class="more" onClick="{{openKind}}" style="color: #0A1740; font-weight: 600; gap: 4px" aria-label="{{kindAria}}">{{kindLabel}}<i class="i i-down"></i></button>
+      </sc-if>
+    </div>
+    <sc-if value="{{youth}}" hint-placeholder-val="{{ false }}">
+      <p class="t-cap mute px" style="margin: -4px 0 10px">Med ungdomskonto legger du ut «Tilbyr hjelp».</p>
+    </sc-if>
+
+    <sc-if value="{{hasItems}}" hint-placeholder-val="{{ true }}">
+      <div class="px" style="margin-top: 4px"><div class="group">
+        <sc-for list="{{items}}" as="it" hint-placeholder-count="4">
+          <div class="li">
+            <a class="li-link" href="{{it.href}}" aria-label="{{it.aria}}"></a>
+            <span class="th"><i class="i {{it.icon}}"></i></span>
+            <div class="lb">
+              <span class="lt">{{it.title}}</span>
+              <span class="lm">{{it.sub}}</span>
+              <span class="mo-st">
+                <span class="{{it.tagCls}}">{{it.tagText}}</span>
+                <sc-if value="{{it.hot}}" hint-placeholder-val="{{ false }}"><span class="pill ink">{{it.status}}</span></sc-if>
+              </span>
+            </div>
+            <button class="mo-more" onClick="{{it.more}}" aria-label="{{it.moreLabel}}"><i class="i i-more"></i></button>
+          </div>
+        </sc-for>
+      </div></div>
+    </sc-if>
+
+    <sc-if value="{{empty}}" hint-placeholder-val="{{ false }}">
+      <div class="empty">
+        <div class="ei"><i class="i {{emptyIcon}}"></i></div>
+        <h2 class="t-h3">{{emptyTitle}}</h2>
+        <p class="t-small mute">{{emptyText}}</p>
+        <a href="{{newHref}}" class="b b-ink b-sm" style="margin-top: 6px">{{newLabel}}</a>
+      </div>
+    </sc-if>
+
+    <p class="paynote px" style="margin-top: 22px"><i class="i i-shield"></i>Pris og betaling avtales direkte mellom dere. MinNabo håndterer ikke betaling.</p>
+    <div style="height: 60px"></div>
+  </div>
+
+  <sc-if value="{{toast}}" hint-placeholder-val="{{ false }}">
+    <div class="toast" role="status" style="bottom: 30px"><i class="i {{toastIcon}}"></i><span class="grow">{{toast}}</span><sc-if value="{{canUndo}}" hint-placeholder-val="{{ false }}"><button onClick="{{undo}}">Angre</button></sc-if></div>
+  </sc-if>
+
+  <!-- type filter sheet -->
+  <sc-if value="{{kindOpen}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeKind}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-labelledby="h-kind">
+      <div class="grab"></div>
+      <div class="sheet-h"><h2 id="h-kind">Vis</h2></div>
+      <div class="col gap8" role="radiogroup" aria-label="Type">
+        <sc-for list="{{kinds}}" as="k" hint-placeholder-count="3">
+          <button class="{{k.cls}}" role="radio" aria-checked="{{k.on}}" onClick="{{k.pick}}"><span class="{{k.rad}}"></span><span class="ob"><b>{{k.label}}</b></span></button>
+        </sc-for>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- actions sheet -->
+  <sc-if value="{{sheetOpen}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeSheet}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-labelledby="h-sheet">
+      <div class="grab"></div>
+      <div class="mo-sh">
+        <span class="th"><i class="i {{sh.icon}}"></i></span>
+        <div class="grow"><h2 id="h-sheet" class="ell">{{sh.title}}</h2><span class="t-small mute">{{sh.meta}}</span></div>
+      </div>
+      <sc-if value="{{sh.pending}}" hint-placeholder-val="{{ false }}">
+        <p class="t-cap mute" style="padding: 12px 4px 4px; display: flex; gap: 8px"><i class="i i-hourglass s16"></i>Vi ser over det første oppdraget ditt før det vises.</p>
+      </sc-if>
+      <div class="mo-acts">
+        <sc-if value="{{sh.hasOpen}}" hint-placeholder-val="{{ true }}">
+          <a href="{{sh.openHref}}" class="r"><i class="i {{sh.openIcon}}"></i><span class="rb"><b>{{sh.openLabel}}</b></span><i class="i i-right chev"></i></a>
+        </sc-if>
+        <a href="{{sh.editHref}}" class="r"><i class="i i-edit"></i><span class="rb"><b>{{sh.editLabel}}</b></span><i class="i i-right chev"></i></a>
+        <sc-if value="{{sh.canFree}}" hint-placeholder-val="{{ false }}">
+          <button class="r" onClick="{{doFree}}"><i class="i i-refresh"></i><span class="rb"><b>Merk som ledig igjen</b></span></button>
+        </sc-if>
+        <sc-if value="{{sh.canPause}}" hint-placeholder-val="{{ false }}">
+          <button class="r" onClick="{{doPause}}"><i class="i i-pause"></i><span class="rb"><b>Pause</b><span>Skjules fra søk</span></span></button>
+        </sc-if>
+        <sc-if value="{{sh.canActivate}}" hint-placeholder-val="{{ false }}">
+          <button class="r" onClick="{{doActivate}}"><i class="i i-play"></i><span class="rb"><b>{{sh.activateLabel}}</b></span></button>
+        </sc-if>
+        <sc-if value="{{sh.canRepost}}" hint-placeholder-val="{{ false }}">
+          <a href="{{sh.editHref}}" class="r"><i class="i i-repeat"></i><span class="rb"><b>Legg ut igjen</b></span><i class="i i-right chev"></i></a>
+        </sc-if>
+        <sc-if value="{{sh.canEnd}}" hint-placeholder-val="{{ false }}">
+          <button class="r" onClick="{{doEnd}}"><i class="i i-archive"></i><span class="rb"><b>Avslutt</b></span></button>
+        </sc-if>
+        <button class="r danger" onClick="{{askDelete}}"><i class="i i-trash"></i><span class="rb"><b>{{sh.delLabel}}</b></span></button>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{confirmOpen}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{cancelDelete}}" aria-label="Lukk"></button>
+    <div class="dialog" role="alertdialog" aria-labelledby="h-del">
+      <h2 id="h-del" class="t-h3">{{sh.delQ}}</h2>
+      <p class="t-small mute" style="margin-top: 6px">{{sh.delText}}</p>
+      <div style="display: flex; gap: 10px; margin-top: 22px">
+        <button class="b b-fill" style="flex: 1" onClick="{{cancelDelete}}">Avbryt</button>
+        <button class="b b-danger" style="flex: 1" onClick="{{doDelete}}">Slett</button>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"ungdomskonto":{"editor":"boolean","default":false},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = {
+      tab: 'aktive', kind: 'alle', kindOpen: false, sheet: null, confirm: false, toast: '', toastIcon: 'i-check', prev: null, canUndo: false,
+      items: [
+        { id: 'm1', kind: 'need', cat: 'ved', title: 'Bære ved inn i boden', st: 'aktiv', sub: 'Lør 9. jan · ca. 300 kr', offers: 3, fresh: 3 },
+        { id: 't1', kind: 'offer', cat: 'data', title: 'Hjelp med PC og mobil', st: 'aktiv', sub: 'Hverdager etter 17 · fra 200 kr', chats: 2 },
+        { id: 'm4', kind: 'need', cat: 'hage', title: 'Klippe hekken langs veien', st: 'aktiv', deal: 'Jonas', sub: 'Tor 14. jan · ca. 500 kr', offers: 2, fresh: 0 },
+        { id: 'm2', kind: 'need', cat: 'data', title: 'Koble opp ny ruter', st: 'aktiv', sub: 'Fre 8. jan · ca. 300 kr', offers: 1, fresh: 0 },
+        { id: 'm3', kind: 'need', cat: 'snomaking', title: 'Måke oppkjørselen i jula', st: 'aktiv', pending: true, sub: 'Ved snøfall · ca. 250 kr', offers: 0, fresh: 0 },
+        { id: 'm5', kind: 'need', cat: 'annet', title: 'Rydde boden', st: 'pauset', sub: 'Ønsker tilbud', offers: 0, fresh: 0 },
+        { id: 't2', kind: 'offer', cat: 'dyrepass', title: 'Hundelufting i helgene', st: 'pauset', sub: 'Helg · etter avtale', chats: 0 },
+        { id: 'd1', kind: 'need', cat: 'maling', title: 'Male gjerdet i hagen', st: 'utkast', step: 3, of: 5, sub: 'Endret i går' },
+        { id: 'd2', kind: 'offer', cat: 'leksehjelp', title: 'Leksehjelp i matte', st: 'utkast', step: 2, of: 4, sub: 'Endret 18. des' },
+        { id: 'm6', kind: 'need', cat: 'flytting', title: 'Bære kjøleskap', st: 'fullfort', sub: 'Med Ola Bakken', doneOn: 'Fullført 2. sep' },
+        { id: 'm7', kind: 'need', cat: 'hage', title: 'Rake løv i hagen', st: 'avsluttet', sub: 'Nordre Ål', doneOn: 'Avsluttet 20. okt' },
+        { id: 't3', kind: 'offer', cat: 'snomaking', title: 'Snømåking i Nordre Ål', st: 'avsluttet', sub: 'Nordre Ål', doneOn: 'Avsluttet i mars' },
+      ],
+    };
+  }
+  componentWillUnmount() { clearTimeout(this._t); }
+  flash(msg, icon, undo) {
+    clearTimeout(this._t);
+    this.setState({ toast: msg, toastIcon: icon || 'i-check', canUndo: !!undo });
+    this._t = setTimeout(() => this.setState({ toast: '', prev: null }), 3600);
+  }
+  change(items, msg, icon) {
+    this.setState({ prev: this.state.items, items, sheet: null, confirm: false });
+    this.flash(msg, icon, true);
+  }
+  setSt(id, patch, msg, icon) { this.change(this.state.items.map((x) => (x.id === id ? { ...x, ...patch } : x)), msg, icon); }
+  renderVals() {
+    const s = this.state, youth = !!this.props.ungdomskonto;
+    const TAB = { aktive: ['aktiv', 'pauset'], utkast: ['utkast'], avsluttet: ['fullfort', 'avsluttet'] };
+    const kind = youth ? 'offer' : s.kind;
+    const ofKind = s.items.filter((x) => kind === 'alle' || x.kind === kind);
+    const shown = ofKind.filter((x) => TAB[s.tab].indexOf(x.st) >= 0);
+    const status = (x) => {
+      if (x.st === 'utkast') return 'Steg ' + x.step + ' av ' + x.of;
+      if (x.st === 'fullfort' || x.st === 'avsluttet') return x.doneOn;
+      if (x.pending) return 'Venter på godkjenning';
+      if (x.st === 'pauset') return 'Pauset';
+      if (x.deal) return 'Avtale med ' + x.deal;
+      if (x.kind === 'offer') return x.chats ? x.chats + ' forespørsler' : 'Ingen forespørsler';
+      if (x.fresh) return x.fresh + ' nye tilbud';
+      if (x.offers) return x.offers + ' tilbud';
+      return 'Ingen tilbud ennå';
+    };
+    const typeLabel = (x) => (x.kind === 'offer' ? 'Tilbyr hjelp' : 'Trenger hjelp');
+    const editHref = (x) => (x.kind === 'offer' ? 'LeggUtTilbyr.dc.html' : 'LeggUt.dc.html');
+    const detailHref = (x) => (x.kind === 'offer' ? 'TjenesteDetaljer.dc.html' : 'Oppdragsdetaljer.dc.html');
+    const rowHref = (x) => {
+      if (x.st === 'utkast') return editHref(x);
+      if (x.fresh) return 'MottatteTilbud.dc.html';
+      return detailHref(x);
+    };
+    const row = (x) => {
+      const st = status(x), hot = !!x.fresh && x.st === 'aktiv';
+      return {
+        title: x.title, sub: x.sub, icon: 'i-' + x.cat, href: rowHref(x),
+        tagCls: x.kind === 'offer' ? 'tag offer' : 'tag need', typeLabel: typeLabel(x),
+        hot, status: st, tagText: hot ? typeLabel(x) : typeLabel(x) + ' · ' + st,
+        aria: x.title + ', ' + typeLabel(x) + ', ' + st,
+        more: () => this.setState({ sheet: x.id }), moreLabel: 'Valg for ' + x.title,
+      };
+    };
+    const sel = s.items.find((x) => x.id === s.sheet) || s.items[0] || { id: '', kind: 'need', cat: 'annet', title: '', st: 'aktiv', sub: '', offers: 0 };
+    const isDraft = sel.st === 'utkast';
+    const offerMode = kind === 'offer';
+    let open = null;
+    if (!isDraft) {
+      if (sel.deal || sel.st === 'fullfort') open = ['MineAvtaler.dc.html', 'i-cal', 'Se avtalen'];
+      else if (sel.kind === 'need' && sel.offers >= 2) open = ['MottatteTilbud.dc.html', 'i-tag', 'Se tilbudene'];
+      else if (sel.kind === 'need' && sel.offers === 1) open = ['TilbudDetaljer.dc.html', 'i-tag', 'Se tilbudet'];
+      else if (sel.kind === 'offer' && sel.chats) open = ['Meldinger.dc.html', 'i-msg', 'Åpne chattene'];
+      else open = [detailHref(sel), 'i-eye', 'Se oppføringen'];
+    }
+    const EMPTY = {
+      aktive: ['i-clip', offerMode ? 'Du tilbyr ikke hjelp ennå' : 'Ingen aktive', 'Det du legger ut, havner her.'],
+      utkast: ['i-edit', 'Ingen utkast', 'Påbegynte oppføringer lagres her.'],
+      avsluttet: ['i-archive', 'Ingenting avsluttet', 'Fullførte oppføringer samles her.'],
+    }[s.tab];
+    const KINDS = [['alle', 'Alle typer'], ['need', 'Trenger hjelp'], ['offer', 'Tilbyr hjelp']];
+    const kindLabel = KINDS.find((k) => k[0] === s.kind)[1];
+    return {
+      youth, notYouth: !youth,
+      tabs: [['aktive', 'Aktive'], ['utkast', 'Utkast'], ['avsluttet', 'Avsluttet']].map(([id, label]) => ({ label, cls: s.tab === id ? 'on' : '', sel: s.tab === id ? 'true' : 'false', pick: () => this.setState({ tab: id }) })),
+      countLabel: shown.length === 1 ? '1 oppføring' : shown.length + ' oppføringer',
+      kindLabel, kindAria: 'Filtrer på type: ' + kindLabel,
+      kindOpen: s.kindOpen, openKind: () => this.setState({ kindOpen: true }), closeKind: () => this.setState({ kindOpen: false }),
+      kinds: KINDS.map(([id, label]) => ({ label, cls: s.kind === id ? 'opt on' : 'opt', rad: s.kind === id ? 'rad on' : 'rad', on: s.kind === id ? 'true' : 'false', pick: () => this.setState({ kind: id, kindOpen: false }) })),
+      items: shown.map(row), hasItems: shown.length > 0, empty: shown.length === 0,
+      emptyIcon: EMPTY[0], emptyTitle: EMPTY[1], emptyText: EMPTY[2],
+      newHref: offerMode ? 'LeggUtTilbyr.dc.html' : 'LeggUtValg.dc.html', newLabel: offerMode ? 'Tilby hjelp' : 'Legg ut ny',
+      sheetOpen: !!s.sheet && !s.confirm, closeSheet: () => this.setState({ sheet: null }),
+      sh: {
+        title: sel.title, icon: 'i-' + sel.cat, meta: typeLabel(sel) + ' · ' + status(sel), pending: !!sel.pending && sel.st === 'aktiv',
+        hasOpen: !!open, openHref: open ? open[0] : '', openIcon: open ? open[1] : 'i-eye', openLabel: open ? open[2] : '',
+        editHref: editHref(sel), editLabel: isDraft ? 'Fortsett utkastet' : 'Rediger',
+        canFree: !!sel.deal && sel.st === 'aktiv',
+        canPause: sel.st === 'aktiv' && !sel.deal && !sel.pending,
+        canActivate: sel.st === 'pauset' || sel.st === 'avsluttet',
+        activateLabel: sel.st === 'pauset' ? 'Aktiver' : 'Gjør aktiv igjen',
+        canRepost: sel.kind === 'need' && sel.st === 'fullfort',
+        canEnd: sel.st === 'aktiv' || sel.st === 'pauset',
+        delLabel: isDraft ? 'Forkast utkastet' : 'Slett',
+        delQ: isDraft ? 'Forkaste utkastet?' : 'Slette oppføringen?',
+        delText: isDraft ? 'Utkastet fjernes fra telefonen.' : 'Tilbudene forsvinner. Chattene beholdes.',
+      },
+      doFree: () => this.setSt(sel.id, { deal: null }, 'Ledig igjen', 'i-refresh'),
+      doPause: () => this.setSt(sel.id, { st: 'pauset' }, 'Pauset', 'i-pause'),
+      doActivate: () => this.setSt(sel.id, { st: 'aktiv' }, 'Aktiv igjen', 'i-play'),
+      doEnd: () => this.setSt(sel.id, { st: 'avsluttet', doneOn: 'Avsluttet i dag' }, 'Flyttet til Avsluttet', 'i-archive'),
+      askDelete: () => this.setState({ confirm: true }),
+      confirmOpen: s.confirm, cancelDelete: () => this.setState({ confirm: false, sheet: null }),
+      doDelete: () => this.change(s.items.filter((x) => x.id !== sel.id), isDraft ? 'Utkastet er forkastet' : 'Oppføringen er slettet', 'i-trash'),
+      toast: s.toast, toastIcon: s.toastIcon, canUndo: !!s.canUndo && !!s.prev,
+      undo: () => { if (s.prev) { clearTimeout(this._t); this.setState({ items: s.prev, prev: null, toast: '' }); } },
+    };
+  }
+}
+</script>
+</body>
+</html>

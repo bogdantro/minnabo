@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>MinNabo 2027 – Partner</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mn27.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&amp;family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E6E6E1}
+a{color:#0A1740}a:hover{color:#065C8F}
+.pa-meta{display:flex;align-items:center;gap:6px;margin-top:10px;font:400 14px/1.4 var(--fb);color:var(--mute)}
+.pa-meta .i{width:16px;height:16px;color:var(--ink)}
+.pa-desc{font:400 15.5px/1.5 var(--fb);color:var(--ink2)}
+.pa-desc.cut{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pa-kv{padding:2px 18px}
+.pa-date{width:48px;height:52px;border-radius:14px;background:var(--fill);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;flex:none}
+.pa-date small{font:600 10.5px/1 var(--fb);letter-spacing:.06em;color:var(--mute)}
+.pa-date b{font:700 19px/1 var(--fd);letter-spacing:-.03em}
+.pa-q{padding:14px 0}
+.pa-q + .pa-q{box-shadow:inset 0 1px 0 var(--line2)}
+.pa-ans{margin-top:10px;padding:12px 14px;border-radius:14px;background:var(--fill);font:400 14.5px/1.45 var(--fb);color:var(--ink2)}
+.pa-ans b{display:block;font:600 13px/1.3 var(--fb);color:var(--ink);margin-bottom:2px}
+.pa-thanks{display:flex;align-items:center;gap:14px;padding:12px 12px 12px 18px;min-height:64px}
+.pa-thanks > .i{width:21px;height:21px}
+.group .pa-thanks{box-shadow:inset 0 1px 0 var(--line2)}
+</style>
+</helmet>
+<div class="phone" style="width: 390px; height: 844px">
+  <div class="scroll">
+    <header class="navbar">
+      <a class="ib" href="Fellesskap.dc.html" aria-label="Tilbake"><i class="i i-back"></i></a>
+      <div class="title">Hovedpartner</div>
+      <button class="ib" onClick="{{share}}" aria-label="Del siden"><i class="i i-share"></i></button>
+    </header>
+
+    <div class="px" style="padding-top: 10px">
+      <span aria-hidden="true" style="width: 64px; height: 64px; border-radius: 20px; display: grid; place-items: center; background: #E3EAD9; color: #33461F; font: 700 22px/1 var(--fd); letter-spacing: -.02em">FH</span>
+      <h1 class="t-h1" style="margin-top: 18px">Fåberg Hage og Fritid</h1>
+      <p class="pa-meta"><i class="i i-award"></i>Hovedpartner i Lillehammer · siden 1987</p>
+      <div class="row-c gap8" style="margin-top: 18px">
+        <button class="b b-ink" onClick="{{visit}}" style="flex: 1"><i class="i i-arrowur"></i>Besøk nettsiden</button>
+        <button class="{{followCls}}" onClick="{{toggleFollow}}" aria-pressed="{{followPressed}}"><i class="i {{followIcon}}"></i>{{followLabel}}</button>
+      </div>
+    </div>
+
+    <!-- the one highlight -->
+    <div class="px" style="margin-top: 24px">
+      <div class="card dark" style="display: flex; gap: 14px; align-items: flex-start; padding: 18px">
+        <span class="th s40 lime"><i class="i i-gift"></i></span>
+        <div class="grow">
+          <span class="t-cap" style="color: #B8EE3C">Til naboene</span>
+          <b class="t-title" style="display: block; margin-top: 4px">Lån tilhengeren gratis i 3 timer</b>
+          <p class="t-small" style="margin-top: 4px; color: rgba(255,255,255,.72)">Når du rydder hagen for en nabo. Si at du kommer fra MinNabo.</p>
+        </div>
+      </div>
+    </div>
+
+    <section style="margin-top: 32px" aria-labelledby="pa-h-om">
+      <div class="sec"><h2 id="pa-h-om">Om oss</h2></div>
+      <div class="px">
+        <p class="{{descCls}}">Vi er en familiedrevet hagebutikk med planter, jord, redskap og råd. Vi hjelper gjerne til når nabolaget har dugnad, og låner ut verktøy til lokale lag.</p>
+        <button class="tlink" onClick="{{toggleDesc}}" aria-expanded="{{descExp}}">{{descBtn}}</button>
+      </div>
+    </section>
+
+    <section style="margin-top: 24px" aria-labelledby="pa-h-pris">
+      <div class="sec"><h2 id="pa-h-pris">Priser</h2></div>
+      <div class="px">
+        <div class="group pa-kv">
+          <div class="kv"><span>Sliping av gressklipperkniv</span><b>249 kr</b></div>
+          <div class="kv"><span>Leie av jordfreser, døgn</span><b>450 kr</b></div>
+          <div class="kv"><span>Hagesekker, 10 stk.</span><b>89 kr</b></div>
+        </div>
+        <p class="paynote" style="margin-top: 12px"><i class="i i-info"></i>Pris og betaling avtales direkte mellom dere. MinNabo håndterer ikke betaling.</p>
+      </div>
+    </section>
+
+    <section style="margin-top: 32px" aria-labelledby="pa-h-arr">
+      <div class="sec"><h2 id="pa-h-arr">Arrangementer</h2></div>
+      <div class="px">
+        <div class="group">
+          <a class="r" href="Oppslagstavle.dc.html"><span class="pa-date"><small>LØR</small><b>13</b></span><span class="rb"><b>Kurs: beskjæring av frukttrær</b><span>13. februar · i butikken</span></span><i class="i i-right chev"></i></a>
+          <a class="r" href="Oppslagstavle.dc.html"><span class="pa-date"><small>SØN</small><b>18</b></span><span class="rb"><b>Byttedag for stiklinger</b><span>18. april · utenfor butikken</span></span><i class="i i-right chev"></i></a>
+        </div>
+      </div>
+    </section>
+
+    <div class="px" style="margin-top: 32px">
+      <div class="group">
+        <button class="r" onClick="{{openContact}}"><i class="i i-phone"></i><span class="rb"><b>Kontakt og åpningstider</b><span>Hverdager 9–18</span></span><i class="i i-right chev"></i></button>
+        <button class="r" onClick="{{openAsk}}"><i class="i i-comment"></i><span class="rb"><b>Spør fagfolk</b><span>{{askSub}}</span></span><i class="i i-right chev"></i></button>
+        <div class="pa-thanks">
+          <i class="i i-heart"></i>
+          <span class="rb grow" style="display: flex; flex-direction: column; gap: 2px"><b style="font: 500 15.5px/1.3 'Figtree', sans-serif">Støtter nabolaget</b><span class="t-small mute">{{thanksCount}}</span></span>
+          <button class="{{thankCls}}" onClick="{{thank}}" aria-pressed="{{thankPressed}}">{{thankLabel}}</button>
+        </div>
+      </div>
+    </div>
+    <div style="height: 48px"></div>
+  </div>
+
+  <sc-if value="{{toast}}" hint-placeholder-val="{{ false }}">
+    <div class="toast" role="status" style="bottom: 32px"><i class="i {{toastIcon}}"></i><span class="grow">{{toast}}</span></div>
+  </sc-if>
+
+  <!-- contact -->
+  <sc-if value="{{contact}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeSheet}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-modal="true" aria-label="Kontakt">
+      <div class="grab"></div>
+      <div class="sheet-h"><h2>Kontakt</h2><button class="ib fill" onClick="{{closeSheet}}" aria-label="Lukk"><i class="i i-x"></i></button></div>
+      <div class="group" style="box-shadow: inset 0 0 0 1px #E9E9E6">
+        <button class="r" onClick="{{call}}"><i class="i i-phone"></i><span class="rb"><b>61 00 00 00</b><span>Telefon</span></span><i class="i i-right chev"></i></button>
+        <button class="r" onClick="{{mail}}"><i class="i i-mail"></i><span class="rb"><b>post@fhf.eksempel.no</b><span>E-post</span></span><i class="i i-right chev"></i></button>
+        <button class="r" onClick="{{visit}}"><i class="i i-globe"></i><span class="rb"><b>fhf.eksempel.no</b><span>Nettside</span></span><i class="i i-arrowur chev"></i></button>
+        <div class="r"><i class="i i-pin"></i><span class="rb"><b>Fåbergvegen 12, Lillehammer</b><span>Butikkens adresse</span></span></div>
+        <div class="r"><i class="i i-clock"></i><span class="rb"><b>Hverdager 9–18, lørdag 10–15</b><span>Åpningstider</span></span></div>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- ask experts -->
+  <sc-if value="{{ask}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeSheet}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-modal="true" aria-label="Spør fagfolk">
+      <div class="grab"></div>
+      <div class="sheet-h"><h2>Spør fagfolk</h2><button class="ib fill" onClick="{{closeSheet}}" aria-label="Lukk"><i class="i i-x"></i></button></div>
+      <p class="t-small mute">Spørsmål og svar kan alle lese.</p>
+      <sc-for list="{{questions}}" as="q" hint-placeholder-count="1">
+        <div class="pa-q">
+          <p class="t-title" style="font-size: 15px">{{q.body}}</p>
+          <sc-if value="{{q.answered}}" hint-placeholder-val="{{ true }}"><div class="pa-ans"><b>Svar fra butikken</b>{{q.answer}}</div></sc-if>
+          <sc-if value="{{q.waiting}}" hint-placeholder-val="{{ false }}"><span class="tag warn" style="margin-top: 8px">Venter på svar</span></sc-if>
+        </div>
+      </sc-for>
+      <div class="fld" style="margin-top: 8px">
+        <label for="pa-ask">Ditt spørsmål</label>
+        <textarea id="pa-ask" class="inp" style="min-height: 96px" value="{{askText}}" onChange="{{onAsk}}" placeholder="F.eks. Når bør jeg skifte takrenner?"></textarea>
+        <span class="hint">Ikke skriv adresse eller telefonnummer.</span>
+      </div>
+      <button class="b b-ink b-full" onClick="{{sendAsk}}" disabled="{{askOff}}" style="margin-top: 16px">Send spørsmålet</button>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { following: false, thanked: false, descOpen: false, sheet: null, ask: '', toast: '', toastIcon: 'i-check', questions: [{ id: 'p1', body: 'Når bør jeg klippe tilbake roser for vinteren?', answer: 'Vent til de første frostnettene, og klipp bare bort døde skudd. Hovedbeskjæringen tar du i april.' }] };
+  }
+  componentWillUnmount() { clearTimeout(this._t); }
+  flash(msg, icon) { clearTimeout(this._t); this.setState({ toast: msg, toastIcon: icon || 'i-check' }); this._t = setTimeout(() => this.setState({ toast: '' }), 2800); }
+  renderVals() {
+    const S = this.state;
+    const answered = S.questions.filter((q) => q.answer).length;
+    return {
+      share: () => this.flash('Lenke kopiert', 'i-copy'),
+      visit: () => this.flash('Åpner fhf.eksempel.no', 'i-arrowur'),
+      call: () => this.flash('Ringer 61 00 00 00', 'i-phone'),
+      mail: () => this.flash('Åpner e-post', 'i-mail'),
+      followCls: S.following ? 'b b-fill' : 'b b-white', followIcon: S.following ? 'i-check' : 'i-bell',
+      followLabel: S.following ? 'Følger' : 'Følg', followPressed: S.following ? 'true' : 'false',
+      toggleFollow: () => { const on = !S.following; this.setState({ following: on }); this.flash(on ? 'Du får beskjed når de har nytt' : 'Du følger ikke lenger', on ? 'i-bell' : 'i-x'); },
+      descCls: S.descOpen ? 'pa-desc' : 'pa-desc cut', descBtn: S.descOpen ? 'Vis mindre' : 'Les mer', descExp: S.descOpen ? 'true' : 'false',
+      toggleDesc: () => this.setState({ descOpen: !S.descOpen }),
+      contact: S.sheet === 'contact', ask: S.sheet === 'ask',
+      openContact: () => this.setState({ sheet: 'contact' }), openAsk: () => this.setState({ sheet: 'ask' }), closeSheet: () => this.setState({ sheet: null }),
+      askSub: answered + (answered === 1 ? ' spørsmål besvart' : ' spørsmål besvart'),
+      questions: S.questions.map((q) => ({ body: q.body, answer: q.answer, answered: !!q.answer, waiting: !q.answer })),
+      askText: S.ask, onAsk: (e) => this.setState({ ask: e.target.value.slice(0, 400) }), askOff: S.ask.trim().length < 5,
+      sendAsk: () => {
+        const t = S.ask.trim(); if (t.length < 5) return;
+        this.setState({ ask: '', questions: S.questions.concat([{ id: 'p' + Date.now(), body: t, answer: '' }]) });
+        this.flash('Sendt. Du får beskjed når det er svart.', 'i-check');
+      },
+      thanksCount: (47 + (S.thanked ? 1 : 0)) + ' naboer har takket',
+      thankCls: S.thanked ? 'b b-fill b-sm' : 'b b-white b-sm', thankLabel: S.thanked ? 'Takket' : 'Takk', thankPressed: S.thanked ? 'true' : 'false',
+      thank: () => { if (S.thanked) return; this.setState({ thanked: true }); this.flash('Takken er sendt', 'i-heartf'); },
+      toast: S.toast, toastIcon: S.toastIcon,
+    };
+  }
+}
+</script>
+</body>
+</html>

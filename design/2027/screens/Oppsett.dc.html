@@ -1,0 +1,697 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>MinNabo 2027 – Oppsett</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mn27.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&amp;family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E6E6E1}
+/* frame */
+.op-bars{position:absolute;left:20px;right:20px;top:44px;height:24px;display:flex;align-items:center;gap:6px;z-index:6}
+.op-bars span{flex:1;height:3px;border-radius:2px;background:rgba(10,23,64,.12);overflow:hidden}
+.op-bars i{display:block;height:100%;background:var(--ink);border-radius:2px;transition:width .5s var(--ease)}
+.op-top{position:absolute;left:8px;right:12px;top:66px;height:52px;display:flex;align-items:center;justify-content:space-between;z-index:6}
+.op-skip{min-height:44px;padding:0 10px;border:0;background:none;font:600 15px/1 var(--fb);color:var(--ink);cursor:pointer}
+.op-sc{position:absolute;left:0;right:0;top:118px;bottom:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+.op-sc::-webkit-scrollbar{display:none}
+.op-body{padding:6px 20px 150px}
+.op-body.done{padding-bottom:180px}
+.op-stage{position:relative;border-radius:32px;overflow:hidden}
+.op-stage.navy{background:var(--ink);color:#fff}
+.op-stage.lime{background:var(--lime)}
+.op-stage.paper{background:#ECEDE7}
+.op-copy{padding:24px 4px 0}
+.op-copy h1{font:700 33px/1.04 var(--fd);letter-spacing:-.04em;color:var(--ink);text-wrap:balance}
+.op-copy p{margin-top:10px;font:400 16px/1.45 var(--fb);color:var(--mute);text-wrap:pretty}
+.op-copy.top{padding-top:10px}
+.op-h3{margin:22px 4px 10px;font:600 13px/1 var(--fb);letter-spacing:.02em;color:var(--mute)}
+.op-err{display:flex;align-items:center;gap:6px;margin:12px 4px 0;font:500 14px/1.35 var(--fb);color:var(--danger)}
+.op-err .i{width:16px;height:16px}
+.op-shA{animation:opShA .4s ease both}.op-shB{animation:opShB .4s ease both}
+@keyframes opShA{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+@keyframes opShB{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.op-foot{position:absolute;left:0;right:0;bottom:0;padding:22px 20px 26px;display:flex;gap:10px;align-items:center;background:linear-gradient(rgba(246,246,243,0),var(--bg) 22px);z-index:6}
+.op-foot.col{flex-direction:column;gap:0}
+.op-foot .b{height:56px;font-size:16.5px}
+.op-main{flex:1}
+.phone .op-main.off{background:var(--fill2);color:var(--mute);opacity:1;pointer-events:auto}
+.phone a.op-ink,.phone a.op-ink:hover{color:#fff}
+.op-sub{min-height:44px;display:inline-flex;align-items:center;justify-content:center;margin-top:4px;padding:0 12px;font:600 15px/1 var(--fb);color:var(--ink);text-decoration:none}
+
+/* 1 · hello */
+.op-hello{height:236px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.op-hello .av{margin:0;width:76px;height:76px;font:700 26px/1 var(--fd);box-shadow:none;background:#fff;color:var(--ink);animation:opPop .55s var(--spring) .05s both}
+.op-hello .vb{position:absolute;right:0;bottom:0;width:24px;height:24px;border-radius:50%;background:var(--lime);color:var(--ink);display:grid;place-items:center;box-shadow:0 0 0 3px var(--ink);animation:opPop .45s var(--spring) .45s both}
+.op-hello .vb .i{width:14px;height:14px}
+.op-hello b{margin-top:14px;font:700 22px/1.1 var(--fd);letter-spacing:-.025em}
+.op-hello .cs{display:flex;gap:8px;margin-top:12px}
+.op-hello .cs span{height:28px;padding:0 12px;border-radius:14px;background:rgba(255,255,255,.1);display:inline-flex;align-items:center;gap:6px;font:500 13px/1 var(--fb);color:rgba(255,255,255,.86)}
+.op-hello .cs .i{width:15px;height:15px;color:var(--lime)}
+@keyframes opPop{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}
+.op-docs{margin-top:20px}
+.op-docs .r .rb span{color:var(--mute)}
+.op-stamp{display:flex;align-items:center;gap:8px;margin:14px 4px 0;font:400 13px/1.4 var(--fb);color:var(--mute)}
+.op-stamp .i{width:15px;height:15px}
+
+/* 2 · area */
+.op-map{height:214px}
+.op-map .road{position:absolute;background:#fff}
+.op-map .water{position:absolute;background:#DCE6EA}
+.op-map .park{position:absolute;background:#E2E8D9;border-radius:24px}
+.op-mapl{position:absolute;inset:-60px;transition:transform .7s var(--ease)}
+.op-ring{position:absolute;left:50%;top:84px;border-radius:50%;transform:translate(-50%,-50%);transition:all .6s var(--ease)}
+.op-ring.r3{width:300px;height:300px;background:rgba(10,23,64,.035);box-shadow:inset 0 0 0 1.5px rgba(10,23,64,.08)}
+.op-ring.r2{width:196px;height:196px;background:rgba(10,23,64,.04);box-shadow:inset 0 0 0 1.5px rgba(10,23,64,.1)}
+.op-ring.r1{width:104px;height:104px;background:rgba(184,238,60,.4);box-shadow:inset 0 0 0 1.5px rgba(10,23,64,.3)}
+.op-ring.r3.on{background:rgba(184,238,60,.26);box-shadow:inset 0 0 0 1.5px rgba(10,23,64,.28)}
+.op-ring.r2.on{background:rgba(184,238,60,.34);box-shadow:inset 0 0 0 1.5px rgba(10,23,64,.28)}
+.op-ring.off{opacity:0;transform:translate(-50%,-50%) scale(.6)}
+.op-pin{position:absolute;left:50%;top:84px;transform:translate(-50%,-50%);height:32px;padding:0 13px;border-radius:16px;background:#fff;display:inline-flex;align-items:center;gap:6px;font:600 13.5px/1 var(--fb);color:var(--ink);box-shadow:var(--sh-2);white-space:nowrap;z-index:2}
+.op-pin .i{width:15px;height:15px}
+.op-pin.ghost{color:var(--mute)}
+.op-loc{position:absolute;left:12px;right:12px;bottom:12px;height:52px;border-radius:18px;border:0;background:#fff;display:flex;align-items:center;gap:12px;padding:0 16px 0 10px;cursor:pointer;box-shadow:var(--sh-2);text-align:left;z-index:3}
+.op-loc .ic{width:34px;height:34px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;flex:none;position:relative}
+.op-loc .ic .i{width:17px;height:17px}
+.op-loc.done .ic{background:var(--lime);color:var(--ink)}
+.op-loc .ic .rp{position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 0 rgba(10,23,64,.4);animation:opRp 1.2s ease-out infinite}
+@keyframes opRp{to{box-shadow:0 0 0 12px rgba(10,23,64,0)}}
+.op-loc .lb{flex:1;min-width:0}
+.op-loc b{display:block;font:600 15px/1.2 var(--fb);color:var(--ink)}
+.op-loc small{display:block;margin-top:2px;font:400 12.5px/1.2 var(--fb);color:var(--mute)}
+.op-loc > .i{width:18px;height:18px;color:var(--ink)}
+.op-chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -20px;padding:2px 20px}
+.op-chips::-webkit-scrollbar{display:none}
+.op-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.op-seg button{min-height:72px;border:0;border-radius:18px;background:#fff;box-shadow:inset 0 0 0 1px var(--line);display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:5px;padding:12px;cursor:pointer;text-align:left}
+.op-seg button b{font:600 14px/1.2 var(--fb);color:var(--ink)}
+.op-seg button small{font:400 12.5px/1 var(--fb);color:var(--mute)}
+.op-seg button.on{background:var(--ink);box-shadow:none}
+.op-seg button.on b{color:#fff}.op-seg button.on small{color:rgba(255,255,255,.7)}
+
+/* 3 · role */
+.op-roles{display:flex;flex-direction:column;gap:10px;margin-top:22px}
+.op-role{display:flex;align-items:center;gap:14px;min-height:88px;padding:16px;border:0;border-radius:22px;background:#fff;box-shadow:var(--sh-1);cursor:pointer;text-align:left;transition:background .2s,transform .15s}
+.op-role .th{width:52px;height:52px;border-radius:16px}
+.op-role .rb{flex:1;min-width:0}
+.op-role b{display:block;font:600 17px/1.2 var(--fb);color:var(--ink)}
+.op-role .rb span{display:block;margin-top:4px;font:400 14px/1.35 var(--fb);color:var(--mute)}
+.op-role.on{background:var(--ink)}
+.op-role.on b{color:#fff}.op-role.on .rb span{color:rgba(255,255,255,.7)}
+.op-role.on .th{background:var(--lime);color:var(--ink)}
+.op-role.on .rad{background:var(--ink);box-shadow:inset 0 0 0 7px var(--lime)}
+.op-roles.bad .op-role{box-shadow:inset 0 0 0 1.5px var(--danger)}
+
+/* 4 · interests */
+.op-cloud{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.op-cloud .chip{height:46px;padding:0 16px 0 12px;border-radius:23px;font-size:15px;gap:8px}
+.op-cloud .chip .i{width:19px;height:19px}
+.op-cloud .chip.on{background:var(--ink);color:#fff}
+.op-cloud .chip.on .i{color:var(--lime)}
+
+/* 5 · notifications */
+.op-lock{height:300px;padding:26px 14px 14px;display:flex;flex-direction:column;align-items:center}
+.op-lock .d{font:500 14px/1 var(--fb);color:rgba(255,255,255,.7)}
+.op-lock .t{margin-top:6px;font:600 54px/1 var(--fd);letter-spacing:-.03em;color:#fff}
+.op-ns{width:100%;margin-top:20px;display:flex;flex-direction:column;gap:8px}
+.op-n{display:flex;gap:10px;align-items:center;padding:11px 12px;border-radius:18px;background:rgba(255,255,255,.12);animation:fadeUp .55s var(--ease) both}
+.op-n:nth-child(1){animation-delay:.2s}.op-n:nth-child(2){animation-delay:.55s;opacity:.85}.op-n:nth-child(3){animation-delay:.9s}
+.op-n .ai{width:34px;height:34px;border-radius:9px;background:#fff;display:grid;place-items:center;flex:none}
+.op-n .ai img{width:24px;height:24px}
+.op-n .nb{flex:1;min-width:0}
+.op-n .nh{display:flex;justify-content:space-between;gap:8px;font:600 14px/1.2 var(--fb);color:#fff}
+.op-n .nh span{font:400 12px/1.2 var(--fb);color:rgba(255,255,255,.6);flex:none}
+.op-n .nx{display:block;margin-top:2px;font:400 13px/1.3 var(--fb);color:rgba(255,255,255,.75);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.op-n.dim{opacity:.6}
+
+/* 6 · done */
+.op-done{height:300px;display:flex;align-items:center;justify-content:center;padding:20px}
+.op-card{width:100%;background:#fff;border-radius:24px;padding:18px;box-shadow:0 18px 40px -18px rgba(10,23,64,.45);animation:opPop .6s var(--spring) .1s both}
+.op-ct{display:flex;align-items:center;gap:14px}
+.op-ct .av{margin:0;width:60px;height:60px;font:700 21px/1 var(--fd);box-shadow:none}
+.op-ct .vb{position:absolute;right:-2px;bottom:-2px;width:22px;height:22px;border-radius:50%;background:var(--lime);color:var(--ink);display:grid;place-items:center;box-shadow:0 0 0 3px #fff}
+.op-ct .vb .i{width:13px;height:13px}
+.op-ct b{display:block;font:700 20px/1.1 var(--fd);letter-spacing:-.02em;color:var(--ink)}
+.op-ct small{display:flex;align-items:center;gap:6px;margin-top:5px;font:500 13.5px/1 var(--fb);color:var(--mute)}
+.op-cm{display:flex;flex-direction:column;gap:9px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line2)}
+.op-cm span{display:flex;align-items:center;gap:10px;font:500 14.5px/1.2 var(--fb);color:var(--ink2)}
+.op-cm .i{width:18px;height:18px;color:var(--ink)}
+.op-cc{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.op-cc span{height:28px;padding:0 10px;border-radius:14px;background:var(--bg);display:inline-flex;align-items:center;gap:5px;font:500 13px/1 var(--fb);color:var(--ink)}
+.op-cc .i{width:15px;height:15px}
+.op-cnt{display:flex;align-items:center;gap:10px;margin-top:14px;font:500 15px/1.3 var(--fb);color:var(--ink2)}
+.op-cnt .av{width:28px;height:28px;font-size:10.5px}
+.op-cnt .av:first-child{margin-left:0}
+.op-cnt b{font:700 17px/1 var(--fd);color:var(--ink)}
+
+/* sheets */
+.op-pts{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.op-pts li{display:flex;gap:12px;align-items:flex-start;font:400 15px/1.45 var(--fb);color:var(--ink2)}
+.op-pts li::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--ink);margin-top:9px;flex:none}
+.op-srch{display:flex;align-items:center;gap:10px;height:52px;padding:0 16px;border-radius:16px;background:var(--fill)}
+.op-srch input{flex:1;border:0;background:none;outline:none;font:400 16px/1 var(--fb);color:var(--ink);min-width:0}
+.op-spin{width:18px;height:18px;border-radius:50%;border:2px solid rgba(255,255,255,.35);border-top-color:#fff}
+</style>
+</helmet>
+<div class="phone" style="width: 390px; height: 844px">
+  <sc-if value="{{showBars}}" hint-placeholder-val="{{ true }}">
+    <div class="op-bars" role="progressbar" aria-valuemin="1" aria-valuemax="5" aria-valuenow="{{stepNow}}" aria-label="{{stepTxt}}">
+      <sc-for list="{{segs}}" as="g" hint-placeholder-count="5"><span><i style="width: 0%; {{g.w}}"></i></span></sc-for>
+    </div>
+  </sc-if>
+  <div class="op-top">
+    <sc-if value="{{backToLogin}}" hint-placeholder-val="{{ true }}"><a class="ib" href="LoggInn.dc.html" aria-label="Tilbake"><i class="i i-back"></i></a></sc-if>
+    <sc-if value="{{backStep}}" hint-placeholder-val="{{ false }}"><button class="ib" onClick="{{back}}" aria-label="Tilbake"><i class="i i-back"></i></button></sc-if>
+    <sc-if value="{{noBack}}" hint-placeholder-val="{{ false }}"><span style="width: 44px; height: 44px"></span></sc-if>
+    <sc-if value="{{showSkip}}" hint-placeholder-val="{{ false }}"><button class="op-skip" onClick="{{skip}}">Hopp over</button></sc-if>
+  </div>
+
+  <div class="op-sc" ref="{{scRef}}">
+    <div class="{{bodyCls}}">
+
+      <!-- 1 · Før vi starter -->
+      <sc-if value="{{s1}}" hint-placeholder-val="{{ true }}">
+        <div class="{{dir}}">
+          <div class="op-stage navy op-hello">
+            <span class="av" style="position: relative">{{iniFull}}<span class="vb"><i class="i i-check"></i></span></span>
+            <b>{{fullName}}</b>
+            <div class="cs"><span><i class="i i-verified"></i>Bekreftet med Vipps</span><span>18+</span></div>
+          </div>
+          <div class="op-copy">
+            <h1>Før vi starter</h1>
+            <p>Det viktigste, kort fortalt. Du godtar med knappen under.</p>
+          </div>
+          <div class="group op-docs">
+            <button class="r" onClick="{{openTerms}}"><span class="th s40"><i class="i i-file"></i></span><span class="rb"><b>Vilkår for bruk</b><span>Dere avtaler pris og betaling selv</span></span><i class="i i-right chev"></i></button>
+            <button class="r" onClick="{{openPrivacy}}"><span class="th s40"><i class="i i-shield"></i></span><span class="rb"><b>Personvern</b><span>Adressen din vises aldri</span></span><i class="i i-right chev"></i></button>
+          </div>
+          <p class="op-stamp"><i class="i i-clock"></i>Lagres med tidspunkt. Endre når som helst i Personvern.</p>
+        </div>
+      </sc-if>
+
+      <!-- 1 · Ungdom -->
+      <sc-if value="{{s1Youth}}" hint-placeholder-val="{{ false }}">
+        <div class="slideL">
+          <div class="op-stage lime op-hello" style="color: var(--ink)">
+            <span class="av" style="position: relative; background: var(--ink); color: var(--lime)">{{iniFull}}<span class="vb" style="background: #fff; box-shadow: 0 0 0 3px var(--lime)"><i class="i i-check"></i></span></span>
+            <b>{{fullName}}</b>
+            <div class="cs"><span style="background: rgba(10,23,64,.08); color: var(--ink)"><i class="i i-shield" style="color: var(--ink)"></i>Ungdomskonto · 16 år</span></div>
+          </div>
+          <div class="op-copy">
+            <h1>Du får en ungdomskonto</h1>
+            <p>Vipps viser at du er under 18 år.</p>
+          </div>
+          <div class="group op-docs">
+            <div class="r"><span class="th s40"><i class="i i-brief"></i></span><span class="rb"><b>Finn oppdrag og gi tilbud</b></span></div>
+            <div class="r"><span class="th s40"><i class="i i-shield"></i></span><span class="rb"><b>Trygge rammer under 18</b></span></div>
+            <div class="r"><span class="th s40"><i class="i i-eye"></i></span><span class="rb"><b>Fødselsdatoen din vises ikke</b></span></div>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- 2 · Område -->
+      <sc-if value="{{s2}}" hint-placeholder-val="{{ false }}">
+        <div class="{{dir}}">
+          <div class="op-stage paper op-map" role="img" aria-label="{{mapAria}}">
+            <div class="op-mapl" style="transform: translate(0px, 0px); {{mapPan}}">
+              <span class="water" style="left: 40px; top: 200px; width: 280px; height: 140px; border-radius: 80px"></span>
+              <span class="water" style="left: 170px; top: 30px; width: 46px; height: 230px; border-radius: 24px; transform: rotate(-24deg)"></span>
+              <span class="park" style="left: 350px; top: 150px; width: 110px; height: 62px"></span>
+              <span class="park" style="left: 270px; top: 60px; width: 80px; height: 44px"></span>
+              <span class="road" style="left: 0; right: 0; top: 160px; height: 7px"></span>
+              <span class="road" style="left: 300px; top: 0; bottom: 0; width: 7px"></span>
+              <span class="road" style="left: 160px; top: 230px; width: 360px; height: 6px; transform: rotate(-14deg)"></span>
+              <span class="road" style="left: 380px; top: 0; height: 180px; width: 5px; transform: rotate(28deg)"></span>
+            </div>
+            <span class="{{rc3}}"></span>
+            <span class="{{rc2}}"></span>
+            <span class="{{rc1}}"></span>
+            <span class="{{pinCls}}"><i class="i i-mappin"></i>{{pinLabel}}</span>
+            <button class="{{locCls}}" onClick="{{locate}}" aria-busy="{{locBusy}}">
+              <span class="ic">
+                <sc-if value="{{locating}}" hint-placeholder-val="{{ false }}"><span class="rp"></span><i class="i i-locate"></i></sc-if>
+                <sc-if value="{{located}}" hint-placeholder-val="{{ false }}"><i class="i i-check"></i></sc-if>
+                <sc-if value="{{locIdle}}" hint-placeholder-val="{{ true }}"><i class="i i-locate"></i></sc-if>
+              </span>
+              <span class="lb"><b>{{locTitle}}</b><small>{{locSub}}</small></span>
+              <sc-if value="{{locIdle}}" hint-placeholder-val="{{ true }}"><i class="i i-right"></i></sc-if>
+            </button>
+          </div>
+          <div class="op-copy">
+            <h1>Hvor bor du?</h1>
+            <p>Naboene ser bare området – aldri adressen.</p>
+          </div>
+          <p class="op-h3">Kommune</p>
+          <div class="{{komCls}}" role="radiogroup" aria-label="Kommune">
+            <sc-for list="{{komChips}}" as="k" hint-placeholder-count="6">
+              <button class="{{k.cls}}" role="radio" aria-checked="{{k.checked}}" onClick="{{k.pick}}">{{k.name}}</button>
+            </sc-for>
+            <button class="chip" onClick="{{openKom}}"><i class="i i-search" style="width: 16px; height: 16px"></i>Annen</button>
+          </div>
+          <sc-if value="{{errKom}}" hint-placeholder-val="{{ false }}"><p class="op-err" role="alert"><i class="i i-alert"></i>{{errMsg}}</p></sc-if>
+          <sc-if value="{{hasKom}}" hint-placeholder-val="{{ false }}">
+            <p class="op-h3">Vis oppdrag fra</p>
+            <div class="op-seg" role="radiogroup" aria-label="Rekkevidde">
+              <sc-for list="{{reaches}}" as="r" hint-placeholder-count="3">
+                <button class="{{r.cls}}" role="radio" aria-checked="{{r.checked}}" onClick="{{r.pick}}"><b>{{r.label}}</b><small>{{r.count}}</small></button>
+              </sc-for>
+            </div>
+          </sc-if>
+        </div>
+      </sc-if>
+
+      <!-- 3 · Hva vil du -->
+      <sc-if value="{{s3}}" hint-placeholder-val="{{ false }}">
+        <div class="{{dir}}">
+          <div class="op-copy top">
+            <h1>Hva vil du bruke MinNabo til?</h1>
+            <p>Vi tilpasser forsiden. Du kan endre det senere.</p>
+          </div>
+          <div class="{{rolesCls}}" role="radiogroup" aria-label="Hva vil du bruke MinNabo til?">
+            <sc-for list="{{roles}}" as="r" hint-placeholder-count="3">
+              <button class="{{r.cls}}" role="radio" aria-checked="{{r.checked}}" onClick="{{r.pick}}">
+                <span class="th"><i class="i {{r.icon}}"></i></span>
+                <span class="rb"><b>{{r.title}}</b><span>{{r.desc}}</span></span>
+                <span class="rad" aria-hidden="true"></span>
+              </button>
+            </sc-for>
+          </div>
+          <sc-if value="{{errRole}}" hint-placeholder-val="{{ false }}"><p class="op-err" role="alert"><i class="i i-alert"></i>{{errMsg}}</p></sc-if>
+        </div>
+      </sc-if>
+
+      <!-- 4 · Interesser -->
+      <sc-if value="{{s4}}" hint-placeholder-val="{{ false }}">
+        <div class="{{dir}}">
+          <div class="op-copy top">
+            <h1>{{catTitle}}</h1>
+            <p>Velg så mange du vil.</p>
+          </div>
+          <div class="op-cloud" role="group" aria-label="Interesser">
+            <sc-for list="{{catChips}}" as="c" hint-placeholder-count="14">
+              <button class="{{c.cls}}" aria-pressed="{{c.pressed}}" onClick="{{c.pick}}"><i class="i {{c.icon}}"></i>{{c.label}}</button>
+            </sc-for>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- 5 · Varsler -->
+      <sc-if value="{{s5}}" hint-placeholder-val="{{ false }}">
+        <div class="{{dir}}">
+          <div class="op-stage navy op-lock" aria-hidden="true">
+            <p class="d">fredag 25. desember</p>
+            <p class="t">10:24</p>
+            <div class="op-ns">
+              <div class="op-n"><span class="ai"><img src="../assets/minnabo-mark.png" alt=""></span><span class="nb"><span class="nh">Nytt tilbud fra Jonas<span>nå</span></span><span class="nx">350 kr for «Måke innkjørsel»</span></span></div>
+              <div class="op-n"><span class="ai"><img src="../assets/minnabo-mark.png" alt=""></span><span class="nb"><span class="nh">Kari Holm<span>2 min</span></span><span class="nx">Supert, sees i morgen kl. 10!</span></span></div>
+              <div class="op-n dim"><span class="ai"><img src="../assets/minnabo-mark.png" alt=""></span><span class="nb"><span class="nh">Avtale i morgen<span>1 t</span></span><span class="nx">Lør kl. 10 · Måke innkjørsel</span></span></div>
+            </div>
+          </div>
+          <div class="op-copy">
+            <h1>Vil du ha varsler?</h1>
+            <p>Bare om tilbud, meldinger og avtaler. Aldri reklame.</p>
+          </div>
+          <div class="group" style="margin-top: 18px">
+            <button class="r" onClick="{{toggleTips}}" role="switch" aria-checked="{{tipsOn}}"><span class="th s40"><i class="i i-sparkle"></i></span><span class="rb"><b>Tips om oppdrag</b><span>Valgfritt · maks ett i døgnet</span></span><span class="{{tipsTgl}}" aria-hidden="true"></span></button>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- 6 · Ferdig -->
+      <sc-if value="{{done}}" hint-placeholder-val="{{ false }}">
+        <div class="slideL">
+          <div class="op-stage lime op-done">
+            <article class="op-card" aria-label="Profilen din">
+              <div class="op-ct">
+                <sc-if value="{{noPhoto}}" hint-placeholder-val="{{ true }}"><span class="av av-me" style="position: relative">{{ini}}<span class="vb"><i class="i i-check"></i></span></span></sc-if>
+                <sc-if value="{{hasPhoto}}" hint-placeholder-val="{{ false }}"><span class="av av-f" style="position: relative"><i class="i i-user"></i><span class="vb"><i class="i i-check"></i></span></span></sc-if>
+                <div style="min-width: 0"><b>{{display}}</b><small><span class="vchk"><i class="i i-check"></i></span>Bekreftet med Vipps</small></div>
+              </div>
+              <div class="op-cm">
+                <span><i class="i i-mappin"></i>{{areaLong}} · {{reachLong}}</span>
+                <span><i class="i {{roleIcon}}"></i>{{roleLong}}</span>
+              </div>
+              <sc-if value="{{catsKnown}}" hint-placeholder-val="{{ false }}">
+                <div class="op-cc">
+                  <sc-for list="{{finCats}}" as="c" hint-placeholder-count="3"><span><i class="i {{c.icon}}"></i>{{c.label}}</span></sc-for>
+                  <sc-if value="{{finMore}}" hint-placeholder-val="{{ false }}"><span>{{finMore}}</span></sc-if>
+                </div>
+              </sc-if>
+            </article>
+          </div>
+          <div class="op-copy">
+            <h1>{{doneTitle}}</h1>
+            <p class="op-cnt" role="status" aria-label="{{cntAria}}">
+              <span class="stack-av" aria-hidden="true" style="display: flex"><span class="av av-b">KH</span><span class="av av-a">JL</span><span class="av av-g">TL</span></span>
+              <span><b>{{count}}</b> {{cntTxt}}</span>
+            </p>
+          </div>
+          <p class="op-h3" style="margin-top: 26px">Gjør profilen din klar</p>
+          <div class="group">
+            <button class="r" onClick="{{openName}}"><span class="th s40"><i class="i i-user"></i></span><span class="rb"><b>Visningsnavn</b><span>{{display}} · endre</span></span><i class="i i-right chev"></i></button>
+            <button class="r" onClick="{{openPhoto}}"><span class="th s40"><i class="i i-camera"></i></span><span class="rb"><b>{{photoTitle}}</b><span>{{photoSub}}</span></span><i class="i i-right chev"></i></button>
+          </div>
+        </div>
+      </sc-if>
+    </div>
+  </div>
+
+  <!-- bunn -->
+  <sc-if value="{{footMain}}" hint-placeholder-val="{{ true }}">
+    <div class="op-foot">
+      <button class="{{nextCls}}" onClick="{{next}}" aria-disabled="{{nextOff}}">{{nextLabel}}<sc-if value="{{nextArrow}}" hint-placeholder-val="{{ true }}"><i class="i i-arrow"></i></sc-if></button>
+    </div>
+  </sc-if>
+  <sc-if value="{{footYouth}}" hint-placeholder-val="{{ false }}">
+    <div class="op-foot"><a class="b b-ink op-main op-ink" href="Ungdomskonto.dc.html">Til ungdomskonto<i class="i i-arrow"></i></a></div>
+  </sc-if>
+  <sc-if value="{{footNotif}}" hint-placeholder-val="{{ false }}">
+    <div class="op-foot">
+      <button class="b b-white" style="flex: 1" onClick="{{skipNotif}}" disabled="{{busy}}">Ikke nå</button>
+      <button class="b b-ink" style="flex: 1.6" onClick="{{next}}" aria-busy="{{busyAttr}}">
+        <sc-if value="{{busy}}" hint-placeholder-val="{{ false }}"><span class="op-spin spin"></span>Slår på …</sc-if>
+        <sc-if value="{{notBusy}}" hint-placeholder-val="{{ true }}"><i class="i i-bell"></i>Slå på varsler</sc-if>
+      </button>
+    </div>
+  </sc-if>
+  <sc-if value="{{done}}" hint-placeholder-val="{{ false }}">
+    <div class="op-foot col">
+      <a class="b b-ink b-full op-ink" href="Hjem.dc.html">Utforsk oppdrag<i class="i i-arrow"></i></a>
+      <a class="op-sub" href="LeggUtValg.dc.html">Legg ut ditt første oppdrag</a>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{toast}}" hint-placeholder-val="{{ false }}">
+    <div class="toast" role="status" style="bottom: 112px; {{toastPos}}"><i class="i {{toastIcon}}"></i><span class="grow">{{toast}}</span></div>
+  </sc-if>
+
+  <!-- vilkår / personvern -->
+  <sc-if value="{{shInfo}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeSheet}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="op-inf">
+      <div class="grab"></div>
+      <div class="sheet-h"><h2 id="op-inf" class="t-h2">{{info.title}}</h2><button class="ib fill" onClick="{{closeSheet}}" aria-label="Lukk"><i class="i i-x" style="width: 18px; height: 18px"></i></button></div>
+      <ul class="op-pts">
+        <sc-for list="{{info.points}}" as="pt" hint-placeholder-count="3"><li>{{pt.t}}</li></sc-for>
+      </ul>
+      <a class="tlink" href="{{info.href}}" style="margin-top: 10px">{{info.link}}</a>
+      <button class="b b-ink b-full" style="margin-top: 14px" onClick="{{closeSheet}}">Skjønner</button>
+    </div>
+  </sc-if>
+
+  <!-- visningsnavn -->
+  <sc-if value="{{shName}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeSheet}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="op-nm">
+      <div class="grab"></div>
+      <div class="sheet-h"><h2 id="op-nm" class="t-h2">Hvilket navn vises?</h2><button class="ib fill" onClick="{{closeSheet}}" aria-label="Lukk"><i class="i i-x" style="width: 18px; height: 18px"></i></button></div>
+      <p class="t-small mute" style="margin: -6px 0 14px">Fullt navn vises bare når dere har en avtale.</p>
+      <div class="group" style="box-shadow: inset 0 0 0 1px #E9E9E6" role="radiogroup" aria-label="Visningsnavn">
+        <sc-for list="{{nameOpts}}" as="n" hint-placeholder-count="3">
+          <button class="r" role="radio" aria-checked="{{n.checked}}" onClick="{{n.pick}}"><span class="rb"><b>{{n.label}}</b><span>{{n.kind}}</span></span><span class="{{n.rad}}"></span></button>
+        </sc-for>
+      </div>
+      <button class="b b-ink b-full" style="margin-top: 18px" onClick="{{closeSheet}}">Ferdig</button>
+    </div>
+  </sc-if>
+
+  <!-- profilbilde -->
+  <sc-if value="{{shPhoto}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeSheet}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="op-ph">
+      <div class="grab"></div>
+      <div class="sheet-h"><h2 id="op-ph" class="t-h2">Profilbilde</h2><button class="ib fill" onClick="{{closeSheet}}" aria-label="Lukk"><i class="i i-x" style="width: 18px; height: 18px"></i></button></div>
+      <p class="t-small mute" style="margin: -6px 0 14px">Et tydelig bilde gjør det lettere å stole på deg.</p>
+      <div class="group" style="box-shadow: inset 0 0 0 1px #E9E9E6">
+        <button class="r" onClick="{{pickPhoto}}"><i class="i i-camera"></i><span class="rb"><b>Ta bilde</b></span><i class="i i-right chev"></i></button>
+        <button class="r" onClick="{{pickPhoto}}"><i class="i i-image"></i><span class="rb"><b>Velg fra bildene dine</b></span><i class="i i-right chev"></i></button>
+        <sc-if value="{{hasPhoto}}" hint-placeholder-val="{{ false }}"><button class="r" onClick="{{removePhoto}}" style="color: #B42318"><i class="i i-trash"></i><span class="rb"><b>Fjern bildet</b></span></button></sc-if>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- kommune-søk -->
+  <sc-if value="{{shKom}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeSheet}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="op-ko">
+      <div class="grab"></div>
+      <div class="sheet-h"><h2 id="op-ko" class="t-h2">Velg kommune</h2><button class="ib fill" onClick="{{closeSheet}}" aria-label="Lukk"><i class="i i-x" style="width: 18px; height: 18px"></i></button></div>
+      <label class="op-srch" for="op-q"><i class="i i-search"></i><input id="op-q" type="text" value="{{q}}" onChange="{{onQ}}" placeholder="Søk etter kommune" autocomplete="off"></label>
+      <sc-if value="{{hasK}}" hint-placeholder-val="{{ true }}">
+        <div class="group" style="margin-top: 10px; box-shadow: inset 0 0 0 1px #E9E9E6" role="radiogroup" aria-label="Kommune">
+          <sc-for list="{{komRows}}" as="k" hint-placeholder-count="5">
+            <button class="r" role="radio" aria-checked="{{k.checked}}" onClick="{{k.pick}}"><span class="rb"><b>{{k.name}}</b></span><span class="{{k.rad}}"></span></button>
+          </sc-for>
+        </div>
+      </sc-if>
+      <sc-if value="{{noK}}" hint-placeholder-val="{{ false }}">
+        <div class="empty" style="padding: 22px 10px 10px; gap: 6px"><b class="t-title">{{noKTitle}}</b><span class="t-small mute">MinNabo er foreløpig åpent i Innlandet.</span></div>
+      </sc-if>
+      <div class="group" style="margin-top: 10px; box-shadow: inset 0 0 0 1px #E9E9E6">
+        <button class="r" onClick="{{openWl}}"><span class="th s40"><i class="i i-globe"></i></span><span class="rb"><b>Bor du et annet sted?</b><span>Få beskjed når vi kommer dit</span></span><i class="i i-right chev"></i></button>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- venteliste -->
+  <sc-if value="{{shWl}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeSheet}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="op-wl">
+      <div class="grab"></div>
+      <sc-if value="{{wlForm}}" hint-placeholder-val="{{ true }}">
+        <div class="sheet-h"><h2 id="op-wl" class="t-h2">Si fra til meg</h2><button class="ib fill" onClick="{{closeSheet}}" aria-label="Lukk"><i class="i i-x" style="width: 18px; height: 18px"></i></button></div>
+        <p class="t-small mute" style="margin: -6px 0 16px">Vi gir beskjed når MinNabo kommer dit du bor.</p>
+        <div class="fld">
+          <label for="op-wli">Kommune</label>
+          <input id="op-wli" class="{{wlCls}}" style="height: 56px; min-height: 0; padding: 0 18px" type="text" value="{{wlName}}" onChange="{{onWl}}" placeholder="F.eks. Drammen" autocomplete="off">
+          <sc-if value="{{wlErr}}" hint-placeholder-val="{{ false }}"><span class="err" role="alert"><i class="i i-alert s16"></i>{{wlErr}}</span></sc-if>
+        </div>
+        <button class="b b-ink b-full" style="margin-top: 18px" onClick="{{wlSend}}" aria-busy="{{wlBusyAttr}}"><sc-if value="{{wlBusy}}" hint-placeholder-val="{{ false }}"><span class="op-spin spin"></span></sc-if>Si fra til meg</button>
+        <button class="b b-ghost b-full" style="margin-top: 6px" onClick="{{backToKom}}">Tilbake til listen</button>
+      </sc-if>
+      <sc-if value="{{wlDone}}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; padding: 8px 8px 0">
+          <span class="th lime s64" style="border-radius: 50%"><i class="i i-check"></i></span>
+          <h2 id="op-wl" class="t-h2" style="margin-top: 8px">Takk!</h2>
+          <p class="t-body mute">{{wlDoneTxt}}</p>
+        </div>
+        <button class="b b-ink b-full" style="margin-top: 22px" onClick="{{closeSheet}}">Lukk</button>
+      </sc-if>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844},"youth":{"editor":"boolean","default":false},"locateResult":{"editor":"enum","options":["funnet","feilet"],"default":"funnet"}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { step: 1, dir: 'slideL', err: null, errN: 0, stamp: '', sheet: null, info: null,
+      loc: 'idle', kommune: null, area: '', q: '', wl: 'form', wlName: '', wlErr: '', wlDone: '',
+      reach: 'naboer', role: null, cats: {}, notif: null, nameIdx: 1, photo: false, tips: false, busy: false, toast: null, toastIcon: 'i-check', count: 0 };
+    this.scRef = (el) => { this.sc = el; };
+  }
+  data() {
+    if (this._D) return this._D;
+    const KOM = ['Lillehammer', 'Øyer', 'Gausdal', 'Ringsaker', 'Hamar', 'Gjøvik', 'Nordre Land', 'Østre Toten', 'Vestre Toten', 'Stange', 'Løten', 'Elverum', 'Kongsvinger', 'Ringebu', 'Sør-Fron', 'Nord-Fron'];
+    const NB = { Lillehammer: ['Øyer', 'Gausdal', 'Ringsaker'], 'Øyer': ['Ringebu', 'Lillehammer', 'Gausdal'], Gausdal: ['Øyer', 'Lillehammer', 'Nordre Land'], Ringsaker: ['Lillehammer', 'Gjøvik', 'Hamar'], Hamar: ['Ringsaker', 'Løten', 'Stange'], 'Gjøvik': ['Ringsaker', 'Vestre Toten', 'Østre Toten'] };
+    const CNT = { Lillehammer: 12, 'Øyer': 5, Gausdal: 4, Ringsaker: 9, Hamar: 14, 'Gjøvik': 11 };
+    const PAN = { Lillehammer: [0, 0], 'Øyer': [-46, 34], Gausdal: [52, 14], Ringsaker: [-34, -40], Hamar: [40, -34], 'Gjøvik': [-56, -8] };
+    const CATS = [['snomaking', 'Snømåking'], ['ved', 'Ved'], ['handling', 'Handling'], ['flytting', 'Flytting'], ['montering', 'Montering'], ['rengjoring', 'Rengjøring'], ['dyrepass', 'Dyrepass'], ['data', 'Datahjelp'], ['transport', 'Transport'], ['hage', 'Hage'], ['maling', 'Maling'], ['barnevakt', 'Barnevakt'], ['leksehjelp', 'Leksehjelp'], ['annet', 'Annet']];
+    const ROLES = [
+      { id: 'NEED_HELP', title: 'Få hjelp', desc: 'Legg ut oppdrag og få tilbud.', icon: 'i-hand', long: 'Vil få hjelp' },
+      { id: 'WANT_JOBS', title: 'Tjene litt', desc: 'Finn småjobber i nærheten.', icon: 'i-brief', long: 'Vil ta småjobber' },
+      { id: 'BOTH', title: 'Begge deler', desc: 'Få hjelp og hjelp andre.', icon: 'i-repeat', long: 'Vil få hjelp og hjelpe' },
+    ];
+    const INFO = {
+      terms: { title: 'Vilkårene, kort fortalt', link: 'Les hele vilkårene', href: 'Vilkar.dc.html',
+        points: ['MinNabo kobler naboer som trenger hjelp med naboer som kan hjelpe.', 'Dere avtaler pris, tid og betaling direkte. MinNabo håndterer ikke betaling.', 'Oppføringer som bryter reglene kan fjernes.'] },
+      privacy: { title: 'Slik bruker vi opplysningene', link: 'Les hele personvernerklæringen', href: 'Personvern.dc.html',
+        points: ['Andre ser navn, bilde og omtrentlig område – aldri adressen din.', 'Fødselsdatoen din vises ikke for andre.', 'Du kan laste ned eller slette dataene dine når som helst.'] },
+    };
+    this._D = { KOM, NB, CNT, PAN, CATS, ROLES, INFO };
+    return this._D;
+  }
+  componentDidMount() { this._seen = this.state.step; }
+  componentDidUpdate() {
+    if (this._seen !== this.state.step) {
+      this._seen = this.state.step;
+      if (this.sc) this.sc.scrollTop = 0;
+      if (this.state.step === 6) this.countUp();
+    }
+  }
+  componentWillUnmount() { [this._l, this._t, this._s, this._w, this._r, this._cs].forEach((t) => clearTimeout(t)); clearInterval(this._ci); }
+  reduced() { return typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; }
+  total() { return this.data().CNT[this.state.kommune || 'Lillehammer'] || 6; }
+  countUp() {
+    const N = this.total();
+    clearTimeout(this._cs); clearInterval(this._ci);
+    if (this.reduced()) { this.setState({ count: N }); return; }
+    this.setState({ count: 0 });
+    this._cs = setTimeout(() => {
+      this._ci = setInterval(() => { const c = Math.min(N, this.state.count + 1); this.setState({ count: c }); if (c >= N) clearInterval(this._ci); }, 70);
+    }, 500);
+  }
+  flash(m, icon) { clearTimeout(this._t); this.setState({ toast: m, toastIcon: icon || 'i-check' }); this._t = setTimeout(() => this.setState({ toast: null }), 2400); }
+  clock() { const d = new Date(); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+  go(n, dir) { this.setState({ step: n, dir: dir || (n > this.state.step ? 'slideL' : 'slideR'), err: null, sheet: null }); }
+  validate(n, S) {
+    if (n === 2 && !S.kommune) return { f: 'kom', m: 'Velg kommunen din.', b: 'Velg kommune' };
+    if (n === 3 && !S.role) return { f: 'role', m: 'Velg ett av dem.', b: 'Velg ett' };
+    return null;
+  }
+  next() {
+    const S = this.state;
+    if (S.busy) return;
+    if (S.step === 1) { this.setState({ stamp: this.clock() }); this.go(2, 'slideL'); return; }
+    const v = this.validate(S.step, S);
+    if (v) { this.setState({ err: v, errN: S.errN + 1 }); return; }
+    if (S.step === 5) { this.finish(true); return; }
+    this.go(S.step + 1, 'slideL');
+  }
+  finish(on) {
+    if (this.state.busy) return;
+    if (!on) { this.setState({ notif: 'off' }); this.go(6, 'slideL'); return; }
+    this.setState({ busy: true });
+    clearTimeout(this._s);
+    this._s = setTimeout(() => { this.setState({ busy: false, notif: 'on' }); this.go(6, 'slideL'); this.flash('Varsler er slått på', 'i-bell'); }, 900);
+  }
+  renderVals() {
+    const D = this.data(), S = this.state, st = S.step;
+    const youth = this.props.youth ?? false;
+    const failLoc = (this.props.locateResult ?? 'funnet') === 'feilet';
+    const full = youth ? 'Emil Bakken' : 'Mari Haugen', first = full.split(' ')[0];
+    const NAMES = [[full, 'Fullt navn'], [first + ' ' + full.split(' ')[1][0] + '.', 'Fornavn og forbokstav · vanligst'], [first, 'Bare fornavn']];
+    const display = NAMES[S.nameIdx][0];
+    const err = S.err, errOn = (f) => !!err && err.f === f, shk = S.errN % 2 ? 'op-shA' : 'op-shB';
+    const kom = S.kommune || 'Lillehammer';
+    const nb = (D.NB[kom] || D.KOM.filter((k) => k !== kom).slice(0, 3));
+    const cnt = (k) => D.CNT[k] || 6;
+    const reachN = [cnt(kom), cnt(kom) + nb.reduce((a, k) => a + cnt(k), 0), 84];
+    const RE = [['kommune', 'Kommunen'], ['naboer', 'Nabo\u00adkommuner'], ['innlandet', 'Innlandet']];
+    const ri = ['kommune', 'naboer', 'innlandet'].indexOf(S.reach);
+    const role = D.ROLES.find((r) => r.id === S.role);
+    const selCats = D.CATS.filter((c) => S.cats[c[0]]);
+    const nC = selCats.length;
+    const v = st >= 2 && st <= 5 ? this.validate(st, S) : null;
+    const segFill = (i) => (st >= 6 ? 100 : (i < st - 1 ? 100 : (i === st - 1 ? 100 : 0)));
+    let nextLabel = v ? v.b : 'Neste';
+    if (st === 1) nextLabel = 'Godta og fortsett';
+    if (!v && st === 4) nextLabel = nC ? 'Neste · ' + nC + ' valgt' : 'Hopp over';
+    const pan = D.PAN[kom] || [24, 24];
+    const fold = (x) => x.toLowerCase().replace(/æ/g, 'ae').replace(/ø/g, 'o').replace(/å/g, 'a').trim();
+    const q = fold(S.q);
+    const kf = D.KOM.filter((k) => !q || fold(k).indexOf(q) !== -1).slice(0, 5);
+    const wlT = S.wlName.trim();
+    const pickKom = (k, area) => { this.setState({ kommune: k, area: area || '', err: null, sheet: null, q: '', loc: area ? 'done' : (S.loc === 'done' && k !== S.kommune ? 'idle' : S.loc) }); };
+    const ic = D.INFO[S.info];
+
+    return {
+      scRef: this.scRef,
+      bodyCls: 'op-body' + (st === 6 ? ' done' : ''),
+      s1: st === 1 && !youth, s1Youth: st === 1 && youth, s2: st === 2, s3: st === 3, s4: st === 4, s5: st === 5, done: st === 6,
+      dir: S.dir, errMsg: err ? err.m : '',
+      showBars: st < 6 && !(youth && st === 1),
+      segs: [0, 1, 2, 3, 4].map((i) => ({ w: 'width: ' + segFill(i) + '%' })),
+      stepNow: Math.min(st, 5), stepTxt: 'Steg ' + Math.min(st, 5) + ' av 5',
+      backToLogin: st === 1, backStep: st > 1 && st < 6, noBack: st === 6,
+      back: () => { if (st > 1) this.go(st - 1, 'slideR'); },
+      showSkip: st === 4, skip: () => this.go(5, 'slideL'),
+      iniFull: youth ? 'EB' : 'MH', fullName: full,
+
+      // 1
+      openTerms: () => this.setState({ sheet: 'info', info: 'terms' }),
+      openPrivacy: () => this.setState({ sheet: 'info', info: 'privacy' }),
+      shInfo: S.sheet === 'info' && !!ic,
+      info: ic ? { title: ic.title, points: ic.points.map((t) => ({ t: t })), href: ic.href, link: ic.link } : { title: '', points: [], href: 'Vilkar.dc.html', link: '' },
+
+      // 2
+      mapAria: S.kommune ? 'Kart med omtrentlig område: ' + (S.area ? S.area + ', ' : '') + kom : 'Kart, ingen kommune valgt',
+      mapPan: 'transform: translate(' + pan[0] + 'px, ' + pan[1] + 'px)',
+      rc1: 'op-ring r1' + (S.kommune ? '' : ' off'),
+      rc2: 'op-ring r2' + (S.kommune && ri >= 1 ? (ri === 1 ? ' on' : '') : ' off'),
+      rc3: 'op-ring r3' + (S.kommune && ri === 2 ? ' on' : ' off'),
+      pinCls: 'op-pin' + (S.kommune ? '' : ' ghost'), pinLabel: S.kommune ? (S.area || kom) : 'Velg område',
+      locCls: 'op-loc' + (S.loc === 'done' ? ' done' : ''),
+      locating: S.loc === 'busy', located: S.loc === 'done', locIdle: S.loc === 'idle', locBusy: S.loc === 'busy' ? 'true' : 'false',
+      locTitle: S.loc === 'busy' ? 'Finner deg …' : (S.loc === 'done' ? S.area + ', ' + S.kommune : 'Bruk posisjonen min'),
+      locSub: S.loc === 'busy' ? 'Et øyeblikk' : (S.loc === 'done' ? 'Posisjonen lagres ikke' : 'Vi finner området for deg'),
+      locate: () => {
+        if (S.loc === 'busy') return;
+        this.setState({ loc: 'busy', err: null });
+        clearTimeout(this._l);
+        this._l = setTimeout(() => {
+          if (failLoc) this.setState({ loc: 'idle', err: { f: 'kom', m: 'Fikk ikke posisjonen. Velg kommune under.' }, errN: this.state.errN + 1 });
+          else { this.setState({ loc: 'done', kommune: 'Lillehammer', area: 'Nordre Ål', err: null }); this.flash('Fant deg: Nordre Ål', 'i-mappin'); }
+        }, 1500);
+      },
+      komCls: 'op-chips' + (errOn('kom') ? ' ' + shk : ''),
+      komChips: D.KOM.slice(0, 6).concat(S.kommune && D.KOM.slice(0, 6).indexOf(S.kommune) < 0 ? [S.kommune] : []).map((k) => ({ name: k, cls: 'chip' + (S.kommune === k ? ' on' : ''), checked: S.kommune === k ? 'true' : 'false', pick: () => pickKom(k, '') })),
+      errKom: errOn('kom'), hasKom: !!S.kommune,
+      reaches: RE.map((r, i) => ({ label: r[1], count: reachN[i] + ' oppdrag', cls: S.reach === r[0] ? 'on' : '', checked: S.reach === r[0] ? 'true' : 'false', pick: () => this.setState({ reach: r[0] }) })),
+      shKom: S.sheet === 'kom', openKom: () => this.setState({ sheet: 'kom' }),
+      q: S.q, onQ: (e) => this.setState({ q: e.target.value }),
+      hasK: kf.length > 0, noK: kf.length === 0, noKTitle: 'Fant ingen «' + S.q.trim() + '»',
+      komRows: kf.map((k) => ({ name: k, rad: 'rad' + (S.kommune === k ? ' on' : ''), checked: S.kommune === k ? 'true' : 'false', pick: () => pickKom(k, '') })),
+      openWl: () => this.setState({ sheet: 'wl', wl: 'form', wlDone: '', wlErr: '', wlName: S.wlName || (kf.length ? '' : S.q.trim()) }),
+      shWl: S.sheet === 'wl', wlForm: !S.wlDone, wlDone: !!S.wlDone, wlDoneTxt: 'Vi sier fra når MinNabo kommer til ' + S.wlDone + '.',
+      wlName: S.wlName, wlErr: S.wlErr, wlCls: 'inp' + (S.wlErr ? ' bad' : ''), wlBusy: S.wl === 'busy', wlBusyAttr: S.wl === 'busy' ? 'true' : 'false',
+      onWl: (e) => this.setState({ wlName: e.target.value.slice(0, 60), wlErr: '' }),
+      backToKom: () => this.setState({ sheet: 'kom' }),
+      wlSend: () => {
+        if (S.wl === 'busy') return;
+        if (wlT.length < 2) { this.setState({ wlErr: 'Skriv navnet på kommunen' }); return; }
+        const hit = D.KOM.find((k) => fold(k) === fold(wlT));
+        if (hit) { this.setState({ wlErr: 'MinNabo finnes alt i ' + hit + '. Velg den i listen.' }); return; }
+        this.setState({ wl: 'busy', wlErr: '' });
+        clearTimeout(this._w);
+        this._w = setTimeout(() => this.setState({ wl: 'form', wlDone: wlT }), 900);
+      },
+
+      // 3
+      rolesCls: 'op-roles' + (errOn('role') ? ' bad ' + shk : ''),
+      roles: D.ROLES.map((r) => ({ title: r.title, desc: r.desc, icon: r.icon, cls: 'op-role' + (S.role === r.id ? ' on' : ''), checked: S.role === r.id ? 'true' : 'false',
+        pick: () => { this.setState({ role: r.id, err: null }); clearTimeout(this._r); this._r = setTimeout(() => { if (this.state.step === 3) this.go(4, 'slideL'); }, 480); } })),
+      errRole: errOn('role'),
+
+      // 4
+      catTitle: S.role === 'WANT_JOBS' ? 'Hva kan du hjelpe med?' : (S.role === 'NEED_HELP' ? 'Hva trenger du ofte hjelp med?' : 'Hva interesserer deg?'),
+      catChips: D.CATS.map((c) => ({ label: c[1], icon: 'i-' + c[0], pressed: S.cats[c[0]] ? 'true' : 'false', cls: 'chip' + (S.cats[c[0]] ? ' on' : ''), pick: () => { const o = Object.assign({}, S.cats); o[c[0]] = !o[c[0]]; this.setState({ cats: o }); } })),
+
+      // 5
+      skipNotif: () => this.finish(false), busy: S.busy, notBusy: !S.busy, busyAttr: S.busy ? 'true' : 'false',
+
+      // 6
+      ini: youth ? 'EB' : 'MH', display: display,
+      noPhoto: !S.photo, hasPhoto: S.photo,
+      photoTitle: S.photo ? 'Profilbilde lagt til' : 'Legg til profilbilde', photoSub: S.photo ? 'Trykk for å endre' : 'Valgfritt, men gir mer tillit',
+      shName: S.sheet === 'name', openName: () => this.setState({ sheet: 'name' }),
+      shPhoto: S.sheet === 'photo', openPhoto: () => this.setState({ sheet: 'photo' }),
+      nameOpts: NAMES.map((n, i) => ({ label: n[0], kind: n[1], rad: 'rad' + (S.nameIdx === i ? ' on' : ''), checked: S.nameIdx === i ? 'true' : 'false', pick: () => this.setState({ nameIdx: i }) })),
+      pickPhoto: () => { this.setState({ photo: true, sheet: null }); this.flash('Profilbilde lagt til'); },
+      removePhoto: () => { this.setState({ photo: false, sheet: null }); this.flash('Profilbildet er fjernet', 'i-trash'); },
+      tipsOn: S.tips ? 'true' : 'false', tipsTgl: 'tgl' + (S.tips ? ' on' : ''), toggleTips: () => this.setState({ tips: !S.tips }),
+      doneTitle: 'Velkommen, ' + first + '!',
+      count: S.count, cntTxt: 'oppdrag i ' + kom + ' nå', cntAria: this.total() + ' oppdrag i ' + kom + ' nå',
+      areaLong: S.area || kom,
+      reachLong: ri === 0 ? 'bare ' + kom : (ri === 1 ? 'med nabokommuner' : 'hele Innlandet'),
+      roleIcon: role ? role.icon : 'i-users', roleLong: role ? role.long : 'Ikke valgt ennå',
+      catsKnown: nC > 0, finCats: selCats.slice(0, 4).map((c) => ({ icon: 'i-' + c[0], label: c[1] })), finMore: nC > 4 ? '+' + (nC - 4) : '',
+
+      // foot
+      footMain: st < 5 && !(youth && st === 1), footYouth: youth && st === 1, footNotif: st === 5,
+      nextCls: 'b b-ink op-main' + (v ? ' off' : ''), nextOff: v ? 'true' : 'false', nextArrow: !v && st !== 1,
+      nextLabel: nextLabel, next: () => this.next(),
+      closeSheet: () => this.setState({ sheet: null }),
+      toast: S.toast, toastIcon: S.toastIcon, toastPos: st === 6 ? 'bottom: 150px' : 'bottom: 112px',
+    };
+  }
+}
+</script>
+</body>
+</html>

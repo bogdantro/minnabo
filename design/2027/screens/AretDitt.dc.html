@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>MinNabo 2027 – AretDitt</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mn27.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&amp;family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E6E6E1}
+a{color:#0A1740}a:hover{color:#065C8F}
+.ad-stage{position:absolute;inset:0;overflow:hidden!important;transition:background .35s ease,color .35s ease}
+.ad-prog{position:absolute;left:16px;right:16px;top:54px;z-index:6;display:flex;gap:4px}
+.ad-prog i{flex:1;height:3px;border-radius:2px;position:relative;overflow:hidden}
+.ad-prog i::before{content:"";position:absolute;inset:0;background:currentColor;opacity:.25}
+.ad-prog i span{position:absolute;left:0;top:0;bottom:0;background:currentColor;border-radius:2px}
+.ad-prog i span.done{width:100%}
+.ad-prog i span.todo{width:0}
+.ad-prog i span.cur{width:100%;animation:adFillA 6s linear both}
+.ad-prog i span.cur.b{animation-name:adFillB}
+.ad-prog.paused i span.cur{animation-play-state:paused}
+@keyframes adFillA{from{width:0}to{width:100%}}
+@keyframes adFillB{from{width:0}to{width:100%}}
+.ad-top{position:absolute;left:16px;right:8px;top:66px;z-index:6;display:flex;align-items:center;gap:4px}
+.ad-top .ib{color:inherit}
+.ad-top b{flex:1;font:600 14px/1 var(--fb);display:flex;align-items:center;gap:8px}
+.ad-zone{position:absolute;top:120px;bottom:0;z-index:2;border:0;background:transparent;padding:0;cursor:pointer}
+.ad-body{position:absolute;left:28px;right:28px;top:130px;bottom:56px;z-index:3;pointer-events:none;display:flex;flex-direction:column;justify-content:center}
+.ad-body a,.ad-body button{pointer-events:auto}
+.ad-big{font:700 168px/.86 var(--fd);letter-spacing:-.06em;font-variant-numeric:tabular-nums}
+.ad-line{font:600 24px/1.25 var(--fb);letter-spacing:-.02em;margin-top:22px;max-width:300px;text-wrap:balance}
+.ad-hint{position:absolute;left:28px;bottom:44px;z-index:3;display:flex;align-items:center;gap:8px;font:500 14px/1 var(--fb);pointer-events:none}
+.ad-card{border-radius:26px;background:#fff;color:var(--ink);padding:22px;display:flex;flex-direction:column}
+.ad-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px;margin-top:22px}
+.ad-st{display:flex;flex-direction:column;gap:4px}
+.ad-st b{font:700 34px/1 var(--fd);letter-spacing:-.04em}
+.ad-st span{font:400 13px/1.3 var(--fb);color:var(--mute)}
+.ad-sk{display:block;background:rgba(255,255,255,.1);animation:skpulse 1.3s ease-in-out infinite}
+.ad-in{animation:slideL .45s var(--ease) both}
+.ad-ei{width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.08);display:grid;place-items:center;color:var(--lime)}
+.ad-ei .i{width:26px;height:26px}
+@media (prefers-reduced-motion: reduce){.ad-prog i span.cur{animation:none;width:100%}.ad-in{animation:none}}
+</style>
+</helmet>
+<div class="phone dark" style="width: 390px; height: 844px">
+  <div class="scroll ad-stage" style="background: {{bg}}; color: {{fg}}">
+
+    <!-- STORY -->
+    <sc-if value="{{story}}" hint-placeholder-val="{{ true }}">
+      <div class="{{progCls}}" aria-hidden="true">
+        <sc-for list="{{segs}}" as="g" hint-placeholder-count="7"><i><span class="{{g.cls}}"></span></i></sc-for>
+      </div>
+      <div class="ad-top">
+        <b>Året ditt 2026</b>
+        <sc-if value="{{canPause}}" hint-placeholder-val="{{ true }}"><button class="ib" onClick="{{togglePause}}" aria-label="{{pauseLabel}}"><i class="i {{pauseIcon}}"></i></button></sc-if>
+        <a class="ib" href="Meg.dc.html" aria-label="Lukk"><i class="i i-x"></i></a>
+      </div>
+      <button class="ad-zone" style="left: 0; width: 30%" onClick="{{prev}}" aria-label="Forrige"></button>
+      <button class="ad-zone" style="right: 0; width: 70%" onClick="{{next}}" aria-label="Neste"></button>
+      <p class="sr" aria-live="polite">{{srLabel}}</p>
+
+      <sc-if value="{{isStat}}" hint-placeholder-val="{{ true }}">
+        <div class="ad-body ad-in" style="justify-content: flex-end; bottom: 250px">
+          <span class="ad-big" style="color: {{numStyle}}">{{num}}</span>
+          <p class="ad-line">{{line}}</p>
+        </div>
+      </sc-if>
+      <sc-if value="{{isFirst}}" hint-placeholder-val="{{ true }}">
+        <span class="ad-hint" style="color: #B8EE3C">Trykk for å se<i class="i i-arrow s18"></i></span>
+      </sc-if>
+
+      <sc-if value="{{isShare}}" hint-placeholder-val="{{ false }}">
+        <div class="ad-body ad-in" style="top: 116px; bottom: 28px">
+          <div class="ad-card">
+            <div class="row-c" style="gap: 8px"><img src="../assets/minnabo-mark.png" alt="MinNabo" style="width: 24px; height: 24px"><b style="font: 700 16px/1 'Bricolage Grotesque', sans-serif; letter-spacing: -.02em">MinNabo</b><span class="t-small mute" style="margin-left: auto">2026</span></div>
+            <b style="font: 700 30px/1.08 'Bricolage Grotesque', sans-serif; letter-spacing: -.03em; margin-top: 28px">Mari sitt år</b>
+            <div class="ad-grid">
+              <div class="ad-st"><b>14</b><span>jobber for naboer</span></div>
+              <div class="ad-st"><b>3</b><span>ganger du fikk hjelp</span></div>
+              <div class="ad-st"><b>11</b><span>nye naboer</span></div>
+              <div class="ad-st"><b>5</b><span>takkekort</span></div>
+            </div>
+            <span class="t-cap mute" style="margin-top: 24px">minnaboapp.no</span>
+          </div>
+          <button class="b b-lime b-full" style="margin-top: 18px" onClick="{{share}}" aria-busy="{{sharingStr}}"><i class="i {{shareIcon}}"></i>{{shareLabel}}</button>
+          <button class="b b-ghost b-full" style="color: #fff; margin-top: 6px" onClick="{{restart}}"><i class="i i-refresh s18"></i>Se igjen</button>
+          <p class="t-cap" style="text-align: center; margin-top: 6px; color: rgba(255,255,255,.72)">Bare du ser dette til du deler det.</p>
+        </div>
+      </sc-if>
+    </sc-if>
+
+    <!-- LOADING / EMPTY / ERROR -->
+    <sc-if value="{{other}}" hint-placeholder-val="{{ false }}">
+      <div class="ad-top"><b>Året ditt 2026</b><a class="ib" href="Meg.dc.html" aria-label="Lukk"><i class="i i-x"></i></a></div>
+      <sc-if value="{{loading}}" hint-placeholder-val="{{ false }}">
+        <div class="ad-body" aria-busy="true" aria-label="Laster året ditt" style="gap: 16px">
+          <span class="ad-sk" style="width: 55%; height: 140px; border-radius: 22px"></span>
+          <span class="ad-sk" style="width: 85%; height: 26px; border-radius: 10px"></span>
+        </div>
+      </sc-if>
+      <sc-if value="{{empty}}" hint-placeholder-val="{{ false }}">
+        <div class="ad-body" style="align-items: flex-start">
+          <span class="ad-ei"><i class="i i-sparkle"></i></span>
+          <h1 class="t-h1" style="margin-top: 22px">Året ditt kommer</h1>
+          <p class="t-body" style="margin-top: 8px; color: rgba(255,255,255,.72)">Gjør en jobb, så samler vi året her.</p>
+          <a href="Hjem.dc.html" class="b b-lime" style="margin-top: 24px">Finn et oppdrag</a>
+        </div>
+      </sc-if>
+      <sc-if value="{{error}}" hint-placeholder-val="{{ false }}">
+        <div class="ad-body" style="align-items: flex-start">
+          <span class="ad-ei"><i class="i i-wifioff"></i></span>
+          <h1 class="t-h1" style="margin-top: 22px">Noe gikk galt</h1>
+          <p class="t-body" style="margin-top: 8px; color: rgba(255,255,255,.72)">Vi fikk ikke kontakt. Prøv igjen om litt.</p>
+          <button class="b b-white" style="margin-top: 24px" onClick="{{retry}}"><i class="i {{retryIcon}}"></i>{{retryLabel}}</button>
+        </div>
+      </sc-if>
+    </sc-if>
+  </div>
+
+  <sc-if value="{{toast}}" hint-placeholder-val="{{ false }}">
+    <div class="toast" role="status" style="bottom: 36px; background: #fff; color: #0A1740"><i class="i i-check" style="color: #1F7A44"></i><span class="grow">{{toast}}</span></div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"tilstand":{"editor":"enum","options":["kort","laster","tomt","feil"],"default":"kort"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { i: 0, paused: false, run: 0, reduce: false, sharing: false, toast: '', retrying: false, recovered: false }; }
+  componentDidMount() {
+    try {
+      this.mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+      this.onMq = () => this.setState({ reduce: this.mq.matches });
+      if (this.mq.addEventListener) this.mq.addEventListener('change', this.onMq);
+      this.setState({ reduce: this.mq.matches });
+    } catch (e) {}
+    this.schedule();
+  }
+  componentDidUpdate() {
+    const S = this.state, key = [S.i, S.paused, S.reduce, S.run, S.recovered].join('|');
+    if (key !== this._key) this.schedule();
+  }
+  componentWillUnmount() {
+    clearTimeout(this.adv); clearTimeout(this.st); clearTimeout(this.tt); clearTimeout(this.rt);
+    if (this.mq && this.mq.removeEventListener) this.mq.removeEventListener('change', this.onMq);
+  }
+  schedule() {
+    clearTimeout(this.adv);
+    const S = this.state, mode = this.props.tilstand ?? 'kort';
+    this._key = [S.i, S.paused, S.reduce, S.run, S.recovered].join('|');
+    if ((mode !== 'kort' && !S.recovered) || S.paused || S.reduce || S.i >= 6) return;
+    this.adv = setTimeout(() => this.go(1), 6000);
+  }
+  go(d) { const i = Math.max(0, Math.min(6, this.state.i + d)); if (i !== this.state.i) this.setState({ i, run: this.state.run + 1 }); }
+  renderVals() {
+    const S = this.state;
+    const mode = S.recovered ? 'kort' : (this.props.tilstand ?? 'kort');
+    const story = mode === 'kort';
+    const NAVY = '#0A1740', LIME = '#B8EE3C', WHITE = '#FFFFFF';
+    // [bg, fg, number colour, big number, line]
+    const SL = [
+      [NAVY, WHITE, LIME, '2026', 'Året ditt på MinNabo, Mari'],
+      [LIME, NAVY, NAVY, '14', 'jobber du gjorde for naboer'],
+      [WHITE, NAVY, NAVY, '3', 'ganger naboer hjalp deg'],
+      [NAVY, WHITE, LIME, '11', 'nye naboer du møtte'],
+      [LIME, NAVY, NAVY, '6', 'av jobbene var snømåking'],
+      [WHITE, NAVY, NAVY, '5', 'takkekort fra naboer'],
+      [NAVY, WHITE, LIME, '', ''],
+    ];
+    const c = story ? SL[S.i] : SL[0];
+    const auto = !S.reduce;
+    return {
+      story, other: !story, loading: mode === 'laster', empty: mode === 'tomt', error: mode === 'feil',
+      bg: c[0], fg: c[1], numStyle: c[2] + (c[3].length > 3 ? '; font-size: 120px' : ''), num: c[3], line: c[4],
+      isStat: story && S.i < 6, isShare: story && S.i === 6, isFirst: story && S.i === 0,
+      progCls: 'ad-prog' + (S.paused ? ' paused' : ''),
+      segs: [0, 1, 2, 3, 4, 5, 6].map((k) => ({ cls: k < S.i ? 'done' : k > S.i ? 'todo' : (auto && S.i < 6 ? 'cur' + (S.run % 2 ? ' b' : '') : 'done') })),
+      canPause: auto && S.i < 6,
+      pauseIcon: S.paused ? 'i-play' : 'i-pause', pauseLabel: S.paused ? 'Spill av' : 'Pause',
+      togglePause: () => this.setState({ paused: !S.paused, run: S.run + 1 }),
+      prev: () => this.go(-1), next: () => this.go(1),
+      restart: () => this.setState({ i: 0, paused: false, run: S.run + 1 }),
+      srLabel: 'Side ' + (S.i + 1) + ' av 7',
+      shareIcon: S.sharing ? 'i-hourglass' : 'i-share', shareLabel: S.sharing ? 'Lager bildet …' : 'Del kortet', sharingStr: S.sharing ? 'true' : 'false',
+      share: () => {
+        if (S.sharing) return;
+        this.setState({ sharing: true });
+        this.st = setTimeout(() => { clearTimeout(this.tt); this.setState({ sharing: false, toast: 'Bildet er klart til deling' }); this.tt = setTimeout(() => this.setState({ toast: '' }), 2600); }, 1200);
+      },
+      retryIcon: S.retrying ? 'i-hourglass' : 'i-refresh', retryLabel: S.retrying ? 'Prøver …' : 'Prøv igjen',
+      retry: () => { if (S.retrying) return; this.setState({ retrying: true }); this.rt = setTimeout(() => this.setState({ retrying: false, recovered: true, i: 0 }), 1200); },
+      toast: S.toast,
+    };
+  }
+}
+</script>
+</body>
+</html>

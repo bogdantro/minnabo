@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>MinNabo 2027 – Sammenlign</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mn27.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&amp;family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E6E6E1}
+a{color:#0A1740}a:hover{color:#065C8F}
+.sm-grid{display:grid;gap:8px}
+.sm-grid.n3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.sm-grid.n2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.sm-head{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 6px 14px;border-radius:20px;background:#fff;box-shadow:var(--sh-1);border:0;cursor:pointer;font:inherit;color:var(--ink);min-width:0}
+.sm-head.on{box-shadow:inset 0 0 0 2px var(--ink)}
+.sm-head .nm{font:600 15px/1.2 var(--fb);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sm-head .rad{width:22px;height:22px}
+.sm-table{padding:4px 16px}
+.sm-row{padding:14px 0}
+.sm-row + .sm-row{box-shadow:inset 0 1px 0 var(--line2)}
+.sm-lab{font:500 13px/1 var(--fb);color:var(--mute);margin-bottom:10px}
+.sm-cell{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;min-width:0;font:400 15px/1.3 var(--fb);color:var(--ink2)}
+.sm-cell > span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.sm-cell.best > span{font-weight:600;color:var(--ink)}
+.sm-cell .i{width:14px;height:14px;color:var(--ok)}
+.sm-cell small{font:400 12.5px/1.3 var(--fb);color:var(--mute)}
+.sm-done{position:absolute;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;padding:52px 20px 34px}
+.sm-ok{width:72px;height:72px;border-radius:50%;background:var(--lime);display:grid;place-items:center}
+.sm-ok svg{width:34px;height:34px}
+</style>
+</helmet>
+<div class="phone" style="width: 390px; height: 844px">
+  <div class="scroll">
+    <header class="navbar">
+      <a class="ib" href="MottatteTilbud.dc.html" aria-label="Tilbake"><i class="i i-back"></i></a>
+      <div class="title">Sammenlign<small>Måke innkjørsel</small></div>
+      <button class="ib" onClick="{{openSort}}" aria-label="{{sortAria}}"><i class="i i-sliders"></i></button>
+    </header>
+
+    <!-- heads -->
+    <div class="px" style="margin-top: 12px">
+      <div class="{{gridCls}}" role="radiogroup" aria-label="Velg tilbud">
+        <sc-for list="{{cols}}" as="c" hint-placeholder-count="3">
+          <button class="{{c.cls}}" role="radio" aria-checked="{{c.checked}}" aria-label="{{c.aria}}" onClick="{{c.pick}}">
+            <span class="av s48 {{c.avc}}">{{c.ini}}<span class="vb"><i class="i i-check"></i></span></span>
+            <span class="nm">{{c.first}}</span>
+            <span class="{{c.rad}}"></span>
+          </button>
+        </sc-for>
+      </div>
+    </div>
+
+    <!-- 5 rows -->
+    <div class="px" style="margin-top: 12px">
+      <div class="card sm-table">
+        <sc-for list="{{rows}}" as="r" hint-placeholder-count="5">
+          <div class="sm-row">
+            <p class="sm-lab">{{r.label}}</p>
+            <div class="{{gridCls}}">
+              <sc-for list="{{r.cells}}" as="x" hint-placeholder-count="3">
+                <div class="{{x.cls}}"><span>{{x.v}}<sc-if value="{{x.best}}" hint-placeholder-val="{{ false }}"><i class="i i-check" role="img" aria-label="Best"></i></sc-if></span><sc-if value="{{x.hasSub}}" hint-placeholder-val="{{ false }}"><small>{{x.sub}}</small></sc-if></div>
+              </sc-for>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+
+    <div class="px" style="margin-top: 8px">
+      <button class="more" onClick="{{openMore}}">Flere detaljer<i class="i i-right"></i></button>
+    </div>
+    <p class="paynote px" style="margin-top: 14px"><i class="i i-shield"></i>Pris og betaling avtales direkte mellom dere. MinNabo håndterer ikke betaling.</p>
+    <div class="pad-bar"></div>
+  </div>
+
+  <div class="actionbar">
+    <sc-if value="{{hasSel}}" hint-placeholder-val="{{ false }}">
+      <span class="av {{selO.avc}}">{{selO.ini}}</span>
+      <div class="ab-l"><b>{{selO.name}}</b><span>{{selO.line}}</span></div>
+      <button class="b b-ink" onClick="{{openGodta}}">{{selO.godta}}</button>
+    </sc-if>
+    <sc-if value="{{noSel}}" hint-placeholder-val="{{ true }}">
+      <div class="ab-l"><b>Velg ett tilbud</b><span>Trykk på en nabo over</span></div>
+      <button class="b b-ink" disabled="{{ true }}">Godta</button>
+    </sc-if>
+  </div>
+
+  <!-- sort -->
+  <sc-if value="{{sSort}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeSheet}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-label="Sorter">
+      <div class="grab"></div>
+      <div class="sheet-h"><h2>Sorter</h2></div>
+      <div style="display: flex; flex-direction: column; gap: 8px" role="radiogroup" aria-label="Sorter etter">
+        <sc-for list="{{sorts}}" as="s" hint-placeholder-count="3">
+          <button class="{{s.cls}}" role="radio" aria-checked="{{s.on}}" onClick="{{s.pick}}"><span class="ob"><b>{{s.label}}</b></span><span class="{{s.rad}}"></span></button>
+        </sc-for>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- more details -->
+  <sc-if value="{{sMore}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeSheet}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-label="Flere detaljer">
+      <div class="grab"></div>
+      <div class="sheet-h"><h2>Flere detaljer</h2></div>
+      <div class="{{gridCls}}" style="padding-bottom: 6px">
+        <sc-for list="{{cols}}" as="c" hint-placeholder-count="3">
+          <div class="sm-cell"><span class="av s32 {{c.avc}}">{{c.ini}}</span><small>{{c.first}}</small></div>
+        </sc-for>
+      </div>
+      <sc-for list="{{moreRows}}" as="r" hint-placeholder-count="5">
+        <div class="sm-row">
+          <p class="sm-lab">{{r.label}}</p>
+          <div class="{{gridCls}}">
+            <sc-for list="{{r.cells}}" as="x" hint-placeholder-count="3">
+              <div class="sm-cell"><span style="white-space: normal; font-size: 14px">{{x.v}}</span></div>
+            </sc-for>
+          </div>
+        </div>
+      </sc-for>
+      <p class="t-cap mute" style="margin-top: 8px">{{rangeLine}}</p>
+    </div>
+  </sc-if>
+
+  <!-- godta -->
+  <sc-if value="{{sGodta}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeSheet}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-label="Godta tilbudet">
+      <div class="grab"></div>
+      <div class="sheet-h"><h2>{{godtaTitle}}</h2><button class="ib fill" onClick="{{closeSheet}}" aria-label="Lukk"><i class="i i-x"></i></button></div>
+      <div class="card fill" style="padding: 2px 16px">
+        <div class="kv"><span>Pris</span><b>{{selO.price}}</b></div>
+        <div class="kv"><span>Tid</span><b>{{selO.whenFull}}</b></div>
+        <div class="kv"><span>Sted</span><b>Nordre Ål</b></div>
+      </div>
+      <button class="{{ackCls}}" style="margin-top: 14px" role="checkbox" aria-checked="{{ackAria}}" onClick="{{toggleAck}}"><span class="{{ackChk}}"><i class="i i-check"></i></span><span class="ob"><b>{{ackText}}</b></span></button>
+      <sc-if value="{{ackErr}}" hint-placeholder-val="{{ false }}"><p class="fld" style="margin-top: 8px"><span class="err"><i class="i i-alert s16"></i>Kryss av for å bekrefte.</span></p></sc-if>
+      <p class="t-cap mute" style="margin: 14px 2px 0">De andre tilbudene får beskjed automatisk.</p>
+      <button class="b b-ink b-lg b-full" style="margin-top: 16px" onClick="{{confirm}}">
+        <sc-if value="{{busy}}" hint-placeholder-val="{{ false }}"><span class="spin" style="width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid rgba(255,255,255,.3); border-top-color: #ffffff"></span>Inngår avtale …</sc-if>
+        <sc-if value="{{notBusy}}" hint-placeholder-val="{{ true }}">Bekreft og godta</sc-if>
+      </button>
+    </div>
+  </sc-if>
+
+  <!-- success -->
+  <sc-if value="{{success}}" hint-placeholder-val="{{ false }}">
+    <div class="sm-done" role="dialog" aria-label="Avtalen er inngått">
+      <div style="display: flex; justify-content: flex-end"><button class="ib card" onClick="{{closeSuccess}}" aria-label="Lukk"><i class="i i-x"></i></button></div>
+      <div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 12px">
+        <div class="sm-ok as"><svg class="checkdraw" viewBox="0 0 24 24" fill="none" stroke="#0A1740" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l5 5 9.5-10.5"></path></svg></div>
+        <h1 class="t-h1 au d2" style="margin-top: 10px">Avtalen er inngått</h1>
+        <p class="t-body mute au d3">De andre tilbudene får beskjed.</p>
+        <div class="card au d4" style="width: 100%; display: flex; gap: 14px; align-items: center; text-align: left; margin-top: 18px">
+          <div class="stack-av"><span class="av av-me">MH</span><span class="av {{selO.avc}}">{{selO.ini}}</span></div>
+          <div class="grow"><b class="t-title" style="display: block">Måke innkjørsel</b><span class="t-small mute">{{selO.summary}}</span></div>
+        </div>
+        <p class="paynote au d5" style="text-align: left; margin-top: 4px"><i class="i i-shield"></i>Pris og betaling avtales direkte mellom dere. MinNabo håndterer ikke betaling.</p>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 10px">
+        <a href="Avtale.dc.html" class="b b-ink b-lg b-full">Se avtalen</a>
+        <a href="Chat.dc.html" class="b b-white b-full"><i class="i i-msg"></i>Åpne chat</a>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"antall":{"editor":"enum","options":["3 tilbud","2 tilbud"],"default":"3 tilbud"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { sort: 'pris', sel: null, sheet: null, ack: false, ackErr: false, busy: false, success: false }; }
+  componentWillUnmount() { clearTimeout(this._b); }
+  renderVals() {
+    const S = this.state;
+    const ALL = [
+      { id: 'jl', ini: 'JL', avc: 'av-b', name: 'Jonas Lie', first: 'Jonas', price: 450, priceL: 'ca. 450 kr', day: 27.09, when: 'søn 27. des', time: 'kl. 09:00', dur: 'ca. 1 t', rating: 4.9, ratingL: '4,9', n: 32, jobs: 38, shows: 100, place: 'Nordre Ål', reply: 'Innen en time', cav: 'Strøsand fra deg' },
+      { id: 'tl', ini: 'TL', avc: 'av-a', name: 'Thea Lund', first: 'Thea', price: 500, priceL: 'ca. 500 kr', day: 26.14, when: 'lør 26. des', time: 'kl. 14:00', dur: 'ca. 1,5 t', rating: 4.8, ratingL: '4,8', n: 41, jobs: 52, shows: 96, place: 'Fåberg', reply: 'Samme dag', cav: 'Tar med sand' },
+      { id: 'sb', ini: 'SB', avc: 'av-f', name: 'Sander Berg', first: 'Sander', price: 350, priceL: 'ca. 350 kr', day: 27.07, when: 'søn 27. des', time: 'kl. 07:30', dur: 'ca. 1 t', rating: 4.6, ratingL: '4,6', n: 2, jobs: 2, shows: null, place: 'Søre Ål', reply: 'Innen et kvarter', cav: 'Ingen' }
+    ];
+    const OFFERS = (this.props.antall ?? '3 tilbud') === '2 tilbud' ? ALL.slice(0, 2) : ALL;
+    const minP = Math.min.apply(null, OFFERS.map((o) => o.price));
+    const maxP = Math.max.apply(null, OFFERS.map((o) => o.price));
+    const bestR = Math.max.apply(null, OFFERS.map((o) => o.rating));
+    const minDay = Math.min.apply(null, OFFERS.map((o) => o.day));
+    const maxJobs = Math.max.apply(null, OFFERS.map((o) => o.jobs));
+    const sorted = OFFERS.slice().sort((a, b) => (S.sort === 'vurdering' ? b.rating - a.rating : S.sort === 'dato' ? a.day - b.day : a.price - b.price));
+    const cell = (v, best, sub) => ({ v, best: !!best, sub: sub || '', hasSub: !!sub, cls: best ? 'sm-cell best' : 'sm-cell' });
+    const R = [
+      ['Pris', (o) => cell(o.priceL, o.price === minP)],
+      ['Tidspunkt', (o) => cell(o.when, o.day === minDay, o.time)],
+      ['Vurdering', (o) => cell(o.ratingL, o.rating === bestR, o.n + ' omtaler')],
+      ['Fullførte jobber', (o) => cell(String(o.jobs), o.jobs === maxJobs, o.jobs < 3 ? 'Ny her' : '')],
+      ['Møter opp', (o) => cell(o.shows == null ? '–' : o.shows + ' %', o.shows != null && o.shows >= 99, o.shows == null ? 'For få avtaler' : '')]
+    ];
+    const M = [['Varighet', (o) => o.dur], ['Svarer', (o) => o.reply], ['Bor i', (o) => o.place], ['Forbehold', (o) => o.cav], ['Vipps-verifisert', () => 'Ja']];
+    const selO = OFFERS.filter((o) => o.id === S.sel)[0];
+    const close = () => { if (!S.busy) this.setState({ sheet: null }); };
+    const SORTS = [['pris', 'Pris'], ['vurdering', 'Vurdering'], ['dato', 'Tidligst']];
+    const fmt = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+    return {
+      gridCls: OFFERS.length === 2 ? 'sm-grid n2' : 'sm-grid n3',
+      cols: sorted.map((o) => {
+        const on = S.sel === o.id;
+        return { ini: o.ini, avc: o.avc, first: o.first, cls: on ? 'sm-head on' : 'sm-head', rad: on ? 'rad on' : 'rad', checked: on ? 'true' : 'false', aria: o.name + ', ' + o.priceL, pick: () => this.setState({ sel: on ? null : o.id }) };
+      }),
+      rows: R.map(([label, f]) => ({ label, cells: sorted.map(f) })),
+      moreRows: M.map(([label, f]) => ({ label, cells: sorted.map((o) => ({ v: f(o) })) })),
+      rangeLine: 'Prisspenn ca. ' + fmt(minP) + '–' + fmt(maxP) + ' kr · budsjett ca. 400 kr',
+      hasSel: !!selO, noSel: !selO,
+      selO: selO ? { ini: selO.ini, avc: selO.avc, name: selO.name, godta: 'Godta ' + selO.first, price: selO.priceL, whenFull: selO.when.replace(/^./, (c) => c.toUpperCase()) + ' ' + selO.time, line: selO.priceL + ' · ' + selO.when, summary: selO.when.replace(/^./, (c) => c.toUpperCase()) + ' ' + selO.time + ' · ' + selO.priceL } : { ini: '', avc: '', name: '', godta: 'Godta', price: '', whenFull: '', line: '', summary: '' },
+      godtaTitle: selO ? 'Godta ' + selO.first + '?' : 'Godta?',
+      ackText: 'Jeg forstår at pris og betaling avtales direkte med ' + (selO ? selO.first : ''),
+      sortAria: 'Sorter, nå ' + SORTS.filter((s) => s[0] === S.sort)[0][1],
+      sorts: SORTS.map(([id, label]) => ({ label, cls: S.sort === id ? 'opt on' : 'opt', rad: S.sort === id ? 'rad on' : 'rad', on: S.sort === id ? 'true' : 'false', pick: () => this.setState({ sort: id, sheet: null }) })),
+      sSort: S.sheet === 'sort', sMore: S.sheet === 'more',
+      openSort: () => this.setState({ sheet: 'sort' }), openMore: () => this.setState({ sheet: 'more' }),
+      openGodta: () => this.setState({ sheet: 'godta', ack: false, ackErr: false }),
+      sGodta: S.sheet === 'godta' && !!selO, closeSheet: close,
+      ackCls: S.ack ? 'opt on' : 'opt', ackChk: S.ack ? 'chk on' : 'chk', ackAria: S.ack ? 'true' : 'false', ackErr: S.ackErr && !S.ack,
+      toggleAck: () => this.setState({ ack: !S.ack }),
+      busy: S.busy, notBusy: !S.busy,
+      confirm: () => {
+        if (S.busy) return;
+        if (!S.ack) { this.setState({ ackErr: true }); return; }
+        this.setState({ busy: true });
+        this._b = setTimeout(() => this.setState({ busy: false, sheet: null, success: true }), 1300);
+      },
+      success: S.success, closeSuccess: () => this.setState({ success: false })
+    };
+  }
+}
+</script>
+</body>
+</html>

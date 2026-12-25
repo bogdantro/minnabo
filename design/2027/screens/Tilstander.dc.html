@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>MinNabo 2027 – Tilstander</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mn27.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&amp;family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E6E6E1}
+a{color:#0A1740}a:hover{color:#065C8F}
+.ts-sk{display:flex;gap:14px;align-items:flex-start;padding:16px}
+.ts-sk + .ts-sk{box-shadow:inset 0 1px 0 var(--line2)}
+.ts-sk .lb{flex:1;display:flex;flex-direction:column;gap:9px;padding-top:3px}
+.ts-h{font:600 22px/1.2 var(--fb);letter-spacing:-.02em}
+</style>
+</helmet>
+<div class="phone" style="width: 390px; height: 844px">
+  <div class="scroll">
+    <header class="hdr"><h1>Tilstander</h1></header>
+    <p class="t-small mute px" style="margin-top: -4px">Slik ser en liste ut når noe tar tid eller går galt.</p>
+    <div class="chips" style="margin-top: 18px" aria-label="Velg tilstand" ref="{{chipsRef}}">
+      <sc-for list="{{tabs}}" as="t" hint-placeholder-count="5">
+        <button class="{{t.cls}}" onClick="{{t.pick}}" aria-pressed="{{t.on}}">{{t.label}}</button>
+      </sc-for>
+    </div>
+
+    <!-- Laster -->
+    <sc-if value="{{isLoad}}" hint-placeholder-val="{{ true }}">
+      <section style="margin-top: 30px" aria-busy="true" aria-label="Laster oppdrag">
+        <div class="sec"><h2>Nye i nærheten</h2></div>
+        <div class="px"><div class="group">
+          <sc-for list="{{four}}" as="x" hint-placeholder-count="4">
+            <div class="ts-sk">
+              <span class="sk" style="width: 48px; height: 48px; border-radius: 14px; flex: none"></span>
+              <div class="lb">
+                <span class="sk" style="height: 14px; width: 72%; border-radius: 7px"></span>
+                <span class="sk" style="height: 12px; width: 48%; border-radius: 6px"></span>
+                <span class="sk" style="height: 12px; width: 28%; border-radius: 6px"></span>
+              </div>
+            </div>
+          </sc-for>
+        </div></div>
+      </section>
+    </sc-if>
+
+    <!-- Tom -->
+    <sc-if value="{{isEmpty}}" hint-placeholder-val="{{ false }}">
+      <div class="empty" style="padding-top: 72px">
+        <div class="ei"><i class="i i-search"></i></div>
+        <h2 class="ts-h">Ingen oppdrag her ennå</h2>
+        <p class="t-body mute">Utvid området, eller legg ut selv.</p>
+        <a class="b b-ink" href="Sok.dc.html" style="margin-top: 14px">Utvid området</a>
+        <a class="tlink" href="LeggUt.dc.html">Legg ut oppdrag</a>
+      </div>
+    </sc-if>
+
+    <!-- Feil -->
+    <sc-if value="{{isError}}" hint-placeholder-val="{{ false }}">
+      <div class="empty" style="padding-top: 72px">
+        <div class="ei" style="color: #B42318"><i class="i i-alert"></i></div>
+        <h2 class="ts-h">Noe gikk galt</h2>
+        <p class="t-body mute">Vi fikk ikke hentet oppdragene.</p>
+        <button class="b b-ink" onClick="{{retry}}" style="margin-top: 14px"><i class="i i-refresh"></i>Prøv igjen</button>
+      </div>
+    </sc-if>
+
+    <!-- Uten nett -->
+    <sc-if value="{{isOffline}}" hint-placeholder-val="{{ false }}">
+      <div class="px" style="margin-top: 24px">
+        <div class="note"><i class="i i-wifioff"></i><span><b>Du er uten nett.</b> Viser sist lagrede oppdrag.</span></div>
+      </div>
+      <section style="margin-top: 30px" aria-labelledby="ts-o">
+        <div class="sec"><h2 id="ts-o">Nye i nærheten</h2><span class="t-cap mute">Oppdatert 09:12</span></div>
+        <div class="px"><div class="group">
+          <sc-for list="{{list}}" as="l" hint-placeholder-count="3">
+            <div class="li">
+              <a class="li-link" href="Oppdragsdetaljer.dc.html" aria-label="{{l.title}}"></a>
+              <span class="th"><i class="i {{l.icon}}"></i></span>
+              <div class="lb">
+                <span class="lt">{{l.title}}</span>
+                <span class="lm">{{l.meta}}</span>
+                <span class="t-small" style="font-weight: 600; margin-top: 2px">{{l.price}}</span>
+              </div>
+            </div>
+          </sc-for>
+        </div></div>
+        <p class="paynote px" style="margin-top: 22px"><i class="i i-shield"></i>Pris og betaling avtales direkte mellom dere. MinNabo håndterer ikke betaling.</p>
+      </section>
+    </sc-if>
+
+    <!-- Lastet (etter Prøv igjen) -->
+    <sc-if value="{{isList}}" hint-placeholder-val="{{ false }}">
+      <section style="margin-top: 30px" aria-labelledby="ts-l">
+        <div class="sec"><h2 id="ts-l">Nye i nærheten</h2><a href="SeAlle.dc.html">24 oppdrag<i class="i i-right"></i></a></div>
+        <div class="px"><div class="group">
+          <sc-for list="{{list}}" as="l" hint-placeholder-count="3">
+            <div class="li">
+              <a class="li-link" href="Oppdragsdetaljer.dc.html" aria-label="{{l.title}}"></a>
+              <span class="th"><i class="i {{l.icon}}"></i></span>
+              <div class="lb">
+                <span class="lt">{{l.title}}</span>
+                <span class="lm">{{l.meta}}</span>
+                <span class="t-small" style="font-weight: 600; margin-top: 2px">{{l.price}}</span>
+              </div>
+            </div>
+          </sc-for>
+        </div></div>
+        <p class="paynote px" style="margin-top: 22px"><i class="i i-shield"></i>Pris og betaling avtales direkte mellom dere. MinNabo håndterer ikke betaling.</p>
+      </section>
+    </sc-if>
+
+    <!-- Bekreftelse -->
+    <sc-if value="{{isDone}}" hint-placeholder-val="{{ false }}">
+      <div class="empty" style="padding-top: 72px">
+        <div class="icirc as" style="width: 72px; height: 72px; background: #0A1740; color: #B8EE3C; margin-bottom: 10px"><i class="i i-check s28"></i></div>
+        <h2 class="ts-h">Tilbudet er sendt</h2>
+        <p class="t-body mute">Kari får beskjed nå.</p>
+        <a class="b b-ink" href="Chat.dc.html" style="margin-top: 14px">Åpne samtalen</a>
+        <a class="tlink" href="Hjem.dc.html">Til Hjem</a>
+      </div>
+    </sc-if>
+    <div class="pad-tab"></div>
+  </div>
+
+  <sc-if value="{{toast}}" hint-placeholder-val="{{ false }}">
+    <div class="toast" role="status"><i class="i i-check"></i><span class="grow">{{toast}}</span><button onClick="{{closeToast}}">Lukk</button></div>
+  </sc-if>
+
+  <nav class="tabbar" aria-label="Hovedmeny">
+    <a href="Hjem.dc.html" class="on" aria-current="page"><span class="ti"><i class="i i-home"></i></span>Hjem</a>
+    <a href="Fellesskap.dc.html"><span class="ti"><i class="i i-users"></i></span>Fellesskap</a>
+    <a href="LeggUtValg.dc.html" aria-label="Legg ut"><span class="plus"><i class="i i-plus"></i></span></a>
+    <a href="Meldinger.dc.html" aria-label="Meldinger, 6 uleste"><span class="ti"><i class="i i-msg"></i><b class="bd">6</b></span>Meldinger</a>
+    <a href="Meg.dc.html"><span class="ti"><span class="me">MH</span></span>Meg</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"tilstand":{"editor":"enum","options":["laster","tom","feil","uten nett","sendt"],"default":"laster"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { v: null, toast: '' }; }
+  componentDidMount() {
+    const t = this.props.tilstand || '';
+    if (this._chips && (t === 'sendt' || t === 'uten nett')) this._chips.scrollLeft = this._chips.scrollWidth;
+    if (t === 'sendt') this.showToast('Kari har fått varsel');
+  }
+  componentWillUnmount() { clearTimeout(this._t); clearTimeout(this._l); }
+  showToast(msg) {
+    this.setState({ toast: msg });
+    clearTimeout(this._t); this._t = setTimeout(() => this.setState({ toast: '' }), 3000);
+  }
+  pick(id) {
+    clearTimeout(this._l);
+    this.setState({ v: id, toast: '' });
+    if (this._chips) this._chips.scrollLeft = (id === 'sendt' || id === 'uten nett') ? this._chips.scrollWidth : 0;
+    if (id === 'sendt') this.showToast('Kari har fått varsel');
+  }
+  retry() {
+    this.setState({ v: 'laster', toast: '' });
+    clearTimeout(this._l); this._l = setTimeout(() => { this.setState({ v: 'liste' }); this.showToast('Oppdatert nå'); }, 1200);
+  }
+  renderVals() {
+    const v = this.state.v || this.props.tilstand || 'laster';
+    const T = [['laster', 'Laster'], ['tom', 'Tom'], ['feil', 'Feil'], ['uten nett', 'Uten nett'], ['sendt', 'Bekreftelse']];
+    const list = [
+      { icon: 'i-snomaking', title: 'Måke innkjørsel før kl. 7', meta: 'Nordre Ål · i morgen', price: 'ca. 400 kr' },
+      { icon: 'i-handling', title: 'Handle til eldre nabo', meta: 'Søre Ål · i dag', price: 'ca. 200 kr' },
+      { icon: 'i-ved', title: 'Bære inn ved til boden', meta: 'Fåberg · lør 26. des', price: 'ca. 300 kr' },
+    ];
+    return {
+      tabs: T.map(([id, label]) => ({ label, cls: v === id ? 'chip on' : 'chip', on: v === id ? 'true' : 'false', pick: () => this.pick(id) })),
+      isLoad: v === 'laster', isEmpty: v === 'tom', isError: v === 'feil', isOffline: v === 'uten nett', isDone: v === 'sendt', isList: v === 'liste',
+      four: [1, 2, 3, 4], list,
+      chipsRef: (el) => { this._chips = el; },
+      retry: () => this.retry(),
+      toast: this.state.toast, closeToast: () => { clearTimeout(this._t); this.setState({ toast: '' }); },
+    };
+  }
+}
+</script>
+</body>
+</html>

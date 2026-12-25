@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>MinNabo 2027 – Husstand</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mn27.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&amp;family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E6E6E1}
+a{color:#0A1740}a:hover{color:#065C8F}
+.hs-slot{width:40px;height:40px;border-radius:50%;box-shadow:inset 0 0 0 1.5px #C4C6CC;display:grid;place-items:center;color:var(--mute);flex:none}
+.hs-slot .i{width:18px;height:18px}
+.hs-cells{position:relative;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.hs-cell{height:56px;border-radius:14px;box-shadow:inset 0 0 0 1px var(--line);display:grid;place-items:center;font:700 22px/1 var(--fd);background:#fff}
+.hs-cell.filled{box-shadow:inset 0 0 0 1.5px var(--ink)}
+.hs-cell.cur{box-shadow:inset 0 0 0 1.5px var(--ink),0 0 0 4px rgba(10,23,64,.08)}
+.hs-in{position:absolute;inset:0;width:100%;opacity:0;border:0;font-size:16px;cursor:text}
+.hs-tiles{display:flex;gap:8px;justify-content:center}
+.hs-tile{width:42px;height:54px;border-radius:12px;background:rgba(255,255,255,.08);color:#fff;display:grid;place-items:center;font:700 26px/1 var(--fd)}
+.hs-when{width:64px;white-space:nowrap;flex:none;display:flex;flex-direction:column;gap:3px;padding-top:1px}
+.hs-when b{font:600 15px/1.2 var(--fb)}
+.hs-when span{font:400 12.5px/1.2 var(--fb);color:var(--mute)}
+.li.hs-c{align-items:center}
+.hs-step{display:flex;gap:14px;align-items:flex-start}
+.hs-num{width:28px;height:28px;border-radius:50%;background:var(--fill);display:grid;place-items:center;font:600 13px/1 var(--fb);flex:none}
+.hs-dk{background:rgba(255,255,255,.1);color:#fff}
+</style>
+</helmet>
+<div class="phone" style="width: 390px; height: 844px">
+  <div class="scroll">
+    <header class="navbar">
+      <a class="ib" href="Meg.dc.html" aria-label="Tilbake"><i class="i i-back"></i></a>
+      <div class="title">Husstand</div>
+      <button class="ib" onClick="{{openInfo}}" aria-label="Slik fungerer husstand"><i class="i i-info"></i></button>
+    </header>
+
+    <sc-if value="{{isYouth}}" hint-placeholder-val="{{ false }}">
+      <div class="empty" style="padding-top: 96px">
+        <div class="ei"><i class="i i-lock"></i></div>
+        <h1 class="t-h3">Husstand er for voksne</h1>
+        <p class="t-small mute">Du kan koble deg til når du fyller 18.</p>
+        <a href="Meg.dc.html" class="b b-white b-sm" style="margin-top: 6px">Tilbake</a>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{isLoading}}" hint-placeholder-val="{{ false }}">
+      <div class="px" style="display: flex; flex-direction: column; gap: 14px; padding-top: 22px" aria-label="Laster" role="status">
+        <div class="sk" style="height: 36px; width: 70%"></div>
+        <div class="sk" style="height: 18px; width: 85%"></div>
+        <div class="sk" style="height: 128px; border-radius: 22px; margin-top: 18px"></div>
+        <div class="sk" style="height: 52px; border-radius: 26px"></div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{isError}}" hint-placeholder-val="{{ false }}">
+      <div class="empty" style="padding-top: 96px" aria-live="polite">
+        <div class="ei"><i class="i i-wifioff"></i></div>
+        <h1 class="t-h3">Noe gikk galt</h1>
+        <p class="t-small mute">Vi fikk ikke kontakt. Prøv igjen om litt.</p>
+        <button class="b b-ink b-sm" style="margin-top: 6px" onClick="{{retry}}">
+          <sc-if value="{{retrying}}" hint-placeholder-val="{{ false }}"><span class="spin" style="width: 16px; height: 16px; border-radius: 50%; border: 2.5px solid rgba(255,255,255,.3); border-top-color: #FFFFFF"></span>Prøver</sc-if>
+          <sc-if value="{{notRetrying}}" hint-placeholder-val="{{ true }}">Prøv igjen</sc-if>
+        </button>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{showMain}}" hint-placeholder-val="{{ true }}">
+      <!-- header -->
+      <div class="px" style="padding-top: 14px">
+        <sc-if value="{{isTogether}}" hint-placeholder-val="{{ false }}">
+          <div class="stack-av" style="margin-bottom: 16px" aria-hidden="true"><span class="av av-me s48">MH</span><span class="av av-d s48">EN</span></div>
+        </sc-if>
+        <h1 class="t-h1">{{heroTitle}}</h1>
+        <p class="t-body mute" style="margin-top: 8px">{{heroLead}}</p>
+      </div>
+
+      <!-- NOT CONNECTED -->
+      <sc-if value="{{noCode}}" hint-placeholder-val="{{ true }}">
+        <section style="margin-top: 30px" aria-labelledby="h-mem">
+          <div class="sec"><h2 id="h-mem">Medlemmer</h2></div>
+          <div class="px"><div class="group">
+            <div class="r"><span class="av av-me">MH</span><span class="rb"><b>Mari Haugen</b><span>Deg</span></span></div>
+            <div class="r"><span class="hs-slot"><i class="i i-plus"></i></span><span class="rb"><b>Ledig plass</b><span>Én voksen til</span></span></div>
+          </div></div>
+        </section>
+        <div class="px" style="margin-top: 28px; display: flex; flex-direction: column; gap: 10px">
+          <button class="b b-ink b-full" onClick="{{makeCode}}">
+            <sc-if value="{{inviting}}" hint-placeholder-val="{{ false }}"><span class="spin" style="width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid rgba(255,255,255,.3); border-top-color: #FFFFFF"></span>Lager kode</sc-if>
+            <sc-if value="{{notInviting}}" hint-placeholder-val="{{ true }}">Lag invitasjonskode</sc-if>
+          </button>
+          <button class="b b-white b-full" onClick="{{openJoin}}">Jeg har en kode</button>
+        </div>
+      </sc-if>
+
+      <!-- CODE MADE -->
+      <sc-if value="{{hasCode}}" hint-placeholder-val="{{ false }}">
+        <div class="px" style="margin-top: 26px">
+          <div class="card dark" style="display: flex; flex-direction: column; gap: 18px; padding: 22px 20px">
+            <div style="display: flex; justify-content: space-between; align-items: center">
+              <span class="t-cap" style="color: rgba(255,255,255,.7)">Invitasjonskode</span>
+              <span class="t-cap" style="color: #B8EE3C">Gjelder til 1. jan</span>
+            </div>
+            <div class="hs-tiles" role="img" aria-label="{{codeA11y}}">
+              <sc-for list="{{tiles}}" as="t" hint-placeholder-count="6"><span class="hs-tile">{{t.ch}}</span></sc-for>
+            </div>
+            <div style="display: flex; gap: 10px">
+              <button class="b b-lime" style="flex: 1" onClick="{{share}}"><i class="i i-share"></i>Del koden</button>
+              <button class="b hs-dk" onClick="{{copy}}" aria-label="Kopier koden"><i class="i i-copy"></i></button>
+            </div>
+          </div>
+        </div>
+        <section style="margin-top: 30px" aria-labelledby="h-mem2">
+          <div class="sec"><h2 id="h-mem2">Medlemmer</h2></div>
+          <div class="px"><div class="group">
+            <div class="r"><span class="av av-me">MH</span><span class="rb"><b>Mari Haugen</b><span>Deg</span></span></div>
+            <div class="r"><span class="hs-slot"><i class="i i-hourglass"></i></span><span class="rb"><b>Invitert</b><span>Venter på koden</span></span></div>
+          </div></div>
+        </section>
+        <div class="px" style="margin-top: 12px"><div class="group">
+          <button class="r" onClick="{{newCode}}"><i class="i i-refresh"></i><span class="rb"><b>Lag ny kode</b></span></button>
+          <button class="r danger" onClick="{{takeBack}}"><i class="i i-x"></i><span class="rb"><b>Ta tilbake invitasjonen</b></span></button>
+        </div></div>
+        <div style="text-align: center; margin-top: 14px"><button class="tlink" style="font-weight: 500; font-size: 14.5px" onClick="{{openJoin}}">Fikk du en kode i stedet?</button></div>
+      </sc-if>
+
+      <!-- TOGETHER -->
+      <sc-if value="{{isTogether}}" hint-placeholder-val="{{ false }}">
+        <section style="margin-top: 30px" aria-labelledby="h-when">
+          <div class="sec"><h2 id="h-when">Hvem kommer når</h2><a href="MineAvtaler.dc.html">Se alle<i class="i i-right"></i></a></div>
+          <div class="px">
+            <div class="seg" role="tablist" aria-label="Vis avtaler for">
+              <sc-for list="{{filters}}" as="f" hint-placeholder-count="3"><button class="{{f.cls}}" role="tab" aria-selected="{{f.on}}" onClick="{{f.pick}}">{{f.label}}</button></sc-for>
+            </div>
+          </div>
+          <div class="px" style="margin-top: 12px">
+            <sc-if value="{{hasShown}}" hint-placeholder-val="{{ true }}">
+              <div class="group">
+                <sc-for list="{{agenda}}" as="a" hint-placeholder-count="3">
+                  <div class="li hs-c">
+                    <a class="li-link" href="{{a.href}}" aria-label="{{a.aria}}"></a>
+                    <span class="hs-when"><b>{{a.day}}</b><span>{{a.time}}</span></span>
+                    <div class="lb"><span class="lt">{{a.title}}</span><span class="lm">{{a.meta}}</span></div>
+                    <sc-if value="{{a.single}}" hint-placeholder-val="{{ true }}"><span class="{{a.avCls}}" aria-hidden="true">{{a.ini}}</span></sc-if>
+                    <sc-if value="{{a.both}}" hint-placeholder-val="{{ false }}"><span class="stack-av" aria-hidden="true"><span class="av av-me s24">MH</span><span class="av av-d s24">EN</span></span></sc-if>
+                  </div>
+                </sc-for>
+              </div>
+            </sc-if>
+            <sc-if value="{{noShown}}" hint-placeholder-val="{{ false }}">
+              <div class="card" style="text-align: center; padding: 28px 18px"><p class="t-small mute">Ingen avtaler her.</p></div>
+            </sc-if>
+          </div>
+        </section>
+
+        <section style="margin-top: 30px" aria-labelledby="h-emma">
+          <div class="sec"><h2 id="h-emma">Emma sine oppdrag</h2></div>
+          <div class="px"><div class="group">
+            <div class="li">
+              <a class="li-link" href="Oppdragsdetaljer.dc.html" aria-label="Vaske vinduer etter nyttår, 3 tilbud"></a>
+              <span class="th"><i class="i i-vinduspuss"></i></span>
+              <div class="lb"><span class="lt">Vaske vinduer etter nyttår</span><span class="lm">4. jan · ca. 600 kr</span><span class="tag need" style="margin-top: 4px">3 tilbud</span></div>
+            </div>
+            <div class="li">
+              <a class="li-link" href="Oppdragsdetaljer.dc.html" aria-label="Hente ved i Fåberg, ingen tilbud ennå"></a>
+              <span class="th"><i class="i i-ved"></i></span>
+              <div class="lb"><span class="lt">Hente ved i Fåberg</span><span class="lm">6. jan · etter avtale</span><span class="tag need" style="margin-top: 4px">Ingen tilbud ennå</span></div>
+            </div>
+          </div></div>
+          <p class="t-cap mute px" style="margin-top: 10px">Du kan se, men ikke endre, det Emma legger ut.</p>
+        </section>
+
+        <section style="margin-top: 30px" aria-labelledby="h-mem3">
+          <div class="sec"><h2 id="h-mem3">Medlemmer</h2></div>
+          <div class="px"><div class="group">
+            <div class="r"><span class="av av-me">MH</span><span class="rb"><b>Mari Haugen</b><span>Deg</span></span></div>
+            <a href="Profil.dc.html" class="r"><span class="av av-d">EN</span><span class="rb"><b>Emma Nordli</b><span>Med siden 12. nov</span></span><i class="i i-right chev"></i></a>
+          </div></div>
+        </section>
+
+        <div class="px" style="margin-top: 24px; display: flex; flex-direction: column; gap: 22px">
+          <p class="paynote"><i class="i i-shield"></i>Pris og betaling avtales direkte mellom dere. MinNabo håndterer ikke betaling.</p>
+          <div class="group"><button class="r danger" onClick="{{askLeave}}"><i class="i i-logout"></i><span class="rb"><b>Gå ut av husstanden</b></span></button></div>
+        </div>
+      </sc-if>
+    </sc-if>
+    <div style="height: 60px"></div>
+  </div>
+
+  <!-- info sheet -->
+  <sc-if value="{{infoOpen}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeSheet}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-labelledby="h-info">
+      <div class="grab"></div>
+      <div class="sheet-h"><h2 id="h-info">Slik fungerer det</h2></div>
+      <div class="col gap16">
+        <div class="hs-step"><span class="hs-num">1</span><p class="t-body">Én av dere lager en kode.</p></div>
+        <div class="hs-step"><span class="hs-num">2</span><p class="t-body">Den andre skriver den inn i sin app.</p></div>
+        <div class="hs-step"><span class="hs-num">3</span><p class="t-body">Dere ser hverandres oppdrag og avtaler.</p></div>
+      </div>
+      <p class="t-small mute" style="margin-top: 20px">Bare to voksne. Hver har egen profil og logger inn med egen Vipps. Koden varer i 7 dager.</p>
+      <button class="b b-ink b-full" style="margin-top: 20px" onClick="{{closeSheet}}">Skjønner</button>
+    </div>
+  </sc-if>
+
+  <!-- join sheet -->
+  <sc-if value="{{joinOpen}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeSheet}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-labelledby="h-join">
+      <div class="grab"></div>
+      <div class="sheet-h"><h2 id="h-join">Skriv inn koden</h2></div>
+      <p class="t-small mute" style="margin: -8px 0 16px">Seks tegn fra den du bor med.</p>
+      <div class="hs-cells">
+        <sc-for list="{{cells}}" as="c" hint-placeholder-count="6"><span class="{{c.cls}}" aria-hidden="true">{{c.ch}}</span></sc-for>
+        <input class="hs-in" value="{{code}}" onChange="{{onCode}}" onFocus="{{onFocus}}" onBlur="{{onBlur}}" maxlength="10" autocomplete="one-time-code" autocapitalize="characters" aria-label="Kode fra den du bor med">
+      </div>
+      <button class="{{joinCls}}" style="margin-top: 20px" onClick="{{join}}" aria-disabled="{{joinDisabled}}">
+        <sc-if value="{{joining}}" hint-placeholder-val="{{ false }}"><span class="spin" style="width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid rgba(255,255,255,.3); border-top-color: #FFFFFF"></span>Kobler til</sc-if>
+        <sc-if value="{{notJoining}}" hint-placeholder-val="{{ true }}">Bli med</sc-if>
+      </button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{leaving}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{cancelLeave}}" aria-label="Lukk"></button>
+    <div class="dialog" role="alertdialog" aria-labelledby="h-leave">
+      <h2 id="h-leave" class="t-h3">Gå ut av husstanden?</h2>
+      <p class="t-small mute" style="margin-top: 6px">Dere slutter å se hverandres ting. Emma får beskjed.</p>
+      <div style="display: flex; gap: 10px; margin-top: 22px">
+        <button class="b b-fill" style="flex: 1" onClick="{{cancelLeave}}">Avbryt</button>
+        <button class="b b-danger" style="flex: 1" onClick="{{doLeave}}">
+          <sc-if value="{{leavingBusy}}" hint-placeholder-val="{{ false }}"><span class="spin" style="width: 16px; height: 16px; border-radius: 50%; border: 2.5px solid rgba(255,255,255,.3); border-top-color: #FFFFFF"></span></sc-if>Gå ut
+        </button>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{toast}}" hint-placeholder-val="{{ false }}">
+    <div class="toast" role="status" style="bottom: 30px"><i class="i {{toastIcon}}"></i><span class="grow">{{toast}}</span></div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["ikke koblet","kode laget","sammen","ungdom","laster","feil"],"default":"ikke koblet","section":"Tilstand"},"$preview":{"width":390,"height":844}}'>
+const PHASE = { 'ikke koblet': 'none', 'kode laget': 'code', 'sammen': 'together', 'ungdom': 'youth', 'laster': 'loading', 'feil': 'error' };
+class Component extends DCLogic {
+  constructor(p) { super(p); this._v = p.variant; this.state = { phase: PHASE[p.variant ?? 'ikke koblet'] || 'none', sheet: null, code: '', focused: false, busy: null, leaving: false, who: 'all', myCode: 'R4M8TN', toast: '', toastIcon: 'i-check' }; }
+  componentDidUpdate() { if (this._v !== this.props.variant) { this._v = this.props.variant; this.setState({ phase: PHASE[this.props.variant ?? 'ikke koblet'] || 'none', busy: null, leaving: false, code: '', sheet: null }); } }
+  componentWillUnmount() { clearTimeout(this._a); clearTimeout(this._t); }
+  flash(msg, icon) { clearTimeout(this._t); this.setState({ toast: msg, toastIcon: icon || 'i-check' }); this._t = setTimeout(() => this.setState({ toast: '' }), 2800); }
+  later(fn, ms) { clearTimeout(this._a); this._a = setTimeout(fn, ms); }
+  renderVals() {
+    const s = this.state, P = s.phase, together = P === 'together', notYet = P === 'none' || P === 'code';
+    const AG = [
+      { day: 'I dag', time: '13:00', title: 'Måke innkjørselen', who: 'partner', meta: 'Emma · med Jonas Lie' },
+      { day: 'Lør 26.', time: '10:00', title: 'Måke innkjørsel hos Kari', who: 'me', meta: 'Deg · hos Kari Holm' },
+      { day: 'Man 28.', time: '12:00', title: 'Bære sofa til 3. etasje', who: 'both', meta: 'Begge · med Sander Berg' },
+      { day: 'Senere', time: 'en kveld', title: 'Montere garderobeskap', who: 'partner', meta: 'Emma · med Ola Bakken' },
+    ];
+    const shown = (s.who === 'all' ? AG : AG.filter((a) => a.who === s.who || a.who === 'both')).slice(0, 3);
+    const AV = { me: ['av av-me s28', 'MH'], partner: ['av av-d s28', 'EN'], both: ['av s28', ''] };
+    const full = s.code.length === 6;
+    const close = () => this.setState({ sheet: null });
+    return {
+      isYouth: P === 'youth', isLoading: P === 'loading', isError: P === 'error',
+      retrying: s.busy === 'retry', notRetrying: s.busy !== 'retry',
+      retry: () => { if (s.busy) return; this.setState({ busy: 'retry' }); this.later(() => this.setState({ busy: null, phase: 'none' }), 1200); },
+      showMain: notYet || together, isTogether: together,
+      heroTitle: together ? 'Du og Emma' : (P === 'code' ? 'Del koden' : 'Én husstand, én oversikt'),
+      heroLead: together ? 'Husstand siden 12. nov.' : (P === 'code' ? 'Den du bor med skriver den inn i sin app.' : 'Se hverandres oppdrag og avtaler med den du bor med.'),
+      noCode: P === 'none', hasCode: P === 'code',
+      infoOpen: s.sheet === 'info', openInfo: () => this.setState({ sheet: 'info' }), closeSheet: close,
+      joinOpen: s.sheet === 'join', openJoin: () => this.setState({ sheet: 'join', code: '' }),
+      inviting: s.busy === 'invite', notInviting: s.busy !== 'invite',
+      makeCode: () => { if (s.busy) return; this.setState({ busy: 'invite' }); this.later(() => this.setState({ busy: null, phase: 'code' }), 900); },
+      tiles: s.myCode.split('').map((ch) => ({ ch })), codeA11y: 'Koden er ' + s.myCode.split('').join(' '),
+      share: () => this.flash('Koden er klar til å deles', 'i-share'),
+      copy: () => this.flash('Koden er kopiert', 'i-copy'),
+      newCode: () => { this.setState({ myCode: s.myCode === 'R4M8TN' ? 'H2W9KD' : 'R4M8TN' }); this.flash('Ny kode – den gamle virker ikke', 'i-refresh'); },
+      takeBack: () => { this.setState({ phase: 'none' }); this.flash('Invitasjonen er tatt tilbake', 'i-undo'); },
+      cells: Array.from({ length: 6 }, (_, i) => { const ch = s.code[i] || ''; const cur = s.focused && (i === s.code.length || (i === 5 && full)); return { ch, cls: 'hs-cell' + (cur ? ' cur' : ch ? ' filled' : '') }; }),
+      code: s.code,
+      onCode: (e) => this.setState({ code: e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6) }),
+      onFocus: () => this.setState({ focused: true }), onBlur: () => this.setState({ focused: false }),
+      joinCls: 'b b-ink b-full' + (full ? '' : ' off'), joinDisabled: full ? 'false' : 'true',
+      joining: s.busy === 'join', notJoining: s.busy !== 'join',
+      join: () => { if (!full || s.busy) return; this.setState({ busy: 'join' }); this.later(() => { this.setState({ busy: null, code: '', phase: 'together', who: 'all', sheet: null }); this.flash('Du er i husstand med Emma', 'i-home'); }, 1200); },
+      filters: [['all', 'Alle'], ['me', 'Mine'], ['partner', 'Emma sine']].map(([id, label]) => ({ label, cls: s.who === id ? 'on' : '', on: s.who === id ? 'true' : 'false', pick: () => this.setState({ who: id }) })),
+      hasShown: shown.length > 0, noShown: shown.length === 0,
+      agenda: shown.map((a) => ({ ...a, both: a.who === 'both', single: a.who !== 'both', avCls: AV[a.who][0], ini: AV[a.who][1], href: a.who === 'partner' ? 'MineAvtaler.dc.html' : 'Avtale.dc.html', aria: a.title + ', ' + a.day + ' ' + a.time + ', ' + a.meta })),
+      askLeave: () => this.setState({ leaving: true }), leaving: s.leaving,
+      leavingBusy: s.busy === 'leave',
+      cancelLeave: () => { if (s.busy !== 'leave') this.setState({ leaving: false }); },
+      doLeave: () => { if (s.busy) return; this.setState({ busy: 'leave' }); this.later(() => { this.setState({ busy: null, leaving: false, phase: 'none' }); this.flash('Du har gått ut av husstanden', 'i-home'); }, 1000); },
+      toast: s.toast, toastIcon: s.toastIcon,
+    };
+  }
+}
+</script>
+</body>
+</html>

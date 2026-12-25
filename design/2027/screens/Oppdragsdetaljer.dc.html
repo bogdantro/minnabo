@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>MinNabo 2027 – Oppdragsdetaljer</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mn27.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&amp;family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E6E6E1}
+a{color:#0A1740}a:hover{color:#065C8F}
+.od-nav{grid-template-columns:44px 1fr auto}
+.od-acts{display:flex;align-items:center}
+.od-fl{display:flex;align-items:center;gap:7px}
+.od-fl .i{width:17px!important;height:17px!important}
+.od-red{color:var(--red)}
+.od-meta{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px;font:400 14px/1.4 var(--fb);color:var(--mute)}
+.od-z{position:relative;z-index:2}
+.od-rate{display:flex;align-items:center;gap:5px}
+.od-rate .i{color:var(--ink)}
+.od-desc{font:400 15.5px/1.5 var(--fb);color:var(--ink2)}
+.od-desc.cut{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.od-ck{display:flex;align-items:flex-start;gap:12px;padding:13px 16px;font:400 15px/1.4 var(--fb);color:var(--ink)}
+.group .od-ck + .od-ck{box-shadow:inset 0 1px 0 var(--line2)}
+.od-ci{width:22px;height:22px;border-radius:50%;background:var(--fill);color:var(--ink);display:grid;place-items:center;flex:none}
+.od-ci .i{width:12px;height:12px}
+.od-all{width:100%;border:0;background:#fff;cursor:pointer;justify-content:space-between;align-items:center;min-height:48px;font-weight:600;color:var(--ink)}
+.od-all .i{width:18px;height:18px;color:var(--mute)}
+.od-cap{display:flex;align-items:center;gap:8px;margin-top:10px;font:400 13px/1.4 var(--fb);color:var(--mute)}
+.od-cap .i{width:15px;height:15px;flex:none}
+.od-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+.od-lrow{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.od-lrow label{font:600 14.5px/1.2 var(--fb)}
+.od-amt{height:64px!important;font:700 28px/1 var(--fd)!important;letter-spacing:-.03em}
+.od-wrap{display:flex;flex-wrap:wrap;gap:8px}
+.od-bleed{margin:0 -20px}
+.od-done{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:12px 8px 4px}
+.od-done .ei{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;margin-bottom:8px}
+.od-done .ei .i{width:28px;height:28px}
+.od-done h2{font:700 24px/1.15 var(--fd);letter-spacing:-.03em}
+.od-prev{border-radius:20px;background:var(--fill);padding:18px;display:flex;flex-direction:column;gap:8px}
+.od-tip{display:flex;align-items:center;gap:14px;padding:14px 0;font:400 15px/1.45 var(--fb)}
+.od-tip + .od-tip{box-shadow:inset 0 1px 0 var(--line2)}
+.od-tip .th{width:40px;height:40px;border-radius:12px}
+.od-tip .th .i{width:20px;height:20px}
+.od-gal{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);grid-template-rows:115px 115px;gap:6px;margin-top:4px}
+.od-g1{position:relative;grid-row:1 / span 2}
+.od-cnt{position:absolute;left:10px;bottom:10px;height:26px;padding:0 10px;border-radius:13px;background:rgba(10,23,64,.74);color:#fff;font:600 12.5px/1 var(--fb);display:inline-flex;align-items:center;gap:6px;pointer-events:none}
+.od-cnt .i{width:14px;height:14px}
+</style>
+</helmet>
+<div class="phone" style="width: 390px; height: 844px">
+  <div class="scroll">
+    <header class="navbar od-nav">
+      <a class="ib" href="Hjem.dc.html" aria-label="Tilbake"><i class="i i-back"></i></a>
+      <span></span>
+      <div class="od-acts">
+        <button class="ib" onClick="{{openShare}}" aria-label="Del oppdraget"><i class="i i-share"></i></button>
+        <sc-if value="{{notOwner}}" hint-placeholder-val="{{ true }}">
+          <button class="{{saveCls}}" onClick="{{toggleSave}}" aria-label="{{saveLabel}}" aria-pressed="{{savePressed}}"><i class="i {{heart}}"></i></button>
+        </sc-if>
+        <button class="ib" onClick="{{openMenu}}" aria-label="Flere valg"><i class="i i-more"></i></button>
+      </div>
+    </header>
+
+    <!-- typographic header -->
+    <sc-if value="{{bilder}}" hint-placeholder-val="{{ true }}">
+      <div class="px od-gal" role="group" aria-label="Bilder av oppdraget">
+        <div class="od-g1"><div data-picture-slot style="width: 100%; height: 236px; border-radius: 20px; background: #E6E5DF; display: grid; place-items: center; font: 500 12px/1 'Figtree', sans-serif; color: #575C6D">Bilde</div><span class="od-cnt"><i class="i i-camera"></i>1/3</span></div>
+        <div data-picture-slot style="width: 100%; height: 115px; border-radius: 14px; background: #E6E5DF; display: grid; place-items: center; font: 500 12px/1 'Figtree', sans-serif; color: #575C6D">Bilde</div>
+        <div data-picture-slot style="width: 100%; height: 115px; border-radius: 14px; background: #E6E5DF; display: grid; place-items: center; font: 500 12px/1 'Figtree', sans-serif; color: #575C6D">Bilde</div>
+      </div>
+    </sc-if>
+    <div class="px" style="display: block; {{headPad}}">
+      <h1 class="t-h1">Bære sofa til 3. etasje</h1>
+      <div class="od-meta"><span class="{{tagCls}}">{{tagLabel}}</span><span>Flytting · for 3 timer siden</span></div>
+    </div>
+
+    <div class="facts px" style="margin-top: 24px">
+      <div class="fact"><span class="od-fl"><i class="i i-cal"></i>Når</span><b>{{whenB}}</b></div>
+      <div class="fact"><span class="od-fl"><i class="i i-hourglass"></i>Varighet</span><b>Ca. 1 time</b></div>
+      <div class="fact"><span class="od-fl"><i class="i i-mappin"></i>Område</span><b>Stampesletta</b></div>
+      <div class="fact"><span class="od-fl"><i class="i i-users"></i>Tilbud</span><b>{{offerB}}</b></div>
+    </div>
+
+    <!-- state (one at a time) -->
+    <sc-if value="{{isSent}}" hint-placeholder-val="{{ false }}">
+      <div class="px" style="margin-top: 16px">
+        <div class="card">
+          <div class="row-c gap12">
+            <span class="th s40 lime"><i class="i i-check"></i></span>
+            <div class="grow"><b class="t-title" style="display: block">Du har gitt tilbud</b><span class="t-small mute">{{sentLine}}</span></div>
+            <span class="pill warn">Venter</span>
+          </div>
+          <div class="od-two">
+            <button class="b b-fill b-sm" onClick="{{openEdit}}">Endre</button>
+            <button class="b b-dline b-sm" onClick="{{openWithdraw}}">Trekk tilbud</button>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+    <sc-if value="{{isAgain}}" hint-placeholder-val="{{ false }}">
+      <div class="px" style="margin-top: 16px"><div class="note lime"><i class="i i-refresh"></i><span><b>Ledig igjen.</b> Avtalen ble avlyst, og Kari trenger hjelp i dag.</span></div></div>
+    </sc-if>
+    <sc-if value="{{isTaken}}" hint-placeholder-val="{{ false }}">
+      <div class="px" style="margin-top: 16px"><div class="note"><i class="i i-hand"></i><span><b>Oppdraget er tatt.</b> Det tar ikke imot flere tilbud.</span></div></div>
+    </sc-if>
+    <sc-if value="{{isYouth}}" hint-placeholder-val="{{ false }}">
+      <div class="px" style="margin-top: 16px"><div class="note"><i class="i i-lock"></i><span>Med ungdomskonto kan du sende melding etter at du har gitt et tilbud.</span></div></div>
+    </sc-if>
+    <sc-if value="{{isOwner}}" hint-placeholder-val="{{ false }}">
+      <div class="px" style="margin-top: 16px">
+        <div class="card row-c gap12">
+          <span class="th s40"><i class="i i-eye"></i></span>
+          <div class="grow"><b class="t-title" style="display: block">14 har sett det</b><span class="t-small mute">Dette er oppdraget ditt</span></div>
+          <a class="b b-white b-sm" href="LeggUt.dc.html">Rediger</a>
+        </div>
+      </div>
+    </sc-if>
+
+    <!-- poster -->
+    <section class="px" style="margin-top: 30px" aria-label="Lagt ut av">
+      <div class="group">
+        <div class="li" style="align-items: center">
+          <a class="li-link" href="Profil.dc.html" aria-label="Se profilen til Kari Holm"></a>
+          <span class="av s48 av-c">KH<span class="vb"><i class="i i-check"></i></span></span>
+          <div class="lb">
+            <span class="lt">Kari Holm</span>
+            <span class="lm od-rate"><i class="i i-star s14"></i>4,9 · 27 vurderinger</span>
+          </div>
+          <sc-if value="{{canMsg}}" hint-placeholder-val="{{ true }}">
+            <a class="ib fill od-z" href="StartSamtale.dc.html" aria-label="Send melding til Kari"><i class="i i-msg"></i></a>
+          </sc-if>
+          <sc-if value="{{noMsg}}" hint-placeholder-val="{{ false }}">
+            <i class="i i-right" style="color: #63687A"></i>
+          </sc-if>
+        </div>
+      </div>
+    </section>
+
+    <!-- description + checklist -->
+    <section style="margin-top: 30px" aria-labelledby="od-h-om">
+      <div class="sec"><h2 id="od-h-om">Om oppdraget</h2></div>
+      <div class="px">
+        <p class="{{descCls}}">Jeg har kjøpt en brukt 3-seter som må bæres fra bilen og opp til leiligheten i 3. etasje. Det er ingen heis, og trappen er smal i svingen. Sofaen veier rundt 60 kg og kan deles i to. Jeg hjelper til selv, så vi blir to.</p>
+        <button class="tlink" onClick="{{toggleDesc}}" aria-expanded="{{descExp}}">{{descBtn}}</button>
+        <div class="group" style="margin-top: 8px">
+          <sc-for list="{{todo}}" as="t" hint-placeholder-count="3">
+            <div class="od-ck"><span class="od-ci"><i class="i i-check"></i></span><span>{{t.text}}</span></div>
+          </sc-for>
+          <button class="od-ck od-all" onClick="{{toggleTodo}}" aria-expanded="{{todoExp}}"><span>{{todoBtn}}</span><i class="i {{todoIcon}}"></i></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- area -->
+    <section style="margin-top: 30px" aria-labelledby="od-h-omr">
+      <div class="sec"><h2 id="od-h-omr">Område</h2></div>
+      <div class="px">
+        <div class="map" style="height: 150px" role="img" aria-label="Omtrentlig område rundt Stampesletta">
+          <span class="water" style="left: -30px; bottom: -46px; width: 210px; height: 100px; border-radius: 50%"></span>
+          <span class="park" style="right: 26px; top: 16px; width: 92px; height: 54px"></span>
+          <span class="road" style="left: -20px; top: 50px; width: 440px; height: 8px; border-radius: 4px; transform: rotate(-6deg)"></span>
+          <span class="road" style="left: 220px; top: -20px; width: 8px; height: 200px; border-radius: 4px; transform: rotate(14deg)"></span>
+          <span class="road" style="left: -10px; top: 108px; width: 300px; height: 6px; border-radius: 3px; transform: rotate(8deg)"></span>
+          <span class="area" style="left: 50%; top: 50%; width: 116px; height: 116px; margin: -58px 0 0 -58px"></span>
+          <span class="pill white" style="position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%)">Stampesletta</span>
+        </div>
+        <p class="od-cap"><i class="i i-lock"></i>Omtrentlig område. Adressen deles etter avtale.</p>
+      </div>
+    </section>
+
+    <!-- safety + payment -->
+    <div class="px" style="margin-top: 30px">
+      <div class="group">
+        <button class="r" onClick="{{openSafe}}"><i class="i i-shield"></i><span class="rb"><b>Trygt for begge</b><span>3 råd før dere møtes</span></span><i class="i i-right chev"></i></button>
+      </div>
+      <p class="paynote" style="margin-top: 18px"><i class="i i-info"></i>Pris og betaling avtales direkte mellom dere. MinNabo håndterer ikke betaling.</p>
+    </div>
+    <div class="pad-bar"></div>
+  </div>
+
+  <!-- sticky action -->
+  <div class="actionbar">
+    <div class="ab-l"><b>{{abB}}</b><span>{{abS}}</span></div>
+    <sc-if value="{{abOffer}}" hint-placeholder-val="{{ true }}">
+      <button class="b b-ink" onClick="{{openOffer}}">Gi tilbud</button>
+    </sc-if>
+    <sc-if value="{{abSent}}" hint-placeholder-val="{{ false }}">
+      <a class="b b-ink" href="Chat.dc.html">Se samtale</a>
+    </sc-if>
+    <sc-if value="{{abOwner}}" hint-placeholder-val="{{ false }}">
+      <a class="b b-ink" href="MottatteTilbud.dc.html">Se tilbud</a>
+    </sc-if>
+    <sc-if value="{{abTaken}}" hint-placeholder-val="{{ false }}">
+      <a class="b b-white" href="SeAlle.dc.html">Finn lignende</a>
+    </sc-if>
+  </div>
+
+  <sc-if value="{{toast}}" hint-placeholder-val="{{ false }}">
+    <div class="toast" role="status"><i class="i {{toastIcon}}"></i><span class="grow">{{toast}}</span>
+      <sc-if value="{{toastSaved}}" hint-placeholder-val="{{ false }}"><a href="Lagrede.dc.html">Se lagrede</a></sc-if>
+    </div>
+  </sc-if>
+
+  <!-- Gi tilbud -->
+  <sc-if value="{{sheet}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeSheet}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-modal="true" aria-label="{{sheetTitle}}">
+      <div class="grab"></div>
+      <sc-if value="{{isPause}}" hint-placeholder-val="{{ false }}">
+        <div class="od-done">
+          <div class="ei" style="background: #F0F0EC"><i class="i i-pause"></i></div>
+          <h2>Pause fra å gi tilbud</h2>
+          <p class="t-body mute">Du kan gi tilbud igjen 18. januar.</p>
+          <a class="tlink" href="Uteblitt.dc.html">Hvorfor?</a>
+          <button class="b b-fill b-full" onClick="{{closeSheet}}" style="margin-top: 8px">Lukk</button>
+        </div>
+      </sc-if>
+      <sc-if value="{{isForm}}" hint-placeholder-val="{{ true }}">
+        <div class="sheet-h">
+          <h2>{{sheetTitle}}</h2>
+          <button class="ib fill" onClick="{{closeSheet}}" aria-label="Lukk"><i class="i i-x"></i></button>
+        </div>
+        <div class="col gap24">
+          <div class="fld">
+            <div class="od-lrow"><label for="od-amt">Pris</label><span class="t-cap mute">Budsjett ca. 600 kr</span></div>
+            <div class="inwrap">
+              <input id="od-amt" class="{{amtCls}}" inputmode="numeric" value="{{amount}}" onChange="{{onAmount}}" placeholder="0">
+              <span class="suf">kr</span>
+            </div>
+            <div class="seg" role="tablist" aria-label="Type pris">
+              <button class="{{caCls}}" role="tab" aria-selected="{{caSel}}" onClick="{{pickCa}}">Ca. pris</button>
+              <button class="{{fixCls}}" role="tab" aria-selected="{{fixSel}}" onClick="{{pickFix}}">Fast pris</button>
+            </div>
+            <sc-if value="{{eAmt}}" hint-placeholder-val="{{ false }}"><span class="err" role="alert"><i class="i i-alert s16"></i>{{eAmt}}</span></sc-if>
+          </div>
+          <div class="fld">
+            <div class="od-lrow"><label for="od-msg">Kort melding</label><span class="t-cap mute">{{msgCount}}</span></div>
+            <textarea id="od-msg" class="{{msgCls}}" style="min-height: 96px" value="{{msg}}" onChange="{{onMsg}}" placeholder="Hvorfor passer du, og når kan du?"></textarea>
+            <div class="chips od-bleed">
+              <sc-for list="{{tpl}}" as="t" hint-placeholder-count="3">
+                <button class="chip" onClick="{{t.use}}"><i class="i i-plus"></i>{{t.text}}</button>
+              </sc-for>
+            </div>
+            <sc-if value="{{eMsg}}" hint-placeholder-val="{{ false }}"><span class="err" role="alert"><i class="i i-alert s16"></i>{{eMsg}}</span></sc-if>
+          </div>
+          <div class="fld">
+            <span class="lb">Når kan du?</span>
+            <div class="chips od-bleed">
+              <sc-for list="{{days}}" as="d" hint-placeholder-count="4">
+                <button class="{{d.cls}}" onClick="{{d.pick}}" aria-pressed="{{d.on}}">{{d.label}}</button>
+              </sc-for>
+            </div>
+            <sc-if value="{{resClosed}}" hint-placeholder-val="{{ true }}">
+              <button class="tlink" onClick="{{openRes}}" style="align-self: flex-start"><i class="i i-plus s16"></i>Legg til forbehold</button>
+            </sc-if>
+            <sc-if value="{{resOpen}}" hint-placeholder-val="{{ false }}">
+              <textarea id="od-res" aria-label="Forbehold" class="inp" style="min-height: 72px" value="{{res}}" onChange="{{onRes}}" placeholder="F.eks. «Utsettes ved glatt føre.»"></textarea>
+            </sc-if>
+          </div>
+          <p class="paynote"><i class="i i-info"></i>Pris og betaling avtales direkte mellom dere. MinNabo håndterer ikke betaling.</p>
+          <button class="b b-ink b-lg b-full" onClick="{{send}}" disabled="{{sending}}">
+            <sc-if value="{{sending}}" hint-placeholder-val="{{ false }}"><i class="i i-refresh spin"></i>{{sendingLabel}}</sc-if>
+            <sc-if value="{{notSending}}" hint-placeholder-val="{{ true }}">{{sendLabel}}</sc-if>
+          </button>
+        </div>
+      </sc-if>
+      <sc-if value="{{isDone}}" hint-placeholder-val="{{ false }}">
+        <div class="od-done">
+          <div class="ei" style="background: #B8EE3C; color: #0A1740"><i class="i i-check"></i></div>
+          <h2>{{doneTitle}}</h2>
+          <p class="t-body mute">Kari får beskjed i Meldinger.</p>
+          <div class="col gap8" style="width: 100%; margin-top: 14px">
+            <a class="b b-ink b-full" href="Chat.dc.html">Se samtale</a>
+            <button class="b b-ghost b-full" onClick="{{closeSheet}}">Ferdig</button>
+          </div>
+        </div>
+      </sc-if>
+    </div>
+  </sc-if>
+
+  <!-- share -->
+  <sc-if value="{{share}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeShare}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-modal="true" aria-label="Del oppdraget">
+      <div class="grab"></div>
+      <div class="sheet-h"><h2>Del oppdraget</h2><button class="ib fill" onClick="{{closeShare}}" aria-label="Lukk"><i class="i i-x"></i></button></div>
+      <div class="od-prev">
+        <span class="tag need">Trenger hjelp</span>
+        <b class="t-h3">Bære sofa til 3. etasje</b>
+        <span class="t-small mute">Stampesletta · ca. 600 kr</span>
+        <span class="brand" style="font-size: 15px; margin-top: 6px"><img class="logo" src="../assets/minnabo-mark.png" alt="MinNabo" style="width: 22px; height: 22px">minnaboapp.no</span>
+      </div>
+      <div class="col gap8" style="margin-top: 16px">
+        <button class="b b-ink b-full" onClick="{{shareImage}}"><i class="i i-image"></i>Del som bilde</button>
+        <button class="b b-fill b-full" onClick="{{shareLink}}"><i class="i i-copy"></i>Kopier lenke</button>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- … menu -->
+  <sc-if value="{{menu}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeMenu}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-modal="true" aria-label="Flere valg">
+      <div class="grab"></div>
+      <div class="group" style="box-shadow: inset 0 0 0 1px #E9E9E6">
+        <a class="r" href="Sikkerhet.dc.html"><i class="i i-shield"></i><span class="rb"><b>Sikkerhetstips</b></span><i class="i i-right chev"></i></a>
+        <sc-if value="{{notOwner}}" hint-placeholder-val="{{ true }}">
+          <a class="r danger" href="Rapporter.dc.html"><i class="i i-flag"></i><span class="rb"><b>Rapporter oppføringen</b></span></a>
+        </sc-if>
+      </div>
+      <button class="b b-ghost b-full" onClick="{{closeMenu}}" style="margin-top: 8px">Avbryt</button>
+    </div>
+  </sc-if>
+
+  <!-- safety -->
+  <sc-if value="{{safe}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeSafe}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-modal="true" aria-label="Trygt for begge">
+      <div class="grab"></div>
+      <div class="sheet-h"><h2>Trygt for begge</h2><button class="ib fill" onClick="{{closeSafe}}" aria-label="Lukk"><i class="i i-x"></i></button></div>
+      <div class="od-tip"><span class="th"><i class="i i-users"></i></span><span>Fortell noen hjemme hvor du skal.</span></div>
+      <div class="od-tip"><span class="th"><i class="i i-share"></i></span><span>Del avtalen med en trygg kontakt.</span></div>
+      <div class="od-tip"><span class="th"><i class="i i-logout"></i></span><span>Føles noe feil, kan du alltid gå. Si fra til oss etterpå.</span></div>
+      <a class="b b-fill b-full" href="Sikkerhet.dc.html" style="margin-top: 12px">Flere råd</a>
+    </div>
+  </sc-if>
+
+  <!-- withdraw -->
+  <sc-if value="{{withdrawOpen}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeWithdraw}}" aria-label="Lukk"></button>
+    <div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="od-wd">
+      <h2 id="od-wd" class="t-h3">Trekke tilbudet?</h2>
+      <p class="t-body mute" style="margin-top: 8px">Kari får beskjed. Dette kan ikke angres.</p>
+      <div class="col gap8" style="margin-top: 20px">
+        <button class="b b-danger b-full" onClick="{{withdraw}}">Trekk tilbudet</button>
+        <button class="b b-ghost b-full" onClick="{{closeWithdraw}}">Behold</button>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"bilder":{"editor":"boolean","default":true},"visning":{"editor":"enum","options":["Nabo","Gitt tilbud","Ledig igjen","Eier","Ungdom","Tatt","Tilbudspause"],"default":"Nabo"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { saved: false, descOpen: false, todoOpen: false, sheet: false, step: 'form', editing: false, sent: null, sentAmt: 650, withdrawOpen: false, share: false, menu: false, safe: false, kind: 'ca', amount: '600', msg: '', day: null, resOpen: false, res: '', eAmt: '', eMsg: '', sending: false, toast: '', toastIcon: 'i-check', toastSaved: false };
+  }
+  componentWillUnmount() { clearTimeout(this._t); clearTimeout(this._s); }
+  flash(msg, icon, saved) {
+    clearTimeout(this._t);
+    this.setState({ toast: msg, toastIcon: icon || 'i-check', toastSaved: !!saved });
+    this._t = setTimeout(() => this.setState({ toast: '' }), 2600);
+  }
+  num() { return parseInt(String(this.state.amount).replace(/\D/g, ''), 10) || 0; }
+  kr(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' kr'; }
+  renderVals() {
+    const S = this.state, view = this.props.visning ?? 'Nabo';
+    const owner = view === 'Eier', youth = view === 'Ungdom', taken = view === 'Tatt', again = view === 'Ledig igjen', pause = view === 'Tilbudspause';
+    const sent = !owner && !taken && (S.sent === null ? view === 'Gitt tilbud' : S.sent);
+    const a = this.num(), ca = S.kind === 'ca', pre = ca ? 'ca. ' : '';
+    const nOffers = 3 + (sent ? 1 : 0);
+    const msgT = S.msg.trim();
+    const TODO = ['Skru av beina og dele sofaen i to', 'Bære delene fra bilen til 3. etasje', 'Bære opp to esker med puter', 'Sette sofaen sammen igjen', 'Ta med emballasjen ned'];
+    const TPL = ['Kan i morgen kl. 17', 'Har båret mye før', 'Tar med hansker'];
+    const validate = () => {
+      const eAmt = a > 0 ? '' : 'Skriv inn et beløp.';
+      const eMsg = msgT.length >= 10 ? '' : (msgT.length === 0 ? 'Skriv en kort melding.' : 'Skriv minst 10 tegn.');
+      this.setState({ eAmt, eMsg });
+      return !eAmt && !eMsg;
+    };
+    const pics = this.props.bilder ?? true;
+    return {
+      bilder: pics, headPad: pics ? 'padding-top: 22px' : 'padding-top: 8px',
+      notOwner: !owner, isOwner: owner, isSent: sent, isAgain: again && !sent, isTaken: taken, isYouth: youth && !sent,
+      canMsg: !owner && !youth && !taken, noMsg: owner || youth || taken,
+      tagCls: again ? 'tag urgent' : 'tag need', tagLabel: again ? 'Haster · i dag' : 'Trenger hjelp',
+      whenB: again ? 'I dag, 17:00' : 'I morgen, 17:00',
+      offerB: nOffers + ' tilbud',
+      sentLine: 'Ca. ' + this.kr(S.sentAmt) + ' · sendt i dag',
+      saveCls: S.saved ? 'ib od-red' : 'ib', heart: S.saved ? 'i-heartf' : 'i-heart',
+      saveLabel: S.saved ? 'Fjern fra lagrede' : 'Lagre oppdraget', savePressed: S.saved ? 'true' : 'false',
+      toggleSave: () => { const on = !S.saved; this.setState({ saved: on }); this.flash(on ? 'Lagret' : 'Fjernet fra lagrede', on ? 'i-heartf' : 'i-x', on); },
+      descCls: S.descOpen ? 'od-desc' : 'od-desc cut', descBtn: S.descOpen ? 'Vis mindre' : 'Les mer', descExp: S.descOpen ? 'true' : 'false',
+      toggleDesc: () => this.setState({ descOpen: !S.descOpen }),
+      todo: (S.todoOpen ? TODO : TODO.slice(0, 3)).map((text) => ({ text })),
+      todoBtn: S.todoOpen ? 'Vis færre' : 'Se alle ' + TODO.length + ' punkter', todoIcon: S.todoOpen ? 'i-up' : 'i-down', todoExp: S.todoOpen ? 'true' : 'false',
+      toggleTodo: () => this.setState({ todoOpen: !S.todoOpen }),
+      abB: taken ? 'Oppdraget er tatt' : (owner ? '3 tilbud' : (sent ? 'Ca. ' + this.kr(S.sentAmt) : 'ca. 600 kr')),
+      abS: taken ? 'Tar ikke imot tilbud' : (owner ? 'Venter på svar' : (sent ? 'Ditt tilbud · venter' : 'Karis budsjett')),
+      abOffer: !owner && !taken && !sent, abSent: sent, abOwner: owner, abTaken: taken,
+      openOffer: () => this.setState({ sheet: true, step: 'form', editing: false, eAmt: '', eMsg: '' }),
+      openEdit: () => this.setState({ sheet: true, step: 'form', editing: true, amount: String(S.sentAmt), msg: S.msg || 'Hei Kari! Jeg kan i morgen kl. 17.', eAmt: '', eMsg: '' }),
+      closeSheet: () => { if (!S.sending) this.setState({ sheet: false }); },
+      sheet: S.sheet, isPause: pause && !S.editing, isForm: !(pause && !S.editing) && S.step === 'form', isDone: S.step === 'done',
+      sheetTitle: S.editing ? 'Endre tilbud' : 'Gi tilbud',
+      doneTitle: S.editing ? 'Tilbudet er endret' : 'Tilbudet er sendt',
+      caCls: ca ? 'on' : '', fixCls: ca ? '' : 'on', caSel: ca ? 'true' : 'false', fixSel: ca ? 'false' : 'true',
+      pickCa: () => this.setState({ kind: 'ca' }), pickFix: () => this.setState({ kind: 'fast' }),
+      amount: S.amount, amtCls: 'inp od-amt' + (S.eAmt ? ' bad' : ''),
+      onAmount: (e) => this.setState({ amount: e.target.value.replace(/\D/g, '').slice(0, 6), eAmt: '' }),
+      eAmt: S.eAmt, eMsg: S.eMsg,
+      msg: S.msg, msgCount: S.msg.length + '/500', msgCls: 'inp' + (S.eMsg ? ' bad' : ''),
+      onMsg: (e) => this.setState({ msg: e.target.value.slice(0, 500), eMsg: '' }),
+      tpl: TPL.map((t) => ({ text: t, use: () => { const c = this.state.msg.trim(); this.setState({ msg: ((c ? c + '. ' : '') + t + '.').slice(0, 500), eMsg: '' }); } })),
+      days: ['Som Kari ønsker', 'Lør 26. des', 'Søn 27. des', 'Man 28. des'].map((x) => ({ label: x, on: S.day === x ? 'true' : 'false', cls: S.day === x ? 'chip on' : 'chip', pick: () => this.setState({ day: S.day === x ? null : x }) })),
+      resClosed: !S.resOpen, resOpen: S.resOpen, openRes: () => this.setState({ resOpen: true }),
+      res: S.res, onRes: (e) => this.setState({ res: e.target.value.slice(0, 300) }),
+      sending: S.sending, notSending: !S.sending,
+      sendLabel: S.editing ? 'Lagre' : 'Send tilbud', sendingLabel: S.editing ? 'Lagrer …' : 'Sender …',
+      send: () => {
+        if (S.sending || !validate()) return;
+        this.setState({ sending: true });
+        clearTimeout(this._s);
+        this._s = setTimeout(() => this.setState({ sending: false, step: 'done', sent: true, sentAmt: this.num() }), 1100);
+      },
+      share: S.share, openShare: () => this.setState({ share: true }), closeShare: () => this.setState({ share: false }),
+      shareImage: () => { this.setState({ share: false }); this.flash('Bildet er klart til deling', 'i-image'); },
+      shareLink: () => { this.setState({ share: false }); this.flash('Lenke kopiert', 'i-copy'); },
+      menu: S.menu, openMenu: () => this.setState({ menu: true }), closeMenu: () => this.setState({ menu: false }),
+      safe: S.safe, openSafe: () => this.setState({ safe: true }), closeSafe: () => this.setState({ safe: false }),
+      withdrawOpen: S.withdrawOpen, openWithdraw: () => this.setState({ withdrawOpen: true }), closeWithdraw: () => this.setState({ withdrawOpen: false }),
+      withdraw: () => { this.setState({ withdrawOpen: false, sent: false, msg: '' }); this.flash('Tilbudet er trukket', 'i-undo'); },
+      toast: S.toast, toastIcon: S.toastIcon, toastSaved: S.toastSaved,
+    };
+  }
+}
+</script>
+</body>
+</html>

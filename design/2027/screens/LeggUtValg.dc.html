@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>MinNabo 2027 – LeggUtValg</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mn27.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&amp;family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E6E6E1}
+a{color:#0A1740}a:hover{color:#065C8F}
+.lv-card{position:relative;display:block;overflow:hidden;padding:20px 20px 18px;border-radius:26px;text-decoration:none;transition:transform .18s var(--ease),box-shadow .2s}
+.lv-card:active{transform:scale(.98)}
+.lv-need{background:var(--ink);color:#fff}
+.lv-need:hover{color:#fff}
+.lv-offer{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line),0 1px 2px rgba(10,23,64,.05)}
+.lv-offer:hover{color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--blue)}
+.lv-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.lv-ic{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;flex:none}
+.lv-ic .i{width:26px;height:26px}
+.lv-need .lv-ic{background:var(--lime);color:var(--ink)}
+.lv-offer .lv-ic{background:var(--blue-t);color:var(--blue-d)}
+.lv-go{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;flex:none}
+.lv-go .i{width:20px;height:20px}
+.lv-need .lv-go{background:rgba(255,255,255,.1);color:var(--lime)}
+.lv-offer .lv-go{background:var(--blue-t);color:var(--blue-d)}
+.lv-t{display:block;margin-top:16px;font:700 24px/1.12 var(--fd);letter-spacing:-.03em}
+.lv-m{display:block;margin-top:6px;font:400 14.5px/1.35 var(--fb)}
+.lv-need .lv-m{color:rgba(255,255,255,.74)}
+.lv-offer .lv-m{color:var(--mute)}
+.lv-marq{display:block;margin:18px -20px 0;overflow:hidden}
+.lv-track{display:flex;gap:8px;width:max-content;padding:0 20px;animation:lvMarq 26s linear infinite}
+.lv-track.rev{animation-duration:30s;animation-direction:reverse}
+@keyframes lvMarq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.lv-ch{flex:none;height:34px;padding:0 13px;border-radius:17px;display:inline-flex;align-items:center;gap:6px;font:500 13.5px/1 var(--fb);white-space:nowrap}
+.lv-ch .i{width:14px;height:14px}
+.lv-need .lv-ch{background:rgba(255,255,255,.09);color:#fff}
+.lv-need .lv-ch .i{color:var(--lime)}
+.lv-offer .lv-ch{background:var(--blue-t);color:var(--blue-d)}
+.lv-off{background:var(--fill);color:var(--ink2);cursor:default}
+.lv-off .lv-ic{background:#fff;color:var(--mute)}
+.lv-off .lv-t{font-size:20px}
+.lv-off .lv-m{color:var(--mute)}
+.lv-steps{display:flex;flex-direction:column;gap:2px}
+.lv-st{display:flex;gap:14px;align-items:center;padding:10px 0;font:500 15.5px/1.35 var(--fb)}
+.lv-n{width:30px;height:30px;border-radius:50%;background:var(--fill);display:grid;place-items:center;font:600 13.5px/1 var(--fb);flex:none}
+@media (prefers-reduced-motion: reduce){.lv-track{animation:none}}
+</style>
+</helmet>
+<div class="phone" style="width: 390px; height: 844px">
+  <!-- Hjem i bakgrunnen (dimmet) -->
+  <div class="scroll" aria-hidden="{{bgHidden}}">
+    <div style="padding: 58px 20px 0; display: flex; align-items: center; justify-content: space-between">
+      <span class="more" style="color: #0A1740; font-weight: 600; gap: 6px"><i class="i i-mappin" style="width: 18px; height: 18px"></i>Lillehammer<i class="i i-down"></i></span>
+      <div style="display: flex; gap: 8px">
+        <span class="ib card"><i class="i i-map"></i></span>
+        <span class="ib card"><i class="i i-bell"></i><span class="dot"></span></span>
+      </div>
+    </div>
+    <h1 class="t-h1 px" style="margin-top: 14px">God morgen, Mari</h1>
+    <div class="px" style="margin-top: 18px">
+      <span class="search"><i class="i i-search"></i><span>Søk etter oppdrag</span><i class="i i-sliders" style="color: #63687A"></i></span>
+    </div>
+    <div class="px" style="margin-top: 16px">
+      <div class="card dark" style="display: flex; align-items: center; gap: 14px; padding: 16px">
+        <div style="width: 52px; height: 56px; border-radius: 14px; background: rgba(255,255,255,.08); display: flex; flex-direction: column; align-items: center; justify-content: center; flex: none">
+          <span style="font: 600 11px/1 'Figtree', sans-serif; color: #B8EE3C; letter-spacing: .04em">LØR</span>
+          <span class="t-num" style="font-size: 22px; line-height: 1.1">26</span>
+        </div>
+        <div style="flex: 1; min-width: 0">
+          <div class="t-cap" style="color: rgba(255,255,255,.6)">Neste avtale · i morgen 10:00</div>
+          <div class="t-title ell" style="margin-top: 4px">Måke innkjørsel hos Kari</div>
+        </div>
+        <i class="i i-right" style="color: rgba(255,255,255,.5)"></i>
+      </div>
+    </div>
+    <div class="px" style="margin-top: 26px">
+      <div class="seg"><span class="on" style="flex: 1; height: 40px; border-radius: 999px; display: flex; align-items: center; justify-content: center; font: 600 14.5px/1 var(--fb)">Trenger hjelp</span><span style="flex: 1; height: 40px; display: flex; align-items: center; justify-content: center; font: 500 14.5px/1 var(--fb); color: #63687A">Tilbyr hjelp</span></div>
+    </div>
+    <section style="margin-top: 30px">
+      <div class="sec"><h2>Nye i nærheten</h2></div>
+      <div class="px"><div class="group">
+        <div class="li"><span class="th"><i class="i i-flytting"></i></span><div class="lb"><span class="lt">Bære sofa til 3. etasje</span><span class="lm">Stampesletta · i morgen 17:00</span><span class="t-small" style="font-weight: 600; margin-top: 2px">ca. 600 kr</span></div></div>
+        <div class="li"><span class="th"><i class="i i-montering"></i></span><div class="lb"><span class="lt">Montere IKEA-skap</span><span class="lm">Nordre Ål · i dag etter 16</span><span class="t-small" style="font-weight: 600; margin-top: 2px">ca. 500 kr</span></div></div>
+        <div class="li"><span class="th"><i class="i i-ved"></i></span><div class="lb"><span class="lt">Bære inn ved til boden</span><span class="lm">Fåberg · i morgen</span><span class="t-small" style="font-weight: 600; margin-top: 2px">ca. 300 kr</span></div></div>
+      </div></div>
+    </section>
+    <div class="pad-tab"></div>
+  </div>
+
+  <sc-if value="{{adult}}" hint-placeholder-val="{{ true }}">
+    <nav class="tabbar" aria-label="Hovedmeny">
+      <a href="Hjem.dc.html"><span class="ti"><i class="i i-home"></i></span>Hjem</a>
+      <a href="Fellesskap.dc.html"><span class="ti"><i class="i i-users"></i></span>Fellesskap</a>
+      <a href="LeggUtValg.dc.html" class="on" aria-current="page" aria-label="Legg ut"><span class="plus"><i class="i i-plus"></i></span></a>
+      <a href="Meldinger.dc.html" aria-label="Meldinger, 6 uleste"><span class="ti"><i class="i i-msg"></i><b class="bd">6</b></span>Meldinger</a>
+      <a href="Meg.dc.html"><span class="ti"><span class="me">MH</span></span>Meg</a>
+    </nav>
+  </sc-if>
+  <sc-if value="{{youth}}" hint-placeholder-val="{{ false }}">
+    <nav class="tabbar" aria-label="Hovedmeny">
+      <a href="UngHjem.dc.html"><span class="ti"><i class="i i-brief"></i></span>Oppdrag</a>
+      <a href="Fellesskap.dc.html"><span class="ti"><i class="i i-users"></i></span>Fellesskap</a>
+      <a href="LeggUtTilbyr.dc.html" aria-label="Tilby hjelp"><span class="plus"><i class="i i-plus"></i></span></a>
+      <a href="Meldinger.dc.html" aria-label="Meldinger, 6 uleste"><span class="ti"><i class="i i-msg"></i><b class="bd">6</b></span>Meldinger</a>
+      <a href="UngProfil.dc.html"><span class="ti"><span class="me">MH</span></span>Meg</a>
+    </nav>
+  </sc-if>
+
+  <!-- valg -->
+  <sc-if value="{{showPick}}" hint-placeholder-val="{{ true }}">
+    <button class="scrim" onClick="{{close}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="lv-h" style="padding-bottom: 18px">
+      <div class="grab"></div>
+      <div class="sheet-h" style="margin-bottom: 18px">
+        <h2 id="lv-h">Hva vil du legge ut?</h2>
+        <button class="ib fill" onClick="{{close}}" aria-label="Lukk"><i class="i i-x" style="width: 18px; height: 18px"></i></button>
+      </div>
+      <div class="col gap12">
+        <sc-if value="{{adult}}" hint-placeholder-val="{{ true }}">
+          <a href="LeggUt.dc.html" class="lv-card lv-need au d2" aria-label="Jeg trenger hjelp. Få tilbud fra naboer.">
+            <span class="lv-top"><span class="lv-ic"><i class="i i-clip"></i></span><span class="lv-go"><i class="i i-arrow"></i></span></span>
+            <span class="lv-t">Jeg trenger hjelp</span>
+            <span class="lv-m">Få tilbud fra naboer.</span>
+            <span class="lv-marq" aria-hidden="true">
+              <span class="lv-track">
+                <sc-for list="{{needChips}}" as="c" hint-placeholder-count="12"><span class="lv-ch"><i class="i {{c.icon}}"></i>{{c.t}}</span></sc-for>
+              </span>
+            </span>
+          </a>
+        </sc-if>
+        <a href="LeggUtTilbyr.dc.html" class="lv-card lv-offer au d3" aria-label="Jeg kan hjelpe. Naboer tar kontakt med deg.">
+          <span class="lv-top"><span class="lv-ic"><i class="i i-hand"></i></span><span class="lv-go"><i class="i i-arrow"></i></span></span>
+          <span class="lv-t">Jeg kan hjelpe</span>
+          <span class="lv-m">Naboer tar kontakt med deg.</span>
+          <span class="lv-marq" aria-hidden="true">
+            <span class="lv-track rev">
+              <sc-for list="{{offerChips}}" as="c" hint-placeholder-count="12"><span class="lv-ch"><i class="i {{c.icon}}"></i>{{c.t}}</span></sc-for>
+            </span>
+          </span>
+        </a>
+        <sc-if value="{{youth}}" hint-placeholder-val="{{ false }}">
+          <div class="lv-card lv-off au d4" aria-disabled="true">
+            <span class="lv-top"><span class="lv-ic"><i class="i i-lock"></i></span></span>
+            <span class="lv-t">Jeg trenger hjelp</span>
+            <span class="lv-m">Ikke for kontoer under 18 år.</span>
+          </div>
+        </sc-if>
+      </div>
+      <div style="display: flex; justify-content: center; margin-top: 6px">
+        <button class="more" onClick="{{openHow}}"><i class="i i-info"></i>Slik fungerer det</button>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- slik fungerer det -->
+  <sc-if value="{{showHow}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{close}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="lv-how">
+      <div class="grab"></div>
+      <div class="sheet-h">
+        <button class="ib fill" onClick="{{backPick}}" aria-label="Tilbake"><i class="i i-back" style="width: 18px; height: 18px"></i></button>
+        <h2 id="lv-how" style="flex: 1">Slik fungerer det</h2>
+      </div>
+      <div class="lv-steps">
+        <div class="lv-st"><span class="lv-n">1</span><span>Beskriv jobben – hva, når og hvor.</span></div>
+        <div class="lv-st"><span class="lv-n">2</span><span>Naboer i nærheten sender tilbud.</span></div>
+        <div class="lv-st"><span class="lv-n">3</span><span>Velg ett, og avtal resten i chatten.</span></div>
+      </div>
+      <div class="note" style="margin-top: 16px"><i class="i i-lock"></i><span>Andre ser bare området. Adressen deler du selv når dere er enige.</span></div>
+      <p class="paynote" style="margin: 16px 2px 20px"><i class="i i-shield"></i>Pris og betaling avtales direkte mellom dere. MinNabo håndterer ikke betaling.</p>
+      <button class="b b-ink b-full" onClick="{{backPick}}">Skjønner</button>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"ungdom":{"editor":"boolean","default":false,"tsType":"boolean"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { view: 'pick' }; }
+  renderVals() {
+    var v = this.state.view, youth = !!this.props.ungdom;
+    var need = [['i-snomaking', 'Måke snø'], ['i-flytting', 'Bære sofa'], ['i-data', 'Datahjelp'], ['i-dyrepass', 'Hundelufting'], ['i-ved', 'Bære inn ved'], ['i-montering', 'Montere skap']];
+    var offer = [['i-snomaking', 'Snømåking'], ['i-leksehjelp', 'Leksehjelp'], ['i-dyrepass', 'Hundelufting'], ['i-montering', 'IKEA-montering'], ['i-handling', 'Handling'], ['i-barnevakt', 'Barnevakt']];
+    var loop = (a) => a.concat(a).map((x) => ({ icon: x[0], t: x[1] }));
+    return {
+      adult: !youth, youth: youth,
+      needChips: loop(need), offerChips: loop(offer),
+      showPick: v === 'pick', showHow: v === 'how',
+      bgHidden: v === 'closed' ? 'false' : 'true',
+      close: () => this.setState({ view: 'closed' }),
+      openHow: () => this.setState({ view: 'how' }),
+      backPick: () => this.setState({ view: 'pick' })
+    };
+  }
+}
+</script>
+</body>
+</html>

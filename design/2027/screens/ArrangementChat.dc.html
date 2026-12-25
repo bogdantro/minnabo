@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>MinNabo 2027 – ArrangementChat</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mn27.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&amp;family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E6E6E1}
+a{color:#0A1740}a:hover{color:#065C8F}
+.ac-h{flex:none;position:relative;z-index:10;background:#fff;box-shadow:0 1px 0 var(--line)}
+.ac-bar{display:flex;align-items:center;gap:2px;padding:52px 8px 6px}
+.ac-who{flex:1;min-width:0;display:flex;align-items:center;gap:12px;border:0;background:none;padding:2px 4px;border-radius:14px;text-align:left;cursor:pointer;font:inherit;color:inherit;min-height:48px}
+.ac-wt{min-width:0;display:flex;flex-direction:column;gap:3px}
+.ac-wt b{display:block;font:600 16.5px/1.2 var(--fb);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ac-wt small{font:400 13px/1.2 var(--fb);color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ac-pair{position:relative;width:40px;height:40px;flex:none}
+.ac-pair .av{position:absolute;box-shadow:0 0 0 2px #fff}
+.ac-pair .av:first-child{left:0;top:0}
+.ac-pair .av:last-child{right:0;bottom:0}
+.ac-ev{display:flex;align-items:center;gap:12px;margin:2px 12px 12px;padding:8px;border-radius:18px;background:var(--bg)}
+.ac-el{flex:1;min-width:0;display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit;min-height:48px}
+.phone a.ac-el:hover{color:inherit}
+.ac-date{width:48px;height:48px;border-radius:13px;background:#fff;box-shadow:inset 0 0 0 1px var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;flex:none}
+.ac-date span{font:600 10.5px/1 var(--fb);letter-spacing:.04em;color:var(--mute)}
+.ac-date b{font:700 19px/1.05 var(--fd);letter-spacing:-.03em}
+.ac-ct{min-width:0;display:flex;flex-direction:column;gap:5px}
+.ac-ct > b{font:600 15px/1.2 var(--fb);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ac-ct > .tag{font-size:13px;overflow:hidden;text-overflow:ellipsis}
+.ac-ev .b{height:40px;padding:0 16px;font-size:14px}
+.ac-sc{background:#F2F1EC}
+.ac-row{display:flex;align-items:flex-end;gap:8px;margin-top:2px}
+.ac-row.first{margin-top:12px}
+.ac-row.me{justify-content:flex-end}
+.ac-col{display:flex;flex-direction:column;align-items:flex-start;max-width:80%;min-width:0}
+.ac-row.me .ac-col{align-items:flex-end}
+.ac-col .bub{max-width:100%;padding:7px 11px 8px 13px;border-radius:20px;line-height:17px}
+.ac-row .avsp{width:28px;flex:none}
+.ac-name{display:block;font:600 13px/1.3 var(--fb);margin-bottom:2px}
+.ac-name small{font:500 12px/1 var(--fb);color:var(--mute);margin-left:4px}
+.ac-tx{display:inline-block;max-width:100%;white-space:pre-wrap;vertical-align:top;line-height:1.42}
+.ac-sp{display:inline-flex;align-items:center;gap:3px;visibility:hidden;font:400 11px/1 var(--fb);margin-left:10px;height:11px}
+.ac-sp .i,.ac-st .i{width:15px;height:15px}
+.ac-st{position:absolute;right:10px;bottom:7px;display:flex;align-items:center;gap:3px;font:400 11px/1 var(--fb);color:var(--mute);white-space:nowrap}
+.bub.me .ac-st{color:rgba(255,255,255,.66)}
+.bub.me .ac-st .i{color:var(--lime)}
+.ac-pill{align-self:center;display:flex;align-items:center;gap:6px;margin:14px 0 4px;padding:7px 12px;border-radius:12px;background:rgba(255,255,255,.9);box-shadow:var(--sh-1);font:500 12.5px/1 var(--fb);color:var(--ink2)}
+.ac-pill .i{width:14px;height:14px;color:var(--mute)}
+.ac-comp{flex:none;position:relative;z-index:10;background:#F2F1EC;padding:6px 0 28px}
+.ac-in{display:flex;align-items:flex-end;gap:6px;padding:0 10px 0 12px}
+.ac-in .field{flex:1;min-width:0;min-height:46px;border-radius:23px;background:#fff;box-shadow:var(--sh-1),inset 0 0 0 1px var(--line);display:flex;align-items:center;padding:0 16px}
+.ac-in input{flex:1;min-width:0;border:0;background:none;outline:none;font:400 16px/1.3 var(--fb);padding:12px 0;color:var(--ink)}
+.ac-in input::placeholder{color:var(--mute)}
+.ac-go{width:46px;height:46px;border-radius:50%;border:0;background:var(--ink);color:var(--lime);display:grid;place-items:center;cursor:pointer;flex:none;padding:0}
+.ac-go .i{width:21px;height:21px}
+.ac-go[disabled]{background:#fff;color:#8D92A0;box-shadow:var(--sh-1),inset 0 0 0 1px var(--line);cursor:default}
+.ac-list{background:var(--bg);border-radius:20px;overflow:hidden}
+.ac-list .r + .r{box-shadow:inset 0 1px 0 var(--line)}
+.ac-lbl{font:600 13px/1 var(--fb);color:var(--mute);margin:20px 4px 10px}
+.ac-seg{margin-bottom:4px}
+</style>
+</helmet>
+<div class="phone" style="width: 390px; height: 844px; display: flex; flex-direction: column">
+  <header class="ac-h">
+    <div class="ac-bar">
+      <a class="ib" href="Meldinger.dc.html" aria-label="Tilbake"><i class="i i-back"></i></a>
+      <button class="ac-who" onClick="{{openInfo}}" aria-label="Dugnad: skøytebane, 12 deltakere. Vis deltakere">
+        <span class="ac-pair"><span class="av s24 av-c">KH</span><span class="av s24 av-g">NS</span></span>
+        <span class="ac-wt"><b>Dugnad: skøytebane</b><small>Kari, Jonas, Nora og 9 til</small></span>
+      </button>
+      <button class="ib" onClick="{{openInfo}}" aria-label="Om gruppen"><i class="i i-more"></i></button>
+    </div>
+    <div class="ac-ev">
+      <a class="ac-el" href="Oppslagstavle.dc.html" aria-label="{{evAria}}">
+        <span class="ac-date"><span>LØR</span><b>2</b></span>
+        <span class="ac-ct"><b>Skøytebane på Stampesletta</b><span class="{{rsvpCls}}">{{rsvpLabel}}</span></span>
+      </a>
+      <a class="b b-white b-sm" href="Oppslagstavle.dc.html">Se</a>
+    </div>
+  </header>
+
+  <div class="scroll ac-sc" ref="{{setScroll}}" style="position: relative; inset: auto; flex: 1; min-height: 0">
+    <div style="padding: 4px 12px 16px; display: flex; flex-direction: column">
+      <sc-if value="{{allowed}}" hint-placeholder-val="{{ true }}">
+        <div class="ac-pill"><i class="i i-pinned"></i>Kari festet arrangementet</div>
+        <div class="ac-pill" style="margin-top: 8px">I dag</div>
+        <sc-for list="{{msgs}}" as="m" hint-placeholder-count="6">
+          <div class="{{m.rowCls}}">
+            <sc-if value="{{m.showAv}}" hint-placeholder-val="{{ false }}"><span class="av s28 {{m.av}}">{{m.ini}}</span></sc-if>
+            <sc-if value="{{m.avSpace}}" hint-placeholder-val="{{ false }}"><span class="avsp"></span></sc-if>
+            <div class="ac-col">
+              <div class="{{m.bubCls}}">
+                <sc-if value="{{m.showName}}" hint-placeholder-val="{{ false }}"><span class="ac-name" style="color: #33461F; {{m.nameColor}}">{{m.name}}<sc-if value="{{m.host}}" hint-placeholder-val="{{ false }}"><small>arrangør</small></sc-if></span></sc-if>
+                <span class="ac-tx">{{m.body}}</span><span class="ac-sp" aria-hidden="true">{{m.time}}<sc-if value="{{m.me}}" hint-placeholder-val="{{ false }}"><i class="i i-checks"></i></sc-if></span><span class="ac-st">{{m.time}}<sc-if value="{{m.me}}" hint-placeholder-val="{{ false }}"><i class="i i-checks"></i></sc-if></span>
+              </div>
+            </div>
+          </div>
+        </sc-for>
+        <p class="t-cap mute" style="text-align: center; margin-top: 20px">Chatten stenger 9. jan.</p>
+      </sc-if>
+
+      <sc-if value="{{blocked}}" hint-placeholder-val="{{ false }}">
+        <div class="empty">
+          <div class="ei"><i class="i {{blockedIcon}}"></i></div>
+          <h2 class="t-h3">{{blockedTitle}}</h2>
+          <p class="t-small mute">{{blockedText}}</p>
+          <sc-if value="{{canJoin}}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; gap: 8px; margin-top: 8px"><button class="b b-ink b-sm" onClick="{{joinYes}}">Kommer</button><button class="b b-white b-sm" onClick="{{joinMaybe}}">Kanskje</button></div>
+          </sc-if>
+        </div>
+      </sc-if>
+    </div>
+  </div>
+
+  <sc-if value="{{allowed}}" hint-placeholder-val="{{ true }}">
+    <div class="ac-comp">
+      <div class="ac-in">
+        <div class="field"><input type="text" aria-label="Skriv til alle som kommer" maxlength="1000" placeholder="Skriv til gruppen" value="{{draft}}" onChange="{{onDraft}}" onKeyDown="{{onKey}}"></div>
+        <button class="ac-go" onClick="{{send}}" aria-label="Send" disabled="{{cantSend}}"><i class="i i-send"></i></button>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{toast}}" hint-placeholder-val="{{ false }}">
+    <div class="toast" role="status" style="bottom: 100px"><i class="i i-check"></i><span class="grow">{{toast}}</span></div>
+  </sc-if>
+
+  <sc-if value="{{infoOpen}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeInfo}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-label="Om gruppen">
+      <div class="grab"></div>
+      <div class="sheet-h"><div><h2>Dugnad: skøytebane</h2><p class="t-small mute" style="margin-top: 4px">Lør 2. jan kl. 11:00 · Stampesletta</p></div></div>
+      <div class="seg ac-seg" role="radiogroup" aria-label="Ditt svar">
+        <sc-for list="{{rsvpOpts}}" as="o" hint-placeholder-count="3"><button class="{{o.cls}}" role="radio" aria-checked="{{o.on}}" onClick="{{o.pick}}">{{o.label}}</button></sc-for>
+      </div>
+      <div class="ac-list" style="margin-top: 12px">
+        <a class="r" href="Oppslagstavle.dc.html"><i class="i i-arrangement"></i><span class="rb"><b>Se arrangementet</b></span><i class="i i-right chev"></i></a>
+        <div class="r" style="cursor: default"><i class="i i-bell"></i><span class="rb"><b>Demp varsler</b></span><button class="{{muteTgl}}" onClick="{{toggleMute}}" role="switch" aria-checked="{{mutedStr}}" aria-label="Demp varsler"></button></div>
+      </div>
+      <p class="ac-lbl">12 deltakere</p>
+      <div class="ac-list">
+        <sc-for list="{{people}}" as="p" hint-placeholder-count="5">
+          <a class="r" href="{{p.href}}"><span class="av s40 {{p.av}}">{{p.ini}}</span><span class="rb"><b>{{p.name}}</b><span>{{p.sub}}</span></span><i class="i i-right chev"></i></a>
+        </sc-for>
+        <sc-if value="{{moreBtn}}" hint-placeholder-val="{{ true }}"><button class="r" onClick="{{showAll}}"><span class="rb"><b>Se alle</b></span><span class="rv">{{moreN}}</span><i class="i i-down chev"></i></button></sc-if>
+        <sc-if value="{{allPeople}}" hint-placeholder-val="{{ false }}"><div class="r" style="cursor: default"><span class="rb"><span>og 4 til</span></span></div></sc-if>
+      </div>
+      <div class="ac-list" style="margin-top: 12px">
+        <a class="r danger" href="Rapporter.dc.html"><i class="i i-flag"></i><span class="rb"><b>Rapporter en melding</b></span><i class="i i-right chev"></i></a>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"tilgang":{"editor":"enum","options":["åpen","ikke svart","stengt","ungdom"],"default":"åpen"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.tm = [];
+    this.state = { draft: '', mine: [], joined: null, rsvp: null, infoOpen: false, allPeople: false, muted: false, toast: '' };
+  }
+  componentDidMount() { this.toEnd(); }
+  componentDidUpdate() {
+    const sig = this.state.mine.length + ':' + (this.state.joined || '');
+    if (sig !== this._sig) { this._sig = sig; this.toEnd(); }
+  }
+  componentWillUnmount() { this.tm.forEach((t) => clearTimeout(t)); clearTimeout(this.ft); }
+  toEnd() { const el = this.sc; if (el) this.tm.push(setTimeout(() => { el.scrollTop = el.scrollHeight; }, 30)); }
+  flash(msg) { clearTimeout(this.ft); this.setState({ toast: msg }); this.ft = setTimeout(() => this.setState({ toast: '' }), 2600); }
+  renderVals() {
+    const S = this.state;
+    const mode = S.joined ? 'åpen' : (this.props.tilgang ?? 'åpen');
+    const allowed = mode === 'åpen';
+    const rs = S.rsvp || (S.joined === 'maybe' ? 'maybe' : 'yes');
+    const BASE = [
+      { who: 'kh', ini: 'KH', av: 'av-c', name: 'Kari Holm', host: true, body: 'Hei alle! Vi møtes ved paviljongen kl. 11. Ta med skuffe hvis du har.', time: '09:12' },
+      { who: 'kh', ini: 'KH', av: 'av-c', name: 'Kari Holm', host: true, body: 'Kaffe og kakao står klart fra halv elleve.', time: '09:13' },
+      { who: 'jl', ini: 'JL', av: 'av-b', name: 'Jonas Lie', body: 'Jeg tar med snøfreseren, så går det fortere.', time: '10:40' },
+      { who: 'me', body: 'Supert! Jeg kommer litt før og hjelper med å rigge.', time: '11:02' },
+      { who: 'tl', ini: 'TL', av: 'av-a', name: 'Thea Lund', body: 'Vi har to akebrett barna kan låne etterpå.', time: '12:15' },
+      { who: 'ns', ini: 'NS', av: 'av-g', name: 'Nora Sand', body: 'Kan noen ta med en ekstra spade? Min knakk i går.', time: '13:25' },
+      { who: 'ns', ini: 'NS', av: 'av-g', name: 'Nora Sand', body: 'Ellers kommer vi fire stykker.', time: '13:26' }
+    ];
+    const all = BASE.concat(S.mine);
+    const NC = { 'av-a': '#33461F', 'av-b': '#1F3C55', 'av-c': '#5A3A24', 'av-d': '#37325A', 'av-e': '#4F4320', 'av-f': '#1E463D', 'av-g': '#5A2B39' };
+    const msgs = all.map((m, i) => {
+      const pv = all[i - 1], nx = all[i + 1], me = m.who === 'me';
+      const first = !pv || pv.who !== m.who, last = !nx || nx.who !== m.who;
+      const pos = first && last ? '' : first ? ' f' : last ? ' l' : ' m';
+      return {
+        rowCls: 'ac-row' + (me ? ' me' : '') + (first ? ' first' : ''), body: m.body,
+        bubCls: 'bub ' + (me ? 'me' : 'them') + pos,
+        showAv: !me && last, avSpace: !me && !last, ini: m.ini, av: m.av,
+        showName: !me && first, name: m.name || '', host: !!m.host, me, time: m.time, nameColor: 'color: ' + (NC[m.av] || '#2E3448')
+      };
+    });
+    const has = S.draft.trim().length > 0;
+    const send = () => {
+      if (!has) return;
+      this.mins = Math.min((this.mins || 30) + 1, 59);
+      this.setState({ mine: S.mine.concat([{ who: 'me', body: S.draft.trim(), time: '13:' + this.mins }]), draft: '' });
+    };
+    const B = {
+      ungdom: ['i-lock', 'Ikke for ungdomskonto', 'Gruppechat er ikke tilgjengelig for ungdomskontoer.'],
+      stengt: ['i-lock', 'Chatten er stengt', 'Den stenger en uke etter arrangementet.'],
+      'ikke svart': ['i-users', 'Bli med i chatten', 'Svar «Kommer» eller «Kanskje» for å bli med.']
+    }[mode] || ['i-lock', '', ''];
+    const join = (v) => { this.setState({ joined: v }); this.flash(v === 'yes' ? 'Du kommer! Du er med i chatten.' : 'Du har svart «Kanskje».'); };
+    const PEOPLE = [
+      { ini: 'KH', av: 'av-c', name: 'Kari Holm', sub: 'Arrangør · kommer' },
+      { ini: 'MH', av: 'av-me', name: 'Mari Haugen (deg)', sub: rs === 'maybe' ? 'Kanskje' : rs === 'no' ? 'Kommer ikke' : 'Kommer', me: true },
+      { ini: 'JL', av: 'av-b', name: 'Jonas Lie', sub: 'Kommer' },
+      { ini: 'NS', av: 'av-g', name: 'Nora Sand', sub: 'Kommer · 4 personer' },
+      { ini: 'TL', av: 'av-a', name: 'Thea Lund', sub: 'Kommer' },
+      { ini: 'SB', av: 'av-f', name: 'Sander Berg', sub: 'Kanskje' },
+      { ini: 'GN', av: 'av-e', name: 'Grete Nilsen', sub: 'Kommer' },
+      { ini: 'OB', av: 'av-d', name: 'Ola Bakken', sub: 'Kanskje' }
+    ].map((p) => Object.assign({}, p, { href: p.me ? 'Meg.dc.html' : 'Profil.dc.html' }));
+    return {
+      setScroll: (el) => { this.sc = el; },
+      allowed, blocked: !allowed, blockedIcon: B[0], blockedTitle: B[1], blockedText: B[2], canJoin: mode === 'ikke svart',
+      joinYes: () => join('yes'), joinMaybe: () => join('maybe'),
+      rsvpLabel: mode !== 'åpen' ? 'Kl. 11:00 · Stampesletta' : rs === 'maybe' ? 'Kanskje · kl. 11:00' : rs === 'no' ? 'Kommer ikke · kl. 11:00' : 'Du kommer · kl. 11:00',
+      rsvpCls: mode !== 'åpen' ? 'tag' : rs === 'yes' ? 'tag ok' : rs === 'maybe' ? 'tag warn' : 'tag',
+      evAria: 'Festet arrangement: Skøytebane på Stampesletta, lørdag 2. januar kl. 11:00. Se arrangementet',
+      rsvpOpts: [['yes', 'Kommer'], ['maybe', 'Kanskje'], ['no', 'Kan ikke']].map((o) => ({ label: o[1], on: rs === o[0] ? 'true' : 'false', cls: rs === o[0] ? 'on' : '', pick: () => { if (rs !== o[0]) { this.setState({ rsvp: o[0] }); this.flash(o[0] === 'yes' ? 'Du kommer!' : o[0] === 'maybe' ? 'Du har svart «Kanskje»' : 'Du har svart «Kan ikke»'); } } })),
+      msgs, draft: S.draft, onDraft: (e) => this.setState({ draft: e.target.value.slice(0, 1000) }),
+      onKey: (e) => { if (e.key === 'Enter') send(); }, send, cantSend: !has,
+      toast: S.toast,
+      infoOpen: S.infoOpen, openInfo: () => this.setState({ infoOpen: true }), closeInfo: () => this.setState({ infoOpen: false }),
+      muteTgl: 'tgl' + (S.muted ? ' on' : ''), mutedStr: S.muted ? 'true' : 'false',
+      toggleMute: () => { const on = !S.muted; this.setState({ muted: on }); this.flash(on ? 'Varsler er dempet' : 'Varsler er på'); },
+      people: S.allPeople ? PEOPLE : PEOPLE.slice(0, 4),
+      moreBtn: !S.allPeople, allPeople: S.allPeople, moreN: '8 til', showAll: () => this.setState({ allPeople: true })
+    };
+  }
+}
+</script>
+</body>
+</html>

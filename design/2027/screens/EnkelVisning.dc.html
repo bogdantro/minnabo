@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>MinNabo 2027 – EnkelVisning</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mn27.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&amp;family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E6E6E1}
+a{color:#0A1740}a:hover{color:#065C8F}
+.ev-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ev-tile{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:12px;min-height:180px;padding:20px 18px;border-radius:24px;background:#fff;box-shadow:var(--sh-1);border:0;text-decoration:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer;transition:transform .15s var(--ease)}
+.ev-tile:hover{color:var(--ink)}
+.ev-tile:active{transform:scale(.97)}
+.ev-tile .i{width:32px;height:32px}
+.ev-tile b{display:block;font:600 22px/1.15 var(--fb);letter-spacing:-.015em}
+.ev-tile small{display:block;font:400 16px/1.3 var(--fb);color:var(--mute);margin-top:6px}
+.ev-tile.ink{background:var(--ink);color:#fff;box-shadow:none}
+.ev-tile.ink:hover{color:#fff}
+.ev-tile.ink .i{color:var(--lime)}
+.ev-n{position:absolute;top:18px;right:18px;min-width:30px;height:30px;padding:0 9px;border-radius:15px;background:var(--red);color:#fff;font:700 16px/30px var(--fb);text-align:center}
+.ev-row{display:flex;align-items:center;gap:16px;min-height:68px;padding:0 18px;text-decoration:none;color:var(--ink);font:600 19px/1.25 var(--fb)}
+.ev-row:hover{color:var(--ink)}
+.ev-row + .ev-row{box-shadow:inset 0 1px 0 var(--line2)}
+.ev-row .i{width:26px;height:26px}
+.ev-row .chev{width:22px;height:22px;color:var(--mute);margin-left:auto}
+</style>
+</helmet>
+<div class="phone" style="width: 390px; height: 844px">
+  <div class="scroll">
+    <div class="px" style="padding-top: 64px">
+      <h1 class="t-hero" style="font-size: 44px">Hei, Mari</h1>
+      <p style="margin-top: 10px; font: 500 21px/1.3 var(--fb); color: #63687A">Hva vil du gjøre?</p>
+    </div>
+
+    <nav class="px ev-grid" aria-label="Hva vil du gjøre?" style="margin-top: 28px">
+      <button class="ev-tile ink" onClick="{{openHelp}}"><i class="i i-hand"></i><b>Be om hjelp</b></button>
+      <a class="ev-tile" href="Meldinger.dc.html" aria-label="Meldinger, 6 uleste"><i class="i i-msg"></i><span class="ev-n">6</span><b>Meldinger</b></a>
+      <a class="ev-tile" href="MineAvtaler.dc.html"><i class="i i-cal"></i><span><b>Mine avtaler</b><small>Lør kl. 10</small></span></a>
+      <a class="ev-tile" href="Varsler.dc.html" aria-label="Varsler, 2 nye"><i class="i i-bell"></i><span class="ev-n">2</span><b>Varsler</b></a>
+      <a class="ev-tile" href="Hjelp.dc.html"><i class="i i-info"></i><b>Hjelp</b></a>
+      <a class="ev-tile" href="Hjem.dc.html"><i class="i i-grid"></i><b>Vanlig visning</b></a>
+    </nav>
+    <div style="height: 40px"></div>
+  </div>
+
+  <sc-if value="{{help}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeHelp}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-label="Hva trenger du hjelp med?" style="padding-bottom: 20px">
+      <div class="grab"></div>
+      <div class="sheet-h"><h2 style="font-size: 26px">Hva trenger du hjelp med?</h2><button class="ib fill" onClick="{{closeHelp}}" aria-label="Lukk" style="width: 48px; height: 48px"><i class="i i-x"></i></button></div>
+      <nav class="group" aria-label="Kategorier" style="box-shadow: inset 0 0 0 1px #E9E9E6">
+        <sc-for list="{{cats}}" as="c" hint-placeholder-count="7">
+          <a class="ev-row" href="LeggUt.dc.html"><i class="i {{c.icon}}"></i>{{c.label}}<i class="i i-right chev"></i></a>
+        </sc-for>
+      </nav>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { help: false }; }
+  renderVals() {
+    const C = [['i-handling', 'Handling og ærender'], ['i-snomaking', 'Snømåking'], ['i-hage', 'Hage'], ['i-data', 'Datahjelp'], ['i-transport', 'Transport'], ['i-montering', 'Montering'], ['i-plus', 'Noe annet']];
+    return {
+      help: this.state.help,
+      openHelp: () => this.setState({ help: true }), closeHelp: () => this.setState({ help: false }),
+      cats: C.map(([icon, label]) => ({ icon, label })),
+    };
+  }
+}
+</script>
+</body>
+</html>

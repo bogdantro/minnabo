@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>MinNabo 2027 – Varsler</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mn27.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&amp;family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E6E6E1}
+a{color:#0A1740}a:hover{color:#065C8F}
+.vs-li{align-items:center;padding:14px 16px}
+.vs-li .lb{gap:3px}
+.vs-t{font:400 15px/1.4 var(--fb);color:var(--ink2)}
+.vs-t b{font-weight:600;color:var(--ink)}
+.vs-li.unread .vs-t{color:var(--ink);font-weight:500}
+.vs-tm{display:flex;align-items:center;gap:6px;font:400 13px/1.3 var(--fb);color:var(--mute)}
+.vs-ud{width:8px;height:8px;border-radius:50%;background:var(--ink);flex:none}
+.vs-li.unread .vs-tm{color:var(--ink);font-weight:500}
+.li .vs-more{color:var(--mute);margin:-10px -10px -10px 0;align-self:center}
+.vs-sys{width:44px;height:44px}
+.vs-sheet .r{padding-left:0;padding-right:0}
+</style>
+</helmet>
+<div class="phone" style="width: 390px; height: 844px">
+  <div class="scroll">
+    <header class="navbar">
+      <a class="ib" href="Hjem.dc.html" aria-label="Tilbake"><i class="i i-back"></i></a>
+      <h1 class="title">Varsler</h1>
+      <button class="ib" onClick="{{openFilter}}" aria-label="{{filterA11y}}"><i class="i i-sliders"></i></button>
+    </header>
+
+    <sc-if value="{{filtered}}" hint-placeholder-val="{{ false }}">
+      <div class="px" style="margin-top: 6px"><button class="chip on" onClick="{{showAll}}" aria-label="{{clearA11y}}">{{filterName}}<i class="i i-x"></i></button></div>
+    </sc-if>
+
+    <sc-if value="{{loading}}" hint-placeholder-val="{{ false }}">
+      <div class="px" style="margin-top: 24px">
+        <div class="group">
+          <sc-for list="{{skels}}" as="k" hint-placeholder-count="5">
+            <div class="li vs-li"><span class="sk" style="width: 44px; height: 44px; border-radius: 22px; flex: none"></span><div class="lb" style="gap: 8px"><span class="sk" style="height: 13px"></span><span class="sk" style="width: 40%; height: 11px"></span></div></div>
+          </sc-for>
+        </div>
+      </div>
+    </sc-if>
+    <sc-if value="{{isError}}" hint-placeholder-val="{{ false }}">
+      <div class="empty" style="padding-top: 90px">
+        <div class="ei"><i class="i i-wifioff"></i></div>
+        <h2 class="t-h3">Noe gikk galt</h2>
+        <p class="t-small mute">Sjekk nettet og prøv igjen.</p>
+        <button class="b b-ink b-sm" onClick="{{retry}}" style="margin-top: 6px">{{retryLabel}}</button>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{hasNew}}" hint-placeholder-val="{{ true }}">
+      <section style="margin-top: 18px" aria-labelledby="vs-h-n">
+        <div class="sec"><h2 id="vs-h-n">Nye</h2><sc-if value="{{hasUnread}}" hint-placeholder-val="{{ true }}"><button onClick="{{markAll}}">Merk alle som lest</button></sc-if></div>
+        <div class="px"><div class="group">
+          <sc-for list="{{newItems}}" as="n" hint-placeholder-count="4">
+            <div class="{{n.cls}}">
+              <a class="li-link" href="{{n.href}}" onClick="{{n.open}}" aria-label="{{n.aria}}"></a>
+              <sc-if value="{{n.person}}" hint-placeholder-val="{{ true }}"><span class="av s44 {{n.avc}}">{{n.ini}}</span></sc-if>
+              <sc-if value="{{n.system}}" hint-placeholder-val="{{ false }}"><span class="th round vs-sys"><i class="i {{n.sysIcon}}"></i></span></sc-if>
+              <div class="lb">
+                <span class="vs-t clamp2"><span><b>{{n.who}}</b>{{n.text}}</span></span>
+                <span class="vs-tm"><sc-if value="{{n.unread}}" hint-placeholder-val="{{ true }}"><i class="vs-ud" aria-hidden="true"></i></sc-if>{{n.time}}</span>
+              </div>
+              <button class="save vs-more" onClick="{{n.more}}" aria-label="{{n.moreA11y}}"><i class="i i-more"></i></button>
+            </div>
+          </sc-for>
+        </div></div>
+      </section>
+    </sc-if>
+
+    <sc-if value="{{hasOld}}" hint-placeholder-val="{{ true }}">
+      <section style="margin-top: 30px" aria-labelledby="vs-h-o">
+        <div class="sec"><h2 id="vs-h-o">Tidligere</h2></div>
+        <div class="px"><div class="group">
+          <sc-for list="{{oldItems}}" as="n" hint-placeholder-count="4">
+            <div class="{{n.cls}}">
+              <a class="li-link" href="{{n.href}}" onClick="{{n.open}}" aria-label="{{n.aria}}"></a>
+              <sc-if value="{{n.person}}" hint-placeholder-val="{{ true }}"><span class="av s44 {{n.avc}}">{{n.ini}}</span></sc-if>
+              <sc-if value="{{n.system}}" hint-placeholder-val="{{ false }}"><span class="th round vs-sys"><i class="i {{n.sysIcon}}"></i></span></sc-if>
+              <div class="lb">
+                <span class="vs-t clamp2"><span><b>{{n.who}}</b>{{n.text}}</span></span>
+                <span class="vs-tm"><sc-if value="{{n.unread}}" hint-placeholder-val="{{ false }}"><i class="vs-ud" aria-hidden="true"></i></sc-if>{{n.time}}</span>
+              </div>
+              <button class="save vs-more" onClick="{{n.more}}" aria-label="{{n.moreA11y}}"><i class="i i-more"></i></button>
+            </div>
+          </sc-for>
+        </div></div>
+        <sc-if value="{{canMore}}" hint-placeholder-val="{{ true }}">
+          <div class="px" style="margin-top: 4px"><button class="more" onClick="{{showOlder}}">{{olderLabel}}<i class="i i-down"></i></button></div>
+        </sc-if>
+      </section>
+    </sc-if>
+
+    <sc-if value="{{empty}}" hint-placeholder-val="{{ false }}">
+      <div class="empty" style="padding-top: 90px">
+        <div class="ei"><i class="i i-bell"></i></div>
+        <h2 class="t-h3">{{emptyTitle}}</h2>
+        <p class="t-small mute">Tilbud, meldinger og avtaler dukker opp her.</p>
+        <sc-if value="{{filtered}}" hint-placeholder-val="{{ false }}"><button class="b b-white b-sm" onClick="{{showAll}}" style="margin-top: 6px">Vis alle</button></sc-if>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{showNote}}" hint-placeholder-val="{{ true }}">
+      <p class="paynote px" style="margin-top: 24px"><i class="i i-shield"></i>Pris og betaling avtales direkte mellom dere. MinNabo håndterer ikke betaling.</p>
+    </sc-if>
+    <div style="height: 48px"></div>
+  </div>
+
+  <sc-if value="{{toast}}" hint-placeholder-val="{{ false }}">
+    <div class="toast" role="status" style="bottom: 30px"><i class="i {{toastIcon}}"></i><span class="grow">{{toast}}</span><sc-if value="{{toastUndo}}" hint-placeholder-val="{{ false }}"><button onClick="{{undo}}">Angre</button></sc-if></div>
+  </sc-if>
+
+  <!-- filter sheet -->
+  <sc-if value="{{filterOpen}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeSheet}}" aria-label="Lukk"></button>
+    <div class="sheet vs-sheet" role="dialog" aria-label="Vis varsler">
+      <div class="grab"></div>
+      <div class="sheet-h"><h2>Vis</h2></div>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px" role="radiogroup" aria-label="Vis">
+        <sc-for list="{{filters}}" as="f" hint-placeholder-count="6"><button class="{{f.cls}}" role="radio" aria-checked="{{f.on}}" onClick="{{f.pick}}">{{f.label}}</button></sc-for>
+      </div>
+      <div class="hr" style="margin: 20px 0 4px"></div>
+      <a class="r" href="Varslinger.dc.html"><i class="i i-gear"></i><span class="rb"><b>Varslingsinnstillinger</b></span><i class="i i-right chev"></i></a>
+    </div>
+  </sc-if>
+
+  <!-- row sheet -->
+  <sc-if value="{{rowOpen}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeSheet}}" aria-label="Lukk"></button>
+    <div class="sheet vs-sheet" role="dialog" aria-label="Valg for varselet">
+      <div class="grab"></div>
+      <p class="t-small mute clamp2" style="margin: 0 0 8px">{{rowText}}</p>
+      <button class="r" onClick="{{rowToggle}}"><i class="i {{rowIcon}}"></i><span class="rb"><b>{{rowLabel}}</b></span></button>
+      <a class="r" href="Varslinger.dc.html"><i class="i i-bell"></i><span class="rb"><b>Endre varsler som dette</b></span><i class="i i-right chev"></i></a>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"tilstand":{"editor":"enum","options":["varsler","laster","feil","tom"],"default":"varsler"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { filter: 'all', read: {}, unreadSet: {}, sheet: null, older: false, retrying: false, toast: '', toastIcon: 'i-check', toastUndo: null }; }
+  componentWillUnmount() { clearTimeout(this.tt); clearTimeout(this.rt); }
+  flash(msg, icon, undo) { clearTimeout(this.tt); this.setState({ toast: msg, toastIcon: icon || 'i-check', toastUndo: undo || null }); this.tt = setTimeout(() => this.setState({ toast: '', toastUndo: null }), 3000); }
+  setRead(id, isRead) {
+    const read = Object.assign({}, this.state.read), unreadSet = Object.assign({}, this.state.unreadSet);
+    if (isRead) { read[id] = true; delete unreadSet[id]; } else { unreadSet[id] = true; delete read[id]; }
+    this.setState({ read, unreadSet });
+  }
+  renderVals() {
+    const S = this.state;
+    const mode = this.props.tilstand ?? 'varsler';
+    // [id, group, cat, who, ini, av, text, time, href, unread, sysIcon]
+    const N = mode === 'varsler' ? [
+      ['a2', 'new', 'msg', 'Jonas Lie', 'JL', 'av-b', ' skrev: «Jeg er på vei, er der om 10 min»', '13:48', 'Chat.dc.html', 1],
+      ['a3', 'new', 'offer', 'Erik Moen', 'EM', 'av-c', ' sendte et tilbud på «Bære juletreet ut»', '12:05', 'TilbudDetaljer.dc.html', 1],
+      ['a4', 'new', 'other', '', '', '', 'Nytt oppdrag som passer deg: «Hjelp med ny mobil»', '10:12', 'Oppdragsdetaljer.dc.html', 1, 'i-sparkle'],
+      ['a1', 'new', 'deal', '', '', '', 'I morgen kl. 10:00: Måke innkjørsel hos Kari', '07:30', 'Jobbdag.dc.html', 0, 'i-cal'],
+      ['a5', 'old', 'offer', 'Kari Holm', 'KH', 'av-a', ' godtok tilbudet ditt på «Måke innkjørsel»', 'I går 21:10', 'Avtale.dc.html', 0],
+      ['b3', 'old', 'deal', 'Grete Nilsen', 'GN', 'av-e', ' ba deg bekrefte at jobben er gjort', 'I går 14:30', 'Fullforing.dc.html', 1],
+      ['b1', 'old', 'deal', 'Erik Moen', 'EM', 'av-c', ' og du har avtalt søn 27. des kl. 12:00', 'I går 18:02', 'MineAvtaler.dc.html', 0],
+      ['b2', 'old', 'msg', 'Nora Sand', 'NS', 'av-g', ' svarte på oppslaget ditt om barnesykkelen', 'I går 16:40', 'Oppslagstavle.dc.html', 0],
+      ['b4', 'old', 'offer', 'Ola Bakken', 'OB', 'av-d', ' trakk tilbudet sitt på «Bære juletreet ut»', 'I går 11:47', 'MottatteTilbud.dc.html', 0],
+      ['c1', 'old', 'other', 'Sander Berg', 'SB', 'av-f', ' ga deg en ny vurdering', '22. des', 'Meg.dc.html', 0],
+      ['c2', 'old', 'other', 'Thea Lund', 'TL', 'av-a', ' la ut i Nordre Ål nabolag', '21. des', 'Nabolag.dc.html', 0],
+      ['c3', 'old', 'offer', 'Thea Lund', 'TL', 'av-a', ' takket nei til tilbudet ditt', '20. des', 'Hjem.dc.html', 0],
+      ['c4', 'old', 'deal', 'Ola Bakken', 'OB', 'av-d', ' avlyste avtalen om «Rydde snø ved hytta»', '19. des', 'Avtale.dc.html', 0],
+      ['c5', 'old', 'other', '', '', '', 'Oppføringen din er godkjent', '18. des', 'MineOppforinger.dc.html', 0, 'i-shield']
+    ] : [];
+    const isUnread = (x) => (x[9] && !S.read[x[0]]) || !!S.unreadSet[x[0]];
+    const inF = (x) => S.filter === 'all' || (S.filter === 'unread' ? isUnread(x) : x[2] === S.filter);
+    const unreadN = N.filter(isUnread).length;
+    const vis = N.filter(inF);
+    const row = (x) => {
+      const u = isUnread(x), sys = !x[3];
+      return {
+        href: x[8], who: x[3], text: x[6], time: x[7], unread: u,
+        person: !sys, system: sys, ini: x[4], avc: x[5], sysIcon: x[10] || 'i-bell',
+        cls: 'li vs-li' + (u ? ' unread' : ''),
+        aria: (u ? 'Ulest: ' : '') + x[3] + x[6] + '. ' + x[7],
+        moreA11y: 'Valg for varselet', more: () => this.setState({ sheet: x[0] }),
+        open: () => { if (u) this.setRead(x[0], true); }
+      };
+    };
+    const newAll = vis.filter((x) => x[1] === 'new'), oldAll = vis.filter((x) => x[1] === 'old');
+    const oldShown = S.older ? oldAll : oldAll.slice(0, 4);
+    const sx = S.sheet && S.sheet !== 'filter' ? N.find((x) => x[0] === S.sheet) : null;
+    const sxU = sx ? isUnread(sx) : false;
+    const FIL = [['all', 'Alle'], ['unread', 'Uleste'], ['offer', 'Tilbud'], ['msg', 'Meldinger'], ['deal', 'Avtaler'], ['other', 'Annet']];
+    const fName = FIL.find((f) => f[0] === S.filter)[1];
+    const loading = mode === 'laster', error = mode === 'feil';
+    return {
+      loading, isError: error, skels: [1, 2, 3, 4, 5],
+      retry: () => { this.setState({ retrying: true }); clearTimeout(this.rt); this.rt = setTimeout(() => this.setState({ retrying: false }), 1200); },
+      retryLabel: S.retrying ? 'Prøver …' : 'Prøv igjen',
+      hasNew: newAll.length > 0, hasOld: oldAll.length > 0,
+      newItems: newAll.map(row), oldItems: oldShown.map(row),
+      canMore: !S.older && oldAll.length > 4, olderLabel: 'Vis eldre (' + (oldAll.length - 4) + ')', showOlder: () => this.setState({ older: true }),
+      hasUnread: unreadN > 0 && newAll.length > 0,
+      markAll: () => {
+        const prev = { read: S.read, unreadSet: S.unreadSet }, read = Object.assign({}, S.read);
+        N.forEach((x) => { read[x[0]] = true; });
+        this.setState({ read, unreadSet: {} });
+        this.flash('Alt er merket som lest', 'i-checks', () => this.setState(prev));
+      },
+      filtered: S.filter !== 'all', filterName: fName, clearA11y: 'Viser ' + fName.toLowerCase() + '. Vis alle',
+      filterA11y: S.filter !== 'all' ? 'Vis, ' + fName.toLowerCase() + ' valgt' : 'Vis og innstillinger',
+      openFilter: () => this.setState({ sheet: 'filter' }), filterOpen: S.sheet === 'filter',
+      filters: FIL.map(([id, label]) => ({ label: id === 'unread' && unreadN ? label + ' · ' + unreadN : label, on: S.filter === id ? 'true' : 'false', cls: 'chip' + (S.filter === id ? ' on' : ''), pick: () => this.setState({ filter: id, sheet: null }) })),
+      showAll: () => this.setState({ filter: 'all' }),
+      empty: !loading && !error && vis.length === 0,
+      emptyTitle: S.filter === 'unread' ? 'Du har lest alt' : 'Ingen varsler her',
+      showNote: !loading && !error && vis.length > 0,
+      rowOpen: !!sx, closeSheet: () => this.setState({ sheet: null }),
+      rowText: sx ? (sx[3] + sx[6]).trim() : '',
+      rowLabel: sxU ? 'Merk som lest' : 'Merk som ulest', rowIcon: sxU ? 'i-checks' : 'i-undo',
+      rowToggle: () => { const id = S.sheet; this.setState({ sheet: null }); this.setRead(id, sxU); this.flash(sxU ? 'Merket som lest' : 'Merket som ulest', sxU ? 'i-checks' : 'i-undo'); },
+      toast: S.toast, toastIcon: S.toastIcon, toastUndo: !!S.toastUndo,
+      undo: () => { const u = S.toastUndo; this.setState({ toast: '', toastUndo: null }); if (u) u(); }
+    };
+  }
+}
+</script>
+</body>
+</html>

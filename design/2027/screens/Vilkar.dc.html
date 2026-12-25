@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>MinNabo 2027 – Vilkår for bruk</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mn27.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&amp;family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E6E6E1}
+a{color:#0A1740}a:hover{color:#065C8F}
+.vk-scroll{scroll-behavior:smooth;scroll-padding-top:112px}
+.vk-top{position:sticky;top:0;z-index:10;background:#fff;box-shadow:0 1px 0 var(--line)}
+.vk-top .navbar{position:static}
+.vk-prog{height:2px}
+.vk-prog i{display:block;height:100%;background:var(--ink);transition:width .12s linear}
+.vk-kort{background:var(--fill);border-radius:var(--r-l);padding:18px}
+.vk-doc .vk-kort h2{font:600 16px/1.25 var(--fb);letter-spacing:-.01em}
+.vk-doc .vk-kort p{display:flex;gap:10px;font:400 14.5px/1.45 var(--fb);color:var(--ink2)}
+.vk-doc .vk-kort p .i{width:16px;height:16px;color:var(--lime-d);margin-top:2px}
+.vk-list{border-radius:var(--r-l);box-shadow:inset 0 0 0 1px var(--line);overflow:hidden}
+.vk-idx{display:flex;align-items:center;gap:12px;min-height:50px;padding:6px 16px;text-decoration:none;color:var(--ink);font:500 15px/1.3 var(--fb)}
+.vk-idx + .vk-idx{box-shadow:inset 0 1px 0 var(--line2)}
+.vk-idx .n{width:20px;font:500 14px/1 var(--fb);color:var(--mute);font-variant-numeric:tabular-nums;flex:none}
+.vk-idx.on{background:var(--fill)}
+.vk-idx .chev{width:16px;height:16px;color:var(--soft);margin-left:auto;flex:none}
+.vk-doc .vk-lab{font:600 13px/1 var(--fb);letter-spacing:0;color:var(--mute);margin:0 2px 10px}
+.vk-doc section{padding-top:30px;margin-top:30px;border-top:1px solid var(--line)}
+.vk-doc h2{font:600 19px/1.3 var(--fb);letter-spacing:-.02em;margin:0 0 14px;display:flex;gap:10px;align-items:baseline}
+.vk-doc h2 span{font:500 15px/1 var(--fb);color:var(--mute);font-variant-numeric:tabular-nums;min-width:20px;flex:none}
+.vk-doc h3{font:600 16px/1.3 var(--fb);margin:22px 0 12px}
+.vk-doc p{font:400 16px/1.65 var(--fb);color:var(--ink2);margin:0 0 14px}
+.vk-doc p a{font-weight:600;color:var(--ink);text-underline-offset:3px;display:inline-flex;min-height:44px;align-items:center}
+.vk-doc ul{list-style:none;margin:0 0 14px;padding:0;display:flex;flex-direction:column;gap:12px}
+.vk-doc li{display:flex;gap:12px;align-items:flex-start;font:400 16px/1.65 var(--fb);color:var(--ink2)}
+.vk-doc li::before{content:"";width:5px;height:5px;border-radius:50%;background:#9095A3;margin-top:11px;flex:none}
+.vk-totop{position:absolute;right:20px;bottom:30px;z-index:20;height:44px;padding:0 16px 0 12px;border-radius:22px;background:var(--ink);color:#fff;display:inline-flex;align-items:center;gap:6px;font:600 14px/1 var(--fb);text-decoration:none;box-shadow:var(--sh-3)}
+.vk-totop:hover{color:#fff}
+.vk-totop .i{width:18px;height:18px}
+@media (prefers-reduced-motion: reduce){.vk-scroll{scroll-behavior:auto}}
+</style>
+</helmet>
+<div class="phone white" style="width: 390px; height: 844px">
+  <div class="scroll vk-scroll" onScroll="{{onScroll}}">
+    <div class="vk-top">
+      <header class="navbar">
+        <a class="ib" href="Innstillinger.dc.html" aria-label="Tilbake"><i class="i i-back"></i></a>
+        <div class="title">Vilkår for bruk<small>{{current}}</small></div>
+        <button class="ib" onClick="{{openToc}}" aria-label="Innhold"><i class="i i-list"></i></button>
+      </header>
+      <div class="vk-prog" role="progressbar" aria-label="Lesefremdrift" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{pct}}"><i style="display: block; {{progStyle}}"></i></div>
+    </div>
+
+    <div id="top" class="px vk-doc" style="padding-top: 20px">
+      <h1 class="t-h1">Vilkår for bruk</h1>
+      <div class="t-small mute" style="margin: 10px 0 0; font-size: 14px; line-height: 1.4">Versjon 1.4 · 7. november 2026 · ca. 8 min</div>
+      <div class="t-cap mute" style="margin: 4px 0 0; font-size: 13px; line-height: 1.4">Webiser AS · org.nr. 933 452 107</div>
+
+      <div class="vk-kort" style="margin-top: 24px">
+        <h2 style="margin: 0; display: block">Kort fortalt</h2>
+        <div class="col gap12" style="margin-top: 12px">
+          <p style="margin: 0"><i class="i i-check"></i><span>Du logger inn med Vipps. Vipps brukes aldri til betaling.</span></p>
+          <p style="margin: 0"><i class="i i-check"></i><span>Pris og betaling avtales direkte mellom dere. MinNabo håndterer ikke betaling.</span></p>
+          <p style="margin: 0"><i class="i i-check"></i><span>Under 18 år? Du får en ungdomskonto som kan gi tilbud og fortelle hva du kan hjelpe med.</span></p>
+          <p style="margin: 0"><i class="i i-check"></i><span>Vær ærlig og hyggelig. Brudd kan føre til utestengelse.</span></p>
+        </div>
+      </div>
+
+      <nav aria-labelledby="vk-idx-h" style="margin-top: 30px">
+        <h2 id="vk-idx-h" class="vk-lab" style="display: block">Innhold</h2>
+        <div class="vk-list">
+          <sc-for list="{{toc}}" as="t" hint-placeholder-count="12">
+            <a href="{{t.href}}" class="{{t.cls}}"><span class="n">{{t.n}}</span><span>{{t.label}}</span><i class="i i-right chev"></i></a>
+          </sc-for>
+        </div>
+      </nav>
+
+      <section id="s1" data-sec="1">
+        <h2><span>1</span>Om tjenesten</h2>
+        <p>MinNabo er en digital møteplass for småjobber i Innlandet. Privatpersoner kan legge ut oppdrag når de trenger hjelp, og andre kan gi tilbud på oppdragene. De kan også fortelle hva de selv kan hjelpe med («Tilbyr hjelp»). Tjenesten leveres av Webiser AS, org.nr. 933 452 107, Lyngstien 9, 2608 Lillehammer («MinNabo», «vi»).</p>
+        <p>MinNabo formidler kontakt mellom brukere. Vi er ikke part i avtalene dere inngår, vi utfører ikke jobbene, og vi er ikke arbeidsgiver for de som tar oppdrag.</p>
+        <p>Når du oppretter en konto, godtar du disse vilkårene og vår personvernerklæring.</p>
+        <p><a href="Personvern.dc.html">Les personvernerklæringen</a></p>
+      </section>
+
+      <section id="s2" data-sec="2">
+        <h2><span>2</span>Konto og innlogging med Vipps</h2>
+        <p>Alle som bruker MinNabo, logger inn med Vipps. Slik vet alle hvem de avtaler med.</p>
+        <ul>
+          <li>Ved innlogging får vi navn, telefonnummer, fødselsdato og e-postadresse fra Vipps for å bekrefte hvem du er og hvor gammel du er.</li>
+          <li>Kontoen er personlig. Du kan bare ha én konto, og du kan ikke la andre bruke den.</li>
+          <li>Du er selv ansvarlig for at det du skriver i profilen din, er riktig.</li>
+          <li>Du kan når som helst slette kontoen i appen under Meny → Innstillinger → Slett konto.</li>
+          <li>Vipps brukes bare til innlogging og identitet – aldri til betaling i MinNabo.</li>
+        </ul>
+      </section>
+
+      <section id="s3" data-sec="3">
+        <h2><span>3</span>Ungdomskonto under 18</h2>
+        <p>Er du mellom 15 og 18 år, får du automatisk en ungdomskonto når du logger inn med Vipps.</p>
+        <ul>
+          <li>En ungdomskonto kan gi tilbud på oppdrag, fortelle hva den kan hjelpe med («Tilbyr hjelp»), skrive på Oppslagstavla, lagre søk og gi vurderinger. Den kan ikke legge ut egne oppdrag eller bli med i nabolag.</li>
+          <li>Vurderinger som en ungdomskonto gir eller får, sjekkes av MinNabo før de vises. Vi kan avvise en vurdering som bryter reglene.</li>
+          <li>Du trenger ikke samtykke fra foresatte for å opprette en ungdomskonto. Alderen bekreftes med Vipps.</li>
+          <li>Vi anbefaler at du avtaler jobber i dagslys, gjerne hos folk du kjenner, og deler jobbdagen med en voksen med Trygg tur i appen.</li>
+          <li>Når du fyller 18 år, blir kontoen automatisk gjort om til en vanlig konto.</li>
+        </ul>
+      </section>
+
+      <section id="s4" data-sec="4">
+        <h2><span>4</span>Oppdrag og tilbud</h2>
+        <p>MinNabo har to typer oppføringer: oppdrag («Trenger hjelp») og «Tilbyr hjelp». På et oppdrag kan andre brukere gi tilbud med pris, tidspunkt og en kort melding. På «Tilbyr hjelp» tar naboer kontakt i chatten, og den som tilbyr hjelpen, sender tilbudet.</p>
+        <ul>
+          <li>Beskriv oppdraget eller hjelpen du tilbyr ærlig og konkret, med riktig kategori og et realistisk tidspunkt.</li>
+          <li>Bare omtrentlig sted vises offentlig. Eksakt adresse deler du selv i chatten etter at dere har avtalt jobben.</li>
+          <li>En avtale er inngått når den som skal få hjelp, godtar et tilbud. Da ser dere begge avtalen i appen, og dere ser hverandres telefonnummer.</li>
+          <li>Et oppdrag kan trenge flere hjelpere. Det ligger ute til den som la det ut, har godtatt så mange tilbud som trengs, eller sier fra at det ikke trengs flere.</li>
+          <li>Spørsmål og svar på en «Tilbyr hjelp» er synlige for alle som ser oppføringen. De er ikke en melding til hjelperen. Ikke skriv adresse, telefonnummer eller andre personopplysninger der.</li>
+          <li>Velger du «Send til faste hjelpere først», ser bare hjelperne du følger, oppdraget de første to timene. Deretter blir det synlig for alle.</li>
+          <li>Må du avlyse, gi beskjed så tidlig som mulig. Gjentatte avlysninger vises på profilen din og kan påvirke kontoen.</li>
+        </ul>
+      </section>
+
+      <section id="s5" data-sec="5">
+        <h2><span>5</span>Pris og betaling</h2>
+        <p>Pris og betaling avtales direkte mellom dere. MinNabo håndterer ikke betaling mellom brukere.</p>
+        <ul>
+          <li>Det er gratis å bruke MinNabo som privatperson.</li>
+          <li>Dere avtaler selv pris, betalingsmåte og tidspunkt for betaling. MinNabo tar ikke imot, holder eller overfører penger mellom brukere.</li>
+          <li>Dere er selv ansvarlige for eventuelle plikter knyttet til skatt og rapportering.</li>
+          <li>Oversikten «Avtalt sum» viser bare prisene dere avtalte i appen, ikke hva som faktisk ble betalt.</li>
+          <li>Vær varsom hvis noen ber om forskuddsbetaling. Si fra til oss med «Rapporter» i appen.</li>
+        </ul>
+      </section>
+
+      <section id="s6" data-sec="6">
+        <h2><span>6</span>Vurderinger</h2>
+        <ul>
+          <li>Bare brukere som har gjennomført en avtale sammen, kan vurdere hverandre.</li>
+          <li>Vurderinger skal være ærlige, saklige og bygge på egen erfaring med jobben.</li>
+          <li>Det er ikke lov å kjøpe, bytte eller presse frem vurderinger.</li>
+          <li>Vi kan fjerne teksten i en vurdering som bryter vilkårene. Vi skriver aldri om det noen har skrevet.</li>
+          <li>Etter en fullført jobb kan dere sende hverandre et takkekort. Det vises på profilen til den som får det, og skal være ærlig og saklig som en vurdering.</li>
+        </ul>
+      </section>
+
+      <section id="s7" data-sec="7">
+        <h2><span>7</span>Forbudt innhold</h2>
+        <p>Det er ikke tillatt å legge ut, sende eller be om:</p>
+        <ul>
+          <li>Ulovlige tjenester eller varer, eller arbeid som krever autorisasjon eller sertifisering når utføreren ikke har det.</li>
+          <li>Trakassering, trusler, hatefulle ytringer eller diskriminering.</li>
+          <li>Seksuelt innhold eller innhold som utnytter barn og unge.</li>
+          <li>Svindel, villedende oppføringer og krav om forskuddsbetaling til ukjente.</li>
+          <li>Personopplysninger om andre uten samtykke – for eksempel eksakte adresser i offentlige oppføringer.</li>
+          <li>Reklame for virksomheter utenfor partnerordningen.</li>
+        </ul>
+      </section>
+
+      <section id="s8" data-sec="8">
+        <h2><span>8</span>Moderering og utestengelse</h2>
+        <ul>
+          <li>Alle kan rapportere oppdrag, «Tilbyr hjelp», spørsmål, meldinger (også talemeldinger) og profiler. Rapporter behandles av MinNabos moderatorer, normalt innen 12 timer.</li>
+          <li>Ved brudd på vilkårene kan vi skjule innhold, gi en advarsel, suspendere kontoen midlertidig eller stenge den permanent.</li>
+          <li>Innhold som flere har rapportert, kan bli skjult automatisk, og en konto som flere har rapportert, kan bli suspendert automatisk, til en moderator har sett på saken.</li>
+          <li>Ved alvorlige forhold kan vi kontakte politiet.</li>
+          <li>Du får beskjed om hva vi har gjort og hvorfor, og du kan klage på avgjørelsen til kontakt@webiser.no.</li>
+        </ul>
+      </section>
+
+      <section id="s9" data-sec="9">
+        <h2><span>9</span>Partnere og synlighet</h2>
+        <p>Lokale bedrifter kan bli partnere som Lokal støttespiller, Lokale helter eller Hovedpartner (maks fire i hele Innlandet) mot en månedlig avgift. Det er den eneste betalingen i MinNabo.</p>
+        <ul>
+          <li>Partnere betaler for synlighet i Fellesskap – aldri for plass i søket.</li>
+          <li>Partnere vises i Fellesskap i appen og på nettsiden, og er alltid tydelig merket.</li>
+          <li>Oppdrag og tilbud blir aldri rangert etter om noen er partner.</li>
+          <li>20 % av partnerinntektene går til lokale lag og foreninger.</li>
+        </ul>
+        <h3>Vilkår for partnere</h3>
+        <ul>
+          <li>Partnere må være registrert i Enhetsregisteret. Den som registrerer bedriften, må ha rett til å inngå avtaler på vegne av den.</li>
+          <li>Prisen er 600 / 1 700 / 5 000 kr per måned eks. mva. for Lokal støttespiller, Lokale helter og Hovedpartner. Abonnementet fornyes månedlig og betales med kort eller faktura på e-post gjennom Stripe.</li>
+          <li>MinNabo godkjenner bedriften og kortet før det blir synlig, normalt innen 1 virkedag. Endringer i logo, navn, tekst, lenke og kategori godkjennes på samme måte.</li>
+          <li>Retningslinjer for partnere: logo, tekst og lenke skal gjelde bedriften selv, være saklige og følge vilkårene for forbudt innhold. Logo og tekst skal ikke inneholde priser eller rabatter.</li>
+          <li>Lenke til nettsiden vises for Lokale helter og Hovedpartnere. Hovedpartnere har i tillegg en egen side i appen med telefon, e-post, adresse og åpningstider.</li>
+          <li>Bytte av pakke, både opp og ned, må godkjennes av MinNabo. Ved oppgradering gjelder ny pris fra godkjenning, og mellomlegget for resten av perioden belastes med en gang.</li>
+          <li>Hvis en betaling feiler eller en faktura ikke er betalt, er kortet fortsatt synlig i 7 dager. Deretter skjules det til betalingen er i orden.</li>
+          <li>Abonnementet kan sies opp når som helst. Det gjelder ut perioden som er betalt, og kortet vises til da.</li>
+        </ul>
+      </section>
+
+      <section id="s10" data-sec="10">
+        <h2><span>10</span>Ansvar</h2>
+        <ul>
+          <li>Avtaler om jobber inngås mellom brukerne. MinNabo er ikke ansvarlig for utførelsen, eller for skader, tap eller mangler som oppstår.</li>
+          <li>Brukerne er selv ansvarlige for å ha nødvendig forsikring.</li>
+          <li>Dugnader og lån av verktøy avtales mellom naboene. MinNabo er ikke ansvarlig for det som lånes ut, eller for det som skjer på en dugnad.</li>
+          <li>Vi jobber for at MinNabo alltid skal være tilgjengelig, men kan ikke garantere at tjenesten er uten avbrudd eller feil.</li>
+        </ul>
+      </section>
+
+      <section id="s11" data-sec="11">
+        <h2><span>11</span>Endringer</h2>
+        <p>Vi kan endre vilkårene, for eksempel når tjenesten utvikles eller regelverket endres. Ved vesentlige endringer varsler vi deg i appen minst 30 dager før endringene gjelder. Bruker du MinNabo etter det, godtar du de nye vilkårene.</p>
+        <p>Siste endring (7. november 2026): ungdomskontoer kan tilby hjelp i alle kategorier, bruke Oppslagstavla, lagre søk og gi vurderinger, og vurderinger som gjelder en ungdomskonto sjekkes før de vises. Spørsmål gjelder nå bare «Tilbyr hjelp». Forrige endring (6. november 2026): flere hjelpere på et oppdrag, spørsmål på oppføringer, takkekort, dugnad og lån av verktøy.</p>
+      </section>
+
+      <section id="s12" data-sec="12">
+        <h2><span>12</span>Kontakt</h2>
+        <p>Har du spørsmål om vilkårene, kontakt oss. Vilkårene er underlagt norsk rett.</p>
+        <ul>
+          <li>Selskap: Webiser AS</li>
+          <li>Organisasjonsnummer: 933 452 107</li>
+          <li>Adresse: Lyngstien 9, 2608 Lillehammer</li>
+          <li>E-post: kontakt@webiser.no</li>
+        </ul>
+      </section>
+
+      <div class="note" style="margin-top: 28px"><i class="i i-checks"></i><span>Du godtok vilkårene <b>12. mars 2024</b>. Nye versjoner varsles i appen.</span></div>
+      <button class="b b-white b-full" onClick="{{share}}" style="margin-top: 12px"><i class="i i-share"></i>Del vilkårene</button>
+      <div style="height: 110px"></div>
+    </div>
+  </div>
+
+  <sc-if value="{{showTop}}" hint-placeholder-val="{{ false }}">
+    <a href="#top" class="vk-totop as"><i class="i i-up"></i>Til toppen</a>
+  </sc-if>
+
+  <sc-if value="{{toast}}" hint-placeholder-val="{{ false }}">
+    <div class="toast" role="status" style="bottom: 34px"><i class="i i-share"></i><span class="grow">{{toast}}</span></div>
+  </sc-if>
+
+  <sc-if value="{{tocOpen}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeToc}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-label="Innhold">
+      <div class="grab"></div>
+      <div class="sheet-h">
+        <h2>Innhold</h2>
+        <button class="ib fill" onClick="{{closeToc}}" aria-label="Lukk"><i class="i i-x"></i></button>
+      </div>
+      <div class="vk-list">
+        <sc-for list="{{toc}}" as="t" hint-placeholder-count="12">
+          <a href="{{t.href}}" class="{{t.cls}}" onClick="{{closeToc}}"><span class="n">{{t.n}}</span><span>{{t.label}}</span><i class="i i-right chev"></i></a>
+        </sc-for>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { pct: 0, sec: 0, tocOpen: false, toast: '' }; }
+  componentWillUnmount() { clearTimeout(this.tt); }
+  onScroll(e) {
+    const el = e.currentTarget || e.target;
+    const max = el.scrollHeight - el.clientHeight;
+    const pct = max > 0 ? Math.round(Math.min(100, Math.max(0, el.scrollTop / max * 100))) : 0;
+    let sec = 0;
+    const secs = el.querySelectorAll('[data-sec]');
+    for (let i = 0; i < secs.length; i++) {
+      if (secs[i].offsetTop - 130 <= el.scrollTop) sec = parseInt(secs[i].getAttribute('data-sec'), 10);
+    }
+    if (pct !== this.state.pct || sec !== this.state.sec) this.setState({ pct, sec });
+  }
+  renderVals() {
+    const S = this.state;
+    const TOC = ['Om tjenesten', 'Konto og innlogging med Vipps', 'Ungdomskonto under 18', 'Oppdrag og tilbud', 'Pris og betaling', 'Vurderinger', 'Forbudt innhold', 'Moderering og utestengelse', 'Partnere og synlighet', 'Ansvar', 'Endringer', 'Kontakt'];
+    return {
+      toc: TOC.map((label, i) => ({ label, n: i + 1, href: '#s' + (i + 1), cls: 'vk-idx' + (S.sec === i + 1 ? ' on' : '') })),
+      onScroll: (e) => this.onScroll(e),
+      pct: S.pct,
+      progStyle: 'width: ' + S.pct + '%',
+      current: S.sec ? S.sec + ' · ' + TOC[S.sec - 1] : 'Versjon 1.4',
+      showTop: S.pct > 12 && !S.tocOpen,
+      tocOpen: S.tocOpen,
+      openToc: () => this.setState({ tocOpen: true }),
+      closeToc: () => this.setState({ tocOpen: false }),
+      share: () => { clearTimeout(this.tt); this.setState({ toast: 'Vilkårene er klare til å deles' }); this.tt = setTimeout(() => this.setState({ toast: '' }), 2600); },
+      toast: S.toast
+    };
+  }
+}
+</script>
+</body>
+</html>

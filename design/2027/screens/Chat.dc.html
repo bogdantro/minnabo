@@ -1,0 +1,834 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>MinNabo 2027 – Chat</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mn27.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&amp;family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E6E6E1}
+a{color:#0A1740}a:hover{color:#065C8F}
+.i.ch-tk1{--m:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M20 6 9 17l-5-5'/></svg>")}
+.i.ch-off{--m:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'><path d='M8.7 3A6 6 0 0 1 18 8a21.3 21.3 0 0 0 .6 5'/><path d='M17 17H3s3-2 3-9a4.67 4.67 0 0 1 .3-1.7'/><path d='M10.3 21a1.94 1.94 0 0 0 3.4 0'/><path d='m2 2 20 20'/></svg>")}
+.ch-h{flex:none;position:relative;z-index:10;background:#fff;box-shadow:0 1px 0 var(--line)}
+.ch-bar{display:flex;align-items:center;gap:2px;padding:52px 8px 6px}
+.ch-who{flex:1;min-width:0;display:flex;align-items:center;gap:12px;border:0;background:none;padding:2px 4px;border-radius:14px;text-align:left;cursor:pointer;font:inherit;color:inherit;min-height:48px}
+.ch-wt{min-width:0;display:flex;flex-direction:column;gap:3px}
+.ch-wt b{display:flex;align-items:center;gap:6px;font:600 16.5px/1.2 var(--fb);white-space:nowrap}
+.ch-wt b .i.s16{color:var(--mute)}
+.ch-wt small{font:400 13px/1.2 var(--fb);color:var(--mute)}
+.ch-wt small.on{color:var(--ok)}
+.ch-top{display:flex;flex-direction:column;gap:8px;padding:2px 12px 12px}
+.ch-ctx{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 8px;border-radius:18px;background:var(--bg)}
+.ch-cl{flex:1;min-width:0;display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit;min-height:48px}
+.phone a.ch-cl:hover{color:inherit}
+.ch-ct{min-width:0;display:flex;flex-direction:column;gap:5px}
+.ch-ct > b{font:600 15px/1.2 var(--fb);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ch-ct > .tag{font-size:13px;overflow:hidden;text-overflow:ellipsis}
+.ch-ctx .b{height:40px;padding:0 16px;font-size:14px}
+.ch-bar2{display:flex;align-items:center;gap:10px;padding:4px 4px 4px 14px;border-radius:14px;background:var(--bg);font:400 13.5px/1.35 var(--fb);min-height:48px}
+.ch-bar2 > .i{width:16px;height:16px;flex:none;color:var(--mute)}
+.ch-bar2 b{font-weight:600}
+.ch-bar2 .ib{width:40px;height:40px}
+.ch-bar2 .ib .i{width:16px;height:16px}
+.ch-sc{background:#F2F1EC}
+.ch-row{margin-top:2px}
+.ch-row.me{justify-content:flex-end}
+.ch-row.first{margin-top:12px}
+.ch-row.rx{margin-bottom:16px}
+.ch-row.flash .bub{box-shadow:0 0 0 3px var(--lime)}
+.ch-col{display:flex;flex-direction:column;align-items:flex-start;max-width:80%;min-width:0}
+.ch-row.me .ch-col{align-items:flex-end}
+.ch-col .bub{max-width:100%}
+.ch-b{border:0;text-align:left;word-break:break-word;cursor:pointer;user-select:none;-webkit-touch-callout:none;padding:8px 11px 8px 13px;border-radius:20px;text-decoration:none;display:block}
+.phone a.ch-b:hover{color:#fff}
+.ch-b{line-height:17px}
+.ch-tx{display:inline-block;max-width:100%;white-space:pre-wrap;vertical-align:top;line-height:1.42}
+.ch-q,.ch-gone,.ch-file,.ch-tag{line-height:1.35}
+.ch-st{position:absolute;right:10px;bottom:7px;display:flex;align-items:center;gap:3px;font:400 11px/1 var(--fb);color:var(--mute);white-space:nowrap;pointer-events:none}
+.bub.me .ch-st{color:rgba(255,255,255,.66)}
+.ch-st .i{width:15px;height:15px}
+.bub.me .ch-st .ch-read{color:var(--lime)}
+.ch-sp{display:inline-flex;align-items:center;gap:3px;visibility:hidden;font:400 11px/1 var(--fb);margin-left:10px;height:11px;vertical-align:0}
+.ch-sp .i{width:15px;height:11px}
+.ch-st.ov{right:10px;bottom:10px;padding:4px 7px;border-radius:10px;background:rgba(10,23,64,.55);color:#fff}
+.bub.ch-img{padding:3px;line-height:0}
+.bub.them.ch-img{background:#fff}
+.ch-tile{width:220px;height:165px;border-radius:17px;background:#E6E5DF;display:grid;place-items:center;color:#5B606F}
+.ch-tile .i{width:26px;height:26px}
+.ch-q{display:block;border-radius:12px;padding:6px 10px;margin:-2px -5px 6px -7px;background:rgba(10,23,64,.06);font:400 13.5px/1.35 var(--fb)}
+.bub.me .ch-q{background:rgba(255,255,255,.12)}
+.ch-q b{display:block;font:600 12.5px/1.3 var(--fb)}
+.ch-gone{display:inline-flex;align-items:center;gap:6px;font-style:italic;opacity:.75}
+.ch-tag{display:flex;align-items:center;gap:4px;font:600 12px/1.2 var(--fb);opacity:.7;margin-bottom:3px}
+.ch-react{display:flex;align-items:center;gap:3px;color:var(--ink)}
+.ch-react .i{width:13px;height:13px}
+.ch-react .ch-red{color:#D92D20}
+.ch-voice{display:flex;align-items:center;gap:10px;width:236px;padding:6px 8px 6px 6px}
+.ch-voice > .ib{width:40px;height:40px;background:var(--ink);color:#fff}
+.ch-voice > .ib .i{width:16px;height:16px}
+.bub.me .ch-voice > .ib{background:#fff;color:var(--ink)}
+.ch-wave{display:flex;align-items:center;justify-content:space-between;gap:2px;height:26px}
+.ch-wave i{display:block;width:3px;border-radius:2px;background:currentColor;opacity:.28;flex:none}
+.ch-wave i.on{opacity:1}
+.ch-vt{display:flex;align-items:center;justify-content:space-between;margin-top:3px;font:400 11px/1 var(--fb);color:var(--mute);font-variant-numeric:tabular-nums}
+.bub.me .ch-vt{color:rgba(255,255,255,.66)}
+.ch-spd{height:40px;min-width:40px;border:0;background:none;cursor:pointer;font:600 12.5px/1 var(--fb);color:inherit;padding:0}
+.ch-file{display:inline-flex;align-items:center;gap:10px;font:500 14.5px/1.3 var(--fb)}
+.ch-file .i{width:18px;height:18px}
+.ch-lcard{display:flex;align-items:center;gap:12px;margin-top:6px;width:250px;padding:10px 12px 10px 10px;border-radius:18px;background:#fff;box-shadow:var(--sh-1);text-decoration:none;color:inherit}
+.ch-lcard b{display:block;font:600 14.5px/1.3 var(--fb)}
+.ch-lcard small{display:block;font:400 13px/1.3 var(--fb);color:var(--mute)}
+.ch-warn{display:flex;align-items:center;gap:6px;min-height:44px;font:500 13px/1.3 var(--fb);color:var(--danger);text-decoration:none}
+.ch-warn .i{width:15px;height:15px}
+.ch-offer{position:relative;width:286px;padding:16px 16px 14px;border-radius:22px;border-bottom-left-radius:8px;background:#fff;box-shadow:var(--sh-1);display:flex;flex-direction:column;gap:12px}
+.ch-offer.dec .t-num{color:var(--mute);text-decoration:line-through;text-decoration-thickness:2px}
+.ch-offer.flash{box-shadow:0 0 0 3px var(--lime)}
+.ch-offer-q{font:400 15px/1.45 var(--fb);color:var(--ink2)}
+.ch-omt{display:flex;justify-content:flex-end;margin-top:-4px;font:400 11px/1 var(--fb);color:var(--mute)}
+.ch-pill{align-self:center;display:flex;align-items:center;gap:6px;margin:14px 0 4px;padding:7px 12px;border-radius:12px;background:rgba(255,255,255,.9);box-shadow:var(--sh-1);font:500 12.5px/1 var(--fb);color:var(--ink2)}
+.ch-pill .i{width:14px;height:14px;color:var(--ok)}
+.ch-time{position:relative;width:236px;padding:14px 16px 22px;border-radius:20px;border-bottom-right-radius:8px;background:var(--ink);color:#fff;display:flex;flex-direction:column;gap:6px}
+.ch-time .t-label{color:rgba(255,255,255,.7)}
+.ch-time .tag{color:rgba(255,255,255,.86)}
+.ch-time .ch-st{color:rgba(255,255,255,.66)}
+.ch-comp{flex:none;position:relative;z-index:10;background:#F2F1EC;padding:2px 0 28px}
+.ch-comp .ch-bar2{margin:4px 10px;background:#fff}
+.ch-in{display:flex;align-items:flex-end;gap:4px;padding:4px 10px 0 4px}
+.ch-in .field{flex:1;min-width:0;min-height:46px;border-radius:23px;background:#fff;box-shadow:var(--sh-1),inset 0 0 0 1px var(--line);display:flex;align-items:center;padding:0 3px 0 16px}
+.ch-in input{flex:1;min-width:0;border:0;background:none;outline:none;font:400 16px/1.3 var(--fb);padding:12px 0;color:var(--ink)}
+.ch-in input::placeholder{color:var(--mute)}
+.ch-cam{width:40px;height:40px;border:0;background:none;display:grid;place-items:center;color:var(--mute);cursor:pointer;border-radius:50%;padding:0;flex:none}
+.ch-cam .i{width:21px;height:21px}
+.ch-go{width:46px;height:46px;border-radius:50%;border:0;background:var(--ink);color:#fff;display:grid;place-items:center;cursor:pointer;flex:none;padding:0;transition:transform .15s var(--ease)}
+.ch-go:active{transform:scale(.92)}
+.ch-go .i{width:21px;height:21px}
+.ch-go.send{color:var(--lime)}
+.ch-rec{width:10px;height:10px;border-radius:50%;background:#D92D20;margin-right:10px;flex:none}
+.ch-list{background:var(--bg);border-radius:20px;overflow:hidden}
+.ch-list .r + .r{box-shadow:inset 0 1px 0 var(--line)}
+.ch-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 4px}
+.ch-tl{display:flex;flex-direction:column;align-items:center;gap:8px;border:0;background:none;cursor:pointer;font:500 12.5px/1.25 var(--fb);color:var(--ink);padding:4px 0;text-align:center}
+.ch-tl .th{width:56px;height:56px;border-radius:18px}
+.ch-tl.lock{color:var(--mute)}
+.ch-tl.lock .th{color:var(--mute)}
+.ch-rx{display:flex;justify-content:space-between;gap:4px;padding:6px;border-radius:32px;background:var(--bg);margin-bottom:14px}
+.ch-rx button{width:52px;height:52px;border-radius:50%;border:0;background:none;cursor:pointer;display:grid;place-items:center;color:var(--ink);padding:0}
+.ch-rx button .i{width:24px;height:24px}
+.ch-rx button.on{background:#fff;box-shadow:inset 0 0 0 1.5px var(--ink)}
+.ch-rx .ch-red{color:#D92D20}
+.ch-days{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -20px;padding:0 20px}
+.ch-days::-webkit-scrollbar{display:none}
+.ch-day{flex:none;width:58px;height:66px;border-radius:18px;border:0;box-shadow:inset 0 0 0 1px var(--line);background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:600 17px/1 var(--fb);cursor:pointer;color:var(--ink)}
+.ch-day small{font:500 12px/1 var(--fb);color:var(--mute)}
+.ch-day.on{background:var(--ink);box-shadow:none;color:#fff}
+.ch-day.on small{color:var(--lime)}
+.ch-pg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.ch-pg button{aspect-ratio:1;border:0;padding:0;border-radius:14px;background:var(--fill);display:grid;place-items:center;color:var(--mute);cursor:pointer}
+.ch-mark{background:#F4E9B8;color:inherit;border-radius:3px}
+.ch-lbl{font:600 13px/1 var(--fb);color:var(--mute);margin:20px 0 10px}
+</style>
+</helmet>
+<div class="phone" style="width: 390px; height: 844px; display: flex; flex-direction: column; background: #F2F1EC">
+
+  <header class="ch-h">
+    <div class="ch-bar">
+      <a class="ib" href="Meldinger.dc.html" aria-label="Tilbake"><i class="i i-back"></i></a>
+      <button class="ch-who" onClick="{{openMenu}}" aria-label="{{whoAria}}">
+        <span class="av s40 av-b">JL<sc-if value="{{showOnline}}" hint-placeholder-val="{{ true }}"><span class="on"></span></sc-if></span>
+        <span class="ch-wt">
+          <b>Jonas Lie<span class="vchk"><i class="i i-check"></i></span><sc-if value="{{muted}}" hint-placeholder-val="{{ false }}"><i class="i ch-off s16" aria-label="Varsler av"></i></sc-if></b>
+          <small class="{{statusCls}}">{{status}}</small>
+        </span>
+      </button>
+      <button class="ib" onClick="{{openMenu}}" aria-label="Valg for samtalen"><i class="i i-more"></i></button>
+    </div>
+    <div class="ch-top">
+      <div class="ch-ctx">
+        <a class="ch-cl" href="Oppdragsdetaljer.dc.html" aria-label="{{ctxAria}}">
+          <div data-picture-slot style="width: 48px; height: 48px; flex: none; background: #E6E5DF; border-radius: 13px; display: grid; place-items: center; font: 500 12px/1 'Figtree', sans-serif; color: #5B606F">Bilde</div>
+          <span class="ch-ct"><b>Fjerne snø fra taket</b><span class="{{ctxCls}}">{{ctxLine}}</span></span>
+        </a>
+        <sc-if value="{{notAgreed}}" hint-placeholder-val="{{ true }}"><button class="b b-white b-sm" onClick="{{seeOffer}}">Se tilbud</button></sc-if>
+        <sc-if value="{{agreed}}" hint-placeholder-val="{{ false }}"><a class="b b-ink b-sm" href="Avtale.dc.html">Se avtale</a></sc-if>
+      </div>
+      <sc-if value="{{pinText}}" hint-placeholder-val="{{ false }}">
+        <div class="ch-bar2"><i class="i i-pinned"></i><span class="grow ell">{{pinText}}</span><button class="ib" onClick="{{unpin}}" aria-label="Løsne festet melding"><i class="i i-x"></i></button></div>
+      </sc-if>
+      <sc-if value="{{address}}" hint-placeholder-val="{{ false }}">
+        <div class="ch-bar2 as"><i class="i i-home"></i><span class="grow ell"><b>{{address}}</b></span><button class="tlink" onClick="{{revokeAddress}}" style="font-size: 13.5px; padding-right: 10px">Trekk tilbake</button></div>
+      </sc-if>
+      <sc-if value="{{note}}" hint-placeholder-val="{{ false }}">
+        <div class="note" style="align-items: center">
+          <i class="i {{note.icon}}"></i>
+          <span class="grow"><b>{{note.title}}</b><sc-if value="{{note.body}}" hint-placeholder-val="{{ false }}"><br>{{note.body}}</sc-if></span>
+          <sc-if value="{{note.btn}}" hint-placeholder-val="{{ true }}"><button class="b b-white b-sm" onClick="{{note.act}}" style="padding: 0 14px">{{note.btn}}</button></sc-if>
+        </div>
+      </sc-if>
+    </div>
+  </header>
+
+  <div class="scroll ch-sc" ref="{{setScroll}}" style="position: relative; inset: auto; flex: 1; min-height: 0">
+    <div class="msgs" style="padding: 4px 12px 16px">
+      <sc-if value="{{loading}}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; flex-direction: column; gap: 12px; padding-top: 16px" aria-hidden="true">
+          <span class="sk" style="height: 42px; width: 62%; border-radius: 21px"></span>
+          <span class="sk" style="height: 42px; width: 48%; border-radius: 21px; align-self: flex-end"></span>
+          <span class="sk" style="height: 66px; width: 70%; border-radius: 21px"></span>
+        </div>
+      </sc-if>
+      <sc-if value="{{error}}" hint-placeholder-val="{{ false }}">
+        <div class="empty">
+          <div class="ei"><i class="i i-wifioff"></i></div>
+          <h2 class="t-h3">Ingen forbindelse</h2>
+          <p class="t-small mute">Sjekk nettet og prøv igjen.</p>
+          <button class="b b-white b-sm" onClick="{{retry}}" style="margin-top: 6px"><i class="i i-refresh"></i>Prøv igjen</button>
+        </div>
+      </sc-if>
+
+      <sc-for list="{{msgsA}}" as="m" hint-placeholder-count="4">
+        <sc-if value="{{m.chip}}" hint-placeholder-val="{{ false }}"><div class="ch-pill">{{m.chip}}</div></sc-if>
+        <sc-if value="{{m.isBub}}" hint-placeholder-val="{{ true }}">
+          <div class="{{m.rowCls}}" id="{{m.domId}}">
+            <sc-if value="{{m.showAv}}" hint-placeholder-val="{{ false }}"><span class="av s28 av-b">JL</span></sc-if>
+            <sc-if value="{{m.avSpace}}" hint-placeholder-val="{{ false }}"><span class="avsp"></span></sc-if>
+            <div class="ch-col">
+              <button class="{{m.bubCls}}" onClick="{{m.tap}}" onPointerDown="{{m.down}}" onPointerUp="{{m.up}}" onContextMenu="{{m.hold}}" aria-label="{{m.aria}}">
+                <sc-if value="{{m.isPinned}}" hint-placeholder-val="{{ false }}"><span class="ch-tag"><i class="i i-pinned s14"></i>Festet</span></sc-if>
+                <sc-if value="{{m.quoteName}}" hint-placeholder-val="{{ false }}"><span class="ch-q"><b>{{m.quoteName}}</b>{{m.quoteText}}</span></sc-if>
+                <sc-if value="{{m.gone}}" hint-placeholder-val="{{ false }}"><span class="ch-gone"><i class="i i-ban s14"></i>Meldingen ble slettet</span></sc-if>
+                <sc-if value="{{m.cText}}" hint-placeholder-val="{{ true }}"><span class="ch-tx">{{m.text}}</span></sc-if>
+                <span class="ch-sp" aria-hidden="true">{{m.meta}}<sc-if value="{{m.mine}}" hint-placeholder-val="{{ false }}"><i class="i ch-tk1"></i></sc-if></span>
+                <span class="ch-st">{{m.meta}}<sc-if value="{{m.mine}}" hint-placeholder-val="{{ false }}"><i class="{{m.tk}}"></i></sc-if></span>
+                <sc-if value="{{m.hasRx}}" hint-placeholder-val="{{ false }}"><span class="react ch-react" aria-hidden="true"><sc-for list="{{m.rx}}" as="x" hint-placeholder-count="1"><i class="i {{x.icon}} {{x.cls}}"></i></sc-for></span></sc-if>
+              </button>
+            </div>
+          </div>
+        </sc-if>
+      </sc-for>
+
+      <!-- the shared photo (static so a real picture can be dropped on it) -->
+      <sc-if value="{{photo.show}}" hint-placeholder-val="{{ true }}">
+        <div class="{{photo.rowCls}}" id="msg-a4">
+          <div class="ch-col">
+            <sc-if value="{{photo.live}}" hint-placeholder-val="{{ true }}">
+              <a class="{{photo.bubCls}}" href="#msg-a4" onClick="{{photo.tap}}" onPointerDown="{{photo.down}}" onPointerUp="{{photo.up}}" onContextMenu="{{photo.hold}}" aria-label="{{photo.aria}}" style="position: relative">
+                <div data-picture-slot style="width: 220px; height: 165px; background: #E6E5DF; border-radius: 17px; display: grid; place-items: center; font: 500 12px/1 'Figtree', sans-serif; color: #5B606F">Bilde</div>
+                <span class="ch-st ov">{{photo.meta}}<i class="{{photo.tk}}"></i></span>
+              </a>
+            </sc-if>
+            <sc-if value="{{photo.gone}}" hint-placeholder-val="{{ false }}">
+              <span class="bub me ch-b" style="cursor: default"><span class="ch-gone"><i class="i i-ban s14"></i>Meldingen ble slettet</span><span class="ch-sp" aria-hidden="true">{{photo.meta}}</span><span class="ch-st">{{photo.meta}}</span></span>
+            </sc-if>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-for list="{{msgsB}}" as="m" hint-placeholder-count="5">
+        <sc-if value="{{m.chip}}" hint-placeholder-val="{{ false }}"><div class="ch-pill">{{m.chip}}</div></sc-if>
+        <sc-if value="{{m.isSys}}" hint-placeholder-val="{{ false }}"><div class="ch-pill as" role="status"><i class="i i-check"></i>{{m.text}}</div></sc-if>
+
+        <sc-if value="{{m.isBub}}" hint-placeholder-val="{{ true }}">
+          <div class="{{m.rowCls}}" id="{{m.domId}}">
+            <sc-if value="{{m.showAv}}" hint-placeholder-val="{{ false }}"><span class="av s28 av-b">JL</span></sc-if>
+            <sc-if value="{{m.avSpace}}" hint-placeholder-val="{{ false }}"><span class="avsp"></span></sc-if>
+            <div class="ch-col">
+              <sc-if value="{{m.isVoice}}" hint-placeholder-val="{{ false }}">
+                <div class="{{m.bubCls}}" style="padding: 0" onContextMenu="{{m.hold}}" onPointerDown="{{m.down}}" onPointerUp="{{m.up}}">
+                  <div class="ch-voice">
+                    <button class="ib" onClick="{{m.playVoice}}" aria-label="{{m.playLabel}}"><i class="i {{m.playIcon}}"></i></button>
+                    <span class="grow" style="min-width: 0">
+                      <span class="ch-wave" aria-hidden="true"><sc-for list="{{m.bars}}" as="b" hint-placeholder-count="26"><i class="{{b.cls}}" style="height: 10px; {{b.h}}"></i></sc-for></span>
+                      <span class="ch-vt"><span>{{m.voiceTime}}</span><span style="display: flex; align-items: center; gap: 3px">{{m.meta}}<sc-if value="{{m.mine}}" hint-placeholder-val="{{ false }}"><i class="{{m.tk}}" style="width: 15px; height: 15px"></i></sc-if></span></span>
+                    </span>
+                    <button class="ch-spd" onClick="{{m.nextSpeed}}" aria-label="{{m.speedAria}}">{{m.speed}}</button>
+                  </div>
+                  <sc-if value="{{m.hasRx}}" hint-placeholder-val="{{ false }}"><span class="react ch-react" aria-hidden="true"><sc-for list="{{m.rx}}" as="x" hint-placeholder-count="1"><i class="i {{x.icon}} {{x.cls}}"></i></sc-for></span></sc-if>
+                </div>
+              </sc-if>
+              <sc-if value="{{m.isBtn}}" hint-placeholder-val="{{ true }}">
+                <button class="{{m.bubCls}}" onClick="{{m.tap}}" onPointerDown="{{m.down}}" onPointerUp="{{m.up}}" onContextMenu="{{m.hold}}" aria-label="{{m.aria}}">
+                  <sc-if value="{{m.isPinned}}" hint-placeholder-val="{{ false }}"><span class="ch-tag"><i class="i i-pinned s14"></i>Festet</span></sc-if>
+                  <sc-if value="{{m.quoteName}}" hint-placeholder-val="{{ false }}"><span class="ch-q"><b>{{m.quoteName}}</b>{{m.quoteText}}</span></sc-if>
+                  <sc-if value="{{m.gone}}" hint-placeholder-val="{{ false }}"><span class="ch-gone"><i class="i i-ban s14"></i>Meldingen ble slettet</span></sc-if>
+                  <sc-if value="{{m.cText}}" hint-placeholder-val="{{ true }}"><span class="ch-tx">{{m.text}}</span></sc-if>
+                  <sc-if value="{{m.cImg}}" hint-placeholder-val="{{ false }}"><span class="ch-tile"><i class="i i-image"></i></span></sc-if>
+                  <sc-if value="{{m.cVideo}}" hint-placeholder-val="{{ false }}"><span class="ch-tile"><i class="i i-play"></i></span></sc-if>
+                  <sc-if value="{{m.cFile}}" hint-placeholder-val="{{ false }}"><span class="ch-file"><i class="i i-file"></i>{{m.fileName}}</span></sc-if>
+                  <sc-if value="{{m.inline}}" hint-placeholder-val="{{ true }}"><span class="ch-sp" aria-hidden="true">{{m.meta}}<sc-if value="{{m.mine}}" hint-placeholder-val="{{ false }}"><i class="i ch-tk1"></i></sc-if></span></sc-if>
+                  <span class="{{m.stCls}}">{{m.meta}}<sc-if value="{{m.mine}}" hint-placeholder-val="{{ false }}"><i class="{{m.tk}}"></i></sc-if></span>
+                  <sc-if value="{{m.hasRx}}" hint-placeholder-val="{{ false }}"><span class="react ch-react" aria-hidden="true"><sc-for list="{{m.rx}}" as="x" hint-placeholder-count="1"><i class="i {{x.icon}} {{x.cls}}"></i></sc-for></span></sc-if>
+                </button>
+              </sc-if>
+              <sc-if value="{{m.listing}}" hint-placeholder-val="{{ false }}">
+                <a href="Oppdragsdetaljer.dc.html" class="ch-lcard"><span class="th s40"><i class="i {{m.lIcon}}"></i></span><span class="grow"><b>{{m.lTitle}}</b><small>Se oppdraget</small></span><i class="i i-right s16"></i></a>
+              </sc-if>
+              <sc-if value="{{m.scam}}" hint-placeholder-val="{{ false }}"><a href="Sikkerhet.dc.html" class="ch-warn"><i class="i i-alert"></i>Betal aldri på forhånd</a></sc-if>
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{m.isOffer}}" hint-placeholder-val="{{ false }}">
+          <div class="msgrow ch-row first" id="{{m.domId}}">
+            <span class="av s28 av-b">JL</span>
+            <div class="{{offerCls}}" role="group" aria-label="Tilbud fra Jonas">
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+                <span class="t-label">Tilbud fra Jonas</span>
+                <span class="{{offerPill}}">{{offerPillLabel}}</span>
+              </div>
+              <div>
+                <div class="t-num" style="font-size: 30px; line-height: 1.05">ca. 1 200 kr</div>
+                <div class="t-small mute" style="margin-top: 6px">Man 28. des · kl. 10:00 · ca. 3 t</div>
+              </div>
+              <p class="ch-offer-q">«Har sikringsutstyr og tar med alt selv. Utsettes ved sterk vind.»</p>
+              <p class="paynote"><i class="i i-shield"></i>Pris og betaling avtales direkte mellom dere. MinNabo håndterer ikke betaling.</p>
+              <sc-if value="{{offPending}}" hint-placeholder-val="{{ true }}">
+                <div style="display: flex; gap: 8px"><button class="b b-white b-sm" style="flex: 1" onClick="{{declineOffer}}">Avslå</button><button class="b b-ink b-sm" style="flex: 1" onClick="{{askAccept}}">Godta</button></div>
+              </sc-if>
+              <sc-if value="{{offAccepted}}" hint-placeholder-val="{{ false }}"><a href="Avtale.dc.html" class="b b-ink b-sm b-full">Se avtale</a></sc-if>
+              <sc-if value="{{offDeclining}}" hint-placeholder-val="{{ false }}"><button class="b b-white b-sm b-full" onClick="{{undoDecline}}"><i class="i i-undo"></i>Angre</button></sc-if>
+              <span class="ch-omt">{{m.meta}}</span>
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{m.isTime}}" hint-placeholder-val="{{ false }}">
+          <div class="msgrow ch-row me first">
+            <div class="ch-time">
+              <span class="t-label">Tidsforslag</span>
+              <span class="t-h3">{{m.tLine}}</span>
+              <sc-if value="{{m.tOk}}" hint-placeholder-val="{{ false }}"><span class="tag ok">Passer for Jonas</span></sc-if>
+              <sc-if value="{{m.tWait}}" hint-placeholder-val="{{ true }}"><span class="tag">Venter på svar</span></sc-if>
+              <span class="ch-st">{{m.meta}}</span>
+            </div>
+          </div>
+        </sc-if>
+      </sc-for>
+
+      <sc-if value="{{typing}}" hint-placeholder-val="{{ false }}">
+        <div class="msgrow ch-row first"><span class="av s28 av-b">JL</span><div class="typing" role="status" aria-label="Jonas skriver"><i></i><i></i><i></i></div></div>
+      </sc-if>
+    </div>
+  </div>
+
+  <div class="ch-comp">
+    <sc-if value="{{sched}}" hint-placeholder-val="{{ false }}">
+      <div class="ch-bar2 au"><i class="i i-clock"></i><span class="grow ell">{{schedLine}}</span><button class="tlink" onClick="{{cancelSched}}" style="font-size: 13.5px; padding-right: 10px">Avbryt</button></div>
+    </sc-if>
+    <sc-if value="{{notBlocked}}" hint-placeholder-val="{{ true }}">
+      <sc-if value="{{showQr}}" hint-placeholder-val="{{ true }}">
+        <div class="qr" aria-label="Hurtigsvar" style="padding: 4px 10px 6px">
+          <sc-for list="{{myQuick}}" as="q" hint-placeholder-count="0"><button onClick="{{q.send}}" onContextMenu="{{q.remove}}" aria-label="{{q.aria}}" style="display: flex; align-items: center; gap: 6px"><i class="i i-bookmark s16"></i>{{q.label}}</button></sc-for>
+          <sc-for list="{{quick}}" as="q" hint-placeholder-count="3"><button onClick="{{q.send}}">{{q.label}}</button></sc-for>
+        </div>
+      </sc-if>
+      <sc-if value="{{replyName}}" hint-placeholder-val="{{ false }}">
+        <div class="ch-bar2 as"><i class="i i-reply"></i><span class="grow" style="min-width: 0"><b style="display: block; font-size: 12.5px">{{replyName}}</b><span class="ell" style="display: block">{{replyPreview}}</span></span><button class="ib" onClick="{{cancelReply}}" aria-label="Avbryt svaret"><i class="i i-x"></i></button></div>
+      </sc-if>
+      <sc-if value="{{shareHint}}" hint-placeholder-val="{{ false }}">
+        <div class="ch-bar2 as" role="alert" style="padding-right: 14px"><i class="i i-shield" style="color: #8A5300"></i><span class="grow">{{shareHint}}</span></div>
+      </sc-if>
+      <sc-if value="{{recording}}" hint-placeholder-val="{{ false }}">
+        <div class="ch-in">
+          <button class="ib" onClick="{{cancelRec}}" aria-label="Slett opptaket" style="color: #B42318"><i class="i i-trash"></i></button>
+          <div class="field" role="timer" aria-label="{{recAria}}"><span class="ch-rec pulse"></span><b style="font-variant-numeric: tabular-nums; font-weight: 600">{{recTime}}</b><span class="t-small mute" style="margin-left: 10px">Tar opp</span></div>
+          <button class="ch-go send" onClick="{{sendRec}}" aria-label="Send talemelding"><i class="i i-send"></i></button>
+        </div>
+      </sc-if>
+      <sc-if value="{{notRecording}}" hint-placeholder-val="{{ true }}">
+        <div class="ch-in">
+          <button class="ib" onClick="{{openShare}}" aria-label="Legg ved eller foreslå tid"><i class="i i-plus"></i></button>
+          <div class="field">
+            <input type="text" aria-label="Melding til Jonas" placeholder="Melding" value="{{text}}" onChange="{{onText}}" onKeyDown="{{onKey}}">
+            <sc-if value="{{showMic}}" hint-placeholder-val="{{ true }}"><button class="ch-cam" onClick="{{camera}}" aria-label="Ta et bilde"><i class="i i-camera"></i></button></sc-if>
+          </div>
+          <sc-if value="{{showMic}}" hint-placeholder-val="{{ true }}"><button class="ch-go" onClick="{{startRec}}" aria-label="Spill inn talemelding"><i class="i i-mic"></i></button></sc-if>
+          <sc-if value="{{canSend}}" hint-placeholder-val="{{ false }}"><button class="ch-go send as" onClick="{{sendText}}" aria-label="Send"><i class="i i-send"></i></button></sc-if>
+        </div>
+      </sc-if>
+    </sc-if>
+    <sc-if value="{{blocked}}" hint-placeholder-val="{{ false }}">
+      <div class="ch-bar2 au" style="margin: 8px 12px 0; background: #fff"><i class="i i-ban"></i><span class="grow">Du har blokkert Jonas.</span><button class="b b-white b-sm" onClick="{{unblock}}">Opphev</button></div>
+    </sc-if>
+  </div>
+
+  <sc-if value="{{toast}}" hint-placeholder-val="{{ false }}">
+    <div class="toast" role="status" style="bottom: 150px"><i class="i {{toastIcon}}"></i><span class="grow">{{toast}}</span><sc-if value="{{toastUndo}}" hint-placeholder-val="{{ false }}"><button onClick="{{undo}}">Angre</button></sc-if></div>
+  </sc-if>
+
+  <sc-if value="{{viewer}}" hint-placeholder-val="{{ false }}">
+    <div class="ai" role="dialog" aria-label="Bilde" style="position: absolute; inset: 0; z-index: 70; background: #050A1C; display: grid; place-items: center">
+      <button class="ib" onClick="{{closeViewer}}" aria-label="Lukk bildet" style="position: absolute; top: 54px; right: 16px; background: rgba(255,255,255,.14); color: #fff"><i class="i i-x"></i></button>
+      <span style="width: 390px; height: 292px; background: #1A2242; display: grid; place-items: center; color: rgba(255,255,255,.6)"><i class="i i-image s40"></i></span>
+      <span class="t-small" style="position: absolute; bottom: 44px; left: 0; right: 0; text-align: center; color: rgba(255,255,255,.7)">Du · i går 18:15</span>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{sheetOpen}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeSheet}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-label="{{sheetTitle}}">
+      <div class="grab"></div>
+
+      <sc-if value="{{sMenu}}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 4px 0 18px; text-align: center">
+          <span class="av s64 av-b">JL<span class="vb"><i class="i i-check"></i></span></span>
+          <h2 class="t-h3" style="margin-top: 6px">Jonas Lie</h2>
+          <span class="t-small mute" style="display: flex; align-items: center; gap: 6px"><span class="stars" style="color: #0A1740"><i class="i i-star"></i>4,9</span>· 32 vurderinger · Nordre Ål</span>
+        </div>
+        <div class="ch-list">
+          <a class="r" href="Profil.dc.html"><i class="i i-user"></i><span class="rb"><b>Se profil</b></span><i class="i i-right chev"></i></a>
+          <button class="r" onClick="{{openSearch}}"><i class="i i-search"></i><span class="rb"><b>Søk i samtalen</b></span><i class="i i-right chev"></i></button>
+          <button class="r" onClick="{{openAbout}}"><i class="i i-image"></i><span class="rb"><b>Bilder og filer</b></span><span class="rv">{{photoCount}}</span><i class="i i-right chev"></i></button>
+          <sc-if value="{{agreed}}" hint-placeholder-val="{{ false }}"><a class="r" href="Jobbdag.dc.html"><i class="i i-list"></i><span class="rb"><b>Sjekkliste for jobben</b></span><i class="i i-right chev"></i></a></sc-if>
+          <button class="r" onClick="{{exportPdf}}"><i class="i i-download"></i><span class="rb"><b>Last ned som PDF</b></span></button>
+          <div class="r" style="cursor: default"><i class="i ch-off"></i><span class="rb"><b>Demp varsler</b></span><button class="{{muteTgl}}" onClick="{{toggleMute}}" role="switch" aria-checked="{{mutedStr}}" aria-label="Demp varsler"></button></div>
+        </div>
+        <div class="ch-list" style="margin-top: 12px">
+          <a class="r" href="Rapporter.dc.html"><i class="i i-flag"></i><span class="rb"><b>Rapporter</b></span><i class="i i-right chev"></i></a>
+          <button class="r danger" onClick="{{askBlock}}"><i class="i i-ban"></i><span class="rb"><b>{{blockLabel}}</b></span></button>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{sShare}}" hint-placeholder-val="{{ false }}">
+        <div class="sheet-h"><h2>Del</h2><sc-if value="{{busy}}" hint-placeholder-val="{{ false }}"><span class="t-small mute" style="display: flex; align-items: center; gap: 6px"><i class="i i-refresh s16 spin"></i>Laster opp</span></sc-if></div>
+        <div class="ch-tiles">
+          <sc-for list="{{tiles}}" as="t" hint-placeholder-count="8">
+            <button class="{{t.cls}}" onClick="{{t.press}}" aria-label="{{t.aria}}"><span class="th"><i class="i {{t.icon}}"></i></span>{{t.label}}</button>
+          </sc-for>
+        </div>
+        <p class="t-cap mute" style="display: flex; align-items: center; gap: 6px; margin-top: 18px"><i class="i i-lock s14"></i>Sted og adresse deles når et tilbud er godtatt.</p>
+      </sc-if>
+
+      <sc-if value="{{sTime}}" hint-placeholder-val="{{ false }}">
+        <div class="sheet-h"><h2>Foreslå tid</h2></div>
+        <div class="ch-days"><sc-for list="{{days}}" as="d" hint-placeholder-count="7"><button class="{{d.cls}}" onClick="{{d.pick}}" aria-pressed="{{d.on}}" aria-label="{{d.key}}"><small>{{d.dow}}</small>{{d.date}}</button></sc-for></div>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px"><sc-for list="{{slots}}" as="s" hint-placeholder-count="6"><button class="{{s.cls}}" onClick="{{s.pick}}" aria-pressed="{{s.on}}">{{s.label}}</button></sc-for></div>
+        <button class="{{tBtnCls}}" onClick="{{sendTime}}" style="margin-top: 22px">{{tBtnLabel}}</button>
+      </sc-if>
+
+      <sc-if value="{{sForm}}" hint-placeholder-val="{{ false }}">
+        <div class="sheet-h"><h2>{{form.title}}</h2></div>
+        <div style="display: flex; flex-direction: column; gap: 14px">
+          <sc-for list="{{form.fields}}" as="f" hint-placeholder-count="1"><div class="fld"><label for="{{f.id}}">{{f.label}}</label><input id="{{f.id}}" class="inp" maxlength="200" value="{{f.value}}" onChange="{{f.change}}" placeholder="{{f.ph}}"></div></sc-for>
+        </div>
+        <sc-if value="{{form.info}}" hint-placeholder-val="{{ false }}"><p class="t-cap mute" style="margin-top: 12px">{{form.info}}</p></sc-if>
+        <button class="{{form.btnCls}}" onClick="{{form.submit}}" style="margin-top: 18px">{{form.btn}}</button>
+      </sc-if>
+
+      <sc-if value="{{sSchedule}}" hint-placeholder-val="{{ false }}">
+        <div class="sheet-h"><h2>Send senere</h2></div>
+        <textarea aria-label="Melding" class="inp" value="{{schedText}}" onChange="{{onSchedText}}" placeholder="Melding" style="min-height: 88px"></textarea>
+        <div role="radiogroup" aria-label="Når" style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px"><sc-for list="{{schedModes}}" as="o" hint-placeholder-count="3"><button class="{{o.cls}}" role="radio" aria-checked="{{o.on}}" onClick="{{o.pick}}">{{o.label}}</button></sc-for></div>
+        <sc-if value="{{schedCustom}}" hint-placeholder-val="{{ false }}">
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 12px"><div class="fld"><label for="ch-sd">Dag</label><input id="ch-sd" class="inp" type="date" value="{{schedDay}}" onChange="{{onSchedDay}}"></div><div class="fld"><label for="ch-sk">Klokkeslett</label><input id="ch-sk" class="inp" type="time" value="{{schedTime}}" onChange="{{onSchedTime}}"></div></div>
+        </sc-if>
+        <button class="{{schedBtnCls}}" onClick="{{saveSched}}" style="margin-top: 20px">Planlegg</button>
+        <sc-if value="{{schedAtLabel}}" hint-placeholder-val="{{ true }}"><p class="t-cap mute" style="text-align: center; margin-top: 10px">{{schedAtLabel}}</p></sc-if>
+      </sc-if>
+
+      <sc-if value="{{sListing}}" hint-placeholder-val="{{ false }}">
+        <div class="sheet-h"><h2>Del et oppdrag</h2></div>
+        <div class="ch-list"><sc-for list="{{pickList}}" as="l" hint-placeholder-count="4"><button class="r" onClick="{{l.pick}}"><span class="th s40" style="background: #fff"><i class="i {{l.icon}}"></i></span><span class="rb"><b>{{l.title}}</b><span>{{l.place}}</span></span><i class="i i-send s18"></i></button></sc-for></div>
+      </sc-if>
+
+      <sc-if value="{{sSearch}}" hint-placeholder-val="{{ false }}">
+        <div class="sheet-h"><h2>Søk i samtalen</h2></div>
+        <label class="search fill"><i class="i i-search"></i><input type="search" value="{{sq}}" onChange="{{onSq}}" placeholder="Søk etter ord" aria-label="Søk etter ord"></label>
+        <p class="t-small mute" style="margin: 12px 4px 4px" aria-live="polite">{{sCount}}</p>
+        <div class="ch-list"><sc-for list="{{sHits}}" as="h" hint-placeholder-count="2"><button class="r" onClick="{{h.pick}}" aria-label="{{h.aria}}"><span class="rb"><b>{{h.head}}</b><span class="ell">{{h.a}}<mark class="ch-mark">{{h.b}}</mark>{{h.c}}</span></span></button></sc-for></div>
+      </sc-if>
+
+      <sc-if value="{{sAbout}}" hint-placeholder-val="{{ false }}">
+        <div class="sheet-h"><h2>Bilder og filer</h2></div>
+        <div class="ch-pg"><sc-for list="{{photos}}" as="p" hint-placeholder-count="2"><button onClick="{{p.open}}" aria-label="Åpne bildet"><i class="i i-image"></i></button></sc-for></div>
+        <p class="ch-lbl">{{aboutCounts}}</p>
+        <div class="ch-list">
+          <sc-for list="{{attachments}}" as="a" hint-placeholder-count="1"><button class="r" onClick="{{a.jump}}"><i class="i {{a.icon}}"></i><span class="rb"><b>{{a.title}}</b><span>{{a.when}}</span></span><i class="i i-right chev"></i></button></sc-for>
+          <sc-if value="{{noAttach}}" hint-placeholder-val="{{ false }}"><div class="r"><span class="rb"><span>Ingen vedlegg ennå</span></span></div></sc-if>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{sAct}}" hint-placeholder-val="{{ false }}">
+        <div class="ch-rx" role="toolbar" aria-label="Reager"><sc-for list="{{reacts}}" as="r" hint-placeholder-count="5"><button class="{{r.cls}}" onClick="{{r.pick}}" aria-label="{{r.aria}}" aria-pressed="{{r.on}}"><i class="i {{r.icon}} {{r.tone}}"></i></button></sc-for></div>
+        <p class="t-small mute ell" style="margin: 0 4px 12px">{{actPreview}}</p>
+        <div class="ch-list">
+          <button class="r" onClick="{{actReply}}"><i class="i i-reply"></i><span class="rb"><b>Svar</b></span></button>
+          <sc-if value="{{act.canCopy}}" hint-placeholder-val="{{ true }}"><button class="r" onClick="{{actCopy}}"><i class="i i-copy"></i><span class="rb"><b>Kopier</b></span></button></sc-if>
+          <button class="r" onClick="{{actPin}}"><i class="i i-pinned"></i><span class="rb"><b>{{act.pinLabel}}</b></span></button>
+          <sc-if value="{{act.canSave}}" hint-placeholder-val="{{ false }}"><button class="r" onClick="{{actSave}}"><i class="i i-bookmark"></i><span class="rb"><b>Lagre som hurtigsvar</b></span></button></sc-if>
+          <sc-if value="{{act.canRead}}" hint-placeholder-val="{{ true }}"><button class="r" onClick="{{actRead}}"><i class="i i-mic"></i><span class="rb"><b>Les opp</b></span></button></sc-if>
+          <sc-if value="{{act.canEdit}}" hint-placeholder-val="{{ false }}"><button class="r" onClick="{{actEdit}}"><i class="i i-edit"></i><span class="rb"><b>Endre</b><span>Innen 15 minutter</span></span></button></sc-if>
+          <sc-if value="{{act.canDelete}}" hint-placeholder-val="{{ false }}"><button class="r danger" onClick="{{actDelete}}"><i class="i i-trash"></i><span class="rb"><b>Slett</b></span></button></sc-if>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{sEdit}}" hint-placeholder-val="{{ false }}">
+        <div class="sheet-h"><h2>Endre meldingen</h2></div>
+        <textarea aria-label="Endre meldingen" class="inp" value="{{editText}}" onChange="{{onEdit}}"></textarea>
+        <button class="{{editBtnCls}}" onClick="{{saveEdit}}" style="margin-top: 16px">Lagre</button>
+      </sc-if>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{dlg}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeDlg}}" aria-label="Lukk"></button>
+    <div class="dialog" role="alertdialog" aria-label="{{dlg.title}}">
+      <h2 class="t-h2" style="text-align: center">{{dlg.title}}</h2>
+      <sc-if value="{{dlg.hasKv}}" hint-placeholder-val="{{ false }}"><div style="margin: 14px 0 0"><sc-for list="{{dlg.kv}}" as="k" hint-placeholder-count="3"><div class="kv"><span>{{k.k}}</span><b>{{k.v}}</b></div></sc-for></div></sc-if>
+      <p class="t-small mute" style="margin: 12px 0 20px; text-align: center">{{dlg.body}}</p>
+      <div style="display: flex; gap: 10px"><button class="b b-fill" style="flex: 1" onClick="{{closeDlg}}">Avbryt</button><button class="{{dlg.okCls}}" style="flex: 1" onClick="{{dlg.ok}}"><sc-if value="{{accepting}}" hint-placeholder-val="{{ false }}"><i class="i i-refresh spin"></i></sc-if>{{dlg.okLabel}}</button></div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"tilbud":{"editor":"enum","options":["venter","godtatt"],"default":"venter"},"note":{"editor":"enum","options":["ingen","ny nabo","borte","ungdom","spør igjen"],"default":"ingen"},"screenState":{"editor":"enum","options":["normal","laster","feil"],"default":"normal"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.seq = 1; this.mins = 27; this.rix = 0; this.tm = [];
+    this.state = {
+      msgs: [
+        { id: 'd1', t: 'chip', text: 'I går' },
+        { id: 'a1', t: 'msg', from: 'jonas', text: 'Hei Mari! Jeg så at du trenger hjelp med snø på taket. Hvor stort er det, omtrent?', time: '18:04' },
+        { id: 'a2', t: 'msg', from: 'me', text: 'Hei Jonas! Ca. 80 kvadrat, saltak. Det er ikke måkt i vinter.', time: '18:11', st: 'read', old: true },
+        { id: 'a3', t: 'msg', from: 'jonas', text: 'Har du et bilde? Da ser jeg hvor mye snø det er.', time: '18:12' },
+        { id: 'a4', t: 'img', from: 'me', time: '18:15', st: 'read', old: true },
+        { id: 'a5', t: 'voice', from: 'jonas', secs: 24, time: '18:18' },
+        { id: 'a6', t: 'msg', from: 'jonas', text: 'Takk! Det tar et par timer. Jeg sender deg et tilbud i morgen tidlig.', time: '18:21' },
+        { id: 'd2', t: 'chip', text: 'I dag' },
+        { id: 'a7', t: 'msg', from: 'me', text: 'Stigen kan stå ved garasjen, der er det minst snø.', time: '09:14', st: 'read', old: true },
+        { id: 'offer', t: 'offer', from: 'jonas', time: '09:26' },
+        { id: 'a8', t: 'msg', from: 'jonas', text: 'Der kom tilbudet. Si fra om noe er uklart!', time: '09:27', replyTo: 'a7' }
+      ],
+      reactions: { a6: { thumb: ['me'] }, a7: { heart: ['jonas'] } },
+      pinned: null, offer: 'pending', dlg: null, accepting: false, sheet: null, actFor: null, editFor: null, editText: '',
+      muted: false, blocked: false, agreed: false, noteGone: false,
+      text: '', typing: false, replyTo: null, flashId: null, viewer: false,
+      playing: null, prog: 0, speed: 1, recording: false, recSec: 0, myReplies: [], busy: false,
+      tDay: null, tTime: null, place: 'Nordre Ål', schedText: '', schedMode: 'tomorrow8', schedDay: '', schedTime: '08:00', sched: null,
+      addrDraft: '', addrNoteDraft: '', address: null, sq: '', retried: false, toast: null, toastIcon: 'i-check', undoFn: null
+    };
+  }
+  componentDidMount() { this.toEnd(); }
+  componentDidUpdate() {
+    const sig = this.state.msgs.length + ':' + (this.state.typing ? 1 : 0) + ':' + this.state.offer + ':' + (this.props.tilbud || '');
+    if (sig !== this._sig) { this._sig = sig; this.toEnd(); }
+  }
+  componentWillUnmount() { this.tm.forEach((t) => clearTimeout(t)); clearTimeout(this.tt); clearTimeout(this.typT); clearTimeout(this.repT); clearTimeout(this.lp); clearTimeout(this.decT); clearInterval(this.recI); clearInterval(this.playI); }
+  toEnd() { const el = this.sc; if (el) this.tm.push(setTimeout(() => { el.scrollTop = el.scrollHeight; }, 30)); }
+  after(ms, fn) { this.tm.push(setTimeout(fn, ms)); }
+  clock() { this.mins = Math.min(this.mins + 1, 59); return '09:' + String(this.mins).padStart(2, '0'); }
+  flash(msg, icon, undoFn) { clearTimeout(this.tt); this.setState({ toast: msg, toastIcon: icon || 'i-check', undoFn: undoFn || null }); this.tt = setTimeout(() => this.setState({ toast: null, undoFn: null }), 3200); }
+  push(m, extra) { this.setState(Object.assign({ msgs: this.state.msgs.concat([m]) }, extra || {})); }
+  setMsg(id, patch) { this.setState({ msgs: this.state.msgs.map((m) => (m.id === id ? Object.assign({}, m, patch) : m)) }); }
+  jonasReply(text, delay, dur) {
+    clearTimeout(this.typT); clearTimeout(this.repT);
+    this.typT = setTimeout(() => { if (!this.state.blocked) this.setState({ typing: true }); }, delay);
+    this.repT = setTimeout(() => { if (!this.state.blocked) this.push({ id: 'j' + (this.seq++), t: 'msg', from: 'jonas', text, time: this.clock() }, { typing: false }); }, delay + dur);
+  }
+  pickReply(text) {
+    const t = text.toLowerCase();
+    if (t.indexOf('tidlig') >= 0) return 'Klart! Jeg kan komme kl. 09:00 i stedet.';
+    if (t.indexOf('takk') >= 0) return 'Bare hyggelig!';
+    if (t.indexOf('passer') >= 0) return 'Så bra! Jeg sender en melding når jeg er på vei.';
+    const R = ['Notert! Jeg tar med stige og sikringsline.', 'Høres fint ut. Blåser det mye, finner vi en ny dag.', 'Det ordner vi. Bare spør om det er noe mer.'];
+    return R[(this.rix++) % R.length];
+  }
+  sendMsg(m, reply) {
+    if (this.state.blocked) return;
+    const id = 'n' + (this.seq++);
+    this.push(Object.assign({ id, from: 'me', time: this.clock(), st: 'pending', replyTo: this.state.replyTo }, m), { text: '', replyTo: null, sheet: null });
+    this.after(500, () => this.setMsg(id, { st: 'sent' }));
+    this.after(1100, () => this.setMsg(id, { st: 'delivered' }));
+    this.after(1900, () => this.setMsg(id, { st: 'read' }));
+    if (reply !== false) this.jonasReply(reply || this.pickReply(m.text || ''), 2200, 1900);
+  }
+  send(raw) { const text = (raw || '').trim(); if (text) this.sendMsg({ t: 'msg', text }); }
+  upload(m, reply) { this.setState({ busy: true }); this.after(900, () => { this.setState({ busy: false }); this.sendMsg(m, reply); }); }
+  react(id, key) {
+    const all = Object.assign({}, this.state.reactions), cur = Object.assign({}, all[id] || {});
+    const ids = (cur[key] || []).slice(), i = ids.indexOf('me');
+    if (i >= 0) ids.splice(i, 1); else ids.push('me');
+    cur[key] = ids; all[id] = cur; this.setState({ reactions: all, actFor: null, sheet: null });
+  }
+  preview(m) { if (!m) return ''; if (m.deleted) return 'Meldingen ble slettet'; if (m.t === 'img') return 'Bilde'; if (m.t === 'voice') return 'Talemelding'; if (m.t === 'video') return 'Video'; if (m.t === 'file') return m.fileName; if (m.t === 'offer') return 'Tilbud'; return m.text; }
+  jump(id) {
+    this.setState({ sheet: null, sq: '', flashId: id });
+    this.after(60, () => { const el = document.getElementById('msg-' + id); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'center' }); });
+    this.after(2200, () => { if (this.state.flashId === id) this.setState({ flashId: null }); });
+  }
+  togglePlay(m) {
+    clearInterval(this.playI);
+    if (this.state.playing === m.id) { this.setState({ playing: null }); return; }
+    this.setState({ playing: m.id, prog: this.state.prog >= m.secs ? 0 : this.state.prog });
+    this.playI = setInterval(() => {
+      const p = Math.min(m.secs, this.state.prog + 0.25 * this.state.speed), done = p >= m.secs;
+      this.setState({ prog: p, playing: done ? null : m.id }); if (done) clearInterval(this.playI);
+    }, 250);
+  }
+  renderVals() {
+    const S = this.state;
+    const mode = S.retried ? 'normal' : (this.props.screenState ?? 'normal');
+    const forced = (this.props.tilbud ?? 'venter') === 'godtatt';
+    const agreed = S.agreed || forced;
+    const off = forced ? 'accepted' : S.offer;
+    const noteKey = S.noteGone ? 'ingen' : (this.props.note ?? 'ingen');
+    const REACT = [['heart', 'i-heart', 'Hjerte', 'ch-red'], ['thumb', 'i-thumb', 'Tommel opp', ''], ['smile', 'i-smile', 'Smil', ''], ['check', 'i-check', 'Hake', ''], ['star', 'i-staro', 'Stjerne', '']];
+    const fmt = (s) => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+    let src = S.msgs;
+    if (forced && !S.agreed) src = src.concat([{ id: 'sysF', t: 'sys', text: 'Tilbud godtatt · 09:32' }, { id: 'jF', t: 'msg', from: 'jonas', text: 'Tusen takk, Mari! Da er det avtalt: mandag 28. desember kl. 10:00.', time: '09:33' }]);
+    const list = mode === 'normal' ? src : [];
+    const bub = (x) => x && ['msg', 'img', 'voice', 'file', 'video'].indexOf(x.t) >= 0;
+    const TK = { pending: 'i i-clock', sent: 'i ch-tk1', delivered: 'i i-checks', read: 'i i-checks ch-read' };
+    const H = [9, 14, 20, 12, 24, 18, 10, 16, 22, 26, 14, 8, 12, 20, 24, 16, 10, 18, 22, 12, 8, 14, 18, 10, 6, 10];
+    const msgs = list.map((m, i) => {
+      const mine = m.from === 'me', nx = list[i + 1], pv = list[i - 1];
+      const first = !bub(pv) || pv.from !== m.from, last = !bub(nx) || nx.from !== m.from;
+      const rxm = S.reactions[m.id] || {}, gone = !!m.deleted;
+      const rx = REACT.filter((e) => (rxm[e[0]] || []).length).map((e) => ({ icon: e[1], cls: e[3] }));
+      const rxTxt = REACT.filter((e) => (rxm[e[0]] || []).length).map((e) => e[2]).join(', ');
+      const q = m.replyTo ? list.find((x) => x.id === m.replyTo) : null;
+      const pos = first && last ? '' : first ? ' f' : last ? ' l' : ' m';
+      const media = (m.t === 'img' || m.t === 'video') && !gone;
+      const frac = m.secs ? S.prog / m.secs : 0;
+      const stLabel = !mine ? '' : m.st === 'pending' ? ', sender' : m.st === 'sent' ? ', sendt' : m.st === 'delivered' ? ', levert' : ', lest';
+      return {
+        chip: m.t === 'chip' ? m.text : '', isSys: m.t === 'sys', isOffer: m.t === 'offer', isTime: m.t === 'time',
+        isBub: bub(m), isVoice: m.t === 'voice' && !gone, isBtn: bub(m) && !(m.t === 'voice' && !gone), domId: 'msg-' + m.id,
+        rowCls: 'msgrow ch-row' + (mine ? ' me' : '') + (first ? ' first' : '') + (rx.length ? ' rx' : '') + (S.flashId === m.id ? ' flash' : ''),
+        showAv: !mine && last, avSpace: !mine && !last, mine,
+        bubCls: 'bub ch-b ' + (mine ? 'me' : 'them') + pos + (media ? ' ch-img' : ''),
+        aria: (mine ? 'Du: ' : 'Jonas: ') + this.preview(m) + ', ' + (m.time || '') + stLabel + (rxTxt ? '. Reaksjoner: ' + rxTxt : '') + (m.t === 'img' ? '. Trykk for å se bildet' : '. Trykk for valg'),
+        isPinned: S.pinned === m.id && !gone,
+        quoteName: q && !gone ? (q.from === 'me' ? 'Du' : 'Jonas') : '', quoteText: q ? this.preview(q) : '',
+        gone, cText: m.t === 'msg' && !gone, text: m.text || '',
+        listing: m.t === 'msg' && !gone && !!m.lTitle, lTitle: m.lTitle || '', lIcon: m.lIcon || 'i-clip',
+        cImg: m.t === 'img' && !gone, cVideo: m.t === 'video' && !gone, cFile: m.t === 'file' && !gone, fileName: m.fileName || '',
+        inline: !media, stCls: 'ch-st' + (media ? ' ov' : ''),
+        rx, hasRx: rx.length > 0,
+        scam: !mine && !gone && m.t === 'msg' && !agreed && /forskudd|vipps|kontonummer/i.test(m.text || ''),
+        meta: (m.edited && !gone ? 'redigert ' : '') + (m.time || ''), tk: TK[m.st] || TK.read,
+        playIcon: S.playing === m.id ? 'i-pause' : 'i-play',
+        playLabel: S.playing === m.id ? 'Pause' : 'Spill av talemelding, ' + fmt(m.secs || 0),
+        bars: m.t === 'voice' ? H.map((h, k) => ({ h: 'height: ' + h + 'px', cls: k / H.length < frac ? 'on' : '' })) : [],
+        voiceTime: fmt(S.playing === m.id || (S.prog > 0 && S.prog < (m.secs || 0)) ? S.prog : (m.secs || 0)),
+        speed: String(S.speed).replace('.', ',') + '×', speedAria: 'Hastighet ' + String(S.speed).replace('.', ',') + ' ganger',
+        playVoice: () => this.togglePlay(m),
+        nextSpeed: () => this.setState({ speed: S.speed === 1 ? 1.5 : S.speed === 1.5 ? 2 : 1 }),
+        tap: (e) => {
+          if (e && e.preventDefault && m.t === 'img') e.preventDefault();
+          if (this.held || this.swiped) { this.held = false; this.swiped = false; return; }
+          if (gone) return;
+          if (m.t === 'img') this.setState({ viewer: true }); else this.setState({ actFor: m.id, sheet: 'act' });
+        },
+        down: (e) => { this.px = e.clientX; this.held = false; this.swiped = false; clearTimeout(this.lp); this.lp = setTimeout(() => { this.held = true; if (!gone) this.setState({ actFor: m.id, sheet: 'act' }); }, 450); },
+        up: (e) => { clearTimeout(this.lp); const dx = e.clientX - (this.px == null ? e.clientX : this.px); this.px = null; if (dx > 50 && !gone && m.st !== 'pending') { this.swiped = true; this.setState({ replyTo: m.id }); } },
+        hold: (e) => { e.preventDefault(); clearTimeout(this.lp); if (!gone) this.setState({ actFor: m.id, sheet: 'act' }); },
+        tLine: m.t === 'time' ? m.day + ' · ' + m.tm : '', tOk: m.tState === 'ok', tWait: m.t === 'time' && m.tState !== 'ok'
+      };
+    });
+    const pIx = list.findIndex((m) => m.id === 'a4');
+    const pm = pIx >= 0 ? msgs[pIx] : null;
+    const photo = pm ? Object.assign({}, pm, { show: true, live: !pm.gone, bubCls: pm.bubCls + ' ch-img', aria: pm.aria }) : { show: false, live: false, gone: false, rowCls: '', bubCls: '', meta: '', tk: '', aria: '' };
+    const lastB = list.filter((m) => bub(m) || m.t === 'offer').slice(-1)[0];
+    const typed = S.text.trim();
+    const QUICK = agreed ? ['Gleder meg!', 'Takk!'] : ['Passer fint!', 'Kan du litt tidligere?', 'Takk!'];
+    const qrUseful = mode === 'normal' && !!lastB && lastB.from === 'jonas' && !typed && !S.typing && !S.replyTo;
+    let shareHint = '';
+    if (!agreed && typed) {
+      if (/(\d{3}\s?\d{2}\s?\d{3})|(\+47)/.test(typed)) shareHint = 'Vent gjerne med nummeret til dere har avtalt.';
+      else if (/(gata|gate|veien|vei|vegen|allé)\s*\d+/i.test(typed)) shareHint = 'Vent gjerne med adressen til dere har avtalt.';
+    }
+    const TILES = [
+      ['img', 'Bilde', 'i-image'], ['cam', 'Kamera', 'i-camera'], ['pdf', 'Fil', 'i-file'], ['video', 'Video', 'i-video'],
+      ['time', 'Foreslå tid', 'i-cal'], ['later', 'Send senere', 'i-clock'], ['listing', 'Del oppdrag', 'i-clip'], ['crop', 'Beskjær bilde', 'i-edit'],
+      ['blur', 'Gjør uskarpt', 'i-eye'], ['place', 'Del sted', agreed ? 'i-pin' : 'i-lock', !agreed], ['address', 'Del adresse', agreed ? 'i-home' : 'i-lock', !agreed]
+    ];
+    const tilePress = (k) => {
+      if (S.busy) return;
+      const thanks = 'Takk for bildet!';
+      if (k === 'img' || k === 'cam' || k === 'crop' || k === 'blur') this.upload({ t: 'img' }, thanks);
+      if (k === 'time') this.setState({ sheet: 'time', tDay: null, tTime: null });
+      if (k === 'video') this.upload({ t: 'video' }, false);
+      if (k === 'pdf') this.upload({ t: 'file', fileName: 'tegning-av-taket.pdf' }, false);
+      if (k === 'later') this.setState({ sheet: 'schedule', schedText: S.text });
+      if (k === 'listing') this.setState({ sheet: 'listing' });
+      if (k === 'place') { if (agreed) this.setState({ sheet: 'place' }); else this.flash('Kan deles når et tilbud er godtatt', 'i-lock'); }
+      if (k === 'address') { if (agreed) this.setState({ sheet: 'address' }); else this.flash('Kan deles når et tilbud er godtatt', 'i-lock'); }
+    };
+    const DAYS = [['Lør', '26. des'], ['Søn', '27. des'], ['Man', '28. des'], ['Tir', '29. des'], ['Ons', '30. des'], ['Tor', '31. des'], ['Fre', '1. jan']];
+    const tReady = !!(S.tDay && S.tTime);
+    const SMODES = [['tomorrow8', 'I morgen kl. 08'], ['evening', 'I kveld kl. 18'], ['custom', 'Velg selv']];
+    let schedAt = S.schedMode === 'tomorrow8' ? 'lør 26. des kl. 08:00' : S.schedMode === 'evening' ? 'fre 25. des kl. 18:00' : '';
+    if (S.schedMode === 'custom' && S.schedDay) {
+      const d = new Date(S.schedDay + 'T00:00:00');
+      schedAt = ['søn', 'man', 'tir', 'ons', 'tor', 'fre', 'lør'][d.getDay()] + ' ' + d.getDate() + '. ' + ['jan', 'feb', 'mar', 'apr', 'mai', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'des'][d.getMonth()] + ' kl. ' + (S.schedTime || '08:00');
+    }
+    const schedOk = !!S.schedText.trim() && !!schedAt;
+    const sN = S.sq.trim().toLowerCase();
+    const sHits = sN.length < 2 ? [] : S.msgs.filter((m) => m.t === 'msg' && !m.deleted && (m.text || '').toLowerCase().indexOf(sN) >= 0).slice().reverse().map((m) => {
+      const i = m.text.toLowerCase().indexOf(sN), st = Math.max(0, i - 30), en = i + sN.length;
+      const who = m.from === 'me' ? 'Du' : 'Jonas';
+      return { head: who + ' · ' + m.time, aria: who + ': ' + m.text, a: (st ? '…' : '') + m.text.slice(st, i), b: m.text.slice(i, en), c: m.text.slice(en, en + 40) + (en + 40 < m.text.length ? '…' : ''), pick: () => this.jump(m.id) };
+    });
+    const live = S.msgs.filter((m) => !m.deleted);
+    const photos = live.filter((m) => m.t === 'img').reverse().map(() => ({ open: () => this.setState({ sheet: null, viewer: true }) }));
+    const atts = live.filter((m) => m.t === 'file' || m.t === 'video' || m.t === 'voice');
+    const nn = (n, one, many) => (n === 1 ? '1 ' + one : n + ' ' + many);
+    const actM = S.actFor ? S.msgs.find((m) => m.id === S.actFor) : null;
+    const fresh = actM && actM.from === 'me' && !actM.old;
+    const pinM = S.pinned ? S.msgs.find((m) => m.id === S.pinned && !m.deleted) : null;
+    const replyM = S.replyTo ? S.msgs.find((m) => m.id === S.replyTo) : null;
+    const NOTES = {
+      'ny nabo': { icon: 'i-shield', title: 'Ny kontakt', body: 'Hold praten her i appen.', btn: 'OK' },
+      borte: { icon: 'i-moon', title: 'Jonas er borte til 2. jan', body: '', btn: '' },
+      ungdom: { icon: 'i-shield', title: 'Du snakker med en voksen', body: 'Si fra hvis noe føles rart.', btn: 'OK' },
+      'spør igjen': { icon: 'i-repeat', title: 'Spør Jonas igjen?', body: 'Samme jobb, samme hjelper.', btn: 'Spør', ask: true }
+    };
+    const nt = NOTES[noteKey];
+    const sheet = S.sheet;
+    const formOf = sheet === 'place' ? {
+      title: 'Del sted', info: '', btn: 'Send',
+      fields: [{ id: 'ch-pl', label: 'Møteplass', ph: 'F.eks. parkeringen ved Stampesletta', value: S.place, change: (e) => this.setState({ place: e.target.value }) }],
+      ok: !!S.place.trim(), submit: () => { const t = S.place.trim(); if (t) this.sendMsg({ t: 'msg', text: 'Møteplass: ' + t }, false); }
+    } : {
+      title: 'Del adressen', info: 'Vises bare her, og skjules en dag etter jobben.', btn: 'Del adressen',
+      fields: [
+        { id: 'ch-ad', label: 'Adresse', ph: 'F.eks. Storgata 12', value: S.addrDraft, change: (e) => this.setState({ addrDraft: e.target.value }) },
+        { id: 'ch-an', label: 'Beskjed (valgfritt)', ph: 'F.eks. Ring på hos Haugen', value: S.addrNoteDraft, change: (e) => this.setState({ addrNoteDraft: e.target.value }) }
+      ],
+      ok: S.addrDraft.trim().length >= 3,
+      submit: () => { if (S.addrDraft.trim().length < 3) return; this.setState({ sheet: null, address: { a: S.addrDraft.trim(), n: S.addrNoteDraft.trim() }, addrDraft: '', addrNoteDraft: '' }); this.flash('Adressen er delt', 'i-home'); }
+    };
+    const closeDlg = () => { if (!S.accepting) this.setState({ dlg: null }); };
+    const DLG = {
+      accept: { title: 'Godta tilbudet?', hasKv: true, kv: [{ k: 'Pris', v: 'ca. 1 200 kr' }, { k: 'Tid', v: 'Man 28. des kl. 10:00' }, { k: 'Forbehold', v: 'Sterk vind' }], body: 'Dette lagres i avtalen. De andre får beskjed.', okLabel: 'Godta', okCls: 'b b-ink',
+        ok: () => {
+          if (S.accepting) return;
+          this.setState({ accepting: true });
+          this.after(700, () => {
+            this.setState({ dlg: null, accepting: false, offer: 'accepted' }); this.mins = Math.max(this.mins, 32);
+            this.after(450, () => this.push({ id: 'sys1', t: 'sys', text: 'Tilbud godtatt · ' + this.clock() }, { agreed: true }));
+            this.jonasReply('Tusen takk, Mari! Da er det avtalt: mandag 28. desember kl. 10:00.', 1600, 2100);
+          });
+        } },
+      block: { title: 'Blokkere Jonas?', hasKv: false, kv: [], body: 'Dere kan ikke sende meldinger til hverandre. Jonas får ikke beskjed.', okLabel: 'Blokker', okCls: 'b b-danger',
+        ok: () => { clearTimeout(this.typT); clearTimeout(this.repT); this.setState({ dlg: null, blocked: true, typing: false, text: '' }); this.flash('Jonas er blokkert', 'i-ban'); } },
+      del: { title: 'Slette meldingen?', hasKv: false, kv: [], body: 'Den forsvinner for begge.', okLabel: 'Slett', okCls: 'b b-danger',
+        ok: () => { this.setMsg(S.delFor, { deleted: true }); this.setState({ dlg: null }); } }
+    };
+    const TITLES = { menu: 'Jonas Lie', share: 'Del', time: 'Foreslå tid', place: 'Del sted', address: 'Del adressen', schedule: 'Send senere', listing: 'Del et oppdrag', search: 'Søk i samtalen', about: 'Bilder og filer', act: 'Meldingsvalg', edit: 'Endre meldingen' };
+    const ctxLine = agreed ? 'Avtalt · man 28. des kl. 10' : off === 'pending' ? 'Nytt tilbud · ca. 1 200 kr' : 'Tilbud avslått · 2 andre tilbud';
+    return {
+      setScroll: (el) => { this.sc = el; },
+      msgsA: pIx >= 0 ? msgs.slice(0, pIx) : msgs, msgsB: pIx >= 0 ? msgs.slice(pIx + 1) : [], photo,
+      loading: mode === 'laster', error: mode === 'feil', retry: () => this.setState({ retried: true }),
+      showOnline: !S.blocked, typing: S.typing && !S.blocked,
+      status: S.blocked ? 'Blokkert' : S.typing ? 'skriver …' : 'Aktiv nå', statusCls: S.blocked ? '' : 'on',
+      whoAria: 'Jonas Lie, ' + (S.blocked ? 'blokkert' : 'aktiv nå') + '. Vis valg',
+      blocked: S.blocked, notBlocked: !S.blocked, muted: S.muted, mutedStr: S.muted ? 'true' : 'false', muteTgl: 'tgl' + (S.muted ? ' on' : ''),
+      blockLabel: S.blocked ? 'Opphev blokkering' : 'Blokker',
+      agreed, notAgreed: !agreed,
+      ctxLine, ctxCls: agreed ? 'tag ok' : off === 'pending' ? 'tag warn' : 'tag',
+      ctxAria: 'Oppdrag: Fjerne snø fra taket. ' + ctxLine + '. Se oppdraget',
+      seeOffer: () => this.jump('offer'),
+      pinText: pinM ? this.preview(pinM) : '',
+      unpin: () => { const prev = S.pinned; this.setState({ pinned: null }); this.flash('Løsnet', 'i-pinned', () => this.setState({ pinned: prev })); },
+      note: nt ? Object.assign({}, nt, { act: () => { if (nt.ask) this.flash('Spurt! Se Mine oppdrag.'); this.setState({ noteGone: true }); } }) : null,
+      address: S.address ? S.address.a + (S.address.n ? ' · ' + S.address.n : '') : '',
+      revokeAddress: () => { this.setState({ address: null }); this.flash('Adressen er trukket tilbake', 'i-home'); },
+      offerCls: 'ch-offer' + (off === 'declined' || off === 'declining' ? ' dec' : '') + (S.flashId === 'offer' ? ' flash' : ''),
+      offerPill: off === 'accepted' ? 'pill ok' : off === 'pending' ? 'pill warn' : 'pill',
+      offerPillLabel: off === 'accepted' ? 'Godtatt' : off === 'pending' ? 'Venter på deg' : 'Avslått',
+      offPending: off === 'pending' && !S.blocked, offAccepted: off === 'accepted', offDeclining: off === 'declining',
+      declineOffer: () => {
+        this.setState({ offer: 'declining' }); clearTimeout(this.decT);
+        this.decT = setTimeout(() => { if (this.state.offer === 'declining') this.setState({ offer: 'declined' }); }, 3600);
+        this.flash('Tilbudet er avslått', 'i-x', () => { clearTimeout(this.decT); this.setState({ offer: 'pending' }); });
+      },
+      undoDecline: () => { clearTimeout(this.decT); clearTimeout(this.tt); this.setState({ offer: 'pending', toast: null }); },
+      askAccept: () => this.setState({ dlg: 'accept' }),
+      showQr: qrUseful && (QUICK.length + S.myReplies.length) > 0,
+      quick: QUICK.filter((q) => S.myReplies.indexOf(q) < 0).map((q) => ({ label: q, send: () => this.send(q) })),
+      myQuick: S.myReplies.map((q) => ({ label: q, aria: 'Hurtigsvar: ' + q + '. Hold inne for å fjerne', send: () => this.send(q), remove: (e) => { e.preventDefault(); this.setState({ myReplies: S.myReplies.filter((x) => x !== q) }); this.flash('Hurtigsvaret er fjernet', 'i-bookmark'); } })),
+      replyName: replyM ? (replyM.from === 'me' ? 'Svarer deg selv' : 'Svarer Jonas') : '', replyPreview: replyM ? this.preview(replyM) : '',
+      cancelReply: () => this.setState({ replyTo: null }), shareHint,
+      text: S.text, onText: (e) => this.setState({ text: e.target.value }), onKey: (e) => { if (e.key === 'Enter') this.send(S.text); },
+      showMic: !typed, canSend: !!typed, sendText: () => this.send(S.text),
+      camera: () => { if (!S.busy) { this.upload({ t: 'img' }, 'Takk for bildet!'); this.flash('Sender bildet …', 'i-camera'); } },
+      recording: S.recording, notRecording: !S.recording, recTime: fmt(S.recSec), recAria: 'Opptak ' + fmt(S.recSec),
+      startRec: () => { clearInterval(this.recI); this.setState({ recording: true, recSec: 0 }); this.recI = setInterval(() => this.setState({ recSec: this.state.recSec + 1 }), 1000); },
+      cancelRec: () => { clearInterval(this.recI); this.setState({ recording: false }); this.flash('Opptaket er slettet', 'i-trash'); },
+      sendRec: () => {
+        clearInterval(this.recI); const secs = S.recSec; this.setState({ recording: false });
+        if (secs < 1) { this.flash('For kort. Snakk litt lenger.', 'i-mic'); return; }
+        this.sendMsg({ t: 'voice', secs }, 'Takk, jeg hørte meldingen!');
+      },
+      sched: !!S.sched, schedLine: S.sched ? 'Sendes ' + S.sched.at : '', cancelSched: () => this.setState({ sched: null }),
+      unblock: () => { this.setState({ blocked: false }); this.flash('Blokkeringen er opphevet'); },
+      toast: S.toast, toastIcon: S.toastIcon, toastUndo: !!S.undoFn,
+      undo: () => { clearTimeout(this.tt); if (S.undoFn) S.undoFn(); this.setState({ toast: null, undoFn: null }); },
+      viewer: S.viewer, closeViewer: () => this.setState({ viewer: false }),
+      sheetOpen: !!sheet, sheetTitle: TITLES[sheet] || '', closeSheet: () => this.setState({ sheet: null, actFor: null, editFor: null }),
+      sMenu: sheet === 'menu', sShare: sheet === 'share', sTime: sheet === 'time', sForm: sheet === 'place' || sheet === 'address',
+      sSchedule: sheet === 'schedule', sListing: sheet === 'listing', sSearch: sheet === 'search', sAbout: sheet === 'about', sAct: sheet === 'act' && !!actM, sEdit: sheet === 'edit',
+      openMenu: () => this.setState({ sheet: 'menu' }), openShare: () => this.setState({ sheet: 'share' }),
+      openSearch: () => this.setState({ sheet: 'search', sq: '' }), openAbout: () => this.setState({ sheet: 'about' }),
+      exportPdf: () => { this.setState({ sheet: null }); this.flash('Lastet ned som PDF', 'i-download'); },
+      toggleMute: () => { const on = !S.muted; this.setState({ muted: on }); this.flash(on ? 'Varsler er dempet' : 'Varsler er på', 'i-bell'); },
+      askBlock: () => { if (S.blocked) { this.setState({ blocked: false, sheet: null }); this.flash('Blokkeringen er opphevet'); } else this.setState({ dlg: 'block', sheet: null }); },
+      photoCount: String(photos.length + atts.length),
+      busy: S.busy,
+      tiles: TILES.map((t) => ({ label: t[1], icon: t[2], cls: 'ch-tl' + (t[3] ? ' lock' : ''), aria: t[3] ? t[1] + ', låst til et tilbud er godtatt' : t[1], press: () => tilePress(t[0]) })),
+      days: DAYS.map((d) => { const key = d[0] + ' ' + d[1]; return { key, dow: d[0], date: d[1].split('.')[0], cls: 'ch-day' + (S.tDay === key ? ' on' : ''), on: S.tDay === key ? 'true' : 'false', pick: () => this.setState({ tDay: key }) }; }),
+      slots: ['08:00', '09:00', '10:00', '12:00', '14:00', '16:00'].map((s) => ({ label: s, cls: 'chip' + (S.tTime === s ? ' on' : ''), on: S.tTime === s ? 'true' : 'false', pick: () => this.setState({ tTime: s }) })),
+      tBtnCls: 'b b-ink b-full' + (tReady ? '' : ' off'), tBtnLabel: tReady ? 'Send ' + S.tDay.toLowerCase() + ' kl. ' + S.tTime : 'Velg dag og tid',
+      sendTime: () => {
+        if (!tReady) return;
+        const id = 't' + (this.seq++), day = S.tDay, tt = S.tTime;
+        this.push({ id, t: 'time', from: 'me', day, tm: tt, time: this.clock() }, { sheet: null, tDay: null, tTime: null });
+        this.after(2600, () => { this.setMsg(id, { tState: 'ok' }); this.push({ id: 'j' + (this.seq++), t: 'msg', from: 'jonas', text: day + ' kl. ' + tt + ' passer fint!', time: this.clock() }); });
+      },
+      form: Object.assign({}, formOf, { btnCls: 'b b-ink b-full' + (formOf.ok ? '' : ' off') }),
+      schedText: S.schedText, onSchedText: (e) => this.setState({ schedText: e.target.value }),
+      schedModes: SMODES.map((o) => ({ label: o[1], on: S.schedMode === o[0] ? 'true' : 'false', cls: 'chip' + (S.schedMode === o[0] ? ' on' : ''), pick: () => this.setState({ schedMode: o[0] }) })),
+      schedCustom: S.schedMode === 'custom', schedDay: S.schedDay, schedTime: S.schedTime,
+      onSchedDay: (e) => this.setState({ schedDay: e.target.value }), onSchedTime: (e) => this.setState({ schedTime: e.target.value }),
+      schedAtLabel: schedAt ? 'Sendes ' + schedAt : '', schedBtnCls: 'b b-ink b-full' + (schedOk ? '' : ' off'),
+      saveSched: () => { if (!schedOk) return; this.setState({ sheet: null, sched: { at: schedAt, text: S.schedText.trim() }, schedText: '', text: '' }); this.flash('Meldingen er planlagt', 'i-clock'); },
+      pickList: [['Bære inn ved til boden', 'Fåberg', 'i-ved'], ['Montere garderobeskap', 'Søre Ål', 'i-montering'], ['Sette opp ny ruter', 'Sentrum', 'i-data'], ['Handle til eldre nabo', 'Søre Ål', 'i-handling']].map((l) => ({
+        title: l[0], place: l[1], icon: l[2],
+        pick: () => this.sendMsg({ t: 'msg', text: 'Kanskje dette passer for deg?', lTitle: l[0], lIcon: l[2] }, false)
+      })),
+      sq: S.sq, onSq: (e) => this.setState({ sq: e.target.value }),
+      sCount: sN.length < 2 ? 'Skriv minst to bokstaver' : !sHits.length ? 'Ingen treff' : sHits.length === 1 ? '1 melding' : sHits.length + ' meldinger', sHits,
+      photos,
+      aboutCounts: nn(photos.length, 'bilde', 'bilder') + ' · ' + nn(atts.length, 'vedlegg', 'vedlegg'),
+      attachments: atts.map((m) => ({ icon: m.t === 'file' ? 'i-file' : m.t === 'video' ? 'i-video' : 'i-mic', title: m.t === 'file' ? m.fileName : m.t === 'video' ? 'Video' : 'Talemelding', when: (S.msgs.indexOf(m) < 7 ? 'Tor 24. des ' : 'Fre 25. des ') + m.time, jump: () => this.jump(m.id) })),
+      noAttach: atts.length === 0,
+      reacts: REACT.map((e) => { const on = !!actM && ((S.reactions[actM.id] || {})[e[0]] || []).indexOf('me') >= 0; return { icon: e[1], tone: e[3], on: on ? 'true' : 'false', cls: on ? 'on' : '', aria: e[2] + (on ? ', valgt' : ''), pick: () => actM && this.react(actM.id, e[0]) }; }),
+      actPreview: actM ? (actM.from === 'me' ? 'Du: ' : 'Jonas: ') + this.preview(actM) : '',
+      act: actM ? { canCopy: actM.t === 'msg', canEdit: fresh && actM.t === 'msg', canRead: actM.t === 'msg', canDelete: fresh, canSave: actM.from === 'me' && actM.t === 'msg' && S.myReplies.indexOf(actM.text) < 0, pinLabel: S.pinned === actM.id ? 'Løsne' : 'Fest' } : { canCopy: false, canEdit: false, canRead: false, canDelete: false, canSave: false, pinLabel: '' },
+      actReply: () => this.setState({ replyTo: S.actFor, actFor: null, sheet: null }),
+      actCopy: () => { this.setState({ actFor: null, sheet: null }); this.flash('Kopiert', 'i-copy'); },
+      actSave: () => { if (actM) this.setState({ myReplies: [actM.text].concat(S.myReplies), actFor: null, sheet: null }); this.flash('Lagret som hurtigsvar', 'i-bookmark'); },
+      actRead: () => { this.setState({ actFor: null, sheet: null }); this.flash('Leser opp …', 'i-mic'); },
+      actEdit: () => this.setState({ editFor: S.actFor, editText: actM ? actM.text : '', actFor: null, sheet: 'edit' }),
+      actPin: () => { const on = S.pinned !== S.actFor; this.setState({ pinned: on ? S.actFor : null, actFor: null, sheet: null }); this.flash(on ? 'Festet' : 'Løsnet', 'i-pinned'); },
+      actDelete: () => this.setState({ dlg: 'del', delFor: S.actFor, actFor: null, sheet: null }),
+      editText: S.editText, onEdit: (e) => this.setState({ editText: e.target.value }),
+      editBtnCls: 'b b-ink b-full' + (S.editText.trim() ? '' : ' off'),
+      saveEdit: () => { if (!S.editText.trim()) return; this.setMsg(S.editFor, { text: S.editText.trim(), edited: true }); this.setState({ editFor: null, sheet: null }); },
+      dlg: S.dlg ? DLG[S.dlg] : null, closeDlg, accepting: S.accepting
+    };
+  }
+}
+</script>
+</body>
+</html>

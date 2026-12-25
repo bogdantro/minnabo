@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>MinNabo 2027 – Avtale</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mn27.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&amp;family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E6E6E1}
+a{color:#0A1740}a:hover{color:#065C8F}
+.ag-hero{display:flex;flex-direction:column;align-items:center;text-align:center;padding:12px 28px 0}
+.ag-ic{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;margin-bottom:18px}
+.ag-ic.ok{background:var(--lime);color:var(--ink)}
+.ag-ic.ok .i{width:24px;height:24px}
+.ag-ic.x{background:var(--danger-t);color:var(--danger)}
+.ag-ic.x .i{width:24px;height:24px}
+.ag-sum{padding:6px 18px}
+.ag-head{display:flex;align-items:center;gap:14px;padding:12px 0 14px}
+.ag-r{display:flex;align-items:center;gap:14px;min-height:52px;padding:10px 0;box-shadow:inset 0 1px 0 var(--line2);font:500 15.5px/1.3 var(--fb)}
+.ag-r > .i{width:20px;height:20px;flex:none;color:var(--ink)}
+.ag-r > .av{margin:-2px}
+.ag-r .grow{min-width:0}
+.ag-r .v{font:400 14px/1.3 var(--fb);color:var(--mute);white-space:nowrap}
+.ag-r b.v{font:600 16px/1.3 var(--fb);color:var(--ink)}
+.ag-qa{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:0 20px}
+.ag-qa button,.ag-qa a{display:flex;flex-direction:column;align-items:center;gap:8px;padding:4px 0;background:none;border:0;cursor:pointer;font:500 13px/1.2 var(--fb);color:var(--ink);text-decoration:none}
+.ag-qa .c{width:56px;height:56px;border-radius:50%;background:#fff;box-shadow:var(--sh-1);display:grid;place-items:center}
+.ag-qa .c .i{width:22px;height:22px}
+.ag-sheet .r{padding-left:0;padding-right:0}
+.ag-sheet .r + .r{box-shadow:inset 0 1px 0 var(--line2)}
+.ag-days{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -20px;padding:0 20px}
+.ag-days::-webkit-scrollbar{display:none}
+.ag-day{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:60px;height:64px;border-radius:16px;border:0;box-shadow:inset 0 0 0 1px var(--line);background:#fff;cursor:pointer;font:inherit;color:var(--ink)}
+.ag-day small{font:500 12.5px/1 var(--fb);color:var(--mute)}
+.ag-day b{font:600 15px/1 var(--fb)}
+.ag-day.on{background:var(--ink);box-shadow:none;color:#fff}
+.ag-day.on small{color:#fff}
+.ag-chips{display:flex;flex-wrap:wrap;gap:8px}
+</style>
+</helmet>
+<div class="phone" style="width: 390px; height: 844px">
+  <div class="scroll">
+    <header class="navbar">
+      <a class="ib" href="MineAvtaler.dc.html" aria-label="Tilbake"><i class="i i-back"></i></a>
+      <div class="title">Avtale</div>
+      <button class="ib" onClick="{{openMore}}" aria-label="Flere valg"><i class="i i-more"></i></button>
+    </header>
+
+    <!-- calm confirmation -->
+    <section class="ag-hero">
+      <span class="{{heroIcCls}}"><i class="i {{heroIcon}}"></i></span>
+      <h1 class="t-h1">{{headline}}</h1>
+      <p class="t-body mute" style="margin-top: 8px">{{subline}}</p>
+    </section>
+
+    <sc-if value="{{pendingTime}}" hint-placeholder-val="{{ false }}">
+      <div class="px" style="margin-top: 24px">
+        <div class="note blue" style="flex-direction: column; gap: 10px">
+          <span style="display: flex; gap: 10px; align-items: center"><i class="i i-cal"></i><b>{{timeTitle}}</b></span>
+          <sc-if value="{{timeMine}}" hint-placeholder-val="{{ true }}">
+            <span style="display: flex; align-items: center; justify-content: space-between; width: 100%; gap: 10px"><span class="t-small">Venter på svar.</span><button class="tlink" style="font-size: 14px" onClick="{{withdrawTime}}">Trekk forslaget</button></span>
+          </sc-if>
+          <sc-if value="{{timeTheirs}}" hint-placeholder-val="{{ false }}">
+            <span style="display: flex; gap: 8px; width: 100%">
+              <button class="b b-white b-sm" style="flex: 1" onClick="{{declineTime}}">Passer ikke</button>
+              <button class="b b-ink b-sm" style="flex: 1" onClick="{{acceptTime}}">Godta</button>
+            </span>
+          </sc-if>
+        </div>
+      </div>
+    </sc-if>
+
+    <!-- summary -->
+    <div class="px" style="margin-top: 28px">
+      <div class="card ag-sum" style="{{sumStyle}}">
+        <div class="ag-head">
+          <span class="{{thCls}}"><i class="i i-snomaking"></i></span>
+          <div class="grow" style="min-width: 0"><b class="t-title ell" style="display: block">{{R.job}}</b><span class="t-small mute">{{lockLine}}</span></div>
+          <sc-if value="{{cancelled}}" hint-placeholder-val="{{ false }}"><span class="pill danger">Avlyst</span></sc-if>
+        </div>
+        <div class="ag-r"><i class="i i-cal"></i><span class="grow">{{whenText}}</span><span class="v">ca. 1 t</span></div>
+        <div class="ag-r"><i class="i i-pin"></i><span class="grow">{{R.place}}</span><span class="v">Adresse i chat</span></div>
+        <div class="ag-r"><span class="av s24 {{R.avc}}">{{R.ini}}</span><span class="grow">{{R.name}}</span><span class="v">{{R.role}}</span></div>
+        <sc-if value="{{repeatRow}}" hint-placeholder-val="{{ false }}">
+          <div class="ag-r"><i class="i i-repeat"></i><span class="grow">{{repeatTitle}}</span><span class="v">{{repeatSub}}</span></div>
+        </sc-if>
+        <div class="ag-r"><i class="i i-tag"></i><span class="grow">Pris</span><b class="v">{{R.price}}</b></div>
+      </div>
+      <p class="paynote" style="margin-top: 14px"><i class="i i-shield"></i>Pris og betaling avtales direkte mellom dere. MinNabo håndterer ikke betaling.</p>
+    </div>
+
+    <!-- quick actions -->
+    <sc-if value="{{qaUpcoming}}" hint-placeholder-val="{{ true }}">
+      <div class="ag-qa" style="margin-top: 28px">
+        <button onClick="{{toggleCal}}" aria-pressed="{{calPressed}}"><span class="c"><i class="i {{calIcon}}"></i></span>{{calLabel}}</button>
+        <button onClick="{{openSafe}}"><span class="c"><i class="i i-shield"></i></span>Trygg kontakt</button>
+        <button onClick="{{openMore}}"><span class="c"><i class="i i-more"></i></span>Mer</button>
+      </div>
+      <div class="px" style="margin-top: 28px">
+        <div class="group"><a class="r" href="Jobbdag.dc.html"><i class="i i-clip"></i><span class="rb"><b>Jobbdagen</b><span>Følg status på dagen</span></span><i class="i i-right chev"></i></a></div>
+      </div>
+    </sc-if>
+    <sc-if value="{{qaDone}}" hint-placeholder-val="{{ false }}">
+      <div class="ag-qa" style="margin-top: 28px; {{qaGrid}}">
+        <sc-if value="{{isClient}}" hint-placeholder-val="{{ true }}"><button onClick="{{openAgain}}"><span class="c"><i class="i i-repeat"></i></span>Be igjen</button></sc-if>
+        <a href="Jobbdag.dc.html"><span class="c"><i class="i i-image"></i></span>Bilder</a>
+        <button onClick="{{openMore}}"><span class="c"><i class="i i-more"></i></span>Mer</button>
+      </div>
+    </sc-if>
+    <sc-if value="{{repeatEnded}}" hint-placeholder-val="{{ false }}">
+      <div class="px" style="margin-top: 16px">
+        <div class="group"><a class="r" href="Fullforing.dc.html"><i class="i i-checks"></i><span class="rb"><b>Fullfør avtalen</b><span>Én vurdering for hele sesongen</span></span><i class="i i-right chev"></i></a></div>
+      </div>
+    </sc-if>
+
+    <!-- cancelled: rescue -->
+    <sc-if value="{{showRescue}}" hint-placeholder-val="{{ false }}">
+      <section style="margin-top: 30px" aria-labelledby="h-resc">
+        <div class="sec"><h2 id="h-resc">Få jobben gjort likevel</h2></div>
+        <div class="px">
+          <div class="group">
+            <sc-for list="{{rescue}}" as="r" hint-placeholder-count="2">
+              <div class="li" style="align-items: center">
+                <a class="li-link" href="TilbudDetaljer.dc.html" aria-label="{{r.aria}}"></a>
+                <span class="av s44 {{r.avc}}">{{r.ini}}</span>
+                <div class="lb"><span class="lt">{{r.name}}</span><span class="lm">{{r.meta}}</span></div>
+                <span class="lp">{{r.price}}</span>
+              </div>
+            </sc-for>
+            <button class="r" onClick="{{makeUrgent}}" aria-pressed="{{urgentAria}}" style="box-shadow: inset 0 1px 0 #F0F0EE"><i class="i i-zap"></i><span class="rb"><b>{{urgentLabel}}</b><span>{{urgentSub}}</span></span></button>
+          </div>
+        </div>
+      </section>
+    </sc-if>
+    <div class="pad-bar"></div>
+  </div>
+
+  <div class="actionbar">
+    <sc-if value="{{footChat}}" hint-placeholder-val="{{ true }}"><a href="Chat.dc.html" class="b b-ink" style="flex: 1"><i class="i i-msg"></i>Åpne chat</a></sc-if>
+    <sc-if value="{{footDone}}" hint-placeholder-val="{{ false }}">
+      <a href="Chat.dc.html" class="b b-white" aria-label="Åpne chat"><i class="i i-msg"></i>Chat</a>
+      <a href="Vurdering.dc.html" class="b b-ink" style="flex: 1">Gi vurdering</a>
+    </sc-if>
+    <sc-if value="{{cancelled}}" hint-placeholder-val="{{ false }}"><a href="{{cancelledHref}}" class="b b-ink" style="flex: 1">{{cancelledCta}}</a></sc-if>
+  </div>
+
+  <sc-if value="{{toast}}" hint-placeholder-val="{{ false }}">
+    <div class="toast" role="status" style="bottom: 112px"><i class="i {{toastIcon}}"></i><span class="grow">{{toast}}</span><sc-if value="{{toastUndo}}" hint-placeholder-val="{{ false }}"><button onClick="{{undoCal}}">Angre</button></sc-if></div>
+  </sc-if>
+
+  <!-- more -->
+  <sc-if value="{{sMore}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeSheet}}" aria-label="Lukk"></button>
+    <div class="sheet ag-sheet" role="dialog" aria-label="Flere valg">
+      <div class="grab"></div>
+      <sc-if value="{{canMoveTime}}" hint-placeholder-val="{{ true }}">
+        <button class="r" onClick="{{openTime}}"><i class="i i-clock"></i><span class="rb"><b>Foreslå nytt tidspunkt</b></span><i class="i i-right chev"></i></button>
+      </sc-if>
+      <sc-if value="{{repeatOffer}}" hint-placeholder-val="{{ true }}">
+        <button class="r" onClick="{{openRepeat}}"><i class="i i-repeat"></i><span class="rb"><b>Gjør avtalen fast</b><span>Samme hjelp hver uke</span></span><i class="i i-right chev"></i></button>
+      </sc-if>
+      <sc-if value="{{repeatActive}}" hint-placeholder-val="{{ false }}">
+        <button class="r" onClick="{{openRepeat}}"><i class="i i-repeat"></i><span class="rb"><b>Endre fast avtale</b></span><i class="i i-right chev"></i></button>
+        <button class="r" onClick="{{openEndRepeat}}"><i class="i i-x"></i><span class="rb"><b>Avslutt fast avtale</b></span></button>
+      </sc-if>
+      <button class="r" onClick="{{savePdf}}"><i class="i {{pdfIcon}}"></i><span class="rb"><b>{{pdfLabel}}</b></span></button>
+      <a class="r" href="Hjelp.dc.html"><i class="i i-info"></i><span class="rb"><b>Hjelp med avtalen</b></span><i class="i i-right chev"></i></a>
+      <sc-if value="{{canCancel}}" hint-placeholder-val="{{ true }}">
+        <button class="r danger" onClick="{{openCancel}}"><i class="i i-ban"></i><span class="rb"><b>Avlys avtalen</b></span></button>
+      </sc-if>
+      <p class="t-cap mute" style="margin-top: 12px">Endringer må avtales på nytt i chatten.</p>
+    </div>
+  </sc-if>
+
+  <!-- safe contact -->
+  <sc-if value="{{sSafe}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeSheet}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-label="Del med trygg kontakt">
+      <div class="grab"></div>
+      <div class="sheet-h"><h2>Del med trygg kontakt</h2></div>
+      <p class="t-small mute">De ser hvem, når og omtrentlig område.</p>
+      <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 16px">
+        <sc-for list="{{contacts}}" as="c" hint-placeholder-count="2">
+          <button class="{{c.cls}}" role="checkbox" aria-checked="{{c.on}}" onClick="{{c.pick}}"><span class="av s40 {{c.avc}}">{{c.ini}}</span><span class="ob"><b>{{c.name}}</b></span><span class="{{c.chk}}"><i class="i i-check"></i></span></button>
+        </sc-for>
+      </div>
+      <p class="t-small mute" style="margin-top: 14px">{{tip}}</p>
+      <button class="b b-ink b-full" style="margin-top: 18px" disabled="{{shareDis}}" onClick="{{share}}">Del avtalen</button>
+      <div style="text-align: center; margin-top: 6px"><a href="TryggeKontakter.dc.html" class="tlink">Administrer kontakter</a></div>
+    </div>
+  </sc-if>
+
+  <!-- time -->
+  <sc-if value="{{sTime}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeSheet}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-label="Foreslå nytt tidspunkt">
+      <div class="grab"></div>
+      <div class="sheet-h"><h2>Nytt tidspunkt</h2></div>
+      <button class="opt" onClick="{{quickTime}}"><i class="i i-clock"></i><span class="ob"><b>Dagen etter, samme tid</b><span>{{quickLabel}}</span></span><i class="i i-send"></i></button>
+      <p class="t-label" style="margin: 22px 2px 10px">Eller velg dag</p>
+      <div class="ag-days">
+        <sc-for list="{{tdays}}" as="d" hint-placeholder-count="7">
+          <button class="{{d.cls}}" onClick="{{d.pick}}" aria-pressed="{{d.on}}" aria-label="{{d.key}}"><small>{{d.dow}}</small><b>{{d.date}}</b></button>
+        </sc-for>
+      </div>
+      <p class="t-label" style="margin: 20px 2px 10px">Klokkeslett</p>
+      <div class="ag-chips">
+        <sc-for list="{{tslots}}" as="s" hint-placeholder-count="6">
+          <button class="{{s.cls}}" onClick="{{s.pick}}" aria-pressed="{{s.on}}">{{s.v}}</button>
+        </sc-for>
+      </div>
+      <p class="t-small mute" style="margin-top: 16px">{{tHint}}</p>
+      <button class="b b-ink b-lg b-full" style="margin-top: 14px" disabled="{{tDisabled}}" onClick="{{sendTime}}">Send forslag</button>
+    </div>
+  </sc-if>
+
+  <!-- repeat -->
+  <sc-if value="{{sRepeat}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeSheet}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-label="Gjør avtalen fast">
+      <div class="grab"></div>
+      <div class="sheet-h"><h2>Gjør avtalen fast</h2></div>
+      <p class="t-label" style="margin: 0 2px 10px">Hvor ofte?</p>
+      <div class="seg" role="tablist" aria-label="Hvor ofte?">
+        <sc-for list="{{everyOpts}}" as="e" hint-placeholder-count="3"><button class="{{e.cls}}" role="tab" aria-selected="{{e.sel}}" onClick="{{e.pick}}">{{e.label}}</button></sc-for>
+      </div>
+      <p class="t-label" style="margin: 22px 2px 10px">Hvor lenge?</p>
+      <div class="ag-chips">
+        <sc-for list="{{untilOpts}}" as="u" hint-placeholder-count="4"><button class="{{u.cls}}" aria-pressed="{{u.sel}}" onClick="{{u.pick}}">{{u.label}}</button></sc-for>
+      </div>
+      <p class="t-small mute" style="margin-top: 16px">Én vurdering for hele sesongen.</p>
+      <button class="b b-ink b-lg b-full" style="margin-top: 16px" onClick="{{saveRepeat}}">Gjør fast</button>
+    </div>
+  </sc-if>
+
+  <!-- again -->
+  <sc-if value="{{sAgain}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeSheet}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-label="Be om hjelp igjen">
+      <div class="grab"></div>
+      <div class="sheet-h"><h2>Be Jonas igjen</h2></div>
+      <p class="t-small mute">Bare Jonas ser oppdraget.</p>
+      <div class="fld" style="margin-top: 16px"><label for="agwhen">Når passer det?</label><input id="agwhen" class="inp" placeholder="F.eks. neste søndag" maxlength="80"></div>
+      <div class="fld" style="margin-top: 14px"><label for="agnote">Noe nytt? (valgfritt)</label><input id="agnote" class="inp" placeholder="La stå tomt for samme" maxlength="500"></div>
+      <button class="b b-ink b-lg b-full" style="margin-top: 20px" onClick="{{sendAgain}}">{{againLabel}}</button>
+    </div>
+  </sc-if>
+
+  <!-- cancel -->
+  <sc-if value="{{dCancel}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeDialog}}" aria-label="Lukk"></button>
+    <div class="dialog" role="alertdialog" aria-label="Avlyse avtalen?">
+      <h2 class="t-h3">Avlyse avtalen?</h2>
+      <p class="t-body mute" style="margin-top: 6px">{{cancelBody}}</p>
+      <div class="ag-chips" style="margin: 16px 0 20px">
+        <sc-for list="{{reasons}}" as="r" hint-placeholder-count="4"><button class="{{r.cls}}" aria-pressed="{{r.pressed}}" onClick="{{r.pick}}">{{r.label}}</button></sc-for>
+      </div>
+      <div style="display: flex; gap: 10px">
+        <button class="b b-fill" style="flex: 1" onClick="{{closeDialog}}">Behold</button>
+        <button class="b b-danger" style="flex: 1" onClick="{{confirmCancel}}">{{cancelLabel}}</button>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- end repeat -->
+  <sc-if value="{{dEnd}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeDialog}}" aria-label="Lukk"></button>
+    <div class="dialog" role="alertdialog" aria-label="Avslutte fast avtale?">
+      <h2 class="t-h3">Avslutte fast avtale?</h2>
+      <p class="t-body mute" style="margin-top: 6px">Etter siste gang gir dere én vurdering.</p>
+      <div style="display: flex; gap: 10px; margin-top: 22px">
+        <button class="b b-fill" style="flex: 1" onClick="{{closeDialog}}">Behold</button>
+        <button class="b b-ink" style="flex: 1" onClick="{{confirmEnd}}">Avslutt</button>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"fase":{"editor":"enum","options":["Kommende","Fast avtale","Fullført","Avlyst"],"default":"Kommende"},"rolle":{"editor":"enum","options":["Oppdragsgiver","Hjelper"],"default":"Oppdragsgiver"},"motpartForeslarTid":{"editor":"boolean","default":false},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { cancelledNow: false, reason: null, savedReason: null, repeatOver: null, every: 7, until: 'mar', cal: false, pdfBusy: false, pdfDone: false, timeMine: null, timeAnswered: false, whenOver: null, sheet: null, dialog: null, cancelling: false, againBusy: false, urgent: false, safe: { gn: true, ob: false }, tDay: null, tSlot: null, toast: '', toastIcon: 'i-check', toastUndo: false };
+  }
+  componentWillUnmount() { clearTimeout(this._t); clearTimeout(this._c); clearTimeout(this._p); clearTimeout(this._a); }
+  flash(msg, icon, undo) { clearTimeout(this._t); this.setState({ toast: msg, toastIcon: icon || 'i-check', toastUndo: !!undo }); this._t = setTimeout(() => this.setState({ toast: '' }), 2800); }
+  renderVals() {
+    const S = this.state;
+    const fase = this.props.fase ?? 'Kommende';
+    const helper = (this.props.rolle ?? 'Oppdragsgiver') === 'Hjelper';
+    const R = helper
+      ? { job: 'Måke innkjørsel hos Kari', name: 'Kari Holm', first: 'Kari', ini: 'KH', avc: 'av-d', role: 'Oppdragsgiver', place: 'Søre Ål', price: 'ca. 400 kr', when: 'Lør 26. des kl. 10:00', day: 'lørdag kl. 10:00', date: '26. des', next: 'Søn 27. des kl. 10:00' }
+      : { job: 'Måke innkjørsel', name: 'Jonas Lie', first: 'Jonas', ini: 'JL', avc: 'av-b', role: 'Hjelper', place: 'Nordre Ål', price: 'ca. 450 kr', when: 'Søn 27. des kl. 09:00', day: 'søndag kl. 09:00', date: '27. des', next: 'Man 28. des kl. 09:00' };
+    const first = R.first;
+    const cancelled = fase === 'Avlyst' || S.cancelledNow;
+    const finished = fase === 'Fullført' && !cancelled;
+    const repeat = cancelled || finished ? 'none' : (S.repeatOver || (fase === 'Fast avtale' ? 'active' : 'none'));
+    const canMoveTime = !cancelled && !finished;
+    const fromThem = !!this.props.motpartForeslarTid && !S.timeAnswered && !S.timeMine;
+    const pendingTime = canMoveTime && (!!S.timeMine || fromThem);
+    const whenText = S.whenOver || R.when;
+    const reason = fase === 'Avlyst' && !S.cancelledNow ? 'Været' : S.savedReason;
+    const TD = [['Man', '28.'], ['Tir', '29.'], ['Ons', '30.'], ['Tor', '31.'], ['Fre', '1.'], ['Lør', '2.'], ['Søn', '3.']];
+    const monthOf = (d) => (Number(d.replace('.', '')) > 20 ? ' des' : ' jan');
+    const SLOTS = ['08:00', '09:00', '10:00', '12:00', '14:00', '16:00'];
+    const tReady = !!S.tDay && !!S.tSlot;
+    const EVERY = [[7, 'Hver uke', 'hver uke'], [14, 'Annenhver', 'annenhver uke'], [28, 'Hver 4. uke', 'hver 4. uke']];
+    const UNTIL = [[null, 'Ingen sluttdato', 'Uten sluttdato'], ['jan', 'Ut januar', 'Ut januar'], ['feb', 'Ut februar', 'Ut februar'], ['mar', 'Ut mars', 'Ut mars']];
+    const everyShort = EVERY.filter((e) => e[0] === S.every)[0][2];
+    const untilText = UNTIL.filter((u) => u[0] === S.until)[0][2];
+    const RESCUE = [
+      { ini: 'SB', avc: 'av-f', name: 'Sander Berg', meta: 'Kan i dag · 4,6', price: 'ca. 350 kr' },
+      { ini: 'TL', avc: 'av-a', name: 'Thea Lund', meta: 'Lør 2. jan · 4,8', price: 'ca. 500 kr' }
+    ];
+    const selCount = Object.keys(S.safe).filter((k) => S.safe[k]).length;
+    const CONTACTS = [['gn', 'Grete Nilsen', 'GN', 'av-e'], ['ob', 'Ola Bakken', 'OB', 'av-c']];
+    return {
+      R,
+      isClient: !helper,
+      heroIcCls: cancelled ? 'ag-ic x' : 'ag-ic ok', heroIcon: cancelled ? 'i-ban' : 'i-check',
+      headline: cancelled ? 'Avtalen er avlyst' : (finished ? 'Jobben er gjort' : 'Avtalen er klar'),
+      subline: cancelled ? (first + ' har fått beskjed.')
+        : finished ? (helper ? 'Du hjalp Kari ' + R.date + '.' : 'Jonas hjalp deg ' + R.date + '.')
+        : repeat === 'active' ? ('Fast avtale, ' + everyShort + '.')
+        : (helper ? 'Du hjelper Kari ' + R.day + ' – i morgen.' : 'Jonas hjelper deg ' + R.day + ' – om 2 dager.'),
+      lockLine: cancelled ? ('Avlyst 25. des' + (reason ? ' · ' + reason.toLowerCase() : '')) : 'Låst avtale · 25. des',
+      sumStyle: cancelled ? 'background: #F0F0EC; box-shadow: none' : 'background: #ffffff',
+      cancelled, whenText, thCls: cancelled ? 'th white' : 'th',
+      pendingTime, timeMine: !!S.timeMine, timeTheirs: !S.timeMine && fromThem,
+      timeTitle: S.timeMine ? 'Du foreslo ' + S.timeMine.toLowerCase() : first + ' foreslår man 28. des kl. 12:00',
+      withdrawTime: () => { this.setState({ timeMine: null }); this.flash('Forslaget er trukket', 'i-x'); },
+      declineTime: () => { this.setState({ timeAnswered: true }); this.flash('Avtalen står som før', 'i-x'); },
+      acceptTime: () => { this.setState({ timeAnswered: true, whenOver: 'Man 28. des kl. 12:00' }); this.flash('Nytt tidspunkt lagret', 'i-cal'); },
+      repeatRow: repeat !== 'none', repeatEnded: repeat === 'ended',
+      repeatTitle: repeat === 'ended' ? 'Fast avtale avsluttet' : 'Gjentas ' + everyShort,
+      repeatSub: repeat === 'ended' ? 'Siste gang' : untilText,
+      qaUpcoming: !cancelled && !finished, qaDone: finished, qaGrid: helper ? 'grid-template-columns: repeat(2, minmax(0, 1fr))' : 'grid-template-columns: repeat(3, minmax(0, 1fr))',
+      calLabel: S.cal ? 'Lagt til' : 'Kalender', calIcon: S.cal ? 'i-check' : 'i-cal', calPressed: S.cal ? 'true' : 'false',
+      toggleCal: () => { if (S.cal) { this.setState({ cal: false }); this.flash('Fjernet fra kalenderen', 'i-x'); return; } this.setState({ cal: true }); this.flash('Lagt i kalenderen', 'i-cal', true); },
+      undoCal: () => { clearTimeout(this._t); this.setState({ cal: false, toast: '' }); },
+      showRescue: cancelled && !helper,
+      rescue: RESCUE.map((r) => Object.assign({}, r, { aria: 'Se tilbudet fra ' + r.name + ', ' + r.price })),
+      urgentLabel: S.urgent ? 'Hasteoppdrag i dag' : 'Gjør det til hasteoppdrag', urgentSub: S.urgent ? 'Vises øverst resten av dagen' : 'Flere ser det med en gang', urgentAria: S.urgent ? 'true' : 'false',
+      makeUrgent: () => { if (S.urgent) return; this.setState({ urgent: true }); this.flash('Oppdraget vises øverst i dag', 'i-zap'); },
+      footChat: !cancelled && !finished, footDone: finished,
+      cancelledHref: helper ? 'Hjem.dc.html' : 'MottatteTilbud.dc.html', cancelledCta: helper ? 'Til oppdragene' : 'Se andre tilbud',
+      // more sheet
+      sMore: S.sheet === 'more', openMore: () => this.setState({ sheet: 'more' }),
+      canMoveTime, canCancel: !cancelled && !finished,
+      repeatOffer: repeat === 'none' && !cancelled && !finished, repeatActive: repeat === 'active',
+      pdfLabel: S.pdfBusy ? 'Lager PDF …' : (S.pdfDone ? 'PDF lagret' : 'Lagre som PDF'), pdfIcon: S.pdfDone ? 'i-check' : 'i-download',
+      savePdf: () => { if (S.pdfBusy) return; this.setState({ pdfBusy: true }); this._p = setTimeout(() => { this.setState({ pdfBusy: false, pdfDone: true, sheet: null }); this.flash('Avtalen er lagret som PDF', 'i-download'); }, 1100); },
+      // safe contact
+      sSafe: S.sheet === 'safe', openSafe: () => this.setState({ sheet: 'safe' }),
+      contacts: CONTACTS.map(([id, name, ini, avc]) => ({ name, ini, avc, on: S.safe[id] ? 'true' : 'false', cls: S.safe[id] ? 'opt on' : 'opt', chk: S.safe[id] ? 'chk on' : 'chk', pick: () => { const sf = Object.assign({}, S.safe); sf[id] = !sf[id]; this.setState({ safe: sf }); } })),
+      tip: helper ? 'Første gang hos Kari? Si fra hjemme når du er ferdig.' : 'Første gang med Jonas? Det er greit å møtes ute først.',
+      shareDis: selCount === 0,
+      share: () => { this.setState({ sheet: null }); this.flash(selCount === 1 ? 'Delt med 1 kontakt' : 'Delt med ' + selCount + ' kontakter', 'i-shield'); },
+      // time
+      sTime: S.sheet === 'time', openTime: () => this.setState({ sheet: 'time', tDay: null, tSlot: null }),
+      quickLabel: R.next,
+      tdays: TD.map(([dow, date]) => { const key = dow + ' ' + date + monthOf(date); const on = S.tDay === key; return { key, dow, date: date.replace('.', ''), on: on ? 'true' : 'false', cls: on ? 'ag-day on' : 'ag-day', pick: () => this.setState({ tDay: key }) }; }),
+      tslots: SLOTS.map((v) => ({ v, on: S.tSlot === v ? 'true' : 'false', cls: S.tSlot === v ? 'chip on' : 'chip', pick: () => this.setState({ tSlot: v }) })),
+      tHint: tReady ? 'Ditt forslag: ' + S.tDay + ' kl. ' + S.tSlot : first + ' må godta før avtalen endres.',
+      tDisabled: !tReady,
+      sendTime: () => { if (!tReady) return; this.setState({ sheet: null, timeMine: S.tDay + ' kl. ' + S.tSlot }); this.flash('Forslaget er sendt', 'i-cal'); },
+      quickTime: () => { this.setState({ sheet: null, timeMine: R.next }); this.flash('Forslaget er sendt', 'i-cal'); },
+      // repeat
+      sRepeat: S.sheet === 'repeat', openRepeat: () => this.setState({ sheet: 'repeat' }),
+      everyOpts: EVERY.map(([v, label]) => ({ label, cls: S.every === v ? 'on' : '', sel: S.every === v ? 'true' : 'false', pick: () => this.setState({ every: v }) })),
+      untilOpts: UNTIL.map(([v, label]) => ({ label, cls: S.until === v ? 'chip on' : 'chip', sel: S.until === v ? 'true' : 'false', pick: () => this.setState({ until: v }) })),
+      saveRepeat: () => { this.setState({ sheet: null, repeatOver: 'active' }); this.flash('Avtalen gjentas ' + everyShort, 'i-repeat'); },
+      openEndRepeat: () => this.setState({ sheet: null, dialog: 'end' }), dEnd: S.dialog === 'end',
+      confirmEnd: () => { this.setState({ dialog: null, repeatOver: 'ended' }); this.flash('Fast avtale avsluttet', 'i-repeat'); },
+      // again
+      sAgain: S.sheet === 'again', openAgain: () => this.setState({ sheet: 'again' }),
+      againLabel: S.againBusy ? 'Sender …' : 'Send til Jonas',
+      sendAgain: () => { if (S.againBusy) return; this.setState({ againBusy: true }); this._a = setTimeout(() => { this.setState({ againBusy: false, sheet: null }); this.flash('Sendt til Jonas', 'i-send'); }, 1000); },
+      closeSheet: () => this.setState({ sheet: null }),
+      // cancel
+      dCancel: S.dialog === 'cancel', openCancel: () => this.setState({ sheet: null, dialog: 'cancel', reason: null }),
+      cancelBody: first + ' får beskjed med en gang.',
+      closeDialog: () => { if (!S.cancelling) this.setState({ dialog: null }); },
+      reasons: ['Planene er endret', 'Været', 'Sykdom', 'Annet'].map((label) => ({ label, cls: S.reason === label ? 'chip on' : 'chip', pressed: S.reason === label ? 'true' : 'false', pick: () => this.setState({ reason: S.reason === label ? null : label }) })),
+      cancelLabel: S.cancelling ? 'Avlyser …' : 'Avlys',
+      confirmCancel: () => { if (S.cancelling) return; this.setState({ cancelling: true }); this._c = setTimeout(() => { this.setState({ cancelling: false, dialog: null, cancelledNow: true, savedReason: this.state.reason }); this.flash('Avtalen er avlyst', 'i-ban'); }, 1000); },
+      toast: S.toast, toastIcon: S.toastIcon, toastUndo: S.toastUndo
+    };
+  }
+}
+</script>
+</body>
+</html>

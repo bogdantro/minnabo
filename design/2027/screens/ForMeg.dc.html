@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>MinNabo 2027 – ForMeg</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mn27.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&amp;family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E6E6E1}
+a{color:#0A1740}a:hover{color:#065C8F}
+.fm-stack{position:relative;height:392px;margin:20px 20px 0}
+.fm-back{position:absolute;left:0;right:0;top:0;height:368px;border-radius:28px;background:#fff;box-shadow:var(--sh-1);transform-origin:50% 100%}
+.fm-back.b1{transform:translateY(12px) scale(.95);z-index:2}
+.fm-back.b2{transform:translateY(24px) scale(.9);z-index:1;opacity:.6}
+.fm-card{position:absolute;left:0;right:0;top:0;height:368px;z-index:3;border-radius:28px;background:#fff;box-shadow:var(--sh-2);display:flex;flex-direction:column;padding:24px;touch-action:pan-y;user-select:none;cursor:grab}
+.fm-card.rise{animation:fmRise .45s var(--spring) both}
+.fm-card.backL{animation:fmBackL .45s var(--spring) both}
+.fm-card.backR{animation:fmBackR .45s var(--spring) both}
+@keyframes fmRise{from{transform:translateY(12px) scale(.95)}to{transform:none}}
+@keyframes fmBackL{from{transform:translateX(-420px) rotate(-14deg)}to{transform:none}}
+@keyframes fmBackR{from{transform:translateX(420px) rotate(14deg)}to{transform:none}}
+.fm-card .li-link{border-radius:28px}
+.fm-t{font:600 24px/1.2 var(--fb);letter-spacing:-.02em;margin-top:22px;text-wrap:balance}
+.fm-m{font:400 15px/1.4 var(--fb);color:var(--mute);margin-top:8px}
+.fm-p{font-size:30px;line-height:1;margin-top:20px}
+.fm-why{display:flex;align-items:center;gap:6px;font:500 13.5px/1.3 var(--fb);color:var(--ink2);margin-top:10px}
+.fm-why .i{width:15px;height:15px;color:var(--lime-d)}
+.fm-foot{margin-top:auto;padding-top:16px;border-top:1px solid var(--line2);display:flex;align-items:center;gap:10px}
+.fm-stamp{position:absolute;top:22px;z-index:5;height:36px;padding:0 14px;border-radius:18px;display:flex;align-items:center;gap:6px;font:600 14px/1 var(--fb)}
+.fm-btns{display:flex;gap:10px;padding:0 20px;margin-top:18px}
+.fm-btns .b{flex:1}
+.fm-btns .fm-round{flex:none;width:56px;height:56px;padding:0;border-radius:50%}
+.fm-btns .fm-go{height:56px}
+.phone a.fm-go,.phone a.fm-go:hover{color:#fff}
+.fm-sheet .opt{padding:14px 16px}
+.fm-sheet .r{padding-left:0;padding-right:0}
+.fm-lab{font:600 14.5px/1.2 var(--fb);margin:22px 0 10px}
+.fm-lab:first-child{margin-top:12px}
+.fm-li .x{position:relative;z-index:2;color:var(--mute);margin:-10px -10px -10px 0}
+</style>
+</helmet>
+<div class="phone" style="width: 390px; height: 844px">
+  <div class="scroll">
+    <header class="navbar">
+      <a class="ib" href="Hjem.dc.html" aria-label="Tilbake"><i class="i i-back"></i></a>
+      <h1 class="title">Forslag til deg</h1>
+      <button class="ib" onClick="{{openEdit}}" aria-label="Endre forslagene"><i class="i i-sliders"></i></button>
+    </header>
+    <p class="t-small mute" style="text-align: center; margin-top: 2px; padding: 0 32px">{{basis}}</p>
+
+    <!-- stack -->
+    <sc-if value="{{showStack}}" hint-placeholder-val="{{ true }}">
+      <div>
+        <div class="fm-stack">
+          <sc-if value="{{hasB2}}" hint-placeholder-val="{{ true }}"><div class="fm-back b2" aria-hidden="true"></div></sc-if>
+          <sc-if value="{{hasB1}}" hint-placeholder-val="{{ true }}"><div class="fm-back b1" aria-hidden="true"></div></sc-if>
+          <div class="{{cardCls}}" style="touch-action: pan-y; {{dragStyle}}" onPointerDown="{{down}}" onPointerMove="{{move}}" onPointerUp="{{up}}" onPointerCancel="{{cancel}}">
+            <a class="li-link" href="Oppdragsdetaljer.dc.html" onClick="{{cardClick}}" aria-label="{{top.a11y}}"></a>
+            <sc-if value="{{stampSave}}" hint-placeholder-val="{{ false }}"><span class="fm-stamp" style="right: 20px; background: #0A1740; color: #fff"><i class="i i-heart s16"></i>Lagre</span></sc-if>
+            <sc-if value="{{stampSkip}}" hint-placeholder-val="{{ false }}"><span class="fm-stamp" style="right: 20px; background: #E8E8E3; color: #0A1740"><i class="i i-x s16"></i>Hopp over</span></sc-if>
+            <div style="display: flex; align-items: center; justify-content: space-between">
+              <span class="th s56"><i class="i {{top.icon}}"></i></span>
+              <sc-if value="{{noStamp}}" hint-placeholder-val="{{ true }}"><span class="t-cap mute">{{counter}}</span></sc-if>
+            </div>
+            <h2 class="fm-t clamp2">{{top.title}}</h2>
+            <p class="fm-m">{{top.meta}}</p>
+            <p class="t-num fm-p">{{top.price}}</p>
+            <p class="fm-why"><i class="i i-check"></i>{{top.why}}</p>
+            <div class="fm-foot">
+              <span class="av s32 {{top.avc}}">{{top.ini}}</span>
+              <span class="t-small grow ell" style="font-weight: 500">{{top.who}}</span>
+              <span class="stars mute" style="font-weight: 500"><i class="i i-star" style="color: #0A1740"></i>{{top.rating}}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="fm-btns">
+          <button class="b b-white fm-round" onClick="{{skip}}" aria-label="Hopp over"><i class="i i-x"></i></button>
+          <a class="b b-ink fm-go" href="Oppdragsdetaljer.dc.html">Se og gi tilbud</a>
+          <button class="b b-white fm-round" onClick="{{save}}" aria-label="Lagre"><i class="i i-heart"></i></button>
+        </div>
+        <div style="display: flex; justify-content: center; margin-top: 8px; min-height: 44px">
+          <sc-if value="{{canUndo}}" hint-placeholder-val="{{ false }}"><button class="more" onClick="{{undo}}"><i class="i i-undo"></i>Angre</button></sc-if>
+        </div>
+      </div>
+    </sc-if>
+
+    <!-- list -->
+    <sc-if value="{{showList}}" hint-placeholder-val="{{ false }}">
+      <div class="px" style="margin-top: 22px"><div class="group">
+        <sc-for list="{{remaining}}" as="t" hint-placeholder-count="4">
+          <div class="li fm-li">
+            <a class="li-link" href="Oppdragsdetaljer.dc.html" aria-label="{{t.title}}"></a>
+            <span class="th"><i class="i {{t.icon}}"></i></span>
+            <div class="lb">
+              <span class="lt">{{t.title}}</span>
+              <span class="lm ell">{{t.meta}}</span>
+              <span class="t-small" style="font-weight: 600; margin-top: 2px">{{t.price}}</span>
+            </div>
+            <button class="ib x" onClick="{{t.dismiss}}" aria-label="{{t.dismissA11y}}"><i class="i i-x" style="width: 18px; height: 18px"></i></button>
+          </div>
+        </sc-for>
+      </div></div>
+    </sc-if>
+
+    <!-- done -->
+    <sc-if value="{{done}}" hint-placeholder-val="{{ false }}">
+      <div class="empty" style="padding-top: 96px">
+        <div class="ei"><i class="i {{doneIcon}}"></i></div>
+        <h2 class="t-h3">{{doneTitle}}</h2>
+        <p class="t-small mute">{{doneBody}}</p>
+        <div class="col gap8" style="align-self: stretch; margin-top: 14px">
+          <sc-if value="{{canRestart}}" hint-placeholder-val="{{ true }}"><button class="b b-ink b-full" onClick="{{restart}}">Start på nytt</button></sc-if>
+          <button class="b b-white b-full" onClick="{{openEdit}}">Utvid rekkevidde</button>
+          <a class="tlink" href="Lagrede.dc.html" style="align-self: center; margin-top: 4px">Se lagrede</a>
+        </div>
+      </div>
+    </sc-if>
+
+    <p class="paynote px" style="margin-top: 20px"><i class="i i-shield"></i>Pris og betaling avtales direkte mellom dere. MinNabo håndterer ikke betaling.</p>
+    <div style="height: 48px"></div>
+  </div>
+
+  <sc-if value="{{toast}}" hint-placeholder-val="{{ false }}">
+    <div class="toast" role="status" style="bottom: 30px"><i class="i {{toastIcon}}"></i><span class="grow">{{toast}}</span><sc-if value="{{toastLink}}" hint-placeholder-val="{{ false }}"><a href="Lagrede.dc.html">Se lagrede</a></sc-if><sc-if value="{{toastUndo}}" hint-placeholder-val="{{ false }}"><button onClick="{{undo}}">Angre</button></sc-if></div>
+  </sc-if>
+
+  <sc-if value="{{editOpen}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeEdit}}" aria-label="Lukk"></button>
+    <div class="sheet fm-sheet" role="dialog" aria-label="Endre forslagene" style="padding: 8px 0 0; display: flex; flex-direction: column; overflow: hidden">
+      <div class="grab"></div>
+      <div class="sheet-h" style="padding: 0 20px; margin-bottom: 8px"><h2>Endre forslagene</h2></div>
+      <div style="flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; padding: 0 20px 20px">
+        <p class="fm-lab">Visning</p>
+        <div class="seg" role="radiogroup" aria-label="Visning">
+          <button class="{{dStackCls}}" role="radio" aria-checked="{{dStackOn}}" onClick="{{dToStack}}">Én og én</button>
+          <button class="{{dListCls}}" role="radio" aria-checked="{{dListOn}}" onClick="{{dToList}}">Liste</button>
+        </div>
+        <p class="fm-lab">Hva kan du hjelpe med?</p>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px">
+          <sc-for list="{{dSkills}}" as="c" hint-placeholder-count="10"><button class="{{c.cls}}" onClick="{{c.pick}}" aria-pressed="{{c.on}}">{{c.label}}</button></sc-for>
+        </div>
+        <sc-if value="{{skillErr}}" hint-placeholder-val="{{ false }}"><p class="fld" style="margin-top: 10px"><span class="err"><i class="i i-alert s16"></i>Velg minst én</span></p></sc-if>
+        <p class="fm-lab">Hvor langt unna?</p>
+        <div class="col gap8" role="radiogroup" aria-label="Hvor langt unna?">
+          <sc-for list="{{dReach}}" as="r" hint-placeholder-count="3"><button class="{{r.cls}}" role="radio" aria-checked="{{r.on}}" onClick="{{r.pick}}"><span class="ob"><b>{{r.name}}</b><span>{{r.desc}}</span></span><span class="{{r.rad}}"></span></button></sc-for>
+        </div>
+        <a class="r" href="RedigerProfil.dc.html" style="margin-top: 8px"><i class="i i-user"></i><span class="rb"><b>Rediger profilen</b></span><i class="i i-right chev"></i></a>
+      </div>
+      <div style="flex: none; padding: 12px 20px 22px; box-shadow: 0 -1px 0 #E9E9E6">
+        <button class="{{applyCls}}" onClick="{{applyEdit}}">{{applyLabel}}</button>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { view: 'stack', skills: ['snomaking', 'data', 'montering'], reach: 1, gone: [], savedHere: [], excluded: [], leaving: null, anim: 'rise', dx: 0, dragging: false, edit: false, dSkills: null, dReach: 1, dView: 'stack', toast: '', toastIcon: 'i-check', toastUndo: false, toastLink: false };
+  }
+  componentWillUnmount() { clearTimeout(this.ft); clearTimeout(this.tt); }
+  flash(msg, icon, undo, link) { clearTimeout(this.tt); this.setState({ toast: msg, toastIcon: icon || 'i-check', toastUndo: !!undo, toastLink: !!link }); this.tt = setTimeout(() => this.setState({ toast: '' }), 2800); }
+  tasks(skills, reach) {
+    const L = { snomaking: 'snømåking', data: 'datahjelp', montering: 'montering', flytting: 'flytting', dyrepass: 'dyrepass', handling: 'handling', ved: 'ved', hage: 'hage', leksehjelp: 'leksehjelp', transport: 'transport', rengjoring: 'rengjøring', snekring: 'snekring' };
+    const GROUP = ['Lillehammer', 'Øyer', 'Gausdal'], NABO = GROUP.concat(['Ringsaker', 'Gjøvik', 'Nordre Land']);
+    // [id, cat, title, who, ini, av, rating, area, kommune, km, when, price]
+    const raw = [['t1','snomaking','Måke oppkjørselen før kl. 8','Nora Sand','NS','av-g','4,8','Nordre Ål','Lillehammer',1.2,'lør 26. des, kl. 7–8','ca. 300 kr'],['t2','data','Hjelp med ny mobil og BankID','Ola Bakken','OB','av-d','5,0','Søre Ål','Lillehammer',3.1,'man 28. des, kveld','Etter avtale'],['t3','montering','Montere TV på veggen','Thea Lund','TL','av-c','5,0','Søre Ål','Lillehammer',3.1,'denne uka','ca. 500 kr'],['t4','data','Koble opp skriver og wifi','Sander Berg','SB','av-f','4,7','Stampesletta','Lillehammer',2.8,'tir 29. des, kveld','ca. 350 kr'],['t5','snomaking','Måke garasjetaket etter snøfall','Kari Holm','KH','av-a','4,9','Follebu','Gausdal',14,'ved neste snøfall','ca. 400 kr'],['t6','dyrepass','Mate katten mens vi er bortreist','Grete Nilsen','GN','av-e','4,8','Nordre Ål','Lillehammer',1.2,'28.–31. des','ca. 600 kr'],['t7','flytting','Bære sofa ned fra 3. etasje','Jonas Lie','JL','av-b','4,9','Stampesletta','Lillehammer',2.8,'søn 27. des','ca. 450 kr'],['t8','snekring','Fikse en skjev dør','Ola Bakken','OB','av-d','5,0','Brumunddal','Ringsaker',38,'man 28. des','ca. 400 kr']];
+    return raw.filter((t) => reach === 2 || (reach === 1 ? NABO : GROUP).indexOf(t[8]) >= 0).map((t) => {
+      const match = skills.indexOf(t[1]) >= 0;
+      const why = match ? 'Passer ' + L[t[1]] : t[9] < 2 ? 'Like i nærheten' : 'I nærheten';
+      return { id: t[0], cat: t[1], title: t[2], who: t[3], ini: t[4], avc: t[5], rating: t[6], place: t[7], when: t[10], price: t[11], km: t[9], match, why };
+    }).sort((a, b) => (a.match !== b.match ? (a.match ? -1 : 1) : a.km - b.km));
+  }
+  pass(id, dir) {
+    if (this.state.leaving) return;
+    this.setState({ leaving: dir, dx: 0, dragging: false });
+    clearTimeout(this.ft);
+    this.ft = setTimeout(() => {
+      const S = this.state;
+      this.setState({ gone: S.gone.concat([id]), savedHere: dir === 'right' ? S.savedHere.concat([id]) : S.savedHere, leaving: null, anim: 'rise' });
+      if (dir === 'right') this.flash('Lagret', 'i-heartf', false, true);
+    }, 430);
+  }
+  undoLast() {
+    const S = this.state, last = S.gone[S.gone.length - 1];
+    if (!last) return;
+    const wasSaved = S.savedHere.indexOf(last) >= 0;
+    this.setState({ gone: S.gone.slice(0, -1), savedHere: S.savedHere.filter((x) => x !== last), anim: wasSaved ? 'backR' : 'backL', toast: '' });
+  }
+  renderVals() {
+    const S = this.state;
+    const LBL = { snomaking: 'Snømåking', data: 'Datahjelp', montering: 'Montering', flytting: 'Flytting', dyrepass: 'Dyrepass', handling: 'Handling', ved: 'Ved og fyring', hage: 'Hage', leksehjelp: 'Leksehjelp', transport: 'Transport', rengjoring: 'Rengjøring', snekring: 'Snekring' };
+    const ALL = this.tasks(S.skills, S.reach).filter((t) => S.excluded.indexOf(t.id) < 0);
+    const rem = ALL.filter((t) => S.gone.indexOf(t.id) < 0);
+    const top = rem[0];
+    const done = rem.length === 0, stack = S.view === 'stack', idx = ALL.length - rem.length;
+    const dx = S.dx;
+    const DS = S.dSkills || S.skills;
+    const REACH = [['Bare min kommune', 'Lillehammer, Øyer og Gausdal'], ['Nabokommuner', 'Lillehammer og kommunene rundt'], ['Hele Innlandet', 'Alle kommuner i fylket']];
+    const names = (a) => a.length > 1 ? a.slice(0, -1).join(', ') + ' og ' + a[a.length - 1] : a[0];
+    const sk = S.skills.map((c) => LBL[c].toLowerCase());
+    return {
+      basis: 'Basert på ' + (sk.length > 3 ? sk.slice(0, 2).join(', ') + ' og ' + (sk.length - 2) + ' til' : names(sk)),
+      counter: Math.min(idx + 1, ALL.length) + ' av ' + ALL.length,
+      showStack: stack && !done, showList: !stack && !done, done,
+      hasB1: rem.length > 1, hasB2: rem.length > 2,
+      cardCls: 'fm-card ' + (S.leaving === 'left' ? 'flyL' : S.leaving === 'right' ? 'flyR' : S.dragging ? '' : S.anim),
+      dragStyle: S.dragging ? 'transform: translateX(' + dx + 'px) rotate(' + (dx / 18).toFixed(1) + 'deg)' : 'transform: none',
+      stampSave: S.leaving === 'right' || dx > 40, stampSkip: S.leaving === 'left' || dx < -40, noStamp: !S.leaving && Math.abs(dx) <= 40,
+      top: top ? { title: top.title, who: top.who, ini: top.ini, avc: top.avc, rating: top.rating, meta: top.place + ' · ' + top.when, price: top.price, icon: 'i-' + top.cat, why: top.why, a11y: top.title + ', ' + top.place + ', ' + top.price } : {},
+      down: (e) => { if (S.leaving) return; this._x0 = e.clientX; this._moved = false; this.setState({ dragging: true, dx: 0 }); },
+      move: (e) => { if (this._x0 == null) return; const d = e.clientX - this._x0; if (Math.abs(d) > 6) this._moved = true; if (this._moved) this.setState({ dx: d }); },
+      up: (e) => {
+        if (this._x0 == null) return;
+        const d = e.clientX - this._x0; this._x0 = null;
+        if (top && d > 90) this.pass(top.id, 'right'); else if (top && d < -90) this.pass(top.id, 'left'); else this.setState({ dragging: false, dx: 0 });
+      },
+      cancel: () => { this._x0 = null; this.setState({ dragging: false, dx: 0 }); },
+      cardClick: (e) => { if (this._moved) { e.preventDefault(); this._moved = false; } },
+      skip: () => { if (top) this.pass(top.id, 'left'); },
+      save: () => { if (top) this.pass(top.id, 'right'); },
+      undo: () => this.undoLast(), canUndo: S.gone.length > 0,
+      remaining: rem.map((t) => ({ title: t.title, meta: t.place + ' · ' + t.when, price: t.price, icon: 'i-' + t.cat, dismissA11y: 'Hopp over: ' + t.title, dismiss: () => { this.setState({ gone: this.state.gone.concat([t.id]) }); this.flash('Skjult', 'i-x', true); } })),
+      doneTitle: ALL.length === 0 ? 'Ingen forslag nå' : 'Du har sett alle',
+      doneBody: 'Vi sier fra når det kommer nye.', doneIcon: ALL.length === 0 ? 'i-search' : 'i-check',
+      canRestart: ALL.length > 0,
+      restart: () => this.setState({ excluded: S.excluded.concat(S.savedHere), gone: [], savedHere: [], view: 'stack', anim: 'backL' }),
+      toast: S.toast, toastIcon: S.toastIcon, toastUndo: S.toastUndo, toastLink: S.toastLink,
+
+      editOpen: S.edit, openEdit: () => this.setState({ edit: true, dSkills: S.skills.slice(), dReach: S.reach, dView: S.view }), closeEdit: () => this.setState({ edit: false, dSkills: null }),
+      dStackCls: S.dView === 'stack' ? 'on' : '', dListCls: S.dView === 'list' ? 'on' : '', dStackOn: S.dView === 'stack' ? 'true' : 'false', dListOn: S.dView === 'list' ? 'true' : 'false',
+      dToStack: () => this.setState({ dView: 'stack' }), dToList: () => this.setState({ dView: 'list' }),
+      dSkills: Object.keys(LBL).map((c) => { const on = DS.indexOf(c) >= 0; return { label: LBL[c], on: on ? 'true' : 'false', cls: 'chip' + (on ? ' on' : ''), pick: () => this.setState({ dSkills: on ? DS.filter((z) => z !== c) : DS.concat([c]) }) }; }),
+      skillErr: DS.length === 0,
+      dReach: REACH.map(([name, desc], r) => ({ name, desc, on: S.dReach === r ? 'true' : 'false', cls: 'opt' + (S.dReach === r ? ' on' : ''), rad: 'rad' + (S.dReach === r ? ' on' : ''), pick: () => this.setState({ dReach: r }) })),
+      applyLabel: DS.length === 0 ? 'Velg minst én' : 'Vis ' + this.tasks(DS, S.dReach).length + ' forslag',
+      applyCls: 'b b-ink b-full' + (DS.length === 0 ? ' off' : ''),
+      applyEdit: () => { if (!DS.length) return; this.setState({ skills: DS, reach: S.dReach, view: S.dView, edit: false, dSkills: null, gone: [], savedHere: [], excluded: [], anim: 'rise' }); }
+    };
+  }
+}
+</script>
+</body>
+</html>

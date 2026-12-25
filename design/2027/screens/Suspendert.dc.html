@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>MinNabo 2027 – Konto suspendert</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mn27.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&amp;family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E6E6E1}
+.su-top{position:absolute;left:20px;right:20px;top:66px;height:52px;display:flex;align-items:center}
+.su-logo{display:flex;align-items:center;gap:9px;font:700 19px/1 var(--fd);letter-spacing:-.03em;color:var(--ink)}
+.su-logo img{width:32px;height:32px;border-radius:9px;background:#fff;padding:3px;box-sizing:border-box;box-shadow:0 0 0 1px var(--line)}
+.su-stage{position:absolute;left:20px;right:20px;top:124px;height:328px;border-radius:32px;background:#ECEDE7;overflow:hidden}
+.su-lock{position:absolute;left:50%;top:30px;margin-left:-36px;width:72px;height:72px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;animation:suPop .55s var(--spring) .05s both}
+.su-lock .i{width:30px;height:30px}
+.su-lock::before,.su-lock::after{content:"";position:absolute;border-radius:50%;box-shadow:inset 0 0 0 1.5px rgba(10,23,64,.08)}
+.su-lock::before{inset:-26px}.su-lock::after{inset:-58px;box-shadow:inset 0 0 0 1.5px rgba(10,23,64,.05)}
+@keyframes suPop{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}
+.su-tl{position:absolute;left:16px;right:16px;bottom:16px;background:#fff;border-radius:22px;padding:6px 16px;list-style:none;margin:0;box-shadow:0 18px 40px -20px rgba(10,23,64,.35);animation:fadeUp .6s var(--ease) .25s both}
+.su-tl li{position:relative;display:flex;align-items:center;gap:12px;height:54px}
+.su-tl li + li{box-shadow:inset 0 1px 0 var(--line2)}
+.su-d{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;flex:none;box-shadow:inset 0 0 0 1.5px var(--line)}
+.su-d .i{width:14px;height:14px}
+.su-tl li.done .su-d{background:var(--ink);color:var(--lime);box-shadow:none}
+.su-tl li.now .su-d{background:var(--warn-t);box-shadow:none}
+.su-tl li.now .su-d::before{content:"";width:8px;height:8px;border-radius:50%;background:#E08A00;animation:suBlink 1.6s ease-in-out infinite}
+@keyframes suBlink{50%{opacity:.35}}
+.su-tl b{flex:1;min-width:0;font:600 15px/1.2 var(--fb);color:var(--ink)}
+.su-tl li.next b{font-weight:500;color:var(--mute)}
+.su-tl small{font:400 13px/1 var(--fb);color:var(--mute);white-space:nowrap}
+.su-copy{position:absolute;left:24px;right:24px;top:478px;animation:fadeUp .6s var(--ease) .1s both}
+.su-copy h1{font:700 35px/1.03 var(--fd);letter-spacing:-.04em;color:var(--ink);text-wrap:balance}
+.su-copy p{margin-top:12px;font:400 16.5px/1.45 var(--fb);color:var(--mute)}
+.su-links{position:absolute;left:20px;right:20px;top:620px;animation:fadeUp .6s var(--ease) .2s both}
+.su-foot{position:absolute;left:0;right:0;bottom:0;padding:0 20px 26px}
+.su-foot .b{height:56px;font-size:16.5px}
+.phone a.su-ink,.phone a.su-ink:hover{color:#fff}
+.su-pts{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px}
+.su-pts li{display:flex;align-items:center;gap:14px;font:400 15px/1.4 var(--fb);color:var(--ink2)}
+</style>
+</helmet>
+<div class="phone" style="width: 390px; height: 844px">
+  <div class="su-top"><span class="su-logo"><img src="../assets/minnabo-mark.png" alt="">MinNabo</span></div>
+
+  <div class="su-stage" role="group" aria-label="Status for saken">
+    <span class="su-lock" aria-hidden="true"><i class="i i-lock"></i></span>
+    <ol class="su-tl">
+      <li class="done"><span class="su-d"><i class="i i-check"></i></span><b>Saken er opprettet</b><small>23. des</small></li>
+      <li class="now"><span class="su-d" aria-hidden="true"></span><b>Vi ser på saken</b><small>Nå</small></li>
+      <li class="next"><span class="su-d" aria-hidden="true"></span><b>Du får svar på e-post</b><small>Innen 3 dager</small></li>
+    </ol>
+  </div>
+
+  <div class="su-copy" role="status">
+    <h1>Kontoen er suspendert</h1>
+    <p>Du kan ikke logge inn mens vi ser på saken.</p>
+  </div>
+
+  <div class="su-links">
+    <div class="group">
+      <button class="r" onClick="{{openInfo}}"><span class="th s40"><i class="i i-info"></i></span><span class="rb"><b>Hva betyr dette?</b></span><i class="i i-right chev"></i></button>
+      <a class="r" href="Hjelp.dc.html"><span class="th s40"><i class="i i-msg"></i></span><span class="rb"><b>Kontakt oss</b><span>Tror du det er feil? Si fra.</span></span><i class="i i-right chev"></i></a>
+    </div>
+  </div>
+
+  <div class="su-foot">
+    <a href="Main.dc.html" class="b b-ink b-full su-ink">Til startsiden</a>
+  </div>
+
+  <sc-if value="{{info}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeInfo}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="su-hb">
+      <div class="grab"></div>
+      <div class="sheet-h"><h2 id="su-hb" class="t-h2">Hva betyr dette?</h2><button class="ib fill" onClick="{{closeInfo}}" aria-label="Lukk"><i class="i i-x" style="width: 18px; height: 18px"></i></button></div>
+      <ul class="su-pts">
+        <li><span class="th s40"><i class="i i-logout"></i></span><span>Du er logget ut mens saken behandles.</span></li>
+        <li><span class="th s40"><i class="i i-mail"></i></span><span>Du får svar på e-post, vanligvis innen 3 dager.</span></li>
+        <li><span class="th s40"><i class="i i-shield"></i></span><span>Oppføringene dine er skjult så lenge.</span></li>
+      </ul>
+      <a class="tlink" href="Vilkar.dc.html" style="margin-top: 12px">Les vilkårene</a>
+      <button class="b b-ink b-full" style="margin-top: 14px" onClick="{{closeInfo}}">Skjønner</button>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { info: false }; }
+  renderVals() {
+    return { info: this.state.info, openInfo: () => this.setState({ info: true }), closeInfo: () => this.setState({ info: false }) };
+  }
+}
+</script>
+</body>
+</html>

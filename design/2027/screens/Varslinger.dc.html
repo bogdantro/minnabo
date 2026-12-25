@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>MinNabo 2027 – Varslinger</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mn27.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&amp;family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E6E6E1}
+a{color:#0A1740}a:hover{color:#065C8F}
+.vs-g{margin:0 20px;transition:opacity .3s}
+.vs-g.off{opacity:.45;pointer-events:none}
+.vs-open{position:absolute;inset:0;z-index:1;border:0;background:none;padding:0;cursor:pointer;width:100%}
+.vs-g .tgl{position:relative;z-index:2}
+.vs-sum{display:inline-flex;align-items:center;gap:2px}
+.vs-sum .i{width:14px;height:14px}
+.vs-head{display:flex;align-items:center;gap:4px;padding:0 0 8px;font:500 12.5px/1 var(--fb);color:var(--mute)}
+.vs-head span{width:60px;text-align:center}
+.vs-row{display:flex;align-items:center;gap:4px;min-height:60px;padding:8px 0}
+.vs-row + .vs-row{box-shadow:inset 0 1px 0 var(--line2)}
+.vs-row .lb{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;padding-right:4px}
+.vs-row .lb b{font:500 15px/1.3 var(--fb)}
+.vs-row .lb span{font:400 13px/1.35 var(--fb);color:var(--mute)}
+.vs-cell{width:60px;height:48px;display:grid;place-items:center;background:none;border:0;padding:0;cursor:pointer;flex:none}
+.vs-cell .tgl{width:44px;height:26px;border-radius:13px;pointer-events:none}
+.vs-cell .tgl::after{width:20px;height:20px}
+.vs-cell .tgl.on::after{transform:translateX(18px)}
+.vs-time{flex:1;height:64px;border-radius:16px;border:0;box-shadow:inset 0 0 0 1px var(--line);background:#fff;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:6px;padding:0 16px;cursor:pointer;font:inherit;color:var(--ink)}
+.vs-time.on{box-shadow:inset 0 0 0 1.5px var(--ink)}
+.vs-time small{font:500 12.5px/1 var(--fb);color:var(--mute)}
+.vs-time b{font:700 22px/1 var(--fd);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.vs-opt{height:44px;border-radius:14px;border:0;box-shadow:inset 0 0 0 1px var(--line);background:#fff;font:500 14.5px/1 var(--fb);cursor:pointer;color:var(--ink);font-variant-numeric:tabular-nums}
+.vs-opt.on{background:var(--ink);color:#fff;box-shadow:none;font-weight:600}
+.vs-night{position:relative;height:8px;border-radius:4px;background:var(--fill2);overflow:hidden}
+.vs-night i{position:absolute;top:0;bottom:0;background:var(--ink);border-radius:4px;transition:left .4s var(--ease),width .4s var(--ease)}
+.vs-q.off{opacity:.45;pointer-events:none}
+</style>
+</helmet>
+<div class="phone" style="width: 390px; height: 844px">
+  <div class="scroll">
+    <header class="navbar" style="position: sticky; top: 0; background: #F6F6F3">
+      <a class="ib" href="Innstillinger.dc.html" aria-label="Tilbake"><i class="i i-back"></i></a>
+      <div class="title">Varslinger</div>
+      <span></span>
+    </header>
+
+    <!-- master -->
+    <div class="group" style="margin: 12px 20px 0">
+      <div class="r" style="min-height: 72px">
+        <span class="th s40 ink"><i class="i i-bell"></i></span>
+        <span class="rb"><b style="font-weight: 600; font-size: 16px">Alle varsler</b><span>{{masterSub}}</span></span>
+        <button class="{{masterCls}}" role="switch" aria-checked="{{masterChecked}}" aria-label="Alle varsler" onClick="{{flipMaster}}"></button>
+      </div>
+    </div>
+    <sc-if value="{{masterOff}}" hint-placeholder-val="{{ false }}">
+      <p class="paynote au" style="margin: 10px 22px 0"><i class="i i-shield"></i>Sikkerhet og moderering får du fortsatt.</p>
+    </sc-if>
+
+    <!-- groups -->
+    <h2 class="glabel">Hva vil du høre om?</h2>
+    <div class="{{gCls}} group">
+      <sc-for list="{{groups}}" as="g" hint-placeholder-count="4">
+        <div class="r">
+          <button class="vs-open" onClick="{{g.open}}" aria-label="{{g.openAria}}"></button>
+          <i class="i {{g.icon}}"></i>
+          <span class="rb"><b>{{g.title}}</b><span class="vs-sum">{{g.sum}}<i class="i i-right"></i></span></span>
+          <button class="{{g.tglCls}}" role="switch" aria-checked="{{g.checked}}" aria-label="{{g.title}}" onClick="{{g.flip}}"></button>
+        </div>
+      </sc-for>
+    </div>
+
+    <!-- quiet hours -->
+    <h2 class="glabel">Når</h2>
+    <div class="{{gCls}} group">
+      <button class="r" onClick="{{openQuiet}}"><i class="i i-moon"></i><span class="rb"><b>Stille timer</b></span><span class="rv">{{quietVal}}</span><i class="i i-right chev"></i></button>
+    </div>
+
+    <div class="px" style="margin-top: 30px">
+      <button class="b b-white b-full" onClick="{{test}}"><i class="i i-send"></i>Send testvarsel</button>
+    </div>
+    <div style="height: 60px"></div>
+  </div>
+
+  <sc-if value="{{toast}}" hint-placeholder-val="{{ false }}">
+    <div class="toast" role="status" style="bottom: 34px"><i class="i {{toastIcon}}"></i><span class="grow">{{toast}}</span></div>
+  </sc-if>
+
+  <!-- group detail sheet -->
+  <sc-if value="{{sheetOpen}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeSheet}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-label="{{sg.title}}">
+      <div class="grab"></div>
+      <div class="sheet-h">
+        <h2>{{sg.title}}</h2>
+        <button class="ib fill" onClick="{{closeSheet}}" aria-label="Lukk"><i class="i i-x"></i></button>
+      </div>
+      <div class="vs-head" aria-hidden="true"><span style="flex: 1; text-align: left; width: auto">Varsel</span><span>Push</span><span>E-post</span></div>
+      <div style="box-shadow: inset 0 1px 0 #F0F0EE">
+        <sc-for list="{{sg.rows}}" as="r" hint-placeholder-count="3">
+          <div class="vs-row">
+            <div class="lb"><b>{{r.label}}</b><span>{{r.sub}}</span></div>
+            <button class="vs-cell" role="switch" aria-checked="{{r.pChecked}}" aria-label="{{r.pAria}}" onClick="{{r.flipP}}"><span class="{{r.pCls}}"></span></button>
+            <button class="vs-cell" role="switch" aria-checked="{{r.eChecked}}" aria-label="{{r.eAria}}" onClick="{{r.flipE}}"><span class="{{r.eCls}}"></span></button>
+          </div>
+        </sc-for>
+      </div>
+      <sc-if value="{{sg.daily}}" hint-placeholder-val="{{ false }}">
+        <div class="card fill" style="display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 14px 16px">
+          <span class="grow col" style="gap: 2px"><b style="font: 500 15px/1.3 'Figtree', sans-serif">Én oppsummering om dagen</b><span class="t-cap mute">Ett varsel om kvelden i stedet for mange</span></span>
+          <button class="{{dailyTgl}}" role="switch" aria-checked="{{dailyChecked}}" aria-label="Én oppsummering om dagen" onClick="{{flipDaily}}"></button>
+        </div>
+      </sc-if>
+      <button class="b b-ink b-full" onClick="{{closeSheet}}" style="margin-top: 20px">Ferdig</button>
+    </div>
+  </sc-if>
+
+  <!-- quiet hours sheet -->
+  <sc-if value="{{quietOpen}}" hint-placeholder-val="{{ false }}">
+    <button class="scrim" onClick="{{closeQuiet}}" aria-label="Lukk"></button>
+    <div class="sheet" role="dialog" aria-label="Stille timer">
+      <div class="grab"></div>
+      <div class="sheet-h">
+        <h2>Stille timer</h2>
+        <button class="{{quietCls}}" role="switch" aria-checked="{{quietChecked}}" aria-label="Stille timer" onClick="{{flipQuiet}}"></button>
+      </div>
+      <p class="t-small mute" style="margin-top: -6px">Ingen push om natta. Varslene kommer etterpå.</p>
+      <div class="{{qCls}}" style="margin-top: 18px; display: flex; flex-direction: column; gap: 14px">
+        <div style="display: flex; gap: 10px">
+          <button class="{{fromCls}}" onClick="{{editFrom}}" aria-label="Endre starttid, nå {{from}}" aria-expanded="{{fromOpen}}"><small>Fra</small><b>{{from}}</b></button>
+          <button class="{{toCls}}" onClick="{{editTo}}" aria-label="Endre sluttid, nå {{to}}" aria-expanded="{{toOpen}}"><small>Til</small><b>{{to}}</b></button>
+        </div>
+        <sc-if value="{{editing}}" hint-placeholder-val="{{ false }}">
+          <div class="au" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px" role="group" aria-label="{{editLabel}}">
+            <sc-for list="{{opts}}" as="o" hint-placeholder-count="4">
+              <button class="{{o.cls}}" onClick="{{o.pick}}" aria-pressed="{{o.pressed}}">{{o.t}}</button>
+            </sc-for>
+          </div>
+        </sc-if>
+        <div class="col gap8" aria-hidden="true">
+          <div class="vs-night"><i style="display: block; {{nightA}}"></i><i style="display: block; {{nightB}}"></i></div>
+          <div class="t-cap mute" style="display: flex; justify-content: space-between"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
+        </div>
+      </div>
+      <p class="paynote" style="margin-top: 16px"><i class="i i-shield"></i>Sikkerhetsvarsler kommer alltid fram.</p>
+      <button class="b b-ink b-full" onClick="{{closeQuiet}}" style="margin-top: 18px">Ferdig</button>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = {
+      master: true, quiet: true, daily: false, from: '22:00', to: '07:00', editing: null, sheet: null, quietOpen: false,
+      gOn: { chat: true, deal: true, hood: true, acct: true },
+      p: { msg: true, offer: true, changed: true, decided: true, time: true, done: true, review: true, match: true, board: false, mod: true },
+      e: { msg: false, offer: true, changed: false, decided: true, time: true, done: false, review: false, match: false, board: false, mod: true },
+      toast: '', toastIcon: 'i-check'
+    };
+  }
+  componentWillUnmount() { clearTimeout(this.tt); clearTimeout(this.st); }
+  saved(msg, icon) {
+    clearTimeout(this.tt); clearTimeout(this.st);
+    this.setState({ toast: '' });
+    this.st = setTimeout(() => this.setState({ toast: msg || 'Lagret', toastIcon: icon || 'i-check' }), 20);
+    this.tt = setTimeout(() => this.setState({ toast: '' }), 2600);
+  }
+  flip(ch, id, gid) {
+    const m = Object.assign({}, this.state[ch]);
+    m[id] = !m[id];
+    const o = {}; o[ch] = m;
+    if (m[id] && !this.state.gOn[gid]) o.gOn = Object.assign({}, this.state.gOn, { [gid]: true });
+    this.setState(o);
+  }
+  renderVals() {
+    const S = this.state;
+    const tg = (on) => 'tgl' + (on ? ' on' : '');
+    const GROUPS = [
+      { id: 'chat', title: 'Samtaler og tilbud', icon: 'i-msg', rows: [
+        ['msg', 'Nye meldinger', 'Når noen skriver til deg'],
+        ['offer', 'Nye tilbud', 'På oppdragene dine'],
+        ['changed', 'Endrede tilbud', 'Ny pris, tid eller trukket'],
+        ['decided', 'Svar på tilbud', 'Godtatt eller avslått']
+      ] },
+      { id: 'deal', title: 'Avtaler', icon: 'i-cal', rows: [
+        ['time', 'Påminnelser', 'Kvelden før og en time før'],
+        ['done', 'Fullføring', 'Når en jobb er ferdig'],
+        ['review', 'Vurderinger', 'Når du får eller kan gi en']
+      ] },
+      { id: 'hood', title: 'Nabolaget', icon: 'i-home', rows: [
+        ['match', 'Nye oppdrag og «Tilbyr hjelp»', 'I kommunen din'],
+        ['board', 'Oppslag i nabolaget', 'Nye oppslag i Nordre Ål']
+      ] },
+      { id: 'acct', title: 'Konto', icon: 'i-shield', rows: [
+        ['mod', 'Moderering', 'Om rapporter og innholdet ditt']
+      ] }
+    ];
+    const summary = (g) => {
+      if (!S.gOn[g.id]) return 'Av';
+      const p = g.rows.some((r) => S.p[r[0]]), e = g.rows.some((r) => S.e[r[0]]);
+      return p && e ? 'Push og e-post' : p ? 'Bare push' : e ? 'Bare e-post' : 'Av';
+    };
+    const groups = GROUPS.map((g) => {
+      const on = S.gOn[g.id];
+      return {
+        title: g.title, icon: g.icon, sum: summary(g), openAria: g.title + ': ' + summary(g) + '. Velg varsler',
+        tglCls: tg(on), checked: on ? 'true' : 'false',
+        open: () => this.setState({ sheet: g.id }),
+        flip: () => { this.setState({ gOn: Object.assign({}, S.gOn, { [g.id]: !on }) }); this.saved(g.title + (on ? ' er slått av' : ' er slått på'), on ? 'i-x' : 'i-bell'); }
+      };
+    });
+    const G = GROUPS.find((g) => g.id === S.sheet);
+    const sg = G ? {
+      title: G.title, daily: G.id === 'hood',
+      rows: G.rows.map(([id, label, sub]) => {
+        const gon = S.gOn[G.id], pOn = gon && S.p[id], eOn = gon && S.e[id];
+        return {
+          label, sub, pCls: tg(pOn), eCls: tg(eOn),
+          pChecked: pOn ? 'true' : 'false', eChecked: eOn ? 'true' : 'false',
+          pAria: label + ', push', eAria: label + ', e-post',
+          flipP: () => this.flip('p', id, G.id), flipE: () => this.flip('e', id, G.id)
+        };
+      })
+    } : { title: '', daily: false, rows: [] };
+    const onCount = GROUPS.filter((g) => summary(g) !== 'Av').length;
+    const f = parseInt(S.from, 10), t = parseInt(S.to, 10);
+    const pct = (x) => (x / 24 * 100).toFixed(2);
+    let nightA, nightB;
+    if (f > t) { nightA = 'left: ' + pct(f) + '%; width: ' + pct(24 - f) + '%'; nightB = 'left: 0%; width: ' + pct(t) + '%'; }
+    else { nightA = 'left: ' + pct(f) + '%; width: ' + pct(t - f) + '%'; nightB = 'left: 0%; width: 0%'; }
+    const FROM_OPTS = ['20:00', '21:00', '22:00', '23:00'];
+    const TO_OPTS = ['06:00', '07:00', '08:00', '09:00'];
+    const ed = S.editing;
+    return {
+      groups, sg, sheetOpen: !!G,
+      closeSheet: () => { this.setState({ sheet: null }); this.saved(); },
+      gCls: 'vs-g' + (S.master ? '' : ' off'),
+      dailyTgl: tg(S.daily), dailyChecked: S.daily ? 'true' : 'false',
+      flipDaily: () => this.setState({ daily: !S.daily }),
+      masterCls: tg(S.master), masterChecked: S.master ? 'true' : 'false', masterOff: !S.master,
+      masterSub: S.master ? onCount + ' av 4 typer er på' : 'Satt på pause',
+      flipMaster: () => { const on = !S.master; this.setState({ master: on }); this.saved(on ? 'Varsler er på igjen' : 'Varsler er satt på pause', on ? 'i-bell' : 'i-pause'); },
+      quietVal: S.quiet ? S.from + '–' + S.to : 'Av',
+      quietOpen: S.quietOpen,
+      openQuiet: () => this.setState({ quietOpen: true }),
+      closeQuiet: () => { this.setState({ quietOpen: false, editing: null }); this.saved(S.quiet ? 'Stille ' + S.from + '–' + S.to : 'Stille timer er av', 'i-moon'); },
+      quietCls: tg(S.quiet), quietChecked: S.quiet ? 'true' : 'false',
+      qCls: 'vs-q' + (S.quiet ? '' : ' off'),
+      flipQuiet: () => this.setState({ quiet: !S.quiet, editing: null }),
+      from: S.from, to: S.to,
+      fromCls: 'vs-time' + (ed === 'from' ? ' on' : ''), toCls: 'vs-time' + (ed === 'to' ? ' on' : ''),
+      fromOpen: ed === 'from' ? 'true' : 'false', toOpen: ed === 'to' ? 'true' : 'false',
+      editFrom: () => this.setState({ editing: ed === 'from' ? null : 'from' }),
+      editTo: () => this.setState({ editing: ed === 'to' ? null : 'to' }),
+      editing: !!ed, editLabel: ed === 'from' ? 'Stille fra' : 'Stille til',
+      opts: (ed === 'to' ? TO_OPTS : FROM_OPTS).map((o) => {
+        const on = (ed === 'to' ? S.to : S.from) === o;
+        return {
+          t: o, cls: 'vs-opt' + (on ? ' on' : ''), pressed: on ? 'true' : 'false',
+          pick: () => { const x = { editing: null }; x[ed === 'to' ? 'to' : 'from'] = o; this.setState(x); }
+        };
+      }),
+      nightA, nightB,
+      test: () => this.saved('Testvarsel sendt til telefonen din', 'i-send'),
+      toast: S.toast, toastIcon: S.toastIcon
+    };
+  }
+}
+</script>
+</body>
+</html>

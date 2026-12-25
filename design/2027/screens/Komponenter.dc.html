@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>MinNabo 2027 – Komponenter</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mn27.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&amp;family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E6E6E1}
+a{color:#0A1740}a:hover{color:#065C8F}
+.kp-col{display:flex;flex-direction:column;gap:24px;min-width:0}
+.kp-box{background:var(--bg);border-radius:28px;padding:28px;display:flex;flex-direction:column;gap:20px;min-width:0}
+.kp-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font:600 15px/1.2 var(--fb);color:var(--ink)}
+.kp-h code{font:500 12.5px/1 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--mute)}
+.kp-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.kp-sw{display:flex;flex-direction:column;gap:8px;font:600 13px/1.25 var(--fb)}
+.kp-sw > i{display:block;height:64px;border-radius:16px}
+.kp-sw > span{font:400 12.5px/1 var(--fb);color:var(--mute)}
+.kp-ty{display:flex;align-items:baseline;justify-content:space-between;gap:16px}
+.kp-ty > span:last-child{font:400 12.5px/1 var(--fb);color:var(--mute);white-space:nowrap}
+.kp-frame{position:relative;border-radius:22px;overflow:hidden}
+.kp-sub{font:500 12.5px/1 var(--fb);color:var(--mute)}
+</style>
+</helmet>
+<div style="width: 1440px; height: 1865px; box-sizing: border-box; padding: 64px; background: #FFFFFF; font-family: 'Figtree', system-ui, sans-serif; font-size: 15px; line-height: 1.45; letter-spacing: -0.005em; color: #0A1740; -webkit-font-smoothing: antialiased; overflow: hidden">
+  <!-- header -->
+  <header style="display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-bottom: 48px">
+    <div style="display: flex; align-items: center; gap: 18px">
+      <img src="../assets/minnabo-mark.png" alt="MinNabo" style="width: 56px; height: 56px; display: block">
+      <div>
+        <h1 class="t-h1" style="font-size: 44px">Stille</h1>
+        <p class="t-small mute" style="margin-top: 6px">MinNabo 2027 · rolig, få farger, tynne ikoner. Alt ligger i mn27.css.</p>
+      </div>
+    </div>
+    <span class="pill">v2 · desember 2026</span>
+  </header>
+
+  <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; align-items: start">
+    <!-- ============ column 1 ============ -->
+    <div class="kp-col">
+      <section class="kp-box" aria-labelledby="kp-c">
+        <h2 class="kp-h" id="kp-c">Farger<code>--ink · --lime</code></h2>
+        <div style="height: 112px; border-radius: 18px; background: #0A1740; color: #FFFFFF; padding: 18px; display: flex; flex-direction: column; justify-content: space-between">
+          <div style="display: flex; align-items: center; justify-content: space-between">
+            <span style="font: 600 15px/1 'Figtree', sans-serif">Ink</span>
+            <span style="width: 32px; height: 32px; border-radius: 50%; background: #B8EE3C; color: #0A1740; display: grid; place-items: center"><i class="i i-check s16"></i></span>
+          </div>
+          <span style="font: 400 12.5px/1 'Figtree', sans-serif; color: rgba(255,255,255,.72)">#0A1740 · lime brukes bare på mørk flate</span>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 12px">
+          <div class="kp-sw"><i style="background: #B8EE3C"></i>Lime<span>#B8EE3C</span></div>
+          <div class="kp-sw"><i style="background: #F6F6F3; box-shadow: inset 0 0 0 1px #E9E9E6"></i>Bg<span>#F6F6F3</span></div>
+          <div class="kp-sw"><i style="background: #FFFFFF; box-shadow: 0 1px 2px rgba(10,23,64,.05)"></i>Card<span>#FFFFFF</span></div>
+          <div class="kp-sw"><i style="background: #F0F0EC; box-shadow: inset 0 0 0 1px #E9E9E6"></i>Fill<span>#F0F0EC</span></div>
+          <div class="kp-sw"><i style="background: #63687A"></i>Mute<span>#63687A</span></div>
+          <div class="kp-sw"><i style="background: #D92D20"></i>Red<span>#D92D20</span></div>
+        </div>
+      </section>
+
+      <section class="kp-box" aria-labelledby="kp-t">
+        <h2 class="kp-h" id="kp-t">Typografi<code>Bricolage · Figtree</code></h2>
+        <div class="col" style="gap: 18px">
+          <div class="kp-ty"><span class="t-h1">God morgen</span><span>Bricolage 32</span></div>
+          <div class="kp-ty"><span class="t-num" style="font-size: 32px; line-height: 1">4,9</span><span>Tall · Bricolage</span></div>
+          <div class="kp-ty"><span style="font: 600 19px/1.2 var(--fb); letter-spacing: -.02em">Nye i nærheten</span><span>Seksjon 19/600</span></div>
+          <div class="kp-ty"><span class="t-title">Måke innkjørsel</span><span>Tittel 16/600</span></div>
+          <div class="kp-ty"><span class="t-body">Brødtekst for alle</span><span>Brød 15,5</span></div>
+          <div class="kp-ty"><span class="t-small mute">Nordre Ål · i morgen</span><span>Meta 14</span></div>
+          <div class="kp-ty"><span class="t-cap mute">Bildetekst</span><span>Liten 12,5</span></div>
+        </div>
+      </section>
+
+      <section class="kp-box" aria-labelledby="kp-b">
+        <h2 class="kp-h" id="kp-b">Knapper<code>.b · .ib</code></h2>
+        <div class="kp-row"><button class="b b-ink">Neste</button><button class="b b-white">Avbryt</button><button class="b b-fill">Mer</button></div>
+        <div class="kp-row"><button class="b b-ink b-sm">Gi tilbud</button><button class="b b-white b-sm">Avslå</button><button class="b b-dline b-sm">Slett</button><button class="tlink">Les mer</button></div>
+        <button class="b b-vipps b-full">Fortsett med Vipps</button>
+        <div style="background: #0A1740; border-radius: 18px; padding: 12px 12px 12px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px">
+          <span style="font: 400 13px/1.35 'Figtree', sans-serif; color: rgba(255,255,255,.78)">Lime bare på mørk flate</span>
+          <button class="b b-lime b-sm">Godta</button>
+        </div>
+        <div class="kp-row" style="gap: 12px">
+          <button class="ib card" aria-label="Varsler, nye"><i class="i i-bell"></i><span class="dot"></span></button>
+          <button class="ib card" aria-label="Kart"><i class="i i-map"></i></button>
+          <button class="ib fill" aria-label="Del"><i class="i i-share"></i></button>
+          <button class="ib fill" aria-label="Mer"><i class="i i-more"></i></button>
+          <button class="ib dark" aria-label="Lukk"><i class="i i-x"></i></button>
+        </div>
+      </section>
+
+      <section class="kp-box" aria-labelledby="kp-n">
+        <h2 class="kp-h" id="kp-n">Merknader<code>.note · .paynote · .toast</code></h2>
+        <div class="note"><i class="i i-info"></i><span><b>Snø i natt.</b> Husk strøing ved inngangen.</span></div>
+        <p class="paynote"><i class="i i-shield"></i>Pris og betaling avtales direkte mellom dere. MinNabo håndterer ikke betaling.</p>
+        <div class="toast" role="status" style="position: relative; left: auto; right: auto; bottom: auto; animation: none; box-shadow: none"><i class="i i-check"></i><span class="grow">Tilbudet er sendt</span><a href="Chat.dc.html">Åpne</a></div>
+      </section>
+    </div>
+
+    <!-- ============ column 2 ============ -->
+    <div class="kp-col">
+      <section class="kp-box" aria-labelledby="kp-v">
+        <h2 class="kp-h" id="kp-v">Søk og valg<code>.search · .seg · .chip · .tabs</code></h2>
+        <a href="Sok.dc.html" class="search" aria-label="Søk"><i class="i i-search"></i><span>Søk etter oppdrag</span><i class="i i-sliders" style="color: #63687A"></i></a>
+        <div class="search" style="cursor: text; padding-right: 4px"><i class="i i-search"></i><input type="text" value="Måke" aria-label="Søk"><button class="ib" aria-label="Tøm søket" style="color: #63687A"><i class="i i-x s18"></i></button></div>
+        <div class="seg" role="tablist" aria-label="Hva vil du se">
+          <button class="{{needCls}}" role="tab" aria-selected="{{needSel}}" onClick="{{showNeed}}">Trenger hjelp</button>
+          <button class="{{offerCls}}" role="tab" aria-selected="{{offerSel}}" onClick="{{showOffer}}">Tilbyr hjelp</button>
+        </div>
+        <div class="chips" style="padding: 0" aria-label="Kategorier">
+          <sc-for list="{{cats}}" as="c" hint-placeholder-count="4">
+            <button class="{{c.cls}}" onClick="{{c.pick}}" aria-pressed="{{c.on}}">{{c.label}}</button>
+          </sc-for>
+        </div>
+        <div class="tabs" style="padding: 0" role="tablist" aria-label="Avtaler">
+          <sc-for list="{{tabs}}" as="t" hint-placeholder-count="3">
+            <button class="{{t.cls}}" role="tab" aria-selected="{{t.on}}" onClick="{{t.pick}}">{{t.label}}</button>
+          </sc-for>
+        </div>
+      </section>
+
+      <section class="kp-box" aria-labelledby="kp-l">
+        <h2 class="kp-h" id="kp-l">Liste<code>.group · .li</code></h2>
+        <div>
+          <div class="sec" style="padding: 0"><h3 style="font: 600 19px/1.2 var(--fb); letter-spacing: -.02em">Nye i nærheten</h3><a href="SeAlle.dc.html">Se alle<i class="i i-right"></i></a></div>
+          <div class="group">
+            <sc-for list="{{list}}" as="l" hint-placeholder-count="3">
+              <div class="li">
+                <a class="li-link" href="Oppdragsdetaljer.dc.html" aria-label="{{l.title}}"></a>
+                <span class="th"><i class="i {{l.icon}}"></i></span>
+                <div class="lb">
+                  <span class="lt">{{l.title}}</span>
+                  <span class="lm">{{l.meta}}</span>
+                  <span class="t-small" style="font-weight: 600; margin-top: 2px">{{l.price}}</span>
+                </div>
+                <button class="{{l.saveCls}}" onClick="{{l.save}}" aria-label="{{l.saveLabel}}" aria-pressed="{{l.saved}}"><i class="i {{l.heart}}"></i></button>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </section>
+
+      <section class="kp-box" aria-labelledby="kp-q">
+        <h2 class="kp-h" id="kp-q">Snarveier<code>.quick · .qt</code></h2>
+        <div class="quick" style="padding: 0">
+          <a class="qt" href="MineAvtaler.dc.html"><span class="th s40"><i class="i i-cal"></i></span><span>Avtaler<small>I morgen 10:00</small></span></a>
+          <a class="qt" href="MineOppforinger.dc.html"><span class="th s40"><i class="i i-clip"></i></span><span>Oppføringer<small>3 nye tilbud</small></span></a>
+          <a class="qt" href="Lagrede.dc.html"><span class="th s40"><i class="i i-heart"></i></span><span>Lagrede<small>8 lagret</small></span></a>
+          <a class="qt" href="Naboskap.dc.html"><span class="th s40"><i class="i i-users"></i></span><span>Naboskap<small>Nordre Ål</small></span></a>
+        </div>
+      </section>
+
+      <section class="kp-box" aria-labelledby="kp-th">
+        <h2 class="kp-h" id="kp-th">Miniatyrer og avatarer<code>.th · .av</code></h2>
+        <div class="kp-row" style="gap: 10px; align-items: flex-end; flex-wrap: nowrap">
+          <span class="th s64"><i class="i i-snomaking"></i></span>
+          <span class="th s56"><i class="i i-flytting"></i></span>
+          <span class="th"><i class="i i-montering"></i></span>
+          <span class="th s40"><i class="i i-ved"></i></span>
+          <span class="th white"><i class="i i-data"></i></span>
+          <span class="th ink"><i class="i i-sparkle"></i></span>
+        </div>
+        <div class="kp-row" style="gap: 12px; align-items: flex-end">
+          <span class="av s56 av-me">MH</span>
+          <span class="av s48 av-a">KH<span class="vb"><i class="i i-check"></i></span></span>
+          <span class="av s44 av-b">JL<span class="on"></span></span>
+          <span class="av av-d">TL</span>
+          <span class="av av-f">SB</span>
+          <span class="av s32 av-g">NS</span>
+          <span class="av s32 av-e">GN</span>
+        </div>
+      </section>
+      <section class="kp-box" aria-labelledby="kp-g" style="min-height: 217px">
+        <h2 class="kp-h" id="kp-g">Status<code>.tag · .pill</code></h2>
+        <div class="kp-row" style="gap: 10px 18px"><span class="tag need">Trenger hjelp</span><span class="tag offer">Tilbyr hjelp</span><span class="tag urgent">Haster</span><span class="tag ok">Fullført</span><span class="tag warn">Venter på svar</span></div>
+        <div class="kp-row" style="gap: 8px"><span class="pill ok">Godtatt</span><span class="pill warn">Venter</span><span class="pill danger">Avlyst</span><span class="pill">Utkast</span><span class="pill ink">Ny</span></div>
+        <div class="kp-row" style="gap: 16px"><span class="badge">6</span><span class="vchk"><i class="i i-check"></i></span><span class="stars"><i class="i i-star"></i>4,9</span><span class="kp-sub">Maks én pille per kort</span></div>
+      </section>
+    </div>
+
+    <!-- ============ column 3 ============ -->
+    <div class="kp-col">
+      <section class="kp-box" aria-labelledby="kp-m">
+        <h2 class="kp-h" id="kp-m">Samtale<code>.cv · .bub</code></h2>
+        <div class="group">
+          <a class="cv unread" href="Chat.dc.html" style="padding: 12px 16px">
+            <span class="av s48 av-b">JL<span class="on"></span></span>
+            <span class="cb">
+              <span class="cn"><span>Jonas Lie</span><span class="ct">2 min</span></span>
+              <span class="cp">Jeg kan komme kl. 10 i morgen</span>
+            </span>
+            <span class="ud"></span>
+          </a>
+        </div>
+        <div class="msgs" style="padding: 0">
+          <span class="daysep" style="padding-top: 0">I dag</span>
+          <div class="msgrow"><span class="avsp"></span><div class="bub them f">Hei! Trenger du hjelp med måkingen?</div></div>
+          <div class="msgrow"><span class="av s28 av-b">JL</span><div class="bub them l">Jeg har egen spade.</div></div>
+          <div class="bub me f" style="margin-top: 8px">Ja, gjerne! Passer lørdag?</div>
+          <div class="bub me l">Kl. 10 er perfekt.</div>
+          <span class="rcpt">Sett</span>
+        </div>
+      </section>
+
+      <section class="kp-box" aria-labelledby="kp-p">
+        <h2 class="kp-h" id="kp-p">Innlegg<code>.post</code></h2>
+        <article class="post">
+          <div class="post-h"><span class="av av-e">GN</span><div><div class="pn">Grete Nilsen</div><div class="pm">Nordre Ål · 1 t</div></div></div>
+          <div class="post-b">Noen som vil låne snøfreseren vår i helga? Bare si fra.</div>
+          <div class="post-acts">
+            <button class="{{likeCls}}" onClick="{{like}}" aria-pressed="{{liked}}"><i class="i i-thumb"></i>{{likeLabel}}</button>
+            <button><i class="i i-comment"></i>Kommenter</button>
+            <button><i class="i i-share"></i>Del</button>
+          </div>
+        </article>
+      </section>
+
+      <section class="kp-box" aria-labelledby="kp-f">
+        <h2 class="kp-h" id="kp-f">Skjema<code>.inp · .tgl · .opt</code></h2>
+        <div class="fld"><label for="kp-in1">Tittel</label><input id="kp-in1" class="inp" value="Måke innkjørsel"></div>
+        <div class="fld"><label for="kp-in2">Pris</label><div class="inwrap"><input id="kp-in2" class="inp bad" value="ca"><span class="suf">kr</span></div><span class="err"><i class="i i-alert s16"></i>Skriv et beløp i hele kroner.</span></div>
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px"><span class="t-title" id="kp-tl">Varsle meg</span><button class="{{tglCls}}" onClick="{{flip}}" aria-label="Varsle meg" aria-pressed="{{tglOn}}"></button></div>
+        <div class="col gap8">
+          <sc-for list="{{opts}}" as="o" hint-placeholder-count="2">
+            <button class="{{o.cls}}" onClick="{{o.pick}}" aria-pressed="{{o.on}}"><span class="{{o.rad}}"></span><span class="ob"><b>{{o.name}}</b><span>{{o.desc}}</span></span></button>
+          </sc-for>
+        </div>
+      </section>
+
+
+      <section class="kp-box" aria-labelledby="kp-a">
+        <h2 class="kp-h" id="kp-a">Handlingslinje og meny<code>.actionbar · .tabbar</code></h2>
+        <div class="kp-frame" style="height: 88px; box-shadow: 0 1px 2px rgba(10,23,64,.05)">
+          <div class="actionbar" style="padding: 12px 20px 24px">
+            <div class="ab-l"><b>ca. 400 kr</b><span>Avtales direkte</span></div>
+            <a class="b b-ink" href="Oppdragsdetaljer.dc.html">Gi tilbud</a>
+          </div>
+        </div>
+        <div style="position: relative; height: 98px">
+          <nav class="tabbar" aria-label="Eksempel på hovedmeny" style="left: -14px; right: -14px; bottom: 14px">
+            <a href="Hjem.dc.html" class="on" aria-current="page"><span class="ti"><i class="i i-home"></i></span>Hjem</a>
+            <a href="Fellesskap.dc.html"><span class="ti"><i class="i i-users"></i></span>Fellesskap</a>
+            <a href="LeggUtValg.dc.html" aria-label="Legg ut"><span class="plus"><i class="i i-plus"></i></span></a>
+            <a href="Meldinger.dc.html" aria-label="Meldinger, 6 uleste"><span class="ti"><i class="i i-msg"></i><b class="bd">6</b></span>Meldinger</a>
+            <a href="Meg.dc.html"><span class="ti"><span class="me">MH</span></span>Meg</a>
+          </nav>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1865}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { kind: 'need', cat: 'alle', tab: 0, tgl: true, opt: 1, like: false, saved: { n2: true } }; }
+  renderVals() {
+    const s = this.state, need = s.kind === 'need';
+    const C = [['alle', 'Alle'], ['snomaking', 'Snømåking'], ['hage', 'Hage'], ['flytting', 'Flytting']];
+    const T = ['Kommende', 'Pågår', 'Fullført'];
+    const O = [['Bare min kommune', 'Kun Lillehammer'], ['Nabokommuner', 'Lillehammer og kommunene rundt']];
+    const L = [
+      { id: 'n1', icon: 'i-snomaking', title: 'Måke innkjørsel før kl. 7', meta: 'Nordre Ål · i morgen', price: 'ca. 400 kr' },
+      { id: 'n2', icon: 'i-montering', title: 'Montere IKEA-skap', meta: 'Søre Ål · i dag etter 16', price: 'ca. 500 kr' },
+      { id: 'n3', icon: 'i-ved', title: 'Bære inn ved til boden', meta: 'Fåberg · lør 26. des', price: 'ca. 300 kr' },
+    ];
+    return {
+      needCls: need ? 'on' : '', offerCls: need ? '' : 'on', needSel: need ? 'true' : 'false', offerSel: need ? 'false' : 'true',
+      showNeed: () => this.setState({ kind: 'need' }), showOffer: () => this.setState({ kind: 'offer' }),
+      cats: C.map(([id, label]) => ({ label, on: s.cat === id ? 'true' : 'false', cls: s.cat === id ? 'chip on' : 'chip', pick: () => this.setState({ cat: id }) })),
+      tabs: T.map((label, i) => ({ label, on: s.tab === i ? 'true' : 'false', cls: s.tab === i ? 'on' : '', pick: () => this.setState({ tab: i }) })),
+      list: L.map((l) => {
+        const on = !!s.saved[l.id];
+        return { ...l, saved: on ? 'true' : 'false', saveCls: on ? 'save on' : 'save', heart: on ? 'i-heartf' : 'i-heart', saveLabel: on ? 'Fjern fra lagrede' : 'Lagre',
+          save: () => this.setState({ saved: { ...s.saved, [l.id]: !on } }) };
+      }),
+      tglCls: s.tgl ? 'tgl on' : 'tgl', tglOn: s.tgl ? 'true' : 'false', flip: () => this.setState({ tgl: !s.tgl }),
+      opts: O.map(([name, desc], i) => ({ name, desc, on: s.opt === i ? 'true' : 'false', cls: s.opt === i ? 'opt on' : 'opt', rad: s.opt === i ? 'rad on' : 'rad', pick: () => this.setState({ opt: i }) })),
+      likeCls: s.like ? 'on' : '', liked: s.like ? 'true' : 'false', likeLabel: s.like ? 'Likt' : 'Liker', like: () => this.setState({ like: !s.like }),
+    };
+  }
+}
+</script>
+</body>
+</html>
