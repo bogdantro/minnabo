@@ -1,5 +1,6 @@
 import { useMemo, useState, type ReactNode } from 'react';
-import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { pullRefreshControl, usePullRefresh } from '@/components/ui/PullRefresh';
 import { useRouter } from 'expo-router';
 import type { AgendaItem } from '@/domain/types';
 import { categoryArtId } from '@/domain/categories';
@@ -51,7 +52,7 @@ function isoWeek(d: Date): number {
   return Math.ceil(((t.getTime() - y0.getTime()) / 86_400_000 + 1) / 7);
 }
 
-/** "Omtrent 3 timer" → "ca. 3 t" (fits the 58 px time column). */
+/** "Omtrent 3 timer" → "ca. 3 t" (fits the 70 px time column). */
 function compactDuration(textValue?: string): string | null {
   if (!textValue) return null;
   const m = /(\d+(?:[.,]\d+)?)(?:\s*[–-]\s*(\d+))?\s*(?:t\b|timer|time)/i.exec(textValue);
@@ -71,12 +72,16 @@ export function MineAvtalerScreen() {
   const { userId } = useSession();
   const me = useProfile(userId ?? '');
   const { data, isLoading, isError, isFetching, refetch } = useMyAgreements();
+  // the spinner only while pulling: a background refetch drew it over the screen on Android (2026-11-18)
+  const pull = usePullRefresh();
   const [seg, setSeg] = useState<Seg>('up');
   const [day, setDay] = useState<string | null>(null);
 
   const all = useMemo(() => (data ?? []).map((a) => ({ a, at: agreedDate(a) })), [data]);
+  // A day that has passed without both confirming stays here as «Passert» (first in the list, it still needs
+  // «Fullfør»): it used to drop out of both tabs, so an avtale counted elsewhere was nowhere to be found.
   const upcoming = all
-    .filter(({ a, at }) => !a.fullyCompleted && !a.cancelled && (!at || daysUntil(at) >= 0))
+    .filter(({ a }) => !a.fullyCompleted && !a.cancelled)
     .sort((x, y) => (x.at?.getTime() ?? Infinity) - (y.at?.getTime() ?? Infinity));
   const done = all.filter(({ a }) => a.fullyCompleted).sort((x, y) => Date.parse(y.a.agreedAt) - Date.parse(x.a.agreedAt));
   const cancelled = all.filter(({ a }) => a.cancelled && !a.fullyCompleted);
@@ -154,7 +159,7 @@ export function MineAvtalerScreen() {
         />
       }
       scrollProps={{
-        refreshControl: <RefreshControl refreshing={isFetching && !isLoading} onRefresh={() => refetch()} tintColor={colors.limeDeep} />,
+        refreshControl: pullRefreshControl(pull),
       }}
     >
       <FadeUp style={[styles.px, styles.mt4]}>
@@ -316,7 +321,7 @@ export function MineAvtalerScreen() {
 
           {done.length === 0 && cancelled.length === 0 ? (
             <ScaleIn style={styles.mt20}>
-              <EmptyCard icon="checks" title={nb.agenda.emptyDone} sub={nb.agenda.reviewTip} />
+              <EmptyCard icon="checks" title={nb.agenda.emptyDone} sub={nb.agenda.emptyDoneSub} />
             </ScaleIn>
           ) : (
             <FadeUp delay={250} style={[styles.tip, shadow.card]}>
@@ -389,7 +394,10 @@ function AgendaCard({ item, at }: { item: AgendaItem; at: Date | null }) {
       style={({ pressed }) => [styles.acard, shadow.card, pressed && styles.cardPressed]}
     >
       <View style={[styles.tcol, helper ? styles.tcolL : styles.tcolC]}>
-        <Text style={[text.num, styles.f20]}>{time}</Text>
+        {/* shrinks to fit: a small phone with large text cut it to «18:…» (2026-11-18) */}
+        <Text style={[text.num, styles.f20]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} testID="avtale-time">
+          {time}
+        </Text>
         {compactDuration(item.durationText ?? listing?.task?.durationText) ? (
           <Text style={text.meta}>{compactDuration(item.durationText ?? listing?.task?.durationText)}</Text>
         ) : null}
@@ -512,7 +520,8 @@ const styles = StyleSheet.create({
     borderColor: colors.hairline,
     alignItems: 'center',
   },
-  tcol: { width: 58, alignSelf: 'stretch', gap: 4, paddingRight: 12, borderRightWidth: 3 },
+  // 70: at 58 a time like «22:28» broke over two lines (2026-11-17)
+  tcol: { width: 70, alignSelf: 'stretch', gap: 4, paddingRight: 12, borderRightWidth: 3 },
   tcolL: { borderRightColor: colors.todayBorder },
   tcolC: { borderRightColor: colors.cyan },
   acardBody: { flex: 1, minWidth: 0, gap: 7 },

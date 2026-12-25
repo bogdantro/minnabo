@@ -355,7 +355,7 @@ const styles = StyleSheet.create({
   ackOn: { borderColor: colors.ink, backgroundColor: colors.footTint },
   ackErr: { borderColor: colors.danger },
   ackText: { flex: 1, fontFamily: text.bodySemi.fontFamily, fontSize: 14.5, lineHeight: 20, color: colors.ink },
-  labelRow: { flexDirection: 'row', alignItems: 'baseline', gap: 8, marginTop: 18, marginBottom: 10 },
+  labelRow: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 8, rowGap: 2, alignItems: 'baseline', gap: 8, marginTop: 18, marginBottom: 10 },
   wrapRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   actions: { flexDirection: 'row', gap: 10, marginTop: 24 },
   grow1: { flexGrow: 1, flexBasis: 'auto' },

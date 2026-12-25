@@ -249,3 +249,11 @@ test('Rediger profil never fills in a kommune the person did not choose', async 
   expect(update.mock.calls[0][0]).not.toHaveProperty('municipality', 'Lillehammer');
   expect(update.mock.calls[0][0].municipality).toBeUndefined();
 });
+
+test('the verification tiles keep their words whole with large text (three across split «Bekrefte / t», 2026-11-19)', async () => {
+  await renderWithProviders(<ProfileScreen />);
+  const ok = (await screen.findAllByText('Bekreftet'))[0];
+  expect(ok.props.maxFontSizeMultiplier).toBe(1);
+  expect(ok.props.numberOfLines).toBe(1);
+  expect(screen.getAllByText('Vipps-ID')[0].props.maxFontSizeMultiplier).toBe(1);
+});

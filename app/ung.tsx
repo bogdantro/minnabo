@@ -5,6 +5,8 @@ import { useSession } from '@/auth/session';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { useConsentRecords } from '@/api/queries';
 import { tokens } from '@/theme';
+import { ErrorState } from '@/components/ui';
+import { StartupWait } from '@/components/StartupWait';
 
 /**
  * The youth app. Only for youth accounts, and only after the Ungdomskonto
@@ -18,11 +20,19 @@ export default function UngRoute() {
 
   if (status === 'loading') return blank;
   if (status === 'anon') return <Redirect href="/velkommen" />;
-  if (!me.accountReady) return blank;
+  if (!me.accountReady) return <StartupWait />;
   if (!me.isYouth) return <Redirect href="/" />;
-  if (consents.isLoading) return blank;
+  if (consents.isLoading) return <StartupWait onRetry={() => void consents.refetch()} />;
+  // A failed lookup never skips the Ungdomskonto consents: ask to try again instead.
+  // Saved answers (from the cache) still count, so a known youth isn't stopped offline.
+  if (consents.isError && !consents.data) {
+    return (
+      <View style={{ flex: 1, backgroundColor: tokens.color.bg }}>
+        <ErrorState onRetry={() => void consents.refetch()} retrying={consents.isFetching} />
+      </View>
+    );
+  }
   const consented = (consents.data ?? []).some((c) => c.terms && c.privacy && c.age);
-  // a failed lookup must not lock the person out – the consent screen is only skipped on error
-  if (!consented && !consents.isError) return <Redirect href="/ungdomskonto" />;
+  if (!consented) return <Redirect href="/ungdomskonto" />;
   return <YouthAppScreen />;
 }

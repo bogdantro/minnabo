@@ -396,7 +396,7 @@ const styles = StyleSheet.create({
   exportCard: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16, backgroundColor: colors.limeTint },
   exportIcon: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' },
   exportTitle: { fontFamily: fonts.bodyBold, fontSize: 15.5, color: colors.ink, marginBottom: 3 },
-  labelRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 10 },
+  labelRow: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 8, rowGap: 2, justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 10 },
   opt: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 13, paddingHorizontal: 14, borderRadius: radius.option, borderWidth: 1.5, borderColor: colors.line, backgroundColor: colors.white },
   optOn: { borderColor: colors.ink, ...shadow.selected },
   optText: { flex: 1, fontFamily: fonts.bodySemi, fontSize: 15, color: colors.ink },

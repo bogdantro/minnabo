@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { fireEvent, screen, userEvent, waitFor } from '@testing-library/react-native';
 import { Linking } from 'react-native';
 import { ChatScreen } from '@/screens/ChatScreen';
 import { InnboksScreen } from '@/screens/InnboksScreen';
@@ -82,6 +82,23 @@ test('typing an address before an avtale gives a warning, after an avtale it doe
   await renderWithProviders(<Composer {...props} hasAgreement />);
   await fireEvent.changeText(screen.getByPlaceholderText(/./), 'Jeg bor i Storgata 12');
   expect(screen.queryByText(/Du deler adressen/)).toBeNull();
+});
+
+// Bug: the long-press sat on a wrapper around the chip, but the chip takes the touch itself,
+// so on a phone holding a saved reply never removed it. userEvent goes through the touch
+// responder like a phone does (fireEvent would have handed the press to the wrapper).
+test('holding a saved quick reply removes it; tapping still sends it', async () => {
+  const onRemoveReply = jest.fn();
+  const onSend = jest.fn();
+  const user = userEvent.setup();
+  await renderWithProviders(
+    <Composer first="Emma" onSend={onSend} onAttach={() => undefined} replies={[]} myReplies={['Kommer om ti minutter']} onRemoveReply={onRemoveReply} />,
+  );
+  const chip = screen.getByLabelText(`${nb.innboks.chat.myReplies}: Kommer om ti minutter`);
+  await user.longPress(chip);
+  expect(onRemoveReply).toHaveBeenCalledWith('Kommer om ti minutter');
+  await user.press(chip);
+  expect(onSend).toHaveBeenCalledWith('Kommer om ti minutter');
 });
 
 test('Innboks: «Mine oppdrag» and «Jeg hjelper» split the conversations', async () => {

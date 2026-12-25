@@ -11,6 +11,7 @@ import { Icon, type IconName } from './Icon';
 import { Pill } from './Pill';
 import { PressableScale } from './PressableScale';
 import { ReliableLine, Stars, VerifiedIcon } from './Badges';
+import nb from '@/i18n/nb';
 
 export type ListingCardProps = {
   title: string;
@@ -47,8 +48,8 @@ export type ListingCardProps = {
   online?: boolean;
   saved?: boolean;
   /**
-   * Marketplace look: a real photo runs across the top of the card instead of sitting in the thumb.
-   * Ignored without a photo (category art stays a thumb, so cards without photos stay compact).
+   * Kept for callers; every card now has the marketplace look (asked 2026-11-17: «all oppdrag must look
+   * like this, even if there is no picture»). Without a photo the category art fills the top.
    */
   photoTop?: boolean;
   /** Omit to hide the heart. */
@@ -163,7 +164,8 @@ export function ListingCard({
     .filter(Boolean)
     .join(', ');
 
-  const wide = photoTop && !!photoUri && !compact;
+  // every oppdrag card has the photo across the top; only «Kompakt liste» keeps the small thumb
+  const wide = !compact;
 
   const badges =
     statusBadge || kind || urgent || extraBadge ? (
@@ -173,7 +175,7 @@ export function ListingCard({
         ) : (
           <Pill label={kind === 'offer' ? 'Tilbyr hjelp' : 'Trenger hjelp'} tone={kind} dot />
         )}
-        {urgent ? <Pill label="Haster" icon="zap" tone="warn" /> : null}
+        {urgent ? <Pill label={nb.badge.urgent} icon="zap" tone="warn" /> : null}
         {extraBadge ? <Pill label={extraBadge.label} icon={extraBadge.icon} tone="neutral" /> : null}
         {/* without a person on top, the age stays at the end of the pills */}
         {posted && !ownerName ? (
@@ -197,7 +199,7 @@ export function ListingCard({
           {verified ? (
             <View style={styles.vmini}>
               <VerifiedIcon size={14} />
-              <Text style={[text.verified, { fontSize: 12, color: colors.verified }]}>Verifisert</Text>
+              <Text style={[text.verified, { fontSize: 12, color: colors.verified }]}>{nb.badge.verified}</Text>
             </View>
           ) : null}
         </View>
@@ -284,7 +286,7 @@ const styles = StyleSheet.create({
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 2 },
   tag: { flexDirection: 'row', alignItems: 'center', gap: 4, height: 24, paddingHorizontal: 8, borderRadius: 12, backgroundColor: colors.surface2, maxWidth: '100%' },
   // flexShrink lets a long tag end in «…» instead of being cut off at the card's edge
-  tagText: { fontFamily: text.metaBold.fontFamily, fontSize: 12, color: colors.ink2, flexShrink: 1 },
+  tagText: { fontFamily: text.metaBold.fontFamily, fontSize: 12, color: colors.ink2, flexShrink: 1, minWidth: 0 },
   card: {
     backgroundColor: colors.surface,
     borderRadius: radius.listingCard,

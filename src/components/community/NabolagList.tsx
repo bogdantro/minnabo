@@ -220,7 +220,8 @@ function NabolagRow({ n, share, popular, onToggle }: { n: NabolagSummary; share:
       </View>
       <View style={styles.body}>
         <View style={styles.nameRow}>
-          <Text style={styles.name} numberOfLines={1}>
+          {/* one line that shrinks: place names are one long word, and two lines split them («Jørstadmoe / n», 2026-11-19) */}
+          <Text style={styles.name} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
             {n.place}
           </Text>
           {popular ? (
@@ -273,7 +274,7 @@ const styles = StyleSheet.create({
   suggestTitle: { fontFamily: fonts.bodyBold, fontSize: 15.5, color: colors.ink },
   tools: { gap: 10, marginBottom: 12 },
   search: { height: 46, borderRadius: radius.pill, backgroundColor: colors.white, borderWidth: 1, borderColor: colors.line, flexDirection: 'row', alignItems: 'center', gap: 10, paddingLeft: 16, paddingRight: 5 },
-  searchInput: { flex: 1, height: '100%', fontSize: 15.5 },
+  searchInput: { flex: 1, minWidth: 0, height: '100%', fontSize: 15.5 },
   searchClr: { width: 38, height: 38, borderRadius: 19, backgroundColor: colors.line2, alignItems: 'center', justifyContent: 'center' },
   list: { gap: 10 },
   none: { textAlign: 'center', paddingVertical: 18 },
@@ -285,7 +286,8 @@ const styles = StyleSheet.create({
   disc: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.neutralPill, alignItems: 'center', justifyContent: 'center' },
   discOn: { backgroundColor: colors.limeTint },
   body: { flex: 1, minWidth: 0, gap: 3 },
-  nameRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  // wraps: with large text the «Mest aktive» badge squeezed the name down to «…» (2026-11-18)
+  nameRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6 },
   name: { flexShrink: 1, fontFamily: fonts.bodyBold, fontSize: 16, color: colors.ink },
   popular: { flexDirection: 'row', alignItems: 'center', gap: 3, height: 20, paddingHorizontal: 7, borderRadius: radius.pill, backgroundColor: colors.warnTint },
   popularText: { fontFamily: fonts.bodyBold, fontSize: 10.5, color: colors.warn },

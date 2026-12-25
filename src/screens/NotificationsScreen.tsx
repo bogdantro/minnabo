@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
 import {
   Pressable,
-  RefreshControl,
   StyleSheet,
   Text,
   View,
 } from "react-native";
 import { useRouter } from "expo-router";
+import { pullRefreshControl, usePullRefresh } from '@/components/ui/PullRefresh';
 import Animated, {
   interpolateColor,
   useAnimatedStyle,
@@ -106,6 +106,8 @@ const timeOf = (iso: string) =>
 export function NotificationsScreen() {
   const router = useRouter();
   const { data, isLoading, isError, isFetching, refetch } = useNotifications();
+  // the spinner only while pulling: a background refetch drew it over the screen on Android (2026-11-18)
+  const pull = usePullRefresh();
   const markAll = useMarkAllNotificationsRead();
   const markOne = useMarkNotificationRead();
   const [filter, setFilter] = useState<Filter>("all");
@@ -177,13 +179,7 @@ export function NotificationsScreen() {
           }
         />
       }
-      refreshControl={
-        <RefreshControl
-          refreshing={isFetching && !isLoading}
-          onRefresh={() => refetch()}
-          tintColor={colors.limeDeep}
-        />
-      }
+      refreshControl={pullRefreshControl(pull)}
       listHeader={
         <View>
             <FadeUp style={styles.sumbar}>
@@ -526,14 +522,15 @@ const styles = StyleSheet.create({
     height: 1,
     backgroundColor: colors.line2,
   },
+  // a little in from the edge, fully rounded: flush on the left it stuck out where the card's corner curves
+  // (2026-11-17)
   bar: {
     position: "absolute",
-    left: 0,
-    top: 14,
-    bottom: 14,
+    left: 5,
+    top: 16,
+    bottom: 16,
     width: 3,
-    borderTopRightRadius: 3,
-    borderBottomRightRadius: 3,
+    borderRadius: 2,
     backgroundColor: colors.cyan,
   },
   nic: {

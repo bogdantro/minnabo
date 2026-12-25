@@ -60,7 +60,7 @@ export function ImageViewer({
 }) {
   const list = images ?? (uri ? [uri] : []);
   return (
-    <Modal visible={list.length > 0} transparent animationType="none" statusBarTranslucent onRequestClose={onClose}>
+    <Modal visible={list.length > 0} transparent animationType="none" statusBarTranslucent navigationBarTranslucent onRequestClose={onClose}>
       <StatusBar style="light" />
       {/* a Modal is outside the app's root view, so gestures need their own root here */}
       <GestureHandlerRootView style={styles.flex}>

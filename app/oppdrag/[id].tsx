@@ -9,13 +9,13 @@ import { OfferDetailScreen } from '@/screens/OfferDetailScreen';
 export default function ListingDetailRoute() {
   const { id, tips } = useLocalSearchParams<{ id: string; tips?: string }>();
   const router = useRouter();
-  const { data: listing, isLoading, isError, refetch } = useListing(id ?? '');
+  const { data: listing, isLoading, isError, isPaused, refetch } = useListing(id ?? '');
 
   const goBack = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
   // Closed (by the owner, or by MinNabo on the website): a calm "avsluttet", never an error.
   if (listing && listing.status === 'REMOVED') {
-    return <FallbackScreen status="empty" emptyText={nb.moderation.closed} title="Oppdrag" />;
+    return <FallbackScreen status="empty" emptyText={nb.moderation.closed} title={nb.state.listingTitle} />;
   }
 
   if (listing && listing.type === 'TASK_REQUEST') {
@@ -26,16 +26,18 @@ export default function ListingDetailRoute() {
     return <OfferDetailScreen listing={listing} onBack={goBack} />;
   }
 
+  // offline with nothing saved the query waits (paused) – that is not "not found"
   let status: ScreenStatus = 'loading';
   if (isError) status = 'error';
-  else if (!isLoading || listing) status = 'empty';
+  else if (isPaused) status = 'offline';
+  else if (!isLoading) status = 'empty';
 
   return (
     <FallbackScreen
       status={status}
       onRetry={() => refetch()}
-      emptyText="Fant ikke oppføringen."
-      title="Oppdrag"
+      emptyText={nb.state.listingNotFound}
+      title={nb.state.listingTitle}
     />
   );
 }

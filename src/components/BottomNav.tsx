@@ -42,7 +42,8 @@ export function NavItem({
   icon: IconKey;
   active: boolean;
   badge?: number;
-  /** new tilbud (0109): a lime dot apart from the count of messages */
+  /** new tilbud (0109): only read out. The lime dot next to the red count looked like a glitch (2026-11-17);
+   *  Innboks itself shows «Trenger deg nå · N tilbud å svare på». */
   offers?: number;
   onPress: () => void;
 }) {
@@ -55,10 +56,15 @@ export function NavItem({
       style={styles.item}
       onPress={onPress}
     >
-      <View style={[styles.ni, active && styles.niOn]} testID={active ? 'nav-active-bubble' : undefined}>
-        <Icon name={icon} size={sizes.navIcon} color={fg} />
+      <View style={styles.ni}>
+        {/* its own view, mounted when the tab turns active: Android dropped the round corners when the
+            background was added to the existing view, and the circle became a square (2026-11-18) */}
+        {active ? <View style={styles.niOn} testID="nav-active-bubble" /> : null}
+        {/* its own box after the circle: on the web and in Safari an absolute view paints above a bare icon (2026-11-19) */}
+        <View testID="nav-icon">
+          <Icon name={icon} size={sizes.navIcon} color={fg} />
+        </View>
         {badge > 0 ? <CountBadge count={badge} style={styles.count} /> : null}
-        {offers > 0 ? <View style={styles.offerDot} testID="nav-offer-dot" /> : null}
       </View>
       <Text style={[text.tabLabel, { color: fg }]} maxFontSizeMultiplier={1.2}>
         {label}
@@ -115,7 +121,7 @@ export function NavFrame({ children }: { children: ReactNode }) {
   return (
     <View
       accessibilityRole="tablist"
-      accessibilityLabel="Hovedmeny"
+      accessibilityLabel={nb.a11y.mainMenu}
       style={[styles.nav, shadow.nav, { bottom: sizes.navBottom + insets.bottom }]}
     >
       <View style={styles.bg} pointerEvents="none">
@@ -210,7 +216,6 @@ export function BottomNav({
 }
 
 const styles = StyleSheet.create({
-  offerDot: { position: 'absolute', left: -2, top: -2, width: 12, height: 12, borderRadius: 6, backgroundColor: colors.lime, borderWidth: 2, borderColor: colors.ink },
   tipWrap: { position: 'absolute', left: 16, right: 16, zIndex: 40 },
   nav: {
     position: 'absolute',
@@ -238,7 +243,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  niOn: { backgroundColor: colors.limeTint },
+  niOn: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    width: sizes.navItemCircle,
+    height: sizes.navItemCircle,
+    borderRadius: sizes.navItemCircle / 2,
+    flexShrink: 0,
+    backgroundColor: colors.limeTint,
+  },
   count: { position: 'absolute', top: -4, right: -6 },
   // «Legg ut» under the button (asked 2026-11-03); label (11) + gap (5) take the place of the old 16 px bottom padding,
   // so the button stays as raised as before.

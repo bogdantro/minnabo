@@ -86,6 +86,6 @@ const styles = StyleSheet.create({
   title: { fontSize: 29, lineHeight: 33, letterSpacing: -0.6 },
   lead: { color: colors.ink2 },
   body: { paddingHorizontal: screenPadding, paddingTop: 18, paddingBottom: 40, gap: 12 },
-  labelRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 10 },
+  labelRow: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 8, rowGap: 2, alignItems: 'center', justifyContent: 'space-between', marginTop: 10 },
   label: { fontFamily: fonts.display, fontSize: 18, lineHeight: 23, color: colors.ink },
 });

@@ -173,7 +173,8 @@ export function LocationSheet({ visible, onClose, kommune, reach, onApply }: Loc
               }}
               style={({ pressed }) => [styles.tile, comes && styles.tileAlong, on && styles.tileOn, pressed && styles.pressed]}
             >
-              <Text style={[styles.tileText, on && styles.tileTextOn]} numberOfLines={1}>
+              {/* shrinks to fit: with large text the chosen kommune read «Lillehamm…» (2026-11-18) */}
+              <Text style={[styles.tileText, on && styles.tileTextOn]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
                 {k}
               </Text>
               {on ? (

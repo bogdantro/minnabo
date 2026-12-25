@@ -70,6 +70,21 @@ describe('Sesongsjekk', () => {
     expect(safePush).toHaveBeenCalledWith(`/legg-ut?kategori=${first.category}&tittel=${encodeURIComponent(first.title)}`);
   });
 
+  test('with large text the «Få hjelp» button moves below instead of squeezing the task into a word-splitting column (2026-11-18)', async () => {
+    const { StyleSheet } = jest.requireActual('react-native');
+    await renderWithProviders(<SeasonScreen />);
+    const first = SEASON_TASKS[seasonOf(new Date())][0];
+    const title = await screen.findByText(first.title);
+    let col = title.parent;
+    while (col && StyleSheet.flatten(col.props.style)?.flex !== 1 && !StyleSheet.flatten(col.props.style)?.minWidth) col = col.parent;
+    // big enough that words aren't split, small enough that «Få hjelp» stays on the right of an iPhone SE at normal text
+    expect(StyleSheet.flatten(col?.props.style).minWidth).toBeGreaterThanOrEqual(90);
+    expect(StyleSheet.flatten(col?.props.style).minWidth).toBeLessThanOrEqual(110);
+    let row = col?.parent;
+    while (row && StyleSheet.flatten(row.props.style)?.flexDirection !== 'row') row = row.parent;
+    expect(StyleSheet.flatten(row?.props.style).flexWrap).toBe('wrap');
+  });
+
   test('the seasons follow the months', () => {
     expect(seasonOf(new Date(2026, 3, 1))).toBe('VAR');
     expect(seasonOf(new Date(2026, 6, 1))).toBe('SOMMER');
@@ -94,6 +109,15 @@ describe('Lag og foreninger', () => {
     noticeboardStore._patch(noticeboardStore.list()[0].id, { organisationId: 'org-lil-il' });
     await renderWithProviders(<OrganisationsScreen />);
     expect(await screen.findByText(/Neste arrangement: Klubbkveld/)).toBeTruthy();
+  });
+
+  test('the vote count moves to the next line instead of breaking as «12 s / tem / mer» (large text, 2026-11-18)', async () => {
+    const { StyleSheet } = jest.requireActual('react-native');
+    await renderWithProviders(<OrganisationsScreen />);
+    const count = (await screen.findAllByText(/stemmer?$/))[0];
+    const s = StyleSheet.flatten(count.props.style);
+    expect(s.flex).toBeUndefined();
+    expect(s.flexGrow).toBe(1);
   });
 });
 

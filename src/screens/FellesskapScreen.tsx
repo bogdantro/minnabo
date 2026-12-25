@@ -17,7 +17,7 @@ import { MAX_NABOLAG } from '@/domain/nabolag';
 import { MyNabolagCards } from '@/components/community/MyNabolagCards';
 import { CommunityLinkCard } from '@/components/community/CommunityLinkCard';
 import { EVENT_ICON, NOTICE_STYLE, eventTypeOf, noticeType } from '@/components/community/noticeKinds';
-import { postedAgo } from '@/lib/datetime';
+import { postedAgo, quarterLabel } from '@/lib/datetime';
 import type { Donation, NoticeboardPost, Partner } from '@/domain/types';
 import { categoryBySlug } from '@/domain/categories';
 import { formatPrice, nok } from '@/domain/price';
@@ -670,7 +670,7 @@ export function FellesskapScreen() {
                   iconBg={DON_TONES[i % DON_TONES.length].bg}
                   iconColor={DON_TONES[i % DON_TONES.length].fg}
                   title={d.recipient}
-                  subtitle={d.storyTitle ? `${d.period} · ${nb.felles.support.story}` : d.period}
+                  subtitle={d.storyTitle ? `${quarterLabel(d.period)} · ${nb.felles.support.story}` : quarterLabel(d.period)}
                   onPress={d.storyTitle ? () => setStory(d) : undefined}
                   right={
                     <View style={styles.donRight}>

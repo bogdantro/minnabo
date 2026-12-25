@@ -89,3 +89,9 @@ test('Be om hjelp igjen on a finished job sends the oppdrag to the same helper',
   // a finished job can't be moved
   expect(screen.queryByText('Foreslå nytt tidspunkt')).toBeNull();
 });
+
+test('the progress step names grow only a little with large text, so «Jobbdag» is not split («Jobbda / g», 2026-11-18)', async () => {
+  await renderWithProviders(<AvtaleSammendragScreen proposalId={ID} />);
+  const label = await screen.findByText('Jobbdag');
+  expect(label.props.maxFontSizeMultiplier).toBeLessThanOrEqual(1.15);
+});

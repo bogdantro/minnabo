@@ -183,8 +183,12 @@ function NewProjectSheet({ visible, onClose, kommune }: { visible: boolean; onCl
       <View style={styles.kinds} accessibilityRole="radiogroup">
         {(['PROJECT', 'PROPOSAL'] as ProjectKind[]).map((k) => (
           <OptionCard key={k} selected={kind === k} onPress={() => setKind(k)} accessibilityLabel={nb.felles.projects.kinds[k]} style={styles.flex}>
-            <Text style={styles.kindTitle}>{nb.felles.projects.kinds[k]}</Text>
-            <Text style={text.hint}>{nb.felles.projects.kindSub[k]}</Text>
+            {/* title over the explanation: side by side (OptionCard is a row) each got half the tile, and the
+                explanation ran over six lines (2026-11-18) */}
+            <View style={styles.kindText}>
+              <Text style={styles.kindTitle}>{nb.felles.projects.kinds[k]}</Text>
+              <Text style={text.hint}>{nb.felles.projects.kindSub[k]}</Text>
+            </View>
           </OptionCard>
         ))}
       </View>
@@ -231,5 +235,6 @@ const styles = StyleSheet.create({
   nameRow: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44 },
   ownerRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 16, paddingTop: 6, borderTopWidth: 1, borderTopColor: colors.line2 },
   kinds: { flexDirection: 'row', gap: 10 },
+  kindText: { flex: 1, minWidth: 0, gap: 2 },
   kindTitle: { fontFamily: fonts.bodyBold, fontSize: 14.5, color: colors.ink, marginBottom: 2 },
 });

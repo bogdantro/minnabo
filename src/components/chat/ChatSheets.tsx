@@ -24,6 +24,8 @@ import {
 
 /* ---------- Del i samtalen ---------- */
 
+const TILE_GAP = 10;
+
 export function ShareSheet({
   visible,
   onClose,
@@ -50,6 +52,10 @@ export function ShareSheet({
   onPlace: () => void;
   onOffer: () => void;
 }) {
+  // Three a row from the measured width: a fixed 31.5 % plus the two 10 px gaps was wider than the row on most
+  // phones, so it wrapped to two with a hole on the right – and to three on wider ones (2026-11-17).
+  const [rowW, setRowW] = useState(0);
+  const tileW = rowW ? Math.floor((rowW - 2 * TILE_GAP) / 3) : undefined;
   // "Del sted" is always there, but locked until a tilbud is accepted (rule: no exact address before an avtale)
   const lockedPlace = () => toast.info(nb.chat.placeLocked, { icon: 'lock', bottom: 150 });
   const tiles: { key: string; label: string; icon: IconKey; bg: string; fg: string; onPress: () => void; locked?: boolean }[] = [
@@ -62,10 +68,11 @@ export function ShareSheet({
     ...extra,
   ];
   return (
-    <Sheet visible={visible} onClose={onClose} title={nb.chat.shareTitle} titleSize="h2">
-      <View style={styles.atiles}>
+    // scroll: with ten tiles and «Send tilbud» the sheet is taller than a small phone (it was cut off)
+    <Sheet visible={visible} onClose={onClose} title={nb.chat.shareTitle} titleSize="h2" scroll>
+      <View style={styles.atiles} onLayout={(e) => setRowW(e.nativeEvent.layout.width)}>
         {tiles.map((t, i) => (
-          <FadeUp key={t.key} delay={(i + 1) * 50} style={styles.atileWrap}>
+          <FadeUp key={t.key} delay={(i + 1) * 50} style={tileW ? { width: tileW } : styles.atileWrap}>
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={t.locked ? nb.chat.placeLockedA11y : t.label}
@@ -243,7 +250,7 @@ export function PlaceSheet({
   return (
     <Sheet visible={visible} onClose={onClose} title={nb.chat.sharePlace} titleSize="h2" subtitle={nb.chat.sharePlaceHint}>
       <Field label={nb.chat.meetingPoint}>
-        <Input value={place} onChangeText={setPlace} placeholder="F.eks. Storgata 1, Lillehammer" accessibilityLabel={nb.chat.meetingPoint} />
+        <Input value={place} onChangeText={setPlace} placeholder={nb.common.placeExample} accessibilityLabel={nb.chat.meetingPoint} />
       </Field>
       <Button
         label={nb.chat.sendSuggestion}
@@ -383,9 +390,9 @@ const styles = StyleSheet.create({
   mt18: { marginTop: 18 },
   mt20: { marginTop: 20 },
   mb10: { marginBottom: 10 },
-  atiles: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, justifyContent: 'flex-start' },
+  atiles: { flexDirection: 'row', flexWrap: 'wrap', gap: TILE_GAP, justifyContent: 'flex-start' },
   // three a row, all the same size: a last row with fewer tiles is not stretched
-  atileWrap: { width: '31.5%' },
+  atileWrap: { width: '30%' }, // only until the row is measured
   atile: {
     height: 104,
     borderRadius: 20,

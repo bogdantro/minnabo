@@ -106,3 +106,12 @@ export function dayKey(textValue: string | undefined): number | null {
   if (!m) return null;
   return (MONTHS_SHORT.indexOf(m[2].toLowerCase()) + 1) * 100 + Number(m[1]);
 }
+
+/**
+ * A payout period as the website stores it, in Norwegian: '2026-Q1' / '2026 Q1' → '1. kvartal 2026'.
+ * Anything else is shown as it is.
+ */
+export function quarterLabel(period: string): string {
+  const m = /^(\d{4})\s*-?\s*Q([1-4])$/i.exec(period.trim());
+  return m ? `${m[2]}. kvartal ${m[1]}` : period;
+}

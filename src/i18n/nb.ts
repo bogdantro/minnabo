@@ -76,6 +76,8 @@ const nb = {
     needsHelp: 'Trenger hjelp',
     openTask: 'Åpent oppdrag',
     offerAvailable: 'Tilgjengelig for småjobber',
+    urgent: 'Haster',
+    verified: 'Verifisert',
     dugnad: 'Dugnad',
     recurring: 'Gjentakende',
   },
@@ -87,6 +89,14 @@ const nb = {
     more: 'Mer',
     save: 'Lagre oppføring',
     unsave: 'Fjern fra lagrede',
+    mainMenu: 'Hovedmeny',
+    home: 'MinNabo, til forsiden',
+    prevMonth: 'Forrige måned',
+    nextMonth: 'Neste måned',
+    hour: 'Time',
+    minute: 'Minutt',
+    photoChosen: 'Profilbilde valgt',
+    addPhoto: 'Legg til bilde',
   },
 
   // What MinNabo's moderation did to an oppdrag (shown to its owner)
@@ -117,6 +127,23 @@ const nb = {
     maintenanceTitle: 'Vi oppdaterer MinNabo',
     maintenanceBody: 'Appen er snart tilbake. Takk for tålmodigheten.',
     noAccess: 'Du har ikke tilgang til dette.',
+    listingNotFound: 'Fant ikke oppføringen.',
+    conversationNotFound: 'Fant ikke samtalen.',
+    listingTitle: 'Oppdrag',
+    conversationTitle: 'Melding',
+    profileNotFound: 'Fant ikke profilen.',
+  },
+
+  // The tilbud card in a chat (ui/Chat.tsx)
+  offerCard: {
+    locked: 'Låst',
+    priceLabel: 'Pris for jobben',
+    accept: 'Godta tilbud',
+    decline: 'Avslå',
+    lockedTitle: 'Avtalegrunnlaget er låst',
+    lockedBody: 'Pris, tid og forbehold er lagret i avtalen.',
+    seeAgreement: 'Se avtale',
+    undo: 'Angre',
   },
 
   common: {
@@ -144,6 +171,12 @@ const nb = {
     time: 'Tid',
     retry: 'Prøv igjen',
     save: 'Lagre',
+    change: 'Endre',
+    clockTime: 'Klokkeslett',
+    today: 'I dag',
+    tomorrow: 'I morgen',
+    inAWeek: 'Om en uke',
+    placeExample: 'F.eks. Storgata 1, Lillehammer',
     share: 'Del',
     searching: 'Søker …',
   },
@@ -220,7 +253,6 @@ const nb = {
     caveats: 'Forbehold',
     parties: 'Parter',
     agreedAt: 'Avtalt',
-    paymentNote: 'Betaling avtales og gjennomføres direkte mellom partene. MinNabo håndterer ikke betaling.',
     toCompletion: 'Marker som fullført',
     openChat: 'Åpne samtale',
     reportNoShow: 'Meld fra: motparten møtte ikke',
@@ -327,7 +359,6 @@ const nb = {
     whoAllVerified: 'Alle verifiserte brukere',
     whoBusinessOnly: 'Kun verifiserte bedrifter',
     whoHint: 'Fagarbeid kan kreve en verifisert bedrift.',
-    noPaymentNote: 'MinNabo håndterer ikke betaling. Pris og betalingsmåte avtales direkte mellom dere.',
     confirmInfo: 'Jeg bekrefter at informasjonen er riktig.',
 
     // preview
@@ -413,8 +444,6 @@ const nb = {
     giveOffer: 'Gi tilbud',
     sendMessage: 'Send melding',
     contact: 'Ta kontakt',
-    priceNoteTask: 'Pris og betaling avtales mellom dere.',
-    priceNoteOffer: 'Pris og betaling avtales direkte mellom dere.',
     ownListingNote: 'Dette er din egen annonse.',
     viewReceivedOffers: 'Se mottatte tilbud',
     ratingsSuffix: 'vurderinger',
@@ -1389,6 +1418,14 @@ const nb = {
       pauset: { title: 'Ingen pausede oppdrag', text: 'Pauser du en oppføring, skjules den fra søk til du aktiverer den igjen.' },
       arkivert: { title: 'Arkivet er tomt', text: 'Fullførte og arkiverte oppføringer samles her.' },
     },
+    // the «Tilbyr hjelp» tab: it said «Mine oppdrag / Det du trenger hjelp med» there too (2026-11-18)
+    offerHeading: 'Mine tilbud om hjelp',
+    offerSub: 'Det du kan hjelpe naboene med.',
+    offerEmpty: {
+      aktiv: { title: 'Du tilbyr ikke hjelp ennå', text: 'Fortell naboene hva du kan hjelpe med, så dukker det opp her.' },
+      pauset: { title: 'Ingen pausede tilbud', text: 'Pauser du et tilbud om hjelp, skjules det fra søk til du aktiverer det igjen.' },
+      arkivert: { title: 'Arkivet er tomt', text: 'Tilbud om hjelp du har arkivert, samles her.' },
+    },
   },
 
   completion: {
@@ -1501,6 +1538,7 @@ const nb = {
     pause: 'Pause',
     stopBtn: 'Stopp',
     resumedToast: 'Tiden går igjen',
+    startedToast: 'Tiden går', // the first start: «igjen» only after a pause (2026-11-18)
     pausedToast: 'Pause startet',
     stoppedToast: (d: string) => `Tiden er stoppet · ${d}`,
     tabs: { sjekk: 'Sjekkliste', mat: 'Materialer', bilder: 'Bilder' },
@@ -1582,6 +1620,8 @@ const nb = {
     emptyUp: 'Ingen kommende avtaler',
     emptyUpSub: 'Når du godtar et tilbud – eller får ditt godtatt – dukker avtalen opp her.',
     emptyDone: 'Ingen fullførte avtaler ennå',
+    // under «Ingen fullførte avtaler ennå» it showed the tip about vurderinger, which is for after a job (2026-11-18)
+    emptyDoneSub: 'Når dere begge har bekreftet at jobben er gjort, havner avtalen her.',
     statDone: (month: string) => `fullført i ${month.toLowerCase()}`,
     statRating: (n: number) => `snitt, ${n} vurderinger`,
     noRating: 'Ingen vurderinger ennå',
@@ -1645,7 +1685,7 @@ const nb = {
     commentPublic: 'Svarene er synlige for alle som ser oppslaget.',
     commentDelete: 'Slett svaret',
     commentReport: 'Rapporter svaret',
-    noComments: 'Ingen svar ennå. Bli den første.',
+    noComments: 'Bli den første som svarer.', // under the title «Ingen svar ennå»: it said that twice (2026-11-18)
     author: 'Skrev oppslaget',
     done: 'Avsluttet',
     doneNote: 'Oppslaget er avsluttet og tar ikke imot flere svar.',
@@ -2008,7 +2048,7 @@ const nb = {
   },
   sok: {
     back: 'Tilbake',
-    ph: 'Søk etter plen, flytting, datahjelp …',
+    ph: 'Søk etter plen, flytting …', // shorter than on Oppdrag: the back button and the mic share the row
     a11y: 'Søk etter oppdrag og naboer som tilbyr hjelp',
     kindA11y: 'Vis hva slags oppføringer',
     kinds: { ALL: 'Alle', TASK_REQUEST: 'Trenger hjelp', SERVICE_OFFER: 'Tilbyr hjelp' },
@@ -2735,7 +2775,6 @@ const nb = {
     forMe: 'Oppdrag for meg',
     forMeSub: 'Småjobber som passer det du kan',
     newCount: (n: number) => `${n} nye`,
-    paymentNote: 'MinNabo håndterer ikke betaling. Pris og betaling avtales direkte mellom dere.',
     reach: [
       // a kommune in a group (Lillehammer, Øyer og Gausdal) sees the whole group here
       { short: 'Min kommune', name: 'Bare min kommune', desc: (k: string) => (k.includes(' og ') ? `Kun ${k}` : `Kun ${k} kommune`) },
@@ -2828,7 +2867,8 @@ const nb = {
     reliable: 'Møter alltid opp',
     local: 'Hjelper i nabolaget ditt',
     recruiter: 'Verver',
-    jobs: (n: number) => `${n} oppdrag fullført`,
+    // a step (5, 10, 25, 50), so «5+»: with 6 jobs a plain «5» looked like it contradicted «6 fullførte jobber»
+    jobs: (n: number) => `${n}+ oppdrag fullført`,
     fast: 'Rask til å svare',
     top: 'Toppvurdert',
   },
@@ -2951,6 +2991,7 @@ const nb = {
     reach: (km: number) => `Reiser inntil ${km} km`,
     about: 'Om hjelpen',
     approxArea: 'Omtrentlig område',
+    reachLabel: 'Kan reise', // its own label: «Omtrentlig område» twice in a row read like a mistake (2026-11-17)
     // home + lists
     segNeed: 'Trenger hjelp',
     segOffer: 'Tilbyr hjelp',
@@ -3258,7 +3299,6 @@ const nb = {
     photoAdded: 'Profilbilde lagt til',
     explore: 'Utforsk oppdrag',
     firstPost: 'Legg ut ditt første oppdrag',
-    paymentNote: 'MinNabo håndterer ikke betaling. Pris og betaling avtales direkte mellom dere.',
     photoSheetTitle: 'Profilbilde',
     photoSheetBody: 'Et tydelig bilde av ansiktet ditt gjør det lettere for naboer å stole på deg.',
     takePhoto: 'Ta bilde',
@@ -3677,7 +3717,8 @@ const nb = {
     verified: 'Verifisert',
     notVerified: 'Ikke verifisert',
     oppdrag: 'Oppdrag',
-    general: 'Rapporten gjelder ikke én bestemt bruker eller oppføring. Beskriv i steg 3 hva det gjelder. Tips: Du kan også rapportere direkte fra en profil, et oppdrag eller en chat.',
+    // matches the chips above it: they pick what kind of thing it is (it said «gjelder ikke én bestemt bruker» under a chosen «Bruker», 2026-11-17)
+    general: 'Velg hva rapporten gjelder, og beskriv i steg 3 hvem eller hva det er. Tips: Du kan også rapportere direkte fra en profil, et oppdrag eller en chat.',
     s2Title: 'Hva er galt?',
     s2Sub: 'Velg det som passer best. Du kan forklare mer i neste steg.',
     reasonLabel: 'Årsak',
@@ -4204,8 +4245,6 @@ const nb = {
     offerExpired: 'Tilbudet er utløpt',
     offerExpiresIn: (d: number) =>
       d <= 0 ? 'Utløper i dag' : d === 1 ? 'Utløper i morgen' : `Utløper om ${d} dager`,
-    paymentNote:
-      'Betaling avtales og gjennomføres direkte mellom partene. MinNabo håndterer ikke betaling.',
     systemOfferSent: 'sendte et tilbud',
     retrySend: 'Ikke sendt – trykk for å prøve igjen',
     newMessages: 'Nye meldinger',
@@ -4704,7 +4743,7 @@ const nb = {
     chipListings: 'Oppdrag',
     chipAgreements: 'Avtaler',
     chipWhen: 'Hvem kommer når',
-    stepsTitle: 'Slik kobler dere dere',
+    stepsTitle: 'Slik kobler dere dere sammen', // «… dere dere» alone read like a typo (2026-11-18)
     steps: [
       { title: 'Lag en kode', body: 'Én av dere lager en invitasjonskode her.' },
       { title: 'Den andre skriver den inn', body: 'Under «Jeg har en kode», på sin egen telefon.' },

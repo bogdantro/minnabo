@@ -20,7 +20,8 @@ import { Image } from '@/components/ui/Image';
 const AHEAD_DAYS = 45;
 const DAY = 86_400_000;
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'mai', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'des'];
-const WEEKDAYS = ['søn', 'man', 'tir', 'ons', 'tor', 'fre', 'lør'];
+// capitalised like «I dag» / «I morgen» and like the dates on Oppslagstavla («Tor 19. nov», 2026-11-17)
+const WEEKDAYS = ['Søn', 'Man', 'Tir', 'Ons', 'Tor', 'Fre', 'Lør'];
 
 /** The coming arrangements from Oppslagstavla, soonest first (pure, for tests). */
 export function upcomingEvents(posts: NoticeboardPost[], now: number): NoticeboardPost[] {

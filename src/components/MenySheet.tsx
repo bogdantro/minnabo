@@ -221,7 +221,8 @@ export function MenySheet({ visible, onClose, from }: { visible: boolean; onClos
                 </Text>
                 {place ? <View style={styles.sep} /> : null}
                 {place ? (
-                  <Text style={text.meta} numberOfLines={1}>
+                  // shrinks and gets «…»: with large text it ran off the card (2026-11-18)
+                  <Text style={[text.meta, styles.shrink]} numberOfLines={1}>
                     {place}
                   </Text>
                 ) : null}
@@ -524,6 +525,7 @@ const styles = StyleSheet.create({
   ustat: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   sep: { width: 4, height: 4, borderRadius: 2, backgroundColor: colors.control },
   seeProfile: { flexDirection: 'row', alignItems: 'center', gap: 3, marginTop: 2 },
+  shrink: { flexShrink: 1 },
   avail: {
     flexDirection: 'row',
     alignItems: 'center',

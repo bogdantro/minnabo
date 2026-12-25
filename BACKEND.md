@@ -1,19 +1,17 @@
 # MinNabo Backend (Supabase)
 
-The app runs against a hosted Supabase project. Design:
-`docs/superpowers/specs/2026-08-29-minnabo-supabase-backend-design.md`.
-Plan: `docs/superpowers/plans/2026-08-29-minnabo-supabase-backend.md`.
-
+The app runs against a hosted Supabase project.
 Project ref: **`hvxuzvhzsaocsnwznsai`** — `https://hvxuzvhzsaocsnwznsai.supabase.co`
 
-## 0. Mock mode (run the app with no backend / no login)
+Login is **Vipps only** (product rule 3). There is no e-mail, phone or password login,
+no OTP and no demo password accounts.
 
-`.env` ships with **`EXPO_PUBLIC_USE_MOCKS=true`**. In this mode the app runs
-entirely against the in-memory mock layer, auto-"signed in" as the demo user
-**Marius B.** — the login screen is skipped and nothing hits Supabase.
+## 0. Running the app without the backend
 
-Set it to `false` and restart the Expo server once you have completed steps 1–4
-below (link + migrate + seed). Everything then runs against the real project.
+`npm run test-login` runs the app in a browser at `http://localhost:8200` with a test
+login and demo data (`dev/test-login/`, swapped in by `metro.config.js` only when
+`MINNABO_TEST_LOGIN=1`). Nothing reaches Supabase, Vipps or real users, and it is never
+part of a store build. Add demo examples for new features to `dev/test-login/client.ts`.
 
 ---
 
@@ -26,8 +24,8 @@ Copy `.env.example` → `.env` (gitignored) and fill in:
 | `EXPO_PUBLIC_SUPABASE_URL` | Project Settings → API → Project URL | the app (bundled) |
 | `EXPO_PUBLIC_SUPABASE_ANON_KEY` | Project Settings → API → publishable key (`sb_publishable_…`) | the app (bundled) |
 | `SUPABASE_DB_PASSWORD` | Project Settings → Database → password | `supabase link` / `db push` |
-| `SUPABASE_DB_URL` | Project Settings → Database → Connection string (Direct), with the password inlined | `psql` seed step |
-| `SUPABASE_SERVICE_ROLE_KEY` | Project Settings → API → service_role / secret key (`sb_secret_…`) | `scripts/seed-demo.ts`, `scripts/test-backend.ts` |
+| `SUPABASE_DB_URL` | Project Settings → Database → Connection string (Direct), with the password inlined | `psql` |
+| `SUPABASE_SERVICE_ROLE_KEY` | Project Settings → API → service_role / secret key (`sb_secret_…`) | `scripts/test-backend.ts` |
 | `SUPABASE_ACCESS_TOKEN` | supabase.com/dashboard/account/tokens | the CLI (or run `npx supabase login` instead) |
 
 `EXPO_PUBLIC_*` are the only vars that reach the app bundle. The rest are used
@@ -47,17 +45,19 @@ npx supabase link --project-ref hvxuzvhzsaocsnwznsai --password "$SUPABASE_DB_PA
 
 ## 3. Migrations
 
-Migration files live in `supabase/migrations/` and are the source of truth:
+`supabase/migrations/` (0001 → 0114) is the source of truth. Each file starts with a
+comment saying what it adds and why. `app-schema.sql` is a reference dump of the result
+(regenerate it after a migration; never run it against the project).
 
-| File | Contents |
-|---|---|
-| `0001_schema.sql` | all tables, enums, indexes, `handle_new_user` / `bump_conversation` / search triggers, `profile_ratings` view |
-| `0002_rls.sql` | RLS on every table + `is_participant()` / `is_admin()` / `owns_listing()` |
-| `0003_rpc_realtime.sql` | RPC functions (proposal state machine, agreements, completion, reviews, reports, verification, business profile), message rate-limit trigger, realtime publication |
-| `0004_storage.sql` | Storage buckets (`avatars`, `listing-images`, `chat-attachments`) + object policies |
-| `0005_dev_otp.sql` | **dev/test only** — `dev_otp_codes` table + `get_dev_otp` / `set_dev_otp` so the login screen can show the email code (see §5a) |
+Before pushing, load every migration into a throwaway Postgres and run the behaviour
+checks as real signed-in users:
 
-Apply everything and regenerate the TS types:
+```bash
+bash scripts/test-migrations.sh      # ends with ALL CHECKS PASSED
+```
+
+Add a check to `supabase/tests/new_features_checks.sql` with every migration.
+Then apply and regenerate the TS types:
 
 ```bash
 set -a; source .env; set +a
@@ -65,129 +65,88 @@ npm run db:push
 npm run db:types      # writes src/lib/database.types.ts
 ```
 
-After `db:types` runs against the live DB, re-add the generic in
-`src/lib/supabase.ts` (`createClient<Database>(…)`) for full column typing.
+`0054_website.sql` and `0062_website.sql` come from the website repo (minnaboweb).
 
-Add a new migration:
-
-```bash
-npx supabase migration new <name>
-# edit supabase/migrations/<timestamp>_<name>.sql
-npm run db:push
-```
+To make someone an admin: `update profiles set role = 'admin' where id = '<uuid>';`
 
 ---
 
-## 4. Seeding
+## 4. Accounts and youth rules
 
-**Static catalogue** (categories, partners, donations) — idempotent:
-
-```bash
-set -a; source .env; set +a
-psql "$SUPABASE_DB_URL" -f supabase/seed_static.sql
-```
-
-**Demo data** (6 users + listings + one live proposal/conversation) — idempotent:
-
-```bash
-npm run seed:demo
-```
-
-Demo logins — every account uses password **`minnabo-demo`**:
-
-| Email | Name |
-|---|---|
-| `me@minnabo.test` | Marius B. |
-| `emma@minnabo.test` | Emma Larsen |
-| `martin@minnabo.test` | Martin Ruud |
-| `sara@minnabo.test` | Sara Ahmed |
-| `andreas@minnabo.test` | Andreas Berg |
-| `fjellbygg@minnabo.test` | Fjellbygg AS |
-
-In a dev build, **Innstillinger → Bytt testbruker** signs in as any of these
-without a password prompt (the screen is stripped from production builds).
-
-To make someone an admin: `update profiles set role = 'admin' where id = '<uuid>';`
+- **`vipps-login`** (edge function) runs the Vipps login (app-to-app, PKCE). It needs a
+  birth date from Vipps, refuses under 15, refuses suspended accounts and closed
+  registration (`app_settings` `platform.registration_open`), creates the user with an
+  internal `<uuid>@vipps.minnabo.invalid` address and stores the Vipps details in
+  `profile_private`. The app turns the returned token into a session (`src/auth/vipps.ts`).
+- **Only Vipps creates accounts:** a trigger on `auth.users` (0114) refuses any user that
+  Supabase Auth creates without that internal address, so e-mail or phone sign-up with the
+  public key can't skip the age check. Also keep **Authentication → Providers → Email /
+  Phone sign-ups** switched off in the dashboard.
+- **Youth (under 18):** `is_youth()` reads the birth date in `profile_private`. Triggers and
+  RPCs refuse what a youth account may not do (0038, 0084, 0094, 0114). The app only
+  mirrors these rules.
 
 ---
 
 ## 5. Edge functions
 
 ```bash
-npx supabase functions deploy delete-account
+npx supabase functions deploy <name> --no-verify-jwt
 ```
 
-`delete-account` verifies the caller's JWT and hard-deletes their `auth.users`
-row (FK cascade removes the profile and everything it owns). Called from
-**Innstillinger → Slett konto**.
+| Function | What it does | Auth |
+|---|---|---|
+| `vipps-login` | Vipps login + account creation (see §4) | none (Vipps code + PKCE) |
+| `delete-account` | Deletes the caller's account (Innstillinger → Slett konto) | caller's JWT |
+| `send-push` | Sends push notifications from the `notifications` queue | `x-push-secret` |
+| `retention` | Nightly clean-up that keeps the storage periods in Personvern | `x-push-secret` |
+| `snow-alert` | Snow warnings for snømåking | `x-push-secret` |
+| `link-preview` | Link cards in chat (private addresses blocked) | caller's JWT |
+| `translate-message`, `transcribe`, `draft-from-photo` | «Vis på norsk», talemelding to text, Legg ut from a photo | caller's JWT |
 
-### 5a. Dev OTP — show the login code on screen (TEST ONLY)
-
-Supabase's free tier only sends a handful of auth emails per hour, and it
-hashes the OTP so the client can never read it. For testing, register the
-`auth-email` **Send Email Hook**: it intercepts the code, stores it in
-`dev_otp_codes`, and sends no email. The login screen then polls `get_dev_otp`
-and shows the code (only in `__DEV__` builds, only when a code turns up).
-
-```bash
-npx supabase functions deploy auth-email --no-verify-jwt
-```
-
-Then Dashboard → **Authentication → Hooks → Send Email Hook** → enable →
-point at the deployed `auth-email` function.
-
-> ⚠️ **Never register the `auth-email` hook on a production project.** With it
-> off, `dev_otp_codes` stays empty and `get_dev_otp` returns null, so the
-> on-screen code never appears in production. To turn testing off again: disable
-> the hook in the dashboard.
+`PUSH_SECRET` is set with `npx supabase secrets set PUSH_SECRET=<random string>`, and the
+same value goes in the `app_secrets` row `push_secret` (see 0039).
 
 ---
 
 ## 6. Realtime
 
 Publication `supabase_realtime` includes `messages`, `conversations`,
-`proposals`, `notifications`. The client subscribes via `src/api/realtime.ts`:
-`useConversationChannel` (open chat), `useInboxRealtime` (root), `usePresence`
-(the "Aktiv nå" dot).
+`conversation_participants`, `proposals` and `notifications` (chat and Innboks), plus
+`app_settings`, `categories`, `kommuner`, `partners`, `partner_placements` and
+`donation_records`, so changes made on the website show up in the app at once. The client
+subscribes via `src/api/realtime.ts`.
 
 ---
 
 ## 7. Tests
 
-- **Unit / component:** `npm test` — runs against the in-memory `MockApiClient`,
-  never the network. 106 tests.
-- **State-machine parity:** `tests/domain/proposalMachineParity.test.ts` asserts
-  the plpgsql `proposal_next()` matches `src/domain/proposalMachine.ts`. Update
-  both when the rules change.
-- **Backend integration:** `npm run test:backend` — signs in as two demo users
-  and checks RLS boundaries + the proposal RPC lifecycle against the live
-  project. Needs a populated `.env` and `npm run seed:demo` first.
+- **Unit / component:** `npm test` — runs against the in-memory mock client, never the network.
+- **Database:** `bash scripts/test-migrations.sh` — see §3.
+- **State-machine parity:** `tests/domain/proposalMachineParity.test.ts` asserts the
+  plpgsql `proposal_next()` matches `src/domain/proposalMachine.ts`. Update both when the
+  rules change.
+- **Backend integration:** `npm run test:backend` — creates throwaway users with the
+  service-role key, checks RLS boundaries and the proposal lifecycle against the live
+  project, then deletes them. Needs a populated `.env`.
 
 ---
 
 ## 8. Manual QA — the two end-to-end flows
 
-Use two accounts (two simulators, or a device + simulator).
+Use two Vipps accounts on two phones (or a phone + a TestFlight/emulator build).
 
-**Flow 1 — task → offer → agree → complete → review**
-1. Account A: Legg ut → "Trenger jobb" → publish a `TASK_REQUEST`.
-2. Account B: open it → "Kontakt" → in chat send an offer (Send tilbud).
-3. Account A: Mottatte tilbud → open the offer → Godta → lands on Avtale.
-4. Both: Avtale → "Marker som fullført".
-5. Both: Vurder → submit a rating. Check it shows on the other's profile.
+**Flow 1 — oppdrag → tilbud → avtale → fullført → vurdering**
+1. Account A: Legg ut → «Jeg trenger hjelp» → publish an oppdrag.
+2. Account B: open it → send a tilbud.
+3. Account A: Mottatte tilbud → open the tilbud → Godta → Avtale.
+4. Both: mark the job as done, then leave a review. Check it shows on the other's profile.
 
-**Flow 2 — service offer → request → agree**
-1. Account A: Legg ut → "Tilby jobb" → publish a `SERVICE_OFFER`.
-2. Account B: open it → "Be om tilbud" → chat opens.
-3. Account A: send an offer from chat → Account B accepts → Avtale.
+**Flow 2 — «Tilbyr hjelp» → chat → tilbud from the helper → avtale**
+1. Account A: Legg ut → «Jeg kan hjelpe» → publish an offer.
+2. Account B: open it → «Spør om hjelp» → chat opens.
+3. Account A (the helper) sends the tilbud in the chat → Account B accepts → Avtale.
+   The offer stays open for the next person.
 
-Check along the way: new messages/offers appear live without refresh;
+Check along the way: new messages and tilbud appear live without refresh; push
 notifications arrive; a non-participant opening `/chat/<id>` gets "no access".
-
----
-
-## 9. Deferred to phase 2
-
-Analytics dashboards, `AuditLog`, feature flags, partner CMS, BankID
-(`ExternalAgreementStatus`), background jobs, push notifications. See the design
-doc §11.

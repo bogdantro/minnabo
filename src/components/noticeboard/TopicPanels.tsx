@@ -117,6 +117,8 @@ function BringList({ post, mine, meId }: { post: NoticeboardPost; mine: boolean;
   const [needed, setNeeded] = useState('');
   // the «Hvem tar med hva» field has its own text, apart from the organiser's slot field
   const [bringLabel, setBringLabel] = useState('');
+  // The field opens on «Legg til»: an open input on every arrangement made the feed very long (2026-11-17).
+  const [adding, setAdding] = useState(false);
   const bring = items.filter((i) => i.needed === null);
   const slots = items.filter((i) => i.needed !== null);
   const over = !!post.doneAt;
@@ -130,7 +132,10 @@ function BringList({ post, mine, meId }: { post: NoticeboardPost; mine: boolean;
           if (asSlot) {
             setLabel('');
             setNeeded('');
-          } else setBringLabel('');
+          } else {
+            setBringLabel('');
+            setAdding(false);
+          }
         },
         onError: onErr,
       },
@@ -179,8 +184,11 @@ function BringList({ post, mine, meId }: { post: NoticeboardPost; mine: boolean;
       ) : null}
 
       <View style={styles.list}>
-        <Text style={styles.listTitle}>{t.bringTitle}</Text>
-        {bring.length === 0 ? <Text style={text.hint}>{t.bringEmpty}</Text> : null}
+        <View style={styles.titleRow}>
+          <Text style={[styles.listTitle, styles.flex]}>{t.bringTitle}</Text>
+          {!over && !adding ? <TextLink label={t.bringOpen} icon="plus" accessibilityLabel={t.bringAdd} onPress={() => setAdding(true)} /> : null}
+        </View>
+        {bring.length === 0 && adding ? <Text style={text.hint}>{t.bringEmpty}</Text> : null}
         {bring.map((b) => {
           const taker = b.takers[0];
           const me = taker?.id === meId;
@@ -204,9 +212,9 @@ function BringList({ post, mine, meId }: { post: NoticeboardPost; mine: boolean;
             </View>
           );
         })}
-        {!over ? (
+        {!over && adding ? (
           <View style={styles.addRow}>
-            <Input value={bringLabel} onChangeText={setBringLabel} maxLength={LABEL_MAX} placeholder={t.bringPh} accessibilityLabel={t.bringAdd} containerStyle={styles.flex} />
+            <Input value={bringLabel} onChangeText={setBringLabel} maxLength={LABEL_MAX} placeholder={t.bringPh} accessibilityLabel={t.bringAdd} containerStyle={styles.flex} autoFocus />
             <IconButton icon="plus" variant="dark" accessibilityLabel={t.bringAdd} disabled={!bringLabel.trim()} onPress={() => add(false)} />
           </View>
         ) : null}
@@ -294,6 +302,7 @@ const styles = StyleSheet.create({
   full: { fontFamily: fonts.bodySemi, fontSize: 13, color: colors.mute },
   x: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center' },
   addRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  titleRow: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 32 },
   need: { width: 64 },
   equipRow: { gap: 8 },
   equip: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 40, paddingHorizontal: 12, borderRadius: radius.pill, backgroundColor: colors.lavenderTint, maxWidth: 200 },

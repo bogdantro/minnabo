@@ -27,7 +27,8 @@ import {
 import { ListingsMap } from '@/components/ListingsMap';
 import type { Listing } from '@/domain/types';
 import { useActiveCategories } from '@/hooks/useCategories';
-import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { pullRefreshControl, usePullRefresh } from '@/components/ui/PullRefresh';
 import { nearFirst, townLabel } from '@/lib/places';
 import nb from '@/i18n/nb';
 import { isEnabled } from '@/config/featureFlags';
@@ -168,7 +169,8 @@ export function OppdragScreen() {
   };
 
   const loading = jobs.isLoading || !ready;
-  const refreshing = jobs.isFetching && !jobs.isLoading;
+  // the spinner only while pulling: a background refetch drew it over the screen on Android (2026-11-18)
+  const pull = usePullRefresh();
   const first = me.displayName.split(' ')[0] ?? '';
   const kommuneLabel = municipality ? townLabel(town, municipality) : nb.oppdrag.pickKommune;
   // 'Lillehammer' -> 'Øyer og Gausdal': the kommuner that count as one area with mine
@@ -206,14 +208,7 @@ export function OppdragScreen() {
         </View>
       }
       scrollProps={{
-        refreshControl: (
-          <RefreshControl
-            refreshing={refreshing}
-            onRefresh={() => jobs.refetch()}
-            tintColor={colors.limeDeep}
-            colors={[colors.limeDeep]}
-          />
-        ),
+        refreshControl: pullRefreshControl(pull),
       }}
     >
       <FadeUp style={styles.heading}>
@@ -237,11 +232,12 @@ export function OppdragScreen() {
             <Icon name="pin" size={18} color={colors.limeDeep} />
           </View>
           <View style={styles.locText}>
-            <Text style={[text.bodySemi, styles.locTitle]} numberOfLines={1}>
+            {/* two lines: on a small phone with large text one line cut it to «Lillehammer ko…» (2026-11-18) */}
+            <Text style={[text.bodySemi, styles.locTitle]} numberOfLines={2}>
               {kommuneLabel}
             </Text>
             {/* one short line: what «Bare min kommune» covers is counted here and named in the sheet */}
-            <Text style={text.meta} numberOfLines={1}>
+            <Text style={text.meta} numberOfLines={2}>
               {reach === 0 && groupMates.length
                 ? `${nb.oppdrag.reach[0].short} · ${nb.oppdrag.alongCount(groupMates.length)}`
                 : nb.oppdrag.reach[reach].name}
@@ -522,7 +518,12 @@ export function OppdragScreen() {
           setMenuFor(null);
         }}
       />
-      {mapOpen ? <ListingsMap listings={visible} onClose={() => setMapOpen(false)} /> : null}
+      {/* In its own full-screen layer: inside the tab the top bar and the tab bar lay over the map, so its
+          circles, «Liste» and the cards were hidden and there was no way back (2026-11-18). Søk and
+          Oppslagstavla are whole screens, so they don't need this. */}
+      <Modal visible={mapOpen} animationType="fade" statusBarTranslucent navigationBarTranslucent onRequestClose={() => setMapOpen(false)}>
+        {mapOpen ? <ListingsMap listings={visible} onClose={() => setMapOpen(false)} /> : null}
+      </Modal>
       <LocationSheet
         visible={locOpen}
         onClose={() => setLocOpen(false)}

@@ -45,7 +45,7 @@ test('"Lagre" saves an oppslag, and "Svar" adds a public comment under it', asyn
   expect(noticeboardStore.savedIds()).toHaveLength(1);
 
   await fireEvent.press(screen.getByLabelText('Svar på Gis bort: barnesykkel 16", 0 svar'));
-  expect(await screen.findByText('Ingen svar ennå. Bli den første.')).toBeTruthy();
+  expect(await screen.findByText('Bli den første som svarer.')).toBeTruthy();
   await fireEvent.changeText(screen.getByLabelText('Ditt svar'), 'Er den fortsatt ledig?');
   // the send button is the round arrow next to the field
   await fireEvent.press(screen.getByTestId('comment-send'));
@@ -105,4 +105,14 @@ test('a heart counts at once and can be taken back', async () => {
   expect(await screen.findByLabelText('Lik Gis bort: barnesykkel 16", 1 liker')).toBeTruthy();
   await fireEvent.press(screen.getByLabelText('Lik Gis bort: barnesykkel 16", 1 liker'));
   expect(await screen.findByLabelText('Lik Gis bort: barnesykkel 16", 0 liker')).toBeTruthy();
+});
+
+test('with large text the four quick buttons flow onto two rows instead of «Bil… Arrange… Gi b… Lån…» (2026-11-18)', async () => {
+  const { StyleSheet } = jest.requireActual('react-native');
+  const { NoticeboardScreen } = jest.requireActual('@/screens/NoticeboardScreen');
+  await renderWithProviders(<NoticeboardScreen />);
+  // the button is a row itself: the row of buttons is the next row up
+  let row = (await screen.findByLabelText('Arrangement')).parent;
+  while (row && StyleSheet.flatten(row.props.style)?.flexDirection !== 'row') row = row.parent;
+  expect(StyleSheet.flatten(row?.props.style).flexWrap).toBe('wrap');
 });

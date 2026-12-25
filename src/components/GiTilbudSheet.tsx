@@ -640,7 +640,7 @@ const styles = StyleSheet.create({
   guide: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 8 },
   guideText: { flex: 1 },
   field22: { marginTop: 22, gap: 8 },
-  labelRow: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 10 },
+  labelRow: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 8, rowGap: 2, alignItems: 'baseline', justifyContent: 'space-between', gap: 10 },
   ctr: { fontFamily: text.bodySemi.fontFamily, fontSize: 12.5, color: colors.mute },
   ctrWarn: { color: colors.danger },
   textarea: { minHeight: 110, textAlignVertical: 'top' },

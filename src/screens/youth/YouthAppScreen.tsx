@@ -195,7 +195,7 @@ export function YouthAppScreen() {
             </View>
             <View style={styles.tbr}>
               <YouthBadge />
-              <Pressable accessibilityRole="button" accessibilityLabel="Åpne profil" onPress={() => go('profil')} style={styles.avbtn}>
+              <Pressable accessibilityRole="button" accessibilityLabel={nb.a11y.openProfile} onPress={() => go('profil')} style={styles.avbtn}>
                 <Avatar initials={id.initials} uri={profile?.avatarUrl} colorKey="b" size={40} />
               </Pressable>
             </View>

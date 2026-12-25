@@ -88,8 +88,14 @@ export const Input = forwardRef<TextInput, InputProps>(function Input(
   // the first tap into a field in a sheet crashed the web app.
   const inSheet = useBottomSheetInternal(true) != null && Platform.OS !== 'web';
   const NativeInput = (inSheet ? BottomSheetTextInput : TextInput) as typeof TextInput;
+  // Android wraps a long hint in a one-line field onto a second line that is cut off (large text, 2026-11-18):
+  // there we draw the hint ourselves, on one line with «…». Multiline fields keep the native hint.
+  const ownHint = Platform.OS === 'android' && !multiline && !!rest.placeholder && !rest.value;
+  const left = prefix ? 58 : icon ? 46 : 16;
   return (
-    <View style={[styles.inwrap, containerStyle]}>
+    // the ring sits on this box, not on the TextInput: on Android a boxShadow on the field swapped its background
+    // and dropped its padding, so the text jumped against the border (2026-11-18)
+    <View style={[styles.inwrap, focused ? styles.ringFocus : null, error ? styles.ringError : null, containerStyle]}>
       {prefix ? (
         <View style={styles.pre} pointerEvents="none">
           <Text style={styles.prefix}>{prefix}</Text>
@@ -99,6 +105,16 @@ export const Input = forwardRef<TextInput, InputProps>(function Input(
         <View style={styles.pre} pointerEvents="none">
           <Icon name={icon} size={18} color={colors.mute} />
         </View>
+      ) : null}
+      {ownHint ? (
+        <Text
+          style={[styles.ownHint, { left: left + 1.5, right: suffix ? 60 : 16 }]}
+          numberOfLines={1}
+          pointerEvents="none"
+          importantForAccessibility="no"
+        >
+          {rest.placeholder}
+        </Text>
       ) : null}
       <NativeInput
         ref={ref}
@@ -123,6 +139,7 @@ export const Input = forwardRef<TextInput, InputProps>(function Input(
           style,
         ]}
         {...rest}
+        placeholder={ownHint ? undefined : rest.placeholder}
       />
       {suffix ? (
         <View style={styles.suffixWrap} pointerEvents="none">
@@ -188,7 +205,7 @@ export function SelectBox({ value, placeholder, icon, onPress, error, accessibil
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? value ?? placeholder}
       onPress={onPress}
-      style={[styles.input, styles.select, error ? styles.error : null]}
+      style={[styles.input, styles.select, error ? [styles.error, styles.ringError] : null]}
     >
       {icon ? <Icon name={icon} size={18} color={colors.mute} /> : null}
       <Text style={[text.input, styles.selectV, !value && { color: colors.placeholder }]} numberOfLines={1}>
@@ -201,7 +218,8 @@ export function SelectBox({ value, placeholder, icon, onPress, error, accessibil
 
 const styles = StyleSheet.create({
   field: { gap: 8 },
-  labelRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 },
+  // wraps: with large text a long hint ran off the screen (2026-11-18)
+  labelRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'baseline', columnGap: 8, rowGap: 2 },
   err: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   inwrap: { position: 'relative', justifyContent: 'center' },
   input: {
@@ -223,8 +241,12 @@ const styles = StyleSheet.create({
     lineHeight: 24,
     textAlignVertical: 'top',
   },
-  focus: { borderColor: colors.cyan2, ...shadow.focus },
-  error: { borderColor: colors.danger, ...shadow.error },
+  focus: { borderColor: colors.cyan2 },
+  error: { borderColor: colors.danger },
+  ringFocus: { borderRadius: radius.input, ...shadow.focus },
+  // above the field (it has a white background), like the icon; taps go through to the field
+  ownHint: { position: 'absolute', zIndex: 1, fontFamily: fonts.bodyMedium, fontSize: 16, color: colors.placeholder },
+  ringError: { borderRadius: radius.input, ...shadow.error },
   pre: { position: 'absolute', left: 16, zIndex: 1 },
   prefix: { fontFamily: fonts.bodyBold, fontSize: 16, color: colors.mute },
   suffixWrap: { position: 'absolute', top: 0, bottom: 0, right: sizes.amountSuffixRight, justifyContent: 'center' },

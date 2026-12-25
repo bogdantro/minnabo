@@ -207,7 +207,8 @@ const styles = StyleSheet.create({
   bottom: { height: 40 },
   between: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   hero: { overflow: 'hidden', borderRadius: 28, backgroundColor: colors.ink, paddingVertical: 22, paddingHorizontal: 20 },
-  c1: { position: 'absolute', right: -40, top: -40, width: 150, height: 150, borderRadius: 75, backgroundColor: colors.lime, opacity: 0.9 },
+  // small enough to stay above the heading: at 150 it ran into «… hvor du er» (2026-11-17)
+  c1: { position: 'absolute', right: -40, top: -52, width: 120, height: 120, borderRadius: 60, backgroundColor: colors.lime, opacity: 0.9 },
   c2: { position: 'absolute', right: 60, bottom: -60, width: 110, height: 110, borderRadius: 55, backgroundColor: colors.cyan, opacity: 0.35 },
   heroBody: { gap: 10, maxWidth: 250 },
   heroIcon: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' },

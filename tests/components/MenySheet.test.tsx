@@ -48,3 +48,11 @@ test('Logg ut asks for confirmation, then signs out', async () => {
   await waitFor(() => expect(signOut).toHaveBeenCalled());
   expect(router.replace).toHaveBeenCalledWith('/velkommen');
 });
+
+test('the place in the profile card is cut with «…» instead of running off the card (large text, 2026-11-18)', async () => {
+  const { StyleSheet } = jest.requireActual('react-native');
+  await renderWithProviders(<MenySheet visible onClose={() => {}} />);
+  const place = await screen.findByText('Lillehammer');
+  expect(place.props.numberOfLines).toBe(1);
+  expect(StyleSheet.flatten(place.props.style).flexShrink).toBe(1);
+});

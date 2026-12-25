@@ -159,7 +159,7 @@ export function ScheduleSheet({ visible, busy, onClose, onSave }: { visible: boo
       {mode === 'custom' ? (
         <View style={styles.when}>
           <DateField label={t.scheduleWhen} value={day} onChange={setDay} minToday />
-          <TimeField label="Klokkeslett" value={time} onChange={setTime} />
+          <TimeField label={nb.common.clockTime} value={time} onChange={setTime} />
         </View>
       ) : null}
       {at ? <Text style={[text.meta, styles.mt12]}>{t.scheduledAt(`${shortDate(at.toISOString())} kl. ${formatTime(at.toISOString())}`)}</Text> : null}

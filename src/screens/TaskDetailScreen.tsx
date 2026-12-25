@@ -107,7 +107,8 @@ export function TaskDetailScreen({ listing, onBack, showTips = false }: { listin
 
   const placeLine = [
     [listing.location.place, listing.location.municipality].filter((x, i, a) => x && a.indexOf(x) === i).join(', '),
-    typeof listing.location.distanceKm === 'number' ? `ca. ${km(listing.location.distanceKm)} km` : null,
+    // your own oppdrag is where you live: «ca. 0 km» said nothing (2026-11-17)
+    !isOwner && typeof listing.location.distanceKm === 'number' ? `ca. ${km(listing.location.distanceKm)} km` : null,
   ]
     .filter(Boolean)
     .join(' · ');
@@ -148,9 +149,9 @@ export function TaskDetailScreen({ listing, onBack, showTips = false }: { listin
         contentContainerStyle={{ paddingBottom: 170 + insets.bottom }}
         showsVerticalScrollIndicator={false}
       >
-        {/* detail bar */}
+        {/* detail bar (scrolls away with the page; the strip below covers the status bar) */}
         <View style={[styles.dbar, { paddingTop: insets.top + 12 }]}>
-          <IconButton icon="back" accessibilityLabel="Tilbake" onPress={onBack} />
+          <IconButton icon="back" accessibilityLabel={nb.a11y.back} onPress={onBack} />
           <View style={styles.mid}>
             <Image source={logo} style={styles.logo} />
             <Text style={styles.midText} accessibilityRole="header">
@@ -164,14 +165,14 @@ export function TaskDetailScreen({ listing, onBack, showTips = false }: { listin
             accessibilityLabel={unread > 0 ? `Varsler, ${unread} uleste` : 'Varsler'}
             onPress={() => safePush('/varsler')}
           />
-          <Pressable accessibilityRole="link" accessibilityLabel="Åpne profil" onPress={() => safePush(me.isYouth ? '/ung' : '/profil')} style={styles.avbtn}>
+          <Pressable accessibilityRole="link" accessibilityLabel={nb.a11y.openProfile} onPress={() => safePush(me.isYouth ? '/ung' : '/profil')} style={styles.avbtn}>
             <Avatar initials={me.initials} uri={me.avatarUrl} me size={32} />
           </Pressable>
         </View>
 
         {/* gallery */}
         <FadeUp style={styles.px}>
-          <Gallery listing={listing} saved={saved} onSave={onSave} onShare={() => setShareOpen(true)} />
+          <Gallery listing={listing} saved={saved} onSave={isOwner ? undefined : onSave} onShare={() => setShareOpen(true)} />
         </FadeUp>
 
         {/* title */}
@@ -356,17 +357,22 @@ export function TaskDetailScreen({ listing, onBack, showTips = false }: { listin
           </View>
         ) : null}
 
-        <View style={[styles.px, styles.reportRow]}>
-          <Pressable
-            accessibilityRole="link"
-            onPress={() => safePush(`/rapporter?listing=${listing.id}`)}
-            style={styles.report}
-          >
-            <Icon name="flag" size={16} color={colors.mute} />
-            <Text style={[text.link, { color: colors.mute }]}>{nb.detail.report}</Text>
-          </Pressable>
-        </View>
+        {/* nobody reports their own oppdrag */}
+        {!isOwner ? (
+          <View style={[styles.px, styles.reportRow]}>
+            <Pressable
+              accessibilityRole="link"
+              onPress={() => safePush(`/rapporter?listing=${listing.id}`)}
+              style={styles.report}
+            >
+              <Icon name="flag" size={16} color={colors.mute} />
+              <Text style={[text.link, { color: colors.mute }]}>{nb.detail.report}</Text>
+            </Pressable>
+          </View>
+        ) : null}
       </ScrollView>
+      {/* solid behind the status bar: the page scrolled under the clock and icons on Android (2026-11-18) */}
+      <View style={[styles.statusStrip, { height: insets.top }]} testID="status-bar-strip" pointerEvents="none" />
 
       <ShareListingSheet listing={listing} visible={shareOpen} onClose={() => setShareOpen(false)} />
       <StickyFooter>
@@ -459,7 +465,7 @@ export function TaskDetailScreen({ listing, onBack, showTips = false }: { listin
 
 /* ---------- gallery ---------- */
 
-function Gallery({ listing, saved, onSave, onShare }: { listing: Listing; saved: boolean; onSave: () => void; onShare: () => void }) {
+function Gallery({ listing, saved, onSave, onShare }: { listing: Listing; saved: boolean; onSave?: () => void; onShare: () => void }) {
   const { width } = useWindowDimensions();
   const w = width - screenPadding * 2;
   const ref = useRef<ScrollView>(null);
@@ -513,16 +519,19 @@ function Gallery({ listing, saved, onSave, onShare }: { listing: Listing; saved:
         <CategoryArt category={cat} width={w} height={GAL_H} iconSize={64} />
       )}
       <View style={styles.gtop}>
-        <IconButton
-          icon="heart"
-          iconSize={18}
-          variant="glass"
-          iconColor={saved ? colors.heart : colors.ink}
-          iconFilled={saved}
-          accessibilityLabel={saved ? nb.detail.unsave : nb.detail.save}
-          onPress={onSave}
-          style={saved ? styles.savedBtn : undefined}
-        />
+        {/* no heart on your own oppdrag: you can't save what you posted */}
+        {onSave ? (
+          <IconButton
+            icon="heart"
+            iconSize={18}
+            variant="glass"
+            iconColor={saved ? colors.heart : colors.ink}
+            iconFilled={saved}
+            accessibilityLabel={saved ? nb.detail.unsave : nb.detail.save}
+            onPress={onSave}
+            style={saved ? styles.savedBtn : undefined}
+          />
+        ) : null}
         <IconButton icon="share" iconSize={18} variant="glass" accessibilityLabel={nb.detail.share} onPress={onShare} />
       </View>
       {n > 1 ? (
@@ -552,6 +561,7 @@ const styles = StyleSheet.create({
   youthNoteIcon: { width: 30, height: 30, borderRadius: 15, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' },
   youthNoteText: { color: colors.ink2 },
   wrap: { flex: 1, backgroundColor: colors.bg },
+  statusStrip: { position: 'absolute', top: 0, left: 0, right: 0, backgroundColor: colors.bg },
   px: { paddingHorizontal: screenPadding },
   // CSS `flex: 1` never shrinks below the label; grow from the content width instead.
   flex1: { flexGrow: 1, flexShrink: 1, flexBasis: 'auto' },

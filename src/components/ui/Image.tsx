@@ -35,7 +35,9 @@ const FIT: Record<NonNullable<ImageProps['resizeMode']>, ExpoImageProps['content
  */
 export function Image({ source, style, resizeMode = 'cover', accessibilityLabel, accessible, testID, recyclingKey }: ImageProps) {
   const reduced = useReducedMotion();
-  const remote = !!source && typeof source === 'object' && 'uri' in source && !!source.uri;
+  // Only a real address is a photo that loads. On the web a bundled logo also arrives as { uri: '/assets/…' },
+  // and the grey placeholder then showed as a square behind the logo (2026-11-17).
+  const remote = !!source && typeof source === 'object' && 'uri' in source && typeof source.uri === 'string' && /^(https?:|file:|content:|ph:)/.test(source.uri);
   return (
     <ExpoImage
       source={source as ExpoImageProps['source']}

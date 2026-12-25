@@ -6,6 +6,7 @@ import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { useMyAccount } from '@/auth/identity';
 import { useConsentRecords } from '@/api/queries';
 import { ErrorState } from '@/components/ui';
+import { StartupWait } from '@/components/StartupWait';
 import { tokens } from '@/theme';
 import nb from '@/i18n/nb';
 
@@ -23,7 +24,7 @@ export default function TabsLayout() {
   }
   // Wait until we know whether this is a youth account, so a youth never sees the adult tabs.
   if (!me.accountReady) {
-    return <View style={{ flex: 1, backgroundColor: tokens.color.bg }} />;
+    return <StartupWait onRetry={() => void account.refetch()} />;
   }
   // Youth accounts (under 18) only get the youth app – never the adult tabs.
   if (me.isYouth) {
@@ -40,9 +41,17 @@ export default function TabsLayout() {
   // Signed in but onboarding not finished yet: Samtykke first (it can't be skipped by
   // closing the app there), then Oppsett.
   if (!me.isLoading && me.id && !me.onboardedAt) {
-    if (consents.isLoading) return <View style={{ flex: 1, backgroundColor: tokens.color.bg }} />;
+    if (consents.isLoading) return <StartupWait onRetry={() => void consents.refetch()} />;
+    // A failed lookup never skips Samtykke: ask to try again (saved answers still count).
+    if (consents.isError && !consents.data) {
+      return (
+        <View style={{ flex: 1, backgroundColor: tokens.color.bg }}>
+          <ErrorState onRetry={() => void consents.refetch()} retrying={consents.isFetching} />
+        </View>
+      );
+    }
     const consented = (consents.data ?? []).some((c) => c.terms && c.privacy && c.age);
-    return <Redirect href={consented || consents.isError ? '/oppsett' : '/samtykker'} />;
+    return <Redirect href={consented ? '/oppsett' : '/samtykker'} />;
   }
 
   return (

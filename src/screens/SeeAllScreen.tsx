@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
 import { useCategoryCatalog } from '@/hooks/useCategories';
-import { Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { pullRefreshControl, usePullRefresh } from '@/components/ui/PullRefresh';
 import { useRouter } from 'expo-router';
 import { townLabel } from '@/lib/places';
 import nb from '@/i18n/nb';
@@ -88,6 +89,8 @@ export function SeeAllScreen({ initialCategory, kind = 'need' }: { initialCatego
   const items = useMemo(() => sortList(cat ? all.filter((l) => categoryArtId(l.category.slug) === cat) : all, sort), [all, cat, sort]);
   // the line only means something while the list runs newest first; without distances «Nærmest» does
   const loading = jobs.isLoading || !ready;
+  // the spinner only while pulling: a background refetch drew it over the screen on Android (2026-11-18)
+  const pull = usePullRefresh();
 
   const applyLocation = (k: string, r: Reach, place?: string) => {
     setLocOpen(false);
@@ -109,7 +112,7 @@ export function SeeAllScreen({ initialCategory, kind = 'need' }: { initialCatego
             right={<IconButton icon="search" iconSize={18} accessibilityLabel={nb.seAlle.search} onPress={() => router.push('/sok')} />}
           />
         }
-        refreshControl={<RefreshControl refreshing={jobs.isFetching && !jobs.isLoading} onRefresh={() => jobs.refetch()} tintColor={colors.limeDeep} />}
+        refreshControl={pullRefreshControl(pull)}
         listHeader={
           <View style={styles.headerCell}>
             <View style={styles.locline}>
@@ -247,6 +250,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: 12, // a cut place name ran straight into «Endre» with large text (2026-11-18)
   },
   locText: { fontSize: 13.5, color: colors.ink2, flexShrink: 1 },
   chips: { marginTop: 6 },

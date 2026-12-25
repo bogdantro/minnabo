@@ -118,3 +118,10 @@ describe('the screen', () => {
     spy.mockRestore();
   });
 });
+
+test('item names in the two-column grid keep their size with large text, so a long word is not split («Høytrykksspyl / er», 2026-11-19)', async () => {
+  extras.lendItems = [item()];
+  await renderWithProviders(<LendScreen />);
+  const title = (await screen.findAllByText(item().title))[0];
+  expect(title.props.maxFontSizeMultiplier).toBe(1.1);
+});

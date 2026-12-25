@@ -1,44 +1,36 @@
 /**
- * Design tokens. Single source of truth for colour, spacing and type.
- * The palette follows the 2026 home redesign (newhomepage.png): a fresh grass
- * green as the primary action colour, soft sage-mint panels, and per-category
- * accent colours (see `categoryAccent.ts`). Components must never hardcode hex.
+ * Older design tokens, kept so the screens that still read `tokens` keep working.
+ * New code uses `colors`, `text`, `radius` … from theme.ts; nothing here has its own value.
  */
+import { colors, fonts } from './theme';
 
 // Older components still read these; they use the redesign's body font (Figtree).
 const font = {
-  regular: 'Figtree_400Regular',
-  medium: 'Figtree_500Medium',
-  bold: 'Figtree_700Bold',
-  extrabold: 'Figtree_800ExtraBold',
+  regular: fonts.body,
+  medium: fonts.bodyMedium,
+  bold: fonts.bodyBold,
+  extrabold: fonts.bodyHeavy,
 } as const;
 
+// Every value comes from the redesign palette (theme.ts), so a screen that still reads
+// `tokens` draws the same colours as one that reads `colors`. The names stay for those screens.
 const color = {
-  navy: '#0B2E4E',
-  navyMuted: '#7A8794',
-  /** primary action, active state, positive status (grass green) */
-  lime: '#37B24A',
-  limeGradientEnd: '#57C56A',
-  /** mint fill for pills, active category circles, positive tint */
-  limeTint: '#E6F3E6',
-  cyan: '#22A9E0',
-  cyanTint: '#EAF7FD',
-  bg: '#F6F8F7',
-  surface: '#FFFFFF',
-  white: '#FFFFFF',
-  /** hairline for grouping — strong enough to stand in for a shadow */
-  line: '#E4E8E9',
-  /** sage-mint gradient for the hero + community panels */
-  panelFrom: '#DCEBD9',
-  panelTo: '#EFF5EC',
-  bubbleIn: '#EDEFF2',
-  bubbleOut: '#DBF1FB',
-  star: '#F5B301',
-  shieldGreen: '#3AAE5C',
-  dangerText: '#C0392B',
+  navy: colors.ink,
+  navyMuted: colors.mute,
+  /** text, icons and fills that need white text on top: the redesign's deep lime */
+  lime: colors.limeDeep,
+  limeTint: colors.limeTint,
+  cyan: colors.cyan2,
+  cyanTint: colors.cyanTint,
+  bg: colors.bg,
+  surface: colors.surface,
+  white: colors.surface,
+  line: colors.line,
+  star: colors.star,
+  dangerText: colors.danger,
   /** unread / attention dot on the bell and inbox tab */
-  alert: '#FF3B30',
-  overlay: 'rgba(11,46,78,0.55)',
+  alert: colors.notifDot,
+  overlay: colors.scrim,
 } as const;
 
 const space = {
@@ -76,14 +68,14 @@ const text = {
 
 const shadow = {
   card: {
-    shadowColor: '#0B2E4E',
+    shadowColor: colors.ink,
     shadowOpacity: 0.06,
     shadowRadius: 10,
     shadowOffset: { width: 0, height: 2 },
     elevation: 2,
   },
   fab: {
-    shadowColor: '#0B2E4E',
+    shadowColor: colors.ink,
     shadowOpacity: 0.18,
     shadowRadius: 12,
     shadowOffset: { width: 0, height: 6 },

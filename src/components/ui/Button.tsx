@@ -150,8 +150,11 @@ export function Button({
       ) : lead ? (
         <Icon name={lead} size={s.icon} color={look.fg} />
       ) : null}
+      {/* large system text on a small phone: shrink a little rather than cut the label (2026-11-18) */}
       <Text
         numberOfLines={1}
+        adjustsFontSizeToFit
+        minimumFontScale={0.7}
         maxFontSizeMultiplier={1.4}
         style={[
           s.font,

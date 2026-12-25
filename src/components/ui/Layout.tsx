@@ -24,6 +24,7 @@ import { colors, safeTopExtra, screenPadding, sizes, text } from '@/theme/theme'
 import { Avatar } from './Avatar';
 import { IconButton } from './IconButton';
 import { KommuneBanner } from '../KommuneBanner';
+import nb from '@/i18n/nb';
 
 const logo = require('../../../assets/logo-icon.png');
 
@@ -246,7 +247,7 @@ export function MainHeader({ initials, avatarUri, unread, unreadCount, dotTestID
     <View style={[styles.topbar, { paddingTop: insets.top + safeTopExtra }]}>
       <Pressable
         accessibilityRole="link"
-        accessibilityLabel="MinNabo, til forsiden"
+        accessibilityLabel={nb.a11y.home}
         onPress={onLogo}
         disabled={!onLogo}
         style={styles.brand}
@@ -256,7 +257,7 @@ export function MainHeader({ initials, avatarUri, unread, unreadCount, dotTestID
       </Pressable>
       <View style={styles.tbr}>
         <IconButton icon="bell" accessibilityLabel={bellLabel} dot={unread} dotTestID={dotTestID} onPress={onBell} />
-        <Pressable accessibilityRole="button" accessibilityLabel="Åpne profil" onPress={onAvatar} style={styles.avbtn}>
+        <Pressable accessibilityRole="button" accessibilityLabel={nb.a11y.openProfile} onPress={onAvatar} style={styles.avbtn}>
           <Avatar initials={initials} uri={avatarUri} me size={40} />
         </Pressable>
       </View>
@@ -289,7 +290,8 @@ export function SubHeader({ title, onBack, close = false, right, sideWidth, styl
           <IconButton icon={close ? 'x' : 'back'} accessibilityLabel={close ? 'Lukk' : 'Tilbake'} onPress={onBack} />
         ) : null}
       </View>
-      <Text style={[text.subbarTitle, styles.title]} numberOfLines={1} accessibilityRole="header">
+      {/* shrinks to fit before it cuts: with large text and two buttons on the right it read «Oppslagst…» (2026-11-18) */}
+      <Text style={[text.subbarTitle, styles.title]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} accessibilityRole="header">
         {title}
       </Text>
       <View style={[side, sideWidth ? styles.sideEnd : null]}>{right}</View>

@@ -748,6 +748,9 @@ function QuickAction({
   );
 }
 
+/** How far the step names may grow with the phone's text size (five share the width). */
+const STEP_TEXT_MAX = 1.1;
+
 /** `.ptl` – five nodes with a green fill line that grows to the last finished step. */
 function Progress({ steps, lastDone }: { steps: Step[]; lastDone: number }) {
   const reduced = useReducedMotion();
@@ -771,7 +774,11 @@ function Progress({ steps, lastDone }: { steps: Step[]; lastDone: number }) {
               color={s.state === 'done' ? colors.white : s.state === 'cur' ? colors.lime : s.state === 'x' ? colors.danger : colors.control}
             />
           </View>
-          <Text style={[styles.pnText, (s.state === 'done' || s.state === 'cur') && { color: colors.ink }, s.state === 'x' && { color: colors.danger }]}>
+          {/* five steps share the width: with large text «Jobbdag» split into «Jobbda / g», so the names grow only a little */}
+          <Text
+            style={[styles.pnText, (s.state === 'done' || s.state === 'cur') && { color: colors.ink }, s.state === 'x' && { color: colors.danger }]}
+            maxFontSizeMultiplier={STEP_TEXT_MAX}
+          >
             {nb.avtaleSum.steps[s.key]}
           </Text>
         </View>

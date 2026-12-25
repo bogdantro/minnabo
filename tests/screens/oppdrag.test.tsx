@@ -18,6 +18,12 @@ test('shows the greeting, header, location row, search and category chips', asyn
   await waitFor(() => expect(screen.getByText('Lillehammer kommune')).toBeTruthy());
 });
 
+test('the kommune name and its line may take two lines (a 360 dp phone with large text cut it to «Lillehammer ko…», 2026-11-18)', async () => {
+  await renderWithProviders(<OppdragScreen />);
+  const title = await screen.findByText('Lillehammer kommune');
+  expect(title.props.numberOfLines).toBe(2);
+});
+
 test('lists open oppdrag (no service offers) as listing cards', async () => {
   await renderWithProviders(<OppdragScreen />);
   expect(screen.getByText('Folk som trenger hjelp')).toBeTruthy();

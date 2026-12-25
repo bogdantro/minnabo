@@ -84,6 +84,26 @@ test('Fellesskap says «Velg nabolag» until I have one, then names mine', async
   first.unmount();
 });
 
+test('the nabolag name on Fellesskap may take two lines (a small phone with large text cut it to «Sentrum nab…», 2026-11-18)', async () => {
+  neighbourhoodStore.joinById(idOf('Sentrum'), me());
+  await renderWithProviders(<FellesskapScreen />);
+  const name = await screen.findByText('Sentrum nabolag');
+  expect(name.props.numberOfLines).toBe(2);
+});
+
+test('a nabolag name in the list is never squeezed away by the «Mest aktive» badge (it showed only «…», 2026-11-18)', async () => {
+  const { StyleSheet } = jest.requireActual('react-native');
+  await renderWithProviders(<NeighbourhoodScreen />);
+  const name = await screen.findByText('Nordre Ål');
+  // one line that shrinks: place names are one long word, and two lines split them («Jørstadmoe / n», 2026-11-19)
+  expect(name.props.numberOfLines).toBe(1);
+  expect(name.props.adjustsFontSizeToFit).toBe(true);
+  // the row the name sits in lets the badge drop below it
+  let row = name.parent;
+  while (row && StyleSheet.flatten(row.props.style)?.flexDirection !== 'row') row = row.parent;
+  expect(StyleSheet.flatten(row?.props.style).flexWrap).toBe('wrap');
+});
+
 test('Fellesskap names the nabolag I am in', async () => {
   neighbourhoodStore.joinById(idOf('Vingnes'), me());
   neighbourhoodStore.joinById(idOf('Sentrum'), me());

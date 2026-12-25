@@ -3,7 +3,7 @@
  * Source of truth: design/screens/mn.css. Every value here is copied from it.
  * Rule: NO gradients anywhere in the app. Flat colours only.
  */
-import type { TextStyle, ViewStyle } from 'react-native';
+import { Platform, type TextStyle, type ViewStyle } from 'react-native';
 
 // ---------------------------------------------------------------- colours
 export const colors = {
@@ -51,7 +51,7 @@ export const colors = {
   progressTrack: '#E1E5EA',// wizard progress / steps
   rangeTrack: '#DDE1E7',
   grabber: '#D6DAE1',
-  headBg: 'rgba(243,245,241,0.9)', // StartSamtale / Chat blurred header
+  headBg: '#F3F5F1', // StartSamtale / Chat blurred header
   openerBorder: '#BFE3F4',  // StartSamtale opener chips
   halo: 'rgba(184,238,60,0.18)', // avatar halo
   pulseCyan: 'rgba(25,184,238,0.45)',
@@ -141,8 +141,10 @@ export const colors = {
   iconBtnBg: 'rgba(255,255,255,0.9)',
   glassBg: 'rgba(255,255,255,0.82)',
   glassBorder: 'rgba(255,255,255,0.6)',
-  navBg: 'rgba(255,255,255,0.93)',
-  footBg: 'rgba(255,255,255,0.94)',
+  // nav + chat header. Android has no blur behind it, so 93 % white left the content under the bar readable
+  // through it (2026-11-18): solid there.
+  navBg: Platform.OS === 'android' ? '#FFFFFF' : 'rgba(255,255,255,0.93)',
+  footBg: '#FFFFFF',          // solid: content scrolling under a bar must not show through (asked 2026-11-17)
   onDark16: 'rgba(255,255,255,0.16)', // selected chip icon circle
   spinnerTrackDark: 'rgba(10,23,64,0.2)',
   spinnerTrackLight: 'rgba(255,255,255,0.3)',
@@ -191,7 +193,7 @@ export const colors = {
   onInk82: 'rgba(255,255,255,0.82)',
   infoBorder: '#B6DFF2',
   // Legg ut wizard (LeggUt.dc.html)
-  wizardHeaderBg: 'rgba(243,245,241,0.84)',
+  wizardHeaderBg: '#F3F5F1', // solid like footBg (2026-11-17)
   suggestBorder: '#BFD6A0',
   photoClose: 'rgba(10,23,64,0.72)',
   mapGreen: '#E8F2E1',

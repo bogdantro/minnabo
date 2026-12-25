@@ -1373,8 +1373,10 @@ const styles = StyleSheet.create({
   composeRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   composeBox: { flex: 1, minWidth: 0, height: 44, borderRadius: radius.pill, backgroundColor: colors.bg, justifyContent: 'center', paddingHorizontal: 16 },
   composePh: { fontFamily: fonts.body, fontSize: 15, color: colors.mute },
-  quick: { flexDirection: 'row', borderTopWidth: 1, borderTopColor: colors.line2, paddingTop: 8 },
-  quickBtn: { flex: 1, minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5 },
+  // wraps: with large text four buttons in one row read «Bil… Arrange… Gi b… Lån…» (2026-11-18)
+  quick: { flexDirection: 'row', flexWrap: 'wrap', borderTopWidth: 1, borderTopColor: colors.line2, paddingTop: 8 },
+  // sized by the label, then the rest shared out: four equal widths cut «Arrangement» to «Arrang…» (2026-11-17)
+  quickBtn: { flexGrow: 1, flexShrink: 1, flexBasis: 'auto', minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5 },
   quickIcon: { width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   quickText: { flexShrink: 1, fontFamily: fonts.bodySemi, fontSize: 12.5, color: colors.ink2 },
   chips: { gap: 8, paddingHorizontal: FEED_INSET, paddingTop: 2, paddingBottom: 6 },
@@ -1463,7 +1465,7 @@ const styles = StyleSheet.create({
     paddingLeft: 16,
     paddingRight: 5,
   },
-  searchInput: { flex: 1, height: '100%', fontSize: 15.5 },
+  searchInput: { flex: 1, minWidth: 0, height: '100%', fontSize: 15.5 },
   searchClr: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.line2, alignItems: 'center', justifyContent: 'center' },
   searchHits: { marginTop: 8, marginLeft: 6 },
   still: { marginHorizontal: 14, marginTop: 12, padding: 14, gap: 12, borderRadius: radius.card, backgroundColor: colors.limeTint },
@@ -1510,7 +1512,7 @@ const styles = StyleSheet.create({
   ctext: { fontFamily: fonts.body, fontSize: 14.5, lineHeight: 21, color: colors.ink },
   empty: { paddingVertical: 18, alignItems: 'center', gap: 8 },
   emptyTitle: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.ink, textAlign: 'center' },
-  labelRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 10 },
+  labelRow: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 8, rowGap: 2, justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 10 },
   kinds: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   kchip: {
     height: 40,

@@ -37,7 +37,7 @@ export function Segmented<T extends string>({ options, value, onChange, accessib
             style={[styles.segItem, on && styles.segOn, on && shadow.segment]}
           >
             {o.icon ? <Icon name={o.icon} size={16} color={on ? colors.ink : colors.ink2} /> : null}
-            <Text style={[text.segment, { color: on ? colors.ink : colors.ink2 }]} numberOfLines={1}>
+            <Text style={[text.segment, styles.segLabel, { color: on ? colors.ink : colors.ink2 }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
               {o.label}
               {countStyle === 'inline' && o.count != null ? <Text style={styles.inlineCount}>{` ${o.count}`}</Text> : null}
             </Text>
@@ -123,6 +123,10 @@ const styles = StyleSheet.create({
   },
   segItem: {
     flex: 1,
+    // with the label's flexShrink: the label shrinks inside its own segment instead of running into the next
+    // one («Mine tingForespørsler», large text, 2026-11-19)
+    minWidth: 0,
+    paddingHorizontal: 4,
     height: sizes.segment,
     borderRadius: radius.pill,
     alignItems: 'center',
@@ -131,6 +135,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   segOn: { backgroundColor: colors.white },
+  segLabel: { flexShrink: 1 },
   segCount: { position: 'relative' },
   tabs: {
     flexDirection: 'row',

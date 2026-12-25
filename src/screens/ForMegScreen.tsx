@@ -79,12 +79,9 @@ function whyChips(l: Listing, cat: CategoryId, match: boolean): Why[] {
   if (/kveld|etter kl/.test(when)) out.push({ icon: 'moon', text: nb.forMeg.why.evening });
   else if (/lør|søn|helg/.test(when)) out.push({ icon: 'sun', text: nb.forMeg.why.weekend });
   else if (/fleksib/.test(when)) out.push({ icon: 'cal', text: nb.forMeg.why.flexible });
-  // distance and stars are on the card already (the «Hvor» box, next to the name), so they are not repeated here;
-  // the list view has no such box, so it still gets the distance as its line
-  if (!out.length) {
-    const d = l.location.distanceKm;
-    out.push({ icon: 'pin', text: typeof d === 'number' ? nb.forMeg.why.away(km(d)) : nb.forMeg.why.near });
-  }
+  // distance and stars are on the card already (the «Hvor» box, and the place line in the list), so the
+  // fallback is just «nearby»: «0,8 km unna» under «Lillehammer · 0,8 km» said it twice (2026-11-18)
+  if (!out.length) out.push({ icon: 'pin', text: nb.forMeg.why.near });
   return out.slice(0, 3);
 }
 
@@ -379,7 +376,7 @@ export function ForMegScreen() {
               scaleTo={0.96}
               style={styles.cta}
             >
-              <Text style={styles.ctaText} numberOfLines={1}>
+              <Text style={styles.ctaText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
                 {nb.forMeg.seeAndOffer}
               </Text>
               <View style={styles.ctaGo}>
@@ -783,12 +780,14 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     zIndex: 3,
   },
-  fart: { height: 168, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  // the photo takes the card's spare height; the facts sit right under it (a fixed 168 left an empty gap
+  // above «Passer …» on short oppdrag, 2026-11-17)
+  fart: { flex: 1, minHeight: 168, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   deco: { position: 'absolute', borderRadius: radius.pill, backgroundColor: colors.artDeco },
   deco1: { width: 120, height: 120, left: -30, bottom: -50 },
   deco2: { width: 60, height: 60, right: 40, top: 30 },
   tl: { position: 'absolute', left: 14, top: 14 },
-  fbody: { paddingTop: 16, paddingHorizontal: 18, paddingBottom: 18, gap: 10, flex: 1 },
+  fbody: { paddingTop: 16, paddingHorizontal: 18, paddingBottom: 18, gap: 10 },
   ftitle: { fontSize: 22, lineHeight: 25 },
   who: { flex: 1, minWidth: 0, gap: 3 },
   whoName: { fontSize: 14.5 },
@@ -797,7 +796,7 @@ const styles = StyleSheet.create({
   starsMeta: { fontFamily: text.meta.fontFamily, fontSize: 13, color: colors.mute, flexShrink: 1 },
   plabel: { fontFamily: text.label.fontFamily, fontSize: 11.5, color: colors.limeDeep },
   priceSmall: { fontSize: 17 },
-  whyRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 'auto' },
+  whyRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 2 },
   person: { flexDirection: 'row', alignItems: 'center', gap: 11 },
   priceBox: { alignItems: 'flex-end', paddingVertical: 7, paddingHorizontal: 12, borderRadius: 16, backgroundColor: colors.limeTint, maxWidth: '46%' },
   priceVal: { fontFamily: text.num.fontFamily, fontSize: 22, lineHeight: 26, color: colors.ink },

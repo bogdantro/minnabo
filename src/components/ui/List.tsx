@@ -91,11 +91,18 @@ export function ListRow({
 }
 
 /** `.kv` – label left (mute), bold value right, line2 divider. */
+/** A value longer than this goes under its label, left-aligned and in normal weight: a description set
+ *  right-aligned in bold over five lines was hard to read (Avtalesammendrag, 2026-11-17). */
+const KV_STACK_AT = 40;
+
 export function KeyValueRow({ label, value, last = false }: { label: string; value: ReactNode; last?: boolean }) {
+  const stacked = typeof value === 'string' && value.length > KV_STACK_AT;
   return (
-    <View style={[styles.kv, last && styles.kvLast]}>
+    <View style={[styles.kv, stacked && styles.kvStacked, last && styles.kvLast]}>
       <Text style={text.kvLabel}>{label}</Text>
-      {typeof value === 'string' ? (
+      {stacked ? (
+        <Text style={[text.body, styles.kvLong]}>{value}</Text>
+      ) : typeof value === 'string' ? (
         <Text style={[text.kvValue, styles.kvValue]}>{value}</Text>
       ) : (
         value
@@ -146,6 +153,8 @@ const styles = StyleSheet.create({
   },
   kvLast: { borderBottomWidth: 0 },
   kvValue: { textAlign: 'right', flexShrink: 1 },
+  kvStacked: { flexDirection: 'column', justifyContent: 'flex-start', gap: 4 },
+  kvLong: { fontSize: 14.5, lineHeight: 21 },
   stat: {
     flex: 1,
     padding: 14,

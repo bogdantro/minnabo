@@ -14,6 +14,7 @@ import { colors, fonts, radius, shadow, text } from '@/theme/theme';
 import { Button } from './Button';
 import { Icon, type IconName } from './Icon';
 import { Pill } from './Pill';
+import nb from '@/i18n/nb';
 
 export const PAYMENT_NOTE = 'Pris og betaling avtales direkte mellom dere. MinNabo håndterer ikke betaling.';
 /** The same two sentences, split for the card: the promise first, then how. */
@@ -205,13 +206,13 @@ export function OfferCard({
           <Text style={text.small}>{acc ? acceptedAt : dec ? (declinedSub ?? 'Du avslo dette tilbudet') : fromLine}</Text>
         </View>
         {acc ? (
-          <Pill label="Låst" tone="ok" icon="lock" />
+          <Pill label={nb.offerCard.locked} tone="ok" icon="lock" />
         ) : !dec ? (
           <Pill label={pendingLabel ?? (canRespond ? 'Venter på deg' : 'Venter på svar')} tone="line" icon="hourglass" />
         ) : null}
       </View>
       <View style={[styles.ob, dec && styles.faded]}>
-        <Text style={text.eyebrow}>Pris for jobben</Text>
+        <Text style={text.eyebrow}>{nb.offerCard.priceLabel}</Text>
         <Text style={[text.offerPrice, styles.price]}>{price}</Text>
         {when || duration ? (
           <View style={styles.facts}>
@@ -243,8 +244,8 @@ export function OfferCard({
       </View>
       {state === 'pending' && canRespond ? (
         <View style={styles.oa}>
-          <Button label="Avslå" variant="ghost" size="sm" onPress={() => onDecline?.()} style={styles.flex} />
-          <Button label="Godta tilbud" icon="check" size="sm" onPress={() => onAccept?.()} style={styles.flex15} />
+          <Button label={nb.offerCard.decline} variant="ghost" size="sm" onPress={() => onDecline?.()} style={styles.flex} />
+          <Button label={nb.offerCard.accept} icon="check" size="sm" onPress={() => onAccept?.()} style={styles.flex15} />
         </View>
       ) : null}
       {acc ? (
@@ -254,20 +255,20 @@ export function OfferCard({
               <Icon name="lock" size={16} color={colors.white} />
             </View>
             <View style={styles.flex}>
-              <Text style={[text.metaBold, { color: colors.okText }]}>Avtalegrunnlaget er låst</Text>
-              <Text style={[text.small, { color: colors.okText }]}>Pris, tid og forbehold er lagret i avtalen.</Text>
+              <Text style={[text.metaBold, { color: colors.okText }]}>{nb.offerCard.lockedTitle}</Text>
+              <Text style={[text.small, { color: colors.okText }]}>{nb.offerCard.lockedBody}</Text>
             </View>
           </View>
           {onOpenAgreement ? (
             <View style={styles.oa}>
-              <Button label="Se avtale" variant="ink" size="sm" iconRight="arrow" onPress={onOpenAgreement} />
+              <Button label={nb.offerCard.seeAgreement} variant="ink" size="sm" iconRight="arrow" onPress={onOpenAgreement} />
             </View>
           ) : null}
         </>
       ) : null}
       {dec && canRespond && onUndoDecline ? (
         <View style={styles.oa}>
-          <Button label="Angre" variant="ghost" size="sm" icon="undo" onPress={onUndoDecline} />
+          <Button label={nb.offerCard.undo} variant="ghost" size="sm" icon="undo" onPress={onUndoDecline} />
         </View>
       ) : null}
     </View>

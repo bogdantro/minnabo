@@ -274,6 +274,7 @@ const felles = {
     bringTitle: 'Hvem tar med hva',
     bringEmpty: 'Ingenting på lista ennå.',
     bringAdd: 'Legg til noe å ta med',
+    bringOpen: 'Legg til',
     bringPh: 'F.eks. Grill, kake, stoler',
     bringTake: 'Jeg tar med',
     bringTaken: (name: string) => `${name} tar med`,
@@ -324,7 +325,7 @@ const felles = {
     saved: 'Prosjektet er publisert',
     support: 'Støtt',
     supported: 'Du støtter',
-    supporters: (n: number) => (n === 1 ? '1 støtter' : `${n} støtter`),
+    supporters: (n: number) => (n === 1 ? '1 støtter' : `${n} støttere`), // en støtter, to støttere
     showName: 'Vis navnet mitt på forslaget til kommunen',
     steps: (a: number, b: number) => `${a} av ${b} steg`,
     stepDone: 'Marker som gjort',

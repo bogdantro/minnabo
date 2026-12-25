@@ -15,6 +15,7 @@ import { BlurView } from 'expo-blur';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, motion, radius, shadow, sizes, text } from '@/theme/theme';
 import { IconButton } from './IconButton';
+import nb from '@/i18n/nb';
 
 export type SheetProps = {
   visible: boolean;
@@ -199,7 +200,7 @@ export function Sheet({
             </View>
             {headerAction}
             {!hideClose ? (
-              <IconButton icon="x" iconSize={18} accessibilityLabel="Lukk" onPress={() => ref.current?.dismiss()} />
+              <IconButton icon="x" iconSize={18} accessibilityLabel={nb.common.close} onPress={() => ref.current?.dismiss()} />
             ) : null}
           </View>
         ) : null}

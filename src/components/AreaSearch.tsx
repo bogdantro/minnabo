@@ -49,8 +49,10 @@ export function AreaSearch({
 
   const n = fold(q);
   const matches = n ? all.filter((a) => fold(a).includes(n)) : all.slice(0, SUGGESTED);
+  // no hits: «Hele kommunen» is still offered, since the hint under it says to pick it (it wasn't there, 2026-11-18)
+  const offered = n && matches.length === 0 ? [WHOLE_KOMMUNE] : matches;
   // the chosen one is always visible, also when it isn't among the first suggestions
-  const shown = !n && value && !matches.includes(value) ? [...matches, value] : matches;
+  const shown = !n && value && !offered.includes(value) ? [...offered, value] : offered;
 
   return (
     <View style={styles.wrap}>

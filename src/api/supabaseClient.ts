@@ -685,20 +685,10 @@ export class SupabaseApiClient extends SupabaseOppdrag implements ApiClient {
   }
 
   async setPinnedMessage(conversationId: string, messageId: string | null): Promise<Message[]> {
-    // clear any existing pin in the conversation, then set the new one
-    const clear = await supabase
-      .from('messages')
-      .update({ pinned: false })
-      .eq('conversation_id', conversationId)
-      .eq('pinned', true);
-    if (clear.error) fail(clear.error);
-    if (messageId) {
-      const { error } = await supabase
-        .from('messages')
-        .update({ pinned: true })
-        .eq('id', messageId);
-      if (error) fail(error);
-    }
+    // through the server (0113): messages has no update rule, so writing `pinned` directly failed on every
+    // phone (2026-11-18). The function clears the old pin and sets the new one; null unpins.
+    const { error } = await supabase.rpc('set_pinned_message', { p_conversation: conversationId, p_message: messageId });
+    if (error) fail(error);
     return this.listMessages(conversationId);
   }
 

@@ -91,7 +91,7 @@ export function PhotoBlurEditor({
   };
 
   return (
-    <Modal visible={!!uri} animationType="slide" onRequestClose={onClose} presentationStyle="fullScreen">
+    <Modal visible={!!uri} animationType="slide" onRequestClose={onClose} presentationStyle="fullScreen" statusBarTranslucent navigationBarTranslucent>
       <View style={[styles.wrap, { paddingTop: insets.top + 8, paddingBottom: Math.max(insets.bottom, 16) }]}>
         <View style={styles.top}>
           <IconButton icon="x" accessibilityLabel={nb.blur.cancel} onPress={onClose} />

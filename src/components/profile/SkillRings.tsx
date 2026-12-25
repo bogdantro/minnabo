@@ -56,8 +56,10 @@ export function SkillRings({ jobs }: { jobs: CategoryJobs[] }) {
                 <Text style={styles.countText}>{j.jobs}</Text>
               </View>
             </View>
-            <Text style={styles.name} numberOfLines={1}>
-              {label}
+            {/* «Flytting/bæring» was cut to «Flytting/bæ…»: two lines, allowed to break after the slash (2026-11-18) */}
+            {/* the rings have a fixed width: with large text «Snømåking» split into «Snømåkin / g», so the name keeps its size */}
+            <Text style={styles.name} numberOfLines={2} maxFontSizeMultiplier={1}>
+              {label.replace(/\//g, '/\u200B')}
             </Text>
             <Text style={styles.level} numberOfLines={1}>
               {nb.skills.levels[level]}

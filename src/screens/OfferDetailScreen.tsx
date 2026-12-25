@@ -60,7 +60,7 @@ export function OfferDetailScreen({ listing, onBack }: { listing: Listing; onBac
   const facts: { icon: IconKey; label: string; value: string }[] = [
     ...(experienceText(o?.experienceMonths) ? [{ icon: 'award' as const, label: nb.offer.experience, value: experienceText(o?.experienceMonths)! }] : []),
     ...(o?.equipmentText ? [{ icon: 'brief' as const, label: nb.offer.equipment, value: o.equipmentText }] : []),
-    ...(o?.maxDistanceKm ? [{ icon: 'nav' as const, label: nb.offer.approxArea, value: nb.offer.reach(o.maxDistanceKm) }] : []),
+    ...(o?.maxDistanceKm ? [{ icon: 'nav' as const, label: nb.offer.reachLabel, value: nb.offer.reach(o.maxDistanceKm) }] : []),
   ];
 
   const ask = async () => {

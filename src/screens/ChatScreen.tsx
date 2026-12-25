@@ -563,12 +563,17 @@ export function ChatScreen({ conversation: c, onBack, jumpTo }: { conversation: 
         {activeAgreement ? (
           <AgreementBanner
             agreement={activeAgreement}
+            title={c.listing.title}
             place={listing?.location.place || c.listing.place}
             onAgreement={() => safePush(`/avtale/${activeAgreement.proposalId}`)}
             onJobDay={() => safeNavigate(`/jobbdag/${activeAgreement.proposalId}`)}
           />
         ) : null}
-        <ListingStrip c={c} listing={listing} agreed={!!activeAgreement} offerCount={offerCount} onOpen={() => safePush(c.notice ? '/oppslagstavle' : `/oppdrag/${c.listing.id}`)} />
+        {/* With an avtale the green banner already says what, when, price and «Avtalt»: the oppdrag strip under it
+            repeated that and, with «Borte til», three bars took a third of the screen (2026-11-17). */}
+        {activeAgreement ? null : (
+          <ListingStrip c={c} listing={listing} agreed={false} offerCount={offerCount} onOpen={() => safePush(c.notice ? '/oppslagstavle' : `/oppdrag/${c.listing.id}`)} />
+        )}
         {pinnedMessage ? <PinBar textValue={pinnedMessage.kind === 'IMAGE' ? `📷 ${nb.chat.image}` : pinnedMessage.kind === 'AUDIO' ? `🎤 ${nb.chat.voiceMessage}` : pinnedMessage.text} onUnpin={unpin} /> : null}
         {awayUntil ? (
           <TopNote tone="warn" icon="sun" title={nb.innboks.settings.awayBadge(new Date(awayUntil).toLocaleDateString('nb-NO', { day: 'numeric', month: 'long' }))} testID="away-note" />

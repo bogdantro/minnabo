@@ -36,3 +36,21 @@ test('a cancelled agreement leaves Kommende and shows as "Avlyst" under Fullfør
   await fireEvent.press(screen.getByRole('tab', { name: /^Fullført/ }));
   expect(screen.getAllByText('Avlyst').length).toBeGreaterThan(0);
 });
+
+test('an avtale whose day has passed but is not confirmed done stays under Kommende as «Passert»', async () => {
+  // Bug 2026-11-17: it dropped out of both Kommende and Fullført, so «1 avtale inngått» showed nowhere.
+  const yesterday = new Date(Date.now() - 26 * 60 * 60 * 1000).toISOString();
+  Object.assign(chatRepository.getProposal('p-emma-klippe')!, { scheduledAt: yesterday }); // the date Emma offered
+  chatRepository.respondToProposal('p-emma-klippe', 'ACCEPT', 'RECIPIENT');
+  await renderWithProviders(<MineAvtalerScreen />);
+  expect(await screen.findByText('Klippe plen')).toBeTruthy();
+  expect(screen.getByText('Passert')).toBeTruthy();
+});
+
+test('the time shrinks to fit its column instead of being cut to «18:…» (small phone, large text, 2026-11-18)', async () => {
+  await renderWithProviders(<MineAvtalerScreen />);
+  await screen.findByText('Hjelp med flytting');
+  const times = screen.getAllByTestId('avtale-time');
+  expect(times.length).toBeGreaterThan(0);
+  for (const t of times) expect(t.props.adjustsFontSizeToFit).toBe(true);
+});

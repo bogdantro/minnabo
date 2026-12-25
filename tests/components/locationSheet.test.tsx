@@ -1,4 +1,4 @@
-import { screen, fireEvent, waitFor } from '@testing-library/react-native';
+import { screen, fireEvent, waitFor, within } from '@testing-library/react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { OppdragScreen } from '@/screens/OppdragScreen';
 import { locationScope } from '@/lib/locationScope';
@@ -23,6 +23,14 @@ describe('LocationSheet (Oppdrag › Endre)', () => {
     await openSheet();
     expect(screen.getByRole('radio', { name: 'Lillehammer' })).toBeTruthy();
     expect(screen.getByRole('radio', { name: 'Øyer' })).toBeTruthy();
+  });
+
+  it('a kommune name shrinks to fit its tile instead of «Lillehamm…» (large text, 2026-11-18)', async () => {
+    await renderWithProviders(<OppdragScreen />);
+    await openSheet();
+    const tile = screen.getByRole('radio', { name: 'Lillehammer' });
+    const label = within(tile).getByText('Lillehammer');
+    expect(label.props.adjustsFontSizeToFit).toBe(true);
   });
 
   it('"Bruk posisjonen min" detects the kommune', async () => {

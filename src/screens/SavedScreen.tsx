@@ -93,7 +93,7 @@ export function SavedScreen() {
       spacer="none"
       header={
         <SubHeader
-          title={nb.saved.title}
+          title="" // the big «Lagrede» right under it is the title; both said the same (2026-11-17)
           onBack={back}
           right={<IconButton icon="search" iconSize={18} accessibilityLabel={nb.saved.searchLabel} onPress={() => safePush('/sok')} />}
         />

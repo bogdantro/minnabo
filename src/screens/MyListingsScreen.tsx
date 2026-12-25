@@ -121,7 +121,7 @@ export function MyListingsScreen() {
   const activeStatus = (l: Listing): ListingStatus => (l.type === 'TASK_REQUEST' && pendingFor(l.id).length ? 'RECEIVING_OFFERS' : 'PUBLISHED');
   const activate = (l: Listing) => change(l, activeStatus(l), nb.mine.toastActive(l.title), 'play');
 
-  const empty = nb.mine.empty[group];
+  const empty = (kind === 'offer' ? nb.mine.offerEmpty : nb.mine.empty)[group];
 
   return (
     <Screen
@@ -153,9 +153,9 @@ export function MyListingsScreen() {
     >
       <FadeUp style={[styles.px, styles.pt8]}>
         <Text style={text.h1} accessibilityRole="header">
-          {nb.mine.heading}
+          {kind === 'offer' ? nb.mine.offerHeading : nb.mine.heading}
         </Text>
-        <Text style={[text.meta, styles.mt8]}>{nb.mine.sub}</Text>
+        <Text style={[text.meta, styles.mt8]}>{kind === 'offer' ? nb.mine.offerSub : nb.mine.sub}</Text>
       </FadeUp>
 
       {youth ? null : (
@@ -264,7 +264,7 @@ export function MyListingsScreen() {
                 </Text>
                 <Text style={text.meta}>{`${nb.mine.sheetType} · ${statusPill(sel).label}`}</Text>
               </View>
-              <IconButton icon="x" iconSize={18} accessibilityLabel="Lukk" onPress={() => setSheetId(null)} />
+              <IconButton icon="x" iconSize={18} accessibilityLabel={nb.common.close} onPress={() => setSheetId(null)} />
             </View>
             {canEditListing(sel.status) ? (
               <Act

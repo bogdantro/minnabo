@@ -1,6 +1,4 @@
 // Redesign component library (docs/COMPONENTS.md). Values come from src/theme/theme.ts.
-export { Txt } from './Txt';
-export type { TxtProps, TxtVariant, TxtColor } from './Txt';
 export { Icon } from './Icon';
 export type { IconName, IconKey, IconProps } from './Icon';
 export { PressableScale } from './PressableScale';

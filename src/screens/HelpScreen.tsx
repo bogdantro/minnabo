@@ -215,7 +215,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     backgroundColor: colors.white,
   },
-  searchInput: { ...text.input, flex: 1, height: '100%', fontSize: 15.5 },
+  searchInput: { ...text.input, flex: 1, minWidth: 0, height: '100%', fontSize: 15.5 },
   clear: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.line2, alignItems: 'center', justifyContent: 'center' },
   topics: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 14 },
   topic: { flexBasis: '47%', flexGrow: 1, minHeight: 104, padding: 14, gap: 6, borderRadius: radius.card, backgroundColor: colors.surface },

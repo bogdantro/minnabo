@@ -49,6 +49,9 @@ test('walking all 8 steps ends in Forhåndsvisning with a built oppdrag', async 
   expect(screen.getByText('Ser alt riktig ut?')).toBeTruthy();
   expect(screen.getByText('Steg 8 av 8')).toBeTruthy();
   expect(screen.queryByText('Hvem kan gi tilbud?')).toBeNull();
+  // nor in the header: step 8 is «Bekreft» (the old step's name was still shown there, 2026-11-19)
+  expect(screen.queryByText('Hvem kan gi tilbud')).toBeNull();
+  expect(screen.getByText('Bekreft')).toBeTruthy();
   expect(screen.queryByText('Synlighet')).toBeNull();
   expect(screen.getByText('Nordre Ål, Lillehammer (omtrentlig)')).toBeTruthy();
 
@@ -287,4 +290,50 @@ test('live preview: the card naboene will see follows every step', async () => {
   await fireEvent.changeText(screen.getByLabelText('Tittel'), 'Rake løv i hagen');
   expect(screen.getAllByText('Rake løv i hagen').length).toBeGreaterThan(0);
   expect(screen.queryByText('Tittelen kommer her')).toBeNull();
+});
+
+test('the live preview lets «Trenger hjelp» drop under the eyebrow instead of past the card edge (large text, 2026-11-18)', async () => {
+  const { StyleSheet } = jest.requireActual('react-native');
+  const { MiniPreview } = jest.requireActual('@/screens/LeggUt/MiniPreview');
+  const listing = { title: 'Male gjerdet', category: { slug: 'hage' }, images: [], location: { municipality: 'Lillehammer' }, task: {} };
+  await renderWithProviders(<MiniPreview listing={listing as never} />);
+  let row = screen.getByText('Slik ser naboene det').parent;
+  while (row && StyleSheet.flatten(row.props.style)?.flexDirection !== 'row') row = row.parent;
+  expect(StyleSheet.flatten(row?.props.style).flexWrap).toBe('wrap');
+});
+
+test('the «Tid på dagen» labels shrink to fit their tile instead of running past it (large text, 2026-11-18)', async () => {
+  const expoRouter = jest.requireMock('expo-router');
+  const real = expoRouter.useLocalSearchParams;
+  expoRouter.useLocalSearchParams = () => ({ kopier: 'l-male-gjerdet' });
+  try {
+    await renderWithProviders(<LeggUtWizard />);
+    expect(await screen.findByText('Steg 5 av 8')).toBeTruthy();
+    const label = screen.getByText('Ettermiddag');
+    expect(label.props.numberOfLines).toBe(1);
+    expect(label.props.adjustsFontSizeToFit).toBe(true);
+  } finally {
+    expoRouter.useLocalSearchParams = real;
+  }
+});
+
+test('category names in the tiles grow only a little with large text, so words are not split («Vinduspus / s», 2026-11-18)', async () => {
+  await renderWithProviders(<LeggUtWizard />);
+  const label = screen.getByText('Vinduspuss');
+  expect(label.props.maxFontSizeMultiplier).toBe(1); // 1.1 still split «Arrangements- / hjelp» on a 360 dp phone
+});
+
+test('a heading and its hint wrap instead of the hint running off screen («F.eks. snømåking eller…», 2026-11-18)', async () => {
+  const { StyleSheet } = jest.requireActual('react-native');
+  const expoRouter = jest.requireMock('expo-router');
+  const real = expoRouter.useLocalSearchParams;
+  expoRouter.useLocalSearchParams = () => ({ kopier: 'l-male-gjerdet' });
+  try {
+    await renderWithProviders(<LeggUtWizard />);
+    let row = (await screen.findByText('Gjentas oppdraget?')).parent;
+    while (row && StyleSheet.flatten(row.props.style)?.flexDirection !== 'row') row = row.parent;
+    expect(StyleSheet.flatten(row?.props.style).flexWrap).toBe('wrap');
+  } finally {
+    expoRouter.useLocalSearchParams = real;
+  }
 });

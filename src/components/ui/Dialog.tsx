@@ -4,6 +4,7 @@ import Animated, { runOnJS, useAnimatedStyle, useSharedValue, withSpring, withTi
 import { colors, motion, radius, shadow, text } from '@/theme/theme';
 import { Button, type ButtonVariant } from './Button';
 import { Icon, type IconName } from './Icon';
+import nb from '@/i18n/nb';
 
 export type DialogProps = {
   visible: boolean;
@@ -73,9 +74,9 @@ export function Dialog({
   const t = TONE[tone];
 
   return (
-    <Modal visible={mounted} transparent animationType="none" onRequestClose={onClose} statusBarTranslucent>
+    <Modal visible={mounted} transparent animationType="none" onRequestClose={onClose} statusBarTranslucent navigationBarTranslucent>
       <Animated.View style={[StyleSheet.absoluteFill, styles.scrim, scrim]}>
-        <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel="Lukk" />
+        <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel={nb.common.close} />
       </Animated.View>
       <View style={styles.center} pointerEvents="box-none">
         <Animated.View style={[styles.card, shadow.large, card]} accessibilityViewIsModal accessibilityRole="alert">

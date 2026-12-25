@@ -78,7 +78,7 @@ import { tileLabel } from '@/lib/tileLabel';
 import { PriceRangeHint } from './PriceRangeHint';
 import { MiniPreview } from './MiniPreview';
 import { ERROR_SCROLL_MARGIN, scrollIntoView } from '@/lib/scrollIntoView';
-import { EQUIPMENT, FORMS, MAX_HELPERS, QUICK_AMOUNTS, STEP_NAMES, TIMES_OF_DAY, type IntakeField } from './wizardConfig';
+import { EQUIPMENT, FORMS, MAX_HELPERS, QUICK_AMOUNTS, STEP_NAMES, TILE_TEXT_MAX, TIMES_OF_DAY, type IntakeField } from './wizardConfig';
 import {
   applyCategory,
   applyUrgency,
@@ -116,7 +116,12 @@ const AUTOSAVE_MS = 600;
 /** Category name in a tile: long words split where the compound joins, never mid-word (lib/tileLabel). */
 function TileLabel({ label }: { label: string }) {
   const t = tileLabel(label);
-  return <Text style={[styles.ctL, t.small && styles.ctLSmall]}>{t.text}</Text>;
+  // grows only a little with large text: three tiles across left no room and split «Vinduspus / s» (2026-11-18)
+  return (
+    <Text style={[styles.ctL, t.small && styles.ctLSmall]} maxFontSizeMultiplier={TILE_TEXT_MAX}>
+      {t.text}
+    </Text>
+  );
 }
 
 /** `.stepper` – − value + (44 px buttons). */
@@ -159,7 +164,8 @@ export function LeggUtWizard() {
   const router = useRouter();
   // the admin's order, with "Annet" first so nobody has to scroll past every category to find it
   const active = useActiveCategories();
-  const CATS = useMemo<CategoryId[]>(() => [...active.filter((c) => c === 'annet'), ...active.filter((c) => c !== 'annet')], [active]);
+  // «Annet» last, as in «Tilby hjelp» (it was first here, last there – 2026-11-17)
+  const CATS = useMemo<CategoryId[]>(() => [...active.filter((c) => c !== 'annet'), ...active.filter((c) => c === 'annet')], [active]);
   const insets = useSafeAreaInsets();
   const { userId } = useSession();
   const me = useCurrentUser();
@@ -631,6 +637,10 @@ export function LeggUtWizard() {
                     </FadeUp>
                   );
                 })}
+                {/* empty cells fill the last row, so its tiles keep the same width as the rest (they stretched, 2026-11-17) */}
+                {Array.from({ length: (3 - (CATS.length % 3)) % 3 }, (_, k) => (
+                  <View key={`fill-${k}`} style={styles.ctCell} />
+                ))}
               </Shake>
               {errorLine}
               <Note style={styles.mt18}>{nb.wizard.s1.note}</Note>
@@ -870,7 +880,7 @@ export function LeggUtWizard() {
                   <AreaMap municipality={s.kommune} height={156} breathing>
                     <View style={[styles.mapLbl, shadow.card]}>
                       <Icon name="pin" size={14} color={colors.limeDeep} />
-                      <Text style={text.metaBold}>{`${s.area.trim() || nb.wizard.s4.areaFallback}, ${s.kommune || '…'} · ${nb.wizard.s4.approx}`}</Text>
+                      <Text style={text.metaBold}>{`${placeLine(s) || '…'} · ${nb.wizard.s4.approx}` /* no stand-in «Område,» before an area is picked (2026-11-18) */}</Text>
                     </View>
                   </AreaMap>
                 </View>
@@ -1017,8 +1027,11 @@ export function LeggUtWizard() {
                       <View style={[styles.ti2, on && { backgroundColor: colors.lime }]}>
                         <Icon name={t.icon} size={18} color={colors.ink} />
                       </View>
-                      <View>
-                        <Text style={text.label}>{t.label}</Text>
+                      {/* takes the room that is left and shrinks the label: with large text «Ettermiddag» ran past the tile (2026-11-18) */}
+                      <View style={styles.todText}>
+                        <Text style={text.label} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
+                          {t.label}
+                        </Text>
                         <Text style={text.small}>{t.sub}</Text>
                       </View>
                     </Pressable>
@@ -1474,7 +1487,7 @@ function SumGroup({
             <Text style={[text.bodySemi, { fontSize: 14.5, lineHeight: 19.6 }]}>{r.v}</Text>
           </View>
           <Pressable accessibilityRole="button" accessibilityLabel={`Endre ${r.k}`} onPress={() => onEdit(r.step)} style={styles.editBtn}>
-            <Text style={[text.link, { fontSize: 13.5 }]}>Endre</Text>
+            <Text style={[text.link, { fontSize: 13.5 }]}>{nb.common.change}</Text>
           </Pressable>
         </View>
       ))}
@@ -1630,7 +1643,8 @@ const styles = StyleSheet.create({
   },
   sv: { fontFamily: text.h3.fontFamily, fontSize: 20, lineHeight: 22, letterSpacing: -0.4, textAlign: 'center', color: colors.ink },
   svSmall: { fontFamily: text.bodySemi.fontFamily, fontSize: 13, color: colors.mute },
-  labelRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 12 },
+  // wraps: with large text a long hint ran off the screen («F.eks. snømåking eller…», 2026-11-18)
+  labelRow: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 8, rowGap: 2, justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 12 },
   phgrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   phCell: { width: '31%', aspectRatio: 1 },
   phTap: { width: '100%', height: '100%', borderRadius: 18 },
@@ -1763,6 +1777,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.white,
   },
   tod: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  todText: { flex: 1, minWidth: 0 },
   todb: {
     width: '48.5%',
     flexGrow: 1,

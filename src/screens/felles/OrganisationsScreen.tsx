@@ -121,7 +121,8 @@ function OrgCard({
       </View>
       <View style={styles.actions}>
         <Button label={mine ? nb.felles.support.voted : nb.felles.support.vote} variant={mine ? 'ink' : 'lime'} size="sm" block={false} icon={mine ? 'check' : 'heart'} onPress={onVote} />
-        <Text style={[text.hint, styles.flex]}>{nb.felles.support.votes(votes)}</Text>
+        {/* grows but never squeezes: with large text it broke as «12 s / tem / mer»; now it moves to the next line */}
+        <Text style={[text.hint, styles.grow]}>{nb.felles.support.votes(votes)}</Text>
         {next ? <Button label={nb.felles.orgs.nextEvent} variant="ghost" size="sm" block={false} onPress={() => safePush(`/oppslagstavle?oppslag=${next.id}`)} /> : null}
         {org.url ? <Button label={nb.felles.orgs.website} variant="ghost" size="sm" block={false} icon="arrowur" onPress={() => void Linking.openURL(org.url!)} /> : null}
       </View>
@@ -131,6 +132,7 @@ function OrgCard({
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
+  grow: { flexGrow: 1 },
   ink2: { color: colors.ink2 },
   card: { padding: 16, borderRadius: radius.card, backgroundColor: colors.surface, gap: 10 },
   marked: { borderWidth: 2, borderColor: colors.lime },

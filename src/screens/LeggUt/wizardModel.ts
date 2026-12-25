@@ -238,7 +238,10 @@ export function validateStep(step: number, s: WizardState): WizardError | null {
 // ---------------------------------------------------------------- summary + listing
 
 /** "Nordre Ål, Lillehammer" – either part may be missing. */
-export const placeLine = (s: WizardState) => [s.area.trim(), s.kommune].filter(Boolean).join(', ');
+/** 'Sentrum, Lillehammer'; «Hele Lillehammer» is stored as area = kommune, so that is just 'Lillehammer' (it said
+ *  'Lillehammer, Lillehammer', 2026-11-18). */
+export const placeLine = (s: WizardState) =>
+  [s.area.trim(), s.kommune].filter((x, i, all) => x && all.indexOf(x) === i).join(', ');
 
 export type SummaryRow = { k: string; v: string; step: number };
 

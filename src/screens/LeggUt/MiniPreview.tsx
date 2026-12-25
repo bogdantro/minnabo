@@ -21,7 +21,7 @@ export function MiniPreview({ listing }: { listing: Listing }) {
       <View style={styles.body}>
         <View style={styles.row}>
           <Text style={styles.eyebrow}>{nb.wizard.livePreview}</Text>
-          <Pill label="Trenger hjelp" tone="need" dot size="sm" />
+          <Pill label={nb.badge.needsHelp} tone="need" dot size="sm" />
         </View>
         <Text style={[text.label, styles.title, !listing.title && styles.ph]} numberOfLines={1}>
           {listing.title || nb.wizard.liveTitlePh}
@@ -48,7 +48,8 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   body: { flex: 1, minWidth: 0, gap: 3 },
-  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 6 },
+  // wraps: with large text the pill was pushed past the card's edge (2026-11-18)
+  row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 6 },
   eyebrow: { ...text.eyebrow, fontSize: 10.5 },
   title: { fontSize: 14.5 },
   ph: { color: colors.faint },

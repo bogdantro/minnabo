@@ -1726,4 +1726,200 @@ begin
   assert not exists (select 1 from shared_addresses where address in ('Gamlevegen 2', 'Ny adresse 3')), 'PV11: withdrawn and year-old addresses go';
 end $$;
 
+-- ---------- 36. Pin a message (0113) ----------
+-- Pinning wrote to messages directly, and there is no update rule on messages: it failed on every phone (2026-11-18).
+do $$
+declare
+  o uuid := '00000000-0000-4000-8000-0000000000a1'; h uuid := '00000000-0000-4000-8000-0000000000a2';
+  s uuid := '00000000-0000-4000-8000-0000000000a4';
+  conv uuid; m1 uuid; m2 uuid;
+begin
+  perform as_admin();
+  update profiles set deleted_at = null, municipality = 'Lillehammer' where id in (o, h, s);
+  -- a conversation the helper and the oppdragsgiver already share (a new one waits for a review h owes)
+  select a.conversation_id into conv from conversation_participants a
+    join conversation_participants b on b.conversation_id = a.conversation_id and b.profile_id = o
+   where a.profile_id = h limit 1;
+  assert conv is not null, 'PIN0: test setup – h and o share a conversation';
+  -- the flood limit counts the last 10 seconds, and the whole check runs at one moment: age h's earlier messages
+  update messages set created_at = now() - interval '1 minute' where author_id = h and created_at > now() - interval '10 seconds';
+  insert into messages (conversation_id, author_id, kind, text) values (conv, h, 'TEXT', 'Jeg kan komme lørdag') returning id into m1;
+  insert into messages (conversation_id, author_id, kind, text) values (conv, h, 'TEXT', 'Adressen får du i avtalen') returning id into m2;
+  perform as_user(h);
+
+  -- the helper pins a message
+  perform set_pinned_message(conv, m1);
+  perform as_admin();
+  assert (select pinned from messages where id = m1), 'PIN1: a participant pins a message';
+
+  -- the oppdragsgiver pins another one: only one pinned per conversation
+  perform as_user(o);
+  perform set_pinned_message(conv, m2);
+  perform as_admin();
+  assert (select not pinned from messages where id = m1) and (select pinned from messages where id = m2), 'PIN2: the new pin replaces the old one';
+
+  -- someone outside the conversation can't
+  perform as_user(s);
+  begin
+    perform set_pinned_message(conv, m1);
+    assert false, 'PIN3: not someone outside the conversation';
+  exception when raise_exception then null;
+  end;
+
+  -- a message from another conversation can't be pinned here
+  perform as_user(o);
+  begin
+    perform set_pinned_message(conv, (select id from messages where conversation_id <> conv limit 1));
+    assert false, 'PIN4: only a message in this conversation';
+  exception when raise_exception then null;
+  end;
+
+  -- unpin
+  perform set_pinned_message(conv, null);
+  perform as_admin();
+  assert not exists (select 1 from messages where conversation_id = conv and pinned), 'PIN5: unpinned';
+end $$;
+
+-- ---------- 37. Security review (0114) ----------
+-- Fresh people, so no earlier check's reviews, blocks or rate limits get in the way.
+insert into auth.users (id, email) values
+  ('00000000-0000-4000-8000-0000000000e1', 'sec-eier@test.invalid'),
+  ('00000000-0000-4000-8000-0000000000e2', 'sec-hjelper@test.invalid'),
+  ('00000000-0000-4000-8000-0000000000e3', 'sec-fremmed@test.invalid'),
+  ('00000000-0000-4000-8000-0000000000e4', 'sec-invitert@test.invalid');
+update profiles set municipality = 'Lillehammer', display_name = 'Sikker Nabo', onboarded_at = now()
+ where id::text like '00000000-0000-4000-8000-0000000000e%';
+
+create or replace function sec_listing(p_owner uuid, p_type text, p_extra jsonb default '{}') returns uuid
+language plpgsql as $$
+declare v uuid;
+begin
+  insert into listings (type, owner_id, title, category_slug, price_mode, municipality, place, status, invited_profile_id)
+    values (p_type::listing_type, p_owner, 'Sikkerhetssjekk ' || p_type, 'hage', 'BY_AGREEMENT', 'Lillehammer', 'Sentrum',
+            coalesce(p_extra->>'status', 'PUBLISHED')::listing_status, (p_extra->>'invited')::uuid)
+    returning id into v;
+  if p_type = 'TASK_REQUEST' then
+    insert into task_details (listing_id, description) values (v, 'Beskrivelse av jobben');
+  else
+    insert into service_offer_details (listing_id, about) values (v, 'Jeg hjelper gjerne til');
+  end if;
+  return v;
+end $$;
+
+do $$
+declare
+  e1 uuid := '00000000-0000-4000-8000-0000000000e1'; e2 uuid := '00000000-0000-4000-8000-0000000000e2';
+  e3 uuid := '00000000-0000-4000-8000-0000000000e3'; e4 uuid := '00000000-0000-4000-8000-0000000000e4';
+  youth uuid := '00000000-0000-4000-8000-0000000000b1';
+  mine uuid; stranger uuid; removed uuid; hidden uuid; invited uuid; offer uuid; blocked_l uuid;
+  conv uuid; p proposals; m uuid;
+begin
+  perform as_admin();
+  mine := sec_listing(e1, 'TASK_REQUEST');
+  stranger := sec_listing(e3, 'TASK_REQUEST');
+
+  -- SEC1: a tilbud naming someone else's oppdrag is refused, and that oppdrag stays open
+  perform as_user(e2);
+  conv := (start_conversation_for_listing(mine)).id;
+  begin
+    perform send_proposal(conv, stranger, 30000, 'Jeg kan', '', '', 'sec-wrong');
+    assert false, 'SEC1: a tilbud must be on the conversation''s own listing';
+  exception when insufficient_privilege then null;
+  end;
+  perform as_admin();
+  assert (select status::text from listings where id = stranger) = 'PUBLISHED', 'SEC1b: the stranger''s oppdrag is untouched';
+  assert not exists (select 1 from proposals where listing_id = stranger), 'SEC1c: no tilbud was saved on it';
+
+  -- SEC2: the normal tilbud still works, and a retry with the same token returns it
+  perform as_user(e2);
+  p := send_proposal(conv, mine, 30000, 'Jeg kan', '', '', 'sec-right');
+  assert p.listing_id = mine, 'SEC2: a tilbud on the conversation''s listing works';
+  assert (send_proposal(conv, mine, 30000, 'Jeg kan', '', '', 'sec-right')).id = p.id, 'SEC2b: a retry returns the same tilbud';
+
+  -- SEC3: someone else's client token never returns their tilbud
+  perform as_user(e3);
+  conv := (start_conversation_for_listing(mine)).id;
+  -- (tokens are unique, so it fails instead of handing back e2's tilbud)
+  begin
+    perform send_proposal(conv, mine, 20000, 'Jeg også', '', '', 'sec-right');
+    assert false, 'SEC3: another person''s token never returns their tilbud';
+  exception when unique_violation then null;
+  end;
+
+  -- SEC4: no new chat on a removed, hidden, draft or someone else's invite-only listing
+  perform as_admin();
+  removed := sec_listing(e1, 'TASK_REQUEST', '{"status":"REMOVED"}');
+  hidden := sec_listing(e1, 'TASK_REQUEST');
+  update listings set admin_hidden = true where id = hidden;
+  invited := sec_listing(e1, 'TASK_REQUEST', jsonb_build_object('invited', e4));
+  perform as_user(e2);
+  begin perform start_conversation_for_listing(removed); assert false, 'SEC4a: not on a removed listing';
+  exception when raise_exception then null; end;
+  begin perform start_conversation_for_listing(hidden); assert false, 'SEC4b: not on an admin-hidden listing';
+  exception when raise_exception then null; end;
+  begin perform start_conversation_for_listing(invited); assert false, 'SEC4c: not on an oppdrag sent to someone else';
+  exception when raise_exception then null; end;
+  perform as_user(e4);
+  assert (start_conversation_for_listing(invited)).id is not null, 'SEC4d: the invited nabo can start the chat';
+
+  -- SEC5: no new chat with someone who blocked you
+  perform as_admin();
+  blocked_l := sec_listing(e3, 'TASK_REQUEST');
+  insert into blocks (by_profile_id, blocked_profile_id) values (e3, e4);
+  perform as_user(e4);
+  begin perform start_conversation_for_listing(blocked_l); assert false, 'SEC5: not with someone who blocked you';
+  exception when insufficient_privilege then null; end;
+
+  -- SEC6: a youth account gives tilbud on oppdrag, but never contacts or sees an adult's «Tilbyr hjelp»
+  perform as_admin();
+  offer := sec_listing(e1, 'SERVICE_OFFER');
+  perform as_user(youth);
+  assert (start_conversation_for_listing(stranger)).id is not null, 'SEC6a: youth can still start a chat on an oppdrag';
+  begin perform start_conversation_for_listing(offer); assert false, 'SEC6b: youth can''t contact an adult''s offer';
+  exception when insufficient_privilege then null; end;
+  assert not exists (select 1 from listings where id = offer), 'SEC6c: youth don''t see other people''s offers';
+  assert exists (select 1 from listings where id = stranger), 'SEC6d: youth still see oppdrag';
+  perform as_user(e2);
+  assert exists (select 1 from listings where id = offer), 'SEC6e: adults still see offers';
+
+  -- SEC7: a message can't carry a file from someone else's folder
+  perform as_user(e2);
+  conv := (start_conversation_for_listing(mine)).id;
+  begin
+    insert into messages (conversation_id, author_id, kind, text, attachment_path)
+      values (conv, e2, 'IMAGE', '', e1::text || '/123-abc.jpg');
+    assert false, 'SEC7a: not someone else''s file';
+  exception when insufficient_privilege then
+    assert sqlerrm like '%lastet opp av deg%', 'SEC7a: refused by the folder rule: ' || sqlerrm;
+  end;
+  insert into messages (conversation_id, author_id, kind, text, attachment_path)
+    values (conv, e2, 'IMAGE', '', e2::text || '/123-abc.jpg') returning id into m;
+  assert m is not null, 'SEC7b: your own file is fine';
+
+  -- SEC8: the old view and direktebooking are closed
+  perform as_admin();
+  assert to_regclass('public.public_listings') is null, 'SEC8a: public_listings is gone';
+  assert not has_function_privilege('authenticated', 'instant_book(uuid)', 'execute'), 'SEC8b: app users can''t call instant_book';
+
+  -- SEC9: upload limits are set
+  assert (select file_size_limit from storage.buckets where id = 'chat-attachments') = 40 * 1024 * 1024, 'SEC9a: chat limit';
+  assert (select 'application/pdf' = any(allowed_mime_types) from storage.buckets where id = 'chat-attachments'), 'SEC9b: PDFs allowed in chat';
+end $$;
+
+-- SEC10: Supabase Auth may only create Vipps accounts (an e-mail sign-up is refused)
+do $$ begin create role supabase_auth_admin nologin; exception when duplicate_object then null; end $$;
+grant usage on schema auth to supabase_auth_admin;
+grant insert on auth.users to supabase_auth_admin;
+do $$
+begin
+  set local role supabase_auth_admin;
+  begin
+    insert into auth.users (id, email) values (gen_random_uuid(), 'snarvei@example.com');
+    assert false, 'SEC10: an e-mail sign-up is refused';
+  exception when insufficient_privilege then
+    assert sqlerrm like '%bare med Vipps%', 'SEC10: refused by the Vipps rule, not something else: ' || sqlerrm;
+  end;
+  reset role;
+end $$;
+
 \echo ALL CHECKS PASSED

@@ -15,7 +15,7 @@ import { looksForeign } from '@/lib/language';
 import { searchMessages, snippet } from '@/components/chat/ChatSearchSheet';
 import { EventsCalendar, countdown, upcomingEvents } from '@/components/community/EventsCalendar';
 import { activeHelperOffers } from '@/components/community/HelperPerks';
-import { skillLevel } from '@/components/profile/SkillRings';
+import { SkillRings, skillLevel } from '@/components/profile/SkillRings';
 import { matchesLendSearch } from '@/screens/LendScreen';
 import { tripState } from '@/screens/GuardianScreen';
 import { noticeType } from '@/components/community/noticeKinds';
@@ -408,4 +408,16 @@ describe('profile and more', () => {
     stop();
     expect(seen).toEqual([true, false]);
   });
+});
+
+test('a long skill name breaks after the slash onto two lines instead of «Flytting/bæ…» (2026-11-18)', async () => {
+  await renderWithProviders(<SkillRings jobs={[{ categorySlug: 'flytting', jobs: 2 }] as never} />);
+  const name = screen.getByText(/^Flytting\//);
+  expect(name.props.numberOfLines).toBe(2);
+  expect(name.props.children).toContain('/​');
+});
+
+test('skill names in the fixed-width rings keep their size with large text, so «Snømåking» is not split (2026-11-19)', async () => {
+  await renderWithProviders(<SkillRings jobs={[{ categorySlug: 'snomaking', jobs: 2 }] as never} />);
+  expect(screen.getByText('Snømåking').props.maxFontSizeMultiplier).toBe(1);
 });

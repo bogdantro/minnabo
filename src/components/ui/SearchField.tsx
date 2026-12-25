@@ -73,7 +73,7 @@ const styles = StyleSheet.create({
     ...tokens.shadow.card,
   },
   input: {
-    flex: 1,
+    flex: 1, minWidth: 0,
     fontFamily: tokens.font.regular,
     fontSize: 15,
     color: tokens.color.navy,

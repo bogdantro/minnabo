@@ -39,7 +39,8 @@ export function LendItemCard({ item, onOpen }: { item: LendItem; onOpen: () => v
         </View>
       </View>
       <View style={styles.body}>
-        <Text style={styles.title} numberOfLines={2}>
+        {/* two cards across: with large text a long word split («Høytrykksspyl / er»), so the name grows only a little */}
+        <Text style={styles.title} numberOfLines={2} maxFontSizeMultiplier={1.1}>
           {item.title}
         </Text>
         <View style={styles.owner}>

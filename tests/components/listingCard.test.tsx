@@ -32,12 +32,25 @@ test('without a person the age stays with the pills', async () => {
   expect(order('Trenger hjelp', '3 t siden')).toBe(true);
 });
 
-test('with a photo on top the pills sit on the photo, before the person; without a photo nothing changes', async () => {
+test('with a photo the pills sit on the photo, before the person', async () => {
   const photo = 'https://example.com/a.jpg';
-  const { unmount } = await renderWithProviders(<ListingCard {...base} photoTop photoUri={photo} ownerName="Jonas Berg" urgent />);
+  await renderWithProviders(<ListingCard {...base} photoTop photoUri={photo} ownerName="Jonas Berg" urgent />);
   expect(screen.getByText('Haster')).toBeTruthy();
   expect(order('Trenger hjelp', 'Jonas Berg')).toBe(true);
-  unmount();
-  await renderWithProviders(<ListingCard {...base} photoTop ownerName="Jonas Berg" />);
+});
+
+test('without a photo the category art takes the top, and the pills sit on it the same way', async () => {
+  await renderWithProviders(<ListingCard {...base} ownerName="Jonas Berg" />);
+  expect(order('Trenger hjelp', 'Jonas Berg')).toBe(true);
+});
+
+test('only «Kompakt liste» keeps the small thumb, with the pills under the person', async () => {
+  await renderWithProviders(<ListingCard {...base} compact ownerName="Jonas Berg" />);
   expect(order('Jonas Berg', 'Trenger hjelp')).toBe(true);
+});
+
+test('a «Tilbyr hjelp» card without a photo has the same layout: art across the top, pill on it (asked 2026-11-18)', async () => {
+  await renderWithProviders(<ListingCard {...base} kind="offer" ownerName="Andreas" />);
+  expect(screen.getByText('Tilbyr hjelp')).toBeTruthy();
+  expect(order('Tilbyr hjelp', 'Andreas')).toBe(true);
 });

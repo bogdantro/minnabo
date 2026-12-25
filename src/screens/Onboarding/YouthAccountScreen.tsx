@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { useRouter } from 'expo-router';
+import { Redirect, useRouter } from 'expo-router';
 import nb from '@/i18n/nb';
 import { openWebsite } from '@/config/links';
 import { useVippsIdentity } from '@/auth/identity';
@@ -71,6 +71,9 @@ export function YouthAccountScreen() {
 
   // Only reached right after a Vipps login; the identity is still loading for a moment.
   if (!id) return <View style={styles.blank} />;
+  // Only for under 18: an adult who opens /ungdomskonto read «Vipps viser at du er 34 år. Da får du en
+  // ungdomskonto» (2026-11-17).
+  if (id.age >= 18) return <Redirect href="/" />;
 
   return (
     <Screen

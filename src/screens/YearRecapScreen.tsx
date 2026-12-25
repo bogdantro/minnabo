@@ -68,6 +68,9 @@ export function YearRecapScreen({ year }: { year: number }) {
             <FadeUp>
               <View ref={card} collapsable={false} style={styles.card}>
                 <View style={styles.glow} />
+                {/* inside the card and behind the numbers: over the whole screen it fell across the tiles and
+                    outside the card (2026-11-17). The card's overflow: hidden clips it. */}
+                <Confetti count={24} />
                 <View style={styles.brand}>
                   <BrandMark size={26} showWordmark={false} />
                   <Text style={styles.brandText}>MinNabo</Text>
@@ -97,11 +100,6 @@ export function YearRecapScreen({ year }: { year: number }) {
           </>
         ) : null}
       </View>
-      {data && !empty ? (
-        <View style={StyleSheet.absoluteFill} pointerEvents="none">
-          <Confetti count={24} />
-        </View>
-      ) : null}
       <View style={styles.bottom} />
     </Screen>
   );

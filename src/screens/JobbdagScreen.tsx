@@ -175,7 +175,7 @@ export function JobbdagScreen({ proposalId }: { proposalId: string }) {
   };
   const start = () => {
     if (!running) toggle();
-    toast.info(nb.jobWorkspace.resumedToast, { icon: 'play', bottom: 150 });
+    toast.info(run === 'paused' ? nb.jobWorkspace.resumedToast : nb.jobWorkspace.startedToast, { icon: 'play', bottom: 150 });
   };
   const pause = () => {
     if (running) toggle();
@@ -346,7 +346,7 @@ export function JobbdagScreen({ proposalId }: { proposalId: string }) {
               <HStat label={nb.jobWorkspace.total} value={dur(tracked)} />
             </View>
             <View style={styles.hbtns}>
-              <Button label={run === 'idle' ? nb.jobWorkspace.startBtn : nb.jobWorkspace.resume} icon="play" disabled={running} onPress={start} style={styles.g12} />
+              <Button label={run === 'paused' ? nb.jobWorkspace.resume : nb.jobWorkspace.startBtn} icon="play" disabled={running} onPress={start} style={styles.g12} />
               <HeroBtn label={nb.jobWorkspace.pause} icon="pause" disabled={!running} onPress={pause} />
               <HeroBtn label={nb.jobWorkspace.stopBtn} stop disabled={run === 'stopped' || run === 'idle'} onPress={stop} />
             </View>
@@ -669,7 +669,10 @@ function HeroBtn({ label, icon, stop, disabled, onPress }: { label: string; icon
       style={({ pressed }) => [styles.hbtn, stop ? styles.hbtnStop : styles.hbtnGlass, disabled && styles.hbtnDis, pressed && styles.pressed]}
     >
       {stop ? <View style={styles.stopSq} /> : <Icon name={icon ?? 'pause'} size={16} color={colors.white} />}
-      <Text style={[styles.hbtnText, stop && { color: colors.stopText }]}>{label}</Text>
+      {/* shrinks to fit: with large text «Pause» and «Stopp» ran into each other (2026-11-19) */}
+      <Text style={[styles.hbtnText, styles.hbtnLabel, stop && { color: colors.stopText }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
+        {label}
+      </Text>
     </Pressable>
   );
 }
@@ -831,7 +834,9 @@ const styles = StyleSheet.create({
   hstatL: { fontFamily: text.bodySemi.fontFamily, fontSize: 11.5, color: colors.onInk62 },
   hstatV: { fontFamily: text.h3.fontFamily, fontSize: 15, lineHeight: 17, color: colors.white },
   hbtns: { flexDirection: 'row', gap: 8, marginTop: 16 },
-  hbtn: { flexGrow: 1, flexShrink: 1, flexBasis: 0, height: 50, borderRadius: radius.pill, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, borderWidth: 1 },
+  // minWidth 0 + a shrinking label: with large text «Pause» grew into «Stopp» (2026-11-19)
+  hbtn: { flexGrow: 1, flexShrink: 1, flexBasis: 0, minWidth: 0, paddingHorizontal: 8, height: 50, borderRadius: radius.pill, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, borderWidth: 1 },
+  hbtnLabel: { flexShrink: 1 },
   hbtnGlass: { backgroundColor: colors.onInk10, borderColor: colors.onInk16b },
   hbtnStop: { backgroundColor: colors.stopBg, borderColor: colors.stopBorder },
   hbtnDis: { opacity: 0.45 },
@@ -863,7 +868,9 @@ const styles = StyleSheet.create({
   strike: { position: 'absolute', top: '55%', left: 0, height: 1.5, backgroundColor: colors.faint },
   addrow: { flexDirection: 'row', gap: 8, padding: 12, paddingLeft: 14, borderTopWidth: 1, borderTopColor: colors.line2 },
   addInput: {
+    // may shrink below its own width: on a small phone «Legg til» was pushed out of the card (2026-11-19)
     flex: 1,
+    minWidth: 0,
     height: 46,
     borderRadius: 14,
     borderWidth: 1.5,
@@ -874,7 +881,7 @@ const styles = StyleSheet.create({
     color: colors.ink,
     backgroundColor: colors.white,
   },
-  addBtn: { height: 46 },
+  addBtn: { height: 46, flexShrink: 0 },
   mat: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 14, minHeight: 66 },
   matLine: { position: 'absolute', top: 0, left: 66, right: 0, height: 1, backgroundColor: colors.line2 },
   mi: { width: 40, height: 40, borderRadius: 13, backgroundColor: colors.limeTint, alignItems: 'center', justifyContent: 'center' },
@@ -897,7 +904,7 @@ const styles = StyleSheet.create({
   pairFoot: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingTop: 12, paddingHorizontal: 16, paddingBottom: 14 },
   pill: { flexDirection: 'row', alignItems: 'center', gap: 5, height: 26, paddingHorizontal: 10, borderRadius: radius.pill, backgroundColor: colors.neutralPill },
   pillText: { fontFamily: text.label.fontFamily, fontSize: 12, color: colors.ink2 },
-  labelRow: { flexDirection: 'row', alignItems: 'baseline', gap: 8, marginBottom: 10 },
+  labelRow: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 8, rowGap: 2, alignItems: 'baseline', gap: 8, marginBottom: 10 },
   pgrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   ptile: { width: '31%', aspectRatio: 1, borderRadius: 18, overflow: 'hidden' },
   fchip: {

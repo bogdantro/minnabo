@@ -329,9 +329,14 @@ export const STEP_NAMES = [
   'Når',
   'Pris',
   'Utstyr og praktisk',
-  'Hvem kan gi tilbud',
+  // «Hvem kan gi tilbud» (the design's step 8) is gone – everyone logs in with Vipps. Its name stayed here, so the
+  // review step was headed «Hvem kan gi tilbud» (2026-11-19).
   'Bekreft',
 ] as const;
+
+/** How far the category names in the wizard tiles may grow with the phone's text size (three tiles across).
+ *  1: even 1.1 split «Arrangements- / hjelp» on a 360 dp phone with large text (2026-11-19). */
+export const TILE_TEXT_MAX = 1;
 
 export const TIMES_OF_DAY: { label: string; sub: string; icon: IconKey }[] = [
   { label: 'Morgen', sub: 'Før kl. 10', icon: 'sun' },

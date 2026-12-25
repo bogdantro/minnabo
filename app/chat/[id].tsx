@@ -3,12 +3,13 @@ import { useConversation } from '@/api/queries';
 import { FallbackScreen } from '@/components/FallbackScreen';
 import type { ScreenStatus } from '@/components/ui/ScreenState';
 import { ChatScreen } from '@/screens/ChatScreen';
+import nb from '@/i18n/nb';
 
 export default function ChatRoute() {
   // `melding`: open at one message (a hit from Innboks search, 0109)
   const { id, melding } = useLocalSearchParams<{ id: string; melding?: string }>();
   const router = useRouter();
-  const { data: conversation, isLoading, isError, refetch } = useConversation(id ?? '');
+  const { data: conversation, isLoading, isError, isPaused, refetch } = useConversation(id ?? '');
 
   const goBack = () => (router.canGoBack() ? router.back() : router.replace('/innboks'));
 
@@ -18,14 +19,15 @@ export default function ChatRoute() {
 
   let status: ScreenStatus = 'loading';
   if (isError) status = 'error';
+  else if (isPaused) status = 'offline'; // offline with nothing saved: not "not found"
   else if (!isLoading) status = 'empty';
 
   return (
     <FallbackScreen
       status={status}
       onRetry={() => refetch()}
-      emptyText="Fant ikke samtalen."
-      title="Melding"
+      emptyText={nb.state.conversationNotFound}
+      title={nb.state.conversationTitle}
     />
   );
 }

@@ -269,7 +269,8 @@ const styles = StyleSheet.create({
   wrap: { gap: 12 },
   mb12: { marginBottom: 12 },
   mt12: { marginTop: 12 },
-  headRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  // wraps with a gap: with large text the heading ran into «Still et spørsmål» and pushed it off screen (2026-11-18)
+  headRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', columnGap: 12, rowGap: 4 },
   sec: { ...text.sectionTitle, fontSize: 18 },
   list: { gap: 10 },
   empty: {

@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } fro
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { colors, motion, radius, sizes, text } from '@/theme/theme';
 import { Icon } from './Icon';
+import nb from '@/i18n/nb';
 
 export type DayChip = { key: string; label: string; sub?: string };
 
@@ -90,7 +91,7 @@ export function PhotoAddTile({ onPress, size, label = 'Legg til' }: PhotoAddTile
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel="Legg til bilde"
+      accessibilityLabel={nb.a11y.addPhoto}
       onPress={onPress}
       style={[styles.photo, size ? { width: size, height: size } : styles.photoFill]}
     >

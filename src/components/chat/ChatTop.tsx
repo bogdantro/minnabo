@@ -81,11 +81,14 @@ export function ChatTopBar({
 
 export function AgreementBanner({
   agreement,
+  title,
   place,
   onAgreement,
   onJobDay,
 }: {
   agreement: AgreementSnapshot;
+  /** the oppdrag's title: with an avtale the oppdrag strip is left out, so the banner names it */
+  title?: string;
   place?: string;
   onAgreement: () => void;
   onJobDay: () => void;
@@ -99,8 +102,8 @@ export function AgreementBanner({
           </View>
           <View style={styles.flex}>
             <Text style={[text.label, styles.f15]}>{nb.chat.bannerTitle(agreement.scheduledText)}</Text>
-            <Text style={styles.bSub}>
-              {[formatPrice(agreement.price), place].filter(Boolean).join(' · ')}
+            <Text style={styles.bSub} numberOfLines={1}>
+              {[title, formatPrice(agreement.price), place].filter(Boolean).join(' · ')}
             </Text>
           </View>
           <Pill label={nb.chat.agreed} tone="ok" icon="lock" size="sm" />
@@ -321,13 +324,22 @@ export function Composer({
           {onSaveReply && can && !myReplies.includes(value.trim()) ? (
             <Chip label={nb.innboks.chat.saveReply} icon="bookmark" size="sm" onPress={() => onSaveReply(value.trim())} style={styles.qrSave} />
           ) : null}
+          {/* plain like the other quick replies: the sparkle looked like a big «+» on some chats only (2026-11-17) */}
           {suggested.map((q) => (
-            <Chip key={`s-${q}`} label={q} icon="sparkle" size="sm" onPress={() => onSend(q)} accessibilityLabel={`${nb.innboks.chat.suggested}: ${q}`} style={styles.qrChip} />
+            <Chip key={`s-${q}`} label={q} size="sm" onPress={() => onSend(q)} accessibilityLabel={`${nb.innboks.chat.suggested}: ${q}`} style={styles.qrChip} />
           ))}
           {myReplies.map((q) => (
-            <Pressable key={`m-${q}`} onLongPress={() => onRemoveReply?.(q)} accessibilityHint={nb.innboks.chat.removeReply}>
-              <Chip label={q} icon="bookmark" size="sm" onPress={() => onSend(q)} accessibilityLabel={`${nb.innboks.chat.myReplies}: ${q}`} style={styles.qrChip} />
-            </Pressable>
+            <Chip
+              key={`m-${q}`}
+              label={q}
+              icon="bookmark"
+              size="sm"
+              onPress={() => onSend(q)}
+              onLongPress={onRemoveReply ? () => onRemoveReply(q) : undefined}
+              accessibilityHint={nb.innboks.chat.removeReply}
+              accessibilityLabel={`${nb.innboks.chat.myReplies}: ${q}`}
+              style={styles.qrChip}
+            />
           ))}
           {replies.filter((q) => !suggested.includes(q) && !myReplies.includes(q)).map((q) => (
             <Chip key={q} label={q} size="sm" onPress={() => onSend(q)} accessibilityLabel={q} style={styles.qrChip} />

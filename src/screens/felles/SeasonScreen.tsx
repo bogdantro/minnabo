@@ -56,7 +56,7 @@ export function SeasonScreen() {
               <Checkbox checked={ticked} />
             </Pressable>
             <CategoryArt category={t.category} width={44} height={44} radius={14} iconSize={22} />
-            <View style={styles.flex}>
+            <View style={styles.taskText}>
               <Text style={[styles.title, ticked && styles.strike]}>{t.title}</Text>
               <Text style={text.meta}>{t.why}</Text>
             </View>
@@ -87,7 +87,11 @@ const styles = StyleSheet.create({
   tabText: { fontFamily: fonts.bodySemi, fontSize: 14, color: colors.ink },
   tabTextOn: { color: colors.white },
   progress: { gap: 6 },
-  task: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: radius.card, backgroundColor: colors.surface },
+  // wraps, and the text keeps a minimum width: with large text on a small phone «Få hjelp» squeezed the task
+  // into a column that split words («takre / nner»); now the button moves below instead (2026-11-18).
+  // 100, not more: at normal text an iPhone SE leaves ~117 px, and the button must stay on the right there (2026-11-19)
+  taskText: { flex: 1, minWidth: 100 },
+  task: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 12, padding: 14, borderRadius: radius.card, backgroundColor: colors.surface },
   taskDone: { opacity: 0.7 },
   check: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center', marginLeft: -8 },
   title: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.ink },

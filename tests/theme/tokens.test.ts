@@ -1,13 +1,20 @@
-import { tokens } from '@/theme';
+import { tokens, colors } from '@/theme';
 import nb from '@/i18n/nb';
 
-test('core color tokens exist with expected values', () => {
-  expect(tokens.color.navy).toBe('#0B2E4E');
-  expect(tokens.color.lime).toBe('#37B24A');
-  expect(tokens.color.cyan).toBe('#22A9E0');
-  expect(tokens.color.bg).toMatch(/^#[0-9A-Fa-f]{6}$/);
-  expect(tokens.color.panelFrom).toMatch(/^#[0-9A-Fa-f]{6}$/);
-  expect(tokens.color.panelTo).toMatch(/^#[0-9A-Fa-f]{6}$/);
+// The old names draw the redesign palette: two palettes on screen at once was the bug.
+test('old colour names take their values from the redesign palette', () => {
+  expect(tokens.color.navy).toBe(colors.ink);
+  expect(tokens.color.navyMuted).toBe(colors.mute);
+  // the old green was used for text and icons on white: the deep lime keeps that readable
+  expect(tokens.color.lime).toBe(colors.limeDeep);
+  expect(tokens.color.bg).toBe(colors.bg);
+  expect(tokens.color.line).toBe(colors.line);
+});
+
+test('no gradient colours are left in the old tokens (rule 7)', () => {
+  expect(tokens.color).not.toHaveProperty('panelFrom');
+  expect(tokens.color).not.toHaveProperty('panelTo');
+  expect(tokens.color).not.toHaveProperty('limeGradientEnd');
 });
 
 test('radius scale carries hero + card', () => {

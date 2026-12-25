@@ -59,7 +59,8 @@ export function SeniorHomeScreen() {
             >
               <CategoryArt category={c} width={54} height={54} radius={27} iconSize={26} />
               <Text style={styles.tileText} numberOfLines={2}>
-                {categoryLabel(c)}
+                {/* may break after «/», never mid-word («Transport/leveri – ng», 2026-11-18) */}
+                {categoryLabel(c).replace(/\//g, '/​')}
               </Text>
             </Pressable>
           ))}

@@ -348,7 +348,7 @@ export function SetupScreen() {
         spacer="foot"
         header={
           <View style={[styles.wtop, { paddingTop: insets.top + 10 }]}>
-            <IconButton icon="back" accessibilityLabel="Tilbake" onPress={back} />
+            <IconButton icon="back" accessibilityLabel={nb.a11y.back} onPress={back} />
             <Text style={[text.wizardTop, styles.wtopT]}>
               {nb.setup.top}
               <Text style={{ color: colors.ink }}>{nb.setup.step(step)}</Text>
@@ -393,7 +393,7 @@ export function SetupScreen() {
                 <ScaleIn style={styles.phwrap}>
                   {photo ? (
                     <View style={[styles.phc, shadow.photoRing]}>
-                      <Image source={{ uri: photo.url }} style={styles.phImg} accessibilityLabel="Profilbilde valgt" />
+                      <Image source={{ uri: photo.url }} style={styles.phImg} accessibilityLabel={nb.a11y.photoChosen} />
                     </View>
                   ) : (
                     <View style={[styles.phc, styles.phNone]} accessibilityElementsHidden>
@@ -837,7 +837,7 @@ const styles = StyleSheet.create({
     paddingLeft: 18,
     paddingRight: 6,
   },
-  searchInput: { flex: 1, height: '100%', fontSize: 15.5 },
+  searchInput: { flex: 1, minWidth: 0, height: '100%', fontSize: 15.5 },
   klist: { gap: 8, marginTop: 10 },
   pickOther: { alignSelf: 'center', marginTop: 12 },
   kopt: { paddingVertical: 13, paddingHorizontal: 14 },

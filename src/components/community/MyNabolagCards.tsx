@@ -44,7 +44,8 @@ export function MyNabolagCards({ nabolag, posts, now }: { nabolag: NabolagSummar
             </View>
             <View style={styles.body}>
               <Text style={[text.eyebrow, styles.eyebrow]}>{nb.neighbourhood.yours}</Text>
-              <Text style={styles.title} numberOfLines={1}>
+              {/* two lines: a small phone with large text cut it to «Sentrum nab…» (2026-11-18) */}
+              <Text style={styles.title} numberOfLines={2}>
                 {n.name}
               </Text>
               <View style={styles.metaRow}>

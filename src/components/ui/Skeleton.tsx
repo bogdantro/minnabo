@@ -9,6 +9,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { colors, motion, radius, screenPadding, shadow, sizes } from '@/theme/theme';
+import nb from '@/i18n/nb';
 
 /** Opacity pulse 1 → .45 → 1 over 1.3 s, like `.sk` in the design. No shimmer gradient. */
 function usePulse() {
@@ -45,7 +46,7 @@ export function Skeleton({ width = '100%', height = 14, radius: r = radius.s, st
 export function ListingCardSkeleton() {
   return (
     <View style={[styles.card, shadow.card]}>
-      <Skeleton width={sizes.listingThumbW} height={sizes.listingThumbMinH} radius={radius.thumb} />
+      <View style={styles.photo} />
       <View style={styles.body}>
         <Skeleton width={90} height={20} radius={10} />
         <Skeleton width={150} height={14} />
@@ -58,7 +59,7 @@ export function ListingCardSkeleton() {
 
 function SkeletonList({ count, children }: { count: number; children: () => ReactNode }) {
   return (
-    <View style={styles.list} accessibilityRole="progressbar" accessibilityLabel="Laster">
+    <View style={styles.list} accessibilityRole="progressbar" accessibilityLabel={nb.state.loading}>
       {Array.from({ length: count }).map((_, i) => (
         <View key={i}>{children()}</View>
       ))}
@@ -85,16 +86,17 @@ export function RowSkeleton() {
 
 const styles = StyleSheet.create({
   list: { gap: 12, paddingHorizontal: screenPadding },
+  // the photo across the top, like every oppdrag card (2026-11-17)
   card: {
-    flexDirection: 'row',
-    gap: 14,
-    padding: 12,
+    gap: 12,
+    padding: 10,
     borderRadius: radius.card,
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.hairline,
   },
-  body: { flex: 1, gap: 10, paddingTop: 4 },
+  photo: { width: '100%', aspectRatio: sizes.listingPhotoAspect, borderRadius: radius.thumb, backgroundColor: colors.track },
+  body: { gap: 10, paddingHorizontal: 4, paddingBottom: 4 },
   price: { marginTop: 10 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   rowBody: { flex: 1, gap: 6 },

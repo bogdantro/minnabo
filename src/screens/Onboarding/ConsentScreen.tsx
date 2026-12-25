@@ -74,7 +74,10 @@ function Step({ n, label, state }: { n: number; label: string; state: 'done' | '
           <Text style={[text.stepNum, { color: cur ? colors.white : colors.faint }]}>{n}</Text>
         )}
       </View>
-      <Text style={[text.stepLabel, { color: done ? colors.okText : cur ? colors.ink : colors.faint }]}>{label}</Text>
+      {/* three steps share the width: with large text «Samtykker» split into «Samtykke / r», so it grows only a little */}
+      <Text style={[text.stepLabel, { color: done ? colors.okText : cur ? colors.ink : colors.faint }]} maxFontSizeMultiplier={1.1}>
+        {label}
+      </Text>
     </View>
   );
 }

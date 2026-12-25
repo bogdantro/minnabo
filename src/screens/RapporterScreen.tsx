@@ -516,7 +516,7 @@ const styles = StyleSheet.create({
   optSub: { fontFamily: fonts.body, fontSize: 12.5, lineHeight: 16.9, color: colors.mute, marginTop: 3 },
   pills: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 12 },
   details: { minHeight: 132 },
-  shotLabel: { flexDirection: 'row', alignItems: 'baseline', gap: 8, marginTop: 16, marginBottom: 8 },
+  shotLabel: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 8, rowGap: 2, alignItems: 'baseline', gap: 8, marginTop: 16, marginBottom: 8 },
   shotAdd: {
     height: 84,
     borderRadius: radius.tile,

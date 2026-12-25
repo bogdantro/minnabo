@@ -143,12 +143,14 @@ const MAX_AUDIO_BYTES = 5 * 1024 * 1024; // 5 MB
  */
 export async function uploadVoice(uri: string, folder: string): Promise<PickResult> {
   const res = await fetch(uri);
-  const blob = await res.blob();
   const ext = (/\.([a-z0-9]+)(?:\?|$)/i.exec(uri)?.[1] ?? '').toLowerCase();
-  // a browser recording is a blob: link without an ending – its own type says what it is
-  const type = AUDIO_TYPES[ext] ?? (blob.type.startsWith('audio/') ? blob.type.split(';')[0] : 'audio/mp4');
+  // a browser recording is a blob: link without an ending – the response's own type says what it is
+  const given = res.headers?.get('content-type') ?? '';
+  const type = AUDIO_TYPES[ext] ?? (given.startsWith('audio/') ? given.split(';')[0] : 'audio/mp4');
   const ending = Object.entries(AUDIO_TYPES).find(([, t]) => t === type)?.[0] ?? 'm4a';
-  const bytes = await blob.arrayBuffer();
+  // the bytes from the response, like photos: React Native's Blob has no arrayBuffer(), so every voice message
+  // failed on a phone while the web preview worked (2026-11-18)
+  const bytes = await res.arrayBuffer();
   if (bytes.byteLength > MAX_AUDIO_BYTES) throw new UserError('Talemeldingen er for lang.');
   const path = `${folder}/${Date.now()}-${rand()}.${ending}`;
   const { error } = await supabase.storage.from('chat-attachments').upload(path, bytes, { contentType: type, upsert: true });

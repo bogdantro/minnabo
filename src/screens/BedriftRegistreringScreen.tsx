@@ -453,7 +453,7 @@ const styles = StyleSheet.create({
   foundText: { flex: 1, fontFamily: fonts.body, fontSize: 13.5, lineHeight: 19.6, color: colors.okText },
   foundStrong: { fontFamily: fonts.bodyBold, color: colors.ink },
   divider: { height: 1, backgroundColor: colors.line2, marginVertical: 4 },
-  labelRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: -6 },
+  labelRow: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 8, rowGap: 2, justifyContent: 'space-between', alignItems: 'baseline', marginBottom: -6 },
   cats: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: { height: 36, paddingLeft: 4, paddingRight: 13, borderRadius: radius.pill, backgroundColor: colors.white, borderWidth: 1, borderColor: colors.line, flexDirection: 'row', alignItems: 'center', gap: 7 },
   chipOn: { backgroundColor: colors.ink, borderColor: colors.ink },

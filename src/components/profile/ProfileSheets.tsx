@@ -49,7 +49,7 @@ export function VerifSheet({
             </View>
           </View>
         </View>
-        <IconButton icon="x" iconSize={18} accessibilityLabel="Lukk" onPress={onClose} />
+        <IconButton icon="x" iconSize={18} accessibilityLabel={nb.common.close} onPress={onClose} />
       </View>
       <Text style={[styles.label, styles.labelTop]}>{nb.profile.verifChecked}</Text>
       <View style={styles.stack8}>

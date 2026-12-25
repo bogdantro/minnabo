@@ -269,6 +269,14 @@ export function SearchScreen({
             <IconButton icon="back" accessibilityLabel={nb.sok.back} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
             <View style={[styles.search, shadow.card, focused && [styles.searchFocus, shadow.focus]]}>
               <Icon name="search" size={18} color={colors.mute} />
+              {/* our own one-line hint: Android ignores numberOfLines for a TextInput's placeholder, and with large
+                  text it wrapped onto a cut second line (2026-11-18) */}
+              <View style={styles.inputBox}>
+              {q ? null : (
+                <Text style={[text.input, styles.phHint]} numberOfLines={1} pointerEvents="none">
+                  {nb.sok.ph}
+                </Text>
+              )}
               <TextInput
                 value={q}
                 onChangeText={(v) => {
@@ -277,8 +285,6 @@ export function SearchScreen({
                 }}
                 onFocus={() => setFocused(true)}
                 onBlur={() => setFocused(false)}
-                placeholder={nb.sok.ph}
-                placeholderTextColor={colors.mute}
                 accessibilityLabel={nb.sok.a11y}
                 returnKeyType="search"
                 // the event's own text: a quick search key can come before the last letter is in `q`
@@ -286,6 +292,7 @@ export function SearchScreen({
                 autoFocus={!initialQuery && !initialCategory}
                 style={[text.input, styles.input]}
               />
+              </View>
               {q ? null : <VoiceSearchButton onText={(t, final) => { setQ(t); setSavedId(null); if (final) logSearch(t); }} />}
               {q ? (
                 <ScaleIn>
@@ -641,7 +648,10 @@ const styles = StyleSheet.create({
     paddingRight: 4,
   },
   searchFocus: { borderColor: colors.cyan2 },
-  input: { flex: 1, height: '100%', fontSize: 15.5 },
+  input: { flex: 1, minWidth: 0, height: '100%', fontSize: 15.5 },
+  inputBox: { flex: 1, height: '100%', justifyContent: 'center' },
+  // under the input, where the typed text starts
+  phHint: { position: 'absolute', left: 0, right: 0, fontSize: 15.5, color: colors.mute },
   clr: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.line2, alignItems: 'center', justifyContent: 'center' },
   filterRow: { alignItems: 'center' },
   fbtn: {

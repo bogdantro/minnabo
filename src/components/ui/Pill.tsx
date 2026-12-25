@@ -77,6 +77,7 @@ const styles = StyleSheet.create({
     flexShrink: 0,
   },
   dot: { width: 7, height: 7, borderRadius: 3.5 },
-  smText: { fontSize: 10.5, lineHeight: 10.5 },
+  // lineHeight above the font size: at 10.5 the ring on «Å» was cut off («Apent oppdrag», 2026-11-17)
+  smText: { fontSize: 10.5, lineHeight: 14 },
   ring: { borderWidth: 0, boxShadow: `0 0 0 2px ${colors.white}` },
 });

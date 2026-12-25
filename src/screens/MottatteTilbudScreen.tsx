@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
-import { Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { pullRefreshControl, usePullRefresh } from '@/components/ui/PullRefresh';
 import { useRouter } from 'expo-router';
 import type { Proposal, ProposalStatus } from '@/domain/types';
 import { categoryArtId } from '@/domain/categories';
@@ -52,6 +53,8 @@ const DONE_STATUSES = ['COMPLETED', 'REVIEWED'];
 export function MottatteTilbudScreen() {
   const router = useRouter();
   const { data, isLoading, isError, isFetching, refetch } = useReceivedProposals();
+  // the spinner only while pulling: a background refetch drew it over the screen on Android (2026-11-18)
+  const pull = usePullRefresh();
   const [seg, setSeg] = useState<Seg>('alle');
   const [info, setInfo] = useState(false);
   const [openedAt] = useState(() => Date.now());
@@ -96,7 +99,7 @@ export function MottatteTilbudScreen() {
         />
       }
       scrollProps={{
-        refreshControl: <RefreshControl refreshing={isFetching && !isLoading} onRefresh={() => refetch()} tintColor={colors.limeDeep} />,
+        refreshControl: pullRefreshControl(pull),
       }}
     >
       {isLoading ? (

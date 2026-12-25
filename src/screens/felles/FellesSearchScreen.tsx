@@ -125,7 +125,7 @@ const styles = StyleSheet.create({
   px: { paddingHorizontal: screenPadding, paddingBottom: 40 },
   flex: { flex: 1 },
   search: { flexDirection: 'row', alignItems: 'center', gap: 10, height: 54, marginTop: 10, paddingHorizontal: 16, borderRadius: radius.pill, backgroundColor: colors.surface },
-  input: { flex: 1, fontFamily: fonts.body, fontSize: 16, color: colors.ink },
+  input: { flex: 1, minWidth: 0, fontFamily: fonts.body, fontSize: 16, color: colors.ink },
   clear: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', marginRight: -10 },
   hint: { marginTop: 18, textAlign: 'center' },
   empty: { marginTop: 30, gap: 6, alignItems: 'center' },

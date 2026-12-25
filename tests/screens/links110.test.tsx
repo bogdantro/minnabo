@@ -31,7 +31,7 @@ describe('Oppslagstavla', () => {
     expect(within(marked).getByText('Funnet: nøkkelknippe ved Søndre park')).toBeTruthy();
     expect(screen.getByText('Oppslaget du åpnet')).toBeTruthy();
     // the answers stay closed: the oppslag itself is what was asked for
-    expect(screen.queryByText('Ingen svar ennå. Bli den første.')).toBeNull();
+    expect(screen.queryByText('Bli den første som svarer.')).toBeNull();
   });
 
   test('«Vis alle» goes back to the plain list', async () => {
@@ -45,7 +45,7 @@ describe('Oppslagstavla', () => {
     params({ oppslag: 'n-seed-3', svar: '1' });
     await renderWithProviders(<NoticeboardScreen />);
     expect(await screen.findByTestId('focused-oppslag')).toBeTruthy();
-    expect(await screen.findByText('Ingen svar ennå. Bli den første.')).toBeTruthy();
+    expect(await screen.findByText('Bli den første som svarer.')).toBeTruthy();
   });
 
   test('a link to an oppslag that is gone says so', async () => {

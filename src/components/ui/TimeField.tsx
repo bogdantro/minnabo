@@ -7,6 +7,7 @@ import { Icon } from './Icon';
 import { Button } from './Button';
 import { BottomSheet } from './BottomSheet';
 import { WheelPicker, WHEEL_ITEM_HEIGHT, WHEEL_VISIBLE, WHEEL_PAD } from './WheelPicker';
+import nb from '@/i18n/nb';
 
 const HOURS = Array.from({ length: 24 }, (_, i) => i);
 const MINUTE_STEP = 5;
@@ -103,7 +104,7 @@ export function TimeField({
               value={hour}
               onChange={setHour}
               format={pad2}
-              accessibilityLabel="Time"
+              accessibilityLabel={nb.a11y.hour}
             />
             <AppText variant="h1" weight="extrabold" style={styles.colon}>
               :
@@ -113,7 +114,7 @@ export function TimeField({
               value={minute}
               onChange={setMinute}
               format={pad2}
-              accessibilityLabel="Minutt"
+              accessibilityLabel={nb.a11y.minute}
             />
           </View>
         </View>

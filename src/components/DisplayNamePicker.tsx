@@ -35,8 +35,12 @@ export function DisplayNamePicker({
           style={styles.opt}
         >
           <Radio selected={value === o.name} />
-          <Text style={[text.optionName, styles.flex]}>{o.name}</Text>
-          <Text style={text.meta}>{o.kind}</Text>
+          {/* the name keeps its room and the kind label gives way: with large text the label squeezed the name
+              into one letter per line, «M / ari / us / B.» (2026-11-19) */}
+          <Text style={[text.optionName, styles.name]}>{o.name}</Text>
+          <Text style={[text.meta, styles.kind]} numberOfLines={1}>
+            {o.kind}
+          </Text>
         </OptionCard>
       ))}
     </View>
@@ -47,5 +51,6 @@ const styles = StyleSheet.create({
   // the same spacing as Oppsett's kommune list
   list: { gap: 8, marginTop: 10 },
   opt: { paddingVertical: 13, paddingHorizontal: 14 },
-  flex: { flex: 1 },
+  name: { flexShrink: 0, maxWidth: '60%' },
+  kind: { flex: 1, flexShrink: 1, textAlign: 'right' },
 });

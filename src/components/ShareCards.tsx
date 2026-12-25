@@ -498,7 +498,7 @@ const styles = StyleSheet.create({
   pBrand: { flexDirection: 'row', alignItems: 'center', gap: 7, marginTop: 8 },
   pNote: { ...text.small, marginTop: 4 },
   pLabel: { marginTop: 18, marginBottom: 8 },
-  pLabelRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginTop: 18, marginBottom: 8 },
+  pLabelRow: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 8, rowGap: 2, justifyContent: 'space-between', alignItems: 'baseline', marginTop: 18, marginBottom: 8 },
   pLooks: { flexDirection: 'row', gap: 8 },
   pLook: { flex: 1, minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, borderRadius: radius.m, borderWidth: 1.5, borderColor: colors.line },
   pLookOn: { borderColor: colors.ink },

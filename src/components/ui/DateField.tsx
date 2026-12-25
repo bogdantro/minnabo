@@ -13,6 +13,7 @@ import {
 import { AppText } from './Text';
 import { Icon } from './Icon';
 import { BottomSheet } from './BottomSheet';
+import nb from '@/i18n/nb';
 
 /** Fully custom calendar date picker (no native pickers). */
 export function DateField({
@@ -71,9 +72,9 @@ export function DateField({
       <BottomSheet visible={open} onClose={() => setOpen(false)} title={label} heightRatio={0.68}>
         <View style={styles.quick}>
           {[
-            { label: 'I dag', d: today },
-            { label: 'I morgen', d: addDays(today, 1) },
-            { label: 'Om en uke', d: addDays(today, 7) },
+            { label: nb.common.today, d: today },
+            { label: nb.common.tomorrow, d: addDays(today, 1) },
+            { label: nb.common.inAWeek, d: addDays(today, 7) },
           ].map((q) => (
             <Pressable
               key={q.label}
@@ -95,7 +96,7 @@ export function DateField({
         <View style={styles.monthRow}>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Forrige måned"
+            accessibilityLabel={nb.a11y.prevMonth}
             onPress={() => setView(new Date(view.getFullYear(), view.getMonth() - 1, 1))}
             hitSlop={8}
           >
@@ -106,7 +107,7 @@ export function DateField({
           </AppText>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Neste måned"
+            accessibilityLabel={nb.a11y.nextMonth}
             onPress={() => setView(new Date(view.getFullYear(), view.getMonth() + 1, 1))}
             hitSlop={8}
           >

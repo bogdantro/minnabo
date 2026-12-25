@@ -65,10 +65,10 @@ test('the blocked list shows blocked users and can unblock them', async () => {
   await renderWithProviders(<BlockedListScreen />);
 
   await waitFor(() => expect(screen.getByText('Emma Larsen')).toBeTruthy());
-  await fireEvent.press(screen.getByText('Opphev blokkering'));
+  await fireEvent.press(screen.getByLabelText('Opphev blokkering av Emma Larsen'));
 
   await waitFor(() => expect(safetyStore.isBlocked('u-emma')).toBe(false));
-  await waitFor(() => expect(screen.getByText('Du har ikke blokkert noen.')).toBeTruthy());
+  await waitFor(() => expect(screen.getByText('Du har ikke blokkert noen')).toBeTruthy());
 });
 
 test('a trusted contact needs a name and 8 digits, then is listed with its relation', async () => {
@@ -118,7 +118,7 @@ test('Rapporter: 3 steps, then a case number; svindel pre-selects "Blokker også
 test('Rapporter: "Annet" and general reports need details', async () => {
   const before = safetyStore.listReports().length;
   await renderWithProviders(<RapporterScreen />);
-  expect(await screen.findByText(/Rapporten gjelder ikke én bestemt/)).toBeTruthy();
+  expect(await screen.findByText(/Velg hva rapporten gjelder/)).toBeTruthy();
   await fireEvent.press(screen.getByText('Neste'));
   await fireEvent.press(screen.getByRole('radio', { name: 'Annet' }));
   await fireEvent.press(screen.getByText('Neste'));

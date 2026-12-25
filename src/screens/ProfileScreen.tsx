@@ -129,7 +129,7 @@ export function ProfileScreen({ profileId, initialTab }: { profileId?: string; i
       <FallbackScreen
         status={isError ? 'error' : isLoading ? 'loading' : 'empty'}
         onRetry={() => refetch()}
-        emptyText="Fant ikke profilen."
+        emptyText={nb.state.profileNotFound}
         title={nb.profile.title}
       />
     );
@@ -330,16 +330,16 @@ export function ProfileScreen({ profileId, initialTab }: { profileId?: string; i
         ) : preview ? (
           <FadeUp style={[styles.mt16, styles.row10]}>
             {/* what a neighbour sees: "Følg" (and "Ta kontakt" only for someone you already chat with) */}
-            <Button label={nb.profile.follow} variant="cyan" icon="user-plus" onPress={previewTap} style={styles.flex} />
+            <Button label={nb.profile.follow} variant="ink" icon="user-plus" onPress={previewTap} style={styles.flex} />
           </FadeUp>
         ) : (
           <FadeUp style={[styles.mt16, styles.row10]}>
             {conversation ? (
-              <Button label={nb.profile.contact} variant="cyan" icon="msg" onPress={() => safePush(`/chat/${conversation.id}`)} style={styles.flex} />
+              <Button label={nb.profile.contact} variant="ink" icon="msg" onPress={() => safePush(`/chat/${conversation.id}`)} style={styles.flex} />
             ) : null}
             <Button
               label={isFollowing ? nb.profile.following : nb.profile.follow}
-              variant={conversation ? 'ghost' : isFollowing ? 'ghost' : 'cyan'}
+              variant={conversation ? 'ghost' : isFollowing ? 'ghost' : 'ink'} // navy like «Ta kontakt», not the bright blue (2026-11-18)
               icon={isFollowing ? 'check' : 'user-plus'}
               loading={toggleFollow.isPending}
               style={styles.flex}
@@ -507,10 +507,11 @@ export function ProfileScreen({ profileId, initialTab }: { profileId?: string; i
                     <View style={[styles.icirc, styles.icirc34, { backgroundColor: art.bg }]}>
                       <Icon name={art.icon} size={18} color={art.fg} />
                     </View>
-                    <Text style={styles.vchipTitle} numberOfLines={1}>{copy.short}</Text>
+                    {/* up to three tiles across: with large text the words split («Bekrefte / t», 2026-11-19), so they keep their size */}
+                    <Text style={styles.vchipTitle} numberOfLines={1} maxFontSizeMultiplier={1}>{copy.short}</Text>
                     <View style={styles.vchipOk}>
                       <Icon name="check" size={14} color={colors.okText} />
-                      <Text style={styles.vchipOkText}>{nb.profile.verified}</Text>
+                      <Text style={styles.vchipOkText} numberOfLines={1} maxFontSizeMultiplier={1}>{nb.profile.verified}</Text>
                     </View>
                   </PressableScale>
                 );

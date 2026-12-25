@@ -168,3 +168,8 @@ test('there is no hidden test login: holding the logo does nothing, Vipps is the
   expect(screen.queryByLabelText('Passord')).toBeNull();
   expect(supabase.functions.invoke).not.toHaveBeenCalledWith('reviewer-login', expect.anything());
 });
+
+test('the consent step names grow only a little with large text, so «Samtykker» is not split (2026-11-19)', async () => {
+  await renderWithProviders(<ConsentScreen />);
+  expect((await screen.findAllByText('Samtykker'))[0].props.maxFontSizeMultiplier).toBe(1.1);
+});

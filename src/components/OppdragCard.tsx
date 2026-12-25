@@ -72,15 +72,19 @@ export function OppdragCard({ listing, onPress, statusBadge, showVerified, isNew
     if (feed.offerCounts[listing.id] === 0) tags.push({ label: nb.op.tags.noOffers, icon: 'sparkle', tone: 'lime' });
     if (listing.fromSenior) tags.push({ label: nb.op.tags.senior, icon: 'heart', tone: 'warn' });
     if (feed.nabolagPlaces.has(listing.location.place)) tags.push({ label: nb.op.tags.nabolag, icon: 'home', tone: 'cyan' });
-    else if (feed.kommune && listing.location.municipality && listing.location.municipality !== feed.kommune) {
-      tags.push({ label: listing.location.municipality, icon: 'pin' });
-    }
     if (feed.fast.has(listing.owner.id)) tags.push({ label: nb.op.tags.fast, icon: 'zap' });
     if (listing.estimatedMinutes) tags.push({ label: nb.op.tags.duration(listing.estimatedMinutes), icon: 'clock' });
-    if (listing.task?.equipment) tags.push({ label: nb.op.tags.equipment(listing.task.equipment.slice(0, 24)), icon: 'montering' });
+    if (listing.task?.equipment) tags.push({ label: nb.op.tags.equipment(listing.task.equipment) /* whole text: the tag ends in «…» itself (slice(0, 24) cut «vaskemidler fi», 2026-11-17) */, icon: 'montering' });
     // a price is never shown without the payment note on the tab (rule 4)
     if (guide && !listing.price) tags.push({ label: nb.op.tags.price(formatPrice({ amountMinor: guide.low * 100, currency: 'NOK' }), formatPrice({ amountMinor: guide.high * 100, currency: 'NOK' })), icon: 'tag' });
   }
+
+  // Another kommune goes into the place line («Follebu, Gausdal · 0,9 km»): as its own chip it repeated the
+  // place («Øyer» twice) or looked like it contradicted it («Follebu» + «Gausdal») (2026-11-17).
+  const place = listingPlace(listing);
+  const muni = listing.location.municipality;
+  const otherKommune = !!feed?.kommune && !!muni && muni !== feed.kommune && !place.startsWith(muni);
+  const placeLine = otherKommune ? place.replace(/^([^·]+?)(\s*·|$)/, `$1, ${muni}$2`) : place;
 
   const onToggleSave = () => {
     toggle();
@@ -104,7 +108,7 @@ export function OppdragCard({ listing, onPress, statusBadge, showVerified, isNew
       owner={{ id: listing.owner.id, initials: listing.owner.initials, avatarUrl: listing.owner.avatarUrl }}
       posted={postedAgo(listing.createdAt).replace(/^for /, '')}
       verified={showVerified && listing.owner.verifications.some((v) => v.verified)}
-      place={listingPlace(listing)}
+      place={placeLine}
       schedule={listingSchedule(listing)}
       priceLabel={price.label}
       priceValue={price.value}

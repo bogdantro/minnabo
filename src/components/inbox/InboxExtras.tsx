@@ -5,6 +5,7 @@
  */
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import nb from '@/i18n/nb';
 import type { AgendaItem, Conversation } from '@/domain/types';
 import type { MessageHit } from '@/domain/inbox';
@@ -15,7 +16,7 @@ import { toast } from '@/lib/toast';
 import { haptics } from '@/lib/haptics';
 import { safePush } from '@/lib/nav';
 import { formatTime, shortDate } from '@/lib/datetime';
-import { colors, fonts, radius, screenPadding, shadow, text } from '@/theme/theme';
+import { colors, fonts, radius, screenPadding, shadow, sizes, text } from '@/theme/theme';
 import { Avatar, Button, Field, Icon, Input, ListGroup, ListRow, Sheet, Toggle, type IconName } from '@/components/ui';
 import { DateField } from '@/components/ui/DateField';
 
@@ -229,8 +230,12 @@ export function QuickReplySheet({ c, meId, onClose }: { c: Conversation | null; 
 // Bulk actions
 // ------------------------------------------------------------
 export function BulkBar({ count, onRead, onArchive, onMute, onDone }: { count: number; onRead: () => void; onArchive: () => void; onMute: () => void; onDone: () => void }) {
+  // Above the tab bar AND the raised «Legg ut» button, on top of the phone's own bottom area: a fixed
+  // 110 sat on the tab bar on phones with a home indicator (asked 2026-11-17).
+  const insets = useSafeAreaInsets();
+  const bottom = insets.bottom + sizes.navBottom + sizes.navHeight + sizes.fabLift + 12;
   return (
-    <View style={[styles.bulk, shadow.medium]} testID="bulk-bar">
+    <View style={[styles.bulk, shadow.medium, { bottom }]} testID="bulk-bar">
       <Text style={styles.bulkCount}>{nb.innboks.bulk.count(count)}</Text>
       <BulkBtn icon="checks" label={nb.innboks.bulk.read} disabled={!count} onPress={onRead} />
       <BulkBtn icon="bell" label={nb.innboks.bulk.mute} disabled={!count} onPress={onMute} />
@@ -426,7 +431,7 @@ const styles = StyleSheet.create({
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: -6 },
   chip: { minHeight: 44, paddingHorizontal: 16, borderRadius: radius.pill, backgroundColor: colors.surface2, justifyContent: 'center' },
   chipText: { fontFamily: fonts.bodySemi, fontSize: 14, color: colors.ink },
-  bulk: { position: 'absolute', left: screenPadding, right: screenPadding, bottom: 110, flexDirection: 'row', alignItems: 'center', gap: 8, padding: 8, paddingLeft: 16, borderRadius: radius.pill, backgroundColor: colors.ink },
+  bulk: { position: 'absolute', left: screenPadding, right: screenPadding, flexDirection: 'row', alignItems: 'center', gap: 8, padding: 8, paddingLeft: 16, borderRadius: radius.pill, backgroundColor: colors.ink },
   bulkCount: { flex: 1, fontFamily: fonts.bodyBold, fontSize: 14, color: colors.white },
   bulkBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.onInk08, alignItems: 'center', justifyContent: 'center' },
   bulkDone: { height: 44, paddingHorizontal: 14, borderRadius: 22, backgroundColor: colors.lime, justifyContent: 'center' },

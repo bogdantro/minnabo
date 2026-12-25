@@ -107,3 +107,20 @@ test('Sammenlign shows who turns up, where they live and who can today – side 
   expect(screen.getAllByText('Bor i').length).toBe(3);
   expect(screen.getByText('Kan i dag')).toBeTruthy();
 });
+
+test('the price heading and its «over/under» pill wrap instead of the pill running off the card (large text, 2026-11-18)', async () => {
+  const { StyleSheet } = jest.requireActual('react-native');
+  await renderWithProviders(<TilbudDetaljScreen proposalId="p-gjerde-emma" />);
+  let row = (await screen.findByText('Pris for hele jobben')).parent;
+  while (row && StyleSheet.flatten(row.props.style)?.flexDirection !== 'row') row = row.parent;
+  expect(StyleSheet.flatten(row?.props.style).flexWrap).toBe('wrap');
+});
+
+test('a solid strip covers the status bar, so the page never scrolls under the clock (Android, 2026-11-18)', async () => {
+  const { StyleSheet } = jest.requireActual('react-native');
+  await renderWithProviders(<TilbudDetaljScreen proposalId="p-gjerde-emma" />);
+  const s = StyleSheet.flatten((await screen.findByTestId('status-bar-strip')).props.style);
+  expect(s.position).toBe('absolute');
+  expect(s.top).toBe(0);
+  expect(s.height).toBe(47);
+});

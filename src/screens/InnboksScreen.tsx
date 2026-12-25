@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
+import { FlatList, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
+import { pullRefreshControl, usePullRefresh } from '@/components/ui/PullRefresh';
 import { useFocusEffect, useRouter } from 'expo-router';
 import type { Conversation } from '@/domain/types';
 import nb from '@/i18n/nb';
@@ -64,6 +65,8 @@ export function InnboksScreen() {
   const twoPanes = width >= TWO_PANES_FROM;
   const [paneId, setPaneId] = useState<string | null>(null);
   const { data, isLoading, isError, isFetching, refetch } = useConversations();
+  // the spinner only while pulling: a background refetch drew it over the screen on Android (2026-11-18)
+  const pull = usePullRefresh();
   // tap «Innboks» again: back to the top
   const listRef = useRef<FlatList<Row> | null>(null);
   useTabReselect('innboks', () => listRef.current?.scrollToOffset({ offset: 0, animated: true }));
@@ -283,7 +286,7 @@ export function InnboksScreen() {
           onNotificationsPress={() => safePush('/varsler')}
         />
       }
-      refreshControl={<RefreshControl refreshing={isFetching && !isLoading} onRefresh={() => refetch()} tintColor={colors.limeDeep} />}
+      refreshControl={pullRefreshControl(pull)}
       listHeader={
         <View>
           <FadeUp style={[styles.px, styles.head]}>
@@ -629,7 +632,7 @@ const styles = StyleSheet.create({
     paddingRight: 6,
   },
   searchFocus: { borderColor: colors.cyan2 },
-  searchInput: { flex: 1, height: '100%', fontFamily: fonts.bodyMedium, fontSize: 15.5, color: colors.ink },
+  searchInput: { flex: 1, minWidth: 0, height: '100%', fontFamily: fonts.bodyMedium, fontSize: 15.5, color: colors.ink },
   // one white panel: the first row has the top corners, the last the bottom ones
   panel: { backgroundColor: colors.white, overflow: 'hidden' },
   panelFirst: { marginTop: 14, borderTopLeftRadius: radius.listingCard, borderTopRightRadius: radius.listingCard },

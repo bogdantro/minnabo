@@ -25,6 +25,7 @@ import { pickAndUploadMany } from '@/lib/uploads';
 import { colors, radius, screenPadding, shadow, text, type CategoryId } from '@/theme/theme';
 import { listingPrice, listingSchedule } from '@/components/OppdragCard';
 import { Image } from '@/components/ui/Image';
+import { TILE_TEXT_MAX } from './wizardConfig';
 import {
   AmountInput,
   Button,
@@ -38,6 +39,7 @@ import {
   Input,
   ListingCard,
   OptionCard,
+  Note,
   PaymentNote,
   PhotoAddTile,
   Radio,
@@ -284,7 +286,7 @@ export function OfferWizard() {
         scrollRef={scrollRef}
         scrollProps={{ keyboardDismissMode: 'on-drag' }}
         header={
-          <View>
+          <View style={styles.head}>
             <SubHeader title={editId ? nb.offer.editTitle : nb.offer.title} onBack={back} />
             <View style={styles.prog}>
               <Text style={text.eyebrow}>{nb.offer.stepOf(step, LAST)}</Text>
@@ -343,7 +345,7 @@ export function OfferWizard() {
                           style={({ pressed }) => [styles.tile, on && [styles.tileOn, shadow.selected], pressed && styles.pressed]}
                         >
                           <CategoryArt category={c} width={54} height={54} radius={18} iconSize={24} />
-                          <Text style={[styles.tileL, t.small && styles.tileLSmall]}>{t.text}</Text>
+                          <Text style={[styles.tileL, t.small && styles.tileLSmall]} maxFontSizeMultiplier={TILE_TEXT_MAX}>{t.text}</Text>
                           {on ? (
                             <ScaleIn style={styles.tick}>
                               <Icon name="check" size={13} color={colors.white} />
@@ -353,6 +355,10 @@ export function OfferWizard() {
                       </FadeUp>
                     );
                   })}
+                  {/* empty cells fill the last row, so its tiles keep the same width as the rest (they stretched, 2026-11-17) */}
+                  {Array.from({ length: (3 - (cats.length % 3)) % 3 }, (_, k) => (
+                    <View key={`fill-${k}`} style={styles.cell} />
+                  ))}
                 </View>
                 {errText('cat')}
               </>
@@ -508,7 +514,7 @@ export function OfferWizard() {
                   <FadeUp style={styles.mt20}>
                     <View ref={target('amount')} collapsable={false} />
                     <Field label={nb.offer.amountLabel}>
-                      <AmountInput value={f.amount} onChangeText={(v) => set({ amount: v.replace(/\D/g, '') })} accessibilityLabel={nb.offer.amountLabel} />
+                      <AmountInput value={f.amount} onChangeText={(v) => set({ amount: v.replace(/\D/g, '') })} accessibilityLabel={nb.offer.amountLabel} error={errOn('amount')} />
                       {errText('amount')}
                     </Field>
                   </FadeUp>
@@ -622,22 +628,27 @@ export function OfferWizard() {
         </SlideIn>
       </Screen>
 
-      <Sheet visible={kSheet} onClose={() => setKSheet(false)} title={nb.oppdrag.pickKommune} scroll heightRatio={0.7}>
-        {kommuner.map((k) => (
-          <Pressable
-            key={k}
-            accessibilityRole="radio"
-            accessibilityState={{ checked: f.kommune === k }}
-            onPress={() => {
-              if (k !== f.kommune) set({ kommune: k, area: '' });
-              setKSheet(false);
-            }}
-            style={styles.kRow}
-          >
-            <Text style={[text.body, styles.flex]}>{k}</Text>
-            {f.kommune === k ? <Icon name="check" size={18} color={colors.limeDeep} /> : null}
-          </Pressable>
-        ))}
+      {/* the same picker as «Legg ut oppdrag»: it was a plain list with a check here (2026-11-18) */}
+      <Sheet visible={kSheet} onClose={() => setKSheet(false)} title={nb.wizard.s4.pickKommune} titleSize="h2" scroll>
+        <View style={styles.klist}>
+          {kommuner.map((k) => (
+            <OptionCard
+              key={k}
+              selected={f.kommune === k}
+              accessibilityLabel={k}
+              onPress={() => {
+                if (k !== f.kommune) set({ kommune: k, area: '' });
+                setKSheet(false);
+              }}
+              style={styles.kopt}
+            >
+              <Radio selected={f.kommune === k} />
+              <Text style={[text.optionName, styles.flex, styles.f15]}>{k}</Text>
+              <Text style={text.meta}>{nb.setup.region}</Text>
+            </OptionCard>
+          ))}
+        </View>
+        <Note style={styles.kNote}>{nb.wizard.s4.onlyInnlandet}</Note>
       </Sheet>
     </View>
   );
@@ -692,7 +703,8 @@ const styles = StyleSheet.create({
   tileL: { ...text.label, fontSize: 12.5, lineHeight: 15, textAlign: 'center', minHeight: 30, textAlignVertical: 'center' },
   tileLSmall: { fontSize: 11, lineHeight: 14 },
   tick: { position: 'absolute', top: 8, right: 8, width: 22, height: 22, borderRadius: 11, backgroundColor: colors.cyanDeep, alignItems: 'center', justifyContent: 'center' },
-  labelRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 10 },
+  // wraps: with large text a long hint ran off the screen («F.eks. snømåking eller…», 2026-11-18)
+  labelRow: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 8, rowGap: 2, justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 10 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   photos: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   photoCell: { width: '31%', aspectRatio: 1 },
@@ -713,11 +725,16 @@ const styles = StyleSheet.create({
   expRow: { flexDirection: 'row', gap: 10 },
   expUnit: { marginBottom: -4, marginLeft: 4 },
   stepper: { marginTop: 10, flexDirection: 'row', alignItems: 'center', backgroundColor: colors.white, borderRadius: radius.card, padding: 6 },
+  // a clear edge under the progress bar: the tiles scroll away under it instead of touching it
+  head: { backgroundColor: colors.bg, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: colors.line2, zIndex: 5 },
   stepBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center' },
   stepV: { ...text.label, flex: 1, textAlign: 'center', fontSize: 16 },
   sum: { borderRadius: radius.card, backgroundColor: colors.white, paddingHorizontal: 14 },
   sumRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 12, minHeight: 56 },
   sumLine: { borderTopWidth: 1, borderTopColor: colors.line2 },
   sumV: { fontSize: 14.5 },
-  kRow: { minHeight: 52, flexDirection: 'row', alignItems: 'center', borderBottomWidth: 1, borderBottomColor: colors.line2 },
+  klist: { gap: 8 },
+  kopt: { paddingVertical: 13, paddingHorizontal: 14 },
+  kNote: { marginTop: 16 },
+  f15: { fontSize: 15 },
 });

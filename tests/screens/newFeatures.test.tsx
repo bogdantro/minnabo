@@ -44,6 +44,16 @@ describe('Spørsmål fra naboer', () => {
     expect(screen.getByText('Venter på svar')).toBeTruthy();
   });
 
+  test('the heading and «Still et spørsmål» wrap instead of running together (small phone, large text, 2026-11-18)', async () => {
+    const { StyleSheet } = jest.requireActual('react-native');
+    await renderWithProviders(<ListingQuestions listing={listing()} meId="me" isOwner={false} youth={false} onContact={jest.fn()} />);
+    let row = (await screen.findByText('Spørsmål fra naboer')).parent;
+    while (row && StyleSheet.flatten(row.props.style)?.flexDirection !== 'row') row = row.parent;
+    const s = StyleSheet.flatten(row?.props.style);
+    expect(s.flexWrap).toBe('wrap');
+    expect(s.columnGap).toBeGreaterThan(0);
+  });
+
   test('a question is not sent until the person has ticked that it is public', async () => {
     await renderWithProviders(<ListingQuestions listing={listing()} meId="me" isOwner={false} youth={false} onContact={jest.fn()} />);
     await fireEvent.press(await screen.findByText('Still et spørsmål'));

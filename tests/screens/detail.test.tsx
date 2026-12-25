@@ -39,6 +39,17 @@ test('task detail shows the oppdrag, approximate area and actions – no payment
   expect(screen.queryByText(/Betal nå|betal nå/)).toBeNull();
 });
 
+test('a solid strip covers the status bar, so the page never scrolls under the clock (Android, 2026-11-18)', async () => {
+  const { StyleSheet } = jest.requireActual('react-native');
+  await renderWithProviders(<TaskDetailScreen listing={task()} onBack={() => {}} />);
+  const strip = screen.getByTestId('status-bar-strip');
+  const s = StyleSheet.flatten(strip.props.style);
+  expect(s.position).toBe('absolute');
+  expect(s.top).toBe(0);
+  expect(s.height).toBe(47); // the status bar inset from testUtils
+  expect(s.backgroundColor).toBeTruthy();
+});
+
 test('the owner sees "Se mottatte tilbud" instead of "Gi tilbud"', async () => {
   const listing = repositories.listings.get('l-male-gjerdet')!; // owned by the current user
   await renderWithProviders(<TaskDetailScreen listing={listing} onBack={() => {}} />);

@@ -19,7 +19,10 @@ export const testPerson = {
   get: () => person,
   set(next: TestPerson | null) {
     person = next;
-    if (next) localStorage.setItem(KEY, next);
+    // The Android emulator has no localStorage: there the login only lasts until the app restarts.
+    if (typeof localStorage === 'undefined') {
+      // nothing to keep
+    } else if (next) localStorage.setItem(KEY, next);
     else localStorage.removeItem(KEY);
     listeners.forEach((l) => l());
   },

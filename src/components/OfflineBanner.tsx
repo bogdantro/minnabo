@@ -5,11 +5,14 @@ import { useQueryClient } from '@tanstack/react-query';
 import Animated, { FadeInUp, FadeOutUp } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import nb from '@/i18n/nb';
-import { colors, radius, shadow, text } from '@/theme/theme';
+import { colors, radius, safeTopExtra, shadow, sizes, text } from '@/theme/theme';
 import { Icon } from './ui/Icon';
 import { PressableScale } from './ui/PressableScale';
 
 const ONLINE_MS = 2600;
+// under the top bar, as in Tilstander.dc.html: on top of it the banner hid the back button (2026-11-18)
+const HEADER = safeTopExtra + sizes.iconButton + 10;
+const GAP = 6;
 const hhmm = (ms: number) => {
   const d = new Date(ms);
   return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
@@ -66,7 +69,7 @@ export function OfflineBanner() {
     .reduce((max, q) => Math.max(max, q.state.dataUpdatedAt), 0);
 
   return (
-    <View style={[styles.wrap, { top: insets.top + 8 }]} pointerEvents="box-none">
+    <View style={[styles.wrap, { top: insets.top + HEADER + GAP }]} pointerEvents="box-none">
       {offline ? (
         <Animated.View
           key="offline"

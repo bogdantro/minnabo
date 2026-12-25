@@ -10,6 +10,9 @@ import { haptics } from '@/lib/haptics';
 export type ChipProps = {
   label: string;
   onPress?: () => void;
+  /** Hold to act (e.g. remove a saved quick reply). The chip itself takes the touch, so a wrapper can't. */
+  onLongPress?: () => void;
+  accessibilityHint?: string;
   selected?: boolean;
   /** Category chip: coloured 30 px circle with the category icon. */
   category?: CategoryId;
@@ -29,6 +32,8 @@ export type ChipProps = {
 export function Chip({
   label,
   onPress,
+  onLongPress,
+  accessibilityHint,
   selected = false,
   category,
   icon,
@@ -54,7 +59,9 @@ export function Chip({
       testID={testID}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? label}
+      accessibilityHint={accessibilityHint}
       accessibilityState={{ selected }}
+      onLongPress={onLongPress}
       onPress={
         onPress
           ? () => {

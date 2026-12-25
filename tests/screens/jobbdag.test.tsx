@@ -52,3 +52,23 @@ test('checklist: «Fra oppdraget» adds what the owner ticked, then disappears',
   expect(screen.getByLabelText('Esker')).toBeTruthy();
   await waitFor(() => expect(screen.queryByText('Fra oppdraget')).toBeNull());
 });
+
+test('the new-task field gives way so «Legg til» is never cut off on a small phone (iPhone SE, 2026-11-19)', async () => {
+  const { StyleSheet } = jest.requireActual('react-native');
+  await renderWithProviders(<JobbdagScreen proposalId={ID} />);
+  const field = await screen.findByLabelText('Ny oppgave');
+  expect(StyleSheet.flatten(field.props.style).minWidth).toBe(0);
+});
+
+test('the timer buttons shrink their labels to fit, so «Pause» and «Stopp» never run together (large text, 2026-11-19)', async () => {
+  await renderWithProviders(<JobbdagScreen proposalId={ID} />);
+  const pause = await screen.findByText('Pause');
+  expect(pause.props.numberOfLines).toBe(1);
+  expect(pause.props.adjustsFontSizeToFit).toBe(true);
+  const { StyleSheet } = jest.requireActual('react-native');
+  expect(StyleSheet.flatten(pause.props.style).flexShrink).toBe(1);
+  // the button itself may shrink below its content, so it never grows into the next one
+  let btn = pause.parent;
+  while (btn && StyleSheet.flatten(btn.props.style)?.height !== 50) btn = btn.parent;
+  expect(StyleSheet.flatten(btn?.props.style).minWidth).toBe(0);
+});

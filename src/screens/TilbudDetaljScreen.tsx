@@ -315,7 +315,7 @@ export function TilbudDetaljScreen({ proposalId, answerYes }: { proposalId: stri
         refreshControl={pullRefreshControl(pull)}
       >
         <View style={[styles.dbar, { paddingTop: insets.top + 12 }]}>
-          <IconButton icon="back" accessibilityLabel="Tilbake" onPress={back} />
+          <IconButton icon="back" accessibilityLabel={nb.a11y.back} onPress={back} />
           <View style={styles.mid}>
             <Image source={logo} style={styles.logo} />
             <Text style={styles.midText} numberOfLines={1} accessibilityRole="header">
@@ -556,6 +556,8 @@ export function TilbudDetaljScreen({ proposalId, answerYes }: { proposalId: stri
           <Note icon="shield">{nb.tilbudDetalj.safety}</Note>
         </View>
       </ScrollView>
+      {/* solid behind the status bar: the page scrolled under the clock and icons on Android (2026-11-18) */}
+      <View style={[styles.statusStrip, { height: insets.top }]} testID="status-bar-strip" pointerEvents="none" />
 
       {/* footer */}
       {canRespond ? (
@@ -753,6 +755,7 @@ function MenuRow({ icon, label, onPress, danger, last }: { icon: IconKey; label:
 
 const styles = StyleSheet.create({
   wrap: { flex: 1, backgroundColor: colors.bg },
+  statusStrip: { position: 'absolute', top: 0, left: 0, right: 0, backgroundColor: colors.bg },
   px: { paddingHorizontal: screenPadding },
   center: { textAlign: 'center' },
   selfStart: { alignSelf: 'flex-start' },
@@ -773,7 +776,8 @@ const styles = StyleSheet.create({
   row8: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   row10: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   row14: { flexDirection: 'row', alignItems: 'flex-start', gap: 14 },
-  between: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
+  // wraps: with large text the «100 kr over» pill ran off the card (2026-11-18)
+  between: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
   grow1: { flexGrow: 1, flexShrink: 1, flexBasis: 'auto' },
   grow13: { flexGrow: 1.3, flexShrink: 1, flexBasis: 'auto' },
   dbar: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, paddingBottom: 10 },
@@ -821,7 +825,8 @@ const styles = StyleSheet.create({
   scaleStart: { left: 0 },
   scaleMid: { color: colors.ink, textAlign: 'center' },
   scaleEnd: { right: 0 },
-  noteBox: { marginTop: 14, paddingVertical: 10, paddingHorizontal: 12, borderRadius: 14, backgroundColor: colors.surface2 },
+  // only spacing: the note has its own box, and a second grey box around it looked doubled (2026-11-17)
+  noteBox: { marginTop: 14 },
   tiles: { flexDirection: 'row', gap: 10 },
   tile: { flex: 1, padding: 14, borderRadius: 20, backgroundColor: colors.white, gap: 8 },
   tileIc: { width: 36, height: 36, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
