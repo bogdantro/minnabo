@@ -280,7 +280,7 @@ export function NotificationsScreen() {
                   {filter !== "all" || only ? (
                     <Button
                       label={nb.notifications.showAll}
-                      variant="ghost"
+                      variant="white"
                       size="sm"
                       block={false}
                       onPress={() => {

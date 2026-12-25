@@ -139,7 +139,7 @@ export function UteblittScreen({ reportId }: { reportId: string }) {
 
         {!open && r.iAmReported ? (
           <ScaleIn style={[styles.px, styles.mt18]}>
-            <Button label={nb.avtaleSum.toOppdrag} iconRight="arrow" variant="ghost" onPress={() => safePush('/')} />
+            <Button label={nb.avtaleSum.toOppdrag} iconRight="arrow" variant="white" onPress={() => safePush('/')} />
           </ScaleIn>
         ) : null}
         <View style={styles.bottom} />

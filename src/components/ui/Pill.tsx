@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
-import { colors, radius, sizes, text } from '@/theme/theme';
+import { colors, shadow, sizes, text } from '@/theme/theme';
 import { Icon, type IconName } from './Icon';
 
+/** mn27.css `.pill.*`. `neutral` = fill, `line` = white with sh-1, `dark` = ink, `accent` = lime. */
 export type PillTone = 'need' | 'offer' | 'neutral' | 'line' | 'dark' | 'warn' | 'ok' | 'danger' | 'accent';
 
 export type PillProps = {
@@ -21,20 +22,19 @@ export type PillProps = {
   testID?: string;
 };
 
-const TONES: Record<PillTone, { bg: string; fg: string; border?: string; dot: string; ring?: boolean }> = {
-  need: { bg: colors.limeTint, fg: colors.limeDeep, dot: colors.limeDot, ring: true },
-  offer: { bg: colors.cyanTint, fg: colors.cyanDeep, dot: colors.cyan, ring: true },
-  neutral: { bg: colors.neutralPill, fg: colors.ink2, dot: colors.ink2 },
-  line: { bg: colors.white, fg: colors.ink2, border: colors.line, dot: colors.ink2 },
-  dark: { bg: colors.ink, fg: colors.white, dot: colors.white },
-  warn: { bg: colors.warnTint, fg: colors.warn, dot: colors.warn },
-  ok: { bg: colors.okTint, fg: colors.okText, dot: colors.okText },
-  danger: { bg: colors.dangerTint, fg: colors.danger, dot: colors.danger },
-  // `.pill-grad` – flat lime accent ("6 nye")
+const TONES: Record<PillTone, { bg: string; fg: string; shadow?: boolean; dot: string }> = {
+  need: { bg: colors.limeT, fg: colors.limeD, dot: colors.tagNeed },
+  offer: { bg: colors.blueT, fg: colors.blueD, dot: colors.blue },
+  neutral: { bg: colors.fill, fg: colors.ink2, dot: colors.soft },
+  line: { bg: colors.white, fg: colors.ink, shadow: true, dot: colors.soft },
+  dark: { bg: colors.ink, fg: colors.white, dot: colors.lime },
+  warn: { bg: colors.warnT, fg: colors.warn, dot: colors.tagWarn },
+  ok: { bg: colors.okT, fg: colors.ok, dot: colors.ok },
+  danger: { bg: colors.dangerT, fg: colors.danger, dot: colors.red },
   accent: { bg: colors.lime, fg: colors.ink, dot: colors.ink },
 };
 
-/** `.pill` – 26 px (lg 32) status label. See docs/COMPONENTS.md › Pills. */
+/** `.pill` (design 2027) – 26 px, radius 13, 12.5/600; at most one per card. See docs/COMPONENTS.md › Pills. */
 export function Pill({ label, tone = 'neutral', size = 'md', dot, dotColor, icon, leading, style, testID }: PillProps) {
   const t = TONES[tone];
   const lg = size === 'lg';
@@ -45,7 +45,7 @@ export function Pill({ label, tone = 'neutral', size = 'md', dot, dotColor, icon
       style={[
         styles.base,
         { backgroundColor: t.bg, height: lg ? 32 : sm ? 20 : sizes.pill, paddingHorizontal: lg ? 13 : sm ? 8 : 10 },
-        t.border ? { borderWidth: 1, borderColor: t.border } : null,
+        t.shadow ? shadow.sh1 : null,
         style,
       ]}
     >
@@ -54,7 +54,6 @@ export function Pill({ label, tone = 'neutral', size = 'md', dot, dotColor, icon
           style={[
             styles.dot,
             { backgroundColor: dotColor ?? t.dot },
-            t.ring ? styles.ring : null,
           ]}
         />
       ) : null}
@@ -71,13 +70,12 @@ const styles = StyleSheet.create({
   base: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    borderRadius: radius.pill,
+    gap: 5,
+    borderRadius: 13,
     alignSelf: 'flex-start',
     flexShrink: 0,
   },
   dot: { width: 7, height: 7, borderRadius: 3.5 },
   // lineHeight above the font size: at 10.5 the ring on «Å» was cut off («Apent oppdrag», 2026-11-17)
   smText: { fontSize: 10.5, lineHeight: 14 },
-  ring: { borderWidth: 0, boxShadow: `0 0 0 2px ${colors.white}` },
 });

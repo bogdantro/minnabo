@@ -381,7 +381,7 @@ function Together({ data }: { data: Household & { partner: { id: string; name: s
         actions={
           <View style={styles.dlg}>
             <Button label={t.leaveConfirm} variant="danger" loading={leave.isPending} onPress={doLeave} />
-            <Button label={t.keep} variant="ghost" onPress={() => setLeaving(false)} />
+            <Button label={t.keep} variant="white" onPress={() => setLeaving(false)} />
           </View>
         }
       />

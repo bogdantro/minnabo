@@ -431,7 +431,7 @@ export function OppdragScreen() {
               <FadeUp key={l.id} delay={Math.min(i, 9) * 50} style={twoCols ? styles.col : undefined}>
                 <OppdragCard listing={l} />
                 {kind === 'offer' && !me.isYouth ? (
-                  <Button label={nb.op.askHelp} variant="ghost" size="sm" icon="msg" block={false} onPress={() => safePush(`/chat/start?listing=${l.id}`)} style={styles.askHelp} />
+                  <Button label={nb.op.askHelp} variant="white" size="sm" icon="msg" block={false} onPress={() => safePush(`/chat/start?listing=${l.id}`)} style={styles.askHelp} />
                 ) : null}
               </FadeUp>
             ))}
@@ -442,7 +442,7 @@ export function OppdragScreen() {
         ) : null}
         <Button
           label={kind === 'offer' ? nb.offer.seeAllOffers : nb.oppdrag.seeAll}
-          variant="ghost"
+          variant="white"
           iconRight="arrow"
           onPress={() => {
             const q = [kind === 'offer' ? 'type=tilbud' : '', cat ? `category=${slugForArtId(cat)}` : ''].filter(Boolean).join('&');

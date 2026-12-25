@@ -96,7 +96,7 @@ export function PublishedScreen({ listingId }: { listingId?: string }) {
         </FadeUp>
       ) : null}
       <FadeUp delay={250} style={styles.actions}>
-        <Button label={nb.published.share} icon="share" variant="ghost" onPress={() => setShareOpen(true)} />
+        <Button label={nb.published.share} icon="share" variant="white" onPress={() => setShareOpen(true)} />
         <Button
           label={nb.published.see}
           variant="ink"

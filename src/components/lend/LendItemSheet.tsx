@@ -77,7 +77,7 @@ export function LendItemSheet({
           <Text style={[text.h2, styles.center]}>{nb.lend.sentTitle}</Text>
           <Text style={[text.body, styles.center, styles.ink2]}>{nb.lend.sentBody(first)}</Text>
           <Button label={nb.lend.sentSee} icon="arrow" variant="ink" onPress={() => { close(); onSeeRequests(); }} />
-          <Button label={nb.lend.sentDone} variant="ghost" onPress={close} />
+          <Button label={nb.lend.sentDone} variant="white" onPress={close} />
         </View>
       ) : null}
     </Sheet>

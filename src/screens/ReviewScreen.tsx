@@ -315,7 +315,7 @@ export function ReviewScreen({ proposalId, initialRating = 0 }: { proposalId: st
         {done ? (
           <FadeUp style={styles.foot}>
             <Button label={nb.share.doneButton} icon="share" variant="ink" size="lg" onPress={() => setShareOpen(true)} />
-            <Button label={nb.review.backToOppdrag} iconRight="arrow" variant="ghost" size="lg" onPress={() => leaveFlow('/')} />
+            <Button label={nb.review.backToOppdrag} iconRight="arrow" variant="white" size="lg" onPress={() => leaveFlow('/')} />
             <Button label={nb.review.seeProfile(first)} variant="text" block={false} onPress={() => leaveFlow(`/profil/${counterpartId}`)} style={styles.selfCenter} />
           </FadeUp>
         ) : (

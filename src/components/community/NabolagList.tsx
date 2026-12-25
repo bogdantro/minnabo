@@ -237,7 +237,7 @@ function NabolagRow({ n, share, popular, onToggle }: { n: NabolagSummary; share:
         </View>
       </View>
       {n.isMember ? (
-        <Button label={nb.neighbourhood.leave} variant="ghost" size="sm" block={false} accessibilityLabel={nb.neighbourhood.leaveAria(n.place)} onPress={onToggle} />
+        <Button label={nb.neighbourhood.leave} variant="white" size="sm" block={false} accessibilityLabel={nb.neighbourhood.leaveAria(n.place)} onPress={onToggle} />
       ) : (
         <Button label={nb.neighbourhood.join} variant="lime" size="sm" block={false} accessibilityLabel={nb.neighbourhood.joinAria(n.place)} onPress={onToggle} />
       )}

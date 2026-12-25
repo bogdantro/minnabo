@@ -281,7 +281,7 @@ export function CompletionScreen({ proposalId }: { proposalId: string }) {
             {myRating == null ? (
               <Button label={nb.completion.giveReview} icon="star" size="lg" onPress={() => router.replace(`/vurder/${proposalId}`)} />
             ) : (
-              <Button label={nb.completion.reviewed} icon="check" variant="ghost" size="lg" disabled onPress={() => undefined} />
+              <Button label={nb.completion.reviewed} icon="check" variant="white" size="lg" disabled onPress={() => undefined} />
             )}
             <Button label={nb.completion.toAgreements} variant="text" block={false} onPress={() => router.replace(me.isYouth ? '/ung' : '/avtaler')} style={styles.selfCenter} />
           </FadeUp>

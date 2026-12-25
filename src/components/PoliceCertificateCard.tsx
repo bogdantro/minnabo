@@ -51,7 +51,7 @@ export function PoliceCertificateCard() {
       {status === 'REJECTED' && data?.rejectionReason ? <Text style={text.meta}>{data.rejectionReason}</Text> : null}
       {status === 'NONE' || status === 'REJECTED' ? (
         <>
-          <Button label={nb.police.upload} icon="image" variant="ghost" size="sm" loading={busy} onPress={() => void upload()} />
+          <Button label={nb.police.upload} icon="image" variant="white" size="sm" loading={busy} onPress={() => void upload()} />
           <Note icon="lock">{nb.police.privacy}</Note>
         </>
       ) : null}

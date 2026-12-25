@@ -301,11 +301,11 @@ export function InnboksScreen() {
             <IconButton icon="gear" iconSize={18} accessibilityLabel={nb.innboks.settings.open} onPress={() => setSettingsOpen(true)} />
           </FadeUp>
           <FadeUp delay={60} style={[styles.px, styles.headBtns]}>
-            <Button label={nb.inbox.markAll} icon="checks" variant="ghost" size="sm" block={false} disabled={unreadN === 0} onPress={markAll} />
+            <Button label={nb.inbox.markAll} icon="checks" variant="white" size="sm" block={false} disabled={unreadN === 0} onPress={markAll} />
             <Button
               label={selecting ? nb.innboks.bulk.done : nb.innboks.bulk.select}
               icon={selecting ? 'x' : 'check'}
-              variant="ghost"
+              variant="white"
               size="sm"
               block={false}
               onPress={() => (selecting ? endSelecting() : setSelecting(true))}
@@ -429,7 +429,7 @@ export function InnboksScreen() {
                   </View>
                   <Text style={[text.label, styles.f155, styles.center]}>{nb.inbox.noHits(q.trim())}</Text>
                   <Text style={[text.meta, styles.center]}>{nb.inbox.noHitsSub}</Text>
-                  <Button label={nb.inbox.clearSearch} variant="ghost" size="sm" block={false} align="center" onPress={() => setQ('')} />
+                  <Button label={nb.inbox.clearSearch} variant="white" size="sm" block={false} align="center" onPress={() => setQ('')} />
                 </ScaleIn>
               )
             ) : filter === 'uleste' ? (
@@ -437,7 +437,7 @@ export function InnboksScreen() {
                 <EmptyScene icon="checks" tone="lime" />
                 <Text style={styles.caughtTitle}>{nb.inbox.caughtUp}</Text>
                 <Text style={[text.meta, styles.center]}>{nb.inbox.caughtUpSub}</Text>
-                <Button label={nb.inbox.showAll} variant="ghost" size="sm" block={false} align="center" onPress={() => setFilter('alle')} style={styles.mt4} />
+                <Button label={nb.inbox.showAll} variant="white" size="sm" block={false} align="center" onPress={() => setFilter('alle')} style={styles.mt4} />
               </ScaleIn>
             ) : filter !== 'alle' ? (
               <ScaleIn style={[styles.caught, shadow.card, styles.mt26]}>
@@ -445,7 +445,7 @@ export function InnboksScreen() {
                 <Text style={styles.caughtTitle}>
                   {filter === 'client' || filter === 'helper' || filter === 'arkiv' ? nb.inbox.emptyFilter[filter] : nb.innboks.empty[filter]}
                 </Text>
-                <Button label={nb.inbox.showAll} variant="ghost" size="sm" block={false} align="center" onPress={() => setFilter('alle')} style={styles.mt4} />
+                <Button label={nb.inbox.showAll} variant="white" size="sm" block={false} align="center" onPress={() => setFilter('alle')} style={styles.mt4} />
               </ScaleIn>
             ) : (
               <ScaleIn style={[styles.caught, shadow.card, styles.mt26]}>

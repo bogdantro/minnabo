@@ -136,7 +136,7 @@ export function YouthOffers({
               <OfferCard offer={o} now={now} onOpenJob={() => onOpenJob(o.listingId)} onWithdraw={() => setLeaving(o)} />
             </FadeUp>
           ))}
-          <Button label={nb.youth.findMore} icon="search" variant="ghost" onPress={onFind} />
+          <Button label={nb.youth.findMore} icon="search" variant="white" onPress={onFind} />
         </>
       )}
 
@@ -202,7 +202,7 @@ function OfferCard({ offer: o, now, onOpenJob, onWithdraw }: { offer: Offer; now
         {o.conversationId && !closed ? (
           <Button label={nb.youth.openChat} icon="msg" variant="ink" size="sm" onPress={() => safePush(`/chat/${o.conversationId}`)} style={styles.flex} />
         ) : null}
-        {closed || open ? <Button label={nb.youth.seeJob} variant="ghost" size="sm" onPress={onOpenJob} style={closed ? styles.flex : styles.shrink} block={closed} /> : null}
+        {closed || open ? <Button label={nb.youth.seeJob} variant="white" size="sm" onPress={onOpenJob} style={closed ? styles.flex : styles.shrink} block={closed} /> : null}
       </View>
       {open ? <Button label={nb.youth.withdraw} variant="dangerGhost" size="sm" accessibilityLabel={nb.youth.withdrawingA11y(o.title)} onPress={onWithdraw} /> : null}
     </View>

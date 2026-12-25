@@ -19,7 +19,7 @@ export function SuspendedScreen() {
           actionIcon="file"
           onAction={() => router.push('/vilkar')}
         >
-          <Button label={nb.suspended.home} variant="ghost" align="center" block={false} onPress={() => router.replace('/velkommen')} />
+          <Button label={nb.suspended.home} variant="white" align="center" block={false} onPress={() => router.replace('/velkommen')} />
         </StateView>
       </View>
     </Screen>

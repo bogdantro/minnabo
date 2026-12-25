@@ -390,7 +390,7 @@ export function AvtaleSammendragScreen({ proposalId, answerYes, afterJob }: { pr
                   <View style={styles.timeBtns}>
                     <Button
                       label={nb.avtaleSum.timeDecline}
-                      variant="ghost"
+                      variant="white"
                       size="sm"
                       block={false}
                       disabled={respondTime.isPending}
@@ -534,7 +534,7 @@ export function AvtaleSammendragScreen({ proposalId, answerYes, afterJob }: { pr
               <Text style={text.meta}>{nb.avtaleSum.afterBody(first)}</Text>
               <View style={styles.afterBtns}>
                 <Button label={nb.avtaleSum.afterChat(first)} icon="msg" variant="ink" size="sm" onPress={openChat} />
-                <Button label={nb.avtaleSum.afterReport} icon="flag" variant="ghost" size="sm" onPress={() => safePush(`/rapporter?profil=${other.id}`)} />
+                <Button label={nb.avtaleSum.afterReport} icon="flag" variant="white" size="sm" onPress={() => safePush(`/rapporter?profil=${other.id}`)} />
               </View>
             </View>
           </FadeUp>
@@ -599,7 +599,7 @@ export function AvtaleSammendragScreen({ proposalId, answerYes, afterJob }: { pr
 
       <StickyFooter>
         <FooterRow>
-          <Button label={nb.avtaleSum.openChat} icon="msg" variant="ghost" block={false} onPress={openChat} style={styles.grow1} />
+          <Button label={nb.avtaleSum.openChat} icon="msg" variant="white" block={false} onPress={openChat} style={styles.grow1} />
           {cancelled ? (
             <Button
               label={iAmHelper ? nb.avtaleSum.toOppdrag : nb.avtaleSum.otherOffers}
@@ -682,7 +682,7 @@ export function AvtaleSammendragScreen({ proposalId, answerYes, afterJob }: { pr
               loadingLabel={nb.avtaleSum.cancelling}
               onPress={confirmCancel}
             />
-            <Button label={nb.avtaleSum.keep} variant="ghost" onPress={() => setDialog(false)} />
+            <Button label={nb.avtaleSum.keep} variant="white" onPress={() => setDialog(false)} />
           </View>
         }
       />

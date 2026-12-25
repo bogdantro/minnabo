@@ -104,7 +104,7 @@ export function ShareListingSheet({ listing, visible, onClose }: { listing: List
         <Button
           label={nb.share.asLink}
           icon="share"
-          variant="ghost"
+          variant="white"
           onPress={() => {
             onClose();
             void shareListing(listing.id, listing.title);
@@ -169,7 +169,7 @@ ${SITE}` });
         <Button
           label={nb.share.asLink}
           icon="share"
-          variant="ghost"
+          variant="white"
           onPress={() => {
             onClose();
             void shareNotice(post.id, nb.noticeboard.shareText(post.title));
@@ -420,7 +420,7 @@ export function ProfilePosterSheet({
             <Button label={nb.share.posterShareLink} icon="share" size="lg" onPress={() => void Share.share({ title: nb.share.posterTitle, message: `${headingText}\n${url}` }).catch(() => undefined)} />
           </>
         )}
-        <Button label={nb.share.posterCopy} icon="copy" variant="ghost" onPress={() => void copy()} />
+        <Button label={nb.share.posterCopy} icon="copy" variant="white" onPress={() => void copy()} />
       </View>
     </Sheet>
   );

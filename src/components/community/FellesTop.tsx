@@ -307,7 +307,7 @@ export function YouthCorner({ events }: { events: NoticeboardPost[] }) {
           {events.length ? (
             <Button label={nb.felles.youthCorner.events} variant="lime" size="sm" flat block={false} icon="cal" onPress={() => safePush('/oppslagstavle')} />
           ) : null}
-          <Button label={nb.felles.youthCorner.jobs} variant="ghost" size="sm" flat block={false} iconRight="arrow" onPress={() => safePush('/ung')} />
+          <Button label={nb.felles.youthCorner.jobs} variant="white" size="sm" flat block={false} iconRight="arrow" onPress={() => safePush('/ung')} />
         </View>
       </View>
     </View>

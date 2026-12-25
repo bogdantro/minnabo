@@ -87,7 +87,7 @@ export function PhotoNudgeCard({ style }: { style?: StyleProp<ViewStyle> }) {
           </View>
         </View>
         <View style={styles.btns}>
-          <Button label={nb.photoNudge.later} variant="ghost" size="sm" block={false} onPress={later} style={styles.btn} />
+          <Button label={nb.photoNudge.later} variant="white" size="sm" block={false} onPress={later} style={styles.btn} />
           <Button label={nb.photoNudge.add} icon="camera" size="sm" block={false} loading={busy} onPress={() => setOpen(true)} style={styles.btn15} />
         </View>
       </FadeUp>

@@ -305,7 +305,7 @@ export function TimeCard({
             </ScaleIn>
           ) : !mine ? (
             <View style={styles.tacts}>
-              <Button label={nb.chat.timeOther} variant="ghost" size="sm" block={false} onPress={onNo} style={styles.grow} />
+              <Button label={nb.chat.timeOther} variant="white" size="sm" block={false} onPress={onNo} style={styles.grow} />
               <Button label={nb.chat.timeFits} icon="check" size="sm" block={false} onPress={onYes} style={styles.grow} />
             </View>
           ) : null}

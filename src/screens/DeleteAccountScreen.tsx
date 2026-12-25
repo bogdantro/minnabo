@@ -356,7 +356,7 @@ function AgreementCard({ item: a, first, single }: { item: AgendaItem; first: bo
       </FadeUp>
       {single ? (
         <>
-          <Button label={nb.slettKonto.seeAgreement} variant="ghost" icon="cal" onPress={() => safePush(`/avtale/${a.proposalId}`)} style={styles.mt14} />
+          <Button label={nb.slettKonto.seeAgreement} variant="white" icon="cal" onPress={() => safePush(`/avtale/${a.proposalId}`)} style={styles.mt14} />
           {name ? <Button label={nb.slettKonto.writeTo(name)} variant="text" onPress={() => safePush(`/avtale/${a.proposalId}`)} /> : null}
         </>
       ) : null}

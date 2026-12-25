@@ -232,7 +232,7 @@ function NabolagPage({ place, kommuneParam }: { place: string; kommuneParam?: st
         {joined ? (
           <View style={styles.actions}>
             <Button label={nb.neighbourhood.write} icon="edit" size="md" onPress={write} style={styles.flex} />
-            <Button label={nb.neighbourhood.invite} icon="users" variant="ghost" size="md" onPress={() => void invite()} style={styles.flex} />
+            <Button label={nb.neighbourhood.invite} icon="users" variant="white" size="md" onPress={() => void invite()} style={styles.flex} />
           </View>
         ) : (
           <View style={[styles.joinCard, shadow.card]}>
@@ -317,7 +317,7 @@ function NabolagPage({ place, kommuneParam }: { place: string; kommuneParam?: st
               {joined ? <Text style={[text.meta, styles.centerText]}>{nb.neighbourhood.noPostsSub}</Text> : null}
             </View>
           )}
-          <Button label={nb.neighbourhood.openBoard} variant="ghost" iconRight="arrow" onPress={() => safePush('/oppslagstavle')} />
+          <Button label={nb.neighbourhood.openBoard} variant="white" iconRight="arrow" onPress={() => safePush('/oppslagstavle')} />
         </View>
       ) : (
         <View style={[styles.px, styles.stack12, styles.mt14]}>
@@ -332,7 +332,7 @@ function NabolagPage({ place, kommuneParam }: { place: string; kommuneParam?: st
           ) : (
             <Text style={[text.meta, styles.center]}>{nb.neighbourhood.noTasks}</Text>
           )}
-          <Button label={nb.neighbourhood.seeAll(kommune)} variant="ghost" iconRight="arrow" onPress={() => safePush('/oppdrag-liste')} />
+          <Button label={nb.neighbourhood.seeAll(kommune)} variant="white" iconRight="arrow" onPress={() => safePush('/oppdrag-liste')} />
         </View>
       )}
 
@@ -358,7 +358,7 @@ function NabolagPage({ place, kommuneParam }: { place: string; kommuneParam?: st
               <Text style={styles.ruleText}>{r}</Text>
             </View>
           ))}
-          <Button label={nb.neighbourhood.report} variant="ghost" size="sm" icon="flag" block={false} onPress={() => safePush('/rapporter')} style={styles.selfStart} />
+          <Button label={nb.neighbourhood.report} variant="white" size="sm" icon="flag" block={false} onPress={() => safePush('/rapporter')} style={styles.selfStart} />
         </View>
       </View>
       <View style={styles.bottom} />

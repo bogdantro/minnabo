@@ -244,7 +244,7 @@ export function OfferCard({
       </View>
       {state === 'pending' && canRespond ? (
         <View style={styles.oa}>
-          <Button label={nb.offerCard.decline} variant="ghost" size="sm" onPress={() => onDecline?.()} style={styles.flex} />
+          <Button label={nb.offerCard.decline} variant="white" size="sm" onPress={() => onDecline?.()} style={styles.flex} />
           <Button label={nb.offerCard.accept} icon="check" size="sm" onPress={() => onAccept?.()} style={styles.flex15} />
         </View>
       ) : null}
@@ -268,7 +268,7 @@ export function OfferCard({
       ) : null}
       {dec && canRespond && onUndoDecline ? (
         <View style={styles.oa}>
-          <Button label={nb.offerCard.undo} variant="ghost" size="sm" icon="undo" onPress={onUndoDecline} />
+          <Button label={nb.offerCard.undo} variant="white" size="sm" icon="undo" onPress={onUndoDecline} />
         </View>
       ) : null}
     </View>

@@ -71,7 +71,7 @@ export function DraftCard({ style }: { style?: StyleProp<ViewStyle> }) {
           </View>
         </View>
         <View style={styles.btns}>
-          <Button label={nb.draft.discard} variant="ghost" size="sm" block={false} onPress={() => discard(first)} style={styles.btn} />
+          <Button label={nb.draft.discard} variant="white" size="sm" block={false} onPress={() => discard(first)} style={styles.btn} />
           <Button label={nb.draft.resume} iconRight="arrow" size="sm" block={false} onPress={() => resume(first)} style={styles.btn15} />
         </View>
         {rest.length ? (

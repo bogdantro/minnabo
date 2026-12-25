@@ -42,7 +42,7 @@ export function NoShowEntryCard({
       </View>
       <View style={styles.btns}>
         <Button label={nb.rescue.entryCta} icon="userX" variant="danger" onPress={onReport} />
-        <Button label={nb.rescue.write(helperFirst)} icon="msg" variant="ghost" onPress={onWrite} />
+        <Button label={nb.rescue.write(helperFirst)} icon="msg" variant="white" onPress={onWrite} />
       </View>
     </FadeUp>
   );

@@ -355,7 +355,7 @@ export function PhotosSheet({ visible, photos, onClose, onOpen }: { visible: boo
           </View>
           <Text style={[text.label, styles.center]}>{nb.chat.photosEmpty}</Text>
           <Text style={[text.meta, styles.center]}>{nb.chat.photosEmptySub}</Text>
-          <Button label={nb.common.close} variant="ghost" size="sm" block={false} align="center" onPress={onClose} />
+          <Button label={nb.common.close} variant="white" size="sm" block={false} align="center" onPress={onClose} />
         </View>
       )}
     </Sheet>

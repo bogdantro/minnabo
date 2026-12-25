@@ -86,7 +86,7 @@ function BlockedRow({ profileId, divider, pending, onUnblock }: { profileId: str
       </View>
       <Button
         label={nb.sikkerhet.unblock}
-        variant="ghost"
+        variant="white"
         size="sm"
         block={false}
         loading={pending}

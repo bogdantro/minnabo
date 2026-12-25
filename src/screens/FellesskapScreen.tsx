@@ -447,7 +447,7 @@ export function FellesskapScreen() {
                         <Button
                           label={nb.fellesskap.call}
                           icon="phone"
-                          variant="ghost"
+                          variant="white"
                           size="sm"
                           accessibilityLabel={nb.fellesskap.callAria(p.name)}
                           onPress={() => {
@@ -685,7 +685,7 @@ export function FellesskapScreen() {
               <Button
                 label={donAll ? nb.fellesskap.showFewer : nb.fellesskap.showAll}
                 iconRight={donAll ? 'up' : 'down'}
-                variant="ghost"
+                variant="white"
                 size="sm"
                 onPress={() => setDonAll((v) => !v)}
                 style={styles.donToggle}

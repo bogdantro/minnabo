@@ -35,8 +35,8 @@ export function PhotoOrderControls({
     <Animated.View entering={FadeInDown.duration(180)} style={styles.row} testID="photo-order">
       {selected > 0 ? <Button label={nb.photoOrder.makeCover} icon="star" variant="ink" size="sm" block={false} onPress={() => move(0, false)} /> : null}
       <View style={styles.arrows}>
-        <Button label={nb.photoOrder.left} icon="left" variant="ghost" size="sm" block={false} disabled={selected === 0} accessibilityLabel={nb.photoOrder.leftA11y} onPress={() => move(selected - 1)} />
-        <Button label={nb.photoOrder.right} iconRight="right" variant="ghost" size="sm" block={false} disabled={selected === photos.length - 1} accessibilityLabel={nb.photoOrder.rightA11y} onPress={() => move(selected + 1)} />
+        <Button label={nb.photoOrder.left} icon="left" variant="white" size="sm" block={false} disabled={selected === 0} accessibilityLabel={nb.photoOrder.leftA11y} onPress={() => move(selected - 1)} />
+        <Button label={nb.photoOrder.right} iconRight="right" variant="white" size="sm" block={false} disabled={selected === photos.length - 1} accessibilityLabel={nb.photoOrder.rightA11y} onPress={() => move(selected + 1)} />
       </View>
     </Animated.View>
   );

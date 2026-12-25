@@ -301,7 +301,7 @@ export function OfferWizard() {
           <StickyFooter>
             <FooterRow>
               {step > 1 ? (
-                <Button label="" icon="back" variant="ghost" size="lg" block={false} accessibilityLabel={nb.offer.back} onPress={back} style={styles.backBtn} />
+                <Button label="" icon="back" variant="white" size="lg" block={false} accessibilityLabel={nb.offer.back} onPress={back} style={styles.backBtn} />
               ) : null}
               {step < LAST ? (
                 <Button label={nb.offer.next} size="lg" iconRight="arrow" onPress={next} style={styles.flex} />

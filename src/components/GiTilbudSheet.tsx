@@ -215,7 +215,7 @@ export function GiTilbudSheet({ listing, visible, onClose, onSent, onOpenChat, e
             <Text style={[text.body, styles.pauseCenter, styles.pauseBody]}>
               {nb.rescue.pauseBody(new Date(pausedUntil).toLocaleDateString('nb-NO', { day: 'numeric', month: 'long' }))}
             </Text>
-            <Button label={nb.giTilbud.close} variant="ghost" onPress={close} style={styles.pauseBtn} />
+            <Button label={nb.giTilbud.close} variant="white" onPress={close} style={styles.pauseBtn} />
           </View>
         </FadeUp>
       ) : step === 1 ? (
@@ -564,7 +564,7 @@ export function GiTilbudSheet({ listing, visible, onClose, onSent, onOpenChat, e
           </FadeUp>
           <FadeUp delay={300} style={[styles.stretch, styles.doneActions]}>
             <Button label={nb.giTilbud.toChat} icon="msg" size="lg" onPress={() => onOpenChat(convId)} />
-            <Button label={nb.giTilbud.close} variant="ghost" onPress={close} />
+            <Button label={nb.giTilbud.close} variant="white" onPress={close} />
           </FadeUp>
         </View>
       )}

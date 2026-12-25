@@ -494,7 +494,7 @@ export function JobbdagScreen({ proposalId }: { proposalId: string }) {
                 </View>
               </View>
               <Note>{nb.jobWorkspace.matNote}</Note>
-              <Button label={nb.jobWorkspace.addMaterial} icon="plus" variant="ghost" onPress={() => setMatOpen(true)} />
+              <Button label={nb.jobWorkspace.addMaterial} icon="plus" variant="white" onPress={() => setMatOpen(true)} />
             </>
           ) : (
             <>
@@ -553,14 +553,14 @@ export function JobbdagScreen({ proposalId }: { proposalId: string }) {
             />
           ) : iAmHelper ? (
             <View style={styles.row8}>
-              <Button label={nb.avtale.enRoute} icon="nav" variant="ghost" size="sm" block={false} disabled={helperStatus.isPending || attendanceOf(agreement) === 'arrived'} onPress={() => status('ON_THE_WAY')} style={styles.grow} />
-              <Button label={nb.avtale.arrived} icon="pin" variant="ghost" size="sm" block={false} disabled={helperStatus.isPending || attendanceOf(agreement) === 'arrived'} onPress={() => status('ARRIVED')} style={styles.grow} />
+              <Button label={nb.avtale.enRoute} icon="nav" variant="white" size="sm" block={false} disabled={helperStatus.isPending || attendanceOf(agreement) === 'arrived'} onPress={() => status('ON_THE_WAY')} style={styles.grow} />
+              <Button label={nb.avtale.arrived} icon="pin" variant="white" size="sm" block={false} disabled={helperStatus.isPending || attendanceOf(agreement) === 'arrived'} onPress={() => status('ARRIVED')} style={styles.grow} />
             </View>
           ) : null}
           {phone ? (
             <View style={styles.row8}>
-              <Button label={nb.avtale.call} icon="phone" variant="ghost" size="sm" block={false} onPress={() => Linking.openURL(`tel:${phone}`)} style={styles.grow} />
-              <Button label={nb.avtale.sms} icon="msg" variant="ghost" size="sm" block={false} onPress={() => Linking.openURL(`sms:${phone}`)} style={styles.grow} />
+              <Button label={nb.avtale.call} icon="phone" variant="white" size="sm" block={false} onPress={() => Linking.openURL(`tel:${phone}`)} style={styles.grow} />
+              <Button label={nb.avtale.sms} icon="msg" variant="white" size="sm" block={false} onPress={() => Linking.openURL(`sms:${phone}`)} style={styles.grow} />
             </View>
           ) : null}
           <TryggTurCard
@@ -619,8 +619,8 @@ export function JobbdagScreen({ proposalId }: { proposalId: string }) {
           <Field label={nb.jobWorkspace.captionLabel} hint={nb.jobWorkspace.optional}>
             <Input value={caption} onChangeText={setCaption} placeholder={nb.jobWorkspace.captionPh} maxLength={40} accessibilityLabel={nb.jobWorkspace.captionLabel} />
           </Field>
-          <Button label={nb.jobWorkspace.photoBefore} icon="image" variant="ghost" loading={uploading} onPress={() => void addPhoto('BEFORE')} />
-          <Button label={nb.jobWorkspace.photoDuring} icon="camera" variant="ghost" loading={uploading} onPress={() => void addPhoto('DURING')} />
+          <Button label={nb.jobWorkspace.photoBefore} icon="image" variant="white" loading={uploading} onPress={() => void addPhoto('BEFORE')} />
+          <Button label={nb.jobWorkspace.photoDuring} icon="camera" variant="white" loading={uploading} onPress={() => void addPhoto('DURING')} />
           <Button label={nb.jobWorkspace.photoAfter} icon="image" loading={uploading} onPress={() => void addPhoto('AFTER')} />
         </View>
       </Sheet>

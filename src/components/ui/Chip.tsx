@@ -1,6 +1,4 @@
 import type { ReactNode } from 'react';
-import { categoryArtColors } from '@/domain/categories';
-import { useCategoryCatalog } from '@/hooks/useCategories';
 import { ScrollView, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { colors, radius, screenPadding, sizes, text, type CategoryId } from '@/theme/theme';
 import { Icon, type IconName } from './Icon';
@@ -14,12 +12,12 @@ export type ChipProps = {
   onLongPress?: () => void;
   accessibilityHint?: string;
   selected?: boolean;
-  /** Category chip: coloured 30 px circle with the category icon. */
+  /** Category chip: the category's 16 px icon before the label (2027 chips are never coloured). */
   category?: CategoryId;
-  /** Plain icon in the leading circle (no category colours). */
+  /** Leading 16 px icon. */
   icon?: IconName;
   size?: 'md' | 'sm';
-  /** Selected look: ink (default), or lime / cyan tint. */
+  /** @deprecated 2027 has one selected look (ink); kept so old call sites compile. */
   tone?: 'ink' | 'lime' | 'cyan';
   /** Trailing element, e.g. a count or an X. */
   trailing?: ReactNode;
@@ -28,7 +26,7 @@ export type ChipProps = {
   style?: StyleProp<ViewStyle>;
 };
 
-/** `.chip` – pill filter / choice. Press scales to 95 %. */
+/** `.chip` (design 2027) – 40 px pill, white with a line border; selected = ink. Press scales to 95 %. */
 export function Chip({
   label,
   onPress,
@@ -44,15 +42,11 @@ export function Chip({
   testID,
   style,
 }: ChipProps) {
-  const hasLead = !!category || !!icon;
+  const lead = category ?? icon;
   const sm = size === 'sm';
-  const selInk = selected && tone === 'ink';
-  useCategoryCatalog(); // tile colours follow the website's settings
-  const cat = category ? categoryArtColors(category) : null;
-
-  const bg = !selected ? colors.white : tone === 'lime' ? colors.limeTint : tone === 'cyan' ? colors.cyanTint : colors.ink;
-  const border = !selected ? colors.line : tone === 'lime' ? colors.chipLimeBorder : tone === 'cyan' ? colors.chipCyanBorder : colors.ink;
-  const fg = !selected ? colors.ink : tone === 'lime' ? colors.limeDeep : tone === 'cyan' ? colors.cyanDeep : colors.white;
+  const bg = selected ? colors.ink : colors.white;
+  const fg = selected ? colors.white : colors.ink;
+  void tone;
 
   return (
     <PressableScale
@@ -75,28 +69,14 @@ export function Chip({
         styles.base,
         {
           height: sm ? sizes.chipSm : sizes.chip,
-          paddingLeft: hasLead ? 6 : sm ? 13 : 16,
-          paddingRight: hasLead ? 15 : sm ? 13 : 16,
+          paddingHorizontal: sm ? 14 : 16,
           backgroundColor: bg,
-          borderColor: border,
+          borderColor: selected ? colors.ink : colors.line,
         },
         style,
       ]}
     >
-      {hasLead ? (
-        <View
-          style={[
-            styles.ci,
-            { backgroundColor: selInk ? colors.onDark16 : cat ? cat.bg : colors.bg },
-          ]}
-        >
-          <Icon
-            name={category ?? (icon as IconName)}
-            size={16}
-            color={selInk ? colors.white : cat ? cat.fg : colors.ink}
-          />
-        </View>
-      ) : null}
+      {lead ? <Icon name={lead as IconName} size={16} color={fg} /> : null}
       <Text numberOfLines={1} maxFontSizeMultiplier={1.3} style={[sm ? text.chipSm : text.chip, { color: fg }]}>
         {label}
       </Text>
@@ -125,17 +105,10 @@ const styles = StyleSheet.create({
   base: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: 6,
     borderRadius: radius.pill,
     borderWidth: 1,
     flexShrink: 0,
-  },
-  ci: {
-    width: sizes.chipIcon,
-    height: sizes.chipIcon,
-    borderRadius: sizes.chipIcon / 2,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   row: { gap: 8, paddingHorizontal: screenPadding, paddingTop: 2, paddingBottom: 6 },
 });

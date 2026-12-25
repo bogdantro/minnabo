@@ -365,7 +365,7 @@ export function LoginScreen({ callback }: { callback?: { code?: string; state?: 
                 <Text style={[text.cardTitle, styles.center]}>{nb.login.slowTitle}</Text>
                 <Text style={[text.meta, styles.center]}>{nb.login.slowBody}</Text>
                 <Button label={nb.login.reopen} variant="vipps" size="lg" leading={<VippsIcon size={24} onOrange />} onPress={start} />
-                <Button label={nb.login.cancel} variant="ghost" onPress={cancel} />
+                <Button label={nb.login.cancel} variant="white" onPress={cancel} />
               </FadeUp>
             ) : (
               <View style={styles.waiting}>
@@ -387,7 +387,7 @@ export function LoginScreen({ callback }: { callback?: { code?: string; state?: 
             <Text style={[text.body, styles.stageBody]}>{error ?? nb.login.failed}</Text>
             <View style={styles.errActions}>
               <Button label={nb.login.retry} variant="vipps" size="lg" leading={<VippsIcon size={24} onOrange />} onPress={start} />
-              <Button label={nb.login.cancel} variant="ghost" onPress={cancel} />
+              <Button label={nb.login.cancel} variant="white" onPress={cancel} />
             </View>
           </FadeUp>
         ) : null}
@@ -453,7 +453,7 @@ export function LoginScreen({ callback }: { callback?: { code?: string; state?: 
 
         {vipps === 'opening' || vipps === 'confirm' ? (
           <>
-            <Button label={nb.login.cancel} variant="ghost" onPress={cancel} style={styles.mt20} />
+            <Button label={nb.login.cancel} variant="white" onPress={cancel} style={styles.mt20} />
             <Note icon="lock" style={styles.pendingNote}>
               {nb.login.neverPayment}
             </Note>

@@ -8,6 +8,10 @@ export type CardProps = {
   onPress?: () => void;
   /** `.card.flat` – no shadow, 1px line border. */
   flat?: boolean;
+  /** `.card.fill` (neutral, no shadow) or `.card.dark` (ink, white text – at most one per screen). */
+  tone?: 'white' | 'fill' | 'dark';
+  /** `.card.lift` – the stronger sh-2 shadow (floating cards). */
+  lift?: boolean;
   /** `.card.pad` – 18 px padding. */
   pad?: boolean;
   /** @deprecated use `pad` */
@@ -17,10 +21,11 @@ export type CardProps = {
   style?: StyleProp<ViewStyle>;
 };
 
-/** `.card` – white, radius 22, soft shadow + hairline. */
-export function Card({ children, onPress, flat = false, pad, padded, accessibilityLabel, testID, style }: CardProps) {
+/** `.card` (design 2027) – white, radius 22, sh-1. */
+export function Card({ children, onPress, flat = false, tone = 'white', lift = false, pad, padded, accessibilityLabel, testID, style }: CardProps) {
   const padding = pad ?? padded ?? false;
-  const s = [styles.base, flat ? styles.flat : shadow.card, padding ? styles.pad : null, style];
+  const depth = tone !== 'white' ? null : flat ? styles.flat : lift ? shadow.sh2 : shadow.sh1;
+  const s = [styles.base, tone === 'fill' && styles.fill, tone === 'dark' && styles.dark, depth, padding ? styles.pad : null, style];
   if (onPress) {
     return (
       <PressableScale
@@ -43,12 +48,9 @@ export function Card({ children, onPress, flat = false, pad, padded, accessibili
 }
 
 const styles = StyleSheet.create({
-  base: {
-    backgroundColor: colors.surface,
-    borderRadius: radius.card,
-    borderWidth: 1,
-    borderColor: colors.hairline,
-  },
-  flat: { borderColor: colors.line },
+  base: { backgroundColor: colors.card, borderRadius: radius.card },
+  flat: { borderWidth: 1, borderColor: colors.line },
+  fill: { backgroundColor: colors.fill },
+  dark: { backgroundColor: colors.ink },
   pad: { padding: 18 },
 });

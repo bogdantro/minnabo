@@ -382,7 +382,7 @@ function Tips({ profile, hasContacts }: { profile: PublicProfile; hasContacts: b
           </View>
           <View style={styles.tipBtns}>
             <Button label={nb.verificationCenter.editProfile} variant="ink" size="sm" onPress={() => safePush('/profil/rediger')} style={styles.flex} />
-            <Button label={nb.verificationCenter.trustedContacts} variant="ghost" size="sm" onPress={() => safePush('/trygge-kontakter')} style={styles.flex} />
+            <Button label={nb.verificationCenter.trustedContacts} variant="white" size="sm" onPress={() => safePush('/trygge-kontakter')} style={styles.flex} />
           </View>
         </View>
       </FadeUp>

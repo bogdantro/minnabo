@@ -383,7 +383,7 @@ export function TaskDetailScreen({ listing, onBack, showTips = false }: { listin
               <Button
                 label={nb.detail.edit}
                 icon="edit"
-                variant="ghost"
+                variant="white"
                 onPress={() => safePush(editListingHref(listing.id))}
                 block={false}
                 style={styles.flex1}
@@ -394,7 +394,7 @@ export function TaskDetailScreen({ listing, onBack, showTips = false }: { listin
         ) : sent ? (
           <FadeUp>
             <FooterRow>
-              <Button label={nb.detail.seeChat} icon="msg" variant="ghost" onPress={() => openChat(chatId)} block={false} style={styles.flex1} />
+              <Button label={nb.detail.seeChat} icon="msg" variant="white" onPress={() => openChat(chatId)} block={false} style={styles.flex1} />
               {mine && canEditProposal(mine.status) ? (
                 <Button label={nb.giTilbud.editOffer} icon="edit" onPress={() => setEditOpen(true)} block={false} style={styles.flex115} />
               ) : (
@@ -429,7 +429,7 @@ export function TaskDetailScreen({ listing, onBack, showTips = false }: { listin
             <Button
               label={nb.detail.sendMessage}
               icon="msg"
-              variant="ghost"
+              variant="white"
               onPress={() => safePush(`/chat/start?listing=${listing.id}`)}
               block={false}
               style={styles.flex1}

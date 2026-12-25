@@ -202,7 +202,7 @@ function BringList({ post, mine, meId }: { post: NoticeboardPost; mine: boolean;
               {over ? null : me ? (
                 <Button label={t.bringUndo} variant="text" size="sm" block={false} onPress={() => act.take.mutate({ itemId: b.id, take: false }, { onError: onErr })} />
               ) : !taker ? (
-                <Button label={t.bringTake} variant="ghost" size="sm" block={false} onPress={() => act.take.mutate({ itemId: b.id, take: true }, { onError: onErr })} />
+                <Button label={t.bringTake} variant="white" size="sm" block={false} onPress={() => act.take.mutate({ itemId: b.id, take: true }, { onError: onErr })} />
               ) : null}
               {mine || b.createdBy === meId ? (
                 <Pressable accessibilityRole="button" accessibilityLabel={t.removeA11y(b.label)} onPress={() => act.remove.mutate(b.id)} hitSlop={8} style={styles.x}>
@@ -280,7 +280,7 @@ function Album({ post, meId, mine }: { post: NoticeboardPost; meId: string; mine
       ) : (
         <Note icon="image">{nb.felles.event.albumEmpty}</Note>
       )}
-      <Button label={nb.felles.event.albumAdd} variant="ghost" size="sm" block={false} icon="camera" loading={busy} onPress={add} />
+      <Button label={nb.felles.event.albumAdd} variant="white" size="sm" block={false} icon="camera" loading={busy} onPress={add} />
     </View>
   );
 }

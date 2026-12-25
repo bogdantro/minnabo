@@ -72,7 +72,7 @@ export function OrganisationsScreen() {
           }
         />
       ))}
-      <Button label={nb.felles.orgs.tipCta} variant="ghost" icon="plus" onPress={() => setTip(true)} />
+      <Button label={nb.felles.orgs.tipCta} variant="white" icon="plus" onPress={() => setTip(true)} />
       <TipBusinessSheet visible={tip} onClose={() => setTip(false)} kommune={kommune} />
     </FellesPage>
   );
@@ -123,8 +123,8 @@ function OrgCard({
         <Button label={mine ? nb.felles.support.voted : nb.felles.support.vote} variant={mine ? 'ink' : 'lime'} size="sm" block={false} icon={mine ? 'check' : 'heart'} onPress={onVote} />
         {/* grows but never squeezes: with large text it broke as «12 s / tem / mer»; now it moves to the next line */}
         <Text style={[text.hint, styles.grow]}>{nb.felles.support.votes(votes)}</Text>
-        {next ? <Button label={nb.felles.orgs.nextEvent} variant="ghost" size="sm" block={false} onPress={() => safePush(`/oppslagstavle?oppslag=${next.id}`)} /> : null}
-        {org.url ? <Button label={nb.felles.orgs.website} variant="ghost" size="sm" block={false} icon="arrowur" onPress={() => void Linking.openURL(org.url!)} /> : null}
+        {next ? <Button label={nb.felles.orgs.nextEvent} variant="white" size="sm" block={false} onPress={() => safePush(`/oppslagstavle?oppslag=${next.id}`)} /> : null}
+        {org.url ? <Button label={nb.felles.orgs.website} variant="white" size="sm" block={false} icon="arrowur" onPress={() => void Linking.openURL(org.url!)} /> : null}
       </View>
     </View>
   );

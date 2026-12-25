@@ -991,7 +991,7 @@ export function ChatScreen({ conversation: c, onBack, jumpTo }: { conversation: 
               </View>
               <Text style={[text.meta, styles.center]}>{nb.chat.acceptBody}</Text>
               <View style={styles.dlgRow}>
-                <Button label={nb.chat.cancel} variant="ghost" block={false} onPress={() => setAcceptFor(null)} style={styles.grow1} />
+                <Button label={nb.chat.cancel} variant="white" block={false} onPress={() => setAcceptFor(null)} style={styles.grow1} />
                 <Button label={nb.chat.acceptOffer} block={false} loading={respond.isPending} onPress={confirmAccept} style={styles.grow14} />
               </View>
             </View>

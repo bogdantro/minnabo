@@ -63,7 +63,7 @@ export function SeasonScreen() {
             {!ticked ? (
               <Button
                 label={nb.felles.season.getHelp}
-                variant="ghost"
+                variant="white"
                 size="sm"
                 block={false}
                 accessibilityLabel={nb.felles.season.getHelpA11y(t.title)}

@@ -187,7 +187,7 @@ export function SikkerhetScreen() {
               </View>
               <Button
                 label={nb.sikkerhet.unblock}
-                variant="ghost"
+                variant="white"
                 size="sm"
                 block={false}
                 accessibilityLabel={nb.sikkerhet.unblockAria(p.displayName)}
@@ -267,7 +267,7 @@ export function SikkerhetScreen() {
             <Button label={nb.sikkerhet.unblockConfirm} variant="ink" onPress={() => {
               if (ask) unblock(ask);
             }} />
-            <Button label={nb.sikkerhet.cancel} variant="ghost" onPress={() => setAsk(null)} />
+            <Button label={nb.sikkerhet.cancel} variant="white" onPress={() => setAsk(null)} />
           </View>
         }
       />

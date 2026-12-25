@@ -159,7 +159,7 @@ export function AttendanceCard({
           </View>
           <Text style={[text.meta, styles.warnBody]}>{nb.rescue.notConfirmedBody}</Text>
           <View style={styles.row}>
-            <Button label={nb.rescue.write(otherFirst)} icon="msg" variant="ghost" size="sm" block={false} onPress={onWrite} style={styles.grow} />
+            <Button label={nb.rescue.write(otherFirst)} icon="msg" variant="white" size="sm" block={false} onPress={onWrite} style={styles.grow} />
             {onFindOther ? <Button label={nb.rescue.findOther} icon="repeat" variant="ink" size="sm" block={false} onPress={onFindOther} style={styles.grow} /> : null}
           </View>
         </View>

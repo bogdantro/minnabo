@@ -502,7 +502,7 @@ export function NoticeboardScreen() {
               <EmptyScene icon="search" tone="cyan" />
               <Text style={styles.emptyTitle}>{nb.noticeboard.searchNone(q.trim())}</Text>
               <Text style={text.meta}>{nb.noticeboard.searchNoneSub}</Text>
-              <Button label={nb.noticeboard.searchClear} variant="ghost" size="sm" block={false} align="center" onPress={() => setQ('')} />
+              <Button label={nb.noticeboard.searchClear} variant="white" size="sm" block={false} align="center" onPress={() => setQ('')} />
             </FadeUp>
           ) : (
             <FadeUp style={[styles.empty, styles.px]}>

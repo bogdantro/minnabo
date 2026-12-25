@@ -434,7 +434,7 @@ function StillCurrent({ onKeep, onClose }: { onKeep: () => void; onClose: () => 
         </View>
       </View>
       <View style={styles.stillBtns}>
-        <Button label={nb.noticeboard.stillDone} variant="ghost" size="sm" block={false} onPress={onClose} style={styles.flex} />
+        <Button label={nb.noticeboard.stillDone} variant="white" size="sm" block={false} onPress={onClose} style={styles.flex} />
         <Button label={nb.noticeboard.stillKeep} icon="check" size="sm" block={false} onPress={onKeep} style={styles.flex} />
       </View>
     </View>

@@ -22,7 +22,8 @@ export type { TextLinkProps } from './TextLink';
 // pills, badges, chips
 export { Pill } from './Pill';
 export type { PillProps, PillTone } from './Pill';
-export { CountBadge, ReliableLine, VerifiedBadge, VerifiedIcon, Stars } from './Badges';
+export { CountBadge, ReliableLine, VerifiedBadge, VerifiedIcon, Stars, StatusTag } from './Badges';
+export type { StatusTagTone } from './Badges';
 export { Chip, ChipRow } from './Chip';
 export type { ChipProps } from './Chip';
 

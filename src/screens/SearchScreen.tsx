@@ -409,7 +409,7 @@ export function SearchScreen({
                           <Button
                             label={savedId ? nb.sok.saved : nb.sok.saveSearch}
                             icon={savedId ? 'check' : 'bookmark'}
-                            variant="ghost"
+                            variant="white"
                             size="sm"
                             block={false}
                             accessibilityLabel={savedId ? nb.sok.savedA11y : nb.sok.saveSearch}

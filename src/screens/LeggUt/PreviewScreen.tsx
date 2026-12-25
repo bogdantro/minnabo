@@ -113,7 +113,7 @@ export function PreviewScreen() {
         <StickyFooter>
           {phase === 'idle' ? (
             <FooterRow>
-              <Button label={nb.preview.edit} icon="edit" variant="ghost" onPress={back} style={styles.flex} />
+              <Button label={nb.preview.edit} icon="edit" variant="white" onPress={back} style={styles.flex} />
               <Button label={editId ? nb.preview.saveChanges : nb.preview.publish} onPress={publish} style={styles.flex14} />
             </FooterRow>
           ) : (

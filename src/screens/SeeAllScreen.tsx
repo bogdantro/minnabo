@@ -173,9 +173,9 @@ export function SeeAllScreen({ initialCategory, kind = 'need' }: { initialCatego
                 </Text>
                 <Text style={[text.meta, { textAlign: 'center' }]}>{nb.seAlle.emptyBody}</Text>
                 {cat ? (
-                  <Button label={nb.seAlle.showAllCats} variant="ghost" size="sm" block={false} align="center" onPress={() => setCat(null)} />
+                  <Button label={nb.seAlle.showAllCats} variant="white" size="sm" block={false} align="center" onPress={() => setCat(null)} />
                 ) : (
-                  <Button label={nb.oppdrag.widen} variant="ghost" size="sm" block={false} align="center" onPress={() => setLocOpen(true)} />
+                  <Button label={nb.oppdrag.widen} variant="white" size="sm" block={false} align="center" onPress={() => setLocOpen(true)} />
                 )}
               </ScaleIn>
             ) : null}

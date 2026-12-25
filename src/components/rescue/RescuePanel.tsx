@@ -81,7 +81,7 @@ export function RescuePanel({ cancelledId, listing }: { cancelledId: string; lis
           </View>
           <Text style={[text.h4, styles.center]}>{nb.rescue.emptyTitle}</Text>
           <Text style={[text.meta, styles.center]}>{urgentNow ? nb.rescue.emptyUrgentBody : nb.rescue.emptyBody}</Text>
-          <Button label={nb.rescue.seeOppdrag} variant="ghost" size="sm" block={false} iconRight="arrow" onPress={() => safePush(`/oppdrag/${listing.id}`)} />
+          <Button label={nb.rescue.seeOppdrag} variant="white" size="sm" block={false} iconRight="arrow" onPress={() => safePush(`/oppdrag/${listing.id}`)} />
         </ScaleIn>
       )}
       </View>
@@ -137,7 +137,7 @@ function OfferRow({ proposal }: { proposal: Proposal }) {
         </View>
       ) : null}
       <View style={styles.btns}>
-        <Button label={nb.rescue.seeOffer} variant="ghost" size="sm" block={false} onPress={() => safePush(`/tilbud/${proposal.id}`)} style={styles.grow1} />
+        <Button label={nb.rescue.seeOffer} variant="white" size="sm" block={false} onPress={() => safePush(`/tilbud/${proposal.id}`)} style={styles.grow1} />
         <Button
           label={nb.rescue.accept}
           icon="check"

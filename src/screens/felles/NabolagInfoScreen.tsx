@@ -66,7 +66,7 @@ export function NabolagInfoScreen({ nabolagId }: { nabolagId: string }) {
         ) : (
           <>
             <Text style={[text.body, styles.ink2]}>{details?.rules || nb.felles.nabolag.rulesEmpty}</Text>
-            {details?.iAmHost ? <Button label={nb.felles.nabolag.rulesEdit} variant="ghost" size="sm" block={false} icon="edit" onPress={() => setEditRules(true)} /> : null}
+            {details?.iAmHost ? <Button label={nb.felles.nabolag.rulesEdit} variant="white" size="sm" block={false} icon="edit" onPress={() => setEditRules(true)} /> : null}
           </>
         )}
       </View>

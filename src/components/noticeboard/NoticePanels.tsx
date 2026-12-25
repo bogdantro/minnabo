@@ -322,7 +322,7 @@ function FrontRow({ profileId, busy, onTaken, onNoShow }: { profileId: string; b
         </Text>
       </View>
       <View style={styles.btnRow}>
-        <Button label={t.noShow} icon="x" variant="ghost" size="sm" block={false} disabled={busy} onPress={onNoShow} style={styles.grow} />
+        <Button label={t.noShow} icon="x" variant="white" size="sm" block={false} disabled={busy} onPress={onNoShow} style={styles.grow} />
         <Button label={t.taken} icon="check" size="sm" block={false} loading={busy} onPress={onTaken} style={styles.grow} />
       </View>
     </View>

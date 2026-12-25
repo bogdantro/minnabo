@@ -263,7 +263,7 @@ export function SettingsScreen() {
               {Platform.OS !== 'web' ? (
                 <Button
                   label={nb.innstillinger.textOpenSettings}
-                  variant="ghost"
+                  variant="white"
                   size="sm"
                   icon="gear"
                   block={false}
@@ -317,8 +317,8 @@ export function SettingsScreen() {
       </Group>
 
       <View style={[styles.px, styles.actions]}>
-        <Button label={nb.innstillinger.logout} variant="ghost" icon="logout" onPress={() => setLogout(true)} />
-        <Button label={nb.innstillinger.logoutAll} variant="ghost" icon="lock" onPress={() => setLogoutAll(true)} />
+        <Button label={nb.innstillinger.logout} variant="white" icon="logout" onPress={() => setLogout(true)} />
+        <Button label={nb.innstillinger.logoutAll} variant="white" icon="lock" onPress={() => setLogoutAll(true)} />
         <Button label={nb.innstillinger.deleteAccount} variant="dangerGhost" icon="trash" onPress={() => safePush('/slett-konto')} />
         <Text style={[text.meta, styles.version]}>{nb.innstillinger.version(version)}</Text>
       </View>
@@ -336,7 +336,7 @@ export function SettingsScreen() {
         actions={
           <View style={styles.gap10}>
             <Button label={nb.innstillinger.logoutAll} variant="ink" onPress={doLogoutAll} />
-            <Button label={nb.innstillinger.cancel} variant="ghost" onPress={() => setLogoutAll(false)} />
+            <Button label={nb.innstillinger.cancel} variant="white" onPress={() => setLogoutAll(false)} />
           </View>
         }
       />
@@ -350,7 +350,7 @@ export function SettingsScreen() {
         actions={
           <View style={styles.gap10}>
             <Button label={nb.innstillinger.logout} variant="ink" onPress={doLogout} />
-            <Button label={nb.innstillinger.cancel} variant="ghost" onPress={() => setLogout(false)} />
+            <Button label={nb.innstillinger.cancel} variant="white" onPress={() => setLogout(false)} />
           </View>
         }
       />

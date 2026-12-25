@@ -254,7 +254,7 @@ function EventSheet({ post, now, onClose }: { post: NoticeboardPost | null; now:
             <Button
               label={t.openBoard}
               icon="pinned"
-              variant="ghost"
+              variant="white"
               size="sm"
               block={false}
               onPress={() => {
@@ -266,7 +266,7 @@ function EventSheet({ post, now, onClose }: { post: NoticeboardPost | null; now:
             <Button
               label={t.share}
               icon="share"
-              variant="ghost"
+              variant="white"
               size="sm"
               block={false}
               onPress={() => void shareNotice(post.id, `${post.title} – ${dayLabel(post.eventAt!, now)} kl. ${formatTime(post.eventAt!)}`)}

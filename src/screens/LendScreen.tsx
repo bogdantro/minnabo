@@ -309,7 +309,7 @@ function MineTab({
         actions={
           <View style={styles.dlg}>
             <Button label={t.remove} variant="danger" loading={del.isPending} onPress={confirmRemove} />
-            <Button label={t.keep} variant="ghost" onPress={() => setRemoving(null)} />
+            <Button label={t.keep} variant="white" onPress={() => setRemoving(null)} />
           </View>
         }
       />

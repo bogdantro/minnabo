@@ -342,7 +342,7 @@ export function MyListingsScreen() {
         actions={
           <View style={styles.stack8}>
             <Button label={nb.mine.confirmBtn} variant="danger" onPress={() => sel && change(sel, 'REMOVED', nb.mine.toastDeleted, 'trash')} />
-            <Button label={nb.mine.cancel} variant="ghost" onPress={() => setConfirmId(null)} />
+            <Button label={nb.mine.cancel} variant="white" onPress={() => setConfirmId(null)} />
           </View>
         }
       />
@@ -401,11 +401,11 @@ function ListingRow({
           onPress={() => safePush(n >= 2 ? `/tilbud/sammenlign/${l.id}` : `/tilbud/${pending[0].id}`)}
         />
       ) : g === 'aktiv' && ONGOING.includes(l.status) ? (
-        <Button label={nb.mine.seeAgreements} variant="ghost" size="sm" iconRight="arrow" onPress={() => safePush('/avtaler')} />
+        <Button label={nb.mine.seeAgreements} variant="white" size="sm" iconRight="arrow" onPress={() => safePush('/avtaler')} />
       ) : DONE.includes(l.status) ? (
-        <Button label={nb.mine.seeAgreements} variant="ghost" size="sm" iconRight="arrow" onPress={() => safePush('/avtaler')} />
+        <Button label={nb.mine.seeAgreements} variant="white" size="sm" iconRight="arrow" onPress={() => safePush('/avtaler')} />
       ) : g === 'pauset' ? (
-        <Button label={nb.mine.activateAgain} variant="ghost" size="sm" icon="play" onPress={onActivate} />
+        <Button label={nb.mine.activateAgain} variant="white" size="sm" icon="play" onPress={onActivate} />
       ) : null}
     </FadeUp>
   );

@@ -691,7 +691,7 @@ function Done({
       </FadeUp>
       <FadeUp delay={400} style={styles.doneActions}>
         <Button label={nb.setup.explore} size="lg" iconRight="arrow" onPress={() => router.replace('/')} />
-        <Button label={nb.setup.firstPost} variant="ghost" icon="plus" onPress={() => router.replace('/legg-ut')} />
+        <Button label={nb.setup.firstPost} variant="white" icon="plus" onPress={() => router.replace('/legg-ut')} />
       </FadeUp>
       <Confetti count={34} colors={CONFETTI} />
     </Screen>

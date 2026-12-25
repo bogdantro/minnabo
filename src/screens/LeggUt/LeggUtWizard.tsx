@@ -509,7 +509,7 @@ export function LeggUtWizard() {
                 <Button
                   label=""
                   icon="back"
-                  variant="ghost"
+                  variant="white"
                   size="lg"
                   block={false}
                   accessibilityLabel={nb.wizard.prev}
@@ -570,7 +570,7 @@ export function LeggUtWizard() {
                       <Text style={text.meta}>{nb.wizard.s1.photosLater}</Text>
                     </View>
                     {s.photos.length < MAX_PHOTOS ? (
-                      <Button label={nb.wizard.s1.addMore} icon="plus" variant="ghost" size="sm" block={false} onPress={addPhoto} />
+                      <Button label={nb.wizard.s1.addMore} icon="plus" variant="white" size="sm" block={false} onPress={addPhoto} />
                     ) : null}
                   </View>
                 ) : (
@@ -586,7 +586,7 @@ export function LeggUtWizard() {
                     </View>
                     <View style={styles.pfBtns}>
                       <Button label={nb.wizard.s1.takePhoto} icon="camera" variant="ink" size="sm" block={false} onPress={takePhoto} style={styles.flex} />
-                      <Button label={nb.wizard.s1.choosePhotos} icon="image" variant="ghost" size="sm" block={false} onPress={addPhoto} style={styles.flex} />
+                      <Button label={nb.wizard.s1.choosePhotos} icon="image" variant="white" size="sm" block={false} onPress={addPhoto} style={styles.flex} />
                     </View>
                   </>
                 )}
@@ -1338,7 +1338,7 @@ export function LeggUtWizard() {
                 else router.replace('/');
               }}
             />
-            <Button label={nb.wizard.keepEditing} variant="ghost" onPress={() => setCloseOpen(false)} />
+            <Button label={nb.wizard.keepEditing} variant="white" onPress={() => setCloseOpen(false)} />
             <Pressable
               accessibilityRole="button"
               style={styles.discard}

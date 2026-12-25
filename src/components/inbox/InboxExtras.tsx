@@ -373,7 +373,7 @@ export function ChatSettingsSheet({ visible, onClose }: { visible: boolean; onCl
               </View>
             </View>
             {awayOn ? (
-              <Button label={t.awayOff} variant="ghost" size="sm" block={false} onPress={() => save({ clearAway: true })} />
+              <Button label={t.awayOff} variant="white" size="sm" block={false} onPress={() => save({ clearAway: true })} />
             ) : (
               <>
                 <DateField label={t.awayUntil} value={day} onChange={setDay} minToday />

@@ -93,7 +93,7 @@ function PerkSheet({ partner, kommune, onClose }: { partner: Partner | null; kom
             <Button
               label={nb.perks.visit}
               icon="arrowur"
-              variant="ghost"
+              variant="white"
               onPress={() => {
                 logPartnerClick(partner.id, kommune);
                 void Linking.openURL(partner.url!);

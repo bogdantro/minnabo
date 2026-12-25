@@ -83,11 +83,11 @@ export function LendRequestCard({ r, meId, item }: { r: LendRequest; meId: strin
 
       {r.status === 'PENDING' && iOwn ? (
         <View style={styles.btns}>
-          <Button label={t.decline} variant="ghost" size="sm" block={false} onPress={() => setAnswer('DECLINED')} style={styles.grow} />
+          <Button label={t.decline} variant="white" size="sm" block={false} onPress={() => setAnswer('DECLINED')} style={styles.grow} />
           <Button label={t.accept} icon="check" size="sm" block={false} onPress={() => setAnswer('ACCEPTED')} style={styles.grow} />
         </View>
       ) : open && !iOwn ? (
-        <Button label={r.status === 'ACCEPTED' ? t.cancelLoan : t.cancel} icon="x" variant="ghost" size="sm" loading={respond.isPending} onPress={cancel} />
+        <Button label={r.status === 'ACCEPTED' ? t.cancelLoan : t.cancel} icon="x" variant="white" size="sm" loading={respond.isPending} onPress={cancel} />
       ) : null}
 
       {answer ? <AnswerSheet r={r} status={answer} otherFirst={otherFirst} onClose={() => setAnswer(null)} /> : null}

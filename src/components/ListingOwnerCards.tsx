@@ -104,7 +104,7 @@ export function HelperSlotsCard({ listing, isOwner }: { listing: Listing; isOwne
         ))}
       </View>
       {slots.taken > 0 && slots.taken < slots.needed ? (
-        <Button label={nb.helpers.close} variant="ghost" size="sm" loading={close.isPending} onPress={() => void askClose()} />
+        <Button label={nb.helpers.close} variant="white" size="sm" loading={close.isPending} onPress={() => void askClose()} />
       ) : null}
     </Card>
   );

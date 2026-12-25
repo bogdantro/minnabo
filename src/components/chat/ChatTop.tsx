@@ -110,7 +110,7 @@ export function AgreementBanner({
         </View>
         <View style={styles.bLinks}>
           <Button label={nb.chat.seeAgreement} iconRight="arrow" variant="ink" size="sm" block={false} onPress={onAgreement} style={styles.grow} />
-          <Button label={nb.chat.jobDay} icon="brief" variant="ghost" size="sm" block={false} onPress={onJobDay} style={styles.grow} />
+          <Button label={nb.chat.jobDay} icon="brief" variant="white" size="sm" block={false} onPress={onJobDay} style={styles.grow} />
         </View>
       </View>
     </ScaleIn>
@@ -192,7 +192,7 @@ export function ListingStrip({
               </Text>
             </View>
           ) : null}
-          <Button label={nb.chat.seeListing} iconRight="arrow" variant="ghost" size="sm" block={false} onPress={onOpen} style={styles.selfStartMt} />
+          <Button label={nb.chat.seeListing} iconRight="arrow" variant="white" size="sm" block={false} onPress={onOpen} style={styles.selfStartMt} />
         </FadeUp>
       ) : null}
     </View>

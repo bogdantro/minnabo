@@ -247,7 +247,7 @@ export function NotificationPrefsScreen() {
       </View>
 
       <View style={[styles.px, styles.mt22]}>
-        <Button label={nb.varslinger.test} variant="ghost" icon="send" onPress={test} />
+        <Button label={nb.varslinger.test} variant="white" icon="send" onPress={test} />
       </View>
       <View style={styles.bottom} />
     </Screen>

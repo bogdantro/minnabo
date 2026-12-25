@@ -1,23 +1,36 @@
 import { useCallback, useRef, useState, type ReactNode } from 'react';
 import { StyleSheet, Text, type StyleProp, type ViewStyle } from 'react-native';
-import { colors, radius, shadow, sizes, text } from '@/theme/theme';
+import { colors, radius, sizes, text } from '@/theme/theme';
 import { Icon, type IconName } from './Icon';
 import { PressableScale } from './PressableScale';
 import { Spinner } from './Spinner';
 
 export type ButtonVariant =
-  | 'lime'
-  | 'cyan'
+  /** `.b-ink` – the main action (2027 default) */
   | 'ink'
+  /** `.b-white` – white with a 1 px line border */
+  | 'white'
+  /** `.b-fill` – neutral secondary */
+  | 'fill'
+  /** `.b-ghost` – transparent */
   | 'ghost'
-  | 'soft'
+  | 'lime'
+  | 'blue'
   | 'danger'
-  | 'dangerGhost'
+  /** `.b-dline` – white with danger text and border */
+  | 'dline'
   | 'vipps'
+  /** `.tlink` – underlined text button */
   | 'text'
-  /** @deprecated use `lime` */
+  /** @deprecated use `blue` */
+  | 'cyan'
+  /** @deprecated use `fill` */
+  | 'soft'
+  /** @deprecated use `dline` */
+  | 'dangerGhost'
+  /** @deprecated use `ink` */
   | 'primary'
-  /** @deprecated use `ghost` */
+  /** @deprecated use `white` */
   | 'secondary';
 
 export type ButtonSize = 'sm' | 'md' | 'lg';
@@ -39,41 +52,60 @@ export type ButtonProps = {
   /** @deprecated use `icon` */
   iconLeft?: IconName;
   disabled?: boolean;
+  /**
+   * Looks disabled (fill2 + mute, design 2027) but is still tappable, so the press can show the
+   * validation message instead of the button silently doing nothing.
+   */
+  inactive?: boolean;
   loading?: boolean;
   /** Label while loading, e.g. "Sender tilbudet …". */
   loadingLabel?: string;
   accessibilityLabel?: string;
   testID?: string;
-  /** No drop shadow: for buttons on dark cards, where it only looks like a smudge. */
+  /** @deprecated 2027 buttons are always flat; kept so old call sites compile. */
   flat?: boolean;
   style?: StyleProp<ViewStyle>;
 };
 
-type Look = { bg: string; fg: string; border?: string; shadow?: ViewStyle };
+type Look = { bg: string; fg: string; border?: string };
 
+const INK: Look = { bg: colors.ink, fg: colors.white };
+const WHITE: Look = { bg: colors.white, fg: colors.ink, border: colors.line };
+const FILL: Look = { bg: colors.fill, fg: colors.ink };
+const BLUE: Look = { bg: colors.blue, fg: colors.white };
+const DLINE: Look = { bg: colors.white, fg: colors.danger, border: colors.dangerBorder };
+
+// design/2027/screens/mn27.css `.b-*` – flat pills, no shadows
 const LOOKS: Record<Exclude<ButtonVariant, 'primary' | 'secondary'>, Look> = {
-  lime: { bg: colors.lime, fg: colors.ink, shadow: shadow.btnLime },
-  cyan: { bg: colors.cyan2, fg: colors.white, shadow: shadow.btnCyan },
-  ink: { bg: colors.ink, fg: colors.white, shadow: shadow.btnInk },
-  ghost: { bg: colors.white, fg: colors.ink, border: colors.line },
-  soft: { bg: colors.softBg, fg: colors.ink },
+  ink: INK,
+  white: WHITE,
+  fill: FILL,
+  ghost: { bg: 'transparent', fg: colors.ink },
+  lime: { bg: colors.lime, fg: colors.ink },
+  blue: BLUE,
   danger: { bg: colors.danger, fg: colors.white },
-  dangerGhost: { bg: colors.white, fg: colors.danger, border: colors.dangerBorder },
-  vipps: { bg: colors.vipps, fg: colors.white, shadow: shadow.btnVipps },
+  dline: DLINE,
+  vipps: { bg: colors.vipps, fg: colors.white },
   text: { bg: 'transparent', fg: colors.ink },
+  cyan: BLUE,
+  soft: FILL,
+  dangerGhost: DLINE,
 };
 
+/** Disabled main button in 2027: fill2 background, mute text (`inactive`). */
+const INACTIVE: Look = { bg: colors.fill2, fg: colors.mute };
+
 const SIZE = {
-  sm: { height: sizes.buttonSm, padding: 16, font: text.buttonSm, icon: 16 },
-  md: { height: sizes.button, padding: 22, font: text.button, icon: 18 },
-  lg: { height: sizes.buttonLg, padding: 26, font: text.buttonLg, icon: 18 },
+  sm: { height: sizes.buttonSm, padding: 18, font: text.buttonSm, icon: 18 },
+  md: { height: sizes.button, padding: 24, font: text.button, icon: 20 },
+  lg: { height: sizes.buttonLg, padding: 24, font: text.buttonLg, icon: 20 },
 } as const;
 
-/** `.btn` – pill button, press scales to 97 %. See docs/COMPONENTS.md › Buttons. */
+/** `.b` – pill button (design 2027), press scales to 97 %. See docs/COMPONENTS.md › Buttons. */
 export function Button({
   label,
   onPress,
-  variant = 'lime',
+  variant = 'ink',
   size = 'md',
   block = true,
   align = 'start',
@@ -82,11 +114,11 @@ export function Button({
   iconRight,
   iconLeft,
   disabled = false,
+  inactive = false,
   loading = false,
   loadingLabel,
   accessibilityLabel,
   testID,
-  flat = false,
   style,
 }: ButtonProps) {
   // Guard against re-entrancy while an async onPress is still running, so a
@@ -109,8 +141,8 @@ export function Button({
     }
   }, [disabled, loading, onPress]);
 
-  const v = variant === 'primary' ? 'lime' : variant === 'secondary' ? 'ghost' : variant;
-  const look = LOOKS[v];
+  const v = variant === 'primary' ? 'ink' : variant === 'secondary' ? 'white' : variant;
+  const look = inactive ? INACTIVE : LOOKS[v];
   const isText = v === 'text';
   const s = SIZE[size];
   const lead = icon ?? iconLeft;
@@ -132,9 +164,8 @@ export function Button({
           paddingHorizontal: isText ? 6 : s.padding,
           backgroundColor: look.bg,
         },
-        look.border ? { borderWidth: 1.5, borderColor: look.border } : null,
+        look.border ? { borderWidth: 1, borderColor: look.border } : null,
         block ? styles.block : align === 'center' ? styles.inlineCenter : styles.inline,
-        !disabled && !flat && look.shadow ? look.shadow : null,
         disabled ? styles.disabled : null,
         style,
       ]}
@@ -175,12 +206,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 9,
+    gap: 8,
   },
   block: { alignSelf: 'stretch' },
   inline: { alignSelf: 'flex-start' },
   inlineCenter: { alignSelf: 'center' },
-  disabled: { opacity: 0.38, ...shadow.none },
+  disabled: { opacity: 0.35 },
   textVariant: {
     textDecorationLine: 'underline',
     fontFamily: text.bodySemi.fontFamily,

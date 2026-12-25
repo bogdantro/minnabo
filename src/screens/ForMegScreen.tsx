@@ -696,7 +696,7 @@ function DoneCard({
         <Text style={[text.meta, styles.center, styles.doneBody]}>{body}</Text>
         <View style={styles.doneActions}>
           <Button label={nb.forMeg.widen} icon="locate" onPress={onWiden} />
-          {!empty ? <Button label={nb.forMeg.restart} icon="refresh" variant="ghost" onPress={onRestart} /> : null}
+          {!empty ? <Button label={nb.forMeg.restart} icon="refresh" variant="white" onPress={onRestart} /> : null}
           <TextLink label={nb.forMeg.seeSaved} icon="right" onPress={() => safePush('/lagrede')} style={styles.selfCenter} />
         </View>
       </View>

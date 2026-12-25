@@ -143,7 +143,7 @@ export function NoShowSheet({
                 onPress={send}
               />
             </ScaleIn>
-            <Button label={nb.rescue.keep} variant="ghost" disabled={report.isPending} onPress={onClose} />
+            <Button label={nb.rescue.keep} variant="white" disabled={report.isPending} onPress={onClose} />
           </FadeUp>
         ) : null}
       </View>

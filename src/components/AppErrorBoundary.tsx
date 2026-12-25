@@ -42,7 +42,7 @@ export class AppErrorBoundary extends Component<Props, State> {
         <Button label={nb.errorBoundary.retry} onPress={this.reset} />
         <Button
           label={nb.errorBoundary.report}
-          variant="ghost"
+          variant="white"
           onPress={() => reportError(error, { boundary: 'root', manual: true })}
         />
       </View>

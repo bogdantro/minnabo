@@ -30,7 +30,7 @@ export const colors = {
   cyanDeep: '#065C8F',   // links
   cyanTint: '#E6F1F8',
 
-  star: '#F0A500',
+  star: '#0A1740',       // 2027: stars are ink
   danger: '#B42318', dangerTint: '#FBEDEB',
   warn: '#8A5300', warnTint: '#FBF1DE',
   ok: '#1F7A44', okText: '#1F7A44', okTint: '#E5F2E9',
@@ -229,6 +229,7 @@ export const colors = {
   skeleton: '#EAEAE6',
   dotIdle27: '#CFCFC9',  // page dots
   online27: '#2FBF62',
+  urgentOnInk: '#FF6B5E', // «Haster» dot on an ink card
 } as const;
 
 /** Category tiles (stand-in for listing photos). Design 2027: every tile is neutral – fill bg, ink icon (.th). */
@@ -335,23 +336,24 @@ export const text = {
   hint: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.mute },
   help: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18.2, color: colors.mute },
   error: { fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 18, color: colors.danger },
-  chipSm: { fontFamily: fonts.bodySemi, fontSize: 13, lineHeight: 13 },
+  chipSm: { fontFamily: fonts.bodyMedium, fontSize: 13.5, lineHeight: 13.5 },
   segment: { fontFamily: fonts.bodyMedium, fontSize: 14.5, lineHeight: 14.5 },
   tab: { fontFamily: fonts.bodyMedium, fontSize: 15, lineHeight: 15 },
   day: { fontFamily: fonts.bodyBold, fontSize: 13, lineHeight: 13 },
-  kvLabel: { fontFamily: fonts.body, fontSize: 14.5, lineHeight: 19, color: colors.mute },
-  kvValue: { fontFamily: fonts.bodyBold, fontSize: 14.5, lineHeight: 19, color: colors.ink },
+  kvLabel: { fontFamily: fonts.body, fontSize: 15, lineHeight: 20, color: colors.mute },
+  kvValue: { fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 20, color: colors.ink },
   bubble: { fontFamily: fonts.body, fontSize: 15.5, lineHeight: 22 },
   time: { fontFamily: fonts.bodyMedium, fontSize: 12, lineHeight: 14, color: colors.mute },
   system: { fontFamily: fonts.bodySemi, fontSize: 13, lineHeight: 16, color: colors.ink2 },
   toast: { fontFamily: fonts.bodyMedium, fontSize: 14.5, lineHeight: 19.6, color: colors.white },
   toastAction: { fontFamily: fonts.bodySemi, fontSize: 14.5, lineHeight: 14.5, color: colors.lime },
   count: { fontFamily: fonts.bodyBold, fontSize: 10.5, lineHeight: 18, color: colors.white },
-  pillLg: { fontFamily: fonts.bodyBold, fontSize: 13, lineHeight: 13, letterSpacing: 0.13 },
-  verified: { fontFamily: fonts.bodyBold, fontSize: 12.5, lineHeight: 12.5 },
-  stars: { fontFamily: fonts.bodyBold, fontSize: 13, lineHeight: 13, color: colors.ink },
-  statLabel: { fontFamily: fonts.body, fontSize: 12.5, lineHeight: 16, color: colors.mute },
-  avatar: { fontFamily: fonts.bodyBold, letterSpacing: 0.28 },
+  pillLg: { fontFamily: fonts.bodySemi, fontSize: 13, lineHeight: 13 },
+  verified: { fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 13 },
+  tag: { fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 13, color: colors.mute },
+  stars: { fontFamily: fonts.bodySemi, fontSize: 14, lineHeight: 14, color: colors.ink },
+  statLabel: { fontFamily: fonts.body, fontSize: 13, lineHeight: 17, color: colors.mute },
+  avatar: { fontFamily: fonts.bodySemi, letterSpacing: 0.14 },
   dialogTitle: { fontFamily: fonts.display, fontSize: 22, lineHeight: 25.3, letterSpacing: -0.66, color: colors.ink },
   stateBody: { fontFamily: fonts.body, fontSize: 14.5, lineHeight: 20, color: colors.mute },
   offerTitle: { fontFamily: fonts.display, fontSize: 16, lineHeight: 17.6, letterSpacing: -0.16, color: colors.ink },

@@ -74,7 +74,7 @@ export function RepeatCard({ proposalId, agreement, otherFirst, finished, style 
             </View>
           </View>
           <Text style={styles.sub}>{t.offerBody}</Text>
-          <Button label={t.offerCta} icon="repeat" variant="ghost" size="sm" onPress={() => setSheet(true)} />
+          <Button label={t.offerCta} icon="repeat" variant="white" size="sm" onPress={() => setSheet(true)} />
         </View>
         <RepeatSheet visible={sheet} onClose={() => setSheet(false)} proposalId={proposalId} agreement={agreement} otherFirst={otherFirst} />
       </FadeUp>
@@ -143,8 +143,8 @@ export function RepeatCard({ proposalId, agreement, otherFirst, finished, style 
         ) : null}
 
         <View style={styles.actions}>
-          <Button label={t.change} icon="edit" variant="ghost" size="sm" block={false} onPress={() => setSheet(true)} style={styles.grow} />
-          <Button label={t.end} icon="x" variant="ghost" size="sm" block={false} onPress={() => setConfirmEnd(true)} style={styles.grow} />
+          <Button label={t.change} icon="edit" variant="white" size="sm" block={false} onPress={() => setSheet(true)} style={styles.grow} />
+          <Button label={t.end} icon="x" variant="white" size="sm" block={false} onPress={() => setConfirmEnd(true)} style={styles.grow} />
         </View>
         <Text style={styles.season}>{t.seasonNote}</Text>
       </View>
@@ -159,7 +159,7 @@ export function RepeatCard({ proposalId, agreement, otherFirst, finished, style 
         actions={
           <View style={styles.dlg}>
             <Button label={t.endConfirm} variant="ink" loading={end.isPending} onPress={doEnd} />
-            <Button label={t.endKeep} variant="ghost" onPress={() => setConfirmEnd(false)} />
+            <Button label={t.endKeep} variant="white" onPress={() => setConfirmEnd(false)} />
           </View>
         }
       />

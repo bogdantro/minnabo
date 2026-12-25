@@ -67,7 +67,7 @@ export function VerifSheet({
         <Icon name="lock" size={18} color={colors.mute} />
         <Text style={styles.privText}>{copy.private}</Text>
       </View>
-      <Button label={nb.profile.verifReadMore} variant="ghost" iconRight="arrow" onPress={onReadMore} style={styles.mt18} />
+      <Button label={nb.profile.verifReadMore} variant="white" iconRight="arrow" onPress={onReadMore} style={styles.mt18} />
     </Sheet>
   );
 }

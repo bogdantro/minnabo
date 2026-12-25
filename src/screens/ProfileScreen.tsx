@@ -269,7 +269,7 @@ export function ProfileScreen({ profileId, initialTab }: { profileId?: string; i
               <Icon name="moon" size={18} color={colors.warn} />
             </View>
             <Text style={styles.vacBannerText}>{nb.profile.vacBanner}</Text>
-            <Button label={nb.profile.vacTurnOff} variant="ghost" size="sm" block={false} onPress={() => setVacation(false)} style={styles.vacOff} />
+            <Button label={nb.profile.vacTurnOff} variant="white" size="sm" block={false} onPress={() => setVacation(false)} style={styles.vacOff} />
           </View>
         </FadeUp>
       ) : null}
@@ -325,7 +325,7 @@ export function ProfileScreen({ profileId, initialTab }: { profileId?: string; i
         </FadeUp>
         {!isPub ? (
           <FadeUp delay={160} style={styles.mt16}>
-            <Button label={nb.profile.edit} variant="ghost" size="sm" icon="edit" block={false} onPress={() => safePush('/profil/rediger')} style={styles.editBtn} />
+            <Button label={nb.profile.edit} variant="white" size="sm" icon="edit" block={false} onPress={() => safePush('/profil/rediger')} style={styles.editBtn} />
           </FadeUp>
         ) : preview ? (
           <FadeUp style={[styles.mt16, styles.row10]}>
@@ -683,7 +683,7 @@ export function ProfileScreen({ profileId, initialTab }: { profileId?: string; i
           ) : null}
           {!isPub ? (
             <FadeUp delay={200} style={styles.mt18}>
-              <Button label={nb.profile.portAdd} variant="ghost" icon="plus" onPress={() => safePush('/profil/rediger')} />
+              <Button label={nb.profile.portAdd} variant="white" icon="plus" onPress={() => safePush('/profil/rediger')} />
             </FadeUp>
           ) : null}
         </View>

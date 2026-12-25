@@ -37,7 +37,7 @@ export function ThanksButton({
   const mine = !!usePartnerThanks().data?.[partner.id]?.mine;
   const thank = useThankPartner();
   if (mine) {
-    return <Button label={nb.fellesskap.thanksDone} icon="check" variant="ghost" disabled onPress={() => undefined} style={style} />;
+    return <Button label={nb.fellesskap.thanksDone} icon="check" variant="white" disabled onPress={() => undefined} style={style} />;
   }
   return (
     <Button

@@ -66,7 +66,7 @@ export function SharedStreetCard({ listing, isOwner }: { listing: Listing; isOwn
         </View>
       ) : null}
       {mine ? (
-        <Button label={nb.felles.shared.leave} variant="ghost" size="sm" icon="x" loading={join.isPending} onPress={() => toggle(false)} />
+        <Button label={nb.felles.shared.leave} variant="white" size="sm" icon="x" loading={join.isPending} onPress={() => toggle(false)} />
       ) : canJoin ? (
         <View style={styles.joinBox}>
           <Text style={styles.joinTitle}>{nb.felles.shared.joinTitle}</Text>

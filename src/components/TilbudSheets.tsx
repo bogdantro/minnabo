@@ -155,7 +155,7 @@ export function AvslaSheet({
         ))}
       </View>
       <View style={styles.actions}>
-        <Button label={nb.tilbudDetalj.cancel} variant="ghost" block={false} onPress={onClose} style={styles.grow1} />
+        <Button label={nb.tilbudDetalj.cancel} variant="white" block={false} onPress={onClose} style={styles.grow1} />
         <Button
           label={nb.tilbudDetalj.declineConfirm}
           variant="danger"
@@ -308,7 +308,7 @@ export function AcceptedOverlay({
       </View>
       <FadeUp delay={400} style={[styles.successActions, { paddingBottom: Math.max(34, insets.bottom + 14) }]}>
         <Button label={nb.tilbudDetalj.seeAgreement} iconRight="arrow" size="lg" onPress={onAgreement} />
-        <Button label={nb.tilbudDetalj.openChat} icon="msg" variant="ghost" onPress={onChat} />
+        <Button label={nb.tilbudDetalj.openChat} icon="msg" variant="white" onPress={onChat} />
       </FadeUp>
     </View>
   );

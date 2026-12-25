@@ -264,7 +264,7 @@ export function MineAvtalerScreen() {
                   sub={nb.agenda.emptyDaySub}
                 >
                   <View style={styles.row8}>
-                    <Button label={nb.agenda.showAll} variant="ghost" size="sm" block={false} onPress={() => setDay(null)} />
+                    <Button label={nb.agenda.showAll} variant="white" size="sm" block={false} onPress={() => setDay(null)} />
                     <Button label={nb.agenda.findJob} size="sm" block={false} onPress={() => leaveFlow('/')} />
                   </View>
                 </EmptyCard>

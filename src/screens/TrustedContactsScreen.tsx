@@ -94,7 +94,7 @@ export function TrustedContactsScreen() {
         </View>
 
         <Note icon="lock">{nb.trustedContacts.note}</Note>
-        <Button label={nb.trustedContacts.about} variant="ghost" icon="nav" onPress={() => safePush('/sikkerhet')} />
+        <Button label={nb.trustedContacts.about} variant="white" icon="nav" onPress={() => safePush('/sikkerhet')} />
         <View style={styles.bottom} />
       </View>
 
@@ -118,7 +118,7 @@ export function TrustedContactsScreen() {
         body={nb.trustedContacts.removeBody}
         actions={
           <View style={styles.row10}>
-            <Button label={nb.trustedContacts.cancel} variant="ghost" onPress={() => setAsk(null)} style={styles.flex} />
+            <Button label={nb.trustedContacts.cancel} variant="white" onPress={() => setAsk(null)} style={styles.flex} />
             <Button
               label={nb.trustedContacts.remove}
               variant="danger"

@@ -564,14 +564,14 @@ export function TilbudDetaljScreen({ proposalId, answerYes }: { proposalId: stri
         <StickyFooter>
           <FooterRow>
             <Button label={nb.tilbudDetalj.decline} icon="x" variant="dangerGhost" block={false} onPress={() => setSheet('avsla')} style={styles.grow1} />
-            <Button label={nb.tilbudDetalj.requestChange} icon="edit" variant="ghost" block={false} onPress={() => setSheet('endring')} style={styles.grow13} />
+            <Button label={nb.tilbudDetalj.requestChange} icon="edit" variant="white" block={false} onPress={() => setSheet('endring')} style={styles.grow13} />
           </FooterRow>
           <Button label={nb.tilbudDetalj.accept} icon="check" size="lg" onPress={() => setSheet('godta')} style={styles.mt10} />
         </StickyFooter>
       ) : !isSender && status === 'ACCEPTED' ? (
         <StickyFooter>
           <FooterRow>
-            <Button label={nb.tilbudDetalj.openChat} icon="msg" variant="ghost" block={false} onPress={openChat} style={styles.grow1} />
+            <Button label={nb.tilbudDetalj.openChat} icon="msg" variant="white" block={false} onPress={openChat} style={styles.grow1} />
             <Button label={nb.tilbudDetalj.seeAgreement} iconRight="arrow" block={false} onPress={() => safePush(`/avtale/${proposalId}`)} style={styles.grow13} />
           </FooterRow>
         </StickyFooter>
@@ -591,7 +591,7 @@ export function TilbudDetaljScreen({ proposalId, answerYes }: { proposalId: stri
                     : nb.tilbudDetalj.closedWithdrawnThem(first)}
             </Text>
           </View>
-          <Button label={nb.tilbudDetalj.backToOffers} variant="ghost" onPress={() => router.replace(isSender ? '/' : '/tilbud')} style={styles.mt10} />
+          <Button label={nb.tilbudDetalj.backToOffers} variant="white" onPress={() => router.replace(isSender ? '/' : '/tilbud')} style={styles.mt10} />
         </StickyFooter>
       ) : isSender ? (
         <StickyFooter>
