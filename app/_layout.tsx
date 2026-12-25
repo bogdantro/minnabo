@@ -6,6 +6,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { useFonts } from 'expo-font';
 import {
   BricolageGrotesque_500Medium,
+  BricolageGrotesque_600SemiBold,
   BricolageGrotesque_700Bold,
   BricolageGrotesque_800ExtraBold,
 } from '@expo-google-fonts/bricolage-grotesque';
@@ -81,8 +82,10 @@ const CACHE_MAX_AGE = 1000 * 60 * 60 * 12; // 12h
 
 export default function RootLayout() {
   const [fontsLoaded] = useFonts({
-    // Fonts (see theme.fonts in src/theme/theme.ts).
+    // Fonts (see theme.fonts in src/theme/theme.ts). Design 2027 uses Bricolage 500/600/700 and Figtree 400–700;
+    // the two 800 weights stay until no screen uses fonts.displayHeavy / bodyHeavy.
     BricolageGrotesque_500Medium,
+    BricolageGrotesque_600SemiBold,
     BricolageGrotesque_700Bold,
     BricolageGrotesque_800ExtraBold,
     Figtree_400Regular,

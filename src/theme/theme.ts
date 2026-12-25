@@ -1,6 +1,8 @@
 /**
- * MinNabo design tokens.
- * Source of truth: design/screens/mn.css. Every value here is copied from it.
+ * MinNabo design tokens – design 2027 «Stille».
+ * Source of truth: design/2027/screens/mn27.css (RN copy: design/2027/code/theme-2027.ts).
+ * The export shape is the one the app grew up with, so every screen keeps compiling; the values are 2027.
+ * Old keys that 2027 has no use for keep their 2026 value until the last screen using them is re-skinned.
  * Rule: NO gradients anywhere in the app. Flat colours only.
  */
 import { Platform, type TextStyle, type ViewStyle } from 'react-native';
@@ -8,50 +10,50 @@ import { Platform, type TextStyle, type ViewStyle } from 'react-native';
 // ---------------------------------------------------------------- colours
 export const colors = {
   ink: '#0A1740',        // primary text, dark buttons, active chips
-  ink2: '#34405F',       // secondary text, body copy on cards
-  mute: '#5F6983',       // meta text (passes 4.5:1 on white)
-  faint: '#8A93A8',      // icons in meta rows, chevrons (not for text)
-  line: '#E4E8EE',       // borders, dividers
-  line2: '#EEF1F4',      // inner row dividers
-  bg: '#F3F5F1',         // screen background
+  ink2: '#2E3448',       // secondary text, body copy on cards
+  mute: '#63687A',       // meta text (passes 4.5:1 on white)
+  faint: '#9095A3',      // icons in meta rows, chevrons (not for text)
+  line: '#E9E9E6',       // borders, dividers
+  line2: '#F0F0EE',      // inner row dividers
+  bg: '#F6F6F3',         // screen background
   surface: '#FFFFFF',    // cards, sheets, nav
-  surface2: '#F7F8FA',   // quiet info boxes
+  surface2: '#F0F0EC',   // quiet info boxes
 
   lime: '#B8EE3C',       // primary action (btn-lime, FAB, progress), navy text on top
   lime2: '#9BDD2C',
   limeDeep: '#3B7300',   // lime text/icons on light bg, active tab label
-  limeTint: '#EDF8D6',   // "Trenger hjelp" pill bg, active tab bubble
-  limeDot: '#8BD21E',    // dot inside need-pill
+  limeTint: '#EEF6DF',   // "Trenger hjelp" pill bg, active tab bubble
+  limeDot: '#66A80F',    // dot inside need-pill
 
   cyan: '#19B8EE',       // avatar ring, accent dots
   cyan2: '#0A74B4',      // btn-cyan bg (white text), focus ring border
   cyanDeep: '#065C8F',   // links
-  cyanTint: '#DFF2FB',
+  cyanTint: '#E6F1F8',
 
   star: '#F0A500',
-  danger: '#C23029', dangerTint: '#FDEBE9',
-  warn: '#9A5B00', warnTint: '#FFF2D9',
-  ok: '#2B8F4E', okText: '#1D6E3A', okTint: '#E3F5E8',
-  toggleOn: '#3F9A1A', toggleOff: '#CDD2DB',
-  notifDot: '#F2542D',   // unread badge / bell dot
+  danger: '#B42318', dangerTint: '#FBEDEB',
+  warn: '#8A5300', warnTint: '#FBF1DE',
+  ok: '#1F7A44', okText: '#1F7A44', okTint: '#E5F2E9',
+  toggleOn: '#0A1740', toggleOff: '#D9D9D4',
+  notifDot: '#D92D20',   // unread badge / bell dot
   online: '#2FBF62',
-  scrim: 'rgba(10,23,64,0.45)',
+  scrim: 'rgba(10,23,64,0.36)',
   viewerBg: 'rgba(5,10,28,0.97)', // fullscreen photo
   viewerSolid: '#050A1C',  // fullscreen photo viewer: solid, so the screen behind never shows through
   vipps: '#FF5B24',      // ONLY the login button
 
   // component colours (also from mn.css)
-  softBg: '#EAEDF2',       // btn-soft, "+4" avatar stack
-  dangerBorder: '#F2C9C5', // btn-dangerghost border
-  neutralPill: '#ECEFF3',  // pill-neutral
+  softBg: '#F0F0EC',       // btn-soft, "+4" avatar stack
+  dangerBorder: '#F1CFCB', // btn-dangerghost border
+  neutralPill: '#F0F0EC',  // pill-neutral
   savedBg: '#FDECEC',      // .save.on
-  heart: '#E5484D',        // .save.on heart
-  control: '#C3C9D4',      // checkbox / radio border
-  track: '#E6E9EE',        // segmented bg, skeleton, bars
-  progressTrack: '#E1E5EA',// wizard progress / steps
-  rangeTrack: '#DDE1E7',
-  grabber: '#D6DAE1',
-  headBg: '#F3F5F1', // StartSamtale / Chat blurred header
+  heart: '#D92D20',        // .save.on heart
+  control: '#C4C6CC',      // checkbox / radio border
+  track: '#E8E8E3',        // segmented bg, skeleton, bars
+  progressTrack: '#E8E8E3',// wizard progress / steps
+  rangeTrack: '#E8E8E3',
+  grabber: '#DADAD5',
+  headBg: '#F6F6F3', // StartSamtale / Chat blurred header
   openerBorder: '#BFE3F4',  // StartSamtale opener chips
   halo: 'rgba(184,238,60,0.18)', // avatar halo
   pulseCyan: 'rgba(25,184,238,0.45)',
@@ -109,12 +111,12 @@ export const colors = {
   todayBorder: '#9BDD2C',
   dashedCardBg: 'rgba(255,255,255,0.6)',
   budgetBg: '#F2FBDF',     // Oppdragsdetaljer budget card
-  mapBg: '#E7EEE2',        // approximate-area map
-  mapZone: 'rgba(10,23,64,0.12)', // the approximate circle on a real map
-  mapWater: '#CFE6F3',
-  mapPark: '#D4E8C4',
-  areaFill: 'rgba(184,238,60,0.28)',
-  areaBorder: '#8FD12A',
+  mapBg: '#ECEDE7',        // approximate-area map
+  mapZone: 'rgba(10,23,64,0.08)', // the approximate circle on a real map
+  mapWater: '#DCE6EA',
+  mapPark: '#E2E8D9',
+  areaFill: 'rgba(10,23,64,0.08)',
+  areaBorder: 'rgba(10,23,64,0.35)',
   galleryCap: 'rgba(10,23,64,0.62)', // gallery caption chip
   glassLight: 'rgba(255,255,255,0.85)', // gallery counter / save
   previewBorder: '#D5E9A8', // Gi tilbud preview card
@@ -122,16 +124,16 @@ export const colors = {
   starTint: '#FFF4D6',     // Varsler review icon
   muteIcon: '#46506A',     // Varsler withdrawn icon / annet
   unreadBg: '#F1F9FE',     // Varsler unread row
-  tagBg: '#F1F3F6',        // Varsler category tag
+  tagBg: '#F0F0EC',        // Varsler category tag
   barIdle: '#DADFE6',      // ForMeg counter bars
   barDone: '#B6BDCA',
   artDeco: 'rgba(255,255,255,0.35)', // decorative circles on big category art
   skillBg: 'rgba(255,255,255,0.8)',  // ForMeg skill chips
   stackBorder: 'rgba(10,23,64,0.05)', // ForMeg card border
   dashed: '#C9CFD9',       // photo-add / dash-card border, dots
-  placeholder: '#8F97AA',
-  verified: '#1B8F4E',
-  typingDot: '#A3AABB',
+  placeholder: '#8D92A0',
+  verified: '#0A1740',
+  typingDot: '#9095A3',
   offerBorder: '#CDEB93',  // inline offer card in chat
   chipLimeBorder: '#BFE07F',
   chipCyanBorder: '#9FD5EF',
@@ -193,7 +195,7 @@ export const colors = {
   onInk82: 'rgba(255,255,255,0.82)',
   infoBorder: '#B6DFF2',
   // Legg ut wizard (LeggUt.dc.html)
-  wizardHeaderBg: '#F3F5F1', // solid like footBg (2026-11-17)
+  wizardHeaderBg: '#F6F6F3', // solid like footBg (2026-11-17)
   suggestBorder: '#BFD6A0',
   photoClose: 'rgba(10,23,64,0.72)',
   mapGreen: '#E8F2E1',
@@ -211,33 +213,49 @@ export const colors = {
   heroDash: 'rgba(10,23,64,0.16)',
   logoDash: '#BFC6D2',
   comingBg: 'rgba(255,255,255,0.5)',
+
+  // ---- design 2027 «Stille» (design/2027/screens/mn27.css) ----
+  card: '#FFFFFF',       // cards, groups, sheets, inputs
+  fill: '#F0F0EC',       // neutral tiles (.th), secondary buttons, search fields in sheets
+  fill2: '#E8E8E3',      // disabled main button, progress tracks
+  soft: '#9095A3',       // decoration only (dots, inactive tab icons) – never body text
+  stagePaper: '#ECEDE7', // paper stage panel (LoggInn, Oppsett, Suspendert)
+  limeD: '#3B7300', limeT: '#EEF6DF',
+  blue: '#0A74B4', blueD: '#065C8F', blueT: '#E6F1F8', // «Tilbyr hjelp»
+  red: '#D92D20',        // unread badges, «Haster» dot, filled heart
+  dangerT: '#FBEDEB', warnT: '#FBF1DE', okT: '#E5F2E9',
+  tagNeed: '#66A80F', tagWarn: '#D08700',
+  tabIcon: '#7D8291', tabLabel: '#6E7383', // inactive tab bar icon / label
+  skeleton: '#EAEAE6',
+  dotIdle27: '#CFCFC9',  // page dots
+  online27: '#2FBF62',
 } as const;
 
-/** Category art tiles (stand-in for listing photos). bg + icon colour. */
+/** Category tiles (stand-in for listing photos). Design 2027: every tile is neutral – fill bg, ink icon (.th). */
 export const categoryColors = {
-  hage:        { bg: '#D9F0BE', fg: '#3A7010' },
-  rengjoring:  { bg: '#D3ECFA', fg: '#0B6FA3' },
-  flytting:    { bg: '#F4E6D0', fg: '#8C5714' },
-  transport:   { bg: '#E4E1FA', fg: '#4F40B5' },
-  montering:   { bg: '#FBE1D5', fg: '#A5461F' },
-  snomaking:   { bg: '#DFEAF8', fg: '#2E5A9A' },
-  maling:      { bg: '#F8DCE7', fg: '#9E335E' },
-  dyrepass:    { bg: '#F7EDC6', fg: '#7A5F00' },
-  data:        { bg: '#D4F2E8', fg: '#136F5C' },
-  arrangement: { bg: '#EEDDF7', fg: '#7B359F' },
-  annet:       { bg: '#E9ECF1', fg: '#46506A' },
-  snekring:    { bg: '#EFE3D3', fg: '#7A4A1C' },
-  vinduspuss:  { bg: '#DDF0F7', fg: '#13708F' },
-  bilpleie:    { bg: '#E2E7F0', fg: '#34466B' },
-  handling:    { bg: '#FBEBD3', fg: '#8A5300' },
-  leksehjelp:  { bg: '#E6E2F8', fg: '#4A3BA8' },
-  husvakt:     { bg: '#DCF1DF', fg: '#2D6B37' },
-  ved:         { bg: '#F6E0D4', fg: '#8C3F1A' },
-  bortkjoring: { bg: '#E0EEE6', fg: '#2F6248' },
-  sykkel:      { bg: '#DCEBF6', fg: '#1F5C8A' },
-  matlaging:   { bg: '#FBE4E0', fg: '#9A3426' },
-  selskap:     { bg: '#F7E2EE', fg: '#8A2F62' },
-  barnevakt:   { bg: '#FDF0CF', fg: '#7A5A00' },
+  hage:        { bg: '#F0F0EC', fg: '#0A1740' },
+  rengjoring:  { bg: '#F0F0EC', fg: '#0A1740' },
+  flytting:    { bg: '#F0F0EC', fg: '#0A1740' },
+  transport:   { bg: '#F0F0EC', fg: '#0A1740' },
+  montering:   { bg: '#F0F0EC', fg: '#0A1740' },
+  snomaking:   { bg: '#F0F0EC', fg: '#0A1740' },
+  maling:      { bg: '#F0F0EC', fg: '#0A1740' },
+  dyrepass:    { bg: '#F0F0EC', fg: '#0A1740' },
+  data:        { bg: '#F0F0EC', fg: '#0A1740' },
+  arrangement: { bg: '#F0F0EC', fg: '#0A1740' },
+  annet:       { bg: '#F0F0EC', fg: '#0A1740' },
+  snekring:    { bg: '#F0F0EC', fg: '#0A1740' },
+  vinduspuss:  { bg: '#F0F0EC', fg: '#0A1740' },
+  bilpleie:    { bg: '#F0F0EC', fg: '#0A1740' },
+  handling:    { bg: '#F0F0EC', fg: '#0A1740' },
+  leksehjelp:  { bg: '#F0F0EC', fg: '#0A1740' },
+  husvakt:     { bg: '#F0F0EC', fg: '#0A1740' },
+  ved:         { bg: '#F0F0EC', fg: '#0A1740' },
+  bortkjoring: { bg: '#F0F0EC', fg: '#0A1740' },
+  sykkel:      { bg: '#F0F0EC', fg: '#0A1740' },
+  matlaging:   { bg: '#F0F0EC', fg: '#0A1740' },
+  selskap:     { bg: '#F0F0EC', fg: '#0A1740' },
+  barnevakt:   { bg: '#F0F0EC', fg: '#0A1740' },
 } as const;
 export type CategoryId = keyof typeof categoryColors;
 
@@ -262,16 +280,17 @@ export const categoryLabels: Record<CategoryId, string> = {
 
 /** Avatar fallback colours (initials). Pick by hash of user id. 'me' = current user. */
 export const avatarColors = {
-  a: { bg: '#E4F4C9', fg: '#2F5C08' }, b: { bg: '#D6EEFB', fg: '#0A5680' },
-  c: { bg: '#FBE3D7', fg: '#8C3A16' }, d: { bg: '#E8E3FB', fg: '#46379E' },
-  e: { bg: '#F7E9C4', fg: '#6B5200' }, f: { bg: '#D6F2E9', fg: '#125F4F' },
-  g: { bg: '#F7DDE8', fg: '#8A2B52' }, me: { bg: '#0A1740', fg: '#FFFFFF' },
+  a: { bg: '#E3EAD9', fg: '#33461F' }, b: { bg: '#DCE6EE', fg: '#1F3C55' },
+  c: { bg: '#EEE3DA', fg: '#5A3A24' }, d: { bg: '#E3E1EC', fg: '#37325A' },
+  e: { bg: '#EDE7D6', fg: '#4F4320' }, f: { bg: '#DBE8E4', fg: '#1E463D' },
+  g: { bg: '#EDDFE3', fg: '#5A2B39' }, me: { bg: '#0A1740', fg: '#B8EE3C' },
 } as const;
 
 // ---------------------------------------------------------------- type
 // expo: @expo-google-fonts/bricolage-grotesque + @expo-google-fonts/figtree
 export const fonts = {
   displayMedium: 'BricolageGrotesque_500Medium',
+  displaySemi: 'BricolageGrotesque_600SemiBold',
   display: 'BricolageGrotesque_700Bold',
   displayHeavy: 'BricolageGrotesque_800ExtraBold',
   body: 'Figtree_400Regular',
@@ -284,57 +303,57 @@ export const fonts = {
 // letterSpacing in CSS was em; converted to px at that size.
 export const text = {
   display42: { fontFamily: fonts.display, fontSize: 42, lineHeight: 43, letterSpacing: -1.47, color: colors.ink },
-  h1:   { fontFamily: fonts.display, fontSize: 31, lineHeight: 33, letterSpacing: -0.93, color: colors.ink },
+  h1: { fontFamily: fonts.display, fontSize: 32, lineHeight: 34, letterSpacing: -1.12, color: colors.ink },
   h2:   { fontFamily: fonts.display, fontSize: 24, lineHeight: 27, letterSpacing: -0.6, color: colors.ink },
-  h3:   { fontFamily: fonts.display, fontSize: 20, lineHeight: 23, letterSpacing: -0.4, color: colors.ink },
-  sectionTitle: { fontFamily: fonts.display, fontSize: 21, lineHeight: 23, letterSpacing: -0.5, color: colors.ink },
-  h4:   { fontFamily: fonts.bodyBold, fontSize: 16.5, lineHeight: 21, color: colors.ink },
-  cardTitle: { fontFamily: fonts.bodyBold, fontSize: 16, lineHeight: 20, color: colors.ink },
-  body: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22.5, color: colors.ink },
+  h3: { fontFamily: fonts.bodySemi, fontSize: 18, lineHeight: 22.5, letterSpacing: -0.27, color: colors.ink },
+  sectionTitle: { fontFamily: fonts.bodySemi, fontSize: 19, lineHeight: 23, letterSpacing: -0.38, color: colors.ink },
+  h4: { fontFamily: fonts.bodySemi, fontSize: 16.5, lineHeight: 21, color: colors.ink },
+  cardTitle: { fontFamily: fonts.bodySemi, fontSize: 16, lineHeight: 21, letterSpacing: -0.16, color: colors.ink },
+  body: { fontFamily: fonts.body, fontSize: 15.5, lineHeight: 23, letterSpacing: -0.08, color: colors.ink },
   bodySemi: { fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 20, color: colors.ink },
-  meta: { fontFamily: fonts.body, fontSize: 13, lineHeight: 17.5, color: colors.mute },
+  meta: { fontFamily: fonts.body, fontSize: 13.5, lineHeight: 18, color: colors.mute },
   eyebrow: { fontFamily: fonts.bodyBold, fontSize: 12, lineHeight: 12, letterSpacing: 0.96, textTransform: 'uppercase', color: colors.mute },
-  price: { fontFamily: fonts.display, fontSize: 19, lineHeight: 19, letterSpacing: -0.38, color: colors.ink },
-  button: { fontFamily: fonts.bodyBold, fontSize: 16, lineHeight: 16 },
-  buttonSm: { fontFamily: fonts.bodyBold, fontSize: 14, lineHeight: 14 },
-  pill: { fontFamily: fonts.bodyBold, fontSize: 12, lineHeight: 12, letterSpacing: 0.12 },
-  chip: { fontFamily: fonts.bodySemi, fontSize: 14, lineHeight: 14 },
-  tabLabel: { fontFamily: fonts.bodyBold, fontSize: 11, lineHeight: 11 },
-  label: { fontFamily: fonts.bodyBold, fontSize: 14, lineHeight: 17, color: colors.ink },
-  input: { fontFamily: fonts.bodyMedium, fontSize: 16, color: colors.ink },
+  price: { fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 18, color: colors.ink },
+  button: { fontFamily: fonts.bodySemi, fontSize: 16, lineHeight: 16, letterSpacing: -0.16 },
+  buttonSm: { fontFamily: fonts.bodySemi, fontSize: 14.5, lineHeight: 14.5 },
+  pill: { fontFamily: fonts.bodySemi, fontSize: 12.5, lineHeight: 12.5 },
+  chip: { fontFamily: fonts.bodyMedium, fontSize: 14, lineHeight: 14 },
+  tabLabel: { fontFamily: fonts.bodyMedium, fontSize: 11, lineHeight: 11 },
+  label: { fontFamily: fonts.bodySemi, fontSize: 14.5, lineHeight: 17.4, color: colors.ink },
+  input: { fontFamily: fonts.body, fontSize: 16, color: colors.ink },
   amount: { fontFamily: fonts.display, fontSize: 34, letterSpacing: -0.68, color: colors.ink },
   display34: { fontFamily: fonts.display, fontSize: 34, lineHeight: 35, letterSpacing: -1.19, color: colors.ink },
   num: { fontFamily: fonts.display, fontSize: 22, lineHeight: 24, letterSpacing: -0.44, color: colors.ink },
-  brand: { fontFamily: fonts.displayHeavy, fontSize: 21, lineHeight: 21, letterSpacing: -0.63, color: colors.ink },
-  buttonLg: { fontFamily: fonts.bodyBold, fontSize: 17, lineHeight: 17 },
-  link: { fontFamily: fonts.bodyBold, fontSize: 14, lineHeight: 14, color: colors.cyanDeep },
-  note: { fontFamily: fonts.body, fontSize: 12.5, lineHeight: 17.5, color: colors.mute },
-  subbarTitle: { fontFamily: fonts.bodyBold, fontSize: 17, lineHeight: 20.4, color: colors.ink },
-  rowTitle: { fontFamily: fonts.bodySemi, fontSize: 15.5, lineHeight: 20, color: colors.ink },
-  rowSub: { fontFamily: fonts.body, fontSize: 13, lineHeight: 17.5, color: colors.mute },
+  brand: { fontFamily: fonts.display, fontSize: 20, lineHeight: 20, letterSpacing: -0.6, color: colors.ink },
+  buttonLg: { fontFamily: fonts.bodySemi, fontSize: 16.5, lineHeight: 16.5 },
+  link: { fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 15, color: colors.ink, textDecorationLine: 'underline' },
+  note: { fontFamily: fonts.bodyMedium, fontSize: 12.5, lineHeight: 17, color: colors.mute },
+  subbarTitle: { fontFamily: fonts.bodySemi, fontSize: 16, lineHeight: 19.2, color: colors.ink },
+  rowTitle: { fontFamily: fonts.bodyMedium, fontSize: 15.5, lineHeight: 20, color: colors.ink },
+  rowSub: { fontFamily: fonts.body, fontSize: 13.5, lineHeight: 18, color: colors.mute },
   metaBold: { fontFamily: fonts.bodyBold, fontSize: 13, lineHeight: 17.5, color: colors.ink },
-  hint: { fontFamily: fonts.bodyMedium, fontSize: 12.5, lineHeight: 15, color: colors.mute },
+  hint: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.mute },
   help: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18.2, color: colors.mute },
-  error: { fontFamily: fonts.bodySemi, fontSize: 13, lineHeight: 17, color: colors.danger },
+  error: { fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 18, color: colors.danger },
   chipSm: { fontFamily: fonts.bodySemi, fontSize: 13, lineHeight: 13 },
-  segment: { fontFamily: fonts.bodyBold, fontSize: 14, lineHeight: 14 },
-  tab: { fontFamily: fonts.bodyBold, fontSize: 15, lineHeight: 15 },
+  segment: { fontFamily: fonts.bodyMedium, fontSize: 14.5, lineHeight: 14.5 },
+  tab: { fontFamily: fonts.bodyMedium, fontSize: 15, lineHeight: 15 },
   day: { fontFamily: fonts.bodyBold, fontSize: 13, lineHeight: 13 },
   kvLabel: { fontFamily: fonts.body, fontSize: 14.5, lineHeight: 19, color: colors.mute },
   kvValue: { fontFamily: fonts.bodyBold, fontSize: 14.5, lineHeight: 19, color: colors.ink },
-  bubble: { fontFamily: fonts.body, fontSize: 15, lineHeight: 21.3 },
-  time: { fontFamily: fonts.body, fontSize: 11.5, lineHeight: 14, color: colors.faint },
+  bubble: { fontFamily: fonts.body, fontSize: 15.5, lineHeight: 22 },
+  time: { fontFamily: fonts.bodyMedium, fontSize: 12, lineHeight: 14, color: colors.mute },
   system: { fontFamily: fonts.bodySemi, fontSize: 13, lineHeight: 16, color: colors.ink2 },
-  toast: { fontFamily: fonts.bodySemi, fontSize: 14.5, lineHeight: 18.9, color: colors.white },
-  toastAction: { fontFamily: fonts.bodyBold, fontSize: 14, lineHeight: 14, color: colors.lime },
-  count: { fontFamily: fonts.bodyHeavy, fontSize: 11, lineHeight: 15, color: colors.white },
+  toast: { fontFamily: fonts.bodyMedium, fontSize: 14.5, lineHeight: 19.6, color: colors.white },
+  toastAction: { fontFamily: fonts.bodySemi, fontSize: 14.5, lineHeight: 14.5, color: colors.lime },
+  count: { fontFamily: fonts.bodyBold, fontSize: 10.5, lineHeight: 18, color: colors.white },
   pillLg: { fontFamily: fonts.bodyBold, fontSize: 13, lineHeight: 13, letterSpacing: 0.13 },
   verified: { fontFamily: fonts.bodyBold, fontSize: 12.5, lineHeight: 12.5 },
   stars: { fontFamily: fonts.bodyBold, fontSize: 13, lineHeight: 13, color: colors.ink },
   statLabel: { fontFamily: fonts.body, fontSize: 12.5, lineHeight: 16, color: colors.mute },
   avatar: { fontFamily: fonts.bodyBold, letterSpacing: 0.28 },
-  dialogTitle: { fontFamily: fonts.display, fontSize: 22, lineHeight: 25, letterSpacing: -0.5, color: colors.ink },
-  stateBody: { fontFamily: fonts.body, fontSize: 14.5, lineHeight: 19.6, color: colors.mute },
+  dialogTitle: { fontFamily: fonts.display, fontSize: 22, lineHeight: 25.3, letterSpacing: -0.66, color: colors.ink },
+  stateBody: { fontFamily: fonts.body, fontSize: 14.5, lineHeight: 20, color: colors.mute },
   offerTitle: { fontFamily: fonts.display, fontSize: 16, lineHeight: 17.6, letterSpacing: -0.16, color: colors.ink },
   offerPrice: { fontFamily: fonts.display, fontSize: 38, lineHeight: 38, letterSpacing: -1.33, color: colors.ink },
   fact: { fontFamily: fonts.bodyBold, fontSize: 13, lineHeight: 13 },
@@ -343,7 +362,7 @@ export const text = {
   stepLabel: { fontFamily: fonts.bodyBold, fontSize: 12.5, lineHeight: 12.5 },
   stepNum: { fontFamily: fonts.display, fontSize: 14, lineHeight: 14 },
   consent: { fontFamily: fonts.bodySemi, fontSize: 15.5, lineHeight: 21.7, color: colors.ink },
-  more: { fontFamily: fonts.bodyBold, fontSize: 13, lineHeight: 13, color: colors.mute },
+  more: { fontFamily: fonts.bodyMedium, fontSize: 14, lineHeight: 14, color: colors.mute },
   explain: { fontFamily: fonts.body, fontSize: 13.5, lineHeight: 20.25, color: colors.ink2 },
   infoBox: { fontFamily: fonts.bodyMedium, fontSize: 13.5, lineHeight: 19.6, color: colors.cyanDeep },
   stamp: { fontFamily: fonts.bodySemi, fontSize: 12, lineHeight: 15, color: colors.okText },
@@ -360,6 +379,21 @@ export const text = {
   tipBox: { fontFamily: fonts.bodySemi, fontSize: 13.5, lineHeight: 19.6, color: colors.limeDeep },
   celebrate: { fontFamily: fonts.display, fontSize: 38, lineHeight: 39, letterSpacing: -1.33, color: colors.ink },
   priceLabel: { fontFamily: fonts.bodySemi, fontSize: 12, lineHeight: 12, color: colors.mute },
+  // ---- design 2027 type scale (DESIGN_SYSTEM §2) ----
+  hero: { fontFamily: fonts.display, fontSize: 35, lineHeight: 36, letterSpacing: -1.4, color: colors.ink },
+  heroLg: { fontFamily: fonts.display, fontSize: 40, lineHeight: 41, letterSpacing: -1.6, color: colors.ink },
+  title: { fontFamily: fonts.bodySemi, fontSize: 16, lineHeight: 21, letterSpacing: -0.16, color: colors.ink },
+  tSmall: { fontFamily: fonts.body, fontSize: 14, lineHeight: 19.6, color: colors.mute },
+  cap: { fontFamily: fonts.bodyMedium, fontSize: 12.5, lineHeight: 17, color: colors.mute },
+  tLabel: { fontFamily: fonts.bodySemi, fontSize: 13, lineHeight: 13, color: colors.mute },
+  sheetTitle: { fontFamily: fonts.display, fontSize: 22, lineHeight: 25.3, letterSpacing: -0.66, color: colors.ink },
+  listTitle: { fontFamily: fonts.bodySemi, fontSize: 16, lineHeight: 20.8, letterSpacing: -0.16, color: colors.ink },
+  listMeta: { fontFamily: fonts.body, fontSize: 14, lineHeight: 18.9, color: colors.mute },
+  stat: { fontFamily: fonts.display, fontSize: 28, lineHeight: 28, letterSpacing: -1.12, color: colors.ink },
+  navTitle: { fontFamily: fonts.bodySemi, fontSize: 16, lineHeight: 19.2, color: colors.ink },
+  payNote: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18.9, color: colors.mute },
+  noteText: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20.3, color: colors.ink2 },
+  glabel: { fontFamily: fonts.bodySemi, fontSize: 13, lineHeight: 13, color: colors.mute },
 } satisfies Record<string, TextStyle>;
 
 // ---------------------------------------------------------------- layout
@@ -367,25 +401,28 @@ export const space = { xs: 4, s: 8, m: 12, l: 16, xl: 20, xxl: 28, xxxl: 40 } as
 export const screenPadding = 20;           // horizontal gutter on every screen
 export const safeTopExtra = 10;            // add to safe-area top inset under headers
 
+// Design 2027: 12 (r-s) · 16 (r, inputs) · 22 (r-l, cards/groups) · 28 (r-xl, dialogs) · 32 (sheets, stages) · 999 (pills)
 export const radius = {
-  s: 10, m: 16, card: 22, listingCard: 24, sheet: 32, dialog: 28,
-  input: 17, thumb: 17, tile: 18, pill: 999,
-  checkbox: 8, sectionIcon: 12, rowIcon: 13, day: 14, toast: 18, option: 20, nav: 30,
-  stateTile: 26, bubble: 22, bubbleTail: 7,
+  s: 12, m: 16, card: 22, listingCard: 22, sheet: 32, dialog: 28,
+  input: 16, thumb: 16, tile: 14, pill: 999,
+  checkbox: 24, sectionIcon: 40, rowIcon: 12, day: 14, toast: 18, option: 18, nav: 35,
+  stateTile: 64, bubble: 22, bubbleTail: 8,
+  l: 22, xl: 28, stage: 32, tileRow: 12, tile56: 16, tile64: 18, quick: 18, fact: 18, chip: 40,
 } as const;
 
 export const sizes = {
-  button: 52, buttonSm: 40, buttonLg: 58,
+  button: 52, buttonSm: 44, buttonLg: 56,
   iconButton: 44, input: 56, amountInput: 76, chip: 42, chipSm: 36, pill: 26,
-  search: 54, locationRow: 56, toggleW: 52, toggleH: 32, checkbox: 26, radio: 24,
-  navHeight: 74, navBottom: 16, navSide: 12, fab: 62, fabLift: 30,
+  search: 52, locationRow: 56, toggleW: 52, toggleH: 32, checkbox: 26, radio: 24,
+  navHeight: 70, navBottom: 24, navSide: 14, fab: 48, fabLift: 30,
   listingThumbW: 96, listingThumbMinH: 118, listingPhotoAspect: 1.85, listingOwnerFace: 32,
   minTouch: 44,
-  buttonText: 44, saveButton: 38, rowIcon: 40, sectionIcon: 34, chipIcon: 30, count: 19, dot: 10,
-  navItemCircle: 40, navIcon: 22, fabIcon: 26, toggleKnob: 26, rangeThumb: 28, rangeTrack: 6,
-  day: 46, segment: 40, tab: 46, progress: 6, grabberW: 42, grabberH: 5, toastIcon: 28,
-  stateIllW: 170, stateIllH: 150, stateTile: 80, rowMin: 60, amountSuffixRight: 16,
-  multilineMin: 112, spacerNav: 128, spacerFoot: 140, headerTop: 10,
+  buttonText: 44, saveButton: 44, rowIcon: 40, sectionIcon: 34, chipIcon: 30, count: 18, dot: 10,
+  navItemCircle: 40, navIcon: 23, fabIcon: 24, toggleKnob: 26, rangeThumb: 28, rangeTrack: 6,
+  day: 46, segment: 40, tab: 46, progress: 3, grabberW: 36, grabberH: 5, toastIcon: 28,
+  stateIllW: 170, stateIllH: 150, stateTile: 80, rowMin: 56, amountSuffixRight: 16,
+  multilineMin: 120, spacerNav: 132, spacerFoot: 128, headerTop: 10,
+  tile: 48, tileRow: 40, avatar: 40, verifiedBadge: 18, tabPlus: 48, storyBar: 3, stageH: 400, thumb: 72, cardPhotoH: 132,
 } as const;
 
 export const avatarSizes = { 28: 28, 32: 32, 40: 40, 48: 48, 56: 56, 64: 64, 88: 88 } as const;
@@ -397,35 +434,35 @@ export const avatarSizes = { 28: 28, 32: 32, 40: 40, 48: 48, 56: 56, 64: 64, 88:
 const sh = (css: string): ViewStyle => ({ boxShadow: css });
 
 export const shadow = {
-  card: sh('0 1px 2px rgba(10,23,64,.04), 0 8px 24px -10px rgba(10,23,64,.14)'),   // --sh
-  medium: sh('0 2px 6px rgba(10,23,64,.05), 0 16px 36px -14px rgba(10,23,64,.22)'), // --sh-m
+  card: sh('0 1px 2px rgba(10,23,64,.05)'),                                             // --sh-1
+  medium: sh('0 1px 2px rgba(10,23,64,.04), 0 8px 24px -6px rgba(10,23,64,.10)'),     // --sh-2
   stackFront: sh('0 2px 6px rgba(10,23,64,.05), 0 30px 60px -24px rgba(10,23,64,.35)'), // ForMeg .fcard
-  large: sh('0 24px 60px -16px rgba(10,23,64,.34)'),                                // --sh-l (dialog, toast)
-  nav: sh('0 18px 44px -14px rgba(10,23,64,.32), 0 0 0 1px rgba(10,23,64,.05)'),
-  fab: sh('0 14px 26px -10px rgba(20,160,140,.75), 0 0 0 5px #fff'),
-  fabBlue: sh('0 14px 26px -10px rgba(8,101,158,.75), 0 0 0 5px #fff'),
-  sheet: sh('0 -10px 40px rgba(10,23,64,.12)'),
-  btnLime: sh('0 10px 22px -10px rgba(110,180,10,.85)'),
-  btnCyan: sh('0 10px 22px -10px rgba(8,101,158,.8)'),
-  btnInk: sh('0 10px 22px -12px rgba(10,23,64,.8)'),
-  btnVipps: sh('0 10px 22px -10px rgba(255,91,36,.8)'),
-  segment: sh('0 2px 8px rgba(10,23,64,.12)'),
-  knob: sh('0 2px 6px rgba(10,23,64,.25)'),
+  large: sh('0 2px 6px rgba(10,23,64,.06), 0 24px 48px -12px rgba(10,23,64,.22)'),    // --sh-3 (sheet, dialog, toast)
+  nav: sh('0 0 0 1px rgba(10,23,64,.04), 0 12px 32px -8px rgba(10,23,64,.20)'),       // floating tab bar
+  fab: sh('none'),
+  fabBlue: sh('none'),
+  sheet: sh('0 2px 6px rgba(10,23,64,.06), 0 24px 48px -12px rgba(10,23,64,.22)'),
+  btnLime: sh('none'),
+  btnCyan: sh('none'),
+  btnInk: sh('none'),
+  btnVipps: sh('none'),
+  segment: sh('0 1px 2px rgba(10,23,64,.08), 0 2px 8px rgba(10,23,64,.06)'),
+  knob: sh('0 1px 3px rgba(0,0,0,.18)'),
   thumb: sh('0 3px 10px rgba(10,23,64,.25)'),
-  focus: sh('0 0 0 4px rgba(25,184,238,.16)'),
-  error: sh('0 0 0 4px rgba(194,48,41,.1)'),
+  focus: sh('inset 0 0 0 1.5px #0A1740'),
+  error: sh('inset 0 0 0 1.5px #B42318'),
   selected: sh('0 0 0 3px rgba(10,23,64,.08)'),
   offerAccepted: sh('0 0 0 4px rgba(43,143,78,.12), 0 2px 6px rgba(10,23,64,.05), 0 16px 36px -14px rgba(10,23,64,.22)'),
-  avatarRing: sh('0 0 0 2px #fff, 0 0 0 4px #19B8EE'),
-  avatarRingSm: sh('0 0 0 1.5px #fff, 0 0 0 3px #19B8EE'),
-  avatarRingLg: sh('0 0 0 3px #fff, 0 0 0 6px #19B8EE'),
+  avatarRing: sh('0 0 0 2px #fff'),
+  avatarRingSm: sh('0 0 0 2px #fff'),
+  avatarRingLg: sh('0 0 0 3px #fff'),
   whiteRing2: sh('0 0 0 2px #fff'),
   unreadDot: sh('0 0 0 4px rgba(25,184,238,.16)'), // Varsler .udot
   whiteRing3: sh('0 0 0 3px rgba(255,255,255,.7)'), // pill on category art (ForMeg)
   drawnCheck: sh('0 0 0 12px #EDF8D6'),
-  sendOn: sh('0 10px 22px -10px rgba(8,101,158,.8)'), // composer send button
+  sendOn: sh('none'),
   colOn: sh('0 0 0 4px rgba(184,238,60,.6), 0 2px 6px rgba(10,23,64,.05), 0 16px 36px -14px rgba(10,23,64,.22)'), // Sammenlign selected column
-  unreadConv: sh('0 0 0 1.5px #D5EFA0, 0 1px 2px rgba(10,23,64,.04), 0 8px 24px -10px rgba(10,23,64,.14)'), // Innboks unread card
+  unreadConv: sh('0 1px 2px rgba(10,23,64,.05)'),
   okBanner: sh('0 12px 26px -16px rgba(43,143,78,.6)'), // chat agreement banner
   reactSel: sh('0 0 0 3px rgba(25,184,238,.35)'), // selected bubble
   bigOk: sh('0 26px 50px -18px rgba(60,160,60,.65)'), // Fullføring big check
@@ -450,6 +487,12 @@ export const shadow = {
   youthAvatar: sh('0 0 0 3px #0A1740, 0 0 0 5px #B8EE3C'),
   limeRing10: sh('0 0 0 10px #EDF8D6'),
   logoTile: sh('0 30px 60px -20px rgba(10,23,64,.35)'),
+  // design 2027 names
+  sh1: sh('0 1px 2px rgba(10,23,64,.05)'),
+  sh2: sh('0 1px 2px rgba(10,23,64,.04), 0 8px 24px -6px rgba(10,23,64,.10)'),
+  sh3: sh('0 2px 6px rgba(10,23,64,.06), 0 24px 48px -12px rgba(10,23,64,.22)'),
+  hairlineTop: sh('0 -1px 0 #E9E9E6'),       // action bar top line
+  inputLine: sh('inset 0 0 0 1px #E9E9E6'),  // .inp, .chip, .b-white
   none: { boxShadow: 'none' } as ViewStyle,
 } as const;
 
@@ -457,21 +500,25 @@ export const shadow = {
 export const motion = {
   // CSS cubic-bezier(.2,.8,.2,1)  -> Easing.bezier(0.2, 0.8, 0.2, 1)
   ease: [0.2, 0.8, 0.2, 1] as const,
-  // CSS cubic-bezier(.3,1.45,.5,1) springy overshoot -> withSpring(config below)
-  spring: { damping: 14, stiffness: 220, mass: 0.9 },
+  // CSS cubic-bezier(.3,1.35,.5,1) springy overshoot -> withSpring(config below)
+  spring: { damping: 15, stiffness: 230, mass: 0.9 },
+  springBezier: [0.3, 1.35, 0.5, 1] as const,
   durations: {
     press: 150,       // :active scale transitions
     fade: 250,        // scrim fade, colour transitions
     fadeUp: 550,      // entering: FadeInDown.duration(550).easing(Easing.bezier(...ease))
     stagger: 50,      // .d1..d10 = 50ms steps (d9=500, d10=600)
-    sheet: 450,
-    toast: 450,
-    toastVisible: 2600,
-    dialog: 350,
+    sheet: 380,
+    toast: 350,
+    toastVisible: 2500,
+    dialog: 300,
     tabIndicator: 300,
-    toggle: 300,
+    toggle: 250,
     checkDraw: 600,
     skeletonPulse: 1300,
+    stepSlide: 400,   // wizard steps slide left/right
+    storyPage: 6500,  // Velkommen story: one page
+    storyTrack: 550,  // story track slides between pages
   },
   fadeUpDistance: 16,
 } as const;

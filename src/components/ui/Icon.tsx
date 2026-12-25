@@ -1,40 +1,40 @@
 import { Feather } from '@expo/vector-icons';
-import Svg, { Path } from 'react-native-svg';
+import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { tokens, type ColorToken } from '@/theme';
 import { colors } from '@/theme/theme';
 import { iconComponents, type IconKey } from './iconMap';
+import { icons2027, type Icon27, type Icon27Name } from './icons2027';
 
 type FeatherName = keyof typeof Feather.glyphMap;
 
 /**
- * Redesign icons are the keys of `theme.icons` (Lucide). Plain Feather names
- * are still accepted so screens that have not been re-skinned keep working.
+ * Design 2027 draws its own icon set (design/2027/icons, mirrored in icons2027.ts); those glyphs win.
+ * Keys of `theme.icons` the 2027 set lacks still come from Lucide, and plain Feather names are still
+ * accepted so screens that have not been re-skinned keep working.
  */
-export type IconName = IconKey | FeatherName;
-export type { IconKey };
+export type IconName = Icon27Name | IconKey | FeatherName;
+export type { IconKey, Icon27Name };
 
 export type IconProps = {
   name: IconName;
   size?: number;
   /** A colour value (use `colors.*` from the theme). Legacy token names still resolve. */
   color?: ColorToken | (string & {});
-  /** Fill the shape with the icon colour (filled heart / star / badge). */
+  /** Solid version: heart → heartf, thumb → thumbf. `false` on star gives the outline (staro). */
   filled?: boolean;
+  /** Only to emphasise a glyph; by default every 2027 icon uses the stroke drawn in its SVG (1.7, check 2.6). */
   strokeWidth?: number;
 };
 
-/** Glyphs the design draws solid (mn.css uses fill for these). */
+/** Lucide glyphs the old design drew solid (mn.css used fill for these). */
 const FILLED: ReadonlySet<string> = new Set(['star', 'play', 'pause', 'sparkle']);
 
-/** The design's i-verified glyph: solid badge with a white tick (not expressible with a stroked Lucide icon). */
-export function VerifiedIcon({ size = 16, color = colors.verified }: { size?: number; color?: string }) {
+/** The 2027 «verified» mark is an ink badge with a lime tick (.vb / .vchk). */
+export function VerifiedIcon({ size = 16, color = colors.ink }: { size?: number; color?: string }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24">
-      <Path
-        fill={color}
-        d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"
-      />
-      <Path d="m8.5 12 2.5 2.5 4.5-5" fill="none" stroke={colors.white} strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" />
+      <Circle cx={12} cy={12} r={12} fill={color} />
+      <Path d="m7.5 12.2 3 3 6-6.4" fill="none" stroke={colors.lime} strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" />
     </Svg>
   );
 }
@@ -43,16 +43,42 @@ function resolveColor(color: string): string {
   return color in tokens.color ? tokens.color[color as ColorToken] : color;
 }
 
-export function Icon({ name, size = 20, color = colors.ink, filled, strokeWidth = 2 }: IconProps) {
+/** heart + filled → heartf; star + filled=false → staro. */
+function glyphName(name: string, filled: boolean | undefined): string {
+  if (name === 'verified') return name;
+  if (filled && `${name}f` in icons2027) return `${name}f`;
+  if (filled === false && `${name}o` in icons2027) return `${name}o`;
+  return name;
+}
+
+export function Glyph27({ icon, size, color, strokeWidth }: { icon: Icon27; size: number; color: string; strokeWidth?: number }) {
+  const paint = icon.f
+    ? { fill: color }
+    : { fill: 'none', stroke: color, strokeWidth: strokeWidth ?? icon.w ?? 1.7, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24">
+      {icon.e.map(([tag, a], i) => {
+        if (tag === 'circle') return <Circle key={i} {...paint} cx={a.cx} cy={a.cy} r={a.r} />;
+        if (tag === 'rect') return <Rect key={i} {...paint} x={a.x} y={a.y} width={a.width} height={a.height} rx={a.rx} ry={a.ry} />;
+        return <Path key={i} {...paint} d={a.d} />;
+      })}
+    </Svg>
+  );
+}
+
+export function Icon({ name, size = 20, color = colors.ink, filled, strokeWidth }: IconProps) {
   const c = resolveColor(color);
-  if (name === 'verified') return <VerifiedIcon size={size} color={c} />;
+  // `verified` is the avatar mark (.vb); `filled={false}` gives the outline badge drawn inline (i-verified)
+  if (name === 'verified' && filled !== false) return <VerifiedIcon size={size} color={c} />;
+  const g27 = (icons2027 as Record<string, Icon27>)[glyphName(name, filled)];
+  if (g27) return <Glyph27 icon={g27} size={size} color={c} strokeWidth={strokeWidth} />;
   const Lucide = iconComponents[name as IconKey];
   if (Lucide) {
     return (
       <Lucide
         size={size}
         color={c}
-        strokeWidth={strokeWidth}
+        strokeWidth={strokeWidth ?? 1.7}
         fill={(filled ?? FILLED.has(name)) ? c : 'none'}
         absoluteStrokeWidth={false}
       />
