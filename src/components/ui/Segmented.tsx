@@ -18,7 +18,7 @@ export type SegmentedProps<T extends string> = {
   style?: StyleProp<ViewStyle>;
 };
 
-/** `.seg` – grey pill track; active item white with a small shadow. */
+/** `.seg` (design 2027) – fill track, 4 px padding; selected item white with a soft shadow. */
 export function Segmented<T extends string>({ options, value, onChange, accessibilityLabel, countStyle = 'badge', style }: SegmentedProps<T>) {
   return (
     <View style={[styles.seg, style]} accessibilityRole="tablist" accessibilityLabel={accessibilityLabel}>
@@ -36,8 +36,8 @@ export function Segmented<T extends string>({ options, value, onChange, accessib
             }}
             style={[styles.segItem, on && styles.segOn, on && shadow.segment]}
           >
-            {o.icon ? <Icon name={o.icon} size={16} color={on ? colors.ink : colors.ink2} /> : null}
-            <Text style={[text.segment, styles.segLabel, { color: on ? colors.ink : colors.ink2 }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
+            {o.icon ? <Icon name={o.icon} size={16} color={on ? colors.ink : colors.mute} /> : null}
+            <Text style={[text.segment, styles.segLabel, { color: on ? colors.ink : colors.mute }, on && styles.segLabelOn]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
               {o.label}
               {countStyle === 'inline' && o.count != null ? <Text style={styles.inlineCount}>{` ${o.count}`}</Text> : null}
             </Text>
@@ -71,7 +71,7 @@ export type TabsProps<T extends string> = {
   style?: StyleProp<ViewStyle>;
 };
 
-/** `.tabs` – underline tabs; the active bar grows in over 300 ms. */
+/** `.tabs` (design 2027) – underline tabs, gap 26; the 2 px active bar grows in over 300 ms. */
 export function Tabs<T extends string>({ tabs, value, onChange, inset = true, badges, style }: TabsProps<T>) {
   return (
     <View style={[styles.tabs, inset && styles.tabsInset, style]} accessibilityRole="tablist">
@@ -89,7 +89,7 @@ export function Tabs<T extends string>({ tabs, value, onChange, inset = true, ba
             style={styles.tab}
           >
             <View style={styles.tabRow}>
-              <Text style={[text.tab, { color: on ? colors.ink : colors.mute }]}>
+              <Text style={[text.tab, { color: on ? colors.ink : colors.mute }, on && styles.tabOn]}>
                 {t.label}
                 {t.count != null ? ` ${t.count}` : ''}
               </Text>
@@ -110,16 +110,16 @@ export function Tabs<T extends string>({ tabs, value, onChange, inset = true, ba
 const styles = StyleSheet.create({
   inlineCount: { opacity: 0.6 },
   tabRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  tc: { minWidth: 22, height: 20, paddingHorizontal: 6, borderRadius: 10, backgroundColor: colors.track, alignItems: 'center', justifyContent: 'center' },
+  tc: { minWidth: 22, height: 20, paddingHorizontal: 6, borderRadius: 10, backgroundColor: colors.fill, alignItems: 'center', justifyContent: 'center' },
   tcOn: { backgroundColor: colors.ink },
-  tcText: { fontFamily: fonts.bodyHeavy, fontSize: 11, color: colors.ink2 },
+  tcText: { fontFamily: fonts.bodyBold, fontSize: 11, color: colors.ink2 },
   tcTextOn: { color: colors.white },
   seg: {
     flexDirection: 'row',
-    backgroundColor: colors.track,
+    backgroundColor: colors.fill,
     borderRadius: radius.pill,
     padding: 4,
-    gap: 4,
+    gap: 2,
   },
   segItem: {
     flex: 1,
@@ -136,10 +136,12 @@ const styles = StyleSheet.create({
   },
   segOn: { backgroundColor: colors.white },
   segLabel: { flexShrink: 1 },
+  segLabelOn: { fontFamily: fonts.bodySemi },
+  tabOn: { fontFamily: fonts.bodySemi },
   segCount: { position: 'relative' },
   tabs: {
     flexDirection: 'row',
-    gap: 22,
+    gap: 26,
     borderBottomWidth: 1,
     borderBottomColor: colors.line,
   },
@@ -150,9 +152,8 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: -1,
-    height: 3,
-    borderTopLeftRadius: 3,
-    borderTopRightRadius: 3,
+    height: 2,
+    borderRadius: 2,
     backgroundColor: colors.ink,
   },
 });

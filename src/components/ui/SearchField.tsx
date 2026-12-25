@@ -1,18 +1,27 @@
-import { View, TextInput, Pressable, StyleSheet } from 'react-native';
-import { tokens } from '@/theme';
+import { Pressable, StyleSheet, Text, TextInput, View, type StyleProp, type ViewStyle } from 'react-native';
+import nb from '@/i18n/nb';
+import { colors, fonts, shadow, sizes } from '@/theme/theme';
 import { Icon } from './Icon';
-import { AppText } from './Text';
 
 export type SearchFieldProps = {
   placeholder: string;
   value?: string;
   onChangeText?: (text: string) => void;
   onSubmit?: () => void;
+  /** With `editable={false}`: the whole field is a button that opens Søk. */
   onPress?: () => void;
   editable?: boolean;
   autoFocus?: boolean;
+  /** `.search.fill` – neutral fill, no shadow (search fields inside sheets). */
+  fill?: boolean;
+  /** Trailing filter button (`.search` filter icon). */
+  onFilter?: () => void;
+  filterLabel?: string;
+  style?: StyleProp<ViewStyle>;
+  testID?: string;
 };
 
+/** `.search` (design 2027) – 52 high, radius 26, white with sh-2, ink search icon, optional filter button. */
 export function SearchField({
   placeholder,
   value = '',
@@ -21,30 +30,46 @@ export function SearchField({
   onPress,
   editable = true,
   autoFocus = false,
+  fill = false,
+  onFilter,
+  filterLabel,
+  style,
+  testID,
 }: SearchFieldProps) {
+  const wrap = [styles.wrap, fill ? styles.fill : shadow.sh2, style];
+  const filter = onFilter ? (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={filterLabel ?? nb.a11y.filter}
+      onPress={onFilter}
+      hitSlop={6}
+      style={styles.filter}
+    >
+      <Icon name="filter" size={20} color={colors.ink} />
+    </Pressable>
+  ) : null;
+
   if (!editable && onPress) {
     return (
-      <Pressable
-        accessibilityRole="search"
-        accessibilityLabel={placeholder}
-        onPress={onPress}
-        style={styles.wrap}
-      >
-        <Icon name="search" size={20} color="lime" />
-        <AppText variant="body" color="navyMuted">
-          {value || placeholder}
-        </AppText>
-      </Pressable>
+      <View style={wrap} testID={testID}>
+        <Pressable accessibilityRole="search" accessibilityLabel={placeholder} onPress={onPress} style={styles.press}>
+          <Icon name="search" size={20} color={colors.ink} />
+          <Text style={[styles.text, value ? styles.value : null]} numberOfLines={1}>
+            {value || placeholder}
+          </Text>
+        </Pressable>
+        {filter}
+      </View>
     );
   }
 
   return (
-    <View style={styles.wrap}>
-      <Icon name="search" size={20} color="lime" />
+    <View style={wrap} testID={testID}>
+      <Icon name="search" size={20} color={colors.ink} />
       <TextInput
         style={styles.input}
         placeholder={placeholder}
-        placeholderTextColor={tokens.color.navyMuted}
+        placeholderTextColor={colors.mute}
         value={value}
         onChangeText={onChangeText}
         onSubmitEditing={onSubmit}
@@ -55,6 +80,7 @@ export function SearchField({
         autoCorrect={false}
         accessibilityLabel={placeholder}
       />
+      {filter}
     </View>
   );
 }
@@ -63,20 +89,16 @@ const styles = StyleSheet.create({
   wrap: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: tokens.space.md,
-    height: 52,
-    borderRadius: tokens.radius.tile,
-    borderWidth: 1,
-    borderColor: tokens.color.line,
-    backgroundColor: tokens.color.surface,
-    paddingHorizontal: tokens.space.lg,
-    ...tokens.shadow.card,
+    gap: 12,
+    height: sizes.search,
+    borderRadius: sizes.search / 2,
+    backgroundColor: colors.card,
+    paddingHorizontal: 18,
   },
-  input: {
-    flex: 1, minWidth: 0,
-    fontFamily: tokens.font.regular,
-    fontSize: 15,
-    color: tokens.color.navy,
-    padding: 0,
-  },
+  fill: { backgroundColor: colors.fill },
+  press: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 12, alignSelf: 'stretch' },
+  text: { flex: 1, minWidth: 0, fontFamily: fonts.body, fontSize: 15.5, color: colors.mute },
+  value: { color: colors.ink },
+  input: { flex: 1, minWidth: 0, fontFamily: fonts.body, fontSize: 16, color: colors.ink, padding: 0 },
+  filter: { width: 44, height: 44, marginRight: -12, alignItems: 'center', justifyContent: 'center' },
 });

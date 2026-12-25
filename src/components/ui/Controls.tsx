@@ -25,7 +25,7 @@ export type ToggleProps = {
   testID?: string;
 };
 
-/** `.tgl` – 52×32 switch; knob springs 20 px, track fades grey → green. */
+/** `.tgl` (design 2027) – 52×32 switch; knob springs 20 px, track fades grey → ink. */
 export function Toggle({ value, onValueChange, accessibilityLabel, disabled, size = 'md', tone = 'ok', testID }: ToggleProps) {
   const sm = size === 'sm';
   const onColor = tone === 'danger' ? colors.danger : colors.toggleOn;
@@ -67,7 +67,7 @@ export type CheckboxProps = {
   accessibilityLabel?: string;
 };
 
-/** `.chk` – 26 square; checked = ink with a lime tick that pops in. */
+/** `.chk` (design 2027) – 24 square, radius 8; checked = ink with a white tick that pops in. */
 export function Checkbox({ checked, onChange, accessibilityLabel }: CheckboxProps) {
   const s = useSharedValue(checked ? 1 : 0);
   useEffect(() => {
@@ -79,7 +79,7 @@ export function Checkbox({ checked, onChange, accessibilityLabel }: CheckboxProp
   const box = (
     <View style={[styles.chk, checked && styles.chkOn]}>
       <Animated.View style={tick}>
-        <Icon name="check" size={16} color={colors.lime} strokeWidth={3} />
+        <Icon name="check" size={14} color={colors.white} />
       </Animated.View>
     </View>
   );
@@ -116,7 +116,7 @@ export type OptionCardProps = {
   testID?: string;
 };
 
-/** `.optcard` – selectable row card; selected = ink border + soft ring. Press 98.5 %. */
+/** `.opt` (design 2027) – selectable row card; selected = 1.5 px ink border. Press 98.5 %. */
 export function OptionCard({ selected, onPress, children, role = 'radio', accessibilityLabel, style, testID }: OptionCardProps) {
   return (
     <PressableScale
@@ -151,7 +151,7 @@ const styles = StyleSheet.create({
     width: sizes.checkbox,
     height: sizes.checkbox,
     borderRadius: radius.checkbox,
-    borderWidth: 2,
+    borderWidth: 1.5,
     borderColor: colors.control,
     backgroundColor: colors.white,
     alignItems: 'center',
@@ -162,7 +162,7 @@ const styles = StyleSheet.create({
     width: sizes.radio,
     height: sizes.radio,
     borderRadius: sizes.radio / 2,
-    borderWidth: 2,
+    borderWidth: 1.5,
     borderColor: colors.control,
     backgroundColor: colors.white,
   },
@@ -171,11 +171,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 14,
-    padding: 16,
+    paddingVertical: 16,
+    paddingHorizontal: 18,
     borderRadius: radius.option,
     backgroundColor: colors.white,
-    borderWidth: 1.5,
+    borderWidth: 1,
     borderColor: colors.line,
   },
-  optOn: { borderColor: colors.ink, ...shadow.selected },
+  // 1.5 px on, keeping the outer size by trimming the padding by the extra half pixel
+  optOn: { borderColor: colors.ink, borderWidth: 1.5, paddingVertical: 15.5, paddingHorizontal: 17.5 },
 });

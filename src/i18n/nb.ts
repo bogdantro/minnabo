@@ -97,6 +97,7 @@ const nb = {
     minute: 'Minutt',
     photoChosen: 'Profilbilde valgt',
     addPhoto: 'Legg til bilde',
+    filter: 'Filtre',
   },
 
   // What MinNabo's moderation did to an oppdrag (shown to its owner)
