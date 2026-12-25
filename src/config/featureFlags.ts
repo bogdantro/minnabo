@@ -12,8 +12,8 @@ export const featureFlags = {
   policeCertificate: false,
   /** «Fordeler for hjelpere» on Fellesskap (0101). Hidden for now (asked 2026-11-12); the backend and admin field are ready. */
   helperPerks: false,
-  /** The «Oppdrag for meg» card on the Oppdrag tab. Hidden for now (asked 2026-11-14); /oppdrag-for-meg still works. */
-  forMeOnHome: false,
+  /** The «Oppdrag for meg» card on Hjem. On again for design 2027 (asked 2026-12-26). */
+  forMeOnHome: true,
   /** «Nabotilbud» from partners on Fellesskap (0108). Hidden for now (asked 2026-11-15). */
   neighbourOffers: false,
 } as const;

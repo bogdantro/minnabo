@@ -7,7 +7,7 @@ import { renderWithProviders } from '../testUtils';
 beforeEach(() => {
   jest.clearAllMocks();
 });
-afterEach(() => setFlagOverride('forMeOnHome', false));
+afterEach(() => setFlagOverride('forMeOnHome', true));
 
 test('shows the greeting, header, location row, search and category chips', async () => {
   await renderWithProviders(<OppdragScreen />);
@@ -51,15 +51,19 @@ test('"Se alle oppdrag" goes to the full list', async () => {
   expect(router.push).toHaveBeenCalledWith('/oppdrag-liste');
 });
 
-test('the search bar opens Søk, and the «Oppdrag for meg» card is hidden for now (2026-11-14)', async () => {
+test('the search bar opens Søk', async () => {
   await renderWithProviders(<OppdragScreen />);
   await fireEvent.press(screen.getByLabelText('Søk etter oppdrag'));
   expect(router.push).toHaveBeenCalledWith('/sok');
+});
+
+test('with its flag off, the «Oppdrag for meg» card is hidden', async () => {
+  setFlagOverride('forMeOnHome', false);
+  await renderWithProviders(<OppdragScreen />);
   expect(screen.queryByText('Oppdrag for meg')).toBeNull();
 });
 
-test('with its flag on, the «Oppdrag for meg» card is back and opens Oppdrag for meg', async () => {
-  setFlagOverride('forMeOnHome', true);
+test('the «Oppdrag for meg» card is shown again (design 2027) and opens Oppdrag for meg', async () => {
   await renderWithProviders(<OppdragScreen />);
   await fireEvent.press(screen.getByText('Oppdrag for meg'));
   expect(router.push).toHaveBeenCalledWith('/oppdrag-for-meg');
