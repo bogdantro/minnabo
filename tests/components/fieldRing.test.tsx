@@ -1,21 +1,22 @@
 /**
  * The red error ring (and the cyan focus ring) was a boxShadow on the TextInput itself. On Android that
  * swaps the field's background and its padding with it: the text and hint jumped flush against the left
- * border («Legg ut» › Tittel, 2026-11-18). The ring lives on the box around the field now.
+ * border («Legg ut» › Tittel, 2026-11-18). Design 2027 draws the ring as the field's own border
+ * (1px line, 1.5px danger/ink), trimmed from the padding so the text stays where it was.
  */
 import { StyleSheet } from 'react-native';
 import { render, screen } from '@testing-library/react-native';
 import { Input } from '@/components/ui/Field';
 
-test('an input with an error keeps its padding: the ring is on the wrapper, not on the TextInput', async () => {
+test('an input with an error keeps its text in place: the ring is a thicker border, never a boxShadow', async () => {
   await render(<Input error accessibilityLabel="Tittel" placeholder="F.eks. Male gjerdet i hagen" value="" onChangeText={() => undefined} />);
-  const input = screen.getByLabelText('Tittel');
-  const s = StyleSheet.flatten(input.props.style);
+  const s = StyleSheet.flatten(screen.getByLabelText('Tittel').props.style);
   expect(s.boxShadow).toBeUndefined();
-  expect(s.paddingHorizontal).toBe(16);
-  const wrap = StyleSheet.flatten(input.parent?.parent?.props.style ?? input.parent?.props.style);
-  const ring = StyleSheet.flatten(input.parent?.props.style)?.boxShadow ?? wrap?.boxShadow;
-  expect(ring).toBeTruthy();
+  expect(s.borderWidth).toBe(1.5);
+  await render(<Input accessibilityLabel="Plain" value="" onChangeText={() => undefined} />);
+  const plain = StyleSheet.flatten(screen.getByLabelText('Plain').props.style);
+  // border + padding is the same with and without the error, so the text never moves
+  expect(s.borderWidth + s.paddingHorizontal).toBe(plain.borderWidth + plain.paddingHorizontal);
 });
 
 test('Android: a one-line input draws its own one-line hint (the native hint wrapped onto a cut second line, 2026-11-18)', async () => {

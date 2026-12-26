@@ -1,4 +1,4 @@
-import { categoryColors, categoryLabels, type CategoryId } from '@/theme/theme';
+import { categoryColors, categoryLabels, colors, type CategoryId } from '@/theme/theme';
 import type { Category } from './types';
 
 /**
@@ -160,8 +160,11 @@ const entry = (art: CategoryId): CatalogEntry | undefined => catalog.find((e) =>
 /** The label for a category – also for one that has been switched off (old oppdrag keep showing it). */
 export const categoryLabel = (art: CategoryId): string => entry(art)?.label ?? categoryLabels[art] ?? categoryLabels.annet;
 
-/** Tile background + icon colour for a category. */
+/**
+ * Tile background + icon colour for a category. Design 2027 uses neutral grey tiles instead of
+ * coloured category art (CHANGES_FROM_2026), so the colours set on the website are no longer shown.
+ */
 export const categoryArtColors = (art: CategoryId): { bg: string; fg: string } => {
-  const e = entry(art);
-  return e ? { bg: e.bg, fg: e.fg } : staticColors(art);
+  void art;
+  return { bg: colors.fill, fg: colors.ink };
 };

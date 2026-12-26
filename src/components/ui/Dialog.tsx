@@ -21,15 +21,17 @@ export type DialogProps = {
   confirmVariant?: ButtonVariant;
   onConfirm?: () => void | Promise<void>;
   loading?: boolean;
+  /** Extra content between the text and the buttons (e.g. reason chips when cancelling an avtale). */
+  children?: ReactNode;
 };
 
 const TONE = {
   danger: { bg: colors.dangerTint, fg: colors.danger },
-  neutral: { bg: colors.bg, fg: colors.ink },
+  neutral: { bg: colors.fill, fg: colors.ink },
   ok: { bg: colors.okTint, fg: colors.okText },
 };
 
-/** `.dialog` – centred card, radius 28, springs in; two buttons side by side. */
+/** `.dialog` (2027) – centred card, radius 28, padding 24, left-aligned text, springs in; two buttons side by side. */
 export function Dialog({
   visible,
   onClose,
@@ -43,6 +45,7 @@ export function Dialog({
   confirmVariant = 'danger',
   onConfirm,
   loading,
+  children,
 }: DialogProps) {
   const [mounted, setMounted] = useState(visible);
   const p = useSharedValue(0);
@@ -82,16 +85,19 @@ export function Dialog({
         <Animated.View style={[styles.card, shadow.large, card]} accessibilityViewIsModal accessibilityRole="alert">
           {icon ? (
             <View style={[styles.icon, { backgroundColor: t.bg }]}>
-              <Icon name={icon} size={24} color={t.fg} />
+              <Icon name={icon} size={22} color={t.fg} />
             </View>
           ) : null}
-          <Text style={[text.dialogTitle, styles.center_t]}>{title}</Text>
-          {body ? <Text style={[text.stateBody, styles.center_t, styles.body]}>{body}</Text> : null}
+          <Text style={text.h3} accessibilityRole="header">
+            {title}
+          </Text>
+          {body ? <Text style={[text.body, styles.body]}>{body}</Text> : null}
+          {children ? <View style={styles.extra}>{children}</View> : null}
           {actions ? (
             <View style={styles.stackActions}>{actions}</View>
           ) : (
             <View style={styles.actions}>
-              <Button label={cancelLabel} variant="soft" onPress={onClose} style={styles.flex} />
+              <Button label={cancelLabel} variant="fill" onPress={onClose} style={styles.flex} />
               <Button
                 label={confirmLabel}
                 variant={confirmVariant}
@@ -113,22 +119,19 @@ const styles = StyleSheet.create({
   card: {
     backgroundColor: colors.surface,
     borderRadius: radius.dialog,
-    paddingTop: 26,
-    paddingHorizontal: 22,
-    paddingBottom: 20,
-    alignItems: 'center',
+    padding: 24,
   },
   icon: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
+    width: 48,
+    height: 48,
+    borderRadius: 24,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 14,
   },
-  center_t: { textAlign: 'center' },
-  body: { marginTop: 8 },
-  actions: { flexDirection: 'row', gap: 10, marginTop: 22, alignSelf: 'stretch' },
-  stackActions: { gap: 10, marginTop: 20, alignSelf: 'stretch' },
+  body: { marginTop: 6, color: colors.mute },
+  extra: { marginTop: 16 },
+  actions: { flexDirection: 'row', gap: 10, marginTop: 20 },
+  stackActions: { gap: 10, marginTop: 20 },
   flex: { flex: 1 },
 });

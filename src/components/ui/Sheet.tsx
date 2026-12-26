@@ -21,7 +21,7 @@ export type SheetProps = {
   visible: boolean;
   onClose: () => void;
   title?: string;
-  /** Title style: h3 (default) or the larger h2 some sheets use. */
+  /** @deprecated every 2027 sheet uses the same 22 px Bricolage title (`.sheet-h h2`). */
   titleSize?: 'h2' | 'h3';
   /** Small text under the title. */
   subtitle?: string;
@@ -46,15 +46,14 @@ export type SheetProps = {
 };
 
 /**
- * `.sheet` – bottom sheet: radius 32 top, grabber 42×5, title row with close,
- * scrim `rgba(10,23,64,.45)`, 450 ms ease in, max 90 % of the screen.
+ * `.sheet` (2027) – floating sheet 8 px from the screen edges, radius 32 all round, grabber 36×5,
+ * title row (Bricolage 22) with a fill close button, sh-3, 380 ms ease in, max 88 % of the screen.
  * Requires `<BottomSheetModalProvider>` at the app root.
  */
 export function Sheet({
   visible,
   onClose,
   title,
-  titleSize = 'h3',
   subtitle,
   scroll = false,
   headerAction,
@@ -152,10 +151,10 @@ export function Sheet({
   const renderFooter = useCallback(
     (props: BottomSheetFooterProps) => (
       <BottomSheetFooter {...props}>
-        <View style={[styles.footer, { paddingBottom: 12 + insets.bottom }]}>{footer}</View>
+        <View style={[styles.footer, { paddingBottom: 18 }]}>{footer}</View>
       </BottomSheetFooter>
     ),
-    [footer, insets.bottom],
+    [footer],
   );
 
   return (
@@ -169,14 +168,17 @@ export function Sheet({
       // never taller than the space below the status bar, and never pushed under it by the keyboard
       topInset={insets.top}
       snapPoints={heightRatio ? [Math.min(height * heightRatio, height - insets.top - 8)] : undefined}
-      maxDynamicContentSize={Math.min(height * 0.9, height - insets.top - 8)}
+      maxDynamicContentSize={Math.min(height * 0.88, height - insets.top - 8)}
+      // floats above the bottom edge (and the home indicator) like the design's `.sheet`
+      detached
+      bottomInset={SHEET_GAP + insets.bottom}
       enablePanDownToClose={dismissible}
       backdropComponent={renderBackdrop}
       footerComponent={footer ? renderFooter : undefined}
       animationConfigs={animationConfigs}
       handleComponent={Grabber}
       backgroundStyle={[styles.bg, tone === 'page' && styles.bgPage]}
-      style={shadow.sheet}
+      style={[shadow.sheet, styles.float]}
       keyboardBehavior="interactive"
       keyboardBlurBehavior="restore"
       android_keyboardInputMode="adjustResize"
@@ -186,26 +188,27 @@ export function Sheet({
         testID={testID}
         style={[styles.body, padding != null && { paddingHorizontal: padding }]}
         // with a pinned footer the last lines must scroll clear of it
-        contentContainerStyle={scroll ? { paddingBottom: (footer ? FOOTER_SPACE : 34) + insets.bottom } : undefined}
+        // the sheet already floats above the home indicator, so no safe-area padding here
+        contentContainerStyle={scroll ? { paddingBottom: footer ? FOOTER_SPACE : 26 } : undefined}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
         {title ? (
           <View style={styles.head}>
             <View style={styles.titles}>
-              <Text style={text[titleSize]} accessibilityRole="header">
+              <Text style={text.sheetTitle} accessibilityRole="header">
                 {title}
               </Text>
               {subtitle ? <Text style={[text.meta, styles.sub]}>{subtitle}</Text> : null}
             </View>
             {headerAction}
             {!hideClose ? (
-              <IconButton icon="x" iconSize={18} accessibilityLabel={nb.common.close} onPress={() => ref.current?.dismiss()} />
+              <IconButton icon="x" variant="fill" iconSize={20} accessibilityLabel={nb.common.close} onPress={() => ref.current?.dismiss()} />
             ) : null}
           </View>
         ) : null}
         {children}
-        {!scroll ? <View style={{ height: (footer ? FOOTER_SPACE : 34) + insets.bottom }} /> : null}
+        {!scroll ? <View style={{ height: footer ? FOOTER_SPACE : 26 }} /> : null}
       </Body>
     </BottomSheetModal>
   );
@@ -222,16 +225,28 @@ function Grabber() {
 /** Extra time after the slide-down before a close the library never reported is treated as done. */
 const CLOSE_GRACE_MS = 400;
 
+/** Gap between the floating sheet and the screen edges (`.sheet` left/right/bottom 8px). */
+const SHEET_GAP = 8;
+
 /** Room left under the content for a pinned footer (a 52 px field or button plus its padding). */
 const FOOTER_SPACE = 96;
 
 const styles = StyleSheet.create({
-  footer: { paddingHorizontal: 20, paddingTop: 10, backgroundColor: colors.surface, borderTopWidth: 1, borderTopColor: colors.line2 },
+  float: { marginHorizontal: SHEET_GAP },
+  footer: {
+    paddingHorizontal: 20,
+    paddingTop: 10,
+    backgroundColor: colors.surface,
+    borderTopWidth: 1,
+    borderTopColor: colors.line2,
+    borderBottomLeftRadius: radius.sheet,
+    borderBottomRightRadius: radius.sheet,
+  },
   scrim: { backgroundColor: colors.scrim },
   bgPage: { backgroundColor: colors.bg },
-  bg: { backgroundColor: colors.surface, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet },
+  bg: { backgroundColor: colors.surface, borderRadius: radius.sheet },
   body: { paddingHorizontal: 20 },
-  grabWrap: { paddingTop: 10, paddingBottom: 16, alignItems: 'center' },
+  grabWrap: { paddingTop: 14, paddingBottom: 14, alignItems: 'center' },
   grab: {
     width: sizes.grabberW,
     height: sizes.grabberH,

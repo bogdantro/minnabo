@@ -230,6 +230,8 @@ export const colors = {
   dotIdle27: '#CFCFC9',  // page dots
   online27: '#2FBF62',
   urgentOnInk: '#FF6B5E', // «Haster» dot on an ink card
+  // the photo count on a thumb (`.hj-cnt`)
+  photoCount: 'rgba(10,23,64,0.74)',
 } as const;
 
 /** Category tiles (stand-in for listing photos). Design 2027: every tile is neutral – fill bg, ink icon (.th). */
@@ -422,7 +424,7 @@ export const sizes = {
   buttonText: 44, saveButton: 44, rowIcon: 40, sectionIcon: 34, chipIcon: 30, count: 18, dot: 10,
   navItemCircle: 40, navIcon: 23, fabIcon: 24, toggleKnob: 26, rangeThumb: 28, rangeTrack: 6,
   day: 46, segment: 40, tab: 46, progress: 3, grabberW: 36, grabberH: 5, toastIcon: 28,
-  stateIllW: 170, stateIllH: 150, stateTile: 80, rowMin: 56, amountSuffixRight: 16,
+  stateIllW: 170, stateIllH: 150, stateTile: 80, rowMin: 56, amountSuffixRight: 18,
   multilineMin: 120, spacerNav: 132, spacerFoot: 128, headerTop: 10,
   tile: 48, tileRow: 40, avatar: 40, verifiedBadge: 18, tabPlus: 48, storyBar: 3, stageH: 400, thumb: 72, cardPhotoH: 132,
 } as const;

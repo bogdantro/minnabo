@@ -17,35 +17,57 @@ import { Pill } from './Pill';
 import nb from '@/i18n/nb';
 
 export const PAYMENT_NOTE = 'Pris og betaling avtales direkte mellom dere. MinNabo håndterer ikke betaling.';
-/** The same two sentences, split for the card: the promise first, then how. */
-const PAYMENT_TITLE = 'MinNabo håndterer ikke betaling';
-const PAYMENT_BODY = 'Pris og betaling avtales direkte mellom dere.';
-
-/** `.note` + info icon. Must appear near every price / offer (product rule 4). */
+/** `.paynote` – quiet shield line. Must appear near every price / offer (product rule 4). */
 export function PaymentNote({ text: body, style }: { text?: string; style?: StyleProp<ViewStyle> }) {
-  // a screen with its own wording keeps the quiet one-liner
-  if (body && body !== PAYMENT_NOTE) return <Note icon="info" style={style}>{body}</Note>;
   return (
-    <View style={[styles.pay, style]} accessible accessibilityLabel={PAYMENT_NOTE}>
-      <View style={styles.payIc}>
-        <Icon name="shield" size={17} color={colors.limeDeep} />
+    // read as one sentence, not «icon, text» (2026-11-14)
+    <Note icon="shield" style={style} accessibilityLabel={body ?? PAYMENT_NOTE}>
+      {body ?? PAYMENT_NOTE}
+    </Note>
+  );
+}
+
+/** `.paynote` look – 13 px mute line with a 15 px icon. */
+export function Note({
+  icon = 'info',
+  children,
+  style,
+  accessibilityLabel,
+}: {
+  icon?: IconName;
+  children: ReactNode;
+  style?: StyleProp<ViewStyle>;
+  accessibilityLabel?: string;
+}) {
+  return (
+    <View style={[styles.note, style]} accessible={!!accessibilityLabel} accessibilityLabel={accessibilityLabel}>
+      <View style={styles.noteIcon}>
+        <Icon name={icon} size={15} color={colors.mute} />
       </View>
-      <View style={styles.flex}>
-        <Text style={styles.payTitle}>{PAYMENT_TITLE}</Text>
-        <Text style={styles.payBody}>{PAYMENT_BODY}</Text>
-      </View>
+      <Text style={[styles.noteText, styles.flex]}>{children}</Text>
     </View>
   );
 }
 
-/** `.note` – small grey line with a faint 15 px icon. */
-export function Note({ icon = 'info', children, style }: { icon?: IconName; children: ReactNode; style?: StyleProp<ViewStyle> }) {
+export type NoteTone = 'fill' | 'ok' | 'warn' | 'danger' | 'blue' | 'lime';
+
+const NOTE_BG: Record<NoteTone, string> = {
+  fill: colors.fill,
+  ok: colors.okT,
+  warn: colors.warnT,
+  danger: colors.dangerT,
+  blue: colors.blueT,
+  lime: colors.limeT,
+};
+
+/** `.note` – a tinted box with a 19 px icon («Snø i natt. Husk strøing …»). Bold the lead with `<Text style={{fontFamily: fonts.bodySemi}}>`. */
+export function NoteBox({ icon = 'info', tone = 'fill', children, style }: { icon?: IconName; tone?: NoteTone; children: ReactNode; style?: StyleProp<ViewStyle> }) {
   return (
-    <View style={[styles.note, style]}>
-      <View style={styles.noteIcon}>
-        <Icon name={icon} size={15} color={colors.faint} />
+    <View style={[styles.noteBox, { backgroundColor: NOTE_BG[tone] }, style]}>
+      <View style={styles.noteBoxIcon}>
+        <Icon name={icon} size={19} color={colors.ink} />
       </View>
-      <Text style={[text.note, styles.flex]}>{children}</Text>
+      <Text style={[styles.noteBoxText, styles.flex]}>{children}</Text>
     </View>
   );
 }
@@ -279,11 +301,11 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   flex15: { flex: 1.5 },
   note: { flexDirection: 'row', gap: 8, alignItems: 'flex-start' },
-  noteIcon: { marginTop: 1 },
-  pay: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 14, borderRadius: radius.card, backgroundColor: colors.surface2, borderWidth: 1, borderColor: colors.line2 },
-  payIc: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.limeTint, alignItems: 'center', justifyContent: 'center' },
-  payTitle: { fontFamily: fonts.bodyBold, fontSize: 13.5, lineHeight: 18, color: colors.ink },
-  payBody: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.mute },
+  noteIcon: { marginTop: 2 },
+  noteText: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18.9, color: colors.mute },
+  noteBox: { flexDirection: 'row', gap: 12, alignItems: 'flex-start', paddingVertical: 14, paddingHorizontal: 16, borderRadius: radius.m },
+  noteBoxIcon: { marginTop: 1 },
+  noteBoxText: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20.3, color: colors.ink2 },
   noteTop: { marginTop: 10 },
   bubCol: { maxWidth: '78%' },
   alignStart: { alignSelf: 'flex-start' },

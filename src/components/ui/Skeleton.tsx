@@ -11,12 +11,12 @@ import Animated, {
 import { colors, motion, radius, screenPadding, shadow, sizes } from '@/theme/theme';
 import nb from '@/i18n/nb';
 
-/** Opacity pulse 1 → .45 → 1 over 1.3 s, like `.sk` in the design. No shimmer gradient. */
+/** Opacity pulse 1 → .5 → 1 over 1.3 s, like `.sk` in the design. No shimmer gradient. */
 function usePulse() {
   const o = useSharedValue(1);
   useEffect(() => {
     o.value = withRepeat(
-      withTiming(0.45, { duration: motion.durations.skeletonPulse / 2, easing: Easing.inOut(Easing.ease) }),
+      withTiming(0.5, { duration: motion.durations.skeletonPulse / 2, easing: Easing.inOut(Easing.ease) }),
       -1,
       true,
     );
@@ -37,7 +37,7 @@ export function Skeleton({ width = '100%', height = 14, radius: r = radius.s, st
   const pulse = usePulse();
   return (
     <Animated.View
-      style={[{ width, height, borderRadius: r, backgroundColor: colors.track }, pulse, style]}
+      style={[{ width, height, borderRadius: r, backgroundColor: colors.skeleton }, pulse, style]}
     />
   );
 }
@@ -71,15 +71,27 @@ export function ListingListSkeleton({ count = 4 }: { count?: number }) {
   return <SkeletonList count={count}>{() => <ListingCardSkeleton />}</SkeletonList>;
 }
 
-/** Row skeleton (inbox, notifications): circle + two lines. */
-export function RowSkeleton() {
+/** `.ts-sk` – one listing row while loading: 48 px tile + three lines. */
+export function RowSkeleton({ divider = false }: { divider?: boolean }) {
   return (
-    <View style={styles.row}>
-      <Skeleton width={44} height={44} radius={22} />
+    <View style={[styles.row, divider && styles.rowDivider]}>
+      <Skeleton width={48} height={48} radius={radius.tile} />
       <View style={styles.rowBody}>
-        <Skeleton width="100%" height={12} />
-        <Skeleton width="70%" height={10} />
+        <Skeleton width="72%" height={14} radius={7} />
+        <Skeleton width="48%" height={12} radius={6} />
+        <Skeleton width="28%" height={12} radius={6} />
       </View>
+    </View>
+  );
+}
+
+/** Tilstander «Laster» – a white group of skeleton rows. */
+export function RowGroupSkeleton({ count = 4 }: { count?: number }) {
+  return (
+    <View style={[styles.group, shadow.sh1]} accessibilityRole="progressbar" accessibilityLabel={nb.state.loading}>
+      {Array.from({ length: count }).map((_, i) => (
+        <RowSkeleton key={i} divider={i > 0} />
+      ))}
     </View>
   );
 }
@@ -95,9 +107,11 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.hairline,
   },
-  photo: { width: '100%', aspectRatio: sizes.listingPhotoAspect, borderRadius: radius.thumb, backgroundColor: colors.track },
+  photo: { width: '100%', aspectRatio: sizes.listingPhotoAspect, borderRadius: radius.thumb, backgroundColor: colors.skeleton },
   body: { gap: 10, paddingHorizontal: 4, paddingBottom: 4 },
   price: { marginTop: 10 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  rowBody: { flex: 1, gap: 6 },
+  row: { flexDirection: 'row', alignItems: 'flex-start', gap: 14, padding: 16 },
+  rowDivider: { borderTopWidth: 1, borderTopColor: colors.line2 },
+  rowBody: { flex: 1, gap: 9, paddingTop: 3 },
+  group: { backgroundColor: colors.white, borderRadius: radius.l, overflow: 'hidden' },
 });

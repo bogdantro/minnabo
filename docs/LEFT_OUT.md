@@ -115,6 +115,7 @@ Legend: 🔴 blocks real use · 🟠 design element hidden until data exists · 
 | Scripted "typing…" + automatic reply in StartSamtale, "Vis som avsender (demo)" toggle in Tilbudsdetaljer | Prototype-only behaviour | Not built – real replies arrive in the chat; sender view follows your real role |
 | Mine oppføringer: tabs Alle / Oppdrag / Tjenester, the "Tilbyr hjelp" pill, and "…og det du tilbyr naboene" in the subtitle (now "Det du trenger hjelp med.") | Rule 1 – oppdrag only | ✅ not built |
 | Exact address / map pin | Rule 6 – approximate location | Oppdragsdetaljer shows a stylised area circle only |
+| Category tile colours set on the website (Kategorier › tile/icon colour) | Design 2027: neutral grey tiles instead of coloured category art (CHANGES_FROM_2026) | The app ignores the colours since 2026-12-26; order, on/off and labels from the website still apply. The website fields can stay or go – your choice |
 
 ---
 

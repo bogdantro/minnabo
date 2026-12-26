@@ -33,6 +33,8 @@ export type { CardProps } from './Card';
 export { ListingCard, SaveButton } from './ListingCard';
 export type { ListingCardProps } from './ListingCard';
 export { CategoryArt } from './CategoryArt';
+export { Tile, PhotoSlot, HeartButton, ListingRow, QuickTile, QuickGrid } from './Rows';
+export type { TileProps, TileSize, TileTone, PhotoSlotProps, HeartButtonProps, ListingRowProps, QuickTileProps } from './Rows';
 export { Avatar, avatarColorFor } from './Avatar';
 export type { AvatarProps } from './Avatar';
 
@@ -59,11 +61,11 @@ export { Dialog } from './Dialog';
 export type { DialogProps } from './Dialog';
 
 // chat
-export { Bubble, SystemMessage, TypingIndicator, OfferCard, PaymentNote, Note, PAYMENT_NOTE } from './Chat';
-export type { BubbleProps, OfferCardProps, OfferCardState } from './Chat';
+export { Bubble, SystemMessage, TypingIndicator, OfferCard, PaymentNote, Note, NoteBox, PAYMENT_NOTE } from './Chat';
+export type { BubbleProps, OfferCardProps, OfferCardState, NoteTone } from './Chat';
 
 // states
-export { Skeleton, ListingCardSkeleton, ListingListSkeleton, RowSkeleton } from './Skeleton';
+export { Skeleton, ListingCardSkeleton, ListingListSkeleton, RowSkeleton, RowGroupSkeleton } from './Skeleton';
 export { StateView, StateIllustration, EmptyState, ErrorState, NoAccess, SuccessState } from './States';
 export { DrawnCheck, Confetti } from './Celebrate';
 export { FadeUp, FadeInView, ScaleIn, SlideIn, Shake } from './Motion';

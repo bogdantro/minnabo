@@ -12,7 +12,7 @@ import {
 } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
 import { BottomSheetTextInput, useBottomSheetInternal } from '@gorhom/bottom-sheet';
-import { colors, fonts, radius, shadow, sizes, text } from '@/theme/theme';
+import { colors, fonts, radius, sizes, text } from '@/theme/theme';
 import { Icon, type IconName } from './Icon';
 
 /** `.errtxt` – red alert text that shakes when it appears (or when `shakeKey` changes). */
@@ -76,7 +76,7 @@ export type InputProps = TextInputProps & {
   containerStyle?: StyleProp<ViewStyle>;
 };
 
-/** `.input` – 56 px field; cyan focus ring, red error ring. Multiline = 112 min height. */
+/** `.inp` – 56 px field, 1px line border; 1.5px ink when focused, 1.5px danger on error. Multiline = 120 min height. */
 export const Input = forwardRef<TextInput, InputProps>(function Input(
   { error = false, icon, suffix, prefix, multiline, containerStyle, style, onFocus, onBlur, ...rest },
   ref,
@@ -120,7 +120,7 @@ export const Input = forwardRef<TextInput, InputProps>(function Input(
         ref={ref}
         multiline={multiline}
         placeholderTextColor={colors.placeholder}
-        selectionColor={colors.cyan2}
+        selectionColor={colors.ink}
         onFocus={(e) => {
           setFocused(true);
           onFocus?.(e);
@@ -226,33 +226,36 @@ const styles = StyleSheet.create({
     height: sizes.input,
     borderRadius: radius.input,
     backgroundColor: colors.white,
-    borderWidth: 1.5,
+    borderWidth: 1,
     borderColor: colors.line,
-    paddingHorizontal: 16,
-    fontFamily: fonts.bodyMedium,
+    paddingHorizontal: 18,
+    fontFamily: fonts.body,
     fontSize: 16,
     color: colors.ink,
   },
   multiline: {
     height: undefined,
     minHeight: sizes.multilineMin,
-    paddingTop: 14,
-    paddingBottom: 14,
+    paddingTop: 16,
+    paddingBottom: 16,
     lineHeight: 24,
     textAlignVertical: 'top',
   },
-  focus: { borderColor: colors.cyan2 },
-  error: { borderColor: colors.danger },
-  ringFocus: { borderRadius: radius.input, ...shadow.focus },
+  // the border thickens by 0.5px; trimming the padding by the same keeps the text still
+  focus: { borderColor: colors.ink, borderWidth: 1.5, paddingHorizontal: 17.5 },
+  error: { borderColor: colors.danger, borderWidth: 1.5, paddingHorizontal: 17.5 },
+  // the 2027 ring is the border itself (see focus/error); the wrapper keeps no shadow
+  ringFocus: {},
   // above the field (it has a white background), like the icon; taps go through to the field
-  ownHint: { position: 'absolute', zIndex: 1, fontFamily: fonts.bodyMedium, fontSize: 16, color: colors.placeholder },
-  ringError: { borderRadius: radius.input, ...shadow.error },
-  pre: { position: 'absolute', left: 16, zIndex: 1 },
+  ownHint: { position: 'absolute', zIndex: 1, fontFamily: fonts.body, fontSize: 16, color: colors.placeholder },
+  ringError: {},
+  pre: { position: 'absolute', left: 18, zIndex: 1 },
   prefix: { fontFamily: fonts.bodyBold, fontSize: 16, color: colors.mute },
   suffixWrap: { position: 'absolute', top: 0, bottom: 0, right: sizes.amountSuffixRight, justifyContent: 'center' },
+  // `.inwrap .suf`
   suffix: {
-    fontFamily: fonts.bodyBold,
-    fontSize: 16,
+    fontFamily: fonts.bodyMedium,
+    fontSize: 15,
     color: colors.mute,
   },
   amount: {

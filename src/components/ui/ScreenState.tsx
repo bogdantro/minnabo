@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import nb from '@/i18n/nb';
 import { screenPadding } from '@/theme/theme';
-import { RowSkeleton } from './Skeleton';
+import { RowGroupSkeleton } from './Skeleton';
 import { EmptyState, ErrorState, NoAccess, StateView } from './States';
 
 export type ScreenStatus =
@@ -21,7 +21,7 @@ export type ScreenStateProps = {
   children?: ReactNode;
 };
 
-/** One switch for the screen states in design/screens/Tilstander.dc.html. */
+/** One switch for the screen states in design/2027/screens/Tilstander.dc.html. */
 export function ScreenState({ status, onRetry, emptyText, children }: ScreenStateProps) {
   const router = useRouter();
 
@@ -30,10 +30,8 @@ export function ScreenState({ status, onRetry, emptyText, children }: ScreenStat
       return <>{children}</>;
     case 'loading':
       return (
-        <View style={styles.skeleton} accessibilityRole="progressbar" accessibilityLabel={nb.state.loading}>
-          {[0, 1, 2, 3].map((i) => (
-            <RowSkeleton key={i} />
-          ))}
+        <View style={styles.skeleton}>
+          <RowGroupSkeleton />
         </View>
       );
     case 'error':
@@ -58,5 +56,5 @@ export function ScreenState({ status, onRetry, emptyText, children }: ScreenStat
 }
 
 const styles = StyleSheet.create({
-  skeleton: { flex: 1, gap: 18, paddingHorizontal: screenPadding, paddingTop: 16 },
+  skeleton: { flex: 1, paddingHorizontal: screenPadding, paddingTop: 16 },
 });

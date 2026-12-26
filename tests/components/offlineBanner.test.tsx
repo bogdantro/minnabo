@@ -15,7 +15,7 @@ jest.mock('expo-network', () => ({
 
 test('offline: the banner sits under the header, so the back button stays visible and tappable', async () => {
   await renderWithProviders(<OfflineBanner />);
-  const banner = screen.getByText('Du er frakoblet – viser sist lagrede innhold');
+  const banner = screen.getByText(/Viser sist lagrede innhold/);
   let wrap = banner.parent;
   while (wrap && StyleSheet.flatten(wrap.props.style)?.position !== 'absolute') wrap = wrap.parent;
   const top = StyleSheet.flatten(wrap?.props.style).top;

@@ -58,7 +58,7 @@ const rows = (patch: Record<string, Partial<CategoryRow>> = {}): CategoryRow[] =
   }));
 
 // --- categories -----------------------------------------------------------------------
-test('categories: the admin decides order, on/off, label and colours; unknown slugs are ignored', () => {
+test('categories: the admin decides order, on/off and label; tiles stay neutral (design 2027); unknown slugs are ignored', () => {
   setCategoryCatalog([
     ...rows({ hage: { sortOrder: 99, label: 'Hage og uteområde', tileBg: '#112233', iconColor: '#AABBCC' }, snomaking: { active: false } }),
     { slug: 'helt-ny-kategori', label: 'Ny', active: true, sortOrder: 1 },
@@ -68,7 +68,8 @@ test('categories: the admin decides order, on/off, label and colours; unknown sl
   expect(arts[arts.length - 1]).toBe('hage'); // sort_order 99 → last
   expect(arts.indexOf('rengjoring')).toBeLessThan(arts.indexOf('flytting'));
   expect(categoryLabel('hage')).toBe('Hage og uteområde');
-  expect(categoryArtColors('hage')).toEqual({ bg: '#112233', fg: '#AABBCC' });
+  // 2027 shows neutral grey tiles, whatever colour the website sets
+  expect(categoryArtColors('hage')).toEqual({ bg: '#F0F0EC', fg: '#0A1740' });
   // an old oppdrag in a switched-off category still shows its label
   expect(categoryLabel('snomaking')).toBe('Snømåking');
   expect(categoryBySlug('snomaking').label).toBe('Snømåking');

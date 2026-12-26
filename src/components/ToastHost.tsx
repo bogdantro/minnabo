@@ -4,16 +4,16 @@ import Animated, { runOnJS, useAnimatedStyle, useSharedValue, withSpring, withTi
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { usePathname } from 'expo-router';
 import { toast, type ToastItem } from '@/lib/toast';
-import { colors, motion, radius, shadow, sizes, text } from '@/theme/theme';
+import { colors, motion, radius, shadow, text } from '@/theme/theme';
 import { Icon, type IconName } from './ui/Icon';
 
 const ICON: Record<ToastItem['kind'], IconName> = { success: 'check', error: 'alert', info: 'info' };
 
 /** Routes that show the floating tab bar – the toast sits above it there. */
-const TAB_ROUTES = new Set(['/', '/fellesskap', '/innboks']);
+const TAB_ROUTES = new Set(['/', '/fellesskap', '/innboks', '/meg']);
 
 /**
- * `.toast` – ink card, lime icon circle, optional lime "Angre" action.
+ * `.toast` (2027) – ink card, radius 18, bare lime 19 px icon (coral for errors), optional lime "Angre" action.
  * 108 px from the bottom above the tab bar, 30 px elsewhere. Auto-hides after 2.6 s.
  * Mounted once at the app root.
  */
@@ -58,15 +58,13 @@ export function ToastHost() {
   const error = item.kind === 'error';
 
   return (
-    <Animated.View pointerEvents="box-none" style={[styles.wrap, { bottom }, shadow.large, anim]}>
+    <Animated.View pointerEvents="box-none" style={[styles.wrap, { bottom }, shadow.sh3, anim]}>
       <View
         style={styles.toast}
         accessibilityRole="alert"
         accessibilityLiveRegion="polite"
       >
-        <View style={[styles.ti, error && styles.tiError]}>
-          <Icon name={item.icon ?? ICON[item.kind]} size={16} color={error ? colors.white : colors.ink} />
-        </View>
+        <Icon name={item.icon ?? ICON[item.kind]} size={19} color={error ? colors.urgentOnInk : colors.lime} />
         <Text style={[text.toast, styles.msg]}>{item.text}</Text>
         {item.action ? (
           <Pressable
@@ -88,26 +86,17 @@ export function ToastHost() {
 }
 
 const styles = StyleSheet.create({
-  wrap: { position: 'absolute', left: 16, right: 16, borderRadius: radius.toast, zIndex: 60 },
+  wrap: { position: 'absolute', left: 20, right: 20, borderRadius: radius.toast, zIndex: 60 },
   toast: {
     backgroundColor: colors.ink,
     borderRadius: radius.toast,
-    paddingVertical: 13,
+    paddingVertical: 12,
     paddingLeft: 16,
-    paddingRight: 14,
+    paddingRight: 12,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
   },
-  ti: {
-    width: sizes.toastIcon,
-    height: sizes.toastIcon,
-    borderRadius: sizes.toastIcon / 2,
-    backgroundColor: colors.lime,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  tiError: { backgroundColor: colors.danger },
   msg: { flex: 1 },
-  ta: { marginLeft: 'auto', minHeight: 36, justifyContent: 'center' },
+  ta: { marginLeft: 'auto', minHeight: 36, paddingHorizontal: 6, justifyContent: 'center' },
 });
