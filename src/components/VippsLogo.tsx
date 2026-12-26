@@ -20,6 +20,15 @@ export function VippsIcon({ size = 28, onOrange = false }: { size?: number; onOr
   );
 }
 
+/** Only the white smile, for a tile that is already Vipps orange (Logg inn hand-off). */
+export function VippsSmile({ size = 46 }: { size?: number }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 512 512" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <Path d={SMILE} fill={colors.white} />
+    </Svg>
+  );
+}
+
 const WORDMARK = {
   /** orange word on a light background */
   pos: { source: require('../../assets/Vipps_rgb_orange_pos.svg.webp'), ratio: 2000 / 809 },

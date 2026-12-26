@@ -1,1 +1,1 @@
-export { ConsentScreen as default } from '@/screens/Onboarding/ConsentScreen';
+export { ConsentStart as default } from '@/screens/Onboarding/SetupScreen';

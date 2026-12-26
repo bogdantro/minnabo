@@ -115,13 +115,9 @@ test('maintenance mode replaces the app with "Vi oppdaterer MinNabo"; off brings
   expect(screen.queryByText('Vi oppdaterer MinNabo')).toBeNull();
 });
 
-test('closed registration: the login screen says so; open registration shows nothing', async () => {
-  extras.settings.registrationOpen = false;
-  const closed = await renderWithProviders(<LoginScreen />);
-  expect(await screen.findByText(/MinNabo tar ikke imot nye brukere akkurat nå\./, {}, WAIT)).toBeTruthy();
-  expect(screen.getByText('Fortsett med Vipps')).toBeTruthy(); // existing users still log in
-  closed.unmount();
-});
+// Closed registration: since Logg inn 2027 Vipps opens at once and a new person sees «Snart plass til deg»
+// when the server turns the sign-up away (REGISTRATION_CLOSED) – tests/screens/login.test.tsx. People who
+// already have an account still get in, so nothing is said before Vipps.
 
 test('open registration shows no notice', async () => {
   await renderWithProviders(<LoginScreen />);

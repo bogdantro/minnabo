@@ -228,6 +228,18 @@ export const colors = {
   vippsRingLine: 'rgba(255,91,36,0.55)', // the ring that pulses round the Vipps tile while we wait
   calmRing: 'rgba(10,23,64,0.08)',      // the two rings round the calm icon (avbrutt, feil, stengt)
   calmRingFar: 'rgba(10,23,64,0.05)',
+  // Oppsett › Hvor bor du?: the three reach rings (kommune, nabokommuner, Innlandet) on the area map
+  reachR1: 'rgba(184,238,60,0.4)',
+  reachR1Line: 'rgba(10,23,64,0.3)',
+  reachR2: 'rgba(10,23,64,0.04)',
+  reachR2Line: 'rgba(10,23,64,0.1)',
+  reachR3: 'rgba(10,23,64,0.035)',
+  reachR3Line: 'rgba(10,23,64,0.08)',
+  reachR2On: 'rgba(184,238,60,0.34)',
+  reachR3On: 'rgba(184,238,60,0.26)',
+  reachLineOn: 'rgba(10,23,64,0.28)',
+  caseNowDot: '#E08A00', // Suspendert: the blinking dot on «Vi ser på saken»
+  locPulse: 'rgba(10,23,64,0.4)', // the pulse round «Bruk posisjonen min» while it looks
   storyBarTrack: 'rgba(10,23,64,0.12)', // `.st-bar .trk` behind the story progress
   // Velkommen story stages (Main.dc.html)
   onInk05: 'rgba(255,255,255,0.05)',

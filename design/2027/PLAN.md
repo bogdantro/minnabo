@@ -20,9 +20,9 @@ Status: ☐ not started · ◐ in progress · ☑ done (tsc + lint + tests green
 |---|---|---|---|---|
 | **Kom i gang** |||||
 | 1 | Main | `/velkommen` | `Onboarding/WelcomeScreen` (3-page StoryPager) | ☑ |
-| 2 | LoggInn | `/logg-inn` | `Onboarding/LoginScreen` (Stage + 3 live steps) | ☐ |
-| 3 | Oppsett | `/samtykker` + `/oppsett` | `Onboarding/ConsentScreen` + `SetupScreen` → one 5-step flow | ☐ |
-| 4 | Suspendert | `/suspendert` | `SuspendedScreen` | ☐ |
+| 2 | LoggInn | `/logg-inn` | `Onboarding/LoginScreen` (Stage + 3 live steps) | ☑ |
+| 3 | Oppsett | `/samtykker` + `/oppsett` | `Onboarding/ConsentScreen` + `SetupScreen` → one 5-step flow | ☑ |
+| 4 | Suspendert | `/suspendert` | `SuspendedScreen` | ☑ |
 | **Hjem og utforsk** |||||
 | 5 | Hjem | `/(tabs)/index` | `OppdragScreen` | ☐ |
 | 6 | Sok | `/sok` | `SearchScreen` | ☐ |

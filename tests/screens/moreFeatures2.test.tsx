@@ -138,16 +138,17 @@ test('a real cancel (no link comes) is still a cancel', async () => {
   expect(await startVippsLogin()).toBe('cancel');
 });
 
-test('back from Vipps: someone who already has an account goes straight in, without the identity card', async () => {
+test('back from Vipps: someone who already has an account is welcomed back and goes in with «Til forsiden»', async () => {
   const ok = jest.spyOn(toast, 'success');
   const replace = router.replace as jest.Mock;
   replace.mockClear();
   vippsFunction({ data: { tokenHash: 'hash', isNew: false, youth: false }, error: null });
   await startVippsLogin();
   await renderWithProviders(<LoginScreen callback={{ code: 'back', state: (await stateFromStorage())! }} />);
-  await waitFor(() => expect(replace).toHaveBeenCalledWith('/'));
+  await fireEvent.press(await screen.findByText('Til forsiden'));
+  expect(replace).toHaveBeenCalledWith('/');
   expect(ok).toHaveBeenCalledWith('Du er logget inn', expect.anything());
-  expect(screen.queryByText('Identitet bekreftet')).toBeNull();
+  expect(screen.queryByText('Hva henter vi fra Vipps?')).toBeNull();
   ok.mockRestore();
 });
 
@@ -158,7 +159,7 @@ test('back from Vipps: a real failure is shown in the sheet with «Prøv igjen»
     vippsFunction({ data: { error: 'Kontoen din er suspendert. Kontakt MinNabo.' }, error: null });
     await startVippsLogin();
     await renderWithProviders(<LoginScreen callback={{ code: 'bad', state: (await stateFromStorage())! }} />);
-    expect(await screen.findByText('Innloggingen gikk ikke', {}, { timeout: 12000 })).toBeTruthy();
+    expect(await screen.findByText('Det gikk ikke', {}, { timeout: 12000 })).toBeTruthy();
     expect(screen.getByText('Kontoen din er suspendert. Kontakt MinNabo.')).toBeTruthy();
     expect(screen.getByText('Prøv igjen')).toBeTruthy();
     expect(err).not.toHaveBeenCalled();

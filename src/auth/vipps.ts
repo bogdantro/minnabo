@@ -129,6 +129,15 @@ function queryOf(url: string): Record<string, string | undefined> {
 }
 
 /** The link back from Vipps arrived: close the login window that is still open behind it. */
+/** «Avbryt» on Logg inn: closes the Vipps window without counting as a return from Vipps. */
+export function cancelVippsWindow(): void {
+  try {
+    WebBrowser.dismissAuthSession();
+  } catch {
+    // no window open
+  }
+}
+
 export function closeVippsWindow(): void {
   returned = true;
   traceStep('link');
@@ -184,14 +193,15 @@ async function exchange(params: { code?: string; state?: string; error?: string 
   if (error || !data?.tokenHash) {
     // The function answers with { error } in norsk; functions-js hides it behind a generic message.
     let message: string | undefined = data?.error;
+    let code: string | undefined = data?.code;
     const res = (error as { context?: Response } | null)?.context;
     if (!message && res && typeof res.json === 'function') {
-      message = await res
-        .json()
-        .then((b: { error?: string }) => b?.error)
-        .catch(() => undefined);
+      const body = await res.json().catch(() => undefined);
+      message = body?.error;
+      code = body?.code;
     }
-    throw new Error(message || 'Kunne ikke logge inn med Vipps. Prøv igjen.');
+    // the code lets Logg inn show «Snart plass til deg» when sign-ups are closed, not a plain error
+    throw Object.assign(new Error(message || 'Kunne ikke logge inn med Vipps. Prøv igjen.'), { code });
   }
 
   const { error: otpError } = await supabase.auth.verifyOtp({ token_hash: data.tokenHash, type: 'magiclink' });

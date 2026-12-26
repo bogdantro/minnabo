@@ -208,6 +208,8 @@ Legend: 🔴 blocks real use · 🟠 design element hidden until data exists · 
 | Oppslagstavle | Changed on request (2026-10-06): "Svar" is a public comment under the oppslag, not a private chat as in the design. The owner can edit the oppslag and mark it "Avsluttet" (no more comments; can be opened again). The owner of an oppslag can delete any comment under it. Chats started from an oppslag before this change still open | Product decision | – |
 | Oppdrag | An oppdrag with an accepted tilbud is taken: gone from the feed, searches and Oppdrag for meg, shown under Arkivert in Mine oppdrag as "Avtale inngått", and it takes no more tilbud. Calling the avtale off puts it back. Other open tilbud on it stay open, so they count again if the avtale is called off | Product decision | Say if the other tilbud should be declined automatically instead |
 | Kommuner | Only Lillehammer, Øyer, Gausdal, Ringsaker, Gjøvik, Hamar and Nordre Land can be chosen (account, oppdrag, Rediger profil, location sheet); "Bruk posisjonen min" only places you in one of them | Launch area: Lillehammer + about 40 km, plus Hamar | Extend `LAUNCH_KOMMUNER` in `src/data/kommuner.ts` when you grow |
+| Suspendert (2027) | «Saken er opprettet» has no date (the design shows «23. des») | The backend only answers *whether* the account is suspended (`my_account_status`), not *when* | Say if you want the date: a small migration returning `profiles.suspended_at` from `my_account_status` |
+| Oppsett (2027) | The youth version of step 1 is not shown: an under-18 login goes to /ungdomskonto as before | Ungdomskonto already covers samtykke and setup for youth | – |
 
 ---
 
