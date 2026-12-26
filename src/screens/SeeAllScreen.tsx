@@ -1,19 +1,28 @@
-import { useMemo, useRef, useState } from 'react';
-import { useCategoryCatalog } from '@/hooks/useCategories';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { pullRefreshControl, usePullRefresh } from '@/components/ui/PullRefresh';
+import { useMemo, useState } from 'react';
+import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { townLabel } from '@/lib/places';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import nb from '@/i18n/nb';
-import type { Listing } from '@/domain/types';
+import { useSavedListingIds, useToggleSavedListing } from '@/api/queries';
 import { categoryArtId, categoryLabel } from '@/domain/categories';
-import { useListings } from '@/api/queries';
-import { useLocationScope, type Reach } from '@/lib/locationScope';
+import { EMPTY_SEARCH, SEARCH_SORTS, searchPlace, specToQuery, type SearchSpec } from '@/domain/search';
+import type { Listing } from '@/domain/types';
+import { useCategoryCatalog } from '@/hooks/useCategories';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
+import { useSaveSearch } from '@/hooks/useSaveSearch';
+import { useSearchResults } from '@/hooks/useSearchResults';
+import { useLocalSet } from '@/lib/localSet';
+import { useLocationScope, type Reach } from '@/lib/locationScope';
+import { safePush } from '@/lib/nav';
+import { shareListing } from '@/lib/share';
 import { toast } from '@/lib/toast';
-import { colors, radius, screenPadding, shadow, text, type CategoryId } from '@/theme/theme';
-import { LocationSheet } from '@/components/LocationSheet';
-import { OppdragCard } from '@/components/OppdragCard';
+import { kommuneGroupNames } from '@/data/kommuner';
+import { colors, radius, safeTopExtra, screenPadding, shadow, text, type CategoryId } from '@/theme/theme';
+import { ListingsMap } from '@/components/ListingsMap';
+import { HIDDEN_CATS_KEY, HIDDEN_KEY } from '@/components/oppdrag/feed';
+import { HomeOfferRow, HomeTaskRow } from '@/components/oppdrag/HomeParts';
+import { CardMenuSheet } from '@/components/oppdrag/OppdragExtras';
+import { whereSummary, whenSummary } from '@/screens/SearchScreen';
 import {
   Button,
   Chip,
@@ -22,289 +31,416 @@ import {
   FadeUp,
   Icon,
   IconButton,
+  ListGroup,
   ListingListSkeleton,
+  OptionCard,
   PaymentNote,
-  ScaleIn,
-  ListScreen,
-  SubHeader,
-  TextLink,
-  type IconKey,
+  Radio,
+  Screen,
+  Segmented,
+  Sheet,
+  Skeleton,
+  Toggle,
 } from '@/components/ui';
 
-type Sort = 'near' | 'new' | 'low' | 'high';
-const SORTS: { id: Sort; icon: IconKey }[] = [
-  { id: 'near', icon: 'locate' },
-  { id: 'new', icon: 'clock' },
-  { id: 'low', icon: 'down' },
-  { id: 'high', icon: 'up' },
-];
-const DAY_MS = 24 * 60 * 60 * 1000;
+/** Rows shown at first, and how many more «Vis flere» adds. */
+const PAGE = 8;
+/** «Fra X kr» in Filtre. */
+const PRICES = [300, 500, 1000];
+const REACHES: Reach[] = [0, 1, 2];
 
-const price = (l: Listing, unknown: number) => (l.price ? l.price.amountMinor : unknown);
-
-function sortList(list: Listing[], sort: Sort): Listing[] {
-  const s = [...list];
-  if (sort === 'near') s.sort((a, b) => (a.location.distanceKm ?? 999) - (b.location.distanceKm ?? 999));
-  if (sort === 'new') s.sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
-  if (sort === 'low') s.sort((a, b) => price(a, Number.MAX_SAFE_INTEGER) - price(b, Number.MAX_SAFE_INTEGER));
-  if (sort === 'high') s.sort((a, b) => price(b, -1) - price(a, -1));
-  return s;
-}
-
-/** Se alle oppdrag (design/screens/SeAlle.dc.html). Oppdrag only (rule 1). */
-/** `kind='offer'`: naboer who offer help («Tilbyr hjelp», 0076) instead of oppdrag. */
-export function SeeAllScreen({ initialCategory, kind = 'need' }: { initialCategory?: string; kind?: 'need' | 'offer' }) {
-  useCategoryCatalog(); // labels and colours follow the website's settings
+/**
+ * Se alle (design/2027/screens/SeAlle.dc.html): the hits of a search. The pill at the top opens the search
+ * in Søk; «Filtre» and the quick chips narrow it here. Each row has a «…» menu (save, share, hide, report),
+ * and «Lagre søk» keeps the whole search with a bell for new hits.
+ */
+export function SeeAllScreen({ start = EMPTY_SEARCH }: { start?: SearchSpec }) {
+  useCategoryCatalog(); // labels follow the website's settings
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const me = useCurrentUser();
-  const { municipality, municipalities, reach, setReach, setKommune, ready, town } = useLocationScope();
-  const offer = kind === 'offer';
-  const jobs = useListings({ type: offer ? 'SERVICE_OFFER' : 'TASK_REQUEST', municipalities }, 'NEWEST');
-  const [cat, setCat] = useState<CategoryId | null>(initialCategory ? categoryArtId(initialCategory) : null);
-  const [sort, setSort] = useState<Sort>('near');
-  const [menu, setMenu] = useState(false);
-  // The sort menu lives at the screen root so it sits above its tap-catcher on both platforms
-  // (zIndex only orders siblings – inside the list it was under the catcher and couldn't be tapped).
-  const sortBtn = useRef<View>(null);
-  // null until measured: the menu opens at once but stays invisible for that one frame
-  const [menuTop, setMenuTop] = useState<number | null>(null);
-  const openMenu = () => {
-    if (menu) return setMenu(false);
-    setMenuTop(null);
-    setMenu(true);
-    sortBtn.current?.measureInWindow?.((_x, y, _w, h) => setMenuTop(y + h + 6));
-  };
-  const [locOpen, setLocOpen] = useState(false);
-  const [openedAt] = useState(() => Date.now());
+  const youth = me.isYouth;
+  const scope = useLocationScope();
+  const [spec, setSpec] = useState<SearchSpec>(() => ({ ...start, kind: youth ? 'need' : start.kind }));
+  const [limit, setLimit] = useState(PAGE);
+  const [draft, setDraft] = useState<SearchSpec | null>(null);
+  const [menuFor, setMenuFor] = useState<Listing | null>(null);
+  const [mapOpen, setMapOpen] = useState(false);
+  // the same «Ikke vis meg dette» lists as Hjem, kept on the phone
+  const [hidden, toggleHidden, setHidden] = useLocalSet(HIDDEN_KEY);
+  const [hiddenCats, toggleHiddenCat, setHiddenCats] = useLocalSet(HIDDEN_CATS_KEY);
+  const savedIds = useSavedListingIds().data ?? [];
+  const toggleSaved = useToggleSavedListing();
 
-  const all = useMemo(() => (jobs.data ?? []).filter((l) => l.owner.id !== me.id), [jobs.data, me.id]);
-  const present = useMemo(() => {
+  const hits = useSearchResults(spec, { hiddenIds: hidden, hiddenCats });
+  // Filtre counts its own draft live: «Vis 12 oppdrag»
+  const draftHits = useSearchResults(draft ?? spec, { hiddenIds: hidden, hiddenCats });
+  const offer = hits.kind === 'offer';
+  const place = searchPlace(spec, scope);
+  const where = whereSummary(place.kommune, place.reach, spec.kommuner);
+  const save = useSaveSearch(spec, hits.kommuner, where);
+  const n = hits.results.length;
+  const shown = hits.results.slice(0, limit);
+
+  const set = (patch: Partial<SearchSpec>) => {
+    setSpec((s) => ({ ...s, ...patch }));
+    setLimit(PAGE);
+  };
+  // the number on «Filtre»: what the sheet changes from a fresh search (time sits on the quick chips)
+  const activeN =
+    spec.cats.length + (spec.minKr ? 1 : 0) + (spec.urgent ? 1 : 0) + (spec.sort !== 'near' ? 1 : 0) + (place.reach !== scope.reach ? 1 : 0) + (offer ? 1 : 0) + (spec.km ? 1 : 0);
+  const pillTitle = spec.cats.length === 1 ? categoryLabel(spec.cats[0]) : offer ? nb.treff.allOffer : nb.treff.allNeed;
+  const pillSub = where + (spec.when ? ` · ${whenSummary(spec.when, false)}` : '');
+  const hiddenN = hidden.length + hiddenCats.length;
+
+  const editSearch = () => {
+    const q = specToQuery(spec);
+    // back to the Søk this came from (with the search as it is now), or a new one
+    router.dismissTo(`/sok?edit=1${q ? `&${q}` : ''}`);
+  };
+  const quick: { label: string; on: boolean; pick: () => void }[] = [
+    { label: nb.treff.quick.urgent, on: spec.urgent, pick: () => set({ urgent: !spec.urgent }) },
+    { label: nb.treff.quick.today, on: spec.when === 'TODAY', pick: () => set({ when: spec.when === 'TODAY' ? null : 'TODAY' }) },
+    { label: nb.treff.quick.weekend, on: spec.when === 'WEEKEND', pick: () => set({ when: spec.when === 'WEEKEND' ? null : 'WEEKEND' }) },
+    { label: nb.treff.quick.afterWork, on: spec.afterWork, pick: () => set({ afterWork: !spec.afterWork }) },
+  ];
+  // oppdrag only: a youth account never sees «Haster» on offers, and offers are never urgent anyway
+  const quickShown = offer ? quick.filter((c) => c.label !== nb.treff.quick.urgent) : quick;
+
+  // categories that have something for the kind chosen in the draft
+  const D = draft ?? spec;
+  const presentCats = useMemo(() => {
     const seen: CategoryId[] = [];
-    for (const l of all) {
+    for (const l of draftHits.anyCat) {
       const c = categoryArtId(l.category.slug);
       if (!seen.includes(c)) seen.push(c);
     }
+    for (const c of D.cats) if (!seen.includes(c)) seen.push(c);
     return seen;
-  }, [all]);
-  const items = useMemo(() => sortList(cat ? all.filter((l) => categoryArtId(l.category.slug) === cat) : all, sort), [all, cat, sort]);
-  // the line only means something while the list runs newest first; without distances «Nærmest» does
-  const loading = jobs.isLoading || !ready;
-  // the spinner only while pulling: a background refetch drew it over the screen on Android (2026-11-18)
-  const pull = usePullRefresh();
+  }, [draftHits.anyCat, D.cats]);
+  const setD = (patch: Partial<SearchSpec>) => setDraft((d) => ({ ...(d ?? spec), ...patch }));
+  const dn = draftHits.results.length;
+  const dPlace = searchPlace(D, scope);
 
-  const applyLocation = (k: string, r: Reach, place?: string) => {
-    setLocOpen(false);
-    setKommune(k, place);
-    setReach(r);
-    toast.success(nb.oppdrag.showing(nb.oppdrag.reach[r].name, k), { icon: 'pin' });
-  };
+  const top = (
+    <View style={[styles.top, { paddingTop: insets.top + safeTopExtra + 8 }]}>
+      <IconButton icon="back" variant="ghost" accessibilityLabel={nb.treff.back} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
+      <Pressable accessibilityRole="button" accessibilityLabel={nb.treff.pillA11y(pillTitle, pillSub)} onPress={editSearch} style={[styles.pill, shadow.sh1]}>
+        <Icon name="search" size={20} color={colors.ink} />
+        <View style={styles.pillText}>
+          <Text style={styles.pillTitle} numberOfLines={1}>
+            {pillTitle}
+          </Text>
+          <Text style={styles.pillSub} numberOfLines={1}>
+            {pillSub}
+          </Text>
+        </View>
+      </Pressable>
+      <IconButton icon="map" variant="ghost" accessibilityLabel={nb.treff.map} onPress={() => setMapOpen(true)} />
+    </View>
+  );
 
   return (
     <View style={styles.flex}>
-      <ListScreen
-        data={loading || jobs.isError ? [] : items}
-        keyExtractor={(l) => l.id}
-        resetKey={`${cat ?? ''}|${sort}`}
-        header={
-          <SubHeader
-            title={offer ? nb.offer.seeAllTitle : nb.seAlle.title}
-            onBack={() => (router.canGoBack() ? router.back() : router.replace('/'))}
-            right={<IconButton icon="search" iconSize={18} accessibilityLabel={nb.seAlle.search} onPress={() => router.push('/sok')} />}
-          />
-        }
-        refreshControl={pullRefreshControl(pull)}
-        listHeader={
-          <View style={styles.headerCell}>
-            <View style={styles.locline}>
-              <View style={styles.row8}>
-                <Icon name="pin" size={16} color={colors.faint} />
-                <Text style={[text.bodySemi, styles.locText]} numberOfLines={1}>
-                  {municipality ? `${townLabel(town, municipality)} · ${nb.oppdrag.reach[reach].name}` : nb.oppdrag.reach[2].name}
-                </Text>
-              </View>
-              <TextLink label={nb.seAlle.change} icon={null} onPress={() => setLocOpen(true)} />
-            </View>
-
-            <ChipRow style={styles.chips}>
-              <Chip label={nb.seAlle.all} icon="annet" selected={cat === null} onPress={() => setCat(null)} />
-              {present.map((c) => (
-                <Chip key={c} label={categoryLabel(c)} category={c} selected={cat === c} onPress={() => setCat(c)} />
-              ))}
-            </ChipRow>
-
-            <View style={styles.countRow}>
-              <View style={styles.gap3}>
-                {/* No count while loading or on error – "0 oppdrag" would be wrong. */}
-                {!loading && !jobs.isError ? <Text style={[text.h3, { fontSize: 19 }]}>{(offer ? nb.seAlle.offerCount : nb.seAlle.count)(items.length)}</Text> : null}
-                <Text style={text.meta}>{nb.seAlle.sub(cat ? categoryLabel(cat) : null, nb.seAlle.sorts[sort])}</Text>
-              </View>
-              <Pressable
-                ref={sortBtn}
-                accessibilityRole="button"
-                accessibilityState={{ expanded: menu }}
-                onPress={openMenu}
-                style={styles.sortbtn}
-              >
-                <Icon name="sliders" size={16} color={colors.mute} />
-                <Text style={[text.segment, { fontSize: 13.5 }]}>{nb.seAlle.sorts[sort]}</Text>
-                <Icon name="down" size={16} color={colors.mute} />
-              </Pressable>
-            </View>
-
-          </View>
-        }
-        empty={
-          <View style={styles.list}>
-            {loading ? (
-              <View style={styles.bleed}>
-                <ListingListSkeleton count={4} />
-              </View>
-            ) : jobs.isError ? (
-              <View style={styles.errorBox}>
-                <ErrorState onRetry={() => void jobs.refetch()} retrying={jobs.isFetching} />
-              </View>
-            ) : items.length === 0 ? (
-              <ScaleIn style={styles.empty}>
-                <View style={styles.emptyIcon}>
-                  <Icon name="clip" size={24} color={colors.limeDeep} />
+      <Screen scroll spacer="nav" header={top}>
+        <ChipRow style={styles.mt14}>
+          <Chip
+            label={nb.treff.filters}
+            icon="sliders"
+            selected={activeN > 0}
+            accessibilityLabel={nb.treff.filtersA11y(activeN)}
+            onPress={() => setDraft(spec)}
+            trailing={
+              activeN ? (
+                <View style={styles.fn}>
+                  <Text style={styles.fnText}>{activeN}</Text>
                 </View>
-                <Text style={[text.label, { fontSize: 15.5, textAlign: 'center' }]}>
-                  {offer ? (cat ? nb.seAlle.offerEmptyTitle : nb.seAlle.offerEmptyAll) : cat ? nb.seAlle.emptyTitle : nb.seAlle.emptyAll}
-                </Text>
-                <Text style={[text.meta, { textAlign: 'center' }]}>{nb.seAlle.emptyBody}</Text>
-                {cat ? (
-                  <Button label={nb.seAlle.showAllCats} variant="white" size="sm" block={false} align="center" onPress={() => setCat(null)} />
-                ) : (
-                  <Button label={nb.oppdrag.widen} variant="white" size="sm" block={false} align="center" onPress={() => setLocOpen(true)} />
-                )}
-              </ScaleIn>
-            ) : null}
+              ) : undefined
+            }
+          />
+          {quickShown.map((c) => (
+            <Chip key={c.label} label={c.label} selected={c.on} onPress={c.pick} />
+          ))}
+        </ChipRow>
+
+        {hits.loading ? (
+          <View style={[styles.px, styles.mt28]} testID="seeall-loading">
+            <Skeleton width={150} height={30} />
+            <View style={[styles.bleed, styles.mt22]}>
+              <ListingListSkeleton count={4} />
             </View>
-        }
-        renderItem={({ item: l, index: i }) => (
-          // only the first screenful fades in; later pages appear at once
-          <FadeUp delay={i < 10 ? (i + 1) * 50 : 0} style={styles.px}>
-            <OppdragCard listing={l} statusBadge={undefined} showVerified={false} isNew={Date.parse(l.createdAt) >= openedAt - DAY_MS} />
+          </View>
+        ) : hits.isError ? (
+          <View style={styles.errorBox}>
+            <ErrorState body={nb.treff.errorBody} onRetry={hits.refetch} retrying={hits.isFetching} />
+          </View>
+        ) : (
+          <FadeUp>
+            <View style={[styles.px, styles.countRow]}>
+              <View style={styles.flex}>
+                <Text style={text.h1} accessibilityRole="header">
+                  {n === 0 ? nb.treff.none : nb.sokeside.unit(n, offer)}
+                </Text>
+                {n ? (
+                  // a typo found nothing, so these are loose matches – say so (0110)
+                  <Text style={[text.meta, styles.mt6]}>{hits.usedFuzzy ? nb.op.search.fuzzy(hits.term) : nb.treff.sortLine[spec.sort]}</Text>
+                ) : null}
+              </View>
+              {n ? (
+                <Button
+                  label={save.isSaved ? nb.treff.savedSearch : nb.treff.saveSearch}
+                  icon="bookmark"
+                  variant={save.isSaved ? 'ink' : 'white'}
+                  size="sm"
+                  block={false}
+                  onPress={save.toggle}
+                />
+              ) : null}
+            </View>
+            {hiddenN ? (
+              <View style={[styles.px, styles.mt4]}>
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => {
+                    setHidden([]);
+                    setHiddenCats([]);
+                  }}
+                  style={styles.more}
+                >
+                  <Text style={text.more}>{nb.treff.hidden(hiddenN)}</Text>
+                </Pressable>
+              </View>
+            ) : null}
+
+            {n ? (
+              <View style={[styles.px, styles.mt18]}>
+                <ListGroup>
+                  {shown.map((l, i) =>
+                    l.type === 'SERVICE_OFFER' ? (
+                      <HomeOfferRow key={l.id} listing={l} divider={i > 0} onMore={setMenuFor} />
+                    ) : (
+                      <HomeTaskRow key={l.id} listing={l} divider={i > 0} onMore={setMenuFor} />
+                    ),
+                  )}
+                </ListGroup>
+              </View>
+            ) : (
+              <View style={styles.empty} testID="seeall-empty">
+                <View style={[styles.ei, shadow.sh1]}>
+                  <Icon name="search" size={26} color={colors.ink} />
+                </View>
+                <Text style={[text.meta, styles.center]}>{nb.treff.emptyBody}</Text>
+                <View style={styles.emptyBtns}>
+                  <Button
+                    label={nb.treff.clearFilters}
+                    variant="ink"
+                    size="sm"
+                    block={false}
+                    onPress={() => set({ cats: [], minKr: 0, urgent: false, when: null, afterWork: false, sort: 'near', km: undefined })}
+                  />
+                  {place.reach < 2 && !spec.kommuner ? (
+                    <Button label={nb.treff.widen} variant="white" size="sm" block={false} onPress={() => set({ reach: 2, kommune: place.kommune })} />
+                  ) : null}
+                </View>
+                {youth ? null : (
+                  <Pressable accessibilityRole="link" onPress={() => safePush(offer ? '/legg-ut/tilbyr' : '/legg-ut')} style={styles.tlink}>
+                    <Text style={text.link}>{nb.treff.postSelf}</Text>
+                  </Pressable>
+                )}
+              </View>
+            )}
+
+            {n > limit ? (
+              <View style={[styles.px, styles.mt16]}>
+                <Button label={nb.treff.more} variant="white" onPress={() => setLimit((x) => x + PAGE)} />
+              </View>
+            ) : null}
+            <View style={[styles.px, styles.mt22]}>
+              <PaymentNote />
+            </View>
           </FadeUp>
         )}
-        listFooter={
-          <View style={styles.px}>
-            <PaymentNote style={styles.note} />
-            <View style={styles.bottom} />
+      </Screen>
+
+      <CardMenuSheet
+        listing={menuFor}
+        saved={!!menuFor && savedIds.includes(menuFor.id)}
+        onClose={() => setMenuFor(null)}
+        onSave={() => {
+          if (!menuFor) return;
+          const id = menuFor.id;
+          const was = savedIds.includes(id);
+          toggleSaved.mutate(id);
+          setMenuFor(null);
+          if (was) toast.success(nb.treff.unsaved, { icon: 'x' });
+          else toast.success(nb.treff.saved, { icon: 'heart', action: { label: nb.op.menu.undo, onPress: () => toggleSaved.mutate(id) } });
+        }}
+        onShare={() => {
+          if (menuFor) void shareListing(menuFor.id, menuFor.title);
+          setMenuFor(null);
+        }}
+        onHide={() => {
+          if (!menuFor) return;
+          const id = menuFor.id;
+          toggleHidden(id);
+          setMenuFor(null);
+          toast.success(nb.treff.hiddenOne, { icon: 'eyeoff', action: { label: nb.op.menu.undo, onPress: () => toggleHidden(id) } });
+        }}
+        onHideCat={() => {
+          if (!menuFor) return;
+          const slug = menuFor.category.slug;
+          toggleHiddenCat(slug);
+          setMenuFor(null);
+          toast.success(nb.treff.hiddenCat(categoryLabel(categoryArtId(slug))), { icon: 'ban', action: { label: nb.op.menu.undo, onPress: () => toggleHiddenCat(slug) } });
+        }}
+        onReport={() => {
+          if (menuFor) safePush(`/rapporter?listing=${menuFor.id}`);
+          setMenuFor(null);
+        }}
+      />
+
+      <Sheet
+        visible={!!draft}
+        onClose={() => setDraft(null)}
+        title={nb.treff.filters}
+        titleSize="h2"
+        scroll
+        heightRatio={0.9}
+        footer={
+          <View style={styles.sheetFoot}>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => setDraft({ ...spec, kind: 'need', sort: 'near', cats: [], reach: undefined, kommune: undefined, kommuner: spec.kommuner, minKr: 0, urgent: false, when: null, afterWork: false, km: undefined })}
+              style={styles.tlink}
+            >
+              <Text style={text.link}>{nb.sokeside.reset}</Text>
+            </Pressable>
+            <Button
+              label={nb.sokeside.show(dn, D.kind === 'offer' && !youth)}
+              variant="ink"
+              size="lg"
+              disabled={dn === 0 || draftHits.loading}
+              onPress={() => {
+                if (!draft) return;
+                setSpec(draft);
+                setLimit(PAGE);
+                setDraft(null);
+              }}
+              style={styles.flex}
+            />
           </View>
         }
-      />
-
-      {menu ? (
-        <Pressable accessibilityRole="button" accessibilityLabel={nb.seAlle.closeMenu} style={styles.mscrim} onPress={() => setMenu(false)} />
-      ) : null}
-      {/* the menu is a sibling of the tap-catcher (above it), placed under the sort button */}
-      {menu ? (
-        <ScaleIn style={[styles.menu, shadow.large, menuTop == null ? styles.hidden : { top: menuTop }]}>
-          <View accessibilityRole="menu">
-            <Text style={[text.eyebrow, styles.menuHead]}>{nb.seAlle.sortBy}</Text>
-            {SORTS.map((s) => {
-              const on = sort === s.id;
-              return (
-                <Pressable
-                  key={s.id}
-                  accessibilityRole="menuitem"
-                  accessibilityState={{ checked: on }}
-                  onPress={() => {
-                    setSort(s.id);
-                    setMenu(false);
-                  }}
-                  style={[styles.menuItem, on && styles.menuOn]}
-                >
-                  <Icon name={s.icon} size={18} color={colors.faint} />
-                  <Text style={[text.bodySemi, styles.flex, { fontSize: 14.5 }]}>{nb.seAlle.sorts[s.id]}</Text>
-                  {on ? <Icon name="check" size={18} color={colors.ink} /> : null}
-                </Pressable>
-              );
-            })}
+      >
+        {youth ? null : (
+          <>
+            <Text style={[styles.lab, styles.labFirst]}>{nb.treff.show}</Text>
+            <Segmented
+              accessibilityLabel={nb.treff.show}
+              value={D.kind}
+              onChange={(kind) => setD({ kind, cats: [] })}
+              options={[
+                { value: 'need', label: nb.sokeside.need },
+                { value: 'offer', label: nb.sokeside.offer },
+              ]}
+            />
+          </>
+        )}
+        <Text style={[styles.lab, youth && styles.labFirst]}>{nb.treff.sort}</Text>
+        <View style={styles.wrap} accessibilityRole="radiogroup" accessibilityLabel={nb.treff.sort}>
+          {SEARCH_SORTS.map((s) => (
+            <Chip key={s} label={nb.treff.sorts[s]} selected={D.sort === s} onPress={() => setD({ sort: s })} />
+          ))}
+        </View>
+        {presentCats.length ? (
+          <>
+            <Text style={styles.lab}>{nb.treff.category}</Text>
+            <View style={styles.wrap}>
+              {presentCats.map((c) => {
+                const on = D.cats.includes(c);
+                return <Chip key={c} label={categoryLabel(c)} selected={on} onPress={() => setD({ cats: on ? D.cats.filter((x) => x !== c) : [...D.cats, c] })} />;
+              })}
+            </View>
+          </>
+        ) : null}
+        <Text style={styles.lab}>{nb.treff.reach}</Text>
+        <View style={styles.gap8} accessibilityRole="radiogroup" accessibilityLabel={nb.treff.reach}>
+          {REACHES.map((r) => {
+            const on = !D.kommuner && dPlace.reach === r;
+            const who = dPlace.kommune ?? '';
+            const x = nb.oppdrag.reach[r];
+            return (
+              <OptionCard key={r} selected={on} onPress={() => setD({ reach: r, kommune: dPlace.kommune, kommuner: undefined })} accessibilityLabel={x.name}>
+                <View style={styles.flex}>
+                  <Text style={text.optionName}>{x.name}</Text>
+                  <Text style={text.meta}>{x.desc(r === 0 && who ? kommuneGroupNames(who) : who || nb.oppdrag.yourKommune)}</Text>
+                </View>
+                <Radio selected={on} />
+              </OptionCard>
+            );
+          })}
+        </View>
+        <Text style={styles.lab}>{nb.treff.price}</Text>
+        <View style={styles.wrap}>
+          {PRICES.map((kr) => (
+            <Chip key={kr} label={nb.treff.priceFrom(kr)} selected={D.minKr === kr} onPress={() => setD({ minKr: D.minKr === kr ? 0 : kr })} />
+          ))}
+        </View>
+        {D.kind === 'need' || youth ? (
+          <View style={styles.toggleRow}>
+            <Text style={[text.rowTitle, styles.flex]}>{nb.treff.urgentOnly}</Text>
+            <Toggle value={D.urgent} onValueChange={(urgent) => setD({ urgent })} accessibilityLabel={nb.treff.urgentOnly} />
           </View>
-        </ScaleIn>
-      ) : null}
+        ) : null}
+      </Sheet>
 
-      <LocationSheet
-        visible={locOpen}
-        onClose={() => setLocOpen(false)}
-        kommune={municipality}
-        reach={reach}
-        onApply={applyLocation}
-      />
+      {/* In its own full-screen layer, like Hjem: the tab bar must not lie over the map */}
+      <Modal visible={mapOpen} animationType="fade" statusBarTranslucent navigationBarTranslucent onRequestClose={() => setMapOpen(false)}>
+        {mapOpen ? <ListingsMap listings={hits.results} onClose={() => setMapOpen(false)} /> : null}
+      </Modal>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  // the sort menu hangs below the header cell: keep it above the rows
-  headerCell: { zIndex: 10, elevation: 10 },
+  flex: { flex: 1, minWidth: 0 },
+  center: { textAlign: 'center' },
   px: { paddingHorizontal: screenPadding },
-  flex: { flex: 1 },
-  gap3: { gap: 3, flexShrink: 1 },
-  row8: { flexDirection: 'row', alignItems: 'center', gap: 8, flexShrink: 1 },
-  locline: {
-    marginTop: 14,
-    paddingHorizontal: screenPadding,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 12, // a cut place name ran straight into «Endre» with large text (2026-11-18)
-  },
-  locText: { fontSize: 13.5, color: colors.ink2, flexShrink: 1 },
-  chips: { marginTop: 6 },
-  countRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: screenPadding,
-    marginTop: 14,
-    marginBottom: 12,
-    zIndex: 21,
-  },
-  sortbtn: {
-    height: 40,
-    paddingLeft: 14,
-    paddingRight: 12,
-    borderRadius: radius.pill,
-    borderWidth: 1,
-    borderColor: colors.line,
-    backgroundColor: colors.white,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  menu: {
-    position: 'absolute',
-    right: screenPadding,
-    width: 228,
-    backgroundColor: colors.white,
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: colors.line2,
-    padding: 6,
-    zIndex: 21,
-  },
-  menuHead: { paddingTop: 10, paddingHorizontal: 12, paddingBottom: 6 },
-  menuItem: { minHeight: 46, borderRadius: 14, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12 },
-  menuOn: { backgroundColor: colors.bg },
-  mscrim: { ...StyleSheet.absoluteFill, zIndex: 20 },
-  hidden: { opacity: 0 },
-  list: { paddingHorizontal: screenPadding, gap: 12 },
   bleed: { marginHorizontal: -screenPadding },
-  errorBox: { height: 380 },
-  empty: {
-    borderWidth: 1.5,
-    borderStyle: 'dashed',
-    borderColor: colors.dashed,
-    borderRadius: radius.option,
-    paddingVertical: 26,
-    paddingHorizontal: 22,
+  mt4: { marginTop: 4 },
+  mt6: { marginTop: 6 },
+  mt14: { marginTop: 14 },
+  mt16: { marginTop: 16 },
+  mt18: { marginTop: 18 },
+  mt22: { marginTop: 22 },
+  mt28: { marginTop: 28 },
+  gap8: { gap: 8 },
+  top: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12 },
+  pill: {
+    flex: 1,
+    minWidth: 0,
+    height: 52,
+    borderRadius: radius.pill,
+    backgroundColor: colors.card,
+    flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: 12,
+    paddingHorizontal: 16,
   },
-  emptyIcon: { width: 56, height: 56, borderRadius: 28, backgroundColor: colors.limeTint, alignItems: 'center', justifyContent: 'center' },
-  note: { justifyContent: 'center', marginTop: 8 },
-  bottom: { height: 60 },
+  pillText: { flex: 1, minWidth: 0, gap: 3 },
+  pillTitle: { ...text.label, fontSize: 15, lineHeight: 17.25 },
+  pillSub: { ...text.meta, fontSize: 12.5, lineHeight: 15 },
+  fn: { minWidth: 20, height: 20, paddingHorizontal: 6, borderRadius: 10, backgroundColor: colors.lime, alignItems: 'center', justifyContent: 'center' },
+  fnText: { ...text.label, fontSize: 11.5, lineHeight: 20, color: colors.ink },
+  countRow: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: 12, marginTop: 26 },
+  more: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' },
+  errorBox: { height: 420 },
+  empty: { alignItems: 'center', gap: 10, paddingTop: 36, paddingHorizontal: 32 },
+  ei: { width: 64, height: 64, borderRadius: 32, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center', marginBottom: 8 },
+  emptyBtns: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center', marginTop: 8 },
+  tlink: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 4 },
+  sheetFoot: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  lab: { ...text.label, marginTop: 24, marginBottom: 10 },
+  labFirst: { marginTop: 12 },
+  wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  toggleRow: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingTop: 12, marginTop: 12 },
 });

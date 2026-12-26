@@ -105,7 +105,8 @@ describe('Haster nå', () => {
     expect(within(rail).getByText('Haster')).toBeTruthy();
     expect(screen.getAllByText(oldest.title)).toHaveLength(1);
     await fireEvent.press(within(rail).getByText('Se alle'));
-    expect(router.push).toHaveBeenCalledWith('/sok?urgent=1');
+    // 2027: the hits live in Se alle
+    expect(router.push).toHaveBeenCalledWith('/oppdrag-liste?urgent=1');
   });
 
   test('an expired haste is an ordinary oppdrag again, and the rail is gone', async () => {

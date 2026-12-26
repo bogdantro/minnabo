@@ -12,11 +12,12 @@ import { formatHourly, formatPrice } from '@/domain/price';
 import { isOffer } from '@/domain/offer';
 import { categoryArtId, categoryLabel } from '@/domain/categories';
 import { attendanceOf } from '@/domain/noShow';
+import { isUrgent } from '@/domain/urgent';
 import { formatTime } from '@/lib/datetime';
 import { safePush } from '@/lib/nav';
 import { toast } from '@/lib/toast';
 import { colors, fonts, shadow } from '@/theme/theme';
-import { Avatar, HeartButton, Icon, ListingRow, PhotoSlot, Tile } from '@/components/ui';
+import { Avatar, HeartButton, Icon, IconButton, ListingRow, PhotoSlot, StatusTag, Tile } from '@/components/ui';
 import { listingPlace, listingSchedule } from '../OppdragCard';
 
 // ------------------------------------------------------------------
@@ -206,8 +207,13 @@ export function ForMeCard({ count }: { count: number }) {
 // ------------------------------------------------------------------
 
 /** «Nye i nærheten»: 72 px photo (or category tile), area · when, price and heart. Hold for the card menu. */
-export function HomeTaskRow({ listing, divider, onMenu }: { listing: Listing; divider?: boolean; onMenu?: (l: Listing) => void }) {
+/**
+ * `onMore`: Se alle 2027 – a «…» button at the price line instead of the heart, with «Haster» and a red heart
+ * (when saved) after the price.
+ */
+export function HomeTaskRow({ listing, divider, onMenu, onMore }: { listing: Listing; divider?: boolean; onMenu?: (l: Listing) => void; onMore?: (l: Listing) => void }) {
   const [saved, onToggle] = useHomeSave(listing.id);
+  const urgent = isUrgent(listing);
   return (
     <ListingRow
       large
@@ -220,15 +226,18 @@ export function HomeTaskRow({ listing, divider, onMenu }: { listing: Listing; di
       photoCount={listing.images.length > 1 ? listing.images.length : undefined}
       saved={saved}
       onToggleSave={onToggle}
-      accessibilityLabel={`${listing.title}, ${homeMeta(listing)}, ${homePrice(listing)}`}
+      priceExtra={onMore ? <ResultFacts urgent={urgent} saved={saved} /> : undefined}
+      onMore={onMore ? () => onMore(listing) : undefined}
+      moreLabel={nb.treff.menuA11y(listing.title)}
+      accessibilityLabel={[listing.title, onMore && urgent ? nb.treff.urgentTag : '', homeMeta(listing), homePrice(listing)].filter(Boolean).join(', ')}
       onPress={() => safePush(`/oppdrag/${listing.id}`)}
-      onLongPress={onMenu ? () => onMenu(listing) : undefined}
+      onLongPress={onMenu ? () => onMenu(listing) : onMore ? () => onMore(listing) : undefined}
     />
   );
 }
 
 /** «Naboer som kan hjelpe»: the helper's avatar, what they offer, price, rating and up to three photos. */
-export function HomeOfferRow({ listing, divider, onMenu }: { listing: Listing; divider?: boolean; onMenu?: (l: Listing) => void }) {
+export function HomeOfferRow({ listing, divider, onMenu, onMore }: { listing: Listing; divider?: boolean; onMenu?: (l: Listing) => void; onMore?: (l: Listing) => void }) {
   const [saved, onToggle] = useHomeSave(listing.id);
   const o = listing.owner;
   const rating = o.rating?.count ? o.rating.average.toLocaleString('nb-NO', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : null;
@@ -244,7 +253,7 @@ export function HomeOfferRow({ listing, divider, onMenu }: { listing: Listing; d
         accessibilityRole="button"
         accessibilityLabel={`${listing.title}, ${meta}, ${homePrice(listing)}${rating ? `, ${rating} ${nb.hjem.stars}` : ''}`}
         onPress={open}
-        onLongPress={onMenu ? () => onMenu(listing) : undefined}
+        onLongPress={onMenu ? () => onMenu(listing) : onMore ? () => onMore(listing) : undefined}
         style={({ pressed }) => [styles.offer, pressed && styles.pressedRow]}
       >
         <Avatar initials={o.initials} uri={o.avatarUrl} seed={o.id} size={48} verified={o.verifications.some((v) => v.verified)} />
@@ -263,6 +272,7 @@ export function HomeOfferRow({ listing, divider, onMenu }: { listing: Listing; d
                 <Text style={styles.starsText}>{rating}</Text>
               </View>
             ) : null}
+            {onMore ? <ResultFacts urgent={false} saved={saved} /> : null}
           </View>
           {photos.length ? (
             <View style={styles.strip} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
@@ -274,8 +284,30 @@ export function HomeOfferRow({ listing, divider, onMenu }: { listing: Listing; d
         </View>
       </Pressable>
       {/* 16 px row padding, then the price line; the 44 px heart is centred on its 24 px height */}
-      <HeartButton saved={saved} onPress={onToggle} style={[styles.heart, { top: 16 + lpY - 10 }]} />
+      {onMore ? (
+        <IconButton
+          icon="more"
+          iconSize={20}
+          iconColor={colors.mute}
+          variant="ghost"
+          accessibilityLabel={nb.treff.menuA11y(listing.title)}
+          onPress={() => onMore(listing)}
+          style={[styles.heart, { top: 16 + lpY - 10 }]}
+        />
+      ) : (
+        <HeartButton saved={saved} onPress={onToggle} style={[styles.heart, { top: 16 + lpY - 10 }]} />
+      )}
     </View>
+  );
+}
+
+/** After the price in Se alle: «● Haster» and a red heart when it's saved (the heart itself is in the «…» menu). */
+function ResultFacts({ urgent, saved }: { urgent: boolean; saved: boolean }) {
+  return (
+    <>
+      {urgent ? <StatusTag label={nb.treff.urgentTag} tone="urgent" /> : null}
+      {saved ? <Icon name="heart" size={14} color={colors.red} filled /> : null}
+    </>
   );
 }
 

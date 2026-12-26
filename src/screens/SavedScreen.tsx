@@ -5,6 +5,7 @@ import { useQueries } from '@tanstack/react-query';
 import Animated, { LinearTransition, ZoomOut } from 'react-native-reanimated';
 import type { Listing } from '@/domain/types';
 import type { SavedSearchRecord } from '@/api/ApiClient';
+import { savedToHref } from '@/domain/search';
 import { apiClient } from '@/api/client';
 import {
   listingKeys,
@@ -269,20 +270,7 @@ function SearchCard({ search: s }: { search: SavedSearchRecord }) {
   };
   const run = () => {
     markRun.mutate(s.id);
-    const params = new URLSearchParams();
-    const f = s.filter;
-    if (f.query) params.set('q', f.query);
-    if (f.categorySlugs?.length) params.set('cats', f.categorySlugs.join(','));
-    else if (f.categorySlug && f.categorySlug !== 'alle') params.set('category', f.categorySlug);
-    if (typeof f.maxDistanceKm === 'number') params.set('km', String(f.maxDistanceKm));
-    if (s.sort && s.sort !== 'RELEVANCE') params.set('sort', s.sort);
-    if (f.municipalities?.length) params.set('kommuner', f.municipalities.join(','));
-    if (f.type) params.set('kind', f.type);
-    if (f.when) params.set('when', f.when);
-    if (f.minBudgetKr) params.set('min', String(f.minBudgetKr));
-    if (f.urgentOnly) params.set('urgent', '1');
-    const qs = params.toString();
-    safePush(qs ? `/sok?${qs}` : '/sok');
+    safePush(savedToHref(s));
   };
 
   return (

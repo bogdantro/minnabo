@@ -12,6 +12,7 @@ import nb from '@/i18n/nb';
 import { Icon, type IconName } from './Icon';
 import { Image } from './Image';
 import { CountBadge } from './Badges';
+import { IconButton } from './IconButton';
 
 // ------------------------------------------------------------------
 // `.th` – neutral tile with one icon (category, shortcut, row icon)
@@ -166,6 +167,11 @@ export type ListingRowProps = {
   right?: ReactNode;
   saved?: boolean;
   onToggleSave?: () => void;
+  /** Large rows: quiet facts after the price («Haster», a red heart when saved) – Se alle 2027. */
+  priceExtra?: ReactNode;
+  /** A «…» button at the price line instead of the heart (Se alle 2027); `moreLabel` names it. */
+  onMore?: () => void;
+  moreLabel?: string;
   onPress?: () => void;
   onLongPress?: () => void;
   /** Read by screen readers for the whole row; defaults to the title. */
@@ -189,6 +195,9 @@ export function ListingRow({
   right,
   saved,
   onToggleSave,
+  priceExtra,
+  onMore,
+  moreLabel,
   onPress,
   onLongPress,
   accessibilityLabel,
@@ -198,7 +207,12 @@ export function ListingRow({
 }: ListingRowProps) {
   // The heart is a sibling of the row's button, never inside it: on the web both are <button>s,
   // and a button inside a button is invalid HTML (the browser may even pull them apart).
-  const heart = onToggleSave && !right ? <HeartButton saved={!!saved} onPress={onToggleSave} style={large ? styles.heartLarge : styles.heartSmall} /> : null;
+  const heart =
+    onMore && large ? (
+      <IconButton icon="more" iconSize={20} iconColor={colors.mute} variant="ghost" accessibilityLabel={moreLabel ?? title} onPress={onMore} style={styles.moreLarge} />
+    ) : onToggleSave && !right ? (
+      <HeartButton saved={!!saved} onPress={onToggleSave} style={large ? styles.heartLarge : styles.heartSmall} />
+    ) : null;
   return (
     <View style={[styles.liWrap, divider && styles.divider, style]} testID={testID}>
       <Pressable
@@ -225,7 +239,10 @@ export function ListingRow({
           {tag}
           {large ? (
             <View style={styles.lp}>
-              {price ? <Text style={styles.lpText}>{price}</Text> : <View />}
+              <View style={styles.lpLeft}>
+                {price ? <Text style={styles.lpText}>{price}</Text> : null}
+                {priceExtra}
+              </View>
               {right ?? (heart ? <View style={styles.heartSpace} /> : null)}
             </View>
           ) : price ? (
@@ -325,6 +342,8 @@ const styles = StyleSheet.create({
   heartLarge: { position: 'absolute', right: 6, bottom: 4 },
   heartSmall: { position: 'absolute', right: 6, top: 6 },
   heartSpace: { width: 34, height: 24 },
+  moreLarge: { position: 'absolute', right: 6, bottom: 4 },
+  lpLeft: { flexDirection: 'row', alignItems: 'center', gap: 10, flexShrink: 1, minWidth: 0 },
   liWrap: { backgroundColor: colors.white },
   li: { flexDirection: 'row', alignItems: 'flex-start', gap: 14, padding: 16 },
   liRoomRight: { paddingRight: 64 },

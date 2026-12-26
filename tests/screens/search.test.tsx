@@ -1,114 +1,121 @@
 import { screen, waitFor, fireEvent } from '@testing-library/react-native';
+import { router } from 'expo-router';
 import { SearchScreen } from '@/screens/SearchScreen';
 import { apiClient } from '@/api/client';
+import { specFromParams } from '@/domain/search';
+import { savedSearchStore } from '@mocks/data/savedSearchStore';
 import { renderWithProviders } from '../testUtils';
 
-// the field by its label: the hint is our own text now (Android wrapped the native one, 2026-11-18)
-const PH = 'Søk etter oppdrag og naboer som tilbyr hjelp';
+const settle = (ms = 500) => new Promise((r) => setTimeout(r, ms));
+const lastPush = () => (router.push as jest.Mock).mock.calls.at(-1)?.[0] as string;
+const params = () => new URLSearchParams(lastPush().split('?')[1] ?? '');
 
-test('shows an empty state for a query with no matches', async () => {
+beforeEach(() => (router.push as jest.Mock).mockClear());
+
+test('a word with no hits says so, offers other words and «Legg ut oppdrag»', async () => {
   await renderWithProviders(<SearchScreen />);
-  fireEvent.changeText(screen.getByLabelText(PH), 'xyzzy');
-  await waitFor(() => expect(screen.getByText('Ingen treff på «xyzzy»')).toBeTruthy());
-  // 0110: the button starts Legg ut with what was searched for
-  expect(screen.getByText('Legg ut et oppdrag om «xyzzy»')).toBeTruthy();
+  await fireEvent.changeText(screen.getByLabelText('Søk'), 'xyzzy');
+  expect(await screen.findByText('Ingen treff på «xyzzy»', {}, { timeout: 4000 })).toBeTruthy();
+  expect(screen.getByText('Prøv et annet ord.')).toBeTruthy();
+  expect(screen.getByText('Datahjelp')).toBeTruthy();
+  await fireEvent.press(screen.getByText('Legg ut oppdrag'));
+  expect(lastPush()).toBe('/legg-ut?tittel=xyzzy');
+  // nothing to show, so the main button can't open Se alle
+  expect(screen.getAllByText('Ingen treff').length).toBeGreaterThan(0);
 });
 
-test('a search finds both oppdrag and «Tilbyr hjelp» (asked 2026-11-06)', async () => {
+test('typing suggests the words with a count, and «Vis N oppdrag» opens Se alle with the search', async () => {
   await renderWithProviders(<SearchScreen />);
-  fireEvent.changeText(screen.getByLabelText(PH), 'plen');
-  await waitFor(() => expect(screen.getByText('Klippe plen')).toBeTruthy());
-  expect(screen.getByText('Jeg kan klippe plenen din')).toBeTruthy();
+  await fireEvent.changeText(screen.getByLabelText('Søk'), 'plen');
+  expect(await screen.findByText('«plen»', {}, { timeout: 4000 })).toBeTruthy();
+  const go = await screen.findByText(/^Vis \d+ oppdrag$/);
+  await fireEvent.press(go);
+  expect(lastPush().startsWith('/oppdrag-liste?')).toBe(true);
+  expect(params().get('q')).toBe('plen');
+  expect(params().get('type')).toBeNull();
 });
 
-test('the kind switch narrows a search to one kind of post', async () => {
+test('«Tilbyr hjelp» looks for naboer instead, and Se alle opens with them', async () => {
   await renderWithProviders(<SearchScreen />);
-  fireEvent.changeText(screen.getByLabelText(PH), 'plen');
-  await waitFor(() => expect(screen.getByText('Klippe plen')).toBeTruthy());
   await fireEvent.press(screen.getByRole('tab', { name: 'Tilbyr hjelp' }));
-  await waitFor(() => expect(screen.queryByText('Klippe plen')).toBeNull());
-  expect(screen.getByText('Jeg kan klippe plenen din')).toBeTruthy();
+  expect(screen.getByText('Søk etter hjelp')).toBeTruthy();
+  await fireEvent.changeText(screen.getByLabelText('Søk'), 'plen');
+  const go = await screen.findByText(/^Vis (1 nabo|\d+ naboer)$/, {}, { timeout: 4000 });
+  await fireEvent.press(go);
+  expect(params().get('type')).toBe('tilbud');
 });
 
-test('«Kart» fills the screen with a real map, and a tap on a circle lists that area', async () => {
+test('a category tile is chosen in one tap and «Fjern valg» clears it', async () => {
   await renderWithProviders(<SearchScreen />);
-  fireEvent.changeText(screen.getByLabelText(PH), 'plen');
-  await waitFor(() => expect(screen.getByText('Klippe plen')).toBeTruthy());
-  await fireEvent.press(screen.getByText('Vis på kart'));
-  const map = await screen.findByTestId('listings-map');
-  await fireEvent(map, 'layout', { nativeEvent: { layout: { width: 390, height: 800 } } });
-  expect(screen.getByText('Sirklene viser omtrentlig område, aldri en adresse.')).toBeTruthy();
-  expect(screen.getByText('© Kartverket')).toBeTruthy();
-  await fireEvent.press(screen.getAllByRole('button', { name: /oppføring/ })[0]);
-  expect(await screen.findByText('Vis alle')).toBeTruthy();
-  await fireEvent.press(screen.getByLabelText('Tilbake til listen'));
-  await waitFor(() => expect(screen.queryByTestId('listings-map')).toBeNull());
+  await settle();
+  await fireEvent.press(screen.getByRole('button', { name: 'Hage' }));
+  expect(screen.getByText('Fjern valg')).toBeTruthy();
+  await fireEvent.press(await screen.findByText(/^Vis \d+ oppdrag$/));
+  expect(params().get('cats')).toBe('hage');
+  await fireEvent.press(screen.getByText('Fjern valg'));
+  expect(screen.queryByText('Fjern valg')).toBeNull();
 });
 
-test('the filters have no «Kun verifiserte»: everyone is verified with Vipps', async () => {
+test('«Når» picks a day and «Etter jobb», and the row says what was chosen', async () => {
   await renderWithProviders(<SearchScreen />);
-  await fireEvent.press(screen.getByLabelText('Åpne filtre'));
-  expect(screen.queryByText('Kun verifiserte')).toBeNull();
+  await fireEvent.press(screen.getByLabelText('Når: Når som helst'));
+  await fireEvent.press(await screen.findByText('Helg'));
+  await fireEvent.press(screen.getByLabelText('Etter jobb'));
+  expect(screen.getByLabelText('Når: Helg, etter jobb')).toBeTruthy();
 });
 
-test('results cover Lillehammer, Øyer and Gausdal as one area (asked 2026-11-04)', async () => {
+test('«Hvor» summarises the place and reach the search starts from', async () => {
+  await renderWithProviders(<SearchScreen start={specFromParams({ kommune: 'Øyer', reach: '0' })} />);
+  expect(screen.getByLabelText('Hvor: Bare Øyer')).toBeTruthy();
+});
+
+test('recent and popular searches show when the field is empty, and «Nullstill» starts over', async () => {
   await renderWithProviders(<SearchScreen />);
-  fireEvent.changeText(screen.getByLabelText(PH), 'vaskehjelp');
-  // "Vaskehjelp før visning" is in Øyer – the same area as Lillehammer
-  await waitFor(() => expect(screen.getByText('Vaskehjelp før visning')).toBeTruthy());
-});
-
-test('an initialCategory pre-filters and shows as an active filter chip', async () => {
-  await renderWithProviders(<SearchScreen initialCategory="hage" />);
-  expect(screen.getByLabelText('Fjern filter Hage')).toBeTruthy();
-  await waitFor(() => expect(screen.getByText('Klippe plen')).toBeTruthy());
-  expect(screen.queryByText('Hjelp med flytting')).toBeNull();
-  await fireEvent.press(screen.getByLabelText('Fjern filter Hage'));
-  await waitFor(() => expect(screen.getByText('Hjelp med flytting')).toBeTruthy());
-});
-
-test('recent and popular searches show when the field is empty', async () => {
-  await renderWithProviders(<SearchScreen />);
+  expect(await screen.findByText('Populært')).toBeTruthy();
   // 0110: what people in the kommune search for most, from the database
-  expect(await screen.findByText('Populære søk')).toBeTruthy();
-  await fireEvent.press(screen.getByText('Flytting'));
-  await waitFor(() => expect(screen.getByText('Hjelp med flytting')).toBeTruthy());
-});
-
-test('a typo still finds the oppdrag, and says so (0110)', async () => {
-  await renderWithProviders(<SearchScreen />);
-  fireEvent.changeText(screen.getByLabelText(PH), 'flyting');
-  // the exact search comes back empty first, then the loose match runs: give it time
-  await waitFor(
-    () => {
-      expect(screen.getByText('Hjelp med flytting')).toBeTruthy();
-      expect(screen.getByText('Viser treff for noe som ligner «flyting»')).toBeTruthy();
-    },
-    { timeout: 5000 },
-  );
-});
-
-test('«Etter jobb» keeps only what says it can be done in the evening (0110)', async () => {
-  await renderWithProviders(<SearchScreen />);
-  fireEvent.changeText(screen.getByLabelText(PH), 'plen');
-  await waitFor(() => expect(screen.getByText('Klippe plen')).toBeTruthy());
-  await fireEvent.press(screen.getByText('Etter jobb'));
-  await waitFor(() => expect(screen.queryByText('Klippe plen')).toBeNull());
+  await fireEvent.press(await screen.findByText('Flytting'));
+  expect(screen.getByLabelText('Søk').props.value).toBe('flytting');
+  await fireEvent.press(screen.getByText('Nullstill'));
+  expect(screen.getByLabelText('Søk').props.value).toBe('');
 });
 
 test('popular searches count a finished search, never the letters on the way (0110)', async () => {
   const log = jest.spyOn(apiClient, 'logSearchTerm');
   try {
     await renderWithProviders(<SearchScreen />);
-    const field = screen.getByLabelText(PH);
-    fireEvent.changeText(field, 'fl');
-    await screen.findByText('Hjelp med flytting', {}, { timeout: 4000 });
+    const field = screen.getByLabelText('Søk');
+    await fireEvent.changeText(field, 'fl');
+    await settle(600);
     expect(log).not.toHaveBeenCalled();
-    fireEvent.changeText(field, 'flytting');
-    fireEvent(field, 'submitEditing', { nativeEvent: { text: 'flytting' } });
+    await fireEvent.changeText(field, 'flytting');
+    await fireEvent(field, 'submitEditing', { nativeEvent: { text: 'flytting' } });
     expect(log).toHaveBeenCalledTimes(1);
     expect(log.mock.calls[0][1]).toBe('flytting');
   } finally {
     log.mockRestore();
   }
+});
+
+test('«Lagre dette søket» saves it with the bell on, and a saved search can be picked again', async () => {
+  await renderWithProviders(<SearchScreen start={specFromParams({ q: 'plen' })} />);
+  await settle();
+  await fireEvent.press(screen.getByLabelText('Lagrede søk'));
+  await fireEvent.press(await screen.findByLabelText('Lagre dette søket'));
+  await settle();
+  const saved = savedSearchStore.list();
+  expect(saved.at(-1)!.filter.query).toBe('plen');
+  expect(saved.at(-1)!.alert).toBe(true);
+  expect(await screen.findByLabelText('Lagrede søk, dette søket er lagret')).toBeTruthy();
+});
+
+test('a youth account searches oppdrag only and is never offered to post one (rule 5)', async () => {
+  jest
+    .spyOn(apiClient, 'getMyAccount')
+    .mockResolvedValue({ vipps: true, youth: true, age: 16, birthYear: 2010, fullName: 'Emil Nygård', phoneMasked: '' });
+  await renderWithProviders(<SearchScreen start={specFromParams({ type: 'tilbud' })} />);
+  await settle();
+  expect(screen.queryByRole('tab', { name: 'Tilbyr hjelp' })).toBeNull();
+  await fireEvent.changeText(screen.getByLabelText('Søk'), 'xyzzy');
+  expect(await screen.findByText('Ingen treff på «xyzzy»', {}, { timeout: 4000 })).toBeTruthy();
+  expect(screen.queryByText('Legg ut oppdrag')).toBeNull();
 });

@@ -1,9 +1,9 @@
 import type { Listing } from './types';
 import { isUrgent } from './urgent';
 
-/** «Når» in Søk. */
-export type WhenFilter = 'TODAY' | 'WEEKEND' | 'NEXT_WEEK';
-export const WHEN_FILTERS: WhenFilter[] = ['TODAY', 'WEEKEND', 'NEXT_WEEK'];
+/** «Når» in Søk (2027: I dag, I morgen, Denne uka, Helg, Neste uke; «Når som helst» = null). */
+export type WhenFilter = 'TODAY' | 'TOMORROW' | 'THIS_WEEK' | 'WEEKEND' | 'NEXT_WEEK';
+export const WHEN_FILTERS: WhenFilter[] = ['TODAY', 'TOMORROW', 'THIS_WEEK', 'WEEKEND', 'NEXT_WEEK'];
 
 /** Which kinds of post a search shows. */
 export type KindFilter = 'ALL' | 'TASK_REQUEST' | 'SERVICE_OFFER';
@@ -24,6 +24,9 @@ const addDays = (d: Date, n: number) => {
 export function whenDays(when: WhenFilter, now: Date): Date[] {
   const day = now.getDay(); // 0 = søndag
   if (when === 'TODAY') return [now];
+  if (when === 'TOMORROW') return [addDays(now, 1)];
+  // «Denne uka»: today to Sunday – the days already gone this week are no use to anyone
+  if (when === 'THIS_WEEK') return Array.from({ length: day === 0 ? 1 : 8 - day }, (_, i) => addDays(now, i));
   if (when === 'WEEKEND') {
     if (day === 0) return [now];
     const saturday = addDays(now, 6 - day);

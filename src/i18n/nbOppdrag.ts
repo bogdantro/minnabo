@@ -41,7 +41,7 @@ const op = {
     unsave: 'Fjern fra lagrede',
     share: 'Del',
     hide: 'Ikke vis meg dette',
-    hideCat: (c: string) => `Skjul alle ${c.toLowerCase()}`,
+    hideCat: (c: string) => `Skjul all ${c.toLowerCase()}`, // design 2027: «Skjul all snømåking»
     report: 'Rapporter',
     hidden: 'Oppdraget er skjult',
     hiddenCat: (c: string) => `${c} er skjult fra lista`,

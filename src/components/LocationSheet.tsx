@@ -45,6 +45,12 @@ export type LocationSheetProps = {
   /** Apply the draft (profile kommune + reach). */
   /** `place`: the town «Bruk posisjonen min» found, when that kommune is the one chosen */
   onApply: (kommune: string, reach: Reach, place?: string) => void;
+  /** Søk 2027 reuses the sheet for one search: «Hvor vil du lete?» and no note about Hjem */
+  title?: string;
+  subtitle?: string | null;
+  /** the button for a draft, e.g. «Vis 12 oppdrag» (default «Vis oppdrag») */
+  applyLabel?: (kommune: string, reach: Reach) => string;
+  onDraft?: (kommune: string, reach: Reach) => void;
 };
 
 /**
@@ -53,10 +59,19 @@ export type LocationSheetProps = {
  * clear choices with rings, a line saying exactly which kommuner that covers, and «Vis oppdrag» pinned at the bottom.
  * Nothing changes until «Vis oppdrag».
  */
-export function LocationSheet({ visible, onClose, kommune, reach, onApply }: LocationSheetProps) {
+export function LocationSheet({ visible, onClose, kommune, reach, onApply, title, subtitle, applyLabel, onDraft }: LocationSheetProps) {
   const [foundTown, setFoundTown] = useState<string | undefined>(undefined);
   const [draftK, setDraftK] = useState(kommune ?? '');
   const [draftR, setDraftR] = useState<Reach>(reach);
+  // the parent hears about each choice (Søk counts the hits for «Vis 12 oppdrag» before anything is applied)
+  const chooseK = (k: string) => {
+    setDraftK(k);
+    onDraft?.(k, draftR);
+  };
+  const chooseR = (r: Reach) => {
+    setDraftR(r);
+    onDraft?.(draftK, r);
+  };
   const [locating, setLocating] = useState(false);
   const [found, setFound] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
@@ -92,7 +107,7 @@ export function LocationSheet({ visible, onClose, kommune, reach, onApply }: Loc
       haptics.success();
       setFound(res.municipality);
       setFoundTown(townOf(res.place, res.municipality));
-      setDraftK(res.municipality);
+      chooseK(res.municipality);
     } else {
       setErr(locationErrorText(res.error));
     }
@@ -109,7 +124,7 @@ export function LocationSheet({ visible, onClose, kommune, reach, onApply }: Loc
 
   const footer = (
     <Button
-      label={nb.oppdrag.apply}
+      label={applyLabel && draftK ? applyLabel(draftK, draftR) : nb.oppdrag.apply}
       size="lg"
       iconRight="arrow"
       disabled={!draftK}
@@ -118,7 +133,7 @@ export function LocationSheet({ visible, onClose, kommune, reach, onApply }: Loc
   );
 
   return (
-    <Sheet visible={visible} onClose={onClose} title={nb.oppdrag.sheetTitle} subtitle={nb.oppdrag.sheetSub} titleSize="h2" scroll heightRatio={0.92} footer={footer}>
+    <Sheet visible={visible} onClose={onClose} title={title ?? nb.oppdrag.sheetTitle} subtitle={subtitle === undefined ? nb.oppdrag.sheetSub : (subtitle ?? undefined)} titleSize="h2" scroll heightRatio={0.92} footer={footer}>
       {/* the position: one soft card that becomes the answer */}
       <Pressable
         accessibilityRole="button"
@@ -169,7 +184,7 @@ export function LocationSheet({ visible, onClose, kommune, reach, onApply }: Loc
               accessibilityHint={comes ? nb.oppdrag.comesAlongA11y(draftK) : undefined}
               onPress={() => {
                 haptics.select();
-                setDraftK(k);
+                chooseK(k);
               }}
               style={({ pressed }) => [styles.tile, comes && styles.tileAlong, on && styles.tileOn, pressed && styles.pressed]}
             >
@@ -216,7 +231,7 @@ export function LocationSheet({ visible, onClose, kommune, reach, onApply }: Loc
               accessibilityHint={x.desc(r === 0 && who ? kommuneGroupNames(who) : who || nb.oppdrag.yourKommune)}
               onPress={() => {
                 haptics.select();
-                setDraftR(r);
+                chooseR(r);
               }}
               style={({ pressed }) => [styles.reach, on && styles.reachOn, pressed && styles.pressed]}
             >

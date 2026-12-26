@@ -740,9 +740,13 @@ export type ListingFilter = {
   query?: string;
   verifiedOnly?: boolean;
   /** the rest of Søk's filter, kept so «Kjør søk» on a saved search restores it */
-  when?: 'TODAY' | 'WEEKEND' | 'NEXT_WEEK';
+  when?: 'TODAY' | 'TOMORROW' | 'THIS_WEEK' | 'WEEKEND' | 'NEXT_WEEK';
   minBudgetKr?: number;
   urgentOnly?: boolean;
+  /** «Etter jobb» (2027): only posts that say they can be done in the evening */
+  afterWork?: boolean;
+  /** the reach the search was saved with, so «Kjør søk» says «Lillehammer + nabokommuner» again */
+  reach?: 0 | 1 | 2;
 };
 
 export type ListingSort = 'RELEVANCE' | 'DISTANCE' | 'NEWEST' | 'PRICE';

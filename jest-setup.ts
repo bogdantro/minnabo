@@ -330,6 +330,7 @@ jest.mock('expo-speech-recognition', () => ({
     requestPermissionsAsync: jest.fn(async () => ({ granted: true })),
     start: jest.fn(),
     stop: jest.fn(),
+    abort: jest.fn(),
     isRecognitionAvailable: jest.fn(() => true),
   },
   useSpeechRecognitionEvent: jest.fn(),
@@ -459,6 +460,7 @@ jest.mock('expo-router', () => {
     setParams: jest.fn(),
     dismiss: jest.fn(),
     dismissAll: jest.fn(),
+    dismissTo: jest.fn(),
     canDismiss: jest.fn(() => true),
   };
   const Stack: any = passthrough;

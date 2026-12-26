@@ -32,8 +32,8 @@ test('a segmented label shrinks to fit instead of being cut', async () => {
 test('the search hint stays on one line (Android wrapped the native hint onto a cut second line)', async () => {
   await renderWithProviders(<SearchScreen />);
   // our own hint, cut with «…»: Android ignores numberOfLines for a TextInput's placeholder
-  expect(screen.getByLabelText('Søk etter oppdrag og naboer som tilbyr hjelp').props.placeholder).toBeUndefined();
-  expect(screen.getByText('Søk etter plen, flytting …').props.numberOfLines).toBe(1);
+  expect(screen.getByLabelText('Søk').props.placeholder).toBeUndefined();
+  expect(screen.getByText('Søk etter oppdrag').props.numberOfLines).toBe(1);
 });
 
 test('a screen title in the header shrinks to fit instead of «Oppslagst…»', async () => {

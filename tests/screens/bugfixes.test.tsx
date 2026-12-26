@@ -6,7 +6,8 @@ import { apiClient } from '@/api/client';
 import { safeTrip } from '@/lib/safeTrip';
 import { SafeTripBanner } from '@/components/SafeTripBanner';
 import { SavedScreen } from '@/screens/SavedScreen';
-import { SearchScreen } from '@/screens/SearchScreen';
+import { SeeAllScreen } from '@/screens/SeeAllScreen';
+import { specFromParams } from '@/domain/search';
 import { RapporterScreen } from '@/screens/RapporterScreen';
 import { TaskDetailScreen } from '@/screens/TaskDetailScreen';
 import { YouthAppScreen } from '@/screens/youth/YouthAppScreen';
@@ -81,21 +82,21 @@ test('a saved search runs with all its filters', async () => {
   await fireEvent.press(screen.getByText('Kjør søk'));
   const url = (router.push as jest.Mock).mock.calls.at(-1)[0] as string;
   const params = new URLSearchParams(url.split('?')[1]);
-  expect(url.startsWith('/sok?')).toBe(true);
+  // 2027: a saved search opens its hits in Se alle
+  expect(url.startsWith('/oppdrag-liste?')).toBe(true);
   expect(params.get('q')).toBe('plen');
   expect(params.get('cats')).toBe('hage,flytting');
   expect(params.get('km')).toBe('10');
-  expect(params.get('sort')).toBe('NEWEST');
+  expect(params.get('sort')).toBe('new');
   expect(params.get('kommuner')).toBe('Lillehammer,Øyer');
 });
 
-test('Søk started from a saved search shows its filters, and saving keeps several categories', async () => {
-  await renderWithProviders(<SearchScreen initialQuery="plen" start={{ categories: ['hage', 'flytting'], sort: 'NEWEST' }} />);
+test('Se alle started from a saved search keeps its filters, and saving keeps several categories', async () => {
+  await renderWithProviders(<SeeAllScreen start={specFromParams({ q: 'plen', cats: 'hage,flytting', sort: 'NEWEST' })} />);
   await settle(500);
-  expect(screen.getByText('Hage')).toBeTruthy();
-  expect(screen.getByText('Flytting/bæring')).toBeTruthy();
+  expect(screen.getByLabelText('Filtre, 3 valgt')).toBeTruthy();
 
-  await fireEvent.press(screen.getByText('Lagre søk'));
+  await fireEvent.press(await screen.findByText('Lagre søk'));
   await settle();
   const saved = savedSearchStore.list();
   expect(saved.at(-1)!.filter.categorySlugs).toEqual(['hage', 'flytting']);

@@ -37,13 +37,14 @@ export const savedSearchStore = {
   },
   list: () => searches,
   version: () => version,
-  add: (name: string, filter: ListingFilter, sort: ListingSort) => {
+  add: (name: string, filter: ListingFilter, sort: ListingSort, alert?: boolean) => {
     const item: SavedSearch = {
       id: `ss-${Date.now()}`,
       name: name.trim(),
       filter,
       sort,
       createdAt: new Date().toISOString(),
+      ...(alert ? { alert: true } : {}),
     };
     searches = [item, ...searches];
     persist();

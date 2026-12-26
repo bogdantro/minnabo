@@ -30,6 +30,7 @@ import { isEnabled } from '@/config/featureFlags';
 import { useLocationScope, type Reach } from '@/lib/locationScope';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { useDismissedLeads } from '@/lib/dismissedLeads';
+import { savedToHref } from '@/domain/search';
 import { safePush } from '@/lib/nav';
 import { useTabReselect } from '@/lib/tabReselect';
 import { toast } from '@/lib/toast';
@@ -297,14 +298,13 @@ export function OppdragScreen() {
                   (!sv.filter.query || `${l.title} ${l.task?.description ?? ''}`.toLowerCase().includes(sv.filter.query.toLowerCase())) &&
                   (!sv.filter.categorySlugs?.length || sv.filter.categorySlugs.includes(l.category.slug)),
               ).length;
-              const q = [sv.filter.query ? `q=${encodeURIComponent(sv.filter.query)}` : '', sv.filter.categorySlugs?.length ? `cats=${sv.filter.categorySlugs.join(',')}` : ''].filter(Boolean).join('&');
               return (
                 <Chip
                   key={sv.id}
                   label={sv.name}
                   icon="bookmark"
                   size="sm"
-                  onPress={() => safePush(q ? `/sok?${q}` : '/sok')}
+                  onPress={() => safePush(savedToHref(sv))}
                   trailing={fresh ? <Pill label={String(fresh)} tone="accent" /> : undefined}
                 />
               );
@@ -367,7 +367,7 @@ export function OppdragScreen() {
         {kind === 'need' && !loading && urgentList.length ? (
           // SectionHeader brings its own 28 px top margin (design: 30)
           <View testID="rail-urgent">
-            <SectionHeader title={nb.hjem.urgent} actionLabel={nb.hjem.seeAll} onAction={() => safePush('/sok?urgent=1')} />
+            <SectionHeader title={nb.hjem.urgent} actionLabel={nb.hjem.seeAll} onAction={() => safePush('/oppdrag-liste?urgent=1')} />
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.rail}>
               {urgentList.slice(0, URGENT_SHOWN).map((l, i) => (
                 <UrgentCard key={l.id} listing={l} dark={i === 0} offers={facts.offerCounts[l.id]} />

@@ -19,10 +19,26 @@ function available(): boolean {
   }
 }
 
-/** `final`: the person stopped talking, so this is the whole search. */
-export function VoiceSearchButton({ onText }: { onText: (text: string, final: boolean) => void }) {
-  const [listening, setListening] = useState(false);
+/** «Avbryt» on Søk's «Lytter …» screen. */
+export function stopVoiceSearch() {
+  try {
+    ExpoSpeechRecognitionModule.abort();
+  } catch {
+    // nothing was listening
+  }
+}
+
+/**
+ * `final`: the person stopped talking, so this is the whole search.
+ * `onListening`: Søk 2027 swaps its content for a big «Lytter …» while the microphone is on.
+ */
+export function VoiceSearchButton({ onText, onListening }: { onText: (text: string, final: boolean) => void; onListening?: (on: boolean) => void }) {
+  const [listening, setListeningState] = useState(false);
   const [shown] = useState(available);
+  const setListening = (on: boolean) => {
+    setListeningState(on);
+    onListening?.(on);
+  };
 
   useSpeechRecognitionEvent('result', (e) => {
     const said = e.results[0]?.transcript?.trim();

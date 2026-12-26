@@ -1,13 +1,14 @@
 import { screen, fireEvent } from '@testing-library/react-native';
-import { SearchScreen } from '@/screens/SearchScreen';
+import { SeeAllScreen } from '@/screens/SeeAllScreen';
+import { specFromParams } from '@/domain/search';
 import { SavedScreen } from '@/screens/SavedScreen';
 import { savedSearchStore } from '@mocks/data/savedSearchStore';
 import { renderWithProviders } from '../testUtils';
 
 const settle = () => new Promise((r) => setTimeout(r, 500));
 
-test('saving a search from /sok stores it in one tap', async () => {
-  await renderWithProviders(<SearchScreen initialQuery="plen" />);
+test('saving a search from Se alle stores it in one tap', async () => {
+  await renderWithProviders(<SeeAllScreen start={specFromParams({ q: 'plen' })} />);
   await settle();
 
   await fireEvent.press(screen.getByText('Lagre søk'));

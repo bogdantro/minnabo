@@ -1,758 +1,547 @@
-import { useEffect, useMemo, useState } from 'react';
-import { useActiveCategories } from '@/hooks/useCategories';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useMemo, useState, type ReactNode } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import nb from '@/i18n/nb';
-import type { Listing, ListingSort } from '@/domain/types';
-import { categoryArtId, slugForArtId, categoryLabel } from '@/domain/categories';
-import { useAddSavedSearch, useListings, useNoticeboard, useRemoveSavedSearch } from '@/api/queries';
-import { fitsAfterWork, matchesFilters, WHEN_FILTERS, type KindFilter, type WhenFilter } from '@/domain/listingFilters';
 import { useQuery } from '@tanstack/react-query';
+import nb from '@/i18n/nb';
 import { apiClient } from '@/api/client';
-import { fuzzyMatch } from '@/lib/fuzzy';
-import { VoiceSearchButton } from '@/components/VoiceSearchButton';
+import { useListings } from '@/api/queries';
+import { categoryArtId, categoryLabel } from '@/domain/categories';
+import { WHEN_FILTERS, type WhenFilter } from '@/domain/listingFilters';
+import { EMPTY_SEARCH, savedFreshCount, savedToSpec, searchPlace, specToQuery, type SearchSpec } from '@/domain/search';
+import { useActiveCategories } from '@/hooks/useCategories';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
-import { ListingsMap } from '@/components/ListingsMap';
-import { useLocationScope } from '@/lib/locationScope';
-import { useDebouncedValue } from '@/hooks/useDebouncedValue';
+import { useSaveSearch } from '@/hooks/useSaveSearch';
+import { useSearchResults } from '@/hooks/useSearchResults';
+import { useLocationScope, type Reach } from '@/lib/locationScope';
 import { useRecentSearches } from '@/lib/recentSearches';
-import { toast } from '@/lib/toast';
-import { colors, radius, safeTopExtra, screenPadding, shadow, text, type CategoryId } from '@/theme/theme';
-import { OppdragCard } from '@/components/OppdragCard';
-import {
-  Button,
-  Card,
-  Chip,
-  ChipRow,
-  ErrorState,
-  FadeUp,
-  Field,
-  Icon,
-  IconButton,
-  ListGroup,
-  ListingListSkeleton,
-  OptionCard,
-  PaymentNote,
-  Radio,
-  RangeSlider,
-  ScaleIn,
-  Segmented,
-  ListScreen,
-  Sheet,
-  Toggle,
-  TextLink,
-} from '@/components/ui';
+import { safePush } from '@/lib/nav';
+import { LocationSheet } from '@/components/LocationSheet';
+import { stopVoiceSearch, VoiceSearchButton } from '@/components/VoiceSearchButton';
+import { colors, fonts, radius, safeTopExtra, screenPadding, shadow, text, type CategoryId } from '@/theme/theme';
+import { ActionBar, Button, Chip, FadeUp, Icon, IconButton, ListGroup, ListRow, ScaleIn, Segmented, Sheet, TextLink, Toggle } from '@/components/ui';
 
-const SORTS: ListingSort[] = ['RELEVANCE', 'DISTANCE', 'NEWEST', 'PRICE'];
-const MAX_KM = 50;
+/** Categories shown before «Alle N kategorier». */
+const CATS_SHOWN = 9;
+/** Saved searches listed in the sheet before «Se alle lagrede». */
+const SAVED_SHOWN = 3;
 
-const BUDGETS = [300, 500, 1000, 2000];
-
-type Filters = {
-  cats: CategoryId[];
-  km: number;
-  sort: ListingSort;
-  /** «Alle», «Trenger hjelp» or «Tilbyr hjelp»: sits on the screen, not in the sheet */
-  kind: KindFilter;
-  when: WhenFilter | null;
-  minKr: number;
-  urgent: boolean;
-  /** «Etter jobb» (0110): says it can be done in the evening */
-  afterWork: boolean;
-};
-const NO_FILTERS: Filters = { cats: [], km: MAX_KM, sort: 'RELEVANCE', kind: 'ALL', when: null, minKr: 0, urgent: false, afterWork: false };
-
-const priceValue = (l: Listing) => (l.price ? l.price.amountMinor : Number.MAX_SAFE_INTEGER);
-
-/**
- * Search query + kommune scope on the server; categories (multi), distance
- * and sort applied here so the filter sheet can show a live "Vis N treff" count.
- */
-function applyFilters(list: Listing[], f: Filters): Listing[] {
-  let out = list;
-  if (f.cats.length) out = out.filter((l) => f.cats.includes(categoryArtId(l.category.slug)));
-  if (f.km < MAX_KM) out = out.filter((l) => (l.location.distanceKm ?? 0) <= f.km);
-  const now = new Date();
-  out = out.filter((l) => matchesFilters(l, { kind: f.kind, when: f.when, minBudgetKr: f.minKr, urgentOnly: f.urgent }, now));
-  if (f.afterWork) out = out.filter(fitsAfterWork);
-  const s = [...out];
-  if (f.sort === 'DISTANCE') s.sort((a, b) => (a.location.distanceKm ?? 999) - (b.location.distanceKm ?? 999));
-  if (f.sort === 'NEWEST') s.sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
-  if (f.sort === 'PRICE') s.sort((a, b) => priceValue(a) - priceValue(b));
-  return s;
+/** The place line: «Bare Lillehammer», «Lillehammer + nabokommuner», «Hele Innlandet». */
+export function whereSummary(kommune: string | undefined, reach: Reach, exact?: string[]): string {
+  if (exact?.length) return exact.length === 1 ? nb.sokeside.whereOnly(exact[0]) : nb.sokeside.whereNear(exact[0]);
+  if (!kommune || reach === 2) return nb.sokeside.whereAll;
+  return reach === 0 ? nb.sokeside.whereOnly(kommune) : nb.sokeside.whereNear(kommune);
 }
 
-/** Søk (design/screens/Sok.dc.html). Finds both kinds of post: oppdrag and «Tilbyr hjelp». */
-/** Filters a link can start Søk with ("Kjør søk" on a saved search passes all of them). */
-export type SearchStart = {
-  categories?: string[];
-  km?: number;
-  sort?: ListingSort;
-  /** search these kommuner instead of the current location scope */
-  kommuner?: string[];
-  kind?: KindFilter;
-  when?: WhenFilter;
-  minKr?: number;
-  urgent?: boolean;
-};
+/** «Når som helst», «Helg, etter jobb». */
+export function whenSummary(when: WhenFilter | null, afterWork: boolean): string {
+  return (when ? nb.sokeside.whens[when] : nb.sokeside.whenAny) + (afterWork ? nb.sokeside.afterWorkSuffix : '');
+}
 
-export function SearchScreen({
-  initialQuery = '',
-  initialCategory,
-  start,
-}: {
-  initialQuery?: string;
-  initialCategory?: string;
-  start?: SearchStart;
-}) {
+/**
+ * Søk (design/2027/screens/Sok.dc.html): builds a search – words, kind, place, time, categories – and
+ * «Vis N oppdrag» opens the hits in Se alle. Recent and popular searches, voice, and saved searches live here.
+ */
+export function SearchScreen({ start }: { start?: SearchSpec }) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const CATS = useActiveCategories();
   const me = useCurrentUser();
-  // a youth account helps people who need it; it doesn't shop for other helpers
   const youth = me.isYouth;
-  const [q, setQ] = useState(initialQuery);
-  const [focused, setFocused] = useState(false);
-  const [f, setF] = useState<Filters>(() => {
-    const slugs = start?.categories?.length
-      ? start.categories
-      : initialCategory && initialCategory !== 'alle'
-        ? [initialCategory]
-        : [];
-    return {
-      cats: [...new Set(slugs.map((s) => categoryArtId(s)))],
-      km: start?.km && start.km > 0 && start.km < MAX_KM ? start.km : MAX_KM,
-      sort: start?.sort ?? 'RELEVANCE',
-      kind: youth ? 'TASK_REQUEST' : (start?.kind ?? 'ALL'),
-      when: start?.when ?? null,
-      minKr: start?.minKr ?? 0,
-      urgent: !!start?.urgent,
-      afterWork: false,
-    };
-  });
-  // a saved search ("Kjør søk") runs in the kommuner it was saved with
-  const [kommuner] = useState<string[] | undefined>(start?.kommuner?.length ? start.kommuner : undefined);
-  const [draft, setDraft] = useState<Filters>(f);
-  const [sheet, setSheet] = useState(false);
-  const [savedId, setSavedId] = useState<string | null>(null);
-  const [map, setMap] = useState(false);
-  // the map can also show «Gis bort» and «Mistet og funnet» in the same kommuner (0101)
-  const noticeData = useNoticeboard().data;
-
-  const debounced = useDebouncedValue(q, 300);
+  const allCats = useActiveCategories();
+  const scope = useLocationScope();
   const recent = useRecentSearches();
-  const { municipality, municipalities: scope, reach, ready } = useLocationScope();
-  const municipalities = kommuner ?? scope;
-  // no type: Søk shows oppdrag and «Tilbyr hjelp» together; the kind switch filters on the phone
-  const jobs = useListings({ query: debounced.trim() || undefined, municipalities }, 'RELEVANCE');
-  const addSearch = useAddSavedSearch();
-  const removeSearch = useRemoveSavedSearch();
+  const [spec, setSpec] = useState<SearchSpec>(() => ({ ...EMPTY_SEARCH, ...start, kind: youth ? 'need' : (start?.kind ?? 'need') }));
+  const [sheet, setSheet] = useState<'hvor' | 'nar' | 'saved' | null>(null);
+  const [listening, setListening] = useState(false);
+  const [showAllCats, setShowAllCats] = useState(false);
+  // what «Vis N oppdrag» in the place sheet counts while the person is still choosing
+  const [draftPlace, setDraftPlace] = useState<{ kommune: string; reach: Reach } | null>(null);
 
-  // your own «Tilbyr hjelp» and oppdrag are in Mine, not something to find
-  const base = useMemo(() => (jobs.data ?? []).filter((l) => l.owner.id !== me.id && (!youth || l.type === 'TASK_REQUEST')), [jobs.data, me.id, youth]);
-  // nothing on the server for a typo: match the kommune's posts loosely instead («snømåkign» -> «snømåking»)
-  const termNow = debounced.trim();
-  const needFuzzy = termNow.length >= 3 && !jobs.isLoading && !jobs.isError && (jobs.data ?? []).length === 0;
-  const everything = useListings({ municipalities }, 'NEWEST', needFuzzy);
-  const fuzzy = useMemo(
-    () => (needFuzzy ? fuzzyMatch((everything.data ?? []).filter((l) => l.owner.id !== me.id && (!youth || l.type === 'TASK_REQUEST')), termNow) : []),
-    [needFuzzy, everything.data, termNow, me.id, youth],
-  );
-  const fuzzyShown = needFuzzy && fuzzy.length > 0;
-  const exact = useMemo(() => applyFilters(base, f), [base, f]);
-  const fuzzyResults = useMemo(() => applyFilters(fuzzy, f), [fuzzy, f]);
-  const results = fuzzyShown ? fuzzyResults : exact;
-  // what neighbours in this kommune search for most (3+ searches, from 0110); the fixed list until there are some
+  const offer = spec.kind === 'offer';
+  const hits = useSearchResults(spec);
+  const draftSpec = useMemo(() => (draftPlace ? { ...spec, ...draftPlace, kommuner: undefined } : spec), [spec, draftPlace]);
+  const draftHits = useSearchResults(draftSpec);
+  const n = hits.results.length;
+  const term = spec.q.trim();
+  const place = searchPlace(spec, scope);
+
+  // what neighbours here search for most (0110); the design's list until there are enough searches
   const popularQ = useQuery({
-    queryKey: ['popular-search-terms', municipalities[0] ?? ''],
-    queryFn: () => apiClient.popularSearchTerms(municipalities[0]!),
-    enabled: !!municipalities[0],
+    queryKey: ['popular-search-terms', hits.kommuner[0] ?? ''],
+    queryFn: () => apiClient.popularSearchTerms(hits.kommuner[0]!),
+    enabled: !!hits.kommuner[0],
     staleTime: 60 * 60_000,
   });
-  const popular = popularQ.data?.length ? popularQ.data.slice(0, 8) : nb.sok.popularTerms;
-  const draftCount = useMemo(() => applyFilters(base, draft).length, [base, draft]);
+  const popular = popularQ.data?.length ? popularQ.data.slice(0, 8) : nb.sokeside.popularTerms;
 
-  // Remember a settled, non-trivial query that returned something.
-  const term = debounced.trim();
-  useEffect(() => {
-    if (term.length >= 2 && !jobs.isLoading && base.length > 0) {
-      recent.add(term);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [term, jobs.isLoading, base.length]);
+  // saved searches: is this one of them, and what's new in the others since they last ran
+  const save = useSaveSearch(spec, hits.kommuner, whereSummary(place.kommune, place.reach, spec.kommuner));
+  const saved = save.saved;
+  const recentPosts = useListings({ municipalities: scope.municipalities }, 'NEWEST', sheet === 'saved').data ?? [];
 
-  const set = (patch: Partial<Filters>) => {
-    setF((x) => ({ ...x, ...patch }));
-    setSavedId(null);
-  };
-  // the kind switch is a view of the list: «Nullstill» leaves it where it is
-  const clearFilters = () => set({ ...NO_FILTERS, kind: f.kind });
-  const active: { label: string; remove: () => void }[] = [
-    ...f.cats.map((c) => ({ label: categoryLabel(c), remove: () => set({ cats: f.cats.filter((x) => x !== c) }) })),
-    ...(f.when ? [{ label: nb.sok.whens[f.when], remove: () => set({ when: null }) }] : []),
-    ...(f.minKr ? [{ label: nb.sok.minBudget(f.minKr), remove: () => set({ minKr: 0 }) }] : []),
-    ...(f.urgent ? [{ label: nb.sok.urgentOnly, remove: () => set({ urgent: false }) }] : []),
-    ...(f.afterWork ? [{ label: nb.op.search.afterWork, remove: () => set({ afterWork: false }) }] : []),
-    ...(f.km < MAX_KM ? [{ label: nb.sok.distanceUpTo(f.km), remove: () => set({ km: MAX_KM }) }] : []),
-    ...(f.sort !== 'RELEVANCE' ? [{ label: nb.sok.sortedBy(nb.sok.sorts[f.sort].label), remove: () => set({ sort: 'RELEVANCE' }) }] : []),
-  ];
-  // «Populære søk» counts finished searches only (search key, a chip, the microphone) – never «fl» on the way
-  // to «flytting». Per kommune with no name attached; the server keeps plain words only (0110).
+  const set = (patch: Partial<SearchSpec>) => setSpec((s) => ({ ...s, ...patch }));
+  // «Populære søk» counts finished searches only – never «fl» on the way to «flytting» (0110)
   const logSearch = (t: string) => {
     const word = t.trim();
-    if (word.length >= 2 && municipalities[0]) void apiClient.logSearchTerm(municipalities[0], word).catch(() => undefined);
+    if (word.length >= 2 && hits.kommuner[0]) void apiClient.logSearchTerm(hits.kommuner[0], word).catch(() => undefined);
   };
-  const runQuery = (t: string) => {
-    setQ(t);
-    setSavedId(null);
-    recent.add(t);
+  const run = (t: string) => {
+    set({ q: t });
+    recent.add(t.toLocaleLowerCase('nb-NO'));
     logSearch(t);
   };
-
-  const where = kommuner
-    ? kommuner.length === 1
-      ? nb.sok.whereKommune(kommuner[0])
-      : nb.sok.whereNeighbours(kommuner[0])
-    : !municipality
-    ? nb.sok.whereAll
-    : reach === 0
-      ? nb.sok.whereKommune(municipality)
-      : reach === 1
-        ? nb.sok.whereNeighbours(municipality)
-        : nb.sok.whereAll;
-  const typing = q.trim() !== term;
-  const loading = jobs.isLoading || typing || !ready;
-  const showSuggest = !q.trim();
-
-  const toggleSaved = () => {
-    if (savedId) {
-      removeSearch.mutate(savedId, { onSuccess: () => toast.success(nb.sok.unsavedToast, { icon: 'x' }) });
-      setSavedId(null);
-      return;
+  const go = () => {
+    if (!n) return;
+    if (term) {
+      recent.add(term.toLocaleLowerCase('nb-NO'));
+      logSearch(term);
     }
-    addSearch.mutate(
-      {
-        name: term || f.cats.map((c) => categoryLabel(c)).join(', ') || nb.sok.saveSearch,
-        filter: {
-          type: f.kind === 'ALL' ? undefined : f.kind,
-          when: f.when ?? undefined,
-          minBudgetKr: f.minKr || undefined,
-          urgentOnly: f.urgent || undefined,
-          query: term || undefined,
-          categorySlug: f.cats.length === 1 ? slugForArtId(f.cats[0]) : undefined,
-          categorySlugs: f.cats.length > 1 ? f.cats.map(slugForArtId) : undefined,
-          maxDistanceKm: f.km < MAX_KM ? f.km : undefined,
-          municipalities: municipalities.length ? municipalities : undefined,
-        },
-        sort: f.sort,
-      },
-      {
-        onSuccess: (s) => {
-          setSavedId(s.id);
-          toast.success(nb.sok.savedToast, { icon: 'bookmark' });
-        },
-        onError: () => toast.error(nb.toast.genericError),
-      },
-    );
+    const q = specToQuery(spec);
+    router.push(q ? `/oppdrag-liste?${q}` : '/oppdrag-liste');
   };
+  const dirty = !!term || spec.cats.length > 0 || !!spec.when || spec.afterWork || spec.reach !== undefined || spec.kommune !== undefined || !!spec.kommuner;
+  const reset = () => setSpec({ ...EMPTY_SEARCH, kind: spec.kind });
+  const toggleCat = (c: CategoryId) => set({ cats: spec.cats.includes(c) ? spec.cats.filter((x) => x !== c) : [...spec.cats, c] });
+
+  // typing: «snømåking» -> N, and the three categories with most hits for the words
+  const sugCats = useMemo(() => {
+    const count = new Map<CategoryId, number>();
+    for (const l of hits.anyCat) {
+      const c = categoryArtId(l.category.slug);
+      count.set(c, (count.get(c) ?? 0) + 1);
+    }
+    return [...count.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3);
+  }, [hits.anyCat]);
+  const showSug = !!term && !hits.loading && n > 0;
+  const noHits = !!term && !hits.loading && !hits.isError && n === 0;
+  const catsShown = showAllCats ? allCats : allCats.slice(0, CATS_SHOWN);
 
   return (
     <View style={styles.flex}>
-      <ListScreen
-        data={loading || jobs.isError ? [] : results}
-        keyExtractor={(l) => l.id}
-        resetKey={`${q}|${JSON.stringify(f)}`}
-        keyboardDismissMode="on-drag"
-        header={
-          <View style={[styles.sbar, { paddingTop: insets.top + safeTopExtra }]}>
-            <IconButton icon="back" accessibilityLabel={nb.sok.back} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
-            <View style={[styles.search, shadow.card, focused && [styles.searchFocus, shadow.focus]]}>
-              <Icon name="search" size={18} color={colors.mute} />
-              {/* our own one-line hint: Android ignores numberOfLines for a TextInput's placeholder, and with large
-                  text it wrapped onto a cut second line (2026-11-18) */}
-              <View style={styles.inputBox}>
-              {q ? null : (
-                <Text style={[text.input, styles.phHint]} numberOfLines={1} pointerEvents="none">
-                  {nb.sok.ph}
-                </Text>
-              )}
-              <TextInput
-                value={q}
-                onChangeText={(v) => {
-                  setQ(v);
-                  setSavedId(null);
-                }}
-                onFocus={() => setFocused(true)}
-                onBlur={() => setFocused(false)}
-                accessibilityLabel={nb.sok.a11y}
-                returnKeyType="search"
-                // the event's own text: a quick search key can come before the last letter is in `q`
-                onSubmitEditing={(e) => logSearch(e.nativeEvent.text ?? q)}
-                autoFocus={!initialQuery && !initialCategory}
-                style={[text.input, styles.input]}
-              />
-              </View>
-              {q ? null : <VoiceSearchButton onText={(t, final) => { setQ(t); setSavedId(null); if (final) logSearch(t); }} />}
-              {q ? (
-                <ScaleIn>
-                  <Pressable accessibilityRole="button" accessibilityLabel={nb.sok.clear} onPress={() => setQ('')} style={styles.clr}>
-                    <Icon name="x" size={16} color={colors.ink2} />
-                  </Pressable>
-                </ScaleIn>
-              ) : null}
-            </View>
+      <View style={[styles.top, { paddingTop: insets.top + safeTopExtra + 8 }]}>
+        <IconButton icon="x" variant="ghost" accessibilityLabel={nb.sokeside.close} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
+        <View style={[styles.field, shadow.sh1]}>
+          <Icon name="search" size={20} color={colors.ink} />
+          <View style={styles.inputBox}>
+            {/* our own one-line hint: Android ignores numberOfLines on a placeholder (2026-11-18) */}
+            {spec.q ? null : (
+              <Text style={[text.input, styles.ph]} numberOfLines={1} pointerEvents="none">
+                {offer ? nb.sokeside.phOffer : nb.sokeside.phNeed}
+              </Text>
+            )}
+            <TextInput
+              value={spec.q}
+              onChangeText={(q) => set({ q })}
+              accessibilityLabel={nb.sokeside.a11y}
+              returnKeyType="search"
+              // the event's own text: a quick search key can come before the last letter is in state
+              onSubmitEditing={(e) => {
+                const t = e.nativeEvent.text ?? spec.q;
+                if (t.trim()) run(t);
+              }}
+              autoFocus={!start?.q && !start?.cats?.length}
+              style={[text.input, styles.input]}
+            />
           </View>
-        }
-        listHeader={
-          <View>
+          {spec.q ? (
+            <ScaleIn>
+              <IconButton icon="x" iconSize={18} variant="ghost" accessibilityLabel={nb.sokeside.clear} onPress={() => set({ q: '' })} />
+            </ScaleIn>
+          ) : (
+            <VoiceSearchButton
+              onListening={setListening}
+              onText={(t, final) => {
+                set({ q: t });
+                if (final) run(t);
+              }}
+            />
+          )}
+        </View>
+        <IconButton
+          icon="bookmark"
+          variant="ghost"
+          accessibilityLabel={save.isSaved ? nb.sokeside.savedOn : nb.sokeside.saved}
+          onPress={() => setSheet('saved')}
+          dot={save.isSaved}
+        />
+      </View>
+
+      {listening ? (
+        <View style={styles.voice} accessibilityRole="summary" accessibilityLiveRegion="polite">
+          <View style={styles.mic}>
+            <Icon name="mic" size={32} color={colors.lime} />
+          </View>
+          <Text style={text.h3}>{nb.sokeside.listening}</Text>
+          <Text style={[text.meta, styles.center]}>{nb.sokeside.listeningHint}</Text>
+          <Button
+            label={nb.sokeside.cancel}
+            variant="white"
+            size="sm"
+            block={false}
+            align="center"
+            onPress={() => {
+              stopVoiceSearch();
+              setListening(false);
+            }}
+            style={styles.mt10}
+          />
+        </View>
+      ) : (
+        <FadeUp style={styles.flex}>
+          <ScrollBody>
             {youth ? null : (
-              <View style={[styles.px, styles.mt12]}>
+              <View style={[styles.px, styles.mt16]}>
                 <Segmented
-                  accessibilityLabel={nb.sok.kindA11y}
-                  value={f.kind}
+                  accessibilityLabel={nb.sokeside.kindA11y}
+                  value={spec.kind}
                   onChange={(kind) => set({ kind })}
                   options={[
-                    { value: 'ALL', label: nb.sok.kinds.ALL },
-                    { value: 'TASK_REQUEST', label: nb.sok.kinds.TASK_REQUEST },
-                    { value: 'SERVICE_OFFER', label: nb.sok.kinds.SERVICE_OFFER },
+                    { value: 'need', label: nb.sokeside.need },
+                    { value: 'offer', label: nb.sokeside.offer },
                   ]}
                 />
               </View>
             )}
-            <View style={[styles.px, styles.quick]}>
-              <Chip label={nb.op.search.afterWork} icon="moon" size="sm" selected={f.afterWork} onPress={() => set({ afterWork: !f.afterWork })} />
-              <Chip label={nb.op.search.weekend} icon="cal" size="sm" selected={f.when === 'WEEKEND'} onPress={() => set({ when: f.when === 'WEEKEND' ? null : 'WEEKEND' })} />
+
+            <View style={[styles.px, styles.mt16]}>
+              <ListGroup>
+                <SummaryRow icon="pin" label={nb.sokeside.where} value={whereSummary(place.kommune, place.reach, spec.kommuner)} onPress={() => setSheet('hvor')} />
+                <SummaryRow icon="cal" label={nb.sokeside.when} value={whenSummary(spec.when, spec.afterWork)} onPress={() => setSheet('nar')} divider />
+              </ListGroup>
             </View>
-            <FadeUp delay={100} style={styles.mt12}>
-              <ChipRow style={styles.filterRow}>
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={nb.sok.openFilters}
-                  onPress={() => {
-                    setDraft(f);
-                    setSheet(true);
-                  }}
-                  style={[styles.fbtn, active.length > 0 && styles.fbtnOn]}
-                >
-                  <Icon name="sliders" size={18} color={active.length ? colors.white : colors.ink} />
-                  <Text style={[text.segment, { color: active.length ? colors.white : colors.ink }]}>{nb.sok.filters}</Text>
-                  {active.length ? (
-                    <View style={styles.fc}>
-                      <Text style={[text.count, { color: colors.ink, fontSize: 11.5, lineHeight: 20 }]}>{active.length}</Text>
-                    </View>
-                  ) : null}
-                </Pressable>
-                {active.map((a) => (
-                  <ScaleIn key={a.label}>
-                    <Pressable accessibilityRole="button" accessibilityLabel={nb.sok.removeFilter(a.label)} onPress={a.remove} style={styles.achip}>
-                      <Text style={[text.chipSm, { fontSize: 13.5 }]}>{a.label}</Text>
-                      <View style={styles.xx}>
-                        <Icon name="x" size={14} />
-                      </View>
-                    </Pressable>
-                  </ScaleIn>
-                ))}
-                {active.length > 1 ? <TextLink label={nb.sok.reset} icon={null} onPress={clearFilters} style={styles.resetLink} /> : null}
-                {active.length === 0 ? <Text style={[text.meta, styles.hint]}>{nb.sok.filterHint}</Text> : null}
-              </ChipRow>
-            </FadeUp>
-            {showSuggest ? (
-              <View>
-                {recent.items.length ? (
-                  <>
-                    <View style={styles.recentHead}>
-                      <Text style={[text.sectionTitle, { fontSize: 18 }]}>{nb.sok.recent}</Text>
-                      <TextLink label={nb.sok.clearRecent} icon={null} onPress={recent.clear} />
-                    </View>
-                    <FadeUp delay={150} style={styles.px}>
-                      <ListGroup>
-                        {recent.items.map((r) => (
-                          <View key={r} style={styles.rrow}>
-                            <Pressable accessibilityRole="button" onPress={() => runQuery(r)} style={styles.rq}>
-                              <Icon name="clock" size={18} color={colors.faint} />
-                              <Text style={[text.bodySemi, styles.flex]}>{r}</Text>
-                            </Pressable>
-                            <IconButton icon="x" iconSize={16} variant="ghost" accessibilityLabel={nb.sok.removeRecent(r)} onPress={() => recent.remove(r)} />
-                          </View>
-                        ))}
-                      </ListGroup>
-                    </FadeUp>
-                  </>
-                ) : null}
-                <View style={styles.popHead}>
-                  <View style={styles.popIcon}>
-                    <Icon name="zap" size={16} color={colors.limeDeep} />
-                  </View>
-                  <Text style={[text.sectionTitle, { fontSize: 18 }]} accessibilityRole="header">
-                    {popularQ.data?.length ? nb.op.search.popular : nb.sok.popular(municipality ?? '')}
-                  </Text>
-                </View>
-                <FadeUp delay={200} style={[styles.px, styles.wrap]}>
-                  {popular.map((p) => (
-                    <Pressable key={p} accessibilityRole="button" onPress={() => runQuery(p)} style={styles.pop}>
-                      <Icon name="arrowur" size={14} color={colors.limeDeep} />
-                      {/* the log keeps words in lowercase; show «Snømåking», like the rest of the app */}
-                      <Text style={text.chip}>{p.charAt(0).toLocaleUpperCase('nb-NO') + p.slice(1)}</Text>
-                    </Pressable>
+
+            {showSug ? (
+              <View style={[styles.px, styles.mt28]} testID="search-suggestions">
+                <ListGroup>
+                  <ListRow
+                    tile
+                    icon="search"
+                    title={`«${term}»`}
+                    subtitle={nb.sokeside.unit(n, offer)}
+                    right={<Icon name="arrowur" size={18} color={colors.mute} />}
+                    chevron={false}
+                    onPress={() => run(term)}
+                  />
+                  {sugCats.map(([c, k]) => (
+                    <ListRow
+                      key={c}
+                      tile
+                      icon={c}
+                      title={categoryLabel(c)}
+                      subtitle={nb.sokeside.unit(k, offer)}
+                      right={<Icon name="arrowur" size={18} color={colors.mute} />}
+                      chevron={false}
+                      onPress={() => set({ cats: [c], q: '' })}
+                    />
                   ))}
-                </FadeUp>
+                </ListGroup>
               </View>
             ) : null}
-            {!loading && !jobs.isError && results.length ? (
-              <View style={styles.resHead}>
-                          <View style={[styles.flex, { gap: 3 }]}>
-                            <Text style={[text.h3, { fontSize: 19 }]}>{nb.sok.count(results.length, where)}</Text>
-                            <Text style={text.meta}>{fuzzyShown ? nb.op.search.fuzzy(term) : nb.sok.sortLine(term, nb.sok.sorts[f.sort].label)}</Text>
-                            <TextLink label={nb.sok.viewMap} icon="map" onPress={() => setMap(true)} style={styles.viewLink} />
-                          </View>
-                          <Button
-                            label={savedId ? nb.sok.saved : nb.sok.saveSearch}
-                            icon={savedId ? 'check' : 'bookmark'}
-                            variant="white"
-                            size="sm"
-                            block={false}
-                            accessibilityLabel={savedId ? nb.sok.savedA11y : nb.sok.saveSearch}
-                            onPress={toggleSaved}
-                          />
-                        </View>
-            ) : null}
-          </View>
-        }
-        empty={
-          loading ? (
-            <View style={styles.mt26}>
-              <ListingListSkeleton count={3} />
-            </View>
-          ) : jobs.isError ? (
-            <View style={styles.errorBox}>
-              <ErrorState onRetry={() => void jobs.refetch()} retrying={jobs.isFetching} />
-            </View>
-          ) : (
-            <ScaleIn style={[styles.px, styles.mt26]}>
-              <Card pad style={styles.empty}>
-                <View style={styles.emptyIll}>
-                  <View style={styles.emptyOuter} />
-                  <View style={[styles.emptyInner, shadow.medium]}>
-                    <Icon name="search" size={32} color={colors.cyanDeep} />
-                  </View>
-                  <View style={styles.emptyX}>
-                    <Icon name="x" size={14} color={colors.ink} />
-                  </View>
+
+            {noHits ? (
+              <View style={styles.empty} testID="search-no-hits">
+                <View style={[styles.ei, shadow.sh1]}>
+                  <Icon name="search" size={26} color={colors.ink} />
                 </View>
-                <Text style={[text.h3, styles.center]}>{term ? nb.sok.emptyQ(term) : nb.sok.emptyFilters}</Text>
-                <Text style={[text.meta, styles.center, { maxWidth: 280 }]}>{nb.sok.emptyBody}</Text>
-                {active.length ? (
-                  <Button label={nb.sok.removeAll} icon="refresh" variant="ink" size="sm" block={false} align="center" onPress={clearFilters} />
-                ) : null}
-                <Text style={[text.eyebrow, styles.mt12]}>{nb.sok.tryInstead}</Text>
-                <View style={[styles.wrap, { justifyContent: 'center' }]}>
-                  {nb.sok.trySuggestions.map((p) => (
-                    <Pressable
-                      key={p}
-                      accessibilityRole="button"
-                      onPress={() => {
-                        setQ(p);
-                        clearFilters();
-                      }}
-                      style={styles.pop}
-                    >
-                      <Icon name="search" size={14} color={colors.limeDeep} />
-                      <Text style={text.chip}>{p}</Text>
-                    </Pressable>
+                <Text style={[text.h3, styles.center]}>{nb.sokeside.noHits(term)}</Text>
+                <Text style={[text.meta, styles.center]}>{nb.sokeside.tryOther}</Text>
+                <View style={[styles.wrap, styles.center6]}>
+                  {nb.sokeside.tryInstead.map((t) => (
+                    <Chip key={t} label={t} onPress={() => run(t)} />
                   ))}
                 </View>
                 {youth ? null : (
-                  <>
-                    <View style={styles.divider} />
-                    <Text style={text.meta}>{nb.sok.notFound}</Text>
-                    <Button
-                      label={term ? nb.op.search.postThis(term) : nb.sok.post}
-                      icon="plus"
-                      onPress={() => router.push(term ? `/legg-ut?tittel=${encodeURIComponent(term)}` : '/legg-ut')}
-                    />
-                  </>
+                  <Button
+                    label={nb.sokeside.post}
+                    variant="ink"
+                    size="sm"
+                    block={false}
+                    align="center"
+                    onPress={() => safePush(`/legg-ut?tittel=${encodeURIComponent(term)}`)}
+                    style={styles.mt12}
+                  />
                 )}
-              </Card>
-            </ScaleIn>
-          )
-        }
-        renderItem={({ item: l, index: i }) => (
-          <FadeUp delay={i < 10 ? i * 50 : 0} style={styles.px}>
-            <OppdragCard listing={l} showVerified />
-          </FadeUp>
-        )}
-        listFooter={
-          <View>
-            {results.length && !loading && !jobs.isError ? (
-              <View style={[styles.px, styles.mt18]}>
-                <PaymentNote style={styles.noteCenter} />
               </View>
             ) : null}
-            <View style={styles.bottomSpace} />
-          </View>
-        }
+
+            {term ? null : (
+              <View>
+                {recent.items.length ? (
+                  <View style={styles.mt30}>
+                    <SecHead title={nb.sokeside.recent} action={nb.sokeside.clearRecent} onAction={recent.clear} />
+                    <View style={styles.px}>
+                      {recent.items.map((r, i) => (
+                        <View key={r} style={[styles.rec, i > 0 && styles.recLine]}>
+                          <Pressable accessibilityRole="button" onPress={() => run(r)} style={styles.recBtn}>
+                            <Icon name="clock" size={19} color={colors.mute} />
+                            <Text style={[text.rowTitle, styles.flex]} numberOfLines={1}>
+                              {r}
+                            </Text>
+                          </Pressable>
+                          <IconButton icon="x" iconSize={18} variant="ghost" accessibilityLabel={nb.sokeside.removeRecent(r)} onPress={() => recent.remove(r)} />
+                        </View>
+                      ))}
+                    </View>
+                  </View>
+                ) : null}
+
+                <View style={styles.mt26}>
+                  <SecHead title={nb.sokeside.popular} />
+                  <View style={[styles.px, styles.wrap]}>
+                    {popular.map((p) => (
+                      // the log keeps words in lowercase; show «Snømåking», like the rest of the app
+                      <Chip key={p} label={p.charAt(0).toLocaleUpperCase('nb-NO') + p.slice(1)} onPress={() => run(p)} />
+                    ))}
+                  </View>
+                </View>
+
+                <View style={styles.mt30}>
+                  <SecHead title={nb.sokeside.cats} action={spec.cats.length ? nb.sokeside.clearCats : undefined} onAction={() => set({ cats: [] })} />
+                  <View style={styles.grid}>
+                    {catsShown.map((c) => {
+                      const on = spec.cats.includes(c);
+                      return (
+                        <Pressable
+                          key={c}
+                          accessibilityRole="button"
+                          accessibilityLabel={categoryLabel(c)}
+                          accessibilityState={{ selected: on }}
+                          onPress={() => toggleCat(c)}
+                          style={({ pressed }) => [styles.cat, !on && shadow.sh1, on && styles.catOn, pressed && styles.pressed]}
+                        >
+                          {on ? <Icon name="check" size={14} color={colors.lime} /> : null}
+                          <Text style={[styles.catText, on && styles.catTextOn]} numberOfLines={2}>
+                            {/* «Flytting/bæring» may break after the slash, never inside a word */}
+                            {categoryLabel(c).replace(/\//g, '/\u200B')}
+                          </Text>
+                        </Pressable>
+                      );
+                    })}
+                  </View>
+                  {allCats.length > CATS_SHOWN ? (
+                    <View style={[styles.px, styles.mt6]}>
+                      <Pressable accessibilityRole="button" onPress={() => setShowAllCats((v) => !v)} style={styles.more}>
+                        <Text style={text.more}>{showAllCats ? nb.sokeside.fewer : nb.sokeside.allCats(allCats.length)}</Text>
+                        <Icon name={showAllCats ? 'up' : 'down'} size={16} color={colors.mute} />
+                      </Pressable>
+                    </View>
+                  ) : null}
+                </View>
+              </View>
+            )}
+          </ScrollBody>
+        </FadeUp>
+      )}
+
+      <ActionBar>
+        <View style={styles.bar}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ disabled: !dirty }}
+            disabled={!dirty}
+            onPress={reset}
+            style={[styles.tlink, !dirty && styles.off]}
+          >
+            <Text style={text.link}>{nb.sokeside.reset}</Text>
+          </Pressable>
+          <Button
+            label={nb.sokeside.show(n, offer)}
+            variant="ink"
+            size="lg"
+            disabled={n === 0 || hits.loading}
+            onPress={go}
+            style={styles.flex}
+            testID="search-go"
+          />
+        </View>
+      </ActionBar>
+
+      <LocationSheet
+        visible={sheet === 'hvor'}
+        onClose={() => {
+          setSheet(null);
+          setDraftPlace(null);
+        }}
+        kommune={place.kommune}
+        reach={place.reach}
+        title={nb.sokeside.whereTitle}
+        subtitle={null}
+        onDraft={(kommune, reach) => setDraftPlace({ kommune, reach })}
+        applyLabel={() => nb.sokeside.show(draftHits.results.length, offer)}
+        onApply={(kommune, reach) => {
+          // only this search moves; Hjem keeps its own place
+          set({ kommune, reach, kommuner: undefined });
+          setDraftPlace(null);
+          setSheet(null);
+        }}
       />
 
-      <Sheet
-        visible={sheet}
-        onClose={() => setSheet(false)}
-        title={nb.sok.sheetTitle}
-        titleSize="h2"
-        scroll
-        headerAction={<TextLink label={nb.sok.reset} icon={null} onPress={() => setDraft({ ...NO_FILTERS, kind: draft.kind })} />}
-      >
-        <Field label={nb.sok.when}>
-          <View style={styles.catwrap}>
-            {WHEN_FILTERS.map((w) => (
-              <Chip
-                key={w}
-                label={nb.sok.whens[w]}
-                selected={draft.when === w}
-                onPress={() => setDraft((d) => ({ ...d, when: d.when === w ? null : w }))}
-                style={styles.catChip}
-              />
-            ))}
-          </View>
-        </Field>
-        <View style={styles.sheetDivider} />
-        <Field label={nb.sok.budget} hint={nb.sok.budgetHint}>
-          <View style={styles.catwrap}>
-            {BUDGETS.map((kr) => (
-              <Chip
-                key={kr}
-                label={nb.sok.budgetChip(kr)}
-                selected={draft.minKr === kr}
-                onPress={() => setDraft((d) => ({ ...d, minKr: d.minKr === kr ? 0 : kr }))}
-                style={styles.catChip}
-              />
-            ))}
-          </View>
-        </Field>
-        <View style={styles.sheetDivider} />
-        <View style={styles.verRow}>
-          <View style={[styles.verIcon, styles.urgentIcon]}>
-            <Icon name="zap" size={22} color={colors.warn} />
-          </View>
+      <Sheet visible={sheet === 'nar'} onClose={() => setSheet(null)} title={nb.sokeside.whenTitle} titleSize="h2">
+        <View style={styles.wrap} accessibilityRole="radiogroup" accessibilityLabel={nb.sokeside.when}>
+          <Chip label={nb.sokeside.whenAny} selected={!spec.when} onPress={() => set({ when: null })} />
+          {WHEN_FILTERS.map((w) => (
+            <Chip key={w} label={nb.sokeside.whens[w]} selected={spec.when === w} onPress={() => set({ when: w })} />
+          ))}
+        </View>
+        <View style={styles.toggleRow}>
+          <Icon name="moon" size={21} color={colors.ink} />
           <View style={styles.flex}>
-            <Text style={[text.rowTitle, { fontFamily: text.label.fontFamily }]}>{nb.sok.urgentOnly}</Text>
-            <Text style={text.meta}>{nb.sok.urgentSub}</Text>
+            <Text style={text.rowTitle}>{nb.sokeside.afterWork}</Text>
+            <Text style={text.rowSub}>{offer ? nb.sokeside.afterWorkOffer : nb.sokeside.afterWorkNeed}</Text>
           </View>
-          <Toggle value={draft.urgent} onValueChange={(v) => setDraft((d) => ({ ...d, urgent: v }))} accessibilityLabel={nb.sok.urgentOnly} />
+          <Toggle value={spec.afterWork} onValueChange={(afterWork) => set({ afterWork })} accessibilityLabel={nb.sokeside.afterWork} />
         </View>
-        <View style={styles.sheetDivider} />
-        <Field label={nb.sok.category} hint={nb.sok.categoryHint}>
-          <View style={styles.catwrap}>
-            {CATS.map((c) => {
-              const on = draft.cats.includes(c);
-              return (
-                <Chip
-                  key={c}
-                  label={categoryLabel(c)}
-                  category={c}
-                  selected={on}
-                  onPress={() => setDraft((d) => ({ ...d, cats: on ? d.cats.filter((x) => x !== c) : [...d.cats, c] }))}
-                  style={styles.catChip}
-                />
-              );
-            })}
-          </View>
-        </Field>
-        <View style={styles.sheetDivider} />
-        <View style={styles.distHead}>
-          <Text style={text.label}>{nb.sok.distance}</Text>
-          <Text style={[text.num, { fontSize: 17 }]}>{draft.km >= MAX_KM ? nb.sok.distanceAll : nb.sok.distanceUpTo(draft.km)}</Text>
-        </View>
-        <RangeSlider
-          value={draft.km}
-          min={1}
-          max={MAX_KM}
-          onChange={(v) => setDraft((d) => ({ ...d, km: v }))}
-          accessibilityLabel={nb.sok.distanceA11y}
-          formatValue={(v) => `${v} km`}
-        />
-        <View style={styles.ticks}>
-          {['1 km', '25 km', '50 km'].map((t) => (
-            <Text key={t} style={[text.small, { color: colors.faint }]}>
-              {t}
-            </Text>
-          ))}
-        </View>
-        <View style={styles.sheetDivider} />
-        <Text style={[text.label, styles.mb12]}>{nb.sok.sortBy}</Text>
-        <View style={styles.gap8}>
-          {SORTS.map((s) => (
-            <OptionCard
-              key={s}
-              selected={draft.sort === s}
-              onPress={() => setDraft((d) => ({ ...d, sort: s }))}
-              accessibilityLabel={nb.sok.sorts[s].label}
-              style={styles.sortOpt}
-            >
-              <Radio selected={draft.sort === s} />
-              <Text style={[text.optionName, styles.flex, { fontSize: 15 }]}>{nb.sok.sorts[s].label}</Text>
-              <Text style={text.meta}>{nb.sok.sorts[s].desc}</Text>
-            </OptionCard>
-          ))}
-        </View>
-        <Button
-          label={nb.sok.apply(draftCount)}
-          variant="ink"
-          size="lg"
-          disabled={draftCount === 0}
-          onPress={() => {
-            setF(draft);
-            setSavedId(null);
-            setSheet(false);
-            toast.success(nb.sok.applied(draftCount), { icon: 'sliders' });
-          }}
-          style={styles.apply}
-        />
+        <Button label={nb.sokeside.show(n, offer)} variant="ink" size="lg" onPress={() => setSheet(null)} style={styles.mt16} />
       </Sheet>
 
-      {map ? (
-        <ListingsMap
-          listings={results}
-          notices={(noticeData ?? []).filter((n) => !municipalities.length || municipalities.includes(n.municipality))}
-          onClose={() => setMap(false)}
+      <Sheet visible={sheet === 'saved'} onClose={() => setSheet(null)} title={nb.sokeside.saved} titleSize="h2">
+        <View style={styles.toggleRow}>
+          <Icon name="bell" size={21} color={colors.ink} />
+          <View style={styles.flex}>
+            <Text style={text.rowTitle}>{nb.sokeside.saveThis}</Text>
+            <Text style={text.rowSub}>{nb.sokeside.saveSub}</Text>
+          </View>
+          <Toggle value={save.isSaved} onValueChange={save.toggle} accessibilityLabel={nb.sokeside.saveThis} />
+        </View>
+        <View style={styles.hr} />
+        {saved.length ? (
+          saved.slice(0, SAVED_SHOWN).map((s) => (
+            <ListRow
+              key={s.id}
+              icon="bookmark"
+              title={s.name}
+              subtitle={nb.sokeside.fresh(savedFreshCount(s, recentPosts))}
+              onPress={() => {
+                setSpec({ ...savedToSpec(s), kind: youth ? 'need' : savedToSpec(s).kind });
+                setSheet(null);
+              }}
+            />
+          ))
+        ) : (
+          <Text style={[text.meta, styles.mt6]}>{nb.sokeside.noSaved}</Text>
+        )}
+        <Button
+          label={nb.sokeside.seeAllSaved}
+          variant="white"
+          onPress={() => {
+            setSheet(null);
+            safePush('/lagrede');
+          }}
+          style={styles.mt14}
         />
-      ) : null}
+      </Sheet>
+    </View>
+  );
+}
+
+/** The scrolling part, with room under it for the action bar. */
+function ScrollBody({ children }: { children: ReactNode }) {
+  return (
+    <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={styles.body} showsVerticalScrollIndicator={false}>
+      {children}
+    </ScrollView>
+  );
+}
+
+/** «Hvor / Lillehammer + nabokommuner ›» – the label above, the choice in bold. */
+function SummaryRow({ icon, label, value, onPress, divider }: { icon: 'pin' | 'cal'; label: string; value: string; onPress: () => void; divider?: boolean }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${label}: ${value}`}
+      onPress={onPress}
+      style={({ pressed }) => [styles.sum, divider && styles.sumLine, pressed && styles.pressed]}
+    >
+      <Icon name={icon} size={21} color={colors.ink} />
+      <View style={styles.flex}>
+        <Text style={text.rowSub}>{label}</Text>
+        <Text style={text.rowTitle} numberOfLines={1}>
+          {value}
+        </Text>
+      </View>
+      <Icon name="right" size={18} color={colors.mute} />
+    </Pressable>
+  );
+}
+
+/** `.sec` – section title with an optional link on the right. */
+function SecHead({ title, action, onAction }: { title: string; action?: string; onAction?: () => void }) {
+  return (
+    <View style={styles.sec}>
+      <Text style={text.sectionTitle} accessibilityRole="header">
+        {title}
+      </Text>
+      {action && onAction ? <TextLink label={action} icon={null} onPress={onAction} style={styles.secLink} /> : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  quick: { flexDirection: 'row', gap: 8, marginTop: 12 },
-  flex: { flex: 1 },
+  flex: { flex: 1, minWidth: 0 },
   center: { textAlign: 'center' },
   px: { paddingHorizontal: screenPadding },
+  mt6: { marginTop: 6 },
+  mt10: { marginTop: 10 },
   mt12: { marginTop: 12 },
-  mt18: { marginTop: 18 },
+  mt14: { marginTop: 14 },
+  mt16: { marginTop: 16 },
   mt26: { marginTop: 26 },
-  mb12: { marginBottom: 12 },
-  gap8: { gap: 8 },
-  gap12: { gap: 12 },
-  bottomSpace: { height: 60 },
-  sbar: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingBottom: 8, zIndex: 5 },
-  search: {
+  mt28: { marginTop: 28 },
+  mt30: { marginTop: 30 },
+  body: { paddingBottom: 140 },
+  top: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12 },
+  field: {
     flex: 1,
-    height: 52,
+    minWidth: 0,
+    height: 56,
     borderRadius: radius.pill,
-    backgroundColor: colors.white,
-    borderWidth: 1,
-    borderColor: colors.line,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    paddingLeft: 16,
-    paddingRight: 4,
-  },
-  searchFocus: { borderColor: colors.cyan2 },
-  input: { flex: 1, minWidth: 0, height: '100%', fontSize: 15.5 },
-  inputBox: { flex: 1, height: '100%', justifyContent: 'center' },
-  // under the input, where the typed text starts
-  phHint: { position: 'absolute', left: 0, right: 0, fontSize: 15.5, color: colors.mute },
-  clr: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.line2, alignItems: 'center', justifyContent: 'center' },
-  filterRow: { alignItems: 'center' },
-  fbtn: {
-    height: 42,
-    paddingLeft: 12,
-    paddingRight: 14,
-    borderRadius: radius.pill,
-    borderWidth: 1,
-    borderColor: colors.line,
-    backgroundColor: colors.white,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  fbtnOn: { backgroundColor: colors.ink, borderColor: colors.ink },
-  fc: { minWidth: 20, height: 20, borderRadius: 10, backgroundColor: colors.lime, paddingHorizontal: 5, alignItems: 'center' },
-  achip: {
-    height: 42,
-    paddingLeft: 14,
-    paddingRight: 6,
-    borderRadius: radius.pill,
-    backgroundColor: colors.white,
+    backgroundColor: colors.card,
     borderWidth: 1.5,
     borderColor: colors.ink,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-  },
-  xx: { width: 26, height: 26, borderRadius: 13, backgroundColor: colors.line2, alignItems: 'center', justifyContent: 'center' },
-  resetLink: { paddingHorizontal: 6, alignSelf: 'center' },
-  hint: { paddingLeft: 4, alignSelf: 'center' },
-  recentHead: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-end',
-    paddingHorizontal: screenPadding,
-    marginTop: 20,
-    marginBottom: 10,
-  },
-  rrow: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingLeft: 14, paddingRight: 6, minHeight: 52 },
-  rq: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 48 },
-  popHead: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: screenPadding, marginTop: 24, marginBottom: 10 },
-  popIcon: { width: 30, height: 30, borderRadius: 10, backgroundColor: colors.limeTint, alignItems: 'center', justifyContent: 'center' },
-  wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  pop: {
-    height: 40,
-    paddingHorizontal: 14,
-    borderRadius: radius.pill,
-    borderWidth: 1,
-    borderColor: colors.line,
-    backgroundColor: colors.white,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 7,
-  },
-  resHead: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
     gap: 12,
-    paddingHorizontal: screenPadding,
-    marginTop: 26,
-    marginBottom: 12,
+    paddingLeft: 18,
+    paddingRight: 4,
   },
-  viewLink: { alignSelf: 'flex-start', marginTop: 3 },
-  urgentIcon: { backgroundColor: colors.warnTint },
-  noteCenter: { justifyContent: 'center' },
-  errorBox: { height: 400 },
-  empty: { alignItems: 'center', gap: 10, paddingTop: 28, paddingHorizontal: 22, paddingBottom: 22 },
-  emptyIll: { width: 96, height: 96, marginBottom: 6 },
-  emptyOuter: { ...StyleSheet.absoluteFill, borderRadius: 48, backgroundColor: colors.cyanTint },
-  emptyInner: {
-    position: 'absolute',
-    top: 14,
-    left: 14,
-    right: 14,
-    bottom: 14,
-    borderRadius: 34,
-    backgroundColor: colors.white,
+  inputBox: { flex: 1, minWidth: 0, height: '100%', justifyContent: 'center' },
+  input: { flex: 1, minWidth: 0, height: '100%', fontSize: 17 },
+  ph: { position: 'absolute', left: 0, right: 0, fontSize: 17, color: colors.mute },
+  voice: { alignItems: 'center', gap: 8, paddingTop: 72, paddingHorizontal: 32 },
+  mic: { width: 88, height: 88, borderRadius: 44, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center', marginBottom: 14 },
+  sum: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 64, paddingHorizontal: 18, paddingVertical: 10 },
+  sumLine: { borderTopWidth: 1, borderTopColor: colors.line2 },
+  pressed: { opacity: 0.85 },
+  sec: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 12, paddingHorizontal: screenPadding, marginBottom: 12 },
+  secLink: { marginVertical: -14 },
+  rec: { flexDirection: 'row', alignItems: 'center', minHeight: 48 },
+  recLine: { borderTopWidth: 1, borderTopColor: colors.line },
+  recBtn: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 48 },
+  wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  center6: { justifyContent: 'center', marginTop: 6 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: screenPadding },
+  // three to a row: (100% - 2 gaps) / 3
+  cat: {
+    width: '31.6%',
+    flexGrow: 1,
+    height: 52,
+    borderRadius: 16,
+    backgroundColor: colors.card,
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    gap: 6,
+    paddingHorizontal: 8,
   },
-  emptyX: {
-    position: 'absolute',
-    right: 2,
-    top: 6,
-    width: 26,
-    height: 26,
-    borderRadius: 13,
-    backgroundColor: colors.lime,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  divider: { alignSelf: 'stretch', height: 1, backgroundColor: colors.line, marginTop: 12, marginBottom: 4 },
-  catwrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  catChip: { height: 40 },
-  sheetDivider: { height: 1, backgroundColor: colors.line, marginVertical: 20 },
-  verRow: { flexDirection: 'row', alignItems: 'center', gap: 14 },
-  verIcon: { width: 42, height: 42, borderRadius: 21, backgroundColor: colors.okTint, alignItems: 'center', justifyContent: 'center' },
-  distHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 6 },
-  ticks: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 8 },
-  sortOpt: { paddingVertical: 12, paddingHorizontal: 14 },
-  apply: { marginTop: 16 },
+  catOn: { backgroundColor: colors.ink },
+  catText: { fontFamily: fonts.bodyMedium, fontSize: 14.5, lineHeight: 17.4, color: colors.ink, textAlign: 'center', flexShrink: 1 },
+  catTextOn: { color: colors.white },
+  more: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 2, alignSelf: 'flex-start' },
+  empty: { alignItems: 'center', gap: 10, paddingTop: 40, paddingHorizontal: 32 },
+  ei: { width: 64, height: 64, borderRadius: 32, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center', marginBottom: 8 },
+  bar: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 14 },
+  off: { opacity: 0.4 },
+  tlink: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 4 },
+  toggleRow: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 64, marginTop: 12 },
+  hr: { height: 1, backgroundColor: colors.line, marginVertical: 6 },
 });

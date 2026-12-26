@@ -1297,7 +1297,7 @@ export class MockApiClient extends MockOppdrag implements ApiClient {
     input: Omit<SavedSearchRecord, 'id' | 'createdAt'>,
   ): Promise<SavedSearchRecord> {
     await delay(60);
-    return savedSearchStore.add(input.name, input.filter, input.sort);
+    return savedSearchStore.add(input.name, input.filter, input.sort, input.alert);
   }
 
   async setSavedSearchAlert(id: string, alert: boolean): Promise<void> {
