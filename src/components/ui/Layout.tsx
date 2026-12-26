@@ -20,7 +20,7 @@ import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-na
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useKeyboardVisible } from '@/hooks/useKeyboardVisible';
 import { useIsOffline } from '@/lib/offline';
-import { colors, safeTopExtra, screenPadding, sizes, text } from '@/theme/theme';
+import { colors, fonts, safeTopExtra, screenPadding, sizes, text } from '@/theme/theme';
 import { Avatar } from './Avatar';
 import { IconButton } from './IconButton';
 import { KommuneBanner } from '../KommuneBanner';
@@ -267,6 +267,8 @@ export function MainHeader({ initials, avatarUri, unread, unreadCount, dotTestID
 
 export type SubHeaderProps = {
   title?: string;
+  /** Small mute line under the title (`.navbar .title small`). */
+  subtitle?: string;
   /** Back button handler. Omit to hide the back button. */
   onBack?: () => void;
   /** Use an X instead of the back arrow (modal flows). */
@@ -275,37 +277,104 @@ export type SubHeaderProps = {
   right?: ReactNode;
   /** Width of both side slots (default 44; Jobbdag uses 96 for the live pill). */
   sideWidth?: number;
+  /** `.navbar.line` – hairline under the bar. */
+  line?: boolean;
+  /** `.navbar.white` – white bar (on white pages such as Chat). */
+  white?: boolean;
   /** Put the header over content (transparent), e.g. on photo galleries. */
   style?: StyleProp<ViewStyle>;
 };
 
-/** `.subbar` – 44 / title / 44 grid; back IconButton labelled "Tilbake". */
-export function SubHeader({ title, onBack, close = false, right, sideWidth, style }: SubHeaderProps) {
+/** `.navbar` (2027) – 44 / centred 16 px title / 44; bare back button labelled "Tilbake". */
+export function SubHeader({ title, subtitle, onBack, close = false, right, sideWidth, line = false, white = false, style }: SubHeaderProps) {
   const side = sideWidth ? [styles.side, { width: sideWidth }] : styles.side;
   const insets = useSafeAreaInsets();
   return (
-    <View style={[styles.subbar, { paddingTop: insets.top + safeTopExtra }, style]}>
+    <View style={[styles.subbar, { paddingTop: insets.top + safeTopExtra }, line && styles.navLine, white && styles.navWhite, style]}>
       <View style={side}>
         {onBack ? (
-          <IconButton icon={close ? 'x' : 'back'} accessibilityLabel={close ? 'Lukk' : 'Tilbake'} onPress={onBack} />
+          <IconButton icon={close ? 'x' : 'back'} variant="ghost" accessibilityLabel={close ? nb.common.close : nb.a11y.back} onPress={onBack} />
         ) : null}
       </View>
-      {/* shrinks to fit before it cuts: with large text and two buttons on the right it read «Oppslagst…» (2026-11-18) */}
-      <Text style={[text.subbarTitle, styles.title]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} accessibilityRole="header">
-        {title}
-      </Text>
+      <View style={styles.title}>
+        {/* shrinks to fit before it cuts: with large text and two buttons on the right it read «Oppslagst…» (2026-11-18) */}
+        <Text style={[text.navTitle, styles.centerText]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} accessibilityRole="header">
+          {title}
+        </Text>
+        {subtitle ? (
+          <Text style={[styles.navSub, styles.centerText]} numberOfLines={1}>
+            {subtitle}
+          </Text>
+        ) : null}
+      </View>
       <View style={[side, sideWidth ? styles.sideEnd : null]}>{right}</View>
     </View>
   );
 }
 
-/** `.foot` – absolute bottom bar, white 94 % + blur, line2 top border. Children stack with gap 10. */
+export type LargeHeaderProps = {
+  title: string;
+  /** Icon buttons on the right (`.hdr .acts`, usually `variant="card"`). */
+  actions?: ReactNode;
+  style?: StyleProp<ViewStyle>;
+};
+
+/** `.hdr` – the tab pages' big Bricolage 32 title with actions on the right (Meldinger, Fellesskap, Meg). */
+export function LargeHeader({ title, actions, style }: LargeHeaderProps) {
+  const insets = useSafeAreaInsets();
+  return (
+    <View style={[styles.hdr, { paddingTop: insets.top + safeTopExtra + 18 }, style]}>
+      <Text style={[text.h1, styles.flex]} accessibilityRole="header" numberOfLines={2}>
+        {title}
+      </Text>
+      {actions ? <View style={styles.acts}>{actions}</View> : null}
+    </View>
+  );
+}
+
+/** `.foot` – absolute bottom bar, white 96 % + blur, hairline on top. Children stack with gap 10. */
 export function StickyFooter({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
   const insets = useSafeAreaInsets();
   return (
     <View style={[styles.foot, { paddingBottom: Math.max(30, insets.bottom + 14) }, style]}>
       <BlurView intensity={40} tint="light" style={StyleSheet.absoluteFill} />
       <View style={[StyleSheet.absoluteFill, styles.footBg]} />
+      {children}
+    </View>
+  );
+}
+
+export type ActionBarProps = {
+  /** Bold line on the left, usually the price («ca. 400 kr»). */
+  title?: string;
+  /** Small mute line under it («Avtales direkte»). */
+  sub?: string;
+  /** The button(s) on the right. */
+  children: ReactNode;
+  style?: StyleProp<ViewStyle>;
+};
+
+/** `.actionbar` – bottom bar with price + note on the left and the main button on the right. */
+export function ActionBar({ title, sub, children, style }: ActionBarProps) {
+  const insets = useSafeAreaInsets();
+  return (
+    <View style={[styles.foot, styles.abar, { paddingBottom: Math.max(30, insets.bottom + 14) }, style]}>
+      <BlurView intensity={40} tint="light" style={StyleSheet.absoluteFill} />
+      <View style={[StyleSheet.absoluteFill, styles.footBg]} />
+      {title || sub ? (
+        <View style={styles.abL}>
+          {title ? (
+            <Text style={styles.abTitle} numberOfLines={1}>
+              {title}
+            </Text>
+          ) : null}
+          {sub ? (
+            <Text style={styles.abSub} numberOfLines={2}>
+              {sub}
+            </Text>
+          ) : null}
+        </View>
+      ) : null}
       {children}
     </View>
   );
@@ -336,26 +405,36 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    paddingHorizontal: 16,
-    paddingBottom: 10,
+    paddingHorizontal: 12,
+    paddingBottom: 6,
     zIndex: 5,
   },
+  navLine: { borderBottomWidth: 1, borderBottomColor: colors.line },
+  navWhite: { backgroundColor: colors.white },
+  navSub: { fontFamily: fonts.body, fontSize: 12.5, lineHeight: 16.25, color: colors.mute, marginTop: 2 },
+  centerText: { textAlign: 'center' },
+  hdr: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: 12, paddingHorizontal: 20, paddingBottom: 14 },
+  acts: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   side: { width: sizes.iconButton, height: sizes.iconButton },
   sideEnd: { alignItems: 'flex-end', justifyContent: 'center' },
-  title: { flex: 1, textAlign: 'center' },
+  title: { flex: 1, minWidth: 0 },
   foot: {
     position: 'absolute',
     left: 0,
     right: 0,
     bottom: 0,
-    paddingTop: 16,
+    paddingTop: 12,
     paddingHorizontal: 20,
     borderTopWidth: 1,
-    borderTopColor: colors.line2,
+    borderTopColor: colors.line,
     gap: 10,
     zIndex: 15,
     overflow: 'hidden',
   },
   footBg: { backgroundColor: colors.footBg },
   fr: { flexDirection: 'row', gap: 10 },
+  abar: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  abL: { flex: 1, minWidth: 0 },
+  abTitle: { fontFamily: fonts.bodySemi, fontSize: 16.5, lineHeight: 20.6, color: colors.ink },
+  abSub: { fontFamily: fonts.body, fontSize: 12.5, lineHeight: 16.9, color: colors.mute },
 });

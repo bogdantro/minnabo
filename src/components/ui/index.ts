@@ -6,8 +6,8 @@ export { Spinner } from './Spinner';
 
 // layout
 export { usePullRefresh, pullRefreshControl } from './PullRefresh';
-export { Screen, ListScreen, LIST_PAGE, useListPaging, MainHeader, SubHeader, StickyFooter, FooterRow } from './Layout';
-export type { ScreenProps, ListScreenProps, MainHeaderProps, SubHeaderProps } from './Layout';
+export { Screen, ListScreen, LIST_PAGE, useListPaging, MainHeader, SubHeader, LargeHeader, StickyFooter, ActionBar, FooterRow } from './Layout';
+export type { ScreenProps, ListScreenProps, MainHeaderProps, SubHeaderProps, LargeHeaderProps, ActionBarProps } from './Layout';
 export { SectionHeader } from './SectionHeader';
 export type { SectionHeaderProps } from './SectionHeader';
 

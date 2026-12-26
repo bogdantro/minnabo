@@ -72,6 +72,16 @@ export function NoteBox({ icon = 'info', tone = 'fill', children, style }: { ico
   );
 }
 
+/** `.bub.f/.m/.l` – which corners are 8 px on the sender's side. */
+function bubbleCorners(outgoing: boolean, group: NonNullable<BubbleProps['group']>): ViewStyle {
+  const t = radius.bubbleTail;
+  const top = outgoing ? 'borderTopRightRadius' : 'borderTopLeftRadius';
+  const bottom = outgoing ? 'borderBottomRightRadius' : 'borderBottomLeftRadius';
+  if (group === 'first' || group === 'single') return { [bottom]: t };
+  if (group === 'middle') return { [top]: t, [bottom]: t };
+  return { [top]: t };
+}
+
 export type BubbleStatus = 'sent' | 'delivered' | 'read';
 
 export type BubbleProps = {
@@ -84,17 +94,22 @@ export type BubbleProps = {
   showMeta?: boolean;
   /** Animate in (new message). */
   animate?: boolean;
+  /**
+   * Place in a run of messages from the same person (Messenger style, `.bub.f/.m/.l`):
+   * the corners facing the other bubbles of the run are 8 px. Default `single` = tail at the bottom.
+   */
+  group?: 'single' | 'first' | 'middle' | 'last';
 };
 
-/** `.bub` – chat bubble; 7 px tail corner, outgoing = ink. Time + ticks underneath. */
-export function Bubble({ outgoing, children, time, status, showMeta = true, animate = false }: BubbleProps) {
+/** `.bub` (2027) – radius 22, incoming white with sh-1, outgoing ink; corners tighten inside a run. Time + ticks underneath. */
+export function Bubble({ outgoing, children, time, status, showMeta = true, animate = false, group = 'single' }: BubbleProps) {
   const statusIcon: IconName | null = !outgoing || !status ? null : status === 'sent' ? 'check' : 'checks';
   return (
     <Animated.View
       entering={animate ? FadeInDown.duration(350).withInitialValues({ transform: [{ translateY: 10 }] }) : undefined}
       style={[styles.bubCol, outgoing ? styles.alignEnd : styles.alignStart]}
     >
-      <View style={[styles.bub, outgoing ? styles.bubOut : styles.bubIn]}>
+      <View style={[styles.bub, outgoing ? styles.bubOut : [styles.bubIn, shadow.sh1], bubbleCorners(outgoing, group)]}>
         {typeof children === 'string' ? (
           <Text style={[text.bubble, { color: outgoing ? colors.white : colors.ink }]}>{children}</Text>
         ) : (
@@ -310,14 +325,9 @@ const styles = StyleSheet.create({
   bubCol: { maxWidth: '78%' },
   alignStart: { alignSelf: 'flex-start' },
   alignEnd: { alignSelf: 'flex-end', alignItems: 'flex-end' },
-  bub: { paddingVertical: 11, paddingHorizontal: 15, borderRadius: radius.bubble },
-  bubIn: {
-    backgroundColor: colors.white,
-    borderWidth: 1,
-    borderColor: colors.line,
-    borderBottomLeftRadius: radius.bubbleTail,
-  },
-  bubOut: { backgroundColor: colors.ink, borderBottomRightRadius: radius.bubbleTail },
+  bub: { paddingVertical: 10, paddingHorizontal: 15, borderRadius: radius.bubble },
+  bubIn: { backgroundColor: colors.white },
+  bubOut: { backgroundColor: colors.ink },
   btime: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4 },
   sys: {
     alignSelf: 'center',
@@ -327,9 +337,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     paddingHorizontal: 14,
     borderRadius: radius.pill,
-    backgroundColor: colors.white,
-    borderWidth: 1,
-    borderColor: colors.line,
+    backgroundColor: colors.fill,
   },
   typing: {
     flexDirection: 'row',
@@ -337,13 +345,11 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     paddingHorizontal: 16,
     backgroundColor: colors.white,
-    borderWidth: 1,
-    borderColor: colors.line,
+    ...shadow.sh1,
     borderRadius: radius.bubble,
-    borderBottomLeftRadius: radius.bubbleTail,
     alignSelf: 'flex-start',
   },
-  dot: { width: 7, height: 7, borderRadius: 3.5, backgroundColor: colors.typingDot },
+  dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.soft },
   offer: {
     width: '100%',
     backgroundColor: colors.white,
