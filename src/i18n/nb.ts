@@ -2007,29 +2007,68 @@ const nb = {
     already: 'Du har allerede gitt en vurdering for denne avtalen.',
   },
 
+  // design/2027/screens/Main.dc.html – the 3-page story. The names and numbers on the stages are an
+  // illustration of how MinNabo works, not real people or jobs.
   welcome: {
-    slides: [
-      {
-        title: 'Småjobber\nnær deg.',
-        body: 'Få hjelp med plenen, flyttelasset eller datamaskinen — av folk som bor i nærheten.',
-      },
-      {
-        title: 'Ta en småjobb\ni nabolaget.',
-        body: 'Finn oppdrag i din egen kommune, gi et tilbud og avtal resten i chatten.',
-      },
-      {
-        title: 'Enkelt, trygt\nog lokalt.',
-        body: 'Verifiserte profiler, ærlige vurderinger og avtaler i chatten. Pris og betaling avtaler dere direkte.',
-      },
+    pages: [
+      { title: 'Få hjelp av naboen.', body: 'Legg ut det du trenger. Naboer i nærheten sender tilbud.' },
+      { title: 'Hjelp til, og tjen litt.', body: 'Svar på oppdrag eller tilby det du er god på. Dere avtaler pris selv.' },
+      { title: 'Ekte naboer. Trygt.', body: 'Alle logger inn med Vipps. Ingen ser adressen din før dere har avtalt.' },
     ],
-    start: 'Kom i gang',
-    showSlide: (n: number) => `Vis side ${n}`,
-    cardNeed: 'Trenger hjelp',
-    cardTitle: 'Klippe plen',
-    cardPrice: '400 kr',
-    offerFrom: 'Jonas ga et tilbud',
-    chat: 'Jeg kan ta det lørdag!',
-    accepted: 'Tilbud godtatt',
+    pageOf: (n: number, of: number) => `Side ${n} av ${of}`,
+    play: 'Spill av introduksjonen',
+    pause: 'Sett introduksjonen på pause',
+    prev: 'Forrige',
+    next: 'Neste',
+    cta: 'Fortsett med Vipps',
+    youth: 'Under 18? Ungdomskonto',
+    legalPre: 'Ved å fortsette godtar du ',
+    legalTerms: 'vilkårene',
+    legalMid: ' og ',
+    legalPrivacy: 'personvernet',
+    legalPost: '.',
+    // «Under 18? Ungdomskonto» – the age comes from Vipps, so the youth path starts with the same login
+    youthSheet: {
+      title: 'Ungdomskonto',
+      body: 'Fra 15 år kan du bruke MinNabo med ungdomskonto. Du logger inn med Vipps som alle andre – Vipps viser alderen din, og du får ungdomskontoen av seg selv.',
+      can: 'Du kan gi tilbud og fortelle hva du kan hjelpe med.',
+      grows: 'Den blir vanlig når du fyller 18.',
+    },
+    s1: {
+      job: 'Måke innkjørsel',
+      jobMeta: 'Nordre Ål · i morgen',
+      jobPrice: 'ca. 400 kr',
+      offers: 'tilbud fra naboer',
+      people: [
+        { ini: 'JL', name: 'Jonas Lie', meta: '4,9 · 38 jobber', price: '350 kr', color: 'b' },
+        { ini: 'TL', name: 'Thea Lund', meta: '4,8 · 52 jobber', price: '400 kr', color: 'a' },
+        { ini: 'SB', name: 'Sander Berg', meta: '4,6 · 2 jobber', price: '380 kr', color: 'c' },
+      ],
+    },
+    s2: {
+      ask: 'Kan du måke i morgen tidlig?',
+      askIni: 'KH',
+      reply: 'Ja! Jeg kommer kl. 07.',
+      replyTime: '07:42',
+      deal: 'Avtalt med Kari',
+      dealSub: 'Måke innkjørselen',
+      facts: [
+        { k: 'Når', v: 'Lør kl. 07' },
+        { k: 'Hvor', v: 'Nordre Ål' },
+        { k: 'Pris', v: 'ca. 400 kr' },
+      ],
+      earned: 'Avtalt i år',
+      earnedSum: '7 750 kr',
+    },
+    s3: {
+      area: 'Nordre Ål',
+      chip: 'Bare omtrentlig område',
+      ini: 'JL',
+      name: 'Jonas Lie',
+      verified: 'Bekreftet med Vipps',
+      rating: '4,9',
+      lock: 'Adressen deles først når dere har avtalt',
+    },
   },
   seAlle: {
     title: 'Alle oppdrag',

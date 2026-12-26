@@ -7,19 +7,19 @@ Status: ☐ not started · ◐ in progress · ☑ done (tsc + lint + tests green
 
 | # | Task | Notes | Status |
 |---|---|---|---|
-| F1 | Tokens: merge `code/theme-2027.ts` into `src/theme/theme.ts` | Keep the export shape (`colors`, `fonts`, `text`, `space`, `radius`, `sizes`, `shadow`, `motion`). Change values to 2027 (`ink2 #2E3448`, `mute #63687A`, `bg #F6F6F3`, `line #E9E9E6` …), add `fill`, `fill2`, `stagePaper`, `tones`, `blue*`, `tagNeed/tagWarn`, the 2027 type scale. The legacy `tokens.ts` follows automatically (it maps onto `theme.ts`). | ☐ |
-| F2 | Fonts | Bricolage 500/600/700 + Figtree 400/500/600/700 in `app/_layout.tsx` (700/400/700 are loaded today; add the missing weights). | ☐ |
-| F3 | Icon component from `icons/*.svg` | Script turns the 121 SVGs into `src/components/ui/icons27.tsx` (react-native-svg paths). `Icon` keeps its props (`name`, `size`, `color`, `filled`); 2027 names win, Lucide stays only as a fallback for names the 2027 set lacks. `check` stroke 2.6. | ☐ |
-| F4 | UI components (DESIGN_SYSTEM §7) | Restyle existing ones in place: Button (ink/white/fill/vipps/danger/ghost, lg/sm, disabled-but-tappable), IconButton, Card, ListGroup + Row, ListingRow, Tile, Avatar + VerifiedBadge, StatusTag, Pill, Chip, Segmented, Tabs, SearchField, NavBar, LargeHeader, ActionBar, Sheet (floating, radius 32), Toast (+ Angre), Switch, Radio, Checkbox, TextField (+ error), PaymentNote, SectionHeader, EmptyState, skeletons. New: StoryPager, Stage, PartnerCard / HeroCard / SupporterRow, PhotoSlot. States / ScreenState / OfflineBanner → `Tilstander.dc.html`. | ☐ |
-| F5 | Navigation | Floating capsule TabBar: Hjem · Fellesskap · [+] · Meldinger · Meg. New route `app/(tabs)/meg.tsx`. «Innboks» label → «Meldinger» (route `/innboks` unchanged). + opens LeggUtChooser (LeggUtValg look). Youth bar: Oppdrag · Fellesskap · [+ Tilby hjelp] · Meldinger · Meg. All guards in `app/_layout.tsx`, `app/(tabs)/_layout.tsx`, `app/ung.tsx` kept (Samtykke gate, youth gate, StartupWait, ErrorState/retry). | ☐ |
-| F6 | Motion | `FadeUp` / step slides / sheet / toast timings from `theme.motion` 2027; reduced motion turns off auto-advance and entrances. | ☐ |
+| F1 | Tokens: merge `code/theme-2027.ts` into `src/theme/theme.ts` | Keep the export shape (`colors`, `fonts`, `text`, `space`, `radius`, `sizes`, `shadow`, `motion`). Change values to 2027 (`ink2 #2E3448`, `mute #63687A`, `bg #F6F6F3`, `line #E9E9E6` …), add `fill`, `fill2`, `stagePaper`, `tones`, `blue*`, `tagNeed/tagWarn`, the 2027 type scale. The legacy `tokens.ts` follows automatically (it maps onto `theme.ts`). | ☑ |
+| F2 | Fonts | Bricolage 500/600/700 + Figtree 400/500/600/700 in `app/_layout.tsx` (700/400/700 are loaded today; add the missing weights). | ☑ |
+| F3 | Icon component from `icons/*.svg` | Script turns the 121 SVGs into `src/components/ui/icons27.tsx` (react-native-svg paths). `Icon` keeps its props (`name`, `size`, `color`, `filled`); 2027 names win, Lucide stays only as a fallback for names the 2027 set lacks. `check` stroke 2.6. | ☑ |
+| F4 | UI components (DESIGN_SYSTEM §7) | Restyle existing ones in place: Button (ink/white/fill/vipps/danger/ghost, lg/sm, disabled-but-tappable), IconButton, Card, ListGroup + Row, ListingRow, Tile, Avatar + VerifiedBadge, StatusTag, Pill, Chip, Segmented, Tabs, SearchField, NavBar, LargeHeader, ActionBar, Sheet (floating, radius 32), Toast (+ Angre), Switch, Radio, Checkbox, TextField (+ error), PaymentNote, SectionHeader, EmptyState, skeletons. New: StoryPager, Stage, PartnerCard / HeroCard / SupporterRow, PhotoSlot. States / ScreenState / OfflineBanner → `Tilstander.dc.html`. | ☑ (StoryPager, Stage, partner cards built with their screens) |
+| F5 | Navigation | Floating capsule TabBar: Hjem · Fellesskap · [+] · Meldinger · Meg. New route `app/(tabs)/meg.tsx`. «Innboks» label → «Meldinger» (route `/innboks` unchanged). + opens LeggUtChooser (LeggUtValg look). Youth bar: Oppdrag · Fellesskap · [+ Tilby hjelp] · Meldinger · Meg. All guards in `app/_layout.tsx`, `app/(tabs)/_layout.tsx`, `app/ung.tsx` kept (Samtykke gate, youth gate, StartupWait, ErrorState/retry). | ☑ |
+| F6 | Motion | `FadeUp` / step slides / sheet / toast timings from `theme.motion` 2027; reduced motion turns off auto-advance and entrances. | ☑ |
 
 ## Phase 3 – Screens (canvas order)
 
 | # | Screen (file) | Route | Component | Status |
 |---|---|---|---|---|
 | **Kom i gang** |||||
-| 1 | Main | `/velkommen` | `Onboarding/WelcomeScreen` (3-page StoryPager) | ☐ |
+| 1 | Main | `/velkommen` | `Onboarding/WelcomeScreen` (3-page StoryPager) | ☑ |
 | 2 | LoggInn | `/logg-inn` | `Onboarding/LoginScreen` (Stage + 3 live steps) | ☐ |
 | 3 | Oppsett | `/samtykker` + `/oppsett` | `Onboarding/ConsentScreen` + `SetupScreen` → one 5-step flow | ☐ |
 | 4 | Suspendert | `/suspendert` | `SuspendedScreen` | ☐ |
@@ -61,7 +61,7 @@ Status: ☐ not started · ◐ in progress · ☑ done (tsc + lint + tests green
 | 34 | LeggUtTilbyr | `/legg-ut/tilbyr` | `LeggUt/OfferWizard` | ☐ |
 | 35 | Publisert | `/legg-ut/publisert` | `LeggUt/PublishedScreen` | ☐ |
 | **Meg** |||||
-| 36 | Meg | NEW `/(tabs)/meg` | NEW `MegScreen` (replaces `MenySheet`) | ☐ |
+| 36 | Meg | NEW `/(tabs)/meg` | NEW `MegScreen` (replaces `MenySheet`) | ◐ built with F5; check against Meg.png |
 | 37 | MineOppforinger | `/mine` | `MyListingsScreen` | ☐ |
 | 38 | Lagrede | `/lagrede` | `SavedScreen` | ☐ |
 | 39 | RedigerProfil | `/profil/rediger` | `EditProfileScreen` | ☐ |

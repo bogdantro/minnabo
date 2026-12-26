@@ -116,6 +116,7 @@ Legend: 🔴 blocks real use · 🟠 design element hidden until data exists · 
 | Mine oppføringer: tabs Alle / Oppdrag / Tjenester, the "Tilbyr hjelp" pill, and "…og det du tilbyr naboene" in the subtitle (now "Det du trenger hjelp med.") | Rule 1 – oppdrag only | ✅ not built |
 | Exact address / map pin | Rule 6 – approximate location | Oppdragsdetaljer shows a stylised area circle only |
 | Category tile colours set on the website (Kategorier › tile/icon colour) | Design 2027: neutral grey tiles instead of coloured category art (CHANGES_FROM_2026) | The app ignores the colours since 2026-12-26; order, on/off and labels from the website still apply. The website fields can stay or go – your choice |
+| Velkommen «Under 18? Ungdomskonto» opening the Ungdomskonto screen straight away (the 2027 prototype links there) | Rule 3 + 5 – the age comes from Vipps, so Ungdomskonto («Hei, Emil») can only show after the Vipps login | A sheet explains the youth account and its own «Fortsett med Vipps» goes to Logg inn; an under-18 Vipps login still lands on /ungdomskonto as before |
 
 ---
 

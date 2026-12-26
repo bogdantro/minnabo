@@ -220,6 +220,24 @@ export const colors = {
   fill2: '#E8E8E3',      // disabled main button, progress tracks
   soft: '#9095A3',       // decoration only (dots, inactive tab icons) – never body text
   stagePaper: '#ECEDE7', // paper stage panel (LoggInn, Oppsett, Suspendert)
+  // Logg inn stage (design/2027/screens/LoggInn.dc.html)
+  onInk18: 'rgba(255,255,255,0.18)',
+  onInk22: 'rgba(255,255,255,0.22)',
+  onInk35: 'rgba(255,255,255,0.35)',
+  onInk50: 'rgba(255,255,255,0.5)',
+  vippsRingLine: 'rgba(255,91,36,0.55)', // the ring that pulses round the Vipps tile while we wait
+  calmRing: 'rgba(10,23,64,0.08)',      // the two rings round the calm icon (avbrutt, feil, stengt)
+  calmRingFar: 'rgba(10,23,64,0.05)',
+  storyBarTrack: 'rgba(10,23,64,0.12)', // `.st-bar .trk` behind the story progress
+  // Velkommen story stages (Main.dc.html)
+  onInk05: 'rgba(255,255,255,0.05)',
+  onInk66: 'rgba(255,255,255,0.66)',
+  onInk70: 'rgba(255,255,255,0.7)',
+  onInk60: 'rgba(255,255,255,0.6)',
+  chipOnMap: 'rgba(255,255,255,0.92)',
+  zoneLime: 'rgba(184,238,60,0.32)',
+  zoneRing: 'rgba(10,23,64,0.28)',
+  zonePulse: 'rgba(10,23,64,0.14)',
   limeD: '#3B7300', limeT: '#EEF6DF',
   blue: '#0A74B4', blueD: '#065C8F', blueT: '#E6F1F8', // «Tilbyr hjelp»
   red: '#D92D20',        // unread badges, «Haster» dot, filled heart
@@ -438,6 +456,10 @@ export const avatarSizes = { 28: 28, 32: 32, 40: 40, 48: 48, 56: 56, 64: 64, 88:
 const sh = (css: string): ViewStyle => ({ boxShadow: css });
 
 export const shadow = {
+  // story cards lifted off their stage (Main.dc.html)
+  storyNavy: sh('0 18px 40px -16px rgba(0,0,0,.5)'),
+  storyLime: sh('0 18px 40px -18px rgba(10,23,64,.45)'),
+  storyPaper: sh('0 18px 40px -16px rgba(10,23,64,.35)'),
   card: sh('0 1px 2px rgba(10,23,64,.05)'),                                             // --sh-1
   medium: sh('0 1px 2px rgba(10,23,64,.04), 0 8px 24px -6px rgba(10,23,64,.10)'),     // --sh-2
   stackFront: sh('0 2px 6px rgba(10,23,64,.05), 0 30px 60px -24px rgba(10,23,64,.35)'), // ForMeg .fcard
