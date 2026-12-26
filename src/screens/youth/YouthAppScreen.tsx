@@ -58,6 +58,7 @@ import {
   SectionHeader,
   Sheet,
   type IconKey,
+  CountBadge,
 } from '@/components/ui';
 import { EmptyScene } from '@/components/ui/EmptyScene';
 
@@ -490,6 +491,14 @@ export function YouthAppScreen() {
             <FadeUp delay={200}>
               <Text style={[text.eyebrow, styles.mb8]}>{nb.youth.accountTitle}</Text>
               <ListGroup>
+                <ListRow
+                  icon="tag"
+                  title={nb.youth.tabs.tilbud}
+                  subtitle={nb.youth.myOffersSub}
+                  right={pending ? <CountBadge count={pending} /> : undefined}
+                  accessibilityLabel={pending ? `${nb.youth.tabs.tilbud}, ${pending}` : undefined}
+                  onPress={() => go('tilbud')}
+                />
                 <ListRow iconBg={colors.limeTint} iconColor={colors.limeDeep} icon="hand" title={nb.youth.myPosts} subtitle={nb.youth.myPostsSub} onPress={() => router.push('/mine')} />
                 <ListRow iconBg={colors.okTint} iconColor={colors.ok} icon="shield" title={nb.youth.safety} subtitle={nb.youth.safetySub} onPress={() => router.push('/sikkerhet')} />
                 <ListRow icon="lock" title={nb.youth.privacy} onPress={() => router.push('/personvern')} />
@@ -527,10 +536,9 @@ export function YouthAppScreen() {
 
       <NavFrame>
         <NavItem label={nb.youth.tabs.oppdrag} icon="clip" active={view === 'oppdrag'} onPress={() => go('oppdrag')} />
-        <NavItem label={nb.youth.tabs.tilbud} icon="tag" active={view === 'tilbud'} badge={pending} onPress={() => go('tilbud')} />
+        {/* youth can see Fellesskap (rule 5); its own route, since the adult tabs redirect a youth to /ung */}
+        <NavItem label={nb.youth.tabs.fellesskap} icon="users" active={false} onPress={() => router.push('/fellesskap-ung')} />
         <PostButton
-          blue
-          icon="hand"
           label={nb.youth.offerTab}
           onPress={() => {
             haptics.light();
@@ -538,7 +546,13 @@ export function YouthAppScreen() {
           }}
         />
         <NavItem label={nb.youth.tabs.innboks} icon="msg" active={view === 'innboks'} badge={chatCount ? 1 : 0} onPress={() => go('innboks')} />
-        <NavItem label={nb.youth.tabs.profil} icon="user" active={view === 'profil'} onPress={() => go('profil')} />
+        <NavItem
+          label={nb.youth.tabs.profil}
+          avatar={{ initials: id.initials, uri: profile?.avatarUrl }}
+          active={view === 'profil' || view === 'tilbud'}
+          badge={pending}
+          onPress={() => go('profil')}
+        />
       </NavFrame>
 
 

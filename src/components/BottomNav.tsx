@@ -1,53 +1,56 @@
 import { useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { BlurView } from 'expo-blur';
-import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import nb from '@/i18n/nb';
 import { useNewOfferCount, useUnreadConversationCount } from '@/api/queries';
-import { colors, motion, radius, shadow, sizes, text } from '@/theme/theme';
+import { colors, fonts, motion, radius, shadow, sizes, text } from '@/theme/theme';
 import { CountBadge } from './ui/Badges';
-import { Icon, type IconKey } from './ui/Icon';
-import { MenySheet } from './MenySheet';
+import { Icon, type IconName } from './ui/Icon';
+import { Avatar } from './ui/Avatar';
 import { LeggUtChooser } from './LeggUtChooser';
-import { router, usePathname } from 'expo-router';
-import { menuReturn } from '@/lib/menuReturn';
+import { router } from 'expo-router';
 import { useOnceTip } from '@/lib/onceTips';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { CoachTip } from './ui/CoachTip';
 
-export type NavTarget = 'oppdrag' | 'fellesskap' | 'innboks';
+export type NavTarget = 'oppdrag' | 'fellesskap' | 'innboks' | 'meg';
 
-type Slot = { target: NavTarget; label: string; icon: IconKey };
+type Slot = { target: NavTarget; label: string; icon: IconName };
 
 const LEFT: Slot[] = [
-  { target: 'oppdrag', label: nb.tabs.oppdrag, icon: 'clip' },
+  { target: 'oppdrag', label: nb.tabs.oppdrag, icon: 'home' },
   { target: 'fellesskap', label: nb.tabs.fellesskap, icon: 'users' },
 ];
-const RIGHT: Slot[] = [{ target: 'innboks', label: nb.tabs.innboks, icon: 'msg' }];
 
 /** Total height the floating bar covers, for screens that pad their scroll content. */
 export const NAV_OCCUPIED = sizes.navHeight + sizes.navBottom;
 
-/** One tab in the floating bar: icon in a 40 px circle (lime when active) + label. */
+/**
+ * One tab in the `.tabbar`: 23 px icon (ink when active, grey otherwise) over an 11 px label.
+ * `avatar` draws the «Meg» initials circle instead of an icon, ringed in ink when active.
+ */
 export function NavItem({
   label,
   icon,
+  avatar,
   active,
   badge = 0,
   offers = 0,
   onPress,
 }: {
   label: string;
-  icon: IconKey;
+  icon?: IconName;
+  avatar?: { initials: string; uri?: string | null };
   active: boolean;
   badge?: number;
   /** new tilbud (0109): only read out. The lime dot next to the red count looked like a glitch (2026-11-17);
-   *  Innboks itself shows «Trenger deg nå · N tilbud å svare på». */
+   *  Meldinger itself shows «Trenger deg nå · N tilbud å svare på». */
   offers?: number;
   onPress: () => void;
 }) {
-  const fg = active ? colors.limeDeep : colors.mute;
+  const fg = active ? colors.ink : colors.tabIcon;
   return (
     <Pressable
       accessibilityRole="tab"
@@ -56,17 +59,17 @@ export function NavItem({
       style={styles.item}
       onPress={onPress}
     >
-      <View style={styles.ni}>
-        {/* its own view, mounted when the tab turns active: Android dropped the round corners when the
-            background was added to the existing view, and the circle became a square (2026-11-18) */}
-        {active ? <View style={styles.niOn} testID="nav-active-bubble" /> : null}
-        {/* its own box after the circle: on the web and in Safari an absolute view paints above a bare icon (2026-11-19) */}
-        <View testID="nav-icon">
+      <View style={styles.ti} testID="nav-icon">
+        {avatar ? (
+          <View style={[styles.me, active && styles.meOn]} testID={active ? 'nav-me-active' : undefined}>
+            <Avatar initials={avatar.initials} uri={avatar.uri} me size={26} />
+          </View>
+        ) : icon ? (
           <Icon name={icon} size={sizes.navIcon} color={fg} />
-        </View>
+        ) : null}
         {badge > 0 ? <CountBadge count={badge} style={styles.count} /> : null}
       </View>
-      <Text style={[text.tabLabel, { color: fg }]} maxFontSizeMultiplier={1.2}>
+      <Text style={[text.tabLabel, active ? styles.labelOn : styles.label]} maxFontSizeMultiplier={1.2} numberOfLines={1}>
         {label}
       </Text>
     </Pressable>
@@ -74,43 +77,38 @@ export function NavItem({
 }
 
 /**
- * `.fab` – raised 62 px button. Press: scale .9 + rotate 90°. Lime «Legg ut» for adults; the youth
- * bar has a blue «Tilby hjelp», since offering help is what a youth account can post.
+ * `.tabbar a .plus` – 48 px ink circle with a lime plus, no label (read out as «Legg ut», or «Tilby hjelp»
+ * in the youth bar). Press: scale .9 + rotate 90°.
  */
 export function PostButton({
   onPress,
   label = nb.tabs.leggUt,
   icon = 'plus',
-  blue = false,
 }: {
   onPress: () => void;
   label?: string;
-  icon?: IconKey;
+  icon?: IconName;
+  /** @deprecated the 2027 youth bar uses the same ink button as adults. */
   blue?: boolean;
 }) {
   const p = useSharedValue(0);
-  const spin = !blue;
+  const reduced = useReducedMotion();
   const anim = useAnimatedStyle(() => ({
-    transform: [{ scale: 1 - 0.1 * p.value }, { rotate: spin ? `${90 * p.value}deg` : '0deg' }],
+    transform: [{ scale: 1 - 0.1 * p.value }, { rotate: reduced ? '0deg' : `${90 * p.value}deg` }],
   }));
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
-      style={styles.fabw}
+      style={styles.item}
       onPressIn={() => p.set(withTiming(1, { duration: 200 }))}
       onPressOut={() => p.set(withSpring(0, motion.spring))}
       onPress={onPress}
     >
-      <View style={[styles.fabShadow, blue ? shadow.fabBlue : shadow.fab]}>
-        {/* rotation lives on an inner view (COMPONENTS.md: never on the animated host) */}
-        <Animated.View style={[styles.fab, blue && styles.fabBlue, anim]}>
-          <Icon name={icon} size={sizes.fabIcon} color={blue ? colors.white : colors.ink} strokeWidth={2.4} />
-        </Animated.View>
-      </View>
-      <Text style={[text.tabLabel, styles.fabLabel]} maxFontSizeMultiplier={1.2} numberOfLines={1}>
-        {label}
-      </Text>
+      {/* rotation lives on an inner view (COMPONENTS.md: never on the animated host) */}
+      <Animated.View style={[styles.plus, anim]} testID="nav-plus">
+        <Icon name={icon} size={sizes.fabIcon} color={colors.lime} strokeWidth={2} />
+      </Animated.View>
     </Pressable>
   );
 }
@@ -134,8 +132,8 @@ export function NavFrame({ children }: { children: ReactNode }) {
 }
 
 /**
- * `.nav` – floating tab bar: Oppdrag · Fellesskap · (Legg ut) · Innboks · Meny.
- * Rendered by the router-driven `TabBar` and by `StaticBottomNav`.
+ * `.tabbar` – floating capsule: Hjem · Fellesskap · (+) · Meldinger · Meg. The + asks «Hva vil du legge ut?».
+ * Rendered by the router-driven `TabBar`.
  */
 export function BottomNav({
   active,
@@ -146,34 +144,14 @@ export function BottomNav({
   onNavigate: (target: NavTarget) => void;
   onLeggUt: () => void;
 }) {
-  const [menuOpen, setMenuOpen] = useState(false);
   const insets = useSafeAreaInsets();
   const me = useCurrentUser();
-  // the first time on Oppdrag: show where to post (once per phone)
+  // the first time on Hjem: show where to post (once per phone)
   const leggUtTip = useOnceTip('leggUt', active === 'oppdrag' && !!me.onboardedAt);
-  // back from a page opened in Meny: Meny opens again on the screen it was opened on
-  const path = usePathname();
-  const [seenPath, setSeenPath] = useState(path);
-  if (path !== seenPath) {
-    setSeenPath(path);
-    if (menuReturn.take(path)) setMenuOpen(true);
-  }
   // «Hva vil du legge ut?» – an oppdrag, or what you can help with (0076)
   const [chooseOpen, setChooseOpen] = useState(false);
   const unreadInbox = useUnreadConversationCount();
   const newOffers = useNewOfferCount();
-
-  const slot = (s: Slot) => (
-    <NavItem
-      key={s.target}
-      label={s.label}
-      icon={s.icon}
-      active={active === s.target}
-      badge={s.target === 'innboks' ? unreadInbox : 0}
-      offers={s.target === 'innboks' ? newOffers : 0}
-      onPress={() => onNavigate(s.target)}
-    />
-  );
 
   return (
     <>
@@ -190,18 +168,31 @@ export function BottomNav({
         </View>
       ) : null}
       <NavFrame>
-        {LEFT.map(slot)}
+        {LEFT.map((s) => (
+          <NavItem key={s.target} label={s.label} icon={s.icon} active={active === s.target} onPress={() => onNavigate(s.target)} />
+        ))}
         <PostButton
           onPress={() => {
             leggUtTip.done();
             setChooseOpen(true);
           }}
         />
-        {RIGHT.map(slot)}
-        <NavItem label={nb.tabs.meny} icon="menu" active={menuOpen} onPress={() => setMenuOpen(true)} />
+        <NavItem
+          label={nb.tabs.innboks}
+          icon="msg"
+          active={active === 'innboks'}
+          badge={unreadInbox}
+          offers={newOffers}
+          onPress={() => onNavigate('innboks')}
+        />
+        <NavItem
+          label={nb.tabs.meg}
+          avatar={{ initials: me.initials, uri: me.avatarUrl }}
+          active={active === 'meg'}
+          onPress={() => onNavigate('meg')}
+        />
       </NavFrame>
 
-      <MenySheet visible={menuOpen} onClose={() => setMenuOpen(false)} from={path} />
       <LeggUtChooser
         visible={chooseOpen}
         onClose={() => setChooseOpen(false)}
@@ -225,46 +216,26 @@ const styles = StyleSheet.create({
     borderRadius: radius.nav,
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-around',
     paddingHorizontal: 6,
     zIndex: 30,
   },
   bg: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderRadius: radius.nav, overflow: 'hidden' },
   bgTint: { backgroundColor: colors.navBg },
-  item: { flex: 1, height: 66, alignItems: 'center', justifyContent: 'center', gap: 2 },
-  // A perfect circle on both platforms: equal sides, half radius, and never squeezed by the
-  // flex row (a shrunk side turned the bubble into a rounded square on Android).
-  ni: {
-    width: sizes.navItemCircle,
-    height: sizes.navItemCircle,
-    borderRadius: sizes.navItemCircle / 2,
-    borderCurve: 'circular',
-    flexShrink: 0,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  niOn: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    width: sizes.navItemCircle,
-    height: sizes.navItemCircle,
-    borderRadius: sizes.navItemCircle / 2,
-    flexShrink: 0,
-    backgroundColor: colors.limeTint,
-  },
-  count: { position: 'absolute', top: -4, right: -6 },
-  // «Legg ut» under the button (asked 2026-11-03); label (11) + gap (5) take the place of the old 16 px bottom padding,
-  // so the button stays as raised as before.
-  fabw: { flex: 1, alignItems: 'center', justifyContent: 'center', marginTop: -30, gap: 5 },
-  fabLabel: { color: colors.mute },
-  fabShadow: { width: sizes.fab, height: sizes.fab, borderRadius: sizes.fab / 2 },
-  fabBlue: { backgroundColor: colors.cyan2 },
-  fab: {
-    width: sizes.fab,
-    height: sizes.fab,
-    borderRadius: sizes.fab / 2,
-    backgroundColor: colors.lime,
+  // five equal columns (`grid-template-columns: repeat(5, 1fr)`)
+  item: { flex: 1, minWidth: 0, height: sizes.navHeight, alignItems: 'center', justifyContent: 'center', gap: 4 },
+  ti: { width: 28, height: 26, alignItems: 'center', justifyContent: 'center' },
+  label: { color: colors.tabLabel },
+  labelOn: { color: colors.ink, fontFamily: fonts.bodySemi },
+  // `.bd` – top -5, left 17, white 2px ring
+  count: { position: 'absolute', top: -5, left: 17, borderWidth: 2, borderColor: colors.white },
+  me: { width: 26, height: 26, borderRadius: 13 },
+  // `.tabbar a.on .me` – 2px white gap, then a 1.5px ink ring
+  meOn: { boxShadow: `0 0 0 2px ${colors.white}, 0 0 0 3.5px ${colors.ink}` },
+  plus: {
+    width: sizes.tabPlus,
+    height: sizes.tabPlus,
+    borderRadius: sizes.tabPlus / 2,
+    backgroundColor: colors.ink,
     alignItems: 'center',
     justifyContent: 'center',
   },

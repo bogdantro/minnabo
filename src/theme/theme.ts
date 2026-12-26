@@ -145,7 +145,7 @@ export const colors = {
   glassBorder: 'rgba(255,255,255,0.6)',
   // nav + chat header. Android has no blur behind it, so 93 % white left the content under the bar readable
   // through it (2026-11-18): solid there.
-  navBg: Platform.OS === 'android' ? '#FFFFFF' : 'rgba(255,255,255,0.93)',
+  navBg: Platform.OS === 'android' ? '#FFFFFF' : 'rgba(255,255,255,0.97)', // `.tabbar` rgba(255,255,255,.97)
   footBg: '#FFFFFF',          // solid: content scrolling under a bar must not show through (asked 2026-11-17)
   onDark16: 'rgba(255,255,255,0.16)', // selected chip icon circle
   spinnerTrackDark: 'rgba(10,23,64,0.2)',

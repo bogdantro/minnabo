@@ -13,12 +13,14 @@ beforeEach(() => {
 });
 afterEach(() => jest.restoreAllMocks());
 
-test('youth app has four tabs and no Legg ut', async () => {
+test('youth bar (2027): Oppdrag · Fellesskap · [+ Tilby hjelp] · Meldinger · Meg, and no Legg ut', async () => {
   await renderWithProviders(<YouthAppScreen />);
-  for (const t of ['Oppdrag', 'Mine tilbud', 'Innboks', 'Profil']) {
+  for (const t of ['Oppdrag', 'Fellesskap', 'Meldinger', 'Meg']) {
     expect(screen.getAllByText(t).length).toBeGreaterThan(0);
   }
+  expect(screen.getAllByLabelText('Tilby hjelp').length).toBeGreaterThan(0);
   expect(screen.queryByText('Legg ut')).toBeNull();
+  expect(screen.queryByLabelText('Legg ut')).toBeNull();
   expect(screen.getAllByText('Ungdomskonto').length).toBeGreaterThan(0);
 });
 
@@ -48,6 +50,8 @@ async function sentOffer() {
 test('a sent tilbud shows under Mine tilbud and is withdrawn in two steps', async () => {
   await sentOffer();
   await renderWithProviders(<YouthAppScreen />);
+  // «Mine tilbud» moved from the tab bar into Meg (2027)
+  await fireEvent.press(screen.getAllByText('Meg')[0]);
   await fireEvent.press(screen.getAllByText('Mine tilbud').at(-1)!);
   expect(await screen.findByText('Klippe plen')).toBeTruthy();
   const withdraw = jest.spyOn(apiClient, 'respondToProposal');
@@ -61,6 +65,8 @@ test('a sent tilbud shows under Mine tilbud and is withdrawn in two steps', asyn
 test('«Behold tilbudet» leaves the offer alone', async () => {
   await sentOffer();
   await renderWithProviders(<YouthAppScreen />);
+  // «Mine tilbud» moved from the tab bar into Meg (2027)
+  await fireEvent.press(screen.getAllByText('Meg')[0]);
   await fireEvent.press(screen.getAllByText('Mine tilbud').at(-1)!);
   await fireEvent.press(await screen.findByText('Trekk'));
   const withdraw = jest.spyOn(apiClient, 'respondToProposal');
@@ -81,7 +87,7 @@ test('the youth tab bar has a blue «Tilby hjelp» that opens the offer wizard',
 
 test('Oppslagstavle and Lagrede søk are open, only the real locks stay', async () => {
   await renderWithProviders(<YouthAppScreen />);
-  await fireEvent.press(screen.getAllByText('Profil')[0]);
+  await fireEvent.press(screen.getAllByText('Meg')[0]);
   expect(screen.queryByText('Vurdere andre')).toBeNull();
   expect(screen.getByText('Oppslagstavle')).toBeTruthy();
   expect(screen.getByText('Lagrede søk')).toBeTruthy();
@@ -91,7 +97,7 @@ test('Oppslagstavle and Lagrede søk are open, only the real locks stay', async 
 
 test('locked features open the "ikke tilgjengelig" sheet', async () => {
   await renderWithProviders(<YouthAppScreen />);
-  await fireEvent.press(screen.getAllByText('Profil')[0]);
+  await fireEvent.press(screen.getAllByText('Meg')[0]);
   await fireEvent.press(screen.getByText('Legg ut oppdrag'));
   expect(screen.getByText('Legg ut oppdrag er ikke tilgjengelig')).toBeTruthy();
 });
@@ -122,7 +128,7 @@ test('a youth can start «Tilby hjelp» from the oppdrag list and find what they
   await renderWithProviders(<YouthAppScreen />);
   await fireEvent.press((await screen.findAllByText('Tilby hjelp'))[0]);
   expect(router.push).toHaveBeenCalledWith('/legg-ut/tilbyr');
-  await fireEvent.press(screen.getAllByText('Profil')[0]);
+  await fireEvent.press(screen.getAllByText('Meg')[0]);
   await fireEvent.press(screen.getByText('Det jeg tilbyr'));
   expect(router.push).toHaveBeenCalledWith('/mine');
 });
@@ -146,7 +152,7 @@ test('a chat a nabo started on the youth’s own offer shows in Innboks', async 
     ];
   });
   await renderWithProviders(<YouthAppScreen />);
-  await fireEvent.press(screen.getAllByText('Innboks')[0]);
+  await fireEvent.press(screen.getAllByText('Meldinger')[0]);
   await waitFor(() => expect(screen.getByText('Jeg lufter hunder')).toBeTruthy());
   expect(screen.getByText('Kan du lufte Bamse på lørdag?')).toBeTruthy();
   expect(screen.getByText('Spør deg om hjelp')).toBeTruthy();
@@ -157,7 +163,7 @@ test('a youth account can add a profile picture from Profil, and it is saved at 
   jest.spyOn(uploads, 'pickAndUpload').mockResolvedValue({ path: 'u-mb/meg.jpg', publicUrl: 'https://example.invalid/meg.jpg' });
   const update = jest.spyOn(apiClient, 'updateProfile');
   await renderWithProviders(<YouthAppScreen />);
-  await fireEvent.press(screen.getAllByText('Profil')[0]);
+  await fireEvent.press(screen.getAllByText('Meg')[0]);
   await fireEvent.press(await screen.findByLabelText('Endre profilbilde'));
   await fireEvent.press(await screen.findByText('Velg fra album'));
   await waitFor(() => expect(update).toHaveBeenCalledWith({ avatarPath: 'u-mb/meg.jpg' }));

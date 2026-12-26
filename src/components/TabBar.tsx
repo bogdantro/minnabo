@@ -19,11 +19,13 @@ const ROUTE_TO_TARGET: Record<string, NavTarget> = {
   index: 'oppdrag',
   fellesskap: 'fellesskap',
   innboks: 'innboks',
+  meg: 'meg',
 };
 const TARGET_TO_ROUTE: Record<NavTarget, string> = {
   oppdrag: 'index',
   fellesskap: 'fellesskap',
   innboks: 'innboks',
+  meg: 'meg',
 };
 
 export function TabBar({ state, navigation }: TabBarProps) {

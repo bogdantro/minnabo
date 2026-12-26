@@ -39,7 +39,9 @@ test('type scale steps up: meta < body < cardTitle < sectionHead < display', () 
 });
 
 test('nb strings are bokmål and complete for slice 0-2', () => {
-  expect(nb.tabs.oppdrag).toBe('Oppdrag');
+  // design 2027: the first tab is «Hjem» (the oppdrag home, rule 9), the inbox tab «Meldinger»
+  expect(nb.tabs.oppdrag).toBe('Hjem');
+  expect(nb.tabs.innboks).toBe('Meldinger');
   expect(nb.home.question).toMatch(/småjobb/);
   expect(nb.badge.needsHelp).toBe('Trenger hjelp');
   // rule 1: only oppdrag – no "Tilbyr hjelp" badge
