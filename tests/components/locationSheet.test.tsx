@@ -6,8 +6,7 @@ import { profileRepository } from '@mocks/data/profileRepository';
 import { renderWithProviders } from '../testUtils';
 
 const openSheet = async () => {
-  await waitFor(() => expect(screen.getByText('Lillehammer kommune')).toBeTruthy());
-  await fireEvent.press(screen.getByLabelText(/Lillehammer kommune, Bare min kommune/));
+  await fireEvent.press(await screen.findByLabelText(/Lillehammer kommune, Bare min kommune/));
   await waitFor(() => expect(screen.getByText('Hvor vil du se oppdrag?')).toBeTruthy());
 };
 
@@ -53,7 +52,9 @@ describe('LocationSheet (Oppdrag › Endre)', () => {
       expect(me?.location.municipality).toBe('Ringsaker');
       expect(me?.location.place).toBe('Moelv');
     });
-    expect(await screen.findByText('Moelv · Ringsaker')).toBeTruthy();
+    // the area button names the town; the kommune is in its label
+    expect(await screen.findByLabelText(/^Ringsaker kommune,/)).toBeTruthy();
+    expect(screen.getByText('Moelv')).toBeTruthy();
   });
 
   it('a wider reach applies on "Vis oppdrag"', async () => {
@@ -63,6 +64,6 @@ describe('LocationSheet (Oppdrag › Endre)', () => {
     expect(screen.getByText('Lillehammer og kommunene rundt')).toBeTruthy();
     await fireEvent.press(screen.getByText('Vis oppdrag'));
     await waitFor(() => expect(locationScope.getReach()).toBe(1));
-    expect(screen.getAllByText('Nabokommuner').length).toBeGreaterThan(0);
+    expect(await screen.findByLabelText(/Lillehammer kommune, Nabokommuner/)).toBeTruthy();
   });
 });

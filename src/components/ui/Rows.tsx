@@ -196,42 +196,46 @@ export function ListingRow({
   style,
   testID,
 }: ListingRowProps) {
-  const heart = onToggleSave ? <HeartButton saved={!!saved} onPress={onToggleSave} style={styles.saveInRow} /> : null;
+  // The heart is a sibling of the row's button, never inside it: on the web both are <button>s,
+  // and a button inside a button is invalid HTML (the browser may even pull them apart).
+  const heart = onToggleSave && !right ? <HeartButton saved={!!saved} onPress={onToggleSave} style={large ? styles.heartLarge : styles.heartSmall} /> : null;
   return (
-    <Pressable
-      testID={testID}
-      accessibilityRole="button"
-      accessibilityLabel={accessibilityLabel ?? title}
-      onPress={onPress}
-      onLongPress={onLongPress}
-      style={({ pressed }) => [styles.li, large && styles.liLarge, divider && styles.divider, pressed && styles.pressed, style]}
-    >
-      {large || photoUri ? (
-        <PhotoSlot uri={photoUri} icon={icon} width={large ? 72 : 48} height={large ? 72 : 48} rounded={large ? radius.thumb : radius.tile} count={photoCount} small />
-      ) : (
-        <Tile icon={icon} />
-      )}
-      <View style={styles.lb}>
-        <Text style={styles.lt} numberOfLines={2}>
-          {title}
-        </Text>
-        {meta ? (
-          <Text style={styles.lm} numberOfLines={1}>
-            {meta}
+    <View style={[styles.liWrap, divider && styles.divider, style]} testID={testID}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={accessibilityLabel ?? title}
+        onPress={onPress}
+        onLongPress={onLongPress}
+        style={({ pressed }) => [styles.li, large && styles.liLarge, !large && heart && styles.liRoomRight, pressed && styles.pressed]}
+      >
+        {large || photoUri ? (
+          <PhotoSlot uri={photoUri} icon={icon} width={large ? 72 : 48} height={large ? 72 : 48} rounded={large ? radius.thumb : radius.tile} count={photoCount} small />
+        ) : (
+          <Tile icon={icon} />
+        )}
+        <View style={styles.lb}>
+          <Text style={styles.lt} numberOfLines={2}>
+            {title}
           </Text>
-        ) : null}
-        {tag}
-        {large ? (
-          <View style={styles.lp}>
-            {price ? <Text style={styles.lpText}>{price}</Text> : <View />}
-            {right ?? heart}
-          </View>
-        ) : price ? (
-          <Text style={styles.price}>{price}</Text>
-        ) : null}
-      </View>
-      {large ? null : (right ?? heart)}
-    </Pressable>
+          {meta ? (
+            <Text style={styles.lm} numberOfLines={1}>
+              {meta}
+            </Text>
+          ) : null}
+          {tag}
+          {large ? (
+            <View style={styles.lp}>
+              {price ? <Text style={styles.lpText}>{price}</Text> : <View />}
+              {right ?? (heart ? <View style={styles.heartSpace} /> : null)}
+            </View>
+          ) : price ? (
+            <Text style={styles.price}>{price}</Text>
+          ) : null}
+        </View>
+        {large ? null : right}
+      </Pressable>
+      {heart}
+    </View>
   );
 }
 
@@ -317,8 +321,13 @@ const styles = StyleSheet.create({
   cntTextSm: { fontSize: 11 },
   save: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   // `.li .save{margin:-10px -10px -10px 0}` – a full 44 px target without making the row taller
-  saveInRow: { marginVertical: -10, marginRight: -10 },
-  li: { flexDirection: 'row', alignItems: 'flex-start', gap: 14, padding: 16, backgroundColor: colors.white },
+  // the heart's 44 px box sits over the row's padding, level with the price line (large) or the title (small)
+  heartLarge: { position: 'absolute', right: 6, bottom: 4 },
+  heartSmall: { position: 'absolute', right: 6, top: 6 },
+  heartSpace: { width: 34, height: 24 },
+  liWrap: { backgroundColor: colors.white },
+  li: { flexDirection: 'row', alignItems: 'flex-start', gap: 14, padding: 16 },
+  liRoomRight: { paddingRight: 64 },
   liLarge: { alignItems: 'center', paddingVertical: 14 },
   divider: { borderTopWidth: 1, borderTopColor: colors.line2 },
   pressed: { backgroundColor: colors.fill },

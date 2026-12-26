@@ -210,6 +210,8 @@ Legend: 🔴 blocks real use · 🟠 design element hidden until data exists · 
 | Kommuner | Only Lillehammer, Øyer, Gausdal, Ringsaker, Gjøvik, Hamar and Nordre Land can be chosen (account, oppdrag, Rediger profil, location sheet); "Bruk posisjonen min" only places you in one of them | Launch area: Lillehammer + about 40 km, plus Hamar | Extend `LAUNCH_KOMMUNER` in `src/data/kommuner.ts` when you grow |
 | Suspendert (2027) | «Saken er opprettet» has no date (the design shows «23. des») | The backend only answers *whether* the account is suspended (`my_account_status`), not *when* | Say if you want the date: a small migration returning `profiles.suspended_at` from `my_account_status` |
 | Oppsett (2027) | The youth version of step 1 is not shown: an under-18 login goes to /ungdomskonto as before | Ungdomskonto already covers samtykke and setup for youth | – |
+| Hjem (2027) | The sort chips (Nærmest / Nyeste / Haster først) and the card/list switch are gone from Hjem. Hasteoppdrag have their own «Haster nå» rail; the list is nearest first (outdoor jobs first on a sunny day). The old job-day card is now the «Neste avtale» card | The 2027 Hjem draws neither. Søk still sorts the same three ways, and the 2027 rows are already compact | Say if you want the sorting back on Hjem. The «Nytt i MinNabo» sheet still says «Sorter på nærmest…» from an older release |
+| Hjem (2027) | The extra sections (Snart, Siste sjanse, Helg med sol, Du har hjulpet før, Gjør flere på én tur, Månedens naboer, sesong row) now sit under «Nye i nærheten», at most 4 each | Keeps the top of Hjem as designed | – |
 
 ---
 

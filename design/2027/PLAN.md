@@ -24,7 +24,7 @@ Status: ☐ not started · ◐ in progress · ☑ done (tsc + lint + tests green
 | 3 | Oppsett | `/samtykker` + `/oppsett` | `Onboarding/ConsentScreen` + `SetupScreen` → one 5-step flow | ☑ |
 | 4 | Suspendert | `/suspendert` | `SuspendedScreen` | ☑ |
 | **Hjem og utforsk** |||||
-| 5 | Hjem | `/(tabs)/index` | `OppdragScreen` | ☐ |
+| 5 | Hjem | `/(tabs)/index` | `OppdragScreen` | ☑ |
 | 6 | Sok | `/sok` | `SearchScreen` | ☐ |
 | 7 | SeAlle | `/oppdrag-liste` | `SeeAllScreen` | ☐ |
 | 8 | Kart | NEW `/kart` | NEW `MapScreen` (wraps `ListingsMap`) | ☐ |
