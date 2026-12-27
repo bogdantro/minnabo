@@ -21,7 +21,8 @@ type Shot = { path: string; uri: string };
  * + "Legg til". Each tile is one job with an "etter" photo and, when there is one,
  * a "før" photo – what Profil shows as before / after. Saved right away.
  */
-export function PortfolioManager({ userId }: { userId: string }) {
+/** `showCount`: off when the host shows «4 av 9» itself (Rediger profil 2027 puts it in the sheet's title row). */
+export function PortfolioManager({ userId, showCount = true }: { userId: string; showCount?: boolean }) {
   const { data } = usePortfolio(userId || undefined);
   const add = useAddPortfolioItem();
   const remove = useRemovePortfolioItem();
@@ -46,7 +47,7 @@ export function PortfolioManager({ userId }: { userId: string }) {
 
   return (
     <>
-      <Text style={[text.meta, styles.count]}>{t.portCount(items.length, PORTFOLIO_MAX)}</Text>
+      {showCount ? <Text style={[text.meta, styles.count]}>{t.portCount(items.length, PORTFOLIO_MAX)}</Text> : null}
       <View style={styles.grid}>
         {rows.map((row, r) => (
           <View key={r} style={styles.gridRow}>

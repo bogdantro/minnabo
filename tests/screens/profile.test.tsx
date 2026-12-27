@@ -45,34 +45,31 @@ test('"Slik ser andre deg" hides private details and editing', async () => {
 test('edit profile hydrates with the current values; save is enabled only when dirty', async () => {
   await renderWithProviders(<EditProfileScreen />);
   await waitFor(() => expect(screen.getByLabelText('Visningsnavn').props.value).toBe('Marius B.'));
-  expect(screen.getByText('Fra Vipps')).toBeTruthy();
+  expect(screen.getByText('Bekreftet med Vipps')).toBeTruthy();
   expect(screen.getByText('Alt er lagret')).toBeTruthy();
-  expect(screen.getByRole('button', { name: 'Lagre endringer' })).toBeDisabled();
+  expect(screen.getByRole('button', { name: 'Lagre' })).toBeDisabled();
 
-  await fireEvent.changeText(screen.getByLabelText('Presentasjon'), 'Hjelper gjerne med hagen.');
+  await fireEvent.changeText(screen.getByLabelText('Om meg'), 'Hjelper gjerne med hagen.');
   expect(screen.getByText('Ulagrede endringer')).toBeTruthy();
-  // Område is a search: "sore al" finds «Søre Ål» (accents and æøå don't matter)
-  await fireEvent.changeText(await screen.findByLabelText('Søk etter område'), 'sore al');
+  // 2027: Område opens «Hvor bor du?» with the kommune and its nabolag as chips
+  await fireEvent.press(screen.getByLabelText(/^Område: /));
   await fireEvent.press(await screen.findByRole('radio', { name: 'Søre Ål' }));
-  expect(screen.getByText('Søre Ål, Lillehammer')).toBeTruthy();
+  expect(screen.getAllByText('Søre Ål, Lillehammer').length).toBeGreaterThan(0);
 
-  await fireEvent.press(screen.getByRole('button', { name: 'Lagre endringer' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Lagre' }));
   await waitFor(() => expect(screen.getByText('Alt er lagret')).toBeTruthy());
   const me = profileRepository.getProfile(profileRepository.currentUserId);
   expect(me?.presentation).toBe('Hjelper gjerne med hagen.');
   expect(me?.location.place).toBe('Søre Ål');
 });
 
-test('the område search lists the nabolag from the database, not a built-in list', async () => {
+test('the område chips list the nabolag from the database, not a built-in list', async () => {
   await renderWithProviders(<EditProfileScreen />);
   await waitFor(() => expect(screen.getByLabelText('Visningsnavn').props.value).toBe('Marius B.'));
+  await fireEvent.press(screen.getByLabelText(/^Område: /));
   // «Vingnes» is a nabolag in the database but was never in the app's own list
-  await fireEvent.changeText(await screen.findByLabelText('Søk etter område'), 'ving');
   expect(await screen.findByRole('radio', { name: 'Vingnes' })).toBeTruthy();
   expect(screen.getByRole('radio', { name: 'Vingrom' })).toBeTruthy();
-  expect(screen.queryByRole('radio', { name: 'Sentrum' })).toBeNull();
-  await fireEvent.changeText(screen.getByLabelText('Søk etter område'), 'Oslo');
-  expect(screen.getByText('Fant ikke «Oslo» i Lillehammer. Velg «Hele Lillehammer» om området ditt mangler.')).toBeTruthy();
 });
 
 test('edit profile blocks saving a blank display name', async () => {
@@ -83,7 +80,7 @@ test('edit profile blocks saving a blank display name', async () => {
 
   await fireEvent.changeText(screen.getByLabelText('Visningsnavn'), '   ');
   expect(screen.getByText('Skriv inn et visningsnavn')).toBeTruthy();
-  expect(screen.getByRole('button', { name: 'Lagre endringer' })).toBeDisabled();
+  await fireEvent.press(screen.getByRole('button', { name: 'Lagre' }));
   expect(profileRepository.getProfile(meId)?.displayName).toBe(before);
 
   await fireEvent.press(screen.getByText('Forkast'));
@@ -96,12 +93,12 @@ test('with a Vipps name, Rediger profil only offers that name and its short form
     .mockResolvedValue({ vipps: true, youth: false, age: 30, birthYear: 1996, fullName: 'Marius Berg', phoneMasked: '' });
   const meId = profileRepository.currentUserId;
   await renderWithProviders(<EditProfileScreen />);
-  expect(await screen.findByRole('radio', { name: 'Marius B.' })).toBeChecked();
-  expect(screen.getByRole('radio', { name: 'Marius Berg' })).toBeTruthy();
+  expect(await screen.findByRole('tab', { name: 'Marius B.', selected: true })).toBeTruthy();
+  expect(screen.getByRole('tab', { name: 'Marius Berg' })).toBeTruthy();
   expect(screen.queryByPlaceholderText('F.eks. Mari H.')).toBeNull();
 
-  await fireEvent.press(screen.getByRole('radio', { name: 'Marius' }));
-  await fireEvent.press(screen.getByRole('button', { name: 'Lagre endringer' }));
+  await fireEvent.press(screen.getByRole('tab', { name: 'Marius' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Lagre' }));
   await waitFor(() => expect(profileRepository.getProfile(meId)?.displayName).toBe('Marius'));
 });
 
@@ -111,8 +108,8 @@ test('an old visningsnavn from before the rule stays selectable until the person
     .mockResolvedValue({ vipps: true, youth: false, age: 30, birthYear: 1996, fullName: 'Marius Bakken Olsen', phoneMasked: '' });
   await renderWithProviders(<EditProfileScreen />);
   // the saved name «Marius B.» isn't one of «Marius Bakken Olsen», «Marius O.», «Marius»
-  expect(await screen.findByRole('radio', { name: 'Marius B.' })).toBeChecked();
-  expect(screen.getByRole('radio', { name: 'Marius O.' })).toBeTruthy();
+  expect(await screen.findByRole('tab', { name: 'Marius B.', selected: true })).toBeTruthy();
+  expect(screen.getByRole('tab', { name: 'Marius O.' })).toBeTruthy();
 });
 
 test('pausing the profile shows the paused banner and hides own listings', async () => {
@@ -246,8 +243,8 @@ test('Rediger profil never fills in a kommune the person did not choose', async 
   });
   const update = jest.spyOn(apiClient, 'updateProfile');
   await renderWithProviders(<EditProfileScreen />);
-  await fireEvent.changeText(await screen.findByLabelText('Presentasjon'), 'Hjelper gjerne med hagen.');
-  await fireEvent.press(screen.getByRole('button', { name: 'Lagre endringer' }));
+  await fireEvent.changeText(await screen.findByLabelText('Om meg'), 'Hjelper gjerne med hagen.');
+  await fireEvent.press(screen.getByRole('button', { name: 'Lagre' }));
   await waitFor(() => expect(update).toHaveBeenCalled());
   expect(update.mock.calls[0][0]).not.toHaveProperty('municipality', 'Lillehammer');
   expect(update.mock.calls[0][0].municipality).toBeUndefined();

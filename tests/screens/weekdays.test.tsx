@@ -10,8 +10,8 @@ test('saving without touching the days leaves them out of the update', async () 
   const spy = jest.spyOn(profileRepository, 'updateProfile');
   await renderWithProviders(<EditProfileScreen />);
   await waitFor(() => expect(screen.getByLabelText('Visningsnavn').props.value).toBe('Marius B.'));
-  await fireEvent.changeText(screen.getByLabelText('Presentasjon'), 'Hjelper gjerne.');
-  await fireEvent.press(screen.getByRole('button', { name: 'Lagre endringer' }));
+  await fireEvent.changeText(screen.getByLabelText('Om meg'), 'Hjelper gjerne.');
+  await fireEvent.press(screen.getByRole('button', { name: 'Lagre' }));
   await waitFor(() => expect(spy).toHaveBeenCalled());
   expect(spy.mock.calls[0][0]).not.toHaveProperty('availableWeekdays');
   spy.mockRestore();
@@ -19,9 +19,11 @@ test('saving without touching the days leaves them out of the update', async () 
 
 test('tick lørdag and søndag in Rediger profil → the profile says «Ledig helg»', async () => {
   const edit = await renderWithProviders(<EditProfileScreen />);
+  // 2027: the days sit in the «Mer om deg» sheet
+  await fireEvent.press(await screen.findByText('Mer om deg'));
   await fireEvent.press(await screen.findByRole('checkbox', { name: 'lørdag' }));
   await fireEvent.press(screen.getByRole('checkbox', { name: 'søndag' }));
-  await fireEvent.press(screen.getByRole('button', { name: 'Lagre endringer' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Lagre' }));
   await waitFor(() => expect(profileRepository.getProfile(profileRepository.currentUserId)?.availableWeekdays).toEqual([0, 6]));
   edit.unmount();
 

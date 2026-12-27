@@ -349,19 +349,22 @@ export type ActionBarProps = {
   title?: string;
   /** Small mute line under it («Avtales direkte»). */
   sub?: string;
+  /** Anything else on the left instead of title/sub (Rediger profil: «Ulagrede endringer» + «Forkast»). */
+  left?: ReactNode;
   /** The button(s) on the right. */
   children: ReactNode;
   style?: StyleProp<ViewStyle>;
 };
 
 /** `.actionbar` – bottom bar with price + note on the left and the main button on the right. */
-export function ActionBar({ title, sub, children, style }: ActionBarProps) {
+export function ActionBar({ title, sub, left, children, style }: ActionBarProps) {
   const insets = useSafeAreaInsets();
   return (
     <View style={[styles.foot, styles.abar, { paddingBottom: Math.max(30, insets.bottom + 14) }, style]}>
       <BlurView intensity={40} tint="light" style={StyleSheet.absoluteFill} />
       <View style={[StyleSheet.absoluteFill, styles.footBg]} />
-      {title || sub ? (
+      {left ? <View style={styles.abL}>{left}</View> : null}
+      {!left && (title || sub) ? (
         <View style={styles.abL}>
           {title ? (
             <Text style={styles.abTitle} numberOfLines={1}>
