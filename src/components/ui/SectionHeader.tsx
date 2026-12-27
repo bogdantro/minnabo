@@ -13,6 +13,8 @@ export type SectionHeaderProps = {
   /** Right-hand link, e.g. "Se alle". */
   actionLabel?: string;
   onAction?: () => void;
+  /** The «›» after the action. Off for an action that stays on the screen (Varsler «Merk alle som lest»). */
+  actionChevron?: boolean;
   /** Apply the 20 px screen gutter (default true). */
   inset?: boolean;
   style?: StyleProp<ViewStyle>;
@@ -27,6 +29,7 @@ export function SectionHeader({
   iconColor = colors.ink,
   actionLabel,
   onAction,
+  actionChevron = true,
   inset = true,
   style,
 }: SectionHeaderProps) {
@@ -46,9 +49,9 @@ export function SectionHeader({
         </View>
       </View>
       {actionLabel && onAction ? (
-        <Pressable accessibilityRole="link" accessibilityLabel={actionLabel} onPress={onAction} hitSlop={{ top: 0, bottom: 0, left: 8, right: 8 }} style={styles.link}>
+        <Pressable accessibilityRole={actionChevron ? 'link' : 'button'} accessibilityLabel={actionLabel} onPress={onAction} hitSlop={{ top: 0, bottom: 0, left: 8, right: 8 }} style={styles.link}>
           <Text style={styles.linkText}>{actionLabel}</Text>
-          <Icon name="right" size={16} color={colors.mute} />
+          {actionChevron ? <Icon name="right" size={16} color={colors.mute} /> : null}
         </Pressable>
       ) : null}
     </View>

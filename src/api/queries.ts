@@ -21,6 +21,7 @@ import type {
   ThankCardKind,
   RsvpStatus,
   NoticeReactionEmoji,
+  AppNotification,
 } from '@/domain/types';
 import type { Actor, ProposalEvent } from '@/domain/proposalMachine';
 import { urgentFirst } from '@/domain/urgent';
@@ -819,6 +820,23 @@ export function useMarkNotificationRead() {
   return useMutation({
     mutationFn: (id: string) => apiClient.markNotificationRead(id),
     onSuccess: () => qc.invalidateQueries({ queryKey: profileKeys.notifications }),
+  });
+}
+
+/**
+ * Read or unread on Varsler: the list and the bell dot change at once, the server follows.
+ * On a failure the list is fetched again, so it never shows a state the server doesn't have.
+ */
+export function useSetNotificationsRead() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ ids, read }: { ids: string[]; read: boolean }) =>
+      read ? Promise.all(ids.map((id) => apiClient.markNotificationRead(id))).then(() => undefined) : apiClient.markNotificationsUnread(ids),
+    onMutate: ({ ids, read }) => {
+      const set = new Set(ids);
+      qc.setQueryData<AppNotification[]>(profileKeys.notifications, (old) => old?.map((n) => (set.has(n.id) ? { ...n, read } : n)));
+    },
+    onError: () => qc.invalidateQueries({ queryKey: profileKeys.notifications }),
   });
 }
 

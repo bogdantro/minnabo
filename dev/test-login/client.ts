@@ -248,5 +248,14 @@ inbox.status['u-martin'] = { awayUntil: day(4), hideOnline: false, readReceipts:
 inbox.scheduled.push({ id: 'sm-1', conversationId: 'c-emma', text: 'God morgen! Jeg er klar kl. 17 som avtalt.', sendAt: hours(16) });
 chatDrafts.set('c-sara', 'Ja, jeg har drill og vater');
 
+// --- Varsler 2027: something from today, so «Nye» shows ---
+profileRepository.addNotifications([
+  { id: 'n-t1', kind: 'NEW_MESSAGE', title: 'Ny melding fra Emma Larsen', body: '«Jeg er på vei, er der om 10 min»', createdAt: hours(-0.5), read: false, route: '/chat/c-emma' },
+  { id: 'n-t2', kind: 'NEW_MATCH', title: 'Nytt oppdrag som passer deg', body: '«Klippe plen» i Nordre Ål', createdAt: hours(-1.5), read: false, route: '/oppdrag/l-klippe-plen' },
+  { id: 'n-t3', kind: 'JOB_DAY', title: 'I morgen er det jobbdag', body: 'Hjelp med flytting kl. 10:00', createdAt: hours(-2), read: true, route: '/avtaler' },
+  { id: 'n-y1', kind: 'COMPLETION_REQUESTED', title: 'Bekreft at jobben er gjort', body: 'Martin Solberg ba deg bekrefte «Hjelp med flytting».', createdAt: hours(-26), read: false, route: '/avtaler' },
+  { id: 'n-y2', kind: 'MODERATION', title: 'Oppføringen din er godkjent', body: '', createdAt: hours(-30), read: true, route: '/mine' },
+]);
+
 export const apiClient = new TestClient();
 export type { ApiClient } from '../../src/api/ApiClient';

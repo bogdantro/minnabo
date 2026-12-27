@@ -126,6 +126,13 @@ export const profileRepository = {
   markNotificationRead(id: string): void {
     notifications = notifications.map((n) => (n.id === id ? { ...n, read: true } : n));
   },
+  /** Demo data (test login): notifications from today, so Varsler has a «Nye» section. */
+  addNotifications(list: AppNotification[]): void {
+    notifications = [...list, ...notifications];
+  },
+  markNotificationsUnread(ids: string[]): void {
+    notifications = notifications.map((n) => (ids.includes(n.id) ? { ...n, read: false } : n));
+  },
 
   reportNoShow(profileId: string): void {
     noShows = { ...noShows, [profileId]: (noShows[profileId] ?? 0) + 1 };

@@ -1180,6 +1180,13 @@ export class SupabaseApiClient extends SupabaseOppdrag implements ApiClient {
     if (error) fail(error);
   }
 
+  async markNotificationsUnread(ids: string[]): Promise<void> {
+    if (!ids.length) return;
+    // RLS (p_notif_all) already limits the update to the signed-in person's own rows
+    const { error } = await supabase.from('notifications').update({ read: false }).in('id', ids);
+    if (error) fail(error);
+  }
+
   async listReviews(profileId: string): Promise<Review[]> {
     // only reviews that are visible: both have reviewed, or 10 days have passed (0059)
     const { data, error } = await supabase

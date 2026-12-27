@@ -22,6 +22,8 @@ export type ChipProps = {
   /** Trailing element, e.g. a count or an X. */
   trailing?: ReactNode;
   accessibilityLabel?: string;
+  /** `radio` inside a `radiogroup` (one choice, e.g. Varsler › Vis); default `button`. */
+  role?: 'button' | 'radio';
   testID?: string;
   style?: StyleProp<ViewStyle>;
 };
@@ -39,6 +41,7 @@ export function Chip({
   tone = 'ink',
   trailing,
   accessibilityLabel,
+  role = 'button',
   testID,
   style,
 }: ChipProps) {
@@ -51,10 +54,10 @@ export function Chip({
   return (
     <PressableScale
       testID={testID}
-      accessibilityRole="button"
+      accessibilityRole={role}
       accessibilityLabel={accessibilityLabel ?? label}
       accessibilityHint={accessibilityHint}
-      accessibilityState={{ selected }}
+      accessibilityState={role === 'radio' ? { checked: selected } : { selected }}
       onLongPress={onLongPress}
       onPress={
         onPress
