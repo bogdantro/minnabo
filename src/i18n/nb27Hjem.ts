@@ -84,6 +84,28 @@ const nb27Hjem = {
     /** «Lillehammer, Øyer og Gausdal» */
     names: (list: string[]) => (list.length > 1 ? `${list.slice(0, -1).join(', ')} og ${list[list.length - 1]}` : (list[0] ?? '')),
   },
+
+  enkel: {
+    hello: (first: string) => (first ? `Hei, ${first}` : 'Hei'),
+    ask: 'Hva vil du gjøre?',
+    help: 'Be om hjelp',
+    messages: 'Meldinger',
+    messagesA11y: (n: number) => (n ? `Meldinger, ${n} uleste` : 'Meldinger'),
+    agreements: 'Mine avtaler',
+    /** «Lør kl. 10», «I dag kl. 14:30» */
+    when: (day: string, time: string) => `${day} kl. ${time}`,
+    today: 'I dag',
+    tomorrow: 'I morgen',
+    notifications: 'Varsler',
+    notificationsA11y: (n: number) => (n ? `Varsler, ${n} nye` : 'Varsler'),
+    helpCentre: 'Hjelp',
+    normal: 'Vanlig visning',
+    normalA11y: 'Bytt til vanlig visning',
+    sheetTitle: 'Hva trenger du hjelp med?',
+    sheetA11y: 'Kategorier',
+    other: 'Noe annet',
+    profile: 'Profil',
+  },
 };
 
 export default nb27Hjem;

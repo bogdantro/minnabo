@@ -123,6 +123,7 @@ Youth permission rules (backend must enforce, UI only reflects):
 | `SeAlle.dc.html` | ✅ Se alle | Sort menu (Nærmest / Nyeste / Pris), category chips, count, skeleton on reload |
 | `ForMeg.dc.html` | ✅ Forslag til deg (2027) | «Basert på …», card stack (swipe or Hopp over / Lagre with stamps), «Se og gi tilbud» → Oppdragsdetaljer, Angre, «1 av N», list view with X + Skjult/Angre, «Lagret · Se lagrede» toast, done/empty with Start på nytt / Utvid rekkevidde / Se lagrede, «Endre forslagene» sheet (Én og én/Liste, skills with «Velg minst én», reach, Rediger profilen, «Vis N forslag»), payment note |
 | `Varsler.dc.html` | ✅ Varsler (2027) | Nye (today) / Tidligere with «Vis eldre», unread dot + ink text, every row deep-links, «Merk alle som lest» + Angre, «…» sheet Merk som lest/ulest + «Endre varsler som dette», «Vis» sheet (Alle/Uleste/Tilbud/Meldinger/Avtaler/Annet) + Varslingsinnstillinger, filter chip under the header, skeleton, error, empty, payment note |
+| `EnkelVisning.dc.html` | ✅ Enkel visning (2027) | Hjem for adults with Innstillinger › Enkel visning on: «Hei, …», six tiles (Be om hjelp → category sheet → Legg ut with the category; Meldinger and Varsler with red counts; Mine avtaler with the next avtale's time; Hjelp; Vanlig visning turns it off), avatar → Profil |
 
 ## 3 · Oppdrag detail & contact
 
