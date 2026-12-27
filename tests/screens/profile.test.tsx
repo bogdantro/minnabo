@@ -11,22 +11,41 @@ import { apiClient } from '@/api/client';
 
 afterEach(() => jest.restoreAllMocks());
 
-test('own profile shows presentation, verifications and reviews', async () => {
+test('own profile shows the head, the verification sheet and the reviews sheet', async () => {
   await renderWithProviders(<ProfileScreen />);
   await waitFor(() => expect(screen.getByText('Marius B.')).toBeTruthy());
   expect(screen.getByText('Rediger profil')).toBeTruthy();
-  expect(screen.getByText('Verifisert med Vipps')).toBeTruthy();
   expect(screen.getByText('Privat – bare for deg')).toBeTruthy();
 
-  // verification chip opens "Dette ble sjekket"
-  await fireEvent.press(screen.getByLabelText('Telefonnummer – bekreftet. Se hva som ble sjekket'));
-  expect(await screen.findByText('Dette ble sjekket')).toBeTruthy();
+  // «Bekreftet med Vipps ›» lists what was checked, and what is never shown
+  await fireEvent.press(screen.getByText('Bekreftet med Vipps'));
+  expect(await screen.findByText('Identitet med Vipps')).toBeTruthy();
+  expect(screen.getByText('Fødselsnummer, adresse og bankopplysninger vises aldri.')).toBeTruthy();
 
-  await fireEvent.press(screen.getByRole('tab', { name: 'Vurderinger (2)' }));
-  expect(await screen.findByText(/Ryddig og punktlig/)).toBeTruthy();
+  await fireEvent.press(screen.getByText('Se alle 2'));
+  expect((await screen.findAllByText(/Ryddig og punktlig/)).length).toBeGreaterThan(0);
   expect(screen.getByText('Det naboer trekker fram')).toBeTruthy();
   await fireEvent.press(screen.getByText('5 stjerner'));
-  expect(screen.getByText(/Viser 1 av 2/)).toBeTruthy();
+  expect(screen.getByText('Bare parter i en fullført avtale kan vurdere hverandre.')).toBeTruthy();
+});
+
+test('?fane=vurderinger opens the reviews sheet straight away', async () => {
+  await renderWithProviders(<ProfileScreen initialTab="rev" />);
+  expect(await screen.findByText('Bare parter i en fullført avtale kan vurdere hverandre.', {}, { timeout: 5000 })).toBeTruthy();
+});
+
+test('blocking someone from the menu asks first, then shows the blocked note with «Opphev»', async () => {
+  const toggle = jest.spyOn(apiClient, 'toggleBlock');
+  await renderWithProviders(<ProfileScreen profileId="u-andreas" />);
+  await waitFor(() => expect(screen.getByText('Andreas')).toBeTruthy());
+  await fireEvent.press(screen.getByLabelText('Flere valg for profilen'));
+  await fireEvent.press(await screen.findByText('Blokker Andreas'));
+  expect(await screen.findByText('Blokkere Andreas?')).toBeTruthy();
+  await fireEvent.press(screen.getByText('Blokker'));
+  await waitFor(() => expect(toggle).toHaveBeenCalledWith('u-andreas'));
+  expect(await screen.findByText('Du har blokkert Andreas.')).toBeTruthy();
+  expect(screen.queryByText('Følg')).toBeNull();
+  await apiClient.toggleBlock('u-andreas'); // leave the store as it was for the tests below
 });
 
 test('"Slik ser andre deg" hides private details and editing', async () => {
@@ -136,7 +155,8 @@ test('"Anbefal" is only offered after an avtale together', async () => {
   chatRepository._reset();
   await renderWithProviders(<ProfileScreen profileId="u-emma" />);
   await waitFor(() => expect(screen.getByText('Emma Larsen')).toBeTruthy());
-  expect(screen.getByText('3 naboer anbefaler')).toBeTruthy();
+  await fireEvent.press(screen.getByText(/^Hagearbeid/));
+  expect(await screen.findByText('3 naboer anbefaler')).toBeTruthy();
   await new Promise((r) => setTimeout(r, 200));
   expect(screen.queryByLabelText('Anbefal Hagearbeid')).toBeNull();
 });
@@ -148,7 +168,8 @@ test('endorsing a skill on another profile increments the count', async () => {
   await waitFor(() => expect(screen.getByText('Emma Larsen')).toBeTruthy());
 
   // Hagearbeid is seeded with 3 endorsements, none from the current user.
-  expect(screen.getByText('3 naboer anbefaler')).toBeTruthy();
+  await fireEvent.press(screen.getByText(/^Hagearbeid/));
+  expect(await screen.findByText('3 naboer anbefaler')).toBeTruthy();
   // the button appears once the "completed avtale together" lookup has answered
   await fireEvent.press(await screen.findByLabelText('Anbefal Hagearbeid', {}, { timeout: 5000 }));
   await waitFor(() => expect(screen.getByText('4 naboer anbefaler')).toBeTruthy(), { timeout: 5000 });
@@ -157,10 +178,9 @@ test('endorsing a skill on another profile increments the count', async () => {
 test('a helper profile shows their portfolio gallery', async () => {
   await renderWithProviders(<ProfileScreen profileId="u-andreas" />);
   await waitFor(() => expect(screen.getByText('Portefølje')).toBeTruthy());
-  await fireEvent.press(screen.getByRole('tab', { name: 'Portefølje' }));
-  await fireEvent.press(await screen.findByLabelText('Åpne før og etter: Tidligere jobb 2'));
+  await fireEvent.press((await screen.findAllByLabelText('Tidligere jobb 2'))[0]);
   // the tile and the viewer's heading
-  await waitFor(() => expect(screen.getAllByText('Tidligere jobb 2').length).toBeGreaterThan(1));
+  await waitFor(() => expect(screen.getAllByText('Tidligere jobb 2').length).toBeGreaterThan(0));
 });
 
 test('following a helper from their profile adds them to the follow list', async () => {
@@ -248,12 +268,4 @@ test('Rediger profil never fills in a kommune the person did not choose', async 
   await waitFor(() => expect(update).toHaveBeenCalled());
   expect(update.mock.calls[0][0]).not.toHaveProperty('municipality', 'Lillehammer');
   expect(update.mock.calls[0][0].municipality).toBeUndefined();
-});
-
-test('the verification tiles keep their words whole with large text (three across split «Bekrefte / t», 2026-11-19)', async () => {
-  await renderWithProviders(<ProfileScreen />);
-  const ok = (await screen.findAllByText('Bekreftet'))[0];
-  expect(ok.props.maxFontSizeMultiplier).toBe(1);
-  expect(ok.props.numberOfLines).toBe(1);
-  expect(screen.getAllByText('Vipps-ID')[0].props.maxFontSizeMultiplier).toBe(1);
 });

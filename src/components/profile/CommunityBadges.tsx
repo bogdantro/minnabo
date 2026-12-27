@@ -38,6 +38,10 @@ export function CommunityBadgesRow({ badges }: { badges: Badges }) {
   );
 }
 
+/** The earned badges as plain icon + label (Profil's «Merker og takk» grid). */
+export const communityBadgeList = (b: Badges | undefined): { icon: IconName; label: string }[] =>
+  b ? BADGES.filter((x) => b[x.key] > 0).map((x) => ({ icon: x.icon, label: b[x.key] === 1 ? x.label.one : x.label.many(b[x.key]) })) : [];
+
 export const hasCommunityBadges = (b: Badges | undefined) => !!b && BADGES.some((x) => b[x.key] > 0);
 
 const styles = StyleSheet.create({

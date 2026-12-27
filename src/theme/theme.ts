@@ -437,6 +437,10 @@ export const text = {
   stat: { fontFamily: fonts.display, fontSize: 28, lineHeight: 28, letterSpacing: -1.12, color: colors.ink },
   // `.td-stats b` – the helper's three numbers on TjenesteDetaljer
   statSm: { fontFamily: fonts.display, fontSize: 22, lineHeight: 22, letterSpacing: -0.66, color: colors.ink },
+  // `.pf-stats b` – the three numbers under a profile's name
+  statMd: { fontFamily: fonts.display, fontSize: 24, lineHeight: 24, letterSpacing: -0.84, color: colors.ink },
+  // `.t-num` at 44px – the average in the Vurderinger sheet
+  numXl: { fontFamily: fonts.display, fontSize: 44, lineHeight: 44, letterSpacing: -1.54, color: colors.ink },
   navTitle: { fontFamily: fonts.bodySemi, fontSize: 16, lineHeight: 19.2, color: colors.ink },
   payNote: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18.9, color: colors.mute },
   noteText: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20.3, color: colors.ink2 },

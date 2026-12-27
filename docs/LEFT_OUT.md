@@ -225,6 +225,12 @@ Legend: 🔴 blocks real use · 🟠 design element hidden until data exists · 
 | TjenesteDetaljer (2027) | The weekday grid is gone: the «Når» tile says «Ledig i dag» or the days in short («Tir, tor, lør, søn»), and the price is one «Fra / 500 kr» row | The 2027 page shows those facts as tiles and one price row | – |
 | TjenesteDetaljer (2027) | «Spør om hjelp» opens Ny samtale (`/chat/start`) instead of creating a chat at once; the old «N naboer har sett» card is a one-line note for the owner | As designed; the chat is still created on the first message | – |
 | StartSamtale (2027) | The helper's «Svarer vanligvis innen …» line shows only when the reply-time stat exists; the prototype's scripted typing and reply are not faked | No fake activity in a real chat | – |
+| Profil (2027) | «Send melding» shows when you already have a chat with the person (opens it) or they have an open «Tilbyr hjelp» post (opens Ny samtale about it); otherwise only «Følg» | A new chat in MinNabo always belongs to a post | – |
+| Profil (2027) | The tabs Om / Vurderinger / Portefølje, the verification tiles, skill rings and the Anbefalt list are gone: the head, the skill chips (level and «Anbefal» in the skill sheet), the Portefølje rail and the sheets carry them. Nabo-merker and fellesskapsmerker are the «Merker og takk» grid; «svarer vanligvis innen» is no longer a stat | The 2027 page has three stats, chips and sheets | – |
+| Profil (2027) | «Låner ut» is a row that opens Utlån for that person instead of a shelf on the page; languages, car and «Ledig …» stay as small pills under «Om» | Not in the 2027 file, kept so nothing is lost | – |
+| Profil (2027) | Your own profile keeps Rediger profil, «Slik ser andre deg», completeness, Feriemodus, private details and the poster; the «…» menu has Del profilen and Innstillinger | The design only draws someone else's profile | – |
+| Partner (2027) | No «siden 1987» after «Hovedpartner i …», and the «Til naboene» card shows the offer as one line | The partner table has no founding year and one offer text | Say if you want a `founded_year` column and a separate offer heading |
+| Partner (2027) | The photo gallery stays as a rail under Priser; «Kontakt og åpningstider» shows opening hours, else phone, else the website as its second line | Not in the 2027 file, kept so nothing is lost | – |
 | Del oppdraget (2027) | «Del lenken» (the phone's own share sheet) is kept under «Kopier lenke»; «Del som bilde» is phone only (no picture sharing in a browser) | Some apps want a link from the share sheet | – |
 
 ---
