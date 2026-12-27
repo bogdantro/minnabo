@@ -1,7 +1,7 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { ListingQuestions } from '@/components/ListingQuestions';
 import { HelperSlotsCard, NoOffersTips } from '@/components/ListingOwnerCards';
-import { ProfileThanks, ThankCardPicker } from '@/components/ThankCards';
+import { ProfileThanks, ThankCardSheet } from '@/components/ThankCards';
 import { HelpScreen } from '@/screens/HelpScreen';
 import { AgreedSumScreen } from '@/screens/AgreedSumScreen';
 import { YearRecapScreen } from '@/screens/YearRecapScreen';
@@ -133,11 +133,16 @@ describe('cards for the owner', () => {
 describe('takkekort', () => {
   test('pick a card, add a line, send', async () => {
     extras.thankTo = 'u-helper';
-    await renderWithProviders(<ThankCardPicker proposalId="p1" toProfileId="u-helper" first="Jonas" />);
-    await fireEvent.press(screen.getByLabelText('Reddet dagen'));
-    await fireEvent.changeText(screen.getByPlaceholderText('Skriv en liten hilsen (valgfritt)'), 'Tusen takk!');
-    await fireEvent.press(screen.getByText('Send takkekortet'));
-    expect(await screen.findByText('Takkekortet er sendt til Jonas')).toBeTruthy();
+    const onSent = jest.fn();
+    await renderWithProviders(<ThankCardSheet visible onClose={() => undefined} proposalId="p1" toProfileId="u-helper" first="Jonas" onSent={onSent} />);
+    expect(screen.getByText('Takk Jonas')).toBeTruthy();
+    // nothing is sent before a card is picked
+    await fireEvent.press(screen.getByText('Send kortet'));
+    expect(extras.thanks).toHaveLength(0);
+    await fireEvent.press(screen.getByText('Reddet dagen'));
+    await fireEvent.changeText(screen.getByPlaceholderText('Liten hilsen (valgfritt)'), 'Tusen takk!');
+    await fireEvent.press(screen.getByText('Send kortet'));
+    await waitFor(() => expect(onSent).toHaveBeenCalled());
     expect(extras.thanks[0]).toMatchObject({ card: 'SAVED', message: 'Tusen takk!' });
   });
 
@@ -160,30 +165,61 @@ describe('Hjelp', () => {
 });
 
 describe('my numbers', () => {
-  test('«Avtalt sum» shows what is left to the limit, per person', async () => {
+  test('«Avtalt sum» shows what is left to the limit, per person, and says the numbers are only agreed prices', async () => {
     extras.agreedSum = { year: 2026, totalMinor: 150000, jobs: 2, people: [{ name: 'Kari', minor: 150000, jobs: 2 }] };
     await renderWithProviders(<AgreedSumScreen year={2026} />);
     expect(await screen.findByText('Kari')).toBeTruthy();
-    expect(screen.getByText(/4.500 kr igjen til 6.000.kr/)).toBeTruthy();
-    expect(screen.getByText(/Vi vet ikke hva som faktisk ble betalt/)).toBeTruthy();
+    expect(screen.getByText('2 fullførte jobber i 2026')).toBeTruthy();
+    expect(screen.getByText(/^4.500 kr til 6 000 kr$/)).toBeTruthy();
+    expect(screen.getByText('Pris og betaling avtales direkte mellom dere. MinNabo håndterer ikke betaling.')).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText('Om tallene og skatt'));
+    expect(await screen.findByText(/Vi vet ikke hva som faktisk ble betalt/)).toBeTruthy();
+    expect(screen.getByText('Sjekk reglene hos Skatteetaten')).toBeTruthy();
   });
 
   test('over the limit says so', async () => {
     extras.agreedSum = { year: 2026, totalMinor: 700000, jobs: 5, people: [{ name: 'Kari', minor: 700000, jobs: 5 }] };
     await renderWithProviders(<AgreedSumScreen year={2026} />);
-    expect(await screen.findByText('Over 6 000 kr i år')).toBeTruthy();
+    expect(await screen.findByText('Over 6 000 kr i år')).toBeTruthy();
+  });
+
+  test('«Avtalt sum» with no finished jobs shows an empty state, not a list of zeros', async () => {
+    await renderWithProviders(<AgreedSumScreen year={2026} />);
+    expect(await screen.findByText('Ingen fullførte jobber ennå')).toBeTruthy();
+    expect(screen.getByText('Finn en småjobb')).toBeTruthy();
   });
 
   test('an empty year invites you to start, instead of showing zeros', async () => {
     await renderWithProviders(<YearRecapScreen year={2026} />);
-    expect(await screen.findByText('Året er ikke over ennå')).toBeTruthy();
+    expect(await screen.findByText('Året ditt kommer')).toBeTruthy();
+    expect(screen.getByText('Finn et oppdrag')).toBeTruthy();
   });
 
-  test('a year with jobs shows the numbers', async () => {
+  test('a year with jobs plays the numbers page by page and ends on the card', async () => {
     extras.recap = { year: 2026, helped: 12, gotHelp: 3, neighbours: 9, thanks: 4, topCategory: 'hage' };
     await renderWithProviders(<YearRecapScreen year={2026} />);
-    expect(await screen.findByText('12')).toBeTruthy();
-    expect(screen.getByText('Mest hage i år')).toBeTruthy();
+    expect(await screen.findByText('2026')).toBeTruthy();
+    expect(screen.getByText('Side 1 av 7')).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText('Neste'));
+    expect(screen.getByText('12')).toBeTruthy();
+    expect(screen.getByText('jobber du gjorde for naboer')).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText('Forrige'));
+    expect(screen.getByText('Side 1 av 7')).toBeTruthy();
+    for (let n = 0; n < 4; n++) await fireEvent.press(screen.getByLabelText('Neste'));
+    expect(screen.getByText('var det du gjorde mest')).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText('Neste'));
+    expect(screen.getByText('takkekort fra naboer')).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText('Neste'));
+    expect(screen.getByText('Bare du ser dette til du deler det.')).toBeTruthy();
+    expect(screen.getByText('nye naboer')).toBeTruthy();
+    await fireEvent.press(screen.getByText('Se igjen'));
+    expect(screen.getByText('Side 1 av 7')).toBeTruthy();
+  });
+
+  test('a year with no takkekort and no top category skips those pages', async () => {
+    extras.recap = { year: 2026, helped: 2, gotHelp: 0, neighbours: 1, thanks: 0 };
+    await renderWithProviders(<YearRecapScreen year={2026} />);
+    expect(await screen.findByText('Side 1 av 5')).toBeTruthy();
   });
 });
 

@@ -22,15 +22,13 @@ beforeAll(() => {
 
 test('the helper adds the before/after photos to the portfolio, and coming back never offers it twice', async () => {
   const first = await renderWithProviders(<CompletionScreen proposalId={ID} />);
-  expect(await screen.findByText('Vis fram jobben')).toBeTruthy();
-  expect(screen.getByLabelText('Før')).toBeTruthy();
-  expect(screen.getByLabelText('Etter')).toBeTruthy();
-  await fireEvent.press(screen.getByText('Legg til i porteføljen'));
-  await waitFor(() => expect(screen.getByText('Lagt til i porteføljen')).toBeTruthy());
+  expect(await screen.findByText('Jobben er fullført')).toBeTruthy();
+  await fireEvent.press(await screen.findByText('Legg i porteføljen'));
+  await waitFor(() => expect(screen.getByText('Lagt i porteføljen')).toBeTruthy());
   expect(profileRepository.listPortfolio(profiles.mb.id).filter((x) => x.afterUrl === 'https://example.com/etter.jpg')).toHaveLength(1);
   first.unmount();
 
   await renderWithProviders(<CompletionScreen proposalId={ID} />);
-  expect(await screen.findByText('Lagt til i porteføljen')).toBeTruthy();
-  expect(screen.queryByText('Legg til i porteføljen')).toBeNull();
+  expect(await screen.findByText('Lagt i porteføljen')).toBeTruthy();
+  expect(screen.queryByText('Legg i porteføljen')).toBeNull();
 });

@@ -93,6 +93,8 @@ export const colors = {
   vippsIdBg: '#FFE6DC',      // Profil "Vipps-ID" verification chip
   vippsIdFg: '#C2410C',
   starOff: '#D8DCE3',        // empty review star
+  rateStarOff: '#C9CBD1',    // Vurdering 2027: an unpicked big star (.vu-star)
+  rateStarDim: '#D5D6DA',    // Vurdering 2027: an empty star in «Slik vises den» (.vu-rs .off)
   dotIdle: '#C9CFD8',        // portfolio viewer dots
   lockChipText: '#B23A0E',   // Rediger profil "Fra Vipps" chip (bg vippsIdBg)
   coverBg: '#E3F2D0',        // Nabolag cover art
@@ -453,6 +455,7 @@ export const radius = {
   checkbox: 24, sectionIcon: 40, rowIcon: 12, day: 14, toast: 18, option: 18, nav: 35,
   stateTile: 64, bubble: 22, bubbleTail: 8,
   l: 22, xl: 28, stage: 32, tileRow: 12, tile56: 16, tile64: 18, quick: 18, fact: 18, chip: 40,
+  recapCard: 26, // Året ditt: the white share card
 } as const;
 
 export const sizes = {
@@ -568,6 +571,7 @@ export const motion = {
     stepSlide: 400,   // wizard steps slide left/right
     storyPage: 6500,  // Velkommen story: one page
     storyTrack: 550,  // story track slides between pages
+    recapSlide: 6000, // Året ditt: one page of the story
   },
   fadeUpDistance: 16,
 } as const;

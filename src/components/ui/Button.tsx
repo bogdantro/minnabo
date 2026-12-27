@@ -14,6 +14,8 @@ export type ButtonVariant =
   | 'fill'
   /** `.b-ghost` – transparent */
   | 'ghost'
+  /** `.b-ghost` with white text, on a navy page (Året ditt «Se igjen») */
+  | 'ghostDark'
   | 'lime'
   | 'blue'
   | 'danger'
@@ -81,6 +83,7 @@ const LOOKS: Record<Exclude<ButtonVariant, 'primary' | 'secondary'>, Look> = {
   white: WHITE,
   fill: FILL,
   ghost: { bg: 'transparent', fg: colors.ink },
+  ghostDark: { bg: 'transparent', fg: colors.white },
   lime: { bg: colors.lime, fg: colors.ink },
   blue: BLUE,
   danger: { bg: colors.danger, fg: colors.white },

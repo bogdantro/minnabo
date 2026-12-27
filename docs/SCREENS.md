@@ -139,7 +139,7 @@ Youth permission rules (backend must enforce, UI only reflects):
 | `TilbudDetaljer.dc.html` | ✅ Tilbudsdetaljer | Godta → [S] agreement summary + required checkbox → success (confetti) → Avtale / Chat. Avslå → [S] reasons → status + [T] Angre. Be om endring → [S]. "Vis som avsender" demo → Trekk tilbudet. *(Add youth-account marker when offer is from a youth.)* |
 | `Sammenlign.dc.html` | ✅ Sammenlign | Columns, animated price bars, "Lavest pris" / "Best vurdert", sort, select column → "Gå videre med …" |
 | `Avtale.dc.html` | ✅ Avtalesammendrag | Frozen agreement, stamp + timestamp, countdown, parties, timeline, Legg i kalender [T], Chat, Jobbdag, Avlys [D] |
-| `MineAvtaler.dc.html` | ✅ Mine avtaler | Kommende / Fullført, week strip with dots, role pills ("Du hjelper" / "Du får hjelp"), empty day |
+| `MineAvtaler.dc.html` | ✅ Mine avtaler (2027) | Kommende / Pågår / Fullført, date tiles, calendar sheet (2 weeks, day filter, «Legg i kalenderen»), empty state per tab, Avtalt sum + Året ditt rows under Fullført |
 
 ## 5 · Innboks, chat, job day
 
@@ -148,8 +148,11 @@ Youth permission rules (backend must enforce, UI only reflects):
 | `Innboks.dc.html` | ✅ Innboks (tab) | Search filters live, Alle / Uleste, status tags, unread counts, "Merk alle som lest", empty state. Addition (not in the design, asked for): a tick before my own last message – one = sendt, two = levert, two in cyan = lest |
 | `Chat.dc.html` | ✅ Chat | Header menu [S] (profil, oppføring, mute, rapporter, blokker [D]). Pinned listing (collapsible) + pinned message. Inline OfferCard: Godta [D] → accepted state + system message + banner → Avtale / Jobbdag; Avslå + Angre. Tap bubble → reactions. Quick replies. Attach [S] (Bilde, Kamera, Foreslå tid; Send tilbud only for the helper). Foreslå tid [S] → time card with Passer / Foreslå annen. Send → Sendt → Levert → Lest, typing, reply |
 | `Jobbdag.dc.html` | ✅ Jobbdag | Live timer start/pause/stop. Tabs Sjekkliste (toggle, progress ring, add) / Materialer (kr, who pays, sum, add [S]) / Bilder (before/after with drag slider). "Marker som ferdig" → Fullforing |
-| `Fullforing.dc.html` | ✅ Fullføring | Two-party confirm, animation + confetti, → Vurdering; "Noe er ikke i orden?" [S] |
-| `Vurdering.dc.html` | ✅ Vurdering | 5 stars with labels, tags multi-select, comment counter, recommend Ja/Nei, submit disabled until stars, success + preview |
+| `Fullforing.dc.html` | ✅ Fullføring (2027) | Two-party confirm (Venter på X), drawn check, takkekort sheet, Legg i porteføljen, read-only Avtalt sum sheet, → Vurdering; "Noe er ikke i orden?" [S] → Uteblitt form |
+| `Vurdering.dc.html` | ✅ Vurdering (2027) | 5 stars with labels, tags multi-select (Anbefales = recommend), comment counter, photos, Send inactive until stars, youth note + «Til godkjenning», success + «Slik vises den», next review, share |
+| `Uteblitt.dc.html` | ✅ Uteblitt (2027) | Owner form: Hva skjedde? (required), «Dette skjer nå», haste toggle (oppdrag only), «Avlys avtalen» → case view with «Kan hjelpe i dag» (Godta), case row, their explanation. Helper: status + rules sheet, counts-in note, explanation with counter (min 10), «Mener du det er feil?» |
+| `AvtaltSum.dc.html` | ✅ Avtalt sum (2027) | Dark total, payment note, per oppdragsgiver rows that open to the jobs, bar towards 6 000 kr (amber over), «Om tallene» sheet + Skatteetaten link, empty / loading / error |
+| `AretDitt.dc.html` | ✅ Året ditt (2027) | Story: full-screen number pages (6 s each, progress bars, pause, tap left/right), share card + «Del kortet» + «Se igjen», reduced motion = no auto-advance; loading / empty / error with retry |
 
 ## 6 · Legg ut (opened by the FAB — straight into the wizard, no type choice)
 

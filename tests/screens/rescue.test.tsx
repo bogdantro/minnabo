@@ -206,16 +206,16 @@ describe('the helper explains', () => {
     report();
     await renderWithProviders(<UteblittScreen reportId="ns-1" />);
     expect(await screen.findByText('Kom ikke')).toBeTruthy();
-    expect(screen.getByText('Teller om 40 timer hvis du ikke svarer')).toBeTruthy();
+    expect(screen.getByText('Teller om 40 timer hvis du ikke svarer.')).toBeTruthy();
 
     await fireEvent.changeText(screen.getByLabelText('Forklar hva som skjedde'), 'Syk');
     await fireEvent.press(screen.getByText('Send forklaring'));
-    expect(await screen.findByText('Skriv litt mer om hva som skjedde.')).toBeTruthy();
+    expect(await screen.findByText('Skriv litt mer.')).toBeTruthy();
 
     await fireEvent.changeText(screen.getByLabelText('Forklar hva som skjedde'), 'Jeg ble syk og fikk ikke sagt fra i tide.');
     await fireEvent.press(screen.getByText('Send forklaring'));
     await waitFor(() => expect(noShowStore.get('ns-1')?.status).toBe('DISPUTED'));
-    expect(await screen.findByText('Teller halvt')).toBeTruthy();
+    expect(await screen.findByText('Teller halvt inntil videre')).toBeTruthy();
   });
 
   test('after 48 hours it can no longer be explained', async () => {

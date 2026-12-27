@@ -1,106 +1,217 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
+import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import nb from '@/i18n/nb';
-import { useAgreedSum } from '@/api/queries';
+import { useAgreedSum, useMyAgreements, useProfile } from '@/api/queries';
 import { formatPrice, groupThousands, nok } from '@/domain/price';
-import { colors, radius, screenPadding, shadow, text } from '@/theme/theme';
-import { ErrorState, FadeUp, Icon, Note, PaymentNote, RowSkeleton, Screen, SubHeader } from '@/components/ui';
+import type { AgendaItem } from '@/domain/types';
+import { agreedDate } from '@/lib/deviceCalendar';
+import { dayMonth } from '@/lib/datetime';
+import { leaveFlow } from '@/lib/nav';
+import { colors, radius, screenPadding, text } from '@/theme/theme';
+import {
+  Avatar,
+  Button,
+  Card,
+  ErrorState,
+  FadeUp,
+  GrowBar,
+  Icon,
+  IconButton,
+  ListGroup,
+  PaymentNote,
+  Screen,
+  SectionHeader,
+  Sheet,
+  Skeleton,
+  StateView,
+  SubHeader,
+} from '@/components/ui';
 
+const t = nb.etter.as;
 /** Skatteetaten's limit per private household per year. */
 const TAX_FREE_KR = 6000;
+const SKATTEETATEN = 'https://www.skatteetaten.no';
 
 const kr = (minor: number) => formatPrice({ amountMinor: minor, currency: 'NOK' });
+const initialsOf = (name: string) =>
+  name
+    .trim()
+    .split(/\s+/)
+    .map((w) => w[0] ?? '')
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
 
 /**
- * «Avtalt sum i år»: what a helper has agreed on finished jobs, per oppdragsgiver. Agreed prices
- * only: MinNabo never sees what was actually paid (rule 4), and that's what this screen says.
+ * «Avtalt sum i år» (design/2027/screens/AvtaltSum.dc.html): what a helper has agreed on finished jobs, per
+ * oppdragsgiver. Agreed prices only: MinNabo never sees what was actually paid (rule 4), and that's what it says.
  */
 export function AgreedSumScreen({ year }: { year: number }) {
   const router = useRouter();
-  const { data, isLoading, isError, refetch } = useAgreedSum(year);
+  const { data, isLoading, isError, isFetching, refetch } = useAgreedSum(year);
+  // the jobs under each person come from my own avtaler: finished, as the helper, this year
+  const agenda = useMyAgreements();
+  const myJobs = (agenda.data ?? []).filter((a) => a.role === 'HELPER' && a.fullyCompleted && !a.cancelled && yearOf(a) === year);
+  const [open, setOpen] = useState<number | null>(null);
+  const [info, setInfo] = useState(false);
+
   return (
-    <Screen scroll spacer="none" header={<SubHeader title={nb.agreedSum.title(year)} onBack={() => (router.canGoBack() ? router.back() : router.replace('/'))} />}>
-      <View style={styles.px}>
-        {isLoading ? (
-          <RowSkeleton />
-        ) : isError ? (
-          <ErrorState onRetry={() => void refetch()} />
-        ) : data ? (
-          <>
-            <FadeUp style={[styles.hero, shadow.hero]}>
-              <View style={styles.glow} />
-              <Text style={[text.eyebrow, styles.heroLabel]}>{nb.agreedSum.total}</Text>
-              <Text style={styles.heroValue}>{formatPrice(nok(data.totalMinor / 100))}</Text>
-              <Text style={styles.heroSub}>{nb.agreedSum.jobs(data.jobs)}</Text>
-            </FadeUp>
+    <Screen
+      scroll
+      header={
+        <SubHeader
+          title={t.title}
+          onBack={() => (router.canGoBack() ? router.back() : router.replace('/'))}
+          right={<IconButton icon="info" variant="ghost" accessibilityLabel={t.infoA11y} onPress={() => setInfo(true)} />}
+        />
+      }
+    >
+      {isLoading ? (
+        <View style={[styles.px, styles.pt10, styles.gap12]} accessibilityLabel={t.loading}>
+          <Skeleton height={150} radius={radius.card} />
+          <Skeleton height={230} radius={radius.card} style={styles.mt30} />
+        </View>
+      ) : isError ? (
+        <View style={styles.state}>
+          <ErrorState title={nb.etter.ma.errorTitle} body={nb.etter.ma.errorBody} onRetry={() => void refetch()} retrying={isFetching} />
+        </View>
+      ) : data ? (
+        <>
+          <FadeUp style={[styles.px, styles.pt10]}>
+            <Card tone="dark" style={styles.hero}>
+              <Text style={[text.cap, styles.heroLabel]}>{t.heroLabel}</Text>
+              <Text style={styles.heroValue} adjustsFontSizeToFit numberOfLines={1}>
+                {formatPrice(nok(data.totalMinor / 100))}
+              </Text>
+              <Text style={[text.tSmall, styles.heroJobs]}>{t.jobs(data.jobs, year)}</Text>
+            </Card>
+            <PaymentNote style={styles.mt14} />
+          </FadeUp>
 
-            <FadeUp delay={80} style={styles.mt16}>
-              <Text style={[text.eyebrow, styles.mb8]}>{nb.agreedSum.perPerson}</Text>
+          <FadeUp delay={100} style={styles.mt30}>
+            <SectionHeader title={t.perPerson} />
+            <View style={styles.px}>
               {data.people.length ? (
-                <View style={[styles.card, shadow.card]}>
-                  {data.people.map((p, i) => {
-                    const over = p.minor / 100 > TAX_FREE_KR;
-                    const share = Math.min(1, p.minor / 100 / TAX_FREE_KR);
-                    return (
-                      <View key={`${p.name}${i}`} style={[styles.row, i > 0 && styles.divider]}>
-                        <View style={styles.rowHead}>
-                          <Text style={[text.label, styles.flex]} numberOfLines={1}>
-                            {p.name}
-                          </Text>
-                          <Text style={[text.num, styles.f17]}>{kr(p.minor)}</Text>
-                        </View>
-                        <View style={styles.track} accessibilityElementsHidden importantForAccessibility="no">
-                          <View style={[styles.fill, { width: `${share * 100}%` }, over && styles.fillOver]} />
-                        </View>
-                        <Text style={[text.meta, over && styles.over]}>
-                          {over ? nb.agreedSum.over : nb.agreedSum.left(groupThousands(Math.round(TAX_FREE_KR - p.minor / 100)))}
-                        </Text>
-                      </View>
-                    );
-                  })}
-                </View>
+                <ListGroup>
+                  {data.people.map((p, i) => (
+                    <Person
+                      key={`${p.name}${i}`}
+                      name={p.name}
+                      minor={p.minor}
+                      open={open === i}
+                      onToggle={() => setOpen(open === i ? null : i)}
+                      jobs={myJobs}
+                    />
+                  ))}
+                </ListGroup>
               ) : (
-                <View style={[styles.none, shadow.card]}>
-                  <Icon name="clip" size={22} color={colors.limeDeep} />
-                  <Text style={[text.meta, styles.center]}>{nb.agreedSum.empty}</Text>
-                </View>
+                <StateView icon="chart" title={t.emptyTitle} body={t.emptySub} actionLabel={t.findJob} onAction={() => leaveFlow('/')} />
               )}
-            </FadeUp>
-
-            <FadeUp delay={140} style={[styles.mt16, styles.notes]}>
-              <Note icon="info">{nb.agreedSum.note}</Note>
-              <Note icon="shield">{nb.agreedSum.tax}</Note>
-              <PaymentNote />
-            </FadeUp>
-          </>
-        ) : null}
-      </View>
+            </View>
+          </FadeUp>
+        </>
+      ) : null}
       <View style={styles.bottom} />
+
+      <Sheet visible={info} onClose={() => setInfo(false)} title={t.infoTitle}>
+        <View style={styles.gap14}>
+          <Text style={text.body}>{t.infoTax}</Text>
+          <Text style={[text.body, styles.muted]}>{t.infoAgreed}</Text>
+        </View>
+        <Button label={t.infoLink} variant="text" iconRight="arrowur" block={false} style={styles.mt8} onPress={() => void Linking.openURL(SKATTEETATEN)} />
+        <Button label={t.gotIt} style={styles.mt14} onPress={() => setInfo(false)} />
+      </Sheet>
     </Screen>
   );
 }
 
+function yearOf(a: AgendaItem) {
+  return (agreedDate(a) ?? new Date(a.agreedAt)).getFullYear();
+}
+
+/** One oppdragsgiver: total, a bar towards 6 000 kr, and the jobs when opened. */
+function Person({ name, minor, open, onToggle, jobs }: { name: string; minor: number; open: boolean; onToggle: () => void; jobs: AgendaItem[] }) {
+  const kroner = minor / 100;
+  const over = kroner > TAX_FREE_KR;
+  const share = Math.min(1, kroner / TAX_FREE_KR);
+  return (
+    <View>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityState={{ expanded: open }}
+        accessibilityLabel={t.rowA11y(name, kr(minor), over)}
+        onPress={onToggle}
+        style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+      >
+        <View style={styles.rowHead}>
+          <Avatar initials={initialsOf(name)} seed={name} size={32} />
+          <Text style={[text.title, styles.flex]} numberOfLines={1}>
+            {name}
+          </Text>
+          <Text style={styles.kr}>{kr(minor)}</Text>
+          <Icon name={open ? 'up' : 'down'} size={18} color={colors.faint} />
+        </View>
+        <View style={styles.barWrap}>
+          <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+            {/* tagWarn is the design's #D08700 for a person over 6 000 kr */}
+            <GrowBar fill={share} height={3} delay={150} trackColor={colors.fill2} color={over ? colors.tagWarn : colors.ink} />
+          </View>
+          <Text style={[text.cap, over ? styles.overText : null]}>{over ? t.over : t.left(`${groupThousands(Math.round(TAX_FREE_KR - kroner))} kr`)}</Text>
+        </View>
+      </Pressable>
+      {open ? (
+        <View style={styles.jobs}>
+          {jobs.map((j) => (
+            <JobLine key={j.proposalId} item={j} name={name} />
+          ))}
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+/** A finished job, shown under the person it was for (the sum only knows names, so match on the name). */
+function JobLine({ item, name }: { item: AgendaItem; name: string }) {
+  const { data: other } = useProfile(item.counterpartId);
+  if (other?.displayName !== name) return null;
+  const at = agreedDate(item);
+  return (
+    <View style={styles.job}>
+      <View style={styles.flex}>
+        <Text style={styles.jobTitle}>{item.listingTitle}</Text>
+        {at ? <Text style={styles.jobDate}>{dayMonth(at.toISOString())}</Text> : null}
+      </View>
+      <Text style={styles.jobKr}>{formatPrice(item.price)}</Text>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
-  px: { paddingHorizontal: screenPadding, paddingTop: 12 },
   flex: { flex: 1, minWidth: 0 },
-  f17: { fontSize: 17 },
-  mt16: { marginTop: 16 },
-  mb8: { marginBottom: 8 },
-  center: { textAlign: 'center' },
-  hero: { backgroundColor: colors.ink, borderRadius: radius.listingCard, padding: 22, overflow: 'hidden', gap: 4 },
-  glow: { position: 'absolute', right: -60, top: -70, width: 190, height: 190, borderRadius: 95, backgroundColor: colors.lime, opacity: 0.3 },
-  heroLabel: { color: colors.onInk62 },
-  heroValue: { fontFamily: text.h1.fontFamily, fontSize: 38, lineHeight: 42, letterSpacing: -1, color: colors.white },
-  heroSub: { fontFamily: text.body.fontFamily, fontSize: 14, color: colors.onInk78 },
-  card: { backgroundColor: colors.surface, borderRadius: radius.card, paddingHorizontal: 16 },
-  row: { paddingVertical: 14, gap: 8 },
-  divider: { borderTopWidth: 1, borderTopColor: colors.line2 },
-  rowHead: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  track: { height: 6, borderRadius: 3, backgroundColor: colors.track, overflow: 'hidden' },
-  fill: { height: 6, borderRadius: 3, backgroundColor: colors.lime },
-  fillOver: { backgroundColor: colors.warn },
-  over: { color: colors.warn },
-  none: { backgroundColor: colors.surface, borderRadius: radius.card, padding: 20, alignItems: 'center', gap: 8 },
-  notes: { gap: 10 },
-  bottom: { height: 50 },
+  px: { paddingHorizontal: screenPadding },
+  pt10: { paddingTop: 10 },
+  gap12: { gap: 12 },
+  gap14: { gap: 14 },
+  muted: { color: colors.mute },
+  mt8: { marginTop: 8 },
+  mt14: { marginTop: 14 },
+  mt30: { marginTop: 30 },
+  state: { paddingTop: 48 },
+  hero: { paddingTop: 24, paddingHorizontal: 22, paddingBottom: 22 },
+  heroLabel: { color: colors.onInk66 },
+  heroValue: { fontFamily: text.num.fontFamily, fontSize: 52, lineHeight: 54, letterSpacing: -1.04, color: colors.white, marginTop: 14 },
+  heroJobs: { color: colors.lime, marginTop: 12 },
+  row: { padding: 16, gap: 10 },
+  pressed: { backgroundColor: colors.fill },
+  rowHead: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  kr: { fontFamily: text.bodySemi.fontFamily, fontSize: 15, color: colors.ink },
+  barWrap: { paddingLeft: 44, gap: 8 },
+  overText: { color: colors.warn, fontFamily: text.bodySemi.fontFamily },
+  jobs: { paddingLeft: 60, paddingRight: 16, paddingBottom: 10 },
+  job: { flexDirection: 'row', justifyContent: 'space-between', gap: 12, paddingVertical: 10, borderTopWidth: 1, borderTopColor: colors.line2 },
+  jobTitle: { fontFamily: text.body.fontFamily, fontSize: 14, lineHeight: 19, color: colors.ink },
+  jobDate: { fontFamily: text.body.fontFamily, fontSize: 12.5, color: colors.mute, marginTop: 2 },
+  jobKr: { fontFamily: text.bodySemi.fontFamily, fontSize: 14, color: colors.ink },
+  bottom: { height: 48 },
 });
