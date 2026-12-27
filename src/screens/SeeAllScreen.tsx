@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import nb from '@/i18n/nb';
@@ -18,7 +18,6 @@ import { shareListing } from '@/lib/share';
 import { toast } from '@/lib/toast';
 import { kommuneGroupNames } from '@/data/kommuner';
 import { colors, radius, safeTopExtra, screenPadding, shadow, text, type CategoryId } from '@/theme/theme';
-import { ListingsMap } from '@/components/ListingsMap';
 import { HIDDEN_CATS_KEY, HIDDEN_KEY } from '@/components/oppdrag/feed';
 import { HomeOfferRow, HomeTaskRow } from '@/components/oppdrag/HomeParts';
 import { CardMenuSheet } from '@/components/oppdrag/OppdragExtras';
@@ -65,7 +64,6 @@ export function SeeAllScreen({ start = EMPTY_SEARCH }: { start?: SearchSpec }) {
   const [limit, setLimit] = useState(PAGE);
   const [draft, setDraft] = useState<SearchSpec | null>(null);
   const [menuFor, setMenuFor] = useState<Listing | null>(null);
-  const [mapOpen, setMapOpen] = useState(false);
   // the same «Ikke vis meg dette» lists as Hjem, kept on the phone
   const [hidden, toggleHidden, setHidden] = useLocalSet(HIDDEN_KEY);
   const [hiddenCats, toggleHiddenCat, setHiddenCats] = useLocalSet(HIDDEN_CATS_KEY);
@@ -97,6 +95,11 @@ export function SeeAllScreen({ start = EMPTY_SEARCH }: { start?: SearchSpec }) {
     const q = specToQuery(spec);
     // back to the Søk this came from (with the search as it is now), or a new one
     router.dismissTo(`/sok?edit=1${q ? `&${q}` : ''}`);
+  };
+  // the map shows this same search; its «Liste» comes back here
+  const openMap = () => {
+    const q = specToQuery(spec);
+    safePush(`/kart${q ? `?${q}` : ''}`);
   };
   const quick: { label: string; on: boolean; pick: () => void }[] = [
     { label: nb.treff.quick.urgent, on: spec.urgent, pick: () => set({ urgent: !spec.urgent }) },
@@ -136,7 +139,7 @@ export function SeeAllScreen({ start = EMPTY_SEARCH }: { start?: SearchSpec }) {
           </Text>
         </View>
       </Pressable>
-      <IconButton icon="map" variant="ghost" accessibilityLabel={nb.treff.map} onPress={() => setMapOpen(true)} />
+      <IconButton icon="map" variant="ghost" accessibilityLabel={nb.treff.map} onPress={openMap} />
     </View>
   );
 
@@ -393,10 +396,6 @@ export function SeeAllScreen({ start = EMPTY_SEARCH }: { start?: SearchSpec }) {
         ) : null}
       </Sheet>
 
-      {/* In its own full-screen layer, like Hjem: the tab bar must not lie over the map */}
-      <Modal visible={mapOpen} animationType="fade" statusBarTranslucent navigationBarTranslucent onRequestClose={() => setMapOpen(false)}>
-        {mapOpen ? <ListingsMap listings={hits.results} onClose={() => setMapOpen(false)} /> : null}
-      </Modal>
     </View>
   );
 }

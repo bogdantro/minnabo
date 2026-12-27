@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react-native';
+import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import { SeeAllScreen } from '@/screens/SeeAllScreen';
 import { specFromParams } from '@/domain/search';
@@ -95,16 +95,8 @@ test('the search pill goes back to Søk with the search as it is now', async () 
   expect(router.dismissTo).toHaveBeenLastCalledWith('/sok?edit=1&q=plen&urgent=1');
 });
 
-test('«Vis på kart» fills the screen with a real map, and a tap on a circle lists that area', async () => {
-  await renderWithProviders(<SeeAllScreen />);
-  await waitFor(() => expect(screen.getByText('Klippe plen')).toBeTruthy());
-  await fireEvent.press(screen.getByLabelText('Vis på kart'));
-  const map = await screen.findByTestId('listings-map');
-  await fireEvent(map, 'layout', { nativeEvent: { layout: { width: 390, height: 800 } } });
-  expect(screen.getByText('Sirklene viser omtrentlig område, aldri en adresse.')).toBeTruthy();
-  expect(screen.getByText('© Kartverket')).toBeTruthy();
-  await fireEvent.press(within(map).getAllByRole('button', { name: /oppføring/ })[0]);
-  expect(await screen.findByText('Vis alle')).toBeTruthy();
-  await fireEvent.press(screen.getByLabelText('Tilbake til listen'));
-  await waitFor(() => expect(screen.queryByTestId('listings-map')).toBeNull());
+test('«Vis på kart» opens Kart with the same search', async () => {
+  await renderWithProviders(<SeeAllScreen start={specFromParams({ q: 'plen', urgent: '1' })} />);
+  await fireEvent.press(await screen.findByLabelText('Vis på kart'));
+  expect(router.push).toHaveBeenLastCalledWith('/kart?q=plen&urgent=1');
 });

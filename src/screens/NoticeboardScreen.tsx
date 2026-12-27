@@ -42,7 +42,6 @@ import { shareNotice } from '@/lib/share';
 import { toast } from '@/lib/toast';
 import { pickAndUpload } from '@/lib/uploads';
 import { colors, fonts, radius, screenPadding, shadow, text } from '@/theme/theme';
-import { ListingsMap } from '@/components/ListingsMap';
 import { LendItemForm, LendItemFormById } from '@/components/lend/LendItemForm';
 import { EVENT_ICON, EVENT_TYPES, NOTICE_STYLE, NOTICE_TYPES, TOPIC_STYLE, noticeType, type NoticeType } from '@/components/community/noticeKinds';
 import { ADULT_ONLY_TOPICS, NOTICE_TOPICS, type NoticeTopic } from '@/domain/community';
@@ -206,8 +205,6 @@ export function NoticeboardScreen() {
     }
   };
   const [freshId, setFreshId] = useState<string | null>(null);
-  // «Gis bort og funnet» on the map (0101): approximate circles only
-  const [mapOpen, setMapOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const [now] = useState(() => Date.now());
 
@@ -303,7 +300,7 @@ export function NoticeboardScreen() {
             sideWidth={96}
             right={
               <View style={styles.headBtns}>
-                <IconButton icon="map" iconSize={18} accessibilityLabel={nb.mapModes.openA11y} onPress={() => setMapOpen(true)} />
+                <IconButton icon="map" iconSize={18} accessibilityLabel={nb.mapModes.openA11y} onPress={() => safePush('/kart?mode=notice')} />
                 <IconButton icon="edit" iconSize={18} accessibilityLabel={nb.noticeboard.newPost} onPress={() => openCompose({})} />
               </View>
             }
@@ -610,7 +607,6 @@ export function NoticeboardScreen() {
       <MoreMenuSheet visible={moreOpen} onClose={() => setMoreOpen(false)} youth={me.isYouth} kommune={kommune} />
       {shareEvent ? <ShareEventSheet post={shareEvent} visible onClose={() => setShareEvent(null)} /> : null}
       <ImageViewer images={viewer ? photosOf(viewer.post) : []} index={viewer?.index ?? 0} caption={viewer?.post.title} onClose={() => setViewer(null)} />
-      {mapOpen ? <ListingsMap listings={[]} notices={all} onClose={() => setMapOpen(false)} /> : null}
     </>
   );
 }

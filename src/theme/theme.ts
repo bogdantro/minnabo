@@ -54,6 +54,11 @@ export const colors = {
   rangeTrack: '#E8E8E3',
   grabber: '#DADAD5',
   headBg: '#F6F6F3', // StartSamtale / Chat blurred header
+  // Kart 2027: an approximate area is a faint ink disc with a thin ring (.kt-area / .hl / .on)
+  mapArea: 'rgba(10,23,64,0.035)', mapAreaRing: 'rgba(10,23,64,0.13)',
+  mapAreaHl: 'rgba(10,23,64,0.08)', mapAreaHlRing: 'rgba(10,23,64,0.4)',
+  mapAreaOn: 'rgba(10,23,64,0.10)',
+  meHalo: 'rgba(10,116,180,0.16)', // .kt-me – my own spot
   openerBorder: '#BFE3F4',  // StartSamtale opener chips
   halo: 'rgba(184,238,60,0.18)', // avatar halo
   pulseCyan: 'rgba(25,184,238,0.45)',
@@ -363,6 +368,12 @@ export const text = {
   note: { fontFamily: fonts.bodyMedium, fontSize: 12.5, lineHeight: 17, color: colors.mute },
   subbarTitle: { fontFamily: fonts.bodySemi, fontSize: 16, lineHeight: 19.2, color: colors.ink },
   rowTitle: { fontFamily: fonts.bodyMedium, fontSize: 15.5, lineHeight: 20, color: colors.ink },
+  // Kart 2027: the count in an area (.kt-mk), its name (.kt-nm), the card rail (.kt-card) and the pills (.kt-pill)
+  mapCount: { fontFamily: fonts.bodySemi, fontSize: 13.5, lineHeight: 16, color: colors.ink },
+  mapName: { fontFamily: fonts.bodyMedium, fontSize: 12.5, lineHeight: 15, color: colors.ink2 },
+  mapCardTitle: { fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 19.5, letterSpacing: -0.15, color: colors.ink },
+  mapPill: { fontFamily: fonts.bodySemi, fontSize: 14, lineHeight: 17, color: colors.ink },
+  pillTag: { fontFamily: fonts.bodySemi, fontSize: 12.5, lineHeight: 15, color: colors.ink2 },
   rowSub: { fontFamily: fonts.body, fontSize: 13.5, lineHeight: 18, color: colors.mute },
   metaBold: { fontFamily: fonts.bodyBold, fontSize: 13, lineHeight: 17.5, color: colors.ink },
   hint: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.mute },

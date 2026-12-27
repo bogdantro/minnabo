@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useNetworkState } from 'expo-network';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
@@ -20,7 +20,6 @@ import { isUrgent } from '@/domain/urgent';
 import { FeedContext, HIDDEN_CATS_KEY, HIDDEN_KEY, useFeedFacts } from '@/components/oppdrag/feed';
 import { CardMenuSheet, CombineCard, InviteCard, MiniStrip, MonthHeroes, RehireCard, combineSuggestion, rehireCandidate } from '@/components/oppdrag/OppdragExtras';
 import { ForMeCard, HomeOfferRow, HomeTaskRow, NextAgreementCard, UrgentCard } from '@/components/oppdrag/HomeParts';
-import { ListingsMap } from '@/components/ListingsMap';
 import type { Listing } from '@/domain/types';
 import { useActiveCategories } from '@/hooks/useCategories';
 import { pullRefreshControl, usePullRefresh } from '@/components/ui/PullRefresh';
@@ -106,7 +105,6 @@ export function OppdragScreen() {
   const [hidden, toggleHidden, setHidden] = useLocalSet(HIDDEN_KEY);
   const [hiddenCats, toggleHiddenCat, setHiddenCats] = useLocalSet(HIDDEN_CATS_KEY);
   const [menuFor, setMenuFor] = useState<Listing | null>(null);
-  const [mapOpen, setMapOpen] = useState(false);
   const savedIds = useSavedListingIds().data ?? [];
   const toggleSaved = useToggleSavedListing();
   const weather = useDayWeather(municipality ?? undefined).data;
@@ -259,7 +257,7 @@ export function OppdragScreen() {
           <Icon name="down" size={18} color={colors.ink} />
         </Pressable>
         <View style={styles.topBtns}>
-          <IconButton icon="map" variant="card" accessibilityLabel={nb.hjem.map} onPress={() => setMapOpen(true)} />
+          <IconButton icon="map" variant="card" accessibilityLabel={nb.hjem.map} onPress={() => safePush('/kart')} />
           <IconButton icon="bell" variant="card" dot={unread > 0} dotTestID="noti-dot" accessibilityLabel={nb.hjem.bell(unread)} onPress={() => safePush('/varsler')} />
         </View>
       </View>
@@ -452,11 +450,6 @@ export function OppdragScreen() {
           setMenuFor(null);
         }}
       />
-      {/* In its own full-screen layer: inside the tab the tab bar lay over the map, so its circles,
-          «Liste» and the cards were hidden and there was no way back (2026-11-18). */}
-      <Modal visible={mapOpen} animationType="fade" statusBarTranslucent navigationBarTranslucent onRequestClose={() => setMapOpen(false)}>
-        {mapOpen ? <ListingsMap listings={visible} onClose={() => setMapOpen(false)} /> : null}
-      </Modal>
       <LocationSheet visible={locOpen} onClose={() => setLocOpen(false)} kommune={municipality} reach={reach} onApply={applyLocation} />
     </Screen>
   );

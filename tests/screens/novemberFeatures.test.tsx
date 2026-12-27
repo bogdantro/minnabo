@@ -1,11 +1,12 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react-native';
 import { NoticeboardScreen } from '@/screens/NoticeboardScreen';
-import { ListingsMap } from '@/components/ListingsMap';
+import { ListingsMap, type MapItem } from '@/components/ListingsMap';
 import { LinkPreviewCard } from '@/components/chat/MessageExtras';
 import { PhotoNudgeCard } from '@/components/PhotoNudgeCard';
 import type { Listing } from '@/domain/types';
 import { noticeboardStore } from '@mocks/data/noticeboardStore';
 import { profileRepository } from '@mocks/data/profileRepository';
+import { toast } from '@/lib/toast';
 import { renderWithProviders } from '../testUtils';
 
 beforeEach(() => noticeboardStore._reset());
@@ -87,12 +88,25 @@ const listing = (id: string, municipality: string, place: string): Listing =>
     category: { slug: 'hage' },
   }) as unknown as Listing;
 
+const mapProps = (items: MapItem[]) => ({
+  items,
+  mode: 'need' as const,
+  modes: ['need' as const],
+  onMode: () => undefined,
+  title: 'Alle oppdrag',
+  subtitle: 'Lillehammer',
+  onBack: () => undefined,
+  onList: () => undefined,
+  onEditSearch: () => undefined,
+});
+
 test('«Søk i dette området» shows up once the map has moved, and limits the cards to what is in view', async () => {
   const list = [listing('a', 'Lillehammer', 'Lillehammer'), listing('b', 'Gjøvik', 'Gjøvik'), listing('c', 'Hamar', 'Hamar')];
-  await renderWithProviders(<ListingsMap listings={list} onClose={() => undefined} />);
+  await renderWithProviders(<ListingsMap {...mapProps(list)} />);
   const map = screen.getByTestId('listings-map');
   await fireEvent(map, 'layout', { nativeEvent: { layout: { width: 390, height: 844 } } });
   expect(screen.queryByTestId('map-search-area')).toBeNull();
+  expect(screen.getAllByRole('link', { name: /^Oppdrag [abc],/ })).toHaveLength(3);
   // the first-time tip sits where the button goes; it waits until the tip is closed
   const tip = screen.queryByText('Skjønner');
   if (tip) await fireEvent.press(tip);
@@ -101,23 +115,27 @@ test('«Søk i dette området» shows up once the map has moved, and limits the 
   await fireEvent.press(screen.getByLabelText('Zoom inn'));
   await fireEvent.press(screen.getByLabelText('Zoom inn'));
   await fireEvent.press(await screen.findByTestId('map-search-area'));
-  await waitFor(() => expect(screen.queryByText('3 oppføringer på kartet')).toBeNull());
-  expect(screen.getByText(/i dette området$/)).toBeTruthy();
-  // «Vis alle» brings everything back
-  await fireEvent.press(screen.getByText('Vis alle'));
-  expect(await screen.findByText('3 oppføringer på kartet')).toBeTruthy();
+  expect(await screen.findByText(/i dette området$/)).toBeTruthy();
+  expect(screen.queryAllByRole('link', { name: /^Oppdrag [abc],/ }).length).toBeLessThan(3);
+  // the pill's × brings everything back
+  await fireEvent.press(screen.getByLabelText(/i dette området\. Vis alle$/));
+  await waitFor(() => expect(screen.getAllByRole('link', { name: /^Oppdrag [abc],/ })).toHaveLength(3));
 });
 
-test('«Min posisjon» puts my own dot on the map', async () => {
+test('«Vis omtrent hvor jeg er» puts my own dot on the map, says only I see it, and a second tap hides it', async () => {
   const Location = require('expo-location');
   jest.spyOn(Location, 'getForegroundPermissionsAsync').mockResolvedValue({ granted: true });
   jest.spyOn(Location, 'getCurrentPositionAsync').mockResolvedValue({ coords: { latitude: 61.115, longitude: 10.466 } });
+  const info = jest.spyOn(toast, 'info');
   const list = [listing('a', 'Lillehammer', 'Lillehammer')];
-  await renderWithProviders(<ListingsMap listings={list} onClose={() => undefined} />);
+  await renderWithProviders(<ListingsMap {...mapProps(list)} />);
   await fireEvent(screen.getByTestId('listings-map'), 'layout', { nativeEvent: { layout: { width: 390, height: 844 } } });
   expect(screen.queryByTestId('map-me')).toBeNull();
   await fireEvent.press(screen.getByTestId('map-my-position'));
   expect(await screen.findByTestId('map-me')).toBeTruthy();
+  expect(info).toHaveBeenCalledWith('Bare du ser dette.', expect.anything());
+  await fireEvent.press(screen.getByTestId('map-my-position'));
+  await waitFor(() => expect(screen.queryByTestId('map-me')).toBeNull());
   jest.restoreAllMocks();
 });
 

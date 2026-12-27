@@ -27,7 +27,7 @@ Status: ☐ not started · ◐ in progress · ☑ done (tsc + lint + tests green
 | 5 | Hjem | `/(tabs)/index` | `OppdragScreen` | ☑ |
 | 6 | Sok | `/sok` | `SearchScreen` | ☑ |
 | 7 | SeAlle | `/oppdrag-liste` | `SeeAllScreen` | ☑ |
-| 8 | Kart | NEW `/kart` | NEW `MapScreen` (wraps `ListingsMap`) | ☐ |
+| 8 | Kart | NEW `/kart` | NEW `MapScreen` (wraps `ListingsMap`) | ☑ |
 | 9 | Varsler | `/varsler` | `NotificationsScreen` | ☐ |
 | 10 | ForMeg | `/oppdrag-for-meg` | `ForMegScreen` | ☐ |
 | 11 | EnkelVisning | `/(tabs)/index` when Enkel visning is on | `SeniorHomeScreen` (exists) | ☐ |
