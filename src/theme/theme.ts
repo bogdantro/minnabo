@@ -465,6 +465,8 @@ export const radius = {
   recapCard: 26, // Året ditt: the white share card
   // 2027 detail pages: the big gallery photo (`.od-gal`) and the «Del oppdraget» preview (`.od-prev`)
   photo: 20,
+  // 2027 Fellesskap: partner cards, «gitt videre» and «Driver du en bedrift?» (`.pt-hc`, `.pt-give`, `.pt-join`)
+  partner: 24,
 } as const;
 
 export const sizes = {

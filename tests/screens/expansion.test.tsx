@@ -149,7 +149,7 @@ describe('queue on «Gis bort»', () => {
     await renderWithProviders(<QueuePanel post={post} mine={false} authorFirst="Emma" onReply={() => undefined} />);
     await fireEvent.press(await screen.findByText('Jeg vil ha den'));
     expect(await screen.findByText('Du står først i køen')).toBeTruthy();
-    await fireEvent.press(screen.getByText('Ta meg ut av køen'));
+    await fireEvent.press(screen.getByText('Gå ut av køen'));
     await waitFor(() => expect(screen.getByText('Jeg vil ha den')).toBeTruthy());
   });
 });

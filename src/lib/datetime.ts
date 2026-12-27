@@ -99,6 +99,22 @@ export function shortDate(iso: string): string {
   return `${DAYS_SHORT[d.getDay()]} ${d.getDate()}. ${MONTHS_SHORT[d.getMonth()]}`;
 }
 
+/** "jan" – the month on a date tile (2027 `.ot-date`, shown in capitals). */
+export function monthShort(iso: string): string {
+  return MONTHS_SHORT[new Date(iso).getMonth()];
+}
+
+/** "nå", "12 min", "5 t", "i går", "3 d" – the short age in a 2027 post's meta line («Arrangement · Nordre Ål · 5 t»). */
+export function agoShort(iso: string, now: Date = new Date()): string {
+  const min = Math.max(0, Math.round((now.getTime() - Date.parse(iso)) / 60_000));
+  if (min < 1) return 'nå';
+  if (min < 60) return `${min} min`;
+  const h = Math.floor(min / 60);
+  if (h < 24) return `${h} t`;
+  const days = Math.round((startOfDay(now).getTime() - startOfDay(new Date(iso)).getTime()) / 86_400_000);
+  return days <= 1 ? 'i går' : `${days} d`;
+}
+
 /** 0 = today, 1 = yesterday, 2+ = older (calendar days). */
 export function daysAgo(iso: string, now: Date = new Date()): number {
   return Math.round((startOfDay(now).getTime() - startOfDay(new Date(iso)).getTime()) / 86_400_000);

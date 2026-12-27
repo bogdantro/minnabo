@@ -17,6 +17,11 @@ export type SearchFieldProps = {
   /** Trailing filter button (`.search` filter icon). */
   onFilter?: () => void;
   filterLabel?: string;
+  /** Read out instead of the placeholder (e.g. «Søk i oppslagstavla»). */
+  accessibilityLabel?: string;
+  /** With text in the field: a round × that empties it (`.search .ib` with i-x). */
+  onClear?: () => void;
+  clearLabel?: string;
   style?: StyleProp<ViewStyle>;
   testID?: string;
 };
@@ -33,6 +38,9 @@ export function SearchField({
   fill = false,
   onFilter,
   filterLabel,
+  accessibilityLabel,
+  onClear,
+  clearLabel,
   style,
   testID,
 }: SearchFieldProps) {
@@ -78,8 +86,13 @@ export function SearchField({
         returnKeyType="search"
         spellCheck={false}
         autoCorrect={false}
-        accessibilityLabel={placeholder}
+        accessibilityLabel={accessibilityLabel ?? placeholder}
       />
+      {onClear && value ? (
+        <Pressable accessibilityRole="button" accessibilityLabel={clearLabel ?? nb.a11y.clear} onPress={onClear} hitSlop={4} style={styles.clear}>
+          <Icon name="x" size={18} color={colors.ink} />
+        </Pressable>
+      ) : null}
       {filter}
     </View>
   );
@@ -100,5 +113,6 @@ const styles = StyleSheet.create({
   text: { flex: 1, minWidth: 0, fontFamily: fonts.body, fontSize: 15.5, color: colors.mute },
   value: { color: colors.ink },
   input: { flex: 1, minWidth: 0, fontFamily: fonts.body, fontSize: 16, color: colors.ink, padding: 0 },
+  clear: { width: 40, height: 40, marginRight: -8, alignItems: 'center', justifyContent: 'center' },
   filter: { width: 44, height: 44, marginRight: -12, alignItems: 'center', justifyContent: 'center' },
 });
