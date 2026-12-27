@@ -22,11 +22,16 @@ export type ToggleProps = {
   size?: 'md' | 'sm';
   /** danger = red track when on (Admin "Suspender"). */
   tone?: 'ok' | 'danger';
+  /**
+   * Only the look, for a row that is itself the switch (`button.r[role=switch]` with `.tgl` inside):
+   * a second pressable inside it would be a button in a button on the web.
+   */
+  decorative?: boolean;
   testID?: string;
 };
 
 /** `.tgl` (design 2027) – 52×32 switch; knob springs 20 px, track fades grey → ink. */
-export function Toggle({ value, onValueChange, accessibilityLabel, disabled, size = 'md', tone = 'ok', testID }: ToggleProps) {
+export function Toggle({ value, onValueChange, accessibilityLabel, disabled, size = 'md', tone = 'ok', decorative = false, testID }: ToggleProps) {
   const sm = size === 'sm';
   const onColor = tone === 'danger' ? colors.danger : colors.toggleOn;
   const travel = sm ? 18 : 20;
@@ -38,6 +43,18 @@ export function Toggle({ value, onValueChange, accessibilityLabel, disabled, siz
     backgroundColor: interpolateColor(Math.min(Math.max(p.value, 0), 1), [0, 1], [colors.toggleOff, onColor]),
   }));
   const knob = useAnimatedStyle(() => ({ transform: [{ translateX: p.value * travel }] }));
+  const look = (
+    <Animated.View style={[styles.track, sm && styles.trackSm, track]}>
+      <Animated.View style={[styles.knob, sm && styles.knobSm, shadow.knob, knob]} />
+    </Animated.View>
+  );
+  if (decorative) {
+    return (
+      <View testID={testID} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden style={disabled ? styles.disabled : null}>
+        {look}
+      </View>
+    );
+  }
 
   return (
     <Pressable

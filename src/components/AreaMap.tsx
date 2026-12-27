@@ -15,7 +15,20 @@ const CIRCLE = 124;
  * kommune, never on the post: the map says «around here», and can't hint at an address (rule 6).
  * `breathing` is the slow pulse from the Legg ut wizard. The label goes in `children`.
  */
-export function AreaMap({ municipality, height, breathing = false, children }: { municipality?: string; height: number; breathing?: boolean; children?: ReactNode }) {
+export function AreaMap({
+  municipality,
+  height,
+  breathing = false,
+  circle = true,
+  children,
+}: {
+  municipality?: string;
+  height: number;
+  breathing?: boolean;
+  /** false when the screen draws its own zone over the map (Legg ut 2027 `.lu-zone`) */
+  circle?: boolean;
+  children?: ReactNode;
+}) {
   const [width, setWidth] = useState(0);
   const centre = municipality ? kommuneCentre(municipality) : null;
   const at = centre ? project(centre[0], centre[1], ZOOM) : null;
@@ -48,7 +61,7 @@ export function AreaMap({ municipality, height, breathing = false, children }: {
             />
           ))
         : null}
-      <Animated.View style={[styles.circle, { top: height / 2 - CIRCLE / 2 }, zone]} />
+      {circle ? <Animated.View style={[styles.circle, { top: height / 2 - CIRCLE / 2 }, zone]} /> : null}
       {children}
     </View>
   );

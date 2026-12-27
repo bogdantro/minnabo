@@ -1,15 +1,11 @@
 import { useState } from 'react';
-import { serverMessage } from '@/lib/errors';
 import { StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import nb from '@/i18n/nb';
 import { draftStore } from '@/data/draftStore';
-import { useCreateListing, useUpdateListing } from '@/api/queries';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { categoryArtId } from '@/domain/categories';
 import { urgentDayLabel } from '@/domain/urgent';
-import { haptics } from '@/lib/haptics';
-import { toast } from '@/lib/toast';
 import { colors, radius, screenPadding, shadow, text } from '@/theme/theme';
 import { listingPrice } from '@/components/OppdragCard';
 import {
@@ -31,7 +27,7 @@ import {
   StickyFooter,
   SubHeader,
 } from '@/components/ui';
-import { wizardDraft } from './wizardModel';
+import { usePublishListing } from './usePublishListing';
 
 type Phase = 'idle' | 'busy';
 
@@ -42,8 +38,7 @@ export function PreviewScreen() {
   const listing = draftStore.get();
   const meta = draftStore.meta();
   const editId = meta.editId;
-  const create = useCreateListing();
-  const update = useUpdateListing();
+  const pub = usePublishListing();
   const [tab, setTab] = useState<'card' | 'detail'>('card');
   const [phase, setPhase] = useState<Phase>('idle');
 
@@ -78,30 +73,11 @@ export function PreviewScreen() {
 
   const publish = async () => {
     setPhase('busy');
-    if (editId) {
-      try {
-        await update.mutateAsync({ id: editId, listing, extras: meta.extras ?? { offerAudience: 'ALL' } });
-        draftStore.clear();
-        haptics.success();
-        toast.success(nb.preview.saved, { icon: 'check' });
-        router.dismissTo((meta.back ?? `/oppdrag/${editId}`) as never);
-      } catch (e) {
-        setPhase('idle');
-        toast.error(serverMessage(e, nb.preview.saveFailed), { bottom: 130 });
-      }
-      return;
-    }
-    try {
-      const id = (await create.mutateAsync({ listing, extras: meta.extras })).id;
-      await wizardDraft.clear(meta.draftId);
-      haptics.success();
-      // Straight to the success page – no extra "Fortsett" tap.
-      router.replace(`/legg-ut/publisert?id=${id}`);
-    } catch (e) {
-      setPhase('idle');
-      // the word filter and the spam limit explain themselves
-      toast.error(serverMessage(e, nb.preview.publishFailed), { bottom: 130 });
-    }
+    const result = await pub.publish(listing, { extras: meta.extras, editId, draftId: meta.draftId });
+    if (!result) return setPhase('idle');
+    draftStore.clear();
+    // a saved edit goes back to where it came from; a new oppdrag is already on Publisert
+    if (result === 'saved' && editId) router.dismissTo((meta.back ?? `/oppdrag/${editId}`) as never);
   };
 
   return (

@@ -2,7 +2,6 @@ import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { TaskDetailScreen } from '@/screens/TaskDetailScreen';
 import { LeggUtWizard } from '@/screens/LeggUt/LeggUtWizard';
 import { apiClient } from '@/api/client';
-import { draftStore } from '@/data/draftStore';
 import {
   applyCategory,
   emptyWizard,
@@ -65,28 +64,25 @@ test('updateListing (mock) changes the oppdrag, keeps its id, and stores the for
   expect((data.wizard as { title: string }).title).toBe('Male gjerdet og porten');
 });
 
-test('the wizard opens in edit mode with the oppdrag filled in, and preview carries the edit id', async () => {
+test('the wizard opens in edit mode on «Se over» with the oppdrag filled in, and «Lagre endringer» saves that oppdrag', async () => {
   const router = require('expo-router');
   const spy = jest.spyOn(router, 'useLocalSearchParams').mockReturnValue({ rediger: 'l-male-gjerdet', tilbake: '/mine' });
+  const save = jest.spyOn(apiClient, 'updateListing');
   try {
     await renderWithProviders(<LeggUtWizard />);
     expect(await screen.findByText('Rediger oppdrag')).toBeTruthy();
-    // opens on the summary (step 9) with the existing title
+    expect(await screen.findByText('Ser alt riktig ut?')).toBeTruthy();
     expect((await screen.findAllByText(repositories.listings.get('l-male-gjerdet')!.title)).length).toBeGreaterThan(0);
-    expect(screen.queryByText('Lagre utkast')).toBeNull(); // no drafts while editing
-    // This older oppdrag has no answer to the category's required question:
-    // "Se endringene" takes you there instead of saving half a form.
-    await fireEvent.press(screen.getByText('Se endringene'));
-    expect(await screen.findByText('Velg minst ett alternativ.')).toBeTruthy();
-    await fireEvent.press(screen.getByRole('checkbox', { name: 'Gjerde' }));
-    await fireEvent.press(screen.getByText('Lagre og se oversikt'));
-    await fireEvent.press(await screen.findByText('Se endringene'));
-    expect(draftStore.meta().editId).toBe('l-male-gjerdet');
-    expect(draftStore.get()!.task!.intake).toContainEqual({ label: 'Hva skal males?', value: 'Gjerde' });
-    expect(draftStore.meta().back).toBe('/mine');
+    expect(screen.queryByText('Lagre')).toBeNull(); // no drafts while editing
+    await fireEvent.press(screen.getByText('Lagre endringer'));
+    await waitFor(() => expect(save).toHaveBeenCalled(), { timeout: 5000 });
+    expect(save.mock.calls[0][0]).toBe('l-male-gjerdet');
+    // saved: the bar offers the way back to the oppdrag
+    await fireEvent.press(await screen.findByText('Til oppdraget'));
+    expect(router.router.dismissTo).toHaveBeenCalledWith('/mine');
   } finally {
     spy.mockRestore();
-    draftStore.clear();
+    save.mockRestore();
   }
 });
 
@@ -108,10 +104,9 @@ test('category logic: defaults, required questions and intake rows', () => {
   expect(s0.helpers).toBe(2); // moving needs two by default
   expect(s0.hours).toBe(3);
   const desc = 'Sofa og to kommoder fra tredje etasje til henger.';
-  // "Hva skal bæres?" is required
-  expect(validateStep(3, { ...s0, desc })?.field).toBe('q:what');
+  // the category questions are optional in 2027: a missing answer never blocks «Beskriv»
+  expect(validateStep(2, { ...s0, title: 'Bære sofa', desc })).toBeNull();
   const s1 = { ...s0, desc, answers: { ...s0.answers, what: ['Møbler', 'Esker'] }, urgent: true };
-  expect(validateStep(3, s1)).toBeNull();
   const rows = intakeOf(s1);
   expect(rows).toContainEqual({ label: 'Hva skal bæres?', value: 'Møbler, Esker' });
   expect(rows).toContainEqual({ label: 'Etasjer å bære', value: '2 etg.' });
