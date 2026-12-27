@@ -56,7 +56,7 @@ Status: ☐ not started · ◐ in progress · ☑ done (tsc + lint + tests green
 | 30 | MinNabo | `/minnabo` | `MinNaboScreen` | ☐ |
 | 31 | ArrangementChat | `/arrangement/[id]` | `EventChatScreen` | ☐ |
 | **Legg ut** |||||
-| 32 | LeggUtValg | + tab (sheet) | `LeggUtChooser` | ☐ |
+| 32 | LeggUtValg | + tab (sheet) | `LeggUtChooser` | ☑ |
 | 33 | LeggUt | `/legg-ut` (+ `/legg-ut/forhandsvisning`) | `LeggUt/LeggUtWizard` + `PreviewScreen` + `MiniPreview` | ☐ |
 | 34 | LeggUtTilbyr | `/legg-ut/tilbyr` | `LeggUt/OfferWizard` | ☐ |
 | 35 | Publisert | `/legg-ut/publisert` | `LeggUt/PublishedScreen` | ☐ |
@@ -205,7 +205,7 @@ Every row of `docs/FUNCTIONS_KEEP.md`, checked against the code on 2026-12-26.
 ### Legg ut
 | Function | Today | Code | Work |
 |---|---|---|---|
-| + asks «Hva vil du legge ut?» | Yes | `LeggUtChooser` (in `BottomNav`) | Moves into the new TabBar |
+| + asks «Hva vil du legge ut?» | Yes | `LeggUtChooser` (in `BottomNav`) | ☑ 2027 look: two cards with drifting example chips, youth sees the oppdrag card locked, «Slik fungerer det» inside the sheet |
 | Oppdrag wizard (all steps, shake, Lagre utkast) | Yes | `LeggUt/LeggUtWizard`, `wizardConfig.ts`, `wizardModel.ts` | «Hvem kan gi tilbud» was removed on purpose; max km kept |
 | Live preview | Partly | `MiniPreview` only on middle steps | Show on every step |
 | Forhåndsvisning (Kortet/Detaljsiden, checklist, Publiser) | Yes | `LeggUt/PreviewScreen` | Keep as last step, 2027 look |

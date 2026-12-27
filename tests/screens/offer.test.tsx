@@ -58,6 +58,21 @@ test('Legg ut asks what to post: an oppdrag, or what you can help with', async (
   expect(router.push).toHaveBeenCalledWith('/legg-ut');
 });
 
+test('Legg ut for a youth account shows the oppdrag card locked, and «Slik fungerer det» comes back with «Skjønner»', async () => {
+  const { LeggUtChooser } = jest.requireActual('@/components/LeggUtChooser');
+  const onPick = jest.fn();
+  await renderWithProviders(<LeggUtChooser visible youth onClose={jest.fn()} onPick={onPick} />);
+  const locked = screen.getByLabelText('Jeg trenger hjelp. Ikke for kontoer under 18 år.');
+  expect(locked.props.accessibilityState).toEqual({ disabled: true });
+  await fireEvent.press(screen.getByLabelText(/^Jeg kan hjelpe\./));
+  expect(onPick).toHaveBeenCalledWith('offer');
+  await fireEvent.press(screen.getByText('Slik fungerer det'));
+  expect(screen.getByText('Naboer i nærheten sender tilbud.')).toBeTruthy();
+  expect(screen.getByText('Pris og betaling avtales direkte mellom dere. MinNabo håndterer ikke betaling.')).toBeTruthy();
+  await fireEvent.press(screen.getByText('Skjønner'));
+  expect(screen.getByText('Hva vil du legge ut?')).toBeTruthy();
+});
+
 // ------------------------------------------------------------
 describe('the offer wizard', () => {
   test('each step says what is missing before moving on', () => {

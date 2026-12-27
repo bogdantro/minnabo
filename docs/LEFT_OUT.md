@@ -240,6 +240,7 @@ Legend: 🔴 blocks real use · 🟠 design element hidden until data exists · 
 | Jobbdag (2027) | On a fast avtale the bar says «Til avtalen» instead of «Marker som ferdig» | A fast avtale is finished once, when the season is over (0101) | – |
 | Jobbdag (2027) | The quick replies («Porten er åpen», «Er på vei» …) are sent as normal chat messages | – | – |
 | Søk (2027) | «Hvor» opens the same place sheet as Hjem (position, kommune grid, «Med», waiting list, reach) with the title «Hvor vil du lete?», not the design's simpler chip list | One sheet for choosing a place everywhere; here it only moves this search, not Hjem | – |
+| LeggUtValg (2027) | The youth bar's + still goes straight to «Tilbyr hjelp»; the locked «Jeg trenger hjelp» card only shows if a youth account opens the sheet another way (e.g. the sesong row) | One tap less for youth, who can only offer help (rule 5) | – |
 
 ---
 

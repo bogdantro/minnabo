@@ -8,6 +8,7 @@ import innboks from './nbInnboks';
 import op from './nbOppdrag';
 import hjem27 from './nb27Hjem';
 import tb27 from './nb27Tilbud';
+import lu27 from './nb27LeggUt';
 
 const nb = {
   app: {
@@ -2749,13 +2750,6 @@ const nb = {
 
   // «Tilbyr hjelp» – a nabo posts what they can do (0076)
   offer: {
-    // Legg ut: what to post
-    chooseTitle: 'Hva vil du legge ut?',
-    chooseSub: 'Du kan gjøre begge deler – når du vil.',
-    needTitle: 'Jeg trenger hjelp',
-    needSub: 'Legg ut et oppdrag og få tilbud fra naboer.',
-    offerTitle: 'Jeg kan hjelpe',
-    offerSub: 'Fortell hva du kan, så tar naboer kontakt.',
     // wizard
     title: 'Tilby hjelp',
     editTitle: 'Rediger tilbudet',
@@ -4827,6 +4821,8 @@ const nb = {
   hjem27,
   // Tilbud og avtale 2027
   tb27,
+  // Legg ut 2027
+  lu27,
 } as const;
 
 export default nb;

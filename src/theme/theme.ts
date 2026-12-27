@@ -440,6 +440,11 @@ export const text = {
   payNote: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18.9, color: colors.mute },
   noteText: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20.3, color: colors.ink2 },
   glabel: { fontFamily: fonts.bodySemi, fontSize: 13, lineHeight: 13, color: colors.mute },
+  // Legg ut 2027 «Hva vil du legge ut?» (.lv-t, .lv-m, .lv-st, .lv-n)
+  choiceTitle: { fontFamily: fonts.display, fontSize: 24, lineHeight: 26.9, letterSpacing: -0.72 },
+  choiceSub: { fontFamily: fonts.body, fontSize: 14.5, lineHeight: 19.6 },
+  howStep: { fontFamily: fonts.bodyMedium, fontSize: 15.5, lineHeight: 20.9, color: colors.ink },
+  howNum: { fontFamily: fonts.bodySemi, fontSize: 13.5, lineHeight: 13.5, color: colors.ink },
 } satisfies Record<string, TextStyle>;
 
 // ---------------------------------------------------------------- layout
@@ -454,6 +459,7 @@ export const radius = {
   checkbox: 24, sectionIcon: 40, rowIcon: 12, day: 14, toast: 18, option: 18, nav: 35,
   stateTile: 64, bubble: 22, bubbleTail: 8,
   l: 22, xl: 28, stage: 32, tileRow: 12, tile56: 16, tile64: 18, quick: 18, fact: 18, chip: 40,
+  choice: 26, // Legg ut 2027 choice cards (.lv-card)
 } as const;
 
 export const sizes = {
@@ -468,6 +474,7 @@ export const sizes = {
   day: 46, segment: 40, tab: 46, progress: 3, grabberW: 36, grabberH: 5, toastIcon: 28,
   stateIllW: 170, stateIllH: 150, stateTile: 80, rowMin: 56, amountSuffixRight: 18,
   multilineMin: 120, spacerNav: 132, spacerFoot: 128, headerTop: 10,
+  choiceChip: 34, // the drifting chips in «Hva vil du legge ut?» (.lv-ch)
   tile: 48, tileRow: 40, avatar: 40, verifiedBadge: 18, tabPlus: 48, storyBar: 3, stageH: 400, thumb: 72, cardPhotoH: 132,
 } as const;
 
