@@ -121,7 +121,7 @@ Youth permission rules (backend must enforce, UI only reflects):
 | `Meny.dc.html` | ✅ Meny sheet | Opens from tab bar over dimmed home. User header → Profil. Utforsk tiles, sections Mitt / Tillit og trygghet / Innstillinger (rows with badges), Logg ut [D] |
 | `Sok.dc.html` | ✅ Søk | Live search, clear. Filtre [S]: categories (multi), kun verifiserte, distance slider, sort. Active filter chips removable. Recent + popular searches when empty. "Lagre søk" [T]. Empty state |
 | `SeAlle.dc.html` | ✅ Se alle | Sort menu (Nærmest / Nyeste / Pris), category chips, count, skeleton on reload |
-| `ForMeg.dc.html` | ✅ Oppdrag for meg | Card stack: "Ikke aktuelt" flies card left, save, "Se og gi tilbud" → Oppdragsdetaljer, Angre, counter, stack/list toggle, finished state |
+| `ForMeg.dc.html` | ✅ Forslag til deg (2027) | «Basert på …», card stack (swipe or Hopp over / Lagre with stamps), «Se og gi tilbud» → Oppdragsdetaljer, Angre, «1 av N», list view with X + Skjult/Angre, «Lagret · Se lagrede» toast, done/empty with Start på nytt / Utvid rekkevidde / Se lagrede, «Endre forslagene» sheet (Én og én/Liste, skills with «Velg minst én», reach, Rediger profilen, «Vis N forslag»), payment note |
 | `Varsler.dc.html` | ✅ Varsler (2027) | Nye (today) / Tidligere with «Vis eldre», unread dot + ink text, every row deep-links, «Merk alle som lest» + Angre, «…» sheet Merk som lest/ulest + «Endre varsler som dette», «Vis» sheet (Alle/Uleste/Tilbud/Meldinger/Avtaler/Annet) + Varslingsinnstillinger, filter chip under the header, skeleton, error, empty, payment note |
 
 ## 3 · Oppdrag detail & contact

@@ -29,7 +29,7 @@ Status: ☐ not started · ◐ in progress · ☑ done (tsc + lint + tests green
 | 7 | SeAlle | `/oppdrag-liste` | `SeeAllScreen` | ☑ |
 | 8 | Kart | NEW `/kart` | NEW `MapScreen` (wraps `ListingsMap`) | ☑ |
 | 9 | Varsler | `/varsler` | `NotificationsScreen` | ☑ |
-| 10 | ForMeg | `/oppdrag-for-meg` | `ForMegScreen` | ☐ |
+| 10 | ForMeg | `/oppdrag-for-meg` | `ForMegScreen` | ☑ |
 | 11 | EnkelVisning | `/(tabs)/index` when Enkel visning is on | `SeniorHomeScreen` (exists) | ☐ |
 | **Oppføringer** |||||
 | 12 | Oppdragsdetaljer | `/oppdrag/[id]` (TASK_REQUEST) | `TaskDetailScreen` + `GiTilbudSheet` | ☐ |
