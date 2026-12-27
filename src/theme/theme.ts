@@ -158,6 +158,7 @@ export const colors = {
   spinnerTrackDark: 'rgba(10,23,64,0.2)',
   spinnerTrackLight: 'rgba(255,255,255,0.3)',
   focusRing: 'rgba(25,184,238,0.16)',
+  inkRing08: 'rgba(10,23,64,0.08)', // Husstand 2027: the code cell where the next letter goes (`.hs-cell.cur`)
   errorRing: 'rgba(194,48,41,0.1)',
   selectRing: 'rgba(10,23,64,0.08)',
   // chat offer card (Chat.dc.html .offer)

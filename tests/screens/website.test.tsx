@@ -226,10 +226,12 @@ test('Mine oppdrag: a hidden oppdrag shows the banner with the reason and "Konta
     moderation: { hidden: true, reason: 'Skjult automatisk etter flere rapporter.', pendingReview: false },
   });
   await renderWithProviders(<MyListingsScreen />);
+  // 2027: the row is tagged, and the reason sits in the row's «…» sheet
+  expect(await screen.findByText(/Skjult av MinNabo/, {}, WAIT)).toBeTruthy();
+  await fireEvent.press(screen.getByLabelText(/^Valg for Male gjerdet/));
   expect(await screen.findByText('Oppdraget er skjult av MinNabo', {}, WAIT)).toBeTruthy();
   expect(screen.getByText('Skjult automatisk etter flere rapporter.')).toBeTruthy();
   expect(screen.getByText('Kontakt oss')).toBeTruthy();
-  expect(screen.getByText('Skjult av MinNabo')).toBeTruthy();
 });
 
 test('Mine oppdrag: a first oppdrag waiting for approval reads "Venter på godkjenning", not hidden', async () => {

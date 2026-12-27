@@ -167,6 +167,8 @@ export type ListingRowProps = {
   right?: ReactNode;
   saved?: boolean;
   onToggleSave?: () => void;
+  /** The heart's label when the default («Lagre» / «Fjern fra lagrede») isn't specific enough (Lagrede). */
+  saveLabel?: string;
   /** Large rows: quiet facts after the price («Haster», a red heart when saved) – Se alle 2027. */
   priceExtra?: ReactNode;
   /** A «…» button at the price line instead of the heart (Se alle 2027); `moreLabel` names it. */
@@ -195,6 +197,7 @@ export function ListingRow({
   right,
   saved,
   onToggleSave,
+  saveLabel,
   priceExtra,
   onMore,
   moreLabel,
@@ -207,11 +210,12 @@ export function ListingRow({
 }: ListingRowProps) {
   // The heart is a sibling of the row's button, never inside it: on the web both are <button>s,
   // and a button inside a button is invalid HTML (the browser may even pull them apart).
+  // small rows put «…» level with the title (MineOppforinger/Lagrede `.mo-more`), large ones at the price line
   const heart =
-    onMore && large ? (
-      <IconButton icon="more" iconSize={20} iconColor={colors.mute} variant="ghost" accessibilityLabel={moreLabel ?? title} onPress={onMore} style={styles.moreLarge} />
+    onMore ? (
+      <IconButton icon="more" iconSize={20} iconColor={colors.mute} variant="ghost" accessibilityLabel={moreLabel ?? title} onPress={onMore} style={large ? styles.moreLarge : styles.heartSmall} />
     ) : onToggleSave && !right ? (
-      <HeartButton saved={!!saved} onPress={onToggleSave} style={large ? styles.heartLarge : styles.heartSmall} />
+      <HeartButton saved={!!saved} onPress={onToggleSave} label={saveLabel} style={large ? styles.heartLarge : styles.heartSmall} />
     ) : null;
   return (
     <View style={[styles.liWrap, divider && styles.divider, style]} testID={testID}>
