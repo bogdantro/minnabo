@@ -29,7 +29,6 @@ import { pickAndUploadMany } from '@/lib/uploads';
 import { colors, fonts, screenPadding, shadow, text } from '@/theme/theme';
 import { FallbackScreen } from '@/components/FallbackScreen';
 import { TryggTurRow, TryggTurSheet } from '@/components/jobbdag/TryggTurSheet';
-import { NoShowSheet } from '@/components/rescue/NoShowSheet';
 import { ArrivedSheet } from '@/components/rescue/ArrivedSheet';
 import { attendanceOf, canReportNoShow, type Attendance } from '@/domain/noShow';
 import { isRepeating } from '@/domain/repeat';
@@ -114,7 +113,6 @@ export function JobbdagScreen({ proposalId }: { proposalId: string }) {
   const confirm = useConfirmAttendance(proposalId);
   const send = useSendMessage(proposal?.conversationId ?? '', me.id);
   const offers = useProposalsForListing(proposal?.listingId ?? '');
-  const [noShowOpen, setNoShowOpen] = useState(false);
 
   const [sheet, setSheet] = useState<'trip' | 'tools' | null>(null);
   const [tool, setTool] = useState<Tool>('tid');
@@ -222,7 +220,7 @@ export function JobbdagScreen({ proposalId }: { proposalId: string }) {
   const phone = contact?.phone?.replace(/\s/g, '');
   const ratingText = other?.rating?.count ? other.rating.average.toFixed(1).replace('.', ',') : '';
   // the helper who can't come cancels on the avtale (late cancels count half, 0074); the owner reports
-  const wrong = iAmHelper ? () => safePush(`/avtale/${proposalId}`) : canNoShow ? () => setNoShowOpen(true) : undefined;
+  const wrong = iAmHelper ? () => safePush(`/avtale/${proposalId}`) : canNoShow ? () => safePush(`/uteblitt/ny?avtale=${proposalId}`) : undefined;
 
   const quickSend = (msg: string) => {
     if (!proposal.conversationId) return;
@@ -380,7 +378,7 @@ export function JobbdagScreen({ proposalId }: { proposalId: string }) {
               <Text style={text.tSmall}>{t.warnedBody}</Text>
               <View style={styles.row8}>
                 <Button label={t.write} variant="white" size="sm" block={false} onPress={openChat} style={styles.flex} />
-                {canNoShow ? <Button label={t.findOther} variant="ink" size="sm" block={false} onPress={() => setNoShowOpen(true)} style={styles.flex} /> : null}
+                {canNoShow ? <Button label={t.findOther} variant="ink" size="sm" block={false} onPress={() => safePush(`/uteblitt/ny?avtale=${proposalId}`)} style={styles.flex} /> : null}
               </View>
             </View>
           </View>
@@ -619,16 +617,6 @@ export function JobbdagScreen({ proposalId }: { proposalId: string }) {
       </Sheet>
 
       {iAmHelper ? <ArrivedSheet visible={arrivedOpen} onClose={() => setArrivedOpen(false)} proposalId={proposalId} otherFirst={first} /> : null}
-      <NoShowSheet
-        visible={noShowOpen}
-        onClose={() => setNoShowOpen(false)}
-        proposalId={proposalId}
-        helperFirst={first}
-        otherOffers={otherOffers}
-        offerPost={offerPost}
-        initialReason={warned ? 'NO_REPLY' : undefined}
-        onDone={() => router.replace(`/avtale/${proposalId}`)}
-      />
     </View>
   );
 }

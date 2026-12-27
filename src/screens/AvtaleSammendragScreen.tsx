@@ -41,7 +41,6 @@ import { useTrustedContacts } from '@/lib/trustedContacts';
 import { colors, fonts, screenPadding, shadow, sizes, text } from '@/theme/theme';
 import { FallbackScreen } from '@/components/FallbackScreen';
 import { AttendanceCard, showAttendance } from '@/components/rescue/AttendanceCard';
-import { NoShowSheet } from '@/components/rescue/NoShowSheet';
 import { NoShowEntryCard } from '@/components/rescue/NoShowEntryCard';
 import { SafetyTip } from '@/components/SafetyTip';
 import { RescuePanel } from '@/components/rescue/RescuePanel';
@@ -110,7 +109,6 @@ export function AvtaleSammendragScreen({ proposalId, answerYes, afterJob }: { pr
   const markVisit = useMarkAgreementVisit(proposalId);
   const endRepeat = useEndAgreementRepeat(proposalId);
   const { contacts } = useTrustedContacts();
-  const [noShowOpen, setNoShowOpen] = useState(false);
   // captured once: render stays pure, and minutes don't matter for «within 24 hours»
   const [openedAt] = useState(() => Date.now());
   // «Jeg kommer» from the push: once, and only for the helper of an open avtale
@@ -455,7 +453,7 @@ export function AvtaleSammendragScreen({ proposalId, answerYes, afterJob }: { pr
               iAmHelper={iAmHelper}
               otherFirst={first}
               onWrite={openChat}
-              onFindOther={canNoShow ? () => setNoShowOpen(true) : undefined}
+              onFindOther={canNoShow ? () => safePush(`/uteblitt/ny?avtale=${proposalId}`) : undefined}
               onCantCome={() => {
                 setReason(null);
                 setDialog('cancel');
@@ -537,7 +535,7 @@ export function AvtaleSammendragScreen({ proposalId, answerYes, afterJob }: { pr
               timeText={agreement?.scheduledAt ? `kl. ${formatTime(agreement.scheduledAt)}` : undefined}
               attendance={attendanceOf(agreement)}
               onWrite={openChat}
-              onReport={() => setNoShowOpen(true)}
+              onReport={() => safePush(`/uteblitt/ny?avtale=${proposalId}`)}
             />
           </View>
         ) : null}
@@ -674,16 +672,6 @@ export function AvtaleSammendragScreen({ proposalId, answerYes, afterJob }: { pr
         <Button label={t.againSend(first)} size="lg" loading={helpAgain.isPending} loadingLabel={t.againSending} onPress={sendAgain} style={styles.mt20} />
       </Sheet>
 
-      <NoShowSheet
-        visible={noShowOpen}
-        onClose={() => setNoShowOpen(false)}
-        proposalId={proposalId}
-        helperFirst={first}
-        otherOffers={otherOffers}
-        offerPost={offerPost}
-        initialReason={agreement?.ownerWarnedAt && attendanceOf(agreement) === 'none' ? 'NO_REPLY' : undefined}
-        onDone={() => void refetch()}
-      />
       <Dialog
         visible={dialog === 'cancel'}
         onClose={() => !cancel.isPending && setDialog(null)}

@@ -1,4 +1,5 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { router } from 'expo-router';
 import { chatRepository } from '@mocks/data/chatRepository';
 import { noShowStore } from '@mocks/data/noShowStore';
 import { repositories } from '@mocks/data/repositories';
@@ -61,37 +62,36 @@ describe('rules', () => {
 // The owner's rescue
 // ------------------------------------------------------------
 describe('owner: «Hjelperen kom ikke»', () => {
-  test('on the job day: report, cancel, haste, and the other tilbud come straight back with «Godta»', async () => {
+  test('on the job day «Hjelperen kom ikke» on Avtale opens Uteblitt for this avtale', async () => {
     acceptAndreas(laterToday());
     await renderWithProviders(<AvtaleSammendragScreen proposalId="p-gjerde-andreas" />);
     expect(await screen.findByText('Kom ikke hjelperen?')).toBeTruthy();
-
     await fireEvent.press(screen.getByRole('button', { name: 'Hjelperen kom ikke' }));
+    expect(router.push).toHaveBeenLastCalledWith('/uteblitt/ny?avtale=p-gjerde-andreas');
+  });
+
+  test('Uteblitt: report, cancel, haste, and the other tilbud are asked again', async () => {
+    acceptAndreas(laterToday());
+    await renderWithProviders(<UteblittScreen proposalId="p-gjerde-andreas" />);
     expect(await screen.findByText('Hva skjedde?')).toBeTruthy();
     // nothing happens before a reason is chosen
-    expect(screen.queryByText('Avlys og finn en ny')).toBeNull();
-    await fireEvent.press(screen.getByRole('radio', { name: /^Kom ikke\./ }));
+    await fireEvent.press(screen.getByText('Avlys avtalen'));
+    expect(await screen.findByText('Velg hva som skjedde først.')).toBeTruthy();
+    expect(chatRepository.getAgreement('p-gjerde-andreas')?.cancelledAt).toBeFalsy();
+    await fireEvent.press(screen.getByLabelText('Kom ikke'));
     expect(screen.getByText('Dette skjer nå')).toBeTruthy();
-    expect(screen.getByText('Oppdraget åpnes igjen, og de 2 som ga tilbud får spørsmål om de kan i dag')).toBeTruthy();
-    expect(screen.getByRole('switch', { name: 'Gjør det til hasteoppdrag' }).props.accessibilityState.checked).toBe(true);
 
-    await fireEvent.press(screen.getByText('Avlys og finn en ny'));
+    await fireEvent.press(screen.getByText('Avlys avtalen'));
     await waitFor(() => expect(chatRepository.getAgreement('p-gjerde-andreas')?.cancelledAt).toBeTruthy());
-    expect(chatRepository.getAgreement('p-gjerde-andreas')?.cancelReason).toBe('Hjelperen kom ikke');
     // the report waits 48 hours for Andreas' side
     expect(noShowStore.list()).toEqual([expect.objectContaining({ proposalId: 'p-gjerde-andreas', reason: 'NO_SHOW', status: 'PENDING', weight: 1 })]);
     // the oppdrag is open again, as a hasteoppdrag for today
-    const l = repositories.listings.get('l-male-gjerdet')!;
-    expect(isUrgent(l)).toBe(true);
+    expect(isUrgent(repositories.listings.get('l-male-gjerdet')!)).toBe(true);
     // Emma and Martin were asked «Gjelder tilbudet ditt fortsatt?»
     expect(chatRepository.getProposal('p-gjerde-emma')?.rescueFrom).toBe('p-gjerde-andreas');
     expect(chatRepository.getProposal('p-gjerde-martin')?.rescueFrom).toBe('p-gjerde-andreas');
-
-    // «Velg en annen nabo»
-    expect(await screen.findByText('Velg en annen nabo')).toBeTruthy();
-    expect(await screen.findByTestId('rescue-offer-p-gjerde-emma')).toBeTruthy();
-    expect(screen.getByTestId('rescue-offer-p-gjerde-martin')).toBeTruthy();
-    expect(screen.getByText('Hasteoppdrag i dag')).toBeTruthy();
+    // then the case view: «Avtalen er avlyst»
+    await waitFor(() => expect(router.replace).toHaveBeenLastCalledWith(expect.stringMatching(/^\/uteblitt\//)));
   });
 
   test('whoever answered «Kan i dag» is shown first, and «Godta» makes the new avtale', async () => {
