@@ -1,108 +1,194 @@
-import { useState } from 'react';
-import { ModerationBanner } from '@/components/ModerationBanner';
-import { StyleSheet, Text, View } from 'react-native';
-import { useRouter } from 'expo-router';
-import Animated, { FadeOutRight, LinearTransition } from 'react-native-reanimated';
-import type { Listing, ListingStatus, Proposal } from '@/domain/types';
-import { categoryArtId } from '@/domain/categories';
-import nb from '@/i18n/nb';
-import { EmptyScene } from '@/components/ui/EmptyScene';
+/**
+ * Mine oppføringer (design/2027/screens/MineOppforinger.dc.html): Aktive / Utkast / Avsluttet, both kinds of
+ * post in one list with a «Vis» type filter, and a «…» sheet per row with what fits its state.
+ * Utkast are the half-written oppdrag kept on the phone (wizardDraft) plus any DRAFT row on the server.
+ */
+import { useCallback, useState } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useFocusEffect, useRouter } from 'expo-router';
+import Animated, { FadeOut, LinearTransition } from 'react-native-reanimated';
+import type { AgendaItem, Listing, ListingStatus, Proposal } from '@/domain/types';
+import { categoryArtId, categoryLabel } from '@/domain/categories';
 import { canEditListing, editListingHref } from '@/domain/editing';
-import { useMyListings, useReceivedProposals, useSetListingStatus } from '@/api/queries';
+import { isOffer } from '@/domain/offer';
+import nb from '@/i18n/nb';
+import { useConversations, useMyAgreements, useMyListings, useProfile, useReceivedProposals, useSetListingStatus } from '@/api/queries';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
+import { dayMonth } from '@/lib/datetime';
 import { haptics } from '@/lib/haptics';
 import { safePush } from '@/lib/nav';
 import { toast } from '@/lib/toast';
-import { colors, fonts, radius, screenPadding, shadow, text } from '@/theme/theme';
-import { listingPrice, listingSchedule } from '@/components/OppdragCard';
+import { draftHasContent, wizardDraft, type SavedDraft } from '@/screens/LeggUt/wizardModel';
+import { homePrice } from '@/components/oppdrag/HomeParts';
+import { listingSchedule } from '@/components/OppdragCard';
+import { LeggUtChooser } from '@/components/LeggUtChooser';
+import { ModerationBanner } from '@/components/ModerationBanner';
+import { colors, fonts, screenPadding, text } from '@/theme/theme';
 import {
-  Button,
-  CategoryArt,
-  Chip,
-  ChipRow,
   Dialog,
+  EmptyState,
   ErrorState,
   FadeUp,
   Icon,
   IconButton,
-  Note,
-  PAYMENT_NOTE,
+  ListGroup,
+  ListingRow,
+  ListRow,
+  OptionCard,
+  PaymentNote,
   Pill,
-  PressableScale,
-  RowSkeleton,
+  Radio,
+  RowGroupSkeleton,
   Screen,
+  Segmented,
   Sheet,
-  StickyFooter,
+  StatusTag,
   SubHeader,
-  type IconName,
-  type PillTone,
+  Tile,
   pullRefreshControl,
   usePullRefresh,
-  Segmented,
+  type IconName,
 } from '@/components/ui';
 
-type Group = 'aktiv' | 'pauset' | 'arkivert';
-const GROUPS: { id: Group; icon: IconName }[] = [
-  { id: 'aktiv', icon: 'zap' },
-  { id: 'pauset', icon: 'pause' },
-  { id: 'arkivert', icon: 'archive' },
-];
+const t = nb.meg27.mine;
+
+type Tab = 'aktive' | 'utkast' | 'avsluttet';
+type Kind = 'alle' | 'need' | 'offer';
+const TABS: Tab[] = ['aktive', 'utkast', 'avsluttet'];
+const KINDS: Kind[] = ['alle', 'need', 'offer'];
+const EMPTY_ICON: Record<Tab, IconName> = { aktive: 'clip', utkast: 'edit', avsluttet: 'archive' };
+
+/** Steps in the oppdrag wizard (LeggUtWizard LAST), for «Steg 3 av 8». */
+const WIZARD_STEPS = 8;
+/** The toast sits above the bottom edge; this screen has no sticky footer (design `bottom: 30px`). */
+const TOAST_BOTTOM = 30;
+
+// an oppdrag with an avtale is taken but still the owner's business: it stays under Aktive with «Avtale med …»
 const ONGOING: ListingStatus[] = ['OFFER_ACCEPTED', 'AGREED', 'IN_PROGRESS', 'COMPLETION_SENT'];
 const DONE: ListingStatus[] = ['COMPLETED', 'REVIEWED'];
-const PAUSABLE: ListingStatus[] = ['PUBLISHED', 'RECEIVING_OFFERS', 'ACTIVE', 'DRAFT'];
+const ENDED: ListingStatus[] = ['ARCHIVED', 'CANCELLED', 'EXPIRED'];
 
-function groupOf(s: ListingStatus): Group {
-  if (s === 'PAUSED') return 'pauset';
-  // an oppdrag with an avtale is taken – it is no longer shown to others
-  if (s === 'ARCHIVED' || s === 'CANCELLED' || s === 'EXPIRED' || DONE.includes(s) || ONGOING.includes(s)) return 'arkivert';
-  return 'aktiv';
+function tabOf(s: ListingStatus): Tab {
+  if (s === 'DRAFT') return 'utkast';
+  if (DONE.includes(s) || ENDED.includes(s)) return 'avsluttet';
+  return 'aktive';
 }
 
-function statusPill(l: Listing): { tone: PillTone; icon: IconName; label: string } {
-  const g = groupOf(l.status);
-  // moderation comes first: nobody else can see the oppdrag
-  if (l.moderation?.pendingReview) return { tone: 'offer', icon: 'hourglass', label: nb.moderation.pendingPill };
-  if (l.moderation?.hidden) return { tone: 'warn', icon: 'eye', label: nb.moderation.hiddenPill };
-  if (g === 'aktiv') return { tone: 'ok', icon: 'zap', label: nb.mine.pill.aktiv };
-  if (g === 'pauset') return { tone: 'warn', icon: 'pause', label: nb.mine.pill.pauset };
-  if (ONGOING.includes(l.status)) return { tone: 'ok', icon: 'hand', label: nb.mine.pill.agreed };
-  return DONE.includes(l.status)
-    ? { tone: 'neutral', icon: 'check', label: nb.mine.pill.done }
-    : { tone: 'neutral', icon: 'archive', label: nb.mine.pill.arkivert };
+const isPendingOffer = (p: Proposal) => p.status === 'SENT' || p.status === 'REVISION_PENDING';
+
+/** 'i dag', 'i går' or '18. des' – when a draft was last touched. */
+function editedWhen(iso: string, now = new Date()): string {
+  const d = new Date(iso);
+  const day = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const diff = Math.round((day(now) - day(d)) / 86_400_000);
+  return diff === 0 ? t.today : diff === 1 ? t.yesterday : dayMonth(iso);
 }
 
-const isPending = (p: Proposal) => p.status === 'SENT' || p.status === 'REVISION_PENDING';
+/** Everything a row and its sheet need, worked out once. */
+type Item = {
+  key: string;
+  kind: 'need' | 'offer';
+  tab: Tab;
+  title: string;
+  icon: IconName;
+  photo?: string;
+  listing?: Listing;
+  draft?: SavedDraft;
+  /** pending tilbud on my oppdrag */
+  offers: Proposal[];
+  /** tilbud I haven't opened yet – the «N nye tilbud» pill */
+  fresh: number;
+  /** chats on my «Tilbyr hjelp» post */
+  chats: number;
+  deal?: AgendaItem;
+};
 
-/** Mine oppføringer (design/screens/MineOppforinger.dc.html). */
 export function MyListingsScreen() {
   const pull = usePullRefresh();
   const router = useRouter();
-  // my oppdrag, or what I offer («Tilbyr hjelp», 0076)
-  const [picked, setKind] = useState<'need' | 'offer'>('need');
-  // a youth account has no oppdrag, only what it offers (0084)
+  // a youth account only posts «Tilbyr hjelp» (0084), so the type filter is fixed
   const youth = useCurrentUser().isYouth;
-  const kind = youth ? 'offer' : picked;
-  const { data, isLoading, isError, refetch } = useMyListings(kind === 'offer' ? 'SERVICE_OFFER' : 'TASK_REQUEST');
-  const { data: received } = useReceivedProposals();
+  const [picked, setKind] = useState<Kind>('alle');
+  const kind: Kind = youth ? 'offer' : picked;
+  const [tab, setTab] = useState<Tab>('aktive');
+
+  const needQ = useMyListings('TASK_REQUEST');
+  const offerQ = useMyListings('SERVICE_OFFER');
+  const received = useReceivedProposals().data ?? [];
+  const agreements = useMyAgreements().data ?? [];
+  const conversations = useConversations().data ?? [];
   const setStatus = useSetListingStatus();
 
-  const [group, setGroup] = useState<Group>('aktiv');
-  const [sheetId, setSheetId] = useState<string | null>(null);
-  const [confirmId, setConfirmId] = useState<string | null>(null);
+  const [drafts, setDrafts] = useState<SavedDraft[]>([]);
+  useFocusEffect(
+    useCallback(() => {
+      let alive = true;
+      void wizardDraft.list().then((all) => {
+        if (alive) setDrafts(all.filter(draftHasContent));
+      });
+      return () => {
+        alive = false;
+      };
+    }, []),
+  );
 
-  const listings = data ?? [];
-  const mineIds = new Set(listings.map((l) => l.id));
-  const offers = (received ?? []).filter((p) => mineIds.has(p.listingId) && p.status !== 'DRAFT');
-  const pendingFor = (id: string) => offers.filter((p) => p.listingId === id && isPending(p));
-  const shown = listings.filter((l) => groupOf(l.status) === group);
-  const sel = listings.find((l) => l.id === (sheetId ?? confirmId));
+  const [sheetKey, setSheetKey] = useState<string | null>(null);
+  const [confirmKey, setConfirmKey] = useState<string | null>(null);
+  const [kindOpen, setKindOpen] = useState(false);
+  const [chooser, setChooser] = useState(false);
 
+  const listings = [...(youth ? [] : needQ.data ?? []), ...(offerQ.data ?? [])];
+  const items: Item[] = [
+    ...listings.map((l): Item => {
+      const offers = received.filter((p) => p.listingId === l.id && isPendingOffer(p));
+      return {
+        key: l.id,
+        kind: isOffer(l) ? 'offer' : 'need',
+        tab: tabOf(l.status),
+        title: l.title,
+        icon: categoryArtId(l.category.slug),
+        photo: l.images[0]?.url,
+        listing: l,
+        offers,
+        fresh: offers.filter((p) => !p.seenAt).length,
+        chats: conversations.filter((c) => c.listing.id === l.id).length,
+        deal: agreements.find((a) => a.listingId === l.id && a.role === 'CLIENT' && !a.cancelled),
+      };
+    }),
+    // drafts on the phone are oppdrag (the offer wizard doesn't keep drafts)
+    ...(youth ? [] : drafts).map(
+      (d): Item => ({
+        key: `draft:${d.id}`,
+        kind: 'need',
+        tab: 'utkast',
+        title: d.state.title.trim() || (d.state.cat ? categoryLabel(d.state.cat) : t.draftUntitled),
+        icon: d.state.cat ?? 'annet',
+        draft: d,
+        offers: [],
+        fresh: 0,
+        chats: 0,
+      }),
+    ),
+  ];
+  const ofKind = items.filter((x) => kind === 'alle' || x.kind === kind);
+  const shown = ofKind.filter((x) => x.tab === tab);
+  const sel = items.find((x) => x.key === (sheetKey ?? confirmKey));
+
+  const loading = (!youth && needQ.isLoading) || offerQ.isLoading;
+  const isError = (!youth && needQ.isError) || offerQ.isError;
+  const refetch = () => {
+    void needQ.refetch();
+    void offerQ.refetch();
+  };
+
+  const offerMode = kind === 'offer';
+  const newPost = () => (offerMode ? safePush('/legg-ut/tilbyr') : setChooser(true));
   const back = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
   const change = (l: Listing, next: ListingStatus, msg: string, icon: IconName) => {
     const prev = l.status;
-    setSheetId(null);
-    setConfirmId(null);
+    setSheetKey(null);
+    setConfirmKey(null);
     haptics.light();
     setStatus.mutate(
       { id: l.id, status: next },
@@ -110,406 +196,325 @@ export function MyListingsScreen() {
         onSuccess: () =>
           toast.success(msg, {
             icon,
-            bottom: 124,
-            action: { label: nb.mine.undo, onPress: () => setStatus.mutate({ id: l.id, status: prev }) },
+            bottom: TOAST_BOTTOM,
+            action: { label: t.undo, onPress: () => setStatus.mutate({ id: l.id, status: prev }) },
           }),
-        onError: () => toast.error(nb.toast.genericError, { bottom: 124 }),
+        onError: () => toast.error(nb.toast.genericError, { bottom: TOAST_BOTTOM }),
       },
     );
   };
-  // an offer is simply open again (0076 keeps it out of the oppdrag states)
-  const activeStatus = (l: Listing): ListingStatus => (l.type === 'TASK_REQUEST' && pendingFor(l.id).length ? 'RECEIVING_OFFERS' : 'PUBLISHED');
-  const activate = (l: Listing) => change(l, activeStatus(l), nb.mine.toastActive(l.title), 'play');
+  // an oppdrag that still has open tilbud goes back to «receiving offers»; an offer is simply open (0076)
+  const activeStatus = (x: Item): ListingStatus => (x.kind === 'need' && x.offers.length ? 'RECEIVING_OFFERS' : 'PUBLISHED');
 
-  const empty = (kind === 'offer' ? nb.mine.offerEmpty : nb.mine.empty)[group];
+  const discard = (d: SavedDraft) => {
+    setSheetKey(null);
+    setConfirmKey(null);
+    void wizardDraft.clear(d.id);
+    setDrafts((list) => list.filter((x) => x.id !== d.id));
+    haptics.light();
+    toast.success(t.toastDiscarded, {
+      icon: 'trash',
+      bottom: TOAST_BOTTOM,
+      action: {
+        label: t.undo,
+        onPress: () => {
+          void wizardDraft.save(d.state, d.step, d.id);
+          setDrafts((list) => [d, ...list.filter((x) => x.id !== d.id)].sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt)));
+        },
+      },
+    });
+  };
+
+  const go = (href: string) => {
+    setSheetKey(null);
+    safePush(href);
+  };
+
+  const kindLabel = t.kinds[picked];
+  const empty = t.empty[tab];
 
   return (
     <Screen
       scroll
-      spacer="foot"
+      spacer="none"
       scrollProps={{ refreshControl: pullRefreshControl(pull) }}
       header={
         <SubHeader
-          title={nb.mine.title}
+          title={t.title}
           onBack={back}
-          right={
-            youth ? undefined : (
-              <IconButton icon="plus" variant="dark" iconSize={18} accessibilityLabel={nb.mine.newListing} onPress={() => safePush('/legg-ut')} />
-            )
-          }
+          right={<IconButton icon="plus" variant="ghost" accessibilityLabel={offerMode ? t.newOffer : t.newNeed} onPress={newPost} />}
         />
-      }
-      footer={
-        <StickyFooter>
-          <Button
-            label={kind === 'offer' ? nb.offer.offerCta : nb.mine.newListing}
-            variant="ink"
-            size="lg"
-            icon={kind === 'offer' ? 'hand' : 'plus'}
-            onPress={() => safePush(kind === 'offer' ? '/legg-ut/tilbyr' : '/legg-ut')}
-          />
-        </StickyFooter>
       }
     >
-      <FadeUp style={[styles.px, styles.pt8]}>
-        <Text style={text.h1} accessibilityRole="header">
-          {kind === 'offer' ? nb.mine.offerHeading : nb.mine.heading}
-        </Text>
-        <Text style={[text.meta, styles.mt8]}>{kind === 'offer' ? nb.mine.offerSub : nb.mine.sub}</Text>
-      </FadeUp>
+      <View style={[styles.px, styles.pt10]}>
+        <Segmented accessibilityLabel={t.tabsLabel} value={tab} onChange={setTab} options={TABS.map((v) => ({ value: v, label: t.tabs[v] }))} />
+      </View>
 
-      {youth ? null : (
-      <FadeUp delay={60} style={[styles.px, styles.mt14]}>
-        <Segmented
-          accessibilityLabel={nb.mine.heading}
-          value={kind}
-          onChange={(k) => {
-            setKind(k);
-            setGroup('aktiv');
-          }}
-          options={[
-            { value: 'need', label: nb.offer.mineTabNeed },
-            { value: 'offer', label: nb.offer.mineTabOffer },
-          ]}
-        />
-      </FadeUp>
-      )}
-
-      <FadeUp delay={80} style={[styles.px, styles.minis]}>
-        <View style={styles.mini}>
-          <Text style={styles.miniNum}>{listings.filter((l) => groupOf(l.status) === 'aktiv').length}</Text>
-          <Text style={styles.miniLabel}>{nb.mine.miniActive}</Text>
-        </View>
-        <View style={styles.mini}>
-          <Text style={styles.miniNum}>{offers.length}</Text>
-          <Text style={styles.miniLabel}>{nb.mine.miniOffers}</Text>
-        </View>
-      </FadeUp>
-
-      <FadeUp delay={140} style={styles.mt14}>
-        <ChipRow>
-          {GROUPS.map((g) => {
-            const on = group === g.id;
-            const n = listings.filter((l) => groupOf(l.status) === g.id).length;
-            return (
-              <Chip
-                key={g.id}
-                label={nb.mine.statuses[g.id]}
-                icon={g.icon}
-                selected={on}
-                onPress={() => setGroup(g.id)}
-                accessibilityLabel={`${nb.mine.statuses[g.id]}, ${n}`}
-                trailing={
-                  <View style={[styles.count, on && styles.countOn]}>
-                    <Text style={[styles.countText, on && styles.countTextOn]}>{n}</Text>
-                  </View>
-                }
-              />
-            );
-          })}
-        </ChipRow>
-      </FadeUp>
-
-      <View style={[styles.px, styles.list]}>
-        {isLoading ? (
-          <>
-            <RowSkeleton />
-            <RowSkeleton />
-          </>
-        ) : isError ? (
-          <ErrorState onRetry={() => void refetch()} />
-        ) : shown.length === 0 ? (
-          <FadeUp style={styles.empty}>
-            <EmptyScene icon={GROUPS.find((g) => g.id === group)!.icon} tone="lime" />
-            <Text style={styles.emptyTitle}>{empty.title}</Text>
-            <Text style={[text.meta, styles.emptyText]}>{empty.text}</Text>
-            {/* same choice as the footer: «Tilbyr hjelp» is the only thing a youth account can post */}
-            <Button
-              label={kind === 'offer' ? nb.offer.offerCta : nb.mine.newListing}
-              variant="ink"
-              size="sm"
-              icon={kind === 'offer' ? 'hand' : 'plus'}
-              block={false}
-              align="center"
-              onPress={() => safePush(kind === 'offer' ? '/legg-ut/tilbyr' : '/legg-ut')}
-              style={styles.mt6}
-            />
-          </FadeUp>
-        ) : (
-          shown.map((l) => (
-            <Animated.View key={l.id} exiting={FadeOutRight.duration(450)} layout={LinearTransition.duration(300)}>
-              <ListingRow
-                listing={l}
-                pending={pendingFor(l.id)}
-                onMore={ONGOING.includes(l.status) ? undefined : () => setSheetId(l.id)}
-                onActivate={() => activate(l)}
-              />
-            </Animated.View>
-          ))
+      <View style={[styles.px, styles.countRow]}>
+        <Text style={text.tSmall}>{t.count(shown.length)}</Text>
+        {youth ? null : (
+          <Pressable accessibilityRole="button" accessibilityLabel={t.kindAria(kindLabel)} onPress={() => setKindOpen(true)} style={styles.more}>
+            <Text style={styles.moreText}>{kindLabel}</Text>
+            <Icon name="down" size={16} color={colors.ink} />
+          </Pressable>
         )}
       </View>
+      {youth ? <Text style={[text.cap, styles.px, styles.youth]}>{t.youthNote}</Text> : null}
 
-      <View style={[styles.px, styles.mt18]}>
-        <Note style={styles.center}>{PAYMENT_NOTE}</Note>
-      </View>
+      {loading ? (
+        <View style={[styles.px, styles.mt4]}>
+          <RowGroupSkeleton count={3} />
+        </View>
+      ) : isError ? (
+        <View style={styles.state}>
+          <ErrorState onRetry={refetch} />
+        </View>
+      ) : shown.length ? (
+        <FadeUp style={[styles.px, styles.mt4]}>
+          <ListGroup>
+            {shown.map((x) => (
+              <Animated.View key={x.key} exiting={FadeOut.duration(300)} layout={LinearTransition.duration(300)}>
+                <MineRow item={x} onMore={() => setSheetKey(x.key)} />
+              </Animated.View>
+            ))}
+          </ListGroup>
+        </FadeUp>
+      ) : (
+        <View style={styles.state}>
+          <EmptyState
+            icon={EMPTY_ICON[tab]}
+            title={offerMode ? empty.offer : empty.need}
+            body={empty.text}
+            actionLabel={offerMode ? t.newOffer : t.newNeed}
+            onAction={newPost}
+          />
+        </View>
+      )}
 
-      <Sheet visible={!!sheetId} onClose={() => setSheetId((s) => (s === sel?.id ? null : s))}>
-        {sel ? (
-          <>
-            <View style={styles.shHead}>
-              <CategoryArt category={categoryArtId(sel.category.slug)} uri={sel.images[0]?.url} width={48} height={48} radius={14} iconSize={22} />
-              <View style={styles.flex}>
-                <Text style={styles.shTitle} numberOfLines={2} accessibilityRole="header">
-                  {sel.title}
-                </Text>
-                <Text style={text.meta}>{`${nb.mine.sheetType} · ${statusPill(sel).label}`}</Text>
-              </View>
-              <IconButton icon="x" iconSize={18} accessibilityLabel={nb.common.close} onPress={() => setSheetId(null)} />
-            </View>
-            {canEditListing(sel.status) ? (
-              <Act
-                icon="edit"
-                title={nb.mine.edit}
-                sub={nb.mine.editSub}
-                onPress={() => {
-                  setSheetId(null);
-                  safePush(sel.type === 'SERVICE_OFFER' ? `/legg-ut/tilbyr?rediger=${sel.id}` : editListingHref(sel.id, '/mine'));
-                }}
-              />
-            ) : null}
-            {sel.type === 'TASK_REQUEST' ? (
-              <Act
-                icon="repeat"
-                title={nb.mine.postAgain}
-                sub={nb.mine.postAgainSub}
-                onPress={() => {
-                  setSheetId(null);
-                  safePush(`/legg-ut?kopier=${sel.id}`);
-                }}
-              />
-            ) : null}
-            {PAUSABLE.includes(sel.status) ? (
-              <Act icon="pause" title={nb.mine.pause} sub={nb.mine.pauseSub} onPress={() => change(sel, 'PAUSED', nb.mine.toastPaused, 'pause')} />
-            ) : null}
-            {groupOf(sel.status) !== 'aktiv' && !DONE.includes(sel.status) && !ONGOING.includes(sel.status) ? (
-              <Act
-                icon="play"
-                iconBg={colors.okTint}
-                iconFg={colors.ok}
-                title={sel.status === 'PAUSED' ? nb.mine.activate : nb.mine.restore}
-                sub={nb.mine.activateSub}
-                onPress={() => activate(sel)}
-              />
-            ) : null}
-            {groupOf(sel.status) !== 'arkivert' ? (
-              <Act icon="archive" title={nb.mine.archive} sub={nb.mine.archiveSub} onPress={() => change(sel, 'ARCHIVED', nb.mine.toastArchived, 'archive')} />
-            ) : null}
-            {ONGOING.includes(sel.status) ? (
-              <>
-                <Act
-                  icon="hand"
-                  title={nb.mine.seeAgreements}
-                  sub={nb.mine.agreedHint}
-                  onPress={() => {
-                    setSheetId(null);
-                    safePush('/avtaler');
-                  }}
-                />
-              </>
-            ) : (
-              <Act
-                icon="trash"
-                danger
-                title={nb.mine.del}
-                sub={nb.mine.delSub}
-                onPress={() => {
-                  setConfirmId(sel.id);
-                  setSheetId(null);
-                }}
-              />
-            )}
-          </>
-        ) : null}
+      <PaymentNote style={[styles.px, styles.mt22]} />
+      <View style={styles.bottom} />
+
+      <Sheet visible={kindOpen} onClose={() => setKindOpen(false)} title={t.kindSheet}>
+        <View style={styles.opts} accessibilityRole="radiogroup" accessibilityLabel={t.kindGroup}>
+          {KINDS.map((k) => (
+            <OptionCard
+              key={k}
+              selected={picked === k}
+              accessibilityLabel={t.kinds[k]}
+              onPress={() => {
+                setKind(k);
+                setKindOpen(false);
+              }}
+            >
+              <Radio selected={picked === k} />
+              <Text style={[text.optionName, styles.flex]}>{t.kinds[k]}</Text>
+            </OptionCard>
+          ))}
+        </View>
+      </Sheet>
+
+      <Sheet visible={!!sheetKey} onClose={() => setSheetKey(null)}>
+        {sel ? <ActionsBody item={sel} go={go} change={change} activeStatus={activeStatus} askDelete={() => {
+          setConfirmKey(sel.key);
+          setSheetKey(null);
+        }} /> : null}
       </Sheet>
 
       <Dialog
-        visible={!!confirmId}
-        onClose={() => setConfirmId(null)}
-        icon="trash"
-        tone="danger"
-        title={nb.mine.confirmTitle(sel?.title ?? '')}
-        body={nb.mine.confirmText}
-        actions={
-          <View style={styles.stack8}>
-            <Button label={nb.mine.confirmBtn} variant="danger" onPress={() => sel && change(sel, 'REMOVED', nb.mine.toastDeleted, 'trash')} />
-            <Button label={nb.mine.cancel} variant="white" onPress={() => setConfirmId(null)} />
-          </View>
-        }
+        visible={!!confirmKey}
+        onClose={() => setConfirmKey(null)}
+        title={sel?.draft ? t.discardQ : t.delQ}
+        body={sel?.draft ? t.discardText : t.delText}
+        cancelLabel={t.cancel}
+        confirmLabel={t.confirmDel}
+        confirmVariant="danger"
+        onConfirm={() => {
+          if (sel?.draft) discard(sel.draft);
+          else if (sel?.listing) change(sel.listing, 'REMOVED', t.toastDeleted, 'trash');
+        }}
+      />
+
+      <LeggUtChooser
+        visible={chooser}
+        onClose={() => setChooser(false)}
+        onPick={(k) => {
+          setChooser(false);
+          safePush(k === 'need' ? '/legg-ut' : '/legg-ut/tilbyr');
+        }}
       />
     </Screen>
   );
 }
 
-function ListingRow({
-  listing: l,
-  pending,
-  onMore,
-  onActivate,
-}: {
-  listing: Listing;
-  pending: Proposal[];
-  onMore?: () => void;
-  onActivate: () => void;
-}) {
-  const g = groupOf(l.status);
-  const st = statusPill(l);
-  const price = listingPrice(l);
-  const sub = [l.location.place || l.location.municipality, listingSchedule(l), [price.label, price.value].filter(Boolean).join(' ')].filter(Boolean).join(' · ');
-  const n = pending.length;
-  const hot = g === 'aktiv' && n > 0;
+/** «Avtale med Jonas» – the helper's first name comes from their profile. */
+function useDealName(deal?: AgendaItem) {
+  const { data } = useProfile(deal?.counterpartId ?? '');
+  return deal ? (data?.displayName ? t.deal(data.displayName.split(' ')[0]) : t.dealNoName) : '';
+}
+
+/** The status words after the type: «Steg 3 av 8», «Avtale med Jonas», «3 nye tilbud», «Pauset» … */
+function useStatusText(x: Item): string {
+  const dealText = useDealName(x.deal);
+  const l = x.listing;
+  if (x.draft) return t.step(Math.max(1, x.draft.step), WIZARD_STEPS);
+  if (!l) return '';
+  if (l.status === 'DRAFT') return t.step(1, WIZARD_STEPS);
+  if (DONE.includes(l.status)) return t.done;
+  if (ENDED.includes(l.status)) return t.ended;
+  // moderation first: nobody else can see it yet
+  if (l.moderation?.pendingReview) return t.pending;
+  if (l.moderation?.hidden) return t.hidden;
+  if (l.status === 'PAUSED') return t.paused;
+  if (x.deal || ONGOING.includes(l.status)) return dealText || t.dealNoName;
+  if (x.kind === 'offer') return t.requests(x.chats);
+  if (x.fresh) return t.fresh(x.fresh);
+  if (x.offers.length) return t.offers(x.offers.length);
+  return t.noOffers;
+}
+
+function subOf(x: Item): string {
+  if (x.draft) return t.draftEdited(editedWhen(x.draft.updatedAt));
+  const l = x.listing!;
+  const when = isOffer(l) ? listingSchedule(l) : l.task?.scheduledText;
+  if (tabOf(l.status) === 'avsluttet') return l.location.place || l.location.municipality;
+  return [when, homePrice(l)].filter(Boolean).join(' · ');
+}
+
+const typeLabel = (x: Item) => (x.kind === 'offer' ? t.kinds.offer : t.kinds.need);
+
+/** `.li` with a type tag, the status after it (or as an ink pill when new tilbud wait) and a «…» button. */
+function MineRow({ item: x, onMore }: { item: Item; onMore: () => void }) {
+  const status = useStatusText(x);
+  const hot = x.fresh > 0 && x.tab === 'aktive' && !ONGOING.includes(x.listing?.status ?? 'DRAFT') && x.listing?.status !== 'PAUSED';
+  const href = x.draft
+    ? `/legg-ut?utkast=${x.draft.id}`
+    : x.listing?.status === 'DRAFT'
+      ? editListingHref(x.key, '/mine')
+      : hot
+        ? `/tilbud?oppdrag=${x.key}`
+        : `/oppdrag/${x.key}`;
   return (
-    <FadeUp style={[styles.mo, shadow.card]}>
-      <View style={styles.moTop}>
-        <PressableScale accessibilityRole="link" accessibilityLabel={l.title} onPress={() => safePush(`/oppdrag/${l.id}`)} style={styles.moMain}>
-          <CategoryArt category={categoryArtId(l.category.slug)} uri={l.images[0]?.url} width={66} height={66} radius={18} iconSize={26} />
-          <View style={styles.moBody}>
-            <View style={styles.pills}>
-              <Pill label={nb.mine.need} tone="need" dot />
-              <Pill label={st.label} tone={st.tone} icon={st.icon} />
-            </View>
-            <Text style={styles.moTitle}>{l.title}</Text>
-            <Text style={[text.meta, styles.f125]}>{sub}</Text>
-          </View>
-        </PressableScale>
-        {onMore ? (
-          <IconButton icon="more" variant="ghost" accessibilityLabel={nb.mine.more(l.title)} onPress={onMore} style={styles.more} />
-        ) : null}
-      </View>
-      <ModerationBanner listing={l} />
-      <View style={styles.mstats}>
-        <View style={[styles.mstat, hot && styles.mstatHot]}>
-          <Icon name="tag" size={14} color={hot ? colors.limeDeep : colors.faint} />
-          <Text style={[styles.mstatText, hot && styles.mstatTextHot]}>{nb.mine.offers(n)}</Text>
+    <ListingRow
+      title={x.title}
+      meta={subOf(x)}
+      icon={x.icon}
+      photoUri={x.photo}
+      accessibilityLabel={t.rowA11y(x.title, typeLabel(x), status)}
+      onPress={() => safePush(href)}
+      onMore={onMore}
+      moreLabel={t.moreLabel(x.title)}
+      tag={
+        <View style={styles.st}>
+          <StatusTag label={hot ? typeLabel(x) : `${typeLabel(x)} · ${status}`} tone={x.kind} />
+          {hot ? <Pill label={status} tone="dark" /> : null}
         </View>
-      </View>
-      {g === 'aktiv' && n > 0 ? (
-        <Button
-          label={nb.mine.seeOffers(n)}
-          variant="lime"
-          size="sm"
-          iconRight="arrow"
-          onPress={() => safePush(n >= 2 ? `/tilbud/sammenlign/${l.id}` : `/tilbud/${pending[0].id}`)}
-        />
-      ) : g === 'aktiv' && ONGOING.includes(l.status) ? (
-        <Button label={nb.mine.seeAgreements} variant="white" size="sm" iconRight="arrow" onPress={() => safePush('/avtaler')} />
-      ) : DONE.includes(l.status) ? (
-        <Button label={nb.mine.seeAgreements} variant="white" size="sm" iconRight="arrow" onPress={() => safePush('/avtaler')} />
-      ) : g === 'pauset' ? (
-        <Button label={nb.mine.activateAgain} variant="white" size="sm" icon="play" onPress={onActivate} />
-      ) : null}
-    </FadeUp>
+      }
+    />
   );
 }
 
-function Act({
-  icon,
-  title,
-  sub,
-  onPress,
-  danger,
-  iconBg,
-  iconFg,
+/** The «…» sheet: head with tile, title and status, then only the actions that fit the state. */
+function ActionsBody({
+  item: x,
+  go,
+  change,
+  activeStatus,
+  askDelete,
 }: {
-  icon: IconName;
-  title: string;
-  sub: string;
-  onPress: () => void;
-  danger?: boolean;
-  iconBg?: string;
-  iconFg?: string;
+  item: Item;
+  go: (href: string) => void;
+  change: (l: Listing, next: ListingStatus, msg: string, icon: IconName) => void;
+  activeStatus: (x: Item) => ListingStatus;
+  askDelete: () => void;
 }) {
+  const status = useStatusText(x);
+  const l = x.listing;
+  const isDraft = !!x.draft || l?.status === 'DRAFT';
+  const st = l?.status;
+  const ongoing = !!st && (ONGOING.includes(st) || !!x.deal);
+  const done = !!st && DONE.includes(st);
+  const ended = !!st && ENDED.includes(st);
+  const active = !!st && tabOf(st) === 'aktive' && st !== 'PAUSED';
+  const pending = !!l?.moderation?.pendingReview;
+
+  // the one place this post leads to, like the design's `open`
+  let open: { href: string; icon: IconName; label: string } | null = null;
+  if (l && !isDraft) {
+    if (ongoing || done) open = { href: x.deal ? `/avtale/${x.deal.proposalId}` : '/avtaler', icon: 'cal', label: t.seeDeal };
+    else if (x.kind === 'need' && x.offers.length >= 2) open = { href: `/tilbud?oppdrag=${l.id}`, icon: 'tag', label: t.seeOffers };
+    else if (x.kind === 'need' && x.offers.length === 1) open = { href: `/tilbud/${x.offers[0].id}`, icon: 'tag', label: t.seeOffer };
+    else if (x.kind === 'offer' && x.chats) open = { href: '/innboks', icon: 'msg', label: t.openChats };
+    else open = { href: `/oppdrag/${l.id}`, icon: 'eye', label: t.seeListing };
+  }
+  const editHref = x.draft
+    ? `/legg-ut?utkast=${x.draft.id}`
+    : l && x.kind === 'offer'
+      ? `/legg-ut/tilbyr?rediger=${l.id}`
+      : l
+        ? editListingHref(l.id, '/mine')
+        : '';
+  const canEdit = isDraft || (!!st && canEditListing(st));
+
   return (
-    <PressableScale accessibilityRole="button" accessibilityLabel={title} onPress={onPress} style={styles.act}>
-      <View style={[styles.actIcon, { backgroundColor: iconBg ?? (danger ? colors.dangerTint : colors.bg) }]}>
-        <Icon name={icon} size={18} color={iconFg ?? (danger ? colors.danger : colors.ink)} />
+    <View>
+      <View style={styles.shHead}>
+        <Tile icon={x.icon} />
+        <View style={styles.flex}>
+          <Text style={styles.shTitle} numberOfLines={1} accessibilityRole="header">
+            {x.title}
+          </Text>
+          <Text style={text.tSmall}>{`${typeLabel(x)} · ${status}`}</Text>
+        </View>
       </View>
-      <View style={styles.flex}>
-        <Text style={[styles.actTitle, danger && { color: colors.danger }]}>{title}</Text>
-        <Text style={[styles.actSub, danger && styles.actSubDanger]}>{sub}</Text>
+      {pending && active ? (
+        <View style={styles.pendNote}>
+          <Icon name="hourglass" size={16} color={colors.mute} />
+          <Text style={[text.cap, styles.flex]}>{t.pendingNote}</Text>
+        </View>
+      ) : null}
+      {/* hidden by moderation: the reason and what to do, as on the oppdrag page */}
+      {l?.moderation?.hidden ? <ModerationBanner listing={l} style={styles.mt12} /> : null}
+      <View style={styles.bleed}>
+        {open ? <ListRow icon={open.icon} title={open.label} onPress={() => go(open.href)} /> : null}
+        {canEdit ? <ListRow icon="edit" title={isDraft ? t.resumeDraft : t.edit} onPress={() => go(editHref)} /> : null}
+        {/* calling an avtale off can't be undone with «Angre», so «Ledig igjen» opens the avtale, where it is done */}
+        {ongoing && active && x.deal ? <ListRow icon="refresh" title={t.free} chevron={false} onPress={() => go(`/avtale/${x.deal!.proposalId}`)} /> : null}
+        {l && active && !ongoing && !pending ? (
+          <ListRow icon="pause" title={t.pause} subtitle={t.pauseSub} chevron={false} onPress={() => change(l, 'PAUSED', t.toastPaused, 'pause')} />
+        ) : null}
+        {l && (st === 'PAUSED' || ended) ? (
+          <ListRow icon="play" title={st === 'PAUSED' ? t.activate : t.activateAgain} chevron={false} onPress={() => change(l, activeStatus(x), t.toastActive, 'play')} />
+        ) : null}
+        {/* «Legg ut igjen» copies the oppdrag with everything filled in */}
+        {l && x.kind === 'need' && (done || ended) ? <ListRow icon="repeat" title={t.repost} onPress={() => go(`/legg-ut?kopier=${l.id}`)} /> : null}
+        {l && !isDraft && !ongoing && (active || st === 'PAUSED') ? (
+          <ListRow icon="archive" title={t.end} chevron={false} onPress={() => change(l, 'ARCHIVED', t.toastEnded, 'archive')} />
+        ) : null}
+        {/* an avtale must be called off before the oppdrag can go */}
+        {ongoing ? null : <ListRow icon="trash" title={isDraft && x.draft ? t.discardDraft : t.del} danger chevron={false} onPress={askDelete} />}
       </View>
-    </PressableScale>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
   px: { paddingHorizontal: screenPadding },
-  pt8: { paddingTop: 8 },
-  mt6: { marginTop: 6 },
-  mt8: { marginTop: 8 },
-  mt14: { marginTop: 14 },
-  mt18: { marginTop: 18 },
-  f125: { fontSize: 12.5 },
-  stack8: { gap: 8 },
-  center: { justifyContent: 'center' },
-  minis: { flexDirection: 'row', gap: 8, marginTop: 16 },
-  mini: {
-    flex: 1,
-    gap: 4,
-    padding: 12,
-    borderRadius: 18,
-    backgroundColor: colors.glassLight,
-    borderWidth: 1,
-    borderColor: colors.line,
-  },
-  miniNum: { fontFamily: fonts.display, fontSize: 20, lineHeight: 20, letterSpacing: -0.4, color: colors.ink },
-  miniLabel: { fontFamily: fonts.body, fontSize: 12, lineHeight: 15, color: colors.mute },
-  count: { minWidth: 22, height: 22, borderRadius: 11, paddingHorizontal: 6, backgroundColor: colors.dateChipBg, alignItems: 'center', justifyContent: 'center' },
-  countOn: { backgroundColor: colors.onInk16b },
-  countText: { fontFamily: fonts.bodyHeavy, fontSize: 11.5, color: colors.ink },
-  countTextOn: { color: colors.white },
-  list: { gap: 12, marginTop: 10 },
-  mo: { backgroundColor: colors.surface, borderRadius: 26, padding: 14, gap: 12 },
-  moTop: { flexDirection: 'row', alignItems: 'flex-start', gap: 4 },
-  moMain: { flex: 1, flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
-  moBody: { flex: 1, minWidth: 0, gap: 7 },
-  pills: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  moTitle: { fontFamily: fonts.bodyBold, fontSize: 16.5, lineHeight: 20.6, color: colors.ink },
-  more: { marginTop: -6, marginRight: -6 },
-  mstats: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  mstat: { flexDirection: 'row', alignItems: 'center', gap: 5, height: 28, paddingHorizontal: 10, borderRadius: radius.s, backgroundColor: colors.surface2 },
-  mstatHot: { backgroundColor: colors.limeTint },
-  mstatText: { fontFamily: fonts.bodySemi, fontSize: 12.5, color: colors.ink2 },
-  mstatTextHot: { color: colors.limeDeep },
-  empty: {
-    paddingVertical: 28,
-    paddingHorizontal: 22,
-    alignItems: 'center',
-    gap: 10,
-    borderWidth: 1.5,
-    borderStyle: 'dashed',
-    borderColor: colors.dashed,
-    borderRadius: 20,
-    backgroundColor: colors.dashedCardBg,
-  },
-  emptyIcon: { width: 58, height: 58, borderRadius: 29, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' },
-  emptyTitle: { fontFamily: fonts.display, fontSize: 17, lineHeight: 21, color: colors.ink, textAlign: 'center' },
-  emptyText: { maxWidth: 260, textAlign: 'center' },
-  shHead: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    paddingHorizontal: 4,
-    paddingTop: 4,
-    paddingBottom: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.line2,
-    marginBottom: 8,
-  },
-  shTitle: { fontFamily: fonts.bodyBold, fontSize: 16, lineHeight: 20, color: colors.ink },
-  act: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 12, paddingHorizontal: 14, borderRadius: 18, minHeight: 60 },
-  actIcon: { width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center' },
-  actTitle: { fontFamily: fonts.bodyBold, fontSize: 15.5, lineHeight: 19, color: colors.ink },
-  actSub: { fontFamily: fonts.body, fontSize: 12.5, lineHeight: 16, color: colors.mute, marginTop: 2 },
-  actSubDanger: { color: colors.danger, opacity: 0.8 },
+  pt10: { paddingTop: 10 },
+  mt4: { marginTop: 4 },
+  mt12: { marginTop: 12 },
+  mt22: { marginTop: 22 },
+  bottom: { height: 60 },
+  state: { paddingTop: 8 },
+  countRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 14, minHeight: 44 },
+  more: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 4 },
+  moreText: { fontFamily: fonts.bodySemi, fontSize: 14, color: colors.ink },
+  youth: { marginTop: -4, marginBottom: 10 },
+  st: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 4, minHeight: 26 },
+  opts: { gap: 8 },
+  shHead: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingBottom: 16, marginBottom: 4, borderBottomWidth: 1, borderBottomColor: colors.line2 },
+  shTitle: { fontFamily: fonts.bodySemi, fontSize: 17, lineHeight: 21.25, letterSpacing: -0.26, color: colors.ink },
+  pendNote: { flexDirection: 'row', gap: 8, paddingTop: 12, paddingHorizontal: 4, paddingBottom: 4 },
+  // `.mo-acts .r{padding:12px 4px}` – the rows' 18 px padding pulled back to 4 px from the sheet edge
+  bleed: { marginHorizontal: -14 },
 });
