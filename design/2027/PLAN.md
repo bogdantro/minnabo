@@ -61,11 +61,11 @@ Status: ☐ not started · ◐ in progress · ☑ done (tsc + lint + tests green
 | 34 | LeggUtTilbyr | `/legg-ut/tilbyr` | `LeggUt/OfferWizard` | ☐ |
 | 35 | Publisert | `/legg-ut/publisert` | `LeggUt/PublishedScreen` | ☐ |
 | **Meg** |||||
-| 36 | Meg | NEW `/(tabs)/meg` | NEW `MegScreen` (replaces `MenySheet`) | ◐ built with F5; check against Meg.png |
-| 37 | MineOppforinger | `/mine` | `MyListingsScreen` | ☐ |
-| 38 | Lagrede | `/lagrede` | `SavedScreen` | ☐ |
-| 39 | RedigerProfil | `/profil/rediger` | `EditProfileScreen` | ☐ |
-| 40 | Husstand | `/husstand` | `HouseholdScreen` | ☐ |
+| 36 | Meg | NEW `/(tabs)/meg` | NEW `MegScreen` (replaces `MenySheet`) | ☑ |
+| 37 | MineOppforinger | `/mine` | `MyListingsScreen` | ☑ |
+| 38 | Lagrede | `/lagrede` | `SavedScreen` | ☑ |
+| 39 | RedigerProfil | `/profil/rediger` | `EditProfileScreen` | ☑ |
+| 40 | Husstand | `/husstand` | `HouseholdScreen` | ☑ |
 | **Fellesskap** |||||
 | 41 | Fellesskap | `/(tabs)/fellesskap` (+ `/fellesskap-ung`) | `FellesskapScreen` + `components/community/*` | ☐ |
 | 42 | Partnere | NEW `/partnere` | NEW `PartnersScreen` | ☐ |

@@ -248,6 +248,16 @@ Legend: 🔴 blocks real use · 🟠 design element hidden until data exists · 
 | Mine avtaler (2027) | «Pågår» is worked out from the agreed time (today, or passed but not confirmed). The stats tiles, legend, role pills and price/place on each row are gone. Upcoming rows can't say «Bekreftet» / «Venter på X» | The 2027 file draws it this way; the agenda item has no attendance confirmation, and no database change was allowed | Say if you want the confirmation status on the rows: the agenda RPC would need to return it |
 | Avtalt sum (2027) | The jobs under each oppdragsgiver are matched on the person's name | `my_agreed_sum` returns names only, no ids | Say if two clients with the same name matter: return the profile id from `my_agreed_sum` |
 | Året ditt (2027) | The «snømåking» page shows the top category as the big word with «var det du gjorde mest», not «6 av jobbene var snømåking». Pages with nothing to say (no top category, no takkekort) are skipped. «Del kortet» is not shown in the web preview | `get_year_recap` returns the top category but no count; sharing makes an image of the card, which only works on a phone | Say if you want the count: return it from `get_year_recap` |
+| Mine oppføringer (2027) | «Merk som ledig igjen» on an oppdrag with an avtale opens the avtale (cancel it there) instead of freeing it at once with Angre | Cancelling an avtale tells the helper and can't be undone, so it keeps its own confirm | – |
+| Mine oppføringer (2027) | Rows with an avtale have no «Avslutt» or «Slett». «Legg ut igjen» is shown for done and for ended oppdrag | The avtale must be cancelled first; copying an ended oppdrag was already a feature | – |
+| Mine oppføringer (2027) | Avsluttet rows say «Fullført» / «Avsluttet» without a date | The listing has no end date | – |
+| Mine oppføringer (2027) | Utkast only holds oppdrag drafts (saved on the phone) | The «Tilbyr hjelp» wizard has no drafts | Say if offers should get drafts |
+| Lagrede (2027) | A saved post that is neither open nor taken (paused, ended, removed) is tagged «Ikke tilgjengelig» | The design only draws «Tatt» | – |
+| Rediger profil (2027) | «Profilen er N % ferdig» uses the same six steps as Meg › Fullfør profilen, not the design's own formula | One number for profile completeness everywhere | – |
+| Rediger profil (2027) | Portfolio items are still saved as soon as they are added, and removing one still asks first | Uploads happen straight away (the old behaviour); the bar only covers the text fields | – |
+| Rediger profil (2027) | The waiting list inside the Område sheet is a short form without kommune suggestions; the day buttons in «Mer om deg» are 48 px, not 44 | Shared components (KommuneWaitlist, WeekdayPicker) | – |
+| Husstand (2027) | «Fikk du en kode i stedet?» takes back your open invitation and then opens «Skriv inn koden» | You can only be in one household; an open invitation would block joining | – |
+| Husstand (2027) | «Hvem kommer når» shows the next three; tapping the partner's own avtale opens Mine avtaler, not the avtale | The partner's avtale isn't yours to open; «Se alle» lists the rest | – |
 
 ---
 

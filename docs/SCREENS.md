@@ -168,9 +168,11 @@ Youth permission rules (backend must enforce, UI only reflects):
 | Design file | Screen | Must work |
 |---|---|---|
 | `Profil.dc.html` | ✅ Min profil | Own / public view toggle, feriemodus toggle + banner, tabs Om / Vurderinger / Portefølje, verification sheets, reliability bars, endorsements |
-| `RedigerProfil.dc.html` | ✅ Rediger profil | Photo [S], name locked "Fra Vipps", fields, private home notes, portfolio manager, save enabled only when dirty → [T] |
-| `MineOppforinger.dc.html` | ✅ Mine oppdrag | Status chips Aktive / Pauset / Arkivert, more [S] (Rediger, Pause/Aktiver, Arkiver, Slett [D]) with animated moves + Angre |
-| `Lagrede.dc.html` | ✅ Lagrede | Oppføringer (unsave collapses + Angre) / Søk (filters summary, new hits badge, alert toggle, Kjør søk, delete) |
+| `RedigerProfil.dc.html` | ✅ Rediger profil (2027) | Photo [S] (Ta bilde / Velg fra album / Fjern), «Profilen er N % ferdig», Navn locked «Bekreftet med Vipps», Visningsnavn choices, Om meg with counter + phone-number check, Område sheet (kommune, area, waiting list), skills chips, Mer om deg [S] (språk, bil, dager, tider), Hjemmenotater [S] (Privat), Portefølje [S]; bar «Ulagrede endringer · Forkast» / «Alt er lagret» + Lagre (only when dirty) → [T] |
+| `MineOppforinger.dc.html` | ✅ Mine oppføringer (2027) | Aktive / Utkast / Avsluttet, both types (youth: only Tilbyr hjelp), «Vis» type sheet, status tags + «N nye» pill, row «…» [S] (Se avtalen / tilbudene / oppføringen, Rediger or Fortsett utkastet, Pause / Aktiver, Legg ut igjen, Avslutt, Slett [D] / Forkast utkastet [D]) + Angre, empty state per tab, payment note |
+| `Lagrede.dc.html` | ✅ Lagrede (2027) | Oppføringer / Søk / Hjelpere. «N lagret» + type sheet, heart unsave + Angre, Tatt / Ikke tilgjengelig tags; searches with filters + new hits, «…» [S] with Varsel switch, Slett søket + Angre, Kjør søket; followed helpers with Følger → unfollow + Angre; empty, loading, error |
+| `Meg.dc.html` | ✅ Meg (2027) | Profile card → Profil, Fullfør profilen bar, Tilgjengelig switch (with an offer), 4 tiles (Året ditt in Dec/Jan), groups, Feriemodus, Enkel visning, Logg ut [D], version |
+| `Husstand.dc.html` | ✅ Husstand (2027) | Not connected (members + Ledig plass, Lag invitasjonskode / Jeg har en kode [S]), code made (ink code card, Del koden, copy [T], Lag ny kode, Ta tilbake, Fikk du en kode i stedet?), together (Du og X, Hvem kommer når with Alle / Mine / X sine, X sine oppdrag, members, Gå ut [D]), ⓘ [S], youth locked, loading, error |
 
 ## 8 · Tillit og trygghet
 
