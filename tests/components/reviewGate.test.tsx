@@ -56,11 +56,12 @@ test('help stays reachable while a review is owed: chat, Rapporter, Sikkerhet �
 test('an owed review has no way back, needs stars but no text, and is no longer owed once sent', async () => {
   reviewDutyStore.add(owed);
   await renderWithProviders(<ReviewScreen proposalId="p-emma-klippe" />);
-  expect(await screen.findByText(/en vurdering er påkrevd/)).toBeTruthy();
+  expect(await screen.findByText('Gi en vurdering før du legger ut igjen. Stjerner er nok.')).toBeTruthy();
   expect(screen.queryByLabelText('Tilbake')).toBeNull();
-  // no stars: can't send
-  expect(screen.getByRole('button', { name: 'Send vurdering' })).toBeDisabled();
-  await fireEvent.press(screen.getByLabelText('4 stjerner – Bra'));
+  // no stars: pressing «Send vurdering» sends nothing
+  await fireEvent.press(screen.getByText('Send vurdering'));
+  expect(profileRepository.hasReviewed('p-emma-klippe', profileRepository.currentUserId)).toBe(false);
+  await fireEvent.press(screen.getByLabelText('4 stjerner, bra'));
   await fireEvent.press(screen.getByText('Send vurdering'));
   await waitFor(() => expect(profileRepository.hasReviewed('p-emma-klippe', profileRepository.currentUserId)).toBe(true));
   expect(reviewDutyStore.list()).toHaveLength(0);

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import type { ThankCard, ThankCardKind } from '@/domain/types';
 import { useProfile, useSendThankCard, useThankCards } from '@/api/queries';
 import { serverMessage } from '@/lib/errors';
@@ -7,7 +7,7 @@ import { haptics } from '@/lib/haptics';
 import { toast } from '@/lib/toast';
 import nb from '@/i18n/nb';
 import { colors, radius, shadow, text } from '@/theme/theme';
-import { Button, FadeUp, Icon, Input, ScaleIn, type IconKey } from '@/components/ui';
+import { Button, Chip, Icon, Input, Sheet, type IconKey } from '@/components/ui';
 
 const MESSAGE_MAX = 200;
 /** On the profile: the newest, the rest is a number. */
@@ -22,74 +22,68 @@ const CARDS: { id: ThankCardKind; icon: IconKey; bg: string; fg: string }[] = [
 ];
 const cardOf = (k: ThankCardKind) => CARDS.find((c) => c.id === k) ?? CARDS[0];
 
-/** After a finished job: pick a card, add a line, send. */
-export function ThankCardPicker({ proposalId, toProfileId, first }: { proposalId: string; toProfileId: string; first: string }) {
+/** «Send takkekort» after a finished job (Fullforing.dc.html): pick a card, add a line, send. */
+export function ThankCardSheet({
+  visible,
+  onClose,
+  proposalId,
+  toProfileId,
+  first,
+  onSent,
+}: {
+  visible: boolean;
+  onClose: () => void;
+  proposalId: string;
+  toProfileId: string;
+  first: string;
+  onSent: () => void;
+}) {
   const send = useSendThankCard(toProfileId);
   const [pick, setPick] = useState<ThankCardKind | null>(null);
   const [message, setMessage] = useState('');
-  const [sent, setSent] = useState(false);
+  const t = nb.etter.ff;
 
-  if (sent) {
-    return (
-      <ScaleIn>
-        <View style={[styles.box, styles.done, shadow.card]}>
-          <Icon name="check" size={18} color={colors.okText} />
-          <Text style={[text.label, styles.flex, { color: colors.okText }]}>{nb.thanks.sent(first)}</Text>
-        </View>
-      </ScaleIn>
-    );
-  }
   const submit = () => {
-    if (!pick) return;
+    if (!pick || send.isPending) return;
     send.mutate(
       { proposalId, card: pick, message: message.trim() || undefined },
       {
         onSuccess: () => {
           haptics.success();
-          setSent(true);
+          onSent();
         },
-        onError: (e) => toast.error(serverMessage(e, nb.toast.genericError), { bottom: 170 }),
+        onError: (e) => toast.error(serverMessage(e, nb.toast.genericError), { bottom: 112 }),
       },
     );
   };
   return (
-    <View style={[styles.box, shadow.card]}>
-      <Text style={[text.label, styles.title]}>{nb.thanks.title(first)}</Text>
-      <Text style={text.meta}>{nb.thanks.sub}</Text>
-      <View style={styles.grid}>
-        {CARDS.map((c) => {
-          const on = pick === c.id;
-          return (
-            <Pressable
-              key={c.id}
-              accessibilityRole="radio"
-              accessibilityState={{ selected: on }}
-              accessibilityLabel={nb.thanks.cards[c.id]}
-              onPress={() => {
-                haptics.select();
-                setPick(c.id);
-              }}
-              style={[styles.card, { backgroundColor: c.bg }, on && styles.cardOn]}
-            >
-              <Icon name={c.icon} size={20} color={c.fg} />
-              <Text style={[styles.cardText, { color: c.fg }]}>{nb.thanks.cards[c.id]}</Text>
-            </Pressable>
-          );
-        })}
-      </View>
-      {pick ? (
-        <FadeUp style={styles.more}>
-          <Input
-            value={message}
-            onChangeText={(v) => setMessage(v.slice(0, MESSAGE_MAX))}
-            placeholder={nb.thanks.messagePh}
-            multiline
-            accessibilityLabel={nb.thanks.messageLabel}
+    <Sheet visible={visible} onClose={() => !send.isPending && onClose()} title={t.thanksTitle(first)} subtitle={t.thanksHint}>
+      <View style={styles.chips} accessibilityRole="radiogroup" accessibilityLabel={t.cardsLabel}>
+        {CARDS.map((c) => (
+          <Chip
+            key={c.id}
+            label={nb.thanks.cards[c.id]}
+            selected={pick === c.id}
+            onPress={() => {
+              haptics.select();
+              setPick(c.id);
+            }}
           />
-          <Button label={nb.thanks.send} icon="send" variant="ink" size="sm" loading={send.isPending} onPress={submit} />
-        </FadeUp>
-      ) : null}
-    </View>
+        ))}
+      </View>
+      <Input
+        value={message}
+        onChangeText={(v) => setMessage(v.slice(0, MESSAGE_MAX))}
+        placeholder={t.msgPh}
+        multiline
+        maxLength={MESSAGE_MAX}
+        accessibilityLabel={t.msgLabel}
+        containerStyle={styles.msgBox}
+        style={styles.msgInput}
+      />
+      {/* looks off until a card is picked, but stays tappable like every 2027 main button */}
+      <Button label={t.send} inactive={!pick} loading={send.isPending} loadingLabel={t.sending} onPress={submit} style={styles.sendBtn} />
+    </Sheet>
   );
 }
 
@@ -129,13 +123,11 @@ export function ProfileThanks({ profileId, style }: { profileId: string; style?:
 const styles = StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
   box: { backgroundColor: colors.surface, borderRadius: radius.card, padding: 16, gap: 10 },
-  done: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.okTint },
   title: { fontSize: 15.5 },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 4 },
-  card: { flexGrow: 1, flexBasis: '46%', minHeight: 72, borderRadius: radius.m, padding: 12, gap: 6, borderWidth: 2, borderColor: 'transparent' },
-  cardOn: { borderColor: colors.ink },
-  cardText: { fontFamily: text.label.fontFamily, fontSize: 13.5 },
-  more: { gap: 10, marginTop: 2 },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  msgBox: { marginTop: 16 },
+  msgInput: { minHeight: 92 },
+  sendBtn: { marginTop: 18 },
   row: { flexDirection: 'row', gap: 12, alignItems: 'flex-start' },
   rowIcon: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },
   msg: { marginVertical: 2 },

@@ -44,12 +44,12 @@ Status: ☐ not started · ◐ in progress · ☑ done (tsc + lint + tests green
 | 20 | Avtale | `/avtale/[id]` | `AvtaleSammendragScreen` | ☑ |
 | 21 | Jobbdag | `/jobbdag/[id]` | `JobbdagScreen` | ☑ |
 | **Etter jobben** |||||
-| 22 | Fullforing | `/fullfor/[id]` | `CompletionScreen` | ☐ |
-| 23 | Vurdering | `/vurder/[id]` | `ReviewScreen` | ☐ |
-| 24 | Uteblitt | `/uteblitt/[id]` | `UteblittScreen` | ☐ |
-| 25 | MineAvtaler | `/avtaler` | `MineAvtalerScreen` | ☐ |
-| 26 | AvtaltSum | `/avtalt-sum` | `AgreedSumScreen` | ☐ |
-| 27 | AretDitt | `/aret-ditt` | `YearRecapScreen` | ☐ |
+| 22 | Fullforing | `/fullfor/[id]` | `CompletionScreen` | ☑ |
+| 23 | Vurdering | `/vurder/[id]` | `ReviewScreen` | ☑ |
+| 24 | Uteblitt | `/uteblitt/[id]` | `UteblittScreen` | ☑ |
+| 25 | MineAvtaler | `/avtaler` | `MineAvtalerScreen` | ☑ |
+| 26 | AvtaltSum | `/avtalt-sum` | `AgreedSumScreen` | ☑ |
+| 27 | AretDitt | `/aret-ditt` | `YearRecapScreen` | ☑ |
 | **Meldinger** |||||
 | 28 | Meldinger | `/(tabs)/innboks` | `InnboksScreen` | ☐ |
 | 29 | Chat | `/chat/[id]` | `ChatScreen` + `components/chat/*` | ☐ |

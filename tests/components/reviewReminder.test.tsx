@@ -51,7 +51,7 @@ test('star buttons only ever add stars to a review link', () => {
 
 test('opened from a star button, the review already has the stars – one tap on «Send vurdering» sends it', async () => {
   await renderWithProviders(<ReviewScreen proposalId="p-emma-klippe" initialRating={5} />);
-  expect(await screen.findByText('Fantastisk!')).toBeTruthy();
+  expect(await screen.findByText('Fantastisk')).toBeTruthy();
   await fireEvent.press(screen.getByText('Send vurdering'));
   await waitFor(() => expect(profileRepository.hasReviewed('p-emma-klippe', profileRepository.currentUserId)).toBe(true));
   const mine = profileRepository.reviewsWrittenBy(profileRepository.currentUserId).find((r) => r.agreementProposalId === 'p-emma-klippe');
