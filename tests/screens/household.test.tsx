@@ -47,9 +47,12 @@ describe('the helpers', () => {
 describe('the screen', () => {
   test('a code is made, shown as tiles, and can be taken back', async () => {
     await renderWithProviders(<HouseholdScreen />);
-    await fireEvent.press(await screen.findByText('Lag invitasjonskode'));
+    expect(await screen.findByText('Én husstand, én oversikt')).toBeTruthy();
+    expect(screen.getByText('Ledig plass')).toBeTruthy();
+    await fireEvent.press(screen.getByText('Lag invitasjonskode'));
     expect(await screen.findByLabelText('Koden er K 7 P 2 Q X')).toBeTruthy();
-    expect(screen.getByText(/Venter på at den andre/)).toBeTruthy();
+    expect(screen.getByText('Invitert')).toBeTruthy();
+    expect(screen.getByText(/^Gjelder til /)).toBeTruthy();
     await fireEvent.press(screen.getByText('Ta tilbake invitasjonen'));
     await waitFor(() => expect(extras.household.inHousehold).toBe(false));
     expect(await screen.findByText('Lag invitasjonskode')).toBeTruthy();
@@ -57,13 +60,14 @@ describe('the screen', () => {
 
   test('joining with a code shows «Du og Emma» and «Hvem kommer når» for both, with filters', async () => {
     await renderWithProviders(<HouseholdScreen />);
-    await fireEvent.changeText(await screen.findByLabelText('Kode fra den du bor med'), 'abc 123');
+    await fireEvent.press(await screen.findByText('Jeg har en kode'));
+    expect(screen.getByText('Skriv inn koden')).toBeTruthy();
+    await fireEvent.changeText(screen.getByLabelText('Kode fra den du bor med'), 'abc 123');
     await fireEvent.press(screen.getByText('Bli med'));
     expect(await screen.findByText('Du og Emma')).toBeTruthy();
     expect(screen.getByText('Hvem kommer når')).toBeTruthy();
     expect(screen.getByText('Snømåking av oppkjørselen')).toBeTruthy();
     expect(screen.getByText('Montere hyller i boden')).toBeTruthy();
-    expect(screen.getByText('Uten fast tid')).toBeTruthy();
     expect(screen.getByText('Emma sine oppdrag')).toBeTruthy();
     // «Mine»: mine and ours, not Emma's own
     await fireEvent.press(screen.getByText('Mine'));
@@ -72,22 +76,33 @@ describe('the screen', () => {
     expect(screen.getByText('Hundelufting')).toBeTruthy();
   });
 
-  test('a wrong code says so and stays on the page', async () => {
+  test('«Bli med» waits for all six letters, and a wrong code stays on the page', async () => {
     await renderWithProviders(<HouseholdScreen />);
-    await fireEvent.changeText(await screen.findByLabelText('Kode fra den du bor med'), 'ZZZZZZ');
+    await fireEvent.press(await screen.findByText('Jeg har en kode'));
+    await fireEvent.changeText(screen.getByLabelText('Kode fra den du bor med'), 'ZZZ');
+    await fireEvent.press(screen.getByText('Bli med'));
+    expect(extras.household.inHousehold).toBe(false);
+    await fireEvent.changeText(screen.getByLabelText('Kode fra den du bor med'), 'ZZZZZZ');
     await fireEvent.press(screen.getByText('Bli med'));
     await waitFor(() => expect(extras.household.inHousehold).toBe(false));
-    expect(screen.getByText('Jeg har en kode')).toBeTruthy();
+    expect(screen.getByText('Skriv inn koden')).toBeTruthy();
+  });
+
+  test('the ⓘ button explains it in three steps', async () => {
+    await renderWithProviders(<HouseholdScreen />);
+    await fireEvent.press(await screen.findByLabelText('Slik fungerer husstand'));
+    expect(await screen.findByText('Én av dere lager en kode.')).toBeTruthy();
+    expect(screen.getByText(/Koden varer i 7 dager/)).toBeTruthy();
   });
 
   test('leaving asks first, then the page is back to the start', async () => {
     await apiClient.householdJoin('ABC123');
     await renderWithProviders(<HouseholdScreen />);
     await fireEvent.press(await screen.findByText('Gå ut av husstanden'));
-    expect(await screen.findByText('Dere slutter å se hverandres oppdrag og avtaler. Emma får beskjed.')).toBeTruthy();
+    expect(await screen.findByText('Dere slutter å se hverandres ting. Emma får beskjed.')).toBeTruthy();
     await fireEvent.press(screen.getByText('Gå ut'));
     await waitFor(() => expect(extras.household.inHousehold).toBe(false));
-    expect(await screen.findByText('Bo sammen, se det samme')).toBeTruthy();
+    expect(await screen.findByText('Én husstand, én oversikt')).toBeTruthy();
   });
 
   test('a youth sees it is for adults, and nothing to press', async () => {
@@ -96,6 +111,7 @@ describe('the screen', () => {
       .mockResolvedValue({ vipps: true, youth: true, age: 16, birthYear: 2010, fullName: 'Emil Nygård', phoneMasked: '+47 ••• •• 518' });
     await renderWithProviders(<HouseholdScreen />);
     expect(await screen.findByText('Husstand er for voksne')).toBeTruthy();
+    expect(screen.getByText('Du kan koble deg til når du fyller 18.')).toBeTruthy();
     expect(screen.queryByText('Lag invitasjonskode')).toBeNull();
     spy.mockRestore();
   });

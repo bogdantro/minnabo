@@ -65,11 +65,13 @@ export function CodeInput({ value, onChange, onDone }: { value: string; onChange
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: 8, justifyContent: 'center' },
-  tileInk: { flex: 1, maxWidth: 48, height: 58, borderRadius: 14, backgroundColor: colors.onInk08, borderWidth: 1.5, borderColor: colors.lime, alignItems: 'center', justifyContent: 'center' },
-  charInk: { fontFamily: fonts.display, fontSize: 28, color: colors.lime },
-  cell: { flex: 1, minWidth: 0, maxWidth: 50, height: 58, borderRadius: 14, borderWidth: 1.5, borderColor: colors.line, backgroundColor: colors.surface2, alignItems: 'center', justifyContent: 'center' },
-  cellFilled: { backgroundColor: colors.white, borderColor: colors.ink2 },
-  cellCurrent: { borderColor: colors.cyan2, borderWidth: 2, backgroundColor: colors.white },
-  char: { fontFamily: fonts.display, fontSize: 26, color: colors.ink },
+  // `.hs-tile` (2027) – 42 × 54 white-on-ink letters, no border
+  tileInk: { width: 42, height: 54, borderRadius: radius.s, backgroundColor: colors.onInk08, alignItems: 'center', justifyContent: 'center' },
+  charInk: { fontFamily: fonts.display, fontSize: 26, color: colors.white },
+  // `.hs-cell` – six equal 56 px cells; ink outline when filled, plus a soft ring on the next one
+  cell: { flex: 1, minWidth: 0, height: 56, borderRadius: radius.tile, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' },
+  cellFilled: { borderWidth: 1.5, borderColor: colors.ink },
+  cellCurrent: { borderWidth: 1.5, borderColor: colors.ink, boxShadow: `0 0 0 4px ${colors.inkRing08}` },
+  char: { fontFamily: fonts.display, fontSize: 22, color: colors.ink },
   hidden: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, opacity: 0.011, color: 'transparent', fontSize: 1, borderRadius: radius.card },
 });
