@@ -51,10 +51,10 @@ Status: ☐ not started · ◐ in progress · ☑ done (tsc + lint + tests green
 | 26 | AvtaltSum | `/avtalt-sum` | `AgreedSumScreen` | ☐ |
 | 27 | AretDitt | `/aret-ditt` | `YearRecapScreen` | ☐ |
 | **Meldinger** |||||
-| 28 | Meldinger | `/(tabs)/innboks` | `InnboksScreen` | ☐ |
-| 29 | Chat | `/chat/[id]` | `ChatScreen` + `components/chat/*` | ☐ |
-| 30 | MinNabo | `/minnabo` | `MinNaboScreen` | ☐ |
-| 31 | ArrangementChat | `/arrangement/[id]` | `EventChatScreen` | ☐ |
+| 28 | Meldinger | `/(tabs)/innboks` | `InnboksScreen` | ☑ |
+| 29 | Chat | `/chat/[id]` | `ChatScreen` + `components/chat/*` | ☑ |
+| 30 | MinNabo | `/minnabo` | `MinNaboScreen` | ☑ |
+| 31 | ArrangementChat | `/arrangement/[id]` | `EventChatScreen` | ☑ |
 | **Legg ut** |||||
 | 32 | LeggUtValg | + tab (sheet) | `LeggUtChooser` | ☐ |
 | 33 | LeggUt | `/legg-ut` (+ `/legg-ut/forhandsvisning`) | `LeggUt/LeggUtWizard` + `PreviewScreen` + `MiniPreview` | ☐ |
