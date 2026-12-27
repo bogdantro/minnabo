@@ -143,7 +143,7 @@ const LISTING_SELECT = `
 `;
 const CONVERSATION_SELECT = `
   *,
-  listing:listings(id,title,type,place,owner_id,listing_images(storage_path,ord)),
+  listing:listings(id,title,type,place,owner_id,category_slug,listing_images(storage_path,ord)),
   conversation_participants(*,profile:profiles(${PROFILE_SELECT})),
   message_reads(profile_id,last_read_at),
   proposals(status,created_at),

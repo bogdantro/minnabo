@@ -10,9 +10,8 @@ beforeEach(() => chatRepository._reset());
 test('the chat on a «Tilbyr hjelp» post says «Tilbyr hjelp», not «Trenger hjelp», with its «Fra» price', async () => {
   const conv = chatRepository.findOrCreateConversationForListing('l-tilbyr-gressklipping');
   await renderWithProviders(<ChatScreen conversation={conv} onBack={() => {}} />);
-  expect(await screen.findByText('Tilbyr hjelp')).toBeTruthy();
-  expect(screen.queryByText('Trenger hjelp')).toBeNull();
-  expect(await screen.findByText('Fra 500 kr')).toBeTruthy();
+  expect(await screen.findByText('Tilbyr hjelp · Fra 500 kr')).toBeTruthy();
+  expect(screen.queryByText(/Trenger hjelp/)).toBeNull();
 });
 
 test('a fixed price on «Tilbyr hjelp» is «Fast pris», never the oppdrag word «Budsjett»', () => {

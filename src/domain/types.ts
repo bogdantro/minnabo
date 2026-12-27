@@ -704,6 +704,8 @@ export type Conversation = {
   listing: Pick<Listing, 'id' | 'title' | 'type'> & {
     place: string;
     imageUrl?: string;
+    /** the category tile when there is no photo (Meldinger 2027) */
+    categorySlug?: string;
   };
   /** set when the chat is about an oppslag (Oppslagstavle "Svar") instead of an oppdrag; `listing.id` is then '' */
   notice?: { id?: string; title: string };

@@ -102,11 +102,11 @@ export function ConversationRow({
           ) : null}
           {typing ? (
             <Text style={[styles.msg, styles.typing]} numberOfLines={1}>
-              {nb.innboks.typing}
+              {nb.meld27.meldinger.typing}
             </Text>
           ) : draft ? (
             <Text style={styles.msg} numberOfLines={1}>
-              <Text style={styles.draft}>{nb.innboks.draft}</Text>
+              <Text style={styles.draft}>{`${nb.meld27.meldinger.draft} `}</Text>
               {draft}
             </Text>
           ) : (

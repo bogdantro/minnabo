@@ -10,6 +10,7 @@ import hjem27 from './nb27Hjem';
 import tb27 from './nb27Tilbud';
 import etter from './nb27Etter';
 import oppf from './nb27Oppforing';
+import meld27 from './nb27Meldinger';
 
 const nb = {
   app: {
@@ -2116,24 +2117,8 @@ const nb = {
   },
   minnabo: {
     name: 'MinNabo',
-    official: 'Offisiell konto',
-    rowAria: (preview: string, unread: number) => `MinNabo, offisiell konto. ${preview}${unread ? `. ${unread} ${unread === 1 ? 'ulest' : 'uleste'}` : ''}`,
-    youPrefix: 'Du: ',
-    lead: 'Her får du beskjeder, nyheter og spørsmål fra MinNabo. Du kan svare oss her.',
-    empty: 'Ingen meldinger fra MinNabo ennå.',
-    news: 'Nytt fra MinNabo',
-    poll: 'Spørsmål fra MinNabo',
-    pollPick: 'Trykk på et svar for å stemme',
-    pollVoted: 'Takk! Du kan endre svaret ditt.',
-    pollClosed: 'Avstemningen er avsluttet',
-    pollVotes: (n: number) => (n === 1 ? '1 svar' : `${n} svar`),
-    optionAria: (label: string, mine: boolean, pct?: number) => `${label}${pct === undefined ? '' : `, ${pct} %`}${mine ? ', ditt svar' : ''}`,
-    placeholder: 'Skriv til MinNabo …',
-    inputLabel: 'Melding til MinNabo',
-    send: 'Send',
     sendFailed: 'Meldingen ble ikke sendt. Prøv igjen.',
     voteFailed: 'Svaret ble ikke lagret. Prøv igjen.',
-    note: 'MinNabo ber deg aldri om passord, koder eller betaling.',
   },
   youth: {
     marker: (age: number) => `Ungdomskonto · ${age} år`,
@@ -3565,56 +3550,17 @@ const nb = {
   },
 
   inbox: {
-    facesLabel: 'Naboer du skriver med',
-    activeNow: 'aktiv nå',
-    title: 'Innboks',
-    searchPlaceholder: 'Søk i meldinger',
-    filterAll: 'Alle',
-    filterUnread: 'Uleste',
-    sectionTitle: 'Meldinger',
-    empty: 'Ingen samtaler ennå.',
-    emptyUnread: 'Ingen uleste meldinger.',
     tagNewOffer: 'Nytt tilbud',
     tagOfferAccepted: 'Tilbud godtatt',
     tagRevision: 'Endring forespurt',
-    sub: (msgs: number, convs: number) =>
-      msgs === 0
-        ? 'Alt er lest'
-        : `${msgs} ${msgs === 1 ? 'ulest melding' : 'uleste meldinger'} i ${convs} ${convs === 1 ? 'samtale' : 'samtaler'}`,
-    markAll: 'Merk alle som lest',
-    filterClient: 'Mine oppdrag',
-    filterHelper: 'Jeg hjelper',
-    filterArchive: 'Arkiv',
-    emptyFilter: {
-      client: 'Ingen samtaler om dine oppdrag ennå',
-      helper: 'Ingen samtaler der du hjelper ennå',
-      arkiv: 'Ingen arkiverte samtaler',
-    },
     swipeRead: 'Lest',
-    swipeMute: 'Demp',
-    swipeUnmute: 'Slå på',
     swipeArchive: 'Arkiver',
     swipeRestore: 'Hent fram',
-    archivedToast: 'Samtalen er arkivert',
-    restoredToast: 'Samtalen er tilbake i Innboks',
-    markedToast: 'Alle samtaler er merket som lest',
-    undo: 'Angre',
     clear: 'Tøm søk',
-    filterLabel: 'Filtrer samtaler',
     groups: { today: 'I dag', yday: 'I går', older: 'Tidligere' },
     unreadA11y: 'uleste meldinger',
     you: 'Du: ',
     receipt: { SENT: 'Sendt', DELIVERED: 'Levert', READ: 'Lest' },
-    caughtUp: 'Du er à jour!',
-    caughtUpSub: 'Ingen uleste meldinger. Vi sier fra når en nabo skriver til deg.',
-    showAll: 'Vis alle samtaler',
-    noHits: (q: string) => `Ingen treff på «${q}»`,
-    noHitsSub: 'Prøv et navn, en oppføring eller et ord fra meldingen.',
-    clearSearch: 'Tøm søket',
-    emptyTitle: 'Ingen samtaler ennå',
-    emptySub: 'Når du sender en melding eller et tilbud på et oppdrag, dukker samtalen opp her.',
-    findJob: 'Finn en småjobb',
-    safety: 'Hold samtalen i MinNabo. Del adressen først når dere har en avtale. Pris og betaling avtales direkte mellom dere – MinNabo håndterer ikke betaling.',
   },
 
   search: {
@@ -4194,18 +4140,7 @@ const nb = {
   // Gruppechat for et arrangement (0101): closes a week after
   eventChat: {
     title: 'Gruppechat',
-    sub: (title: string) => title,
-    closesNote: (date: string) => `Chatten stenger ${date}, en uke etter arrangementet.`,
-    closed: 'Chatten er stengt. Den stenger en uke etter arrangementet.',
-    notJoined: 'Svar «Kommer» eller «Kanskje» på arrangementet for å bli med i chatten.',
-    youth: 'Gruppechat er ikke tilgjengelig for ungdomskontoer.',
-    empty: 'Ingen meldinger ennå. Si hei til de som kommer!',
-    placeholder: 'Skriv til alle som kommer …',
-    send: 'Send',
     sendFailed: 'Meldingen ble ikke sendt. Prøv igjen.',
-    you: 'Deg',
-    members: (n: number) => (n === 1 ? '1 deltaker' : `${n} deltakere`),
-    loadFailed: 'Fikk ikke hentet chatten.',
   },
   // Avstemning på et oppslag (0101)
   poll: {
@@ -4587,6 +4522,8 @@ const nb = {
   etter,
   // Oppføringer 2027 (Oppdragsdetaljer, TjenesteDetaljer, StartSamtale, Profil, Partner)
   oppf,
+  // 2027: Meldinger, Chat, MinNabo, ArrangementChat
+  meld27,
 } as const;
 
 export default nb;

@@ -40,6 +40,10 @@ export type StateViewProps = {
   actionIcon?: IconName;
   onAction?: () => void | Promise<void>;
   actionLoading?: boolean;
+  /** `.empty` inside a list (Meldinger): an 18 px title, small mute text and a small button, white unless `ink`. */
+  compact?: boolean;
+  /** with `compact`: an ink button instead of a white one («Finn oppdrag») */
+  ink?: boolean;
   /** Underlined text link under the button (`.tlink`, e.g. «Legg ut oppdrag»). */
   linkLabel?: string;
   onLink?: () => void;
@@ -58,6 +62,8 @@ export function StateView({
   actionIcon,
   onAction,
   actionLoading,
+  compact = false,
+  ink = false,
   linkLabel,
   onLink,
   children,
@@ -66,19 +72,20 @@ export function StateView({
   return (
     <View style={[styles.center, style]} accessibilityLiveRegion="polite">
       <StateIllustration icon={icon} tone={tone} />
-      <Text style={[styles.title, styles.centerText]} accessibilityRole="header">
+      <Text style={[compact ? text.h3 : styles.title, styles.centerText]} accessibilityRole="header">
         {title}
       </Text>
-      {body ? <Text style={[styles.body, styles.centerText]}>{body}</Text> : null}
+      {body ? <Text style={[compact ? styles.bodySm : styles.body, styles.centerText]}>{body}</Text> : null}
       {actionLabel && onAction ? (
         <Button
           label={actionLabel}
           icon={actionIcon}
-          variant="ink"
+          variant={compact && !ink ? 'white' : 'ink'}
+          size={compact ? 'sm' : undefined}
           block={false}
           onPress={onAction}
           loading={actionLoading}
-          style={styles.action}
+          style={compact ? styles.actionSm : styles.action}
         />
       ) : null}
       {linkLabel && onLink ? <TextLink label={linkLabel} onPress={onLink} /> : null}
@@ -167,4 +174,6 @@ const styles = StyleSheet.create({
   // `.ts-h`
   title: { fontFamily: fonts.bodySemi, fontSize: 22, lineHeight: 26.4, letterSpacing: -0.44, color: colors.ink },
   body: { ...text.body, color: colors.mute },
+  bodySm: { ...text.hint, fontSize: 14 },
+  actionSm: { alignSelf: 'center', marginTop: 6 },
 });

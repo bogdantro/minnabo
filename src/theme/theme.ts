@@ -270,6 +270,10 @@ export const colors = {
   urgentOnInk: '#FF6B5E', // «Haster» dot on an ink card
   // the photo count on a thumb (`.hj-cnt`)
   photoCount: 'rgba(10,23,64,0.74)',
+  pressTint: 'rgba(10,23,64,0.04)', // a pressed list row (Meldinger `.ml-cv:active`)
+  searchMark: '#F4E9B8',            // the matched word in a search hit (Meldinger `.ml-mark`)
+  chatBg: '#F2F1EC',                // the thread and composer behind the bubbles (Chat `.ch-sc`, `.ch-comp`)
+  chatQuoteMine: 'rgba(255,255,255,0.12)', // a quoted message inside my ink bubble (`.bub.me .ch-q`)
 } as const;
 
 /** Category tiles (stand-in for listing photos). Design 2027: every tile is neutral – fill bg, ink icon (.th). */
@@ -465,6 +469,7 @@ export const radius = {
   recapCard: 26, // Året ditt: the white share card
   // 2027 detail pages: the big gallery photo (`.od-gal`) and the «Del oppdraget» preview (`.od-prev`)
   photo: 20,
+  sheetGroup: 20, // a grey row group inside a sheet (Meldinger `.ml-sl`)
 } as const;
 
 export const sizes = {
@@ -590,7 +595,7 @@ export const motion = {
 // All icons are the Lucide set (lucide-react-native), stroke 2, 20px default.
 export const icons = {
   clip: 'ClipboardList', users: 'Users', plus: 'Plus', minus: 'Minus', msg: 'MessageSquare',
-  menu: 'Menu', bell: 'Bell', search: 'Search', pin: 'MapPin', clock: 'Clock', heart: 'Heart',
+  menu: 'Menu', bell: 'Bell', belloff: 'BellOff', search: 'Search', pin: 'MapPin', clock: 'Clock', heart: 'Heart',
   star: 'Star', back: 'ArrowLeft', right: 'ChevronRight', left: 'ChevronLeft', down: 'ChevronDown',
   up: 'ChevronUp', arrow: 'ArrowRight', arrowur: 'ArrowUpRight', x: 'X', check: 'Check',
   checks: 'CheckCheck', sliders: 'SlidersHorizontal', shield: 'ShieldCheck', verified: 'BadgeCheck',

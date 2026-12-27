@@ -6,7 +6,7 @@ import nb from '@/i18n/nb';
 import { shortDate } from '@/lib/datetime';
 import { toast } from '@/lib/toast';
 import { rescheduleSuggestions } from '@/lib/reschedule';
-import { colors, radius, text } from '@/theme/theme';
+import { colors, fonts, radius, text } from '@/theme/theme';
 import {
   Avatar,
   Button,
@@ -24,7 +24,11 @@ import {
 
 /* ---------- Del i samtalen ---------- */
 
-const TILE_GAP = 10;
+const TILE_GAP = 4;
+
+/** The order of the tiles in «Del» (Chat.dc.html `TILES`). Keys not listed go last. */
+const TILE_ORDER = ['img', 'cam', 'pdf', 'video', 'time', 'later', 'listing', 'crop', 'blur', 'place', 'address'];
+const TILES_PER_ROW = 4;
 
 export function ShareSheet({
   visible,
@@ -40,7 +44,7 @@ export function ShareSheet({
   extra = [],
 }: {
   /** more tiles (0109): video, PDF, crop, «Send senere», «Del adresse», «Del et oppdrag» */
-  extra?: { key: string; label: string; icon: IconKey; bg: string; fg: string; onPress: () => void; locked?: boolean }[];
+  extra?: { key: string; label: string; icon: IconKey; bg?: string; fg?: string; onPress: () => void; locked?: boolean }[];
   visible: boolean;
   onClose: () => void;
   busy: boolean;
@@ -52,60 +56,64 @@ export function ShareSheet({
   onPlace: () => void;
   onOffer: () => void;
 }) {
-  // Three a row from the measured width: a fixed 31.5 % plus the two 10 px gaps was wider than the row on most
-  // phones, so it wrapped to two with a hole on the right – and to three on wider ones (2026-11-17).
+  const S = nb.meld27.chat.share;
+  // four a row from the measured width, so a short last row keeps the same tile size
   const [rowW, setRowW] = useState(0);
-  const tileW = rowW ? Math.floor((rowW - 2 * TILE_GAP) / 3) : undefined;
+  const tileW = rowW ? Math.floor((rowW - (TILES_PER_ROW - 1) * TILE_GAP) / TILES_PER_ROW) : undefined;
   // "Del sted" is always there, but locked until a tilbud is accepted (rule: no exact address before an avtale)
-  const lockedPlace = () => toast.info(nb.chat.placeLocked, { icon: 'lock', bottom: 150 });
-  const tiles: { key: string; label: string; icon: IconKey; bg: string; fg: string; onPress: () => void; locked?: boolean }[] = [
-    { key: 'img', label: nb.chat.tileImage, icon: 'image', bg: colors.cyanTint, fg: colors.cyanDeep, onPress: onImage },
-    { key: 'cam', label: nb.chat.tileCamera, icon: 'camera', bg: colors.limeTint, fg: colors.limeDeep, onPress: onCamera },
-    { key: 'time', label: nb.chat.tileTime, icon: 'cal', bg: colors.ink, fg: colors.lime, onPress: onTime },
+  const lockedPlace = () => toast.info(S.locked, { icon: 'lock', bottom: 150 });
+  const list: { key: string; label: string; icon: IconKey; onPress: () => void; locked?: boolean }[] = [
+    { key: 'img', label: nb.chat.tileImage, icon: 'image', onPress: onImage },
+    { key: 'cam', label: nb.chat.tileCamera, icon: 'camera', onPress: onCamera },
+    { key: 'time', label: nb.chat.tileTime, icon: 'cal', onPress: onTime },
     canPlace
-      ? { key: 'place', label: nb.chat.tilePlace, icon: 'pin', bg: colors.warnTint, fg: colors.warn, onPress: onPlace }
-      : { key: 'place', label: nb.chat.tilePlace, icon: 'lock', bg: colors.neutralPill, fg: colors.mute, onPress: lockedPlace, locked: true },
+      ? { key: 'place', label: nb.chat.tilePlace, icon: 'pin', onPress: onPlace }
+      : { key: 'place', label: nb.chat.tilePlace, icon: 'lock', onPress: lockedPlace, locked: true },
     ...extra,
   ];
+  const tiles = list.sort((x, y) => (TILE_ORDER.indexOf(x.key) + 1 || 99) - (TILE_ORDER.indexOf(y.key) + 1 || 99));
   return (
-    // scroll: with ten tiles and «Send tilbud» the sheet is taller than a small phone (it was cut off)
-    <Sheet visible={visible} onClose={onClose} title={nb.chat.shareTitle} titleSize="h2" scroll>
+    // scroll: with eleven tiles and «Send tilbud» the sheet is taller than a small phone
+    <Sheet visible={visible} onClose={onClose} title={S.title} titleSize="h2" scroll>
+      {busy ? (
+        <View style={styles.busy}>
+          <Icon name="refresh" size={16} color={colors.mute} />
+          <Text style={text.meta}>{S.busy}</Text>
+        </View>
+      ) : null}
       <View style={styles.atiles} onLayout={(e) => setRowW(e.nativeEvent.layout.width)}>
-        {tiles.map((t, i) => (
-          <FadeUp key={t.key} delay={(i + 1) * 50} style={tileW ? { width: tileW } : styles.atileWrap}>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={t.locked ? nb.chat.placeLockedA11y : t.label}
-              disabled={busy}
-              onPress={t.onPress}
-              style={({ pressed }) => [styles.atile, pressed && styles.pressed, (busy || t.locked) && styles.dim]}
-            >
-              <View style={[styles.icirc, { backgroundColor: t.bg }]}>
-                <Icon name={t.icon} size={22} color={t.fg} />
-              </View>
-              <Text style={styles.atileText}>{t.label}</Text>
-            </Pressable>
-          </FadeUp>
+        {tiles.map((t) => (
+          <Pressable
+            key={t.key}
+            accessibilityRole="button"
+            accessibilityLabel={t.locked ? `${t.label} – ${S.locked.toLowerCase()}` : t.label}
+            disabled={busy}
+            onPress={t.onPress}
+            style={({ pressed }) => [styles.atile, tileW ? { width: tileW } : styles.atileWrap, pressed && styles.pressed, busy && styles.dim]}
+          >
+            <View style={styles.th}>
+              <Icon name={t.icon} size={22} color={t.locked ? colors.mute : colors.ink} />
+            </View>
+            <Text style={[styles.atileText, t.locked && styles.muted]} numberOfLines={2}>
+              {t.label}
+            </Text>
+          </Pressable>
         ))}
       </View>
-      <FadeUp delay={250}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityState={{ disabled: !canOffer }}
-          disabled={!canOffer}
-          onPress={onOffer}
-          style={[styles.adis, canOffer && styles.aEnabled]}
-        >
-          <View style={[styles.icircSm, { backgroundColor: canOffer ? colors.limeTint : colors.neutralPill }]}>
-            <Icon name="tag" size={18} color={canOffer ? colors.limeDeep : colors.mute} />
-          </View>
-          <View style={styles.flex}>
-            <Text style={[text.label, styles.f15]}>{nb.chat.sendOfferRow}</Text>
-            <Text style={styles.adisSub}>{canOffer ? nb.chat.sendOfferSub : nb.chat.sendOfferLocked}</Text>
-          </View>
-          <Icon name={canOffer ? 'right' : 'lock'} size={18} color={colors.faint} />
-        </Pressable>
-      </FadeUp>
+      {canPlace ? null : (
+        <View style={styles.lockNote}>
+          <Icon name="lock" size={14} color={colors.mute} />
+          <Text style={styles.lockText}>{S.lockNote}</Text>
+        </View>
+      )}
+      {/* only the helper sends a tilbud (0076); the others never see the row */}
+      {canOffer ? (
+        <View style={styles.mt18}>
+          <ListGroup tone="page">
+            <ListRow icon="tag" title={nb.chat.sendOfferRow} subtitle={nb.chat.sendOfferSub} onPress={onOffer} />
+          </ListGroup>
+        </View>
+      ) : null}
     </Sheet>
   );
 }
@@ -282,91 +290,79 @@ export function ChatMenuSheet({
   visible,
   onClose,
   profile,
-  listingTitle,
   muted,
   blocked,
+  verified = false,
   onProfile,
-  onListing,
   onToggleMute,
   onReport,
   onBlock,
-  onPhotos,
-  photoCount,
+  onFiles,
+  fileCount,
   onSearch,
+  onChecklist,
+  onPdf,
   extraRows = [],
 }: {
-  /** more rows (0109): «Om samtalen», the PDF, the checklist, «Oversett alltid» */
+  /** rows only some conversations have, like «Oversett alltid til norsk» */
   extraRows?: { key: string; icon: IconKey; title: string; subtitle?: string; right?: React.ReactNode; onPress?: () => void }[];
-  onPhotos: () => void;
-  photoCount: number;
+  /** «Bilder og filer»: everything sent in the conversation */
+  onFiles: () => void;
+  fileCount: number;
   /** «Søk i samtalen» (0101) */
   onSearch: () => void;
+  /** «Sjekkliste for jobben», only with an avtale */
+  onChecklist?: () => void;
+  onPdf: () => void;
   visible: boolean;
   onClose: () => void;
   profile: PublicProfile;
-  listingTitle: string;
   muted: boolean;
   blocked: boolean;
+  verified?: boolean;
   onProfile: () => void;
-  onListing: () => void;
   onToggleMute: () => void;
   onReport: () => void;
   onBlock: () => void;
 }) {
-  const first = profile.displayName.split(' ')[0];
+  const M = nb.meld27.chat.menu;
   const place = profile.location.place || profile.location.municipality;
+  const meta = [
+    profile.rating?.count ? M.reviews(profile.rating.count) : '',
+    place,
+  ].filter(Boolean);
   return (
     <Sheet visible={visible} onClose={onClose}>
       <View style={styles.mhead}>
-        <Avatar initials={profile.initials} uri={profile.avatarUrl} seed={profile.id} size={56} />
-        <View style={styles.flex}>
-          <Text style={styles.mname} numberOfLines={1}>
-            {profile.displayName}
-          </Text>
-          <View style={styles.mmeta}>
-            {profile.rating?.count ? (
-              <>
-                <Icon name="star" size={14} color={colors.star} filled />
-                <Text style={styles.mrating}>{profile.rating.average.toFixed(1).replace('.', ',')}</Text>
-                <Text style={text.meta}>{`(${profile.rating.count})`}</Text>
-              </>
-            ) : null}
-            {place ? <Text style={text.meta}>{`${profile.rating?.count ? '· ' : ''}${place}`}</Text> : null}
-          </View>
+        <Avatar initials={profile.initials} uri={profile.avatarUrl} seed={profile.id} size={64} ring={false} verified={verified} />
+        <Text style={styles.mname} numberOfLines={1}>
+          {profile.displayName}
+        </Text>
+        <View style={styles.mmeta}>
+          {profile.rating?.count ? (
+            <>
+              <Icon name="star" size={14} color={colors.ink} filled />
+              <Text style={styles.mrating}>{profile.rating.average.toFixed(1).replace('.', ',')}</Text>
+            </>
+          ) : null}
+          {meta.length ? <Text style={text.meta}>{`${profile.rating?.count ? '· ' : ''}${meta.join(' · ')}`}</Text> : null}
         </View>
       </View>
-      <ListGroup>
-        <ListRow icon="user" title={nb.chat.seeProfile} subtitle={nb.chat.seeProfileSub} onPress={onProfile} />
-        <ListRow icon="clip" title={nb.chat.seeListing} subtitle={listingTitle} onPress={onListing} />
-        <ListRow icon="search" title={nb.chatSearch.menu} subtitle={nb.chatSearch.menuSub} onPress={onSearch} />
-        <ListRow icon="image" title={nb.chat.photosTitle} subtitle={nb.chat.photosCount(photoCount)} onPress={onPhotos} />
+      <ListGroup tone="page">
+        <ListRow icon="user" title={M.profile} onPress={onProfile} />
+        <ListRow icon="search" title={M.search} onPress={onSearch} />
+        <ListRow icon="image" title={M.files} value={String(fileCount)} onPress={onFiles} />
+        {onChecklist ? <ListRow icon="list" title={M.checklist} onPress={onChecklist} /> : null}
+        <ListRow icon="download" title={M.pdf} onPress={onPdf} chevron={false} />
         {extraRows.map((r) => (
           <ListRow key={r.key} icon={r.icon} title={r.title} subtitle={r.subtitle} right={r.right} onPress={r.onPress} />
         ))}
-        <ListRow
-          icon="bell"
-          title={nb.chat.muteTitle}
-          subtitle={muted ? nb.chat.muteOn : nb.chat.muteOff}
-          onPress={onToggleMute}
-          chevron={false}
-          right={
-            <View pointerEvents="none" importantForAccessibility="no-hide-descendants">
-              <Toggle value={muted} onValueChange={onToggleMute} accessibilityLabel={nb.chat.muteTitle} />
-            </View>
-          }
-        />
+        <ListRow icon="belloff" title={M.mute} chevron={false} right={<Toggle value={muted} onValueChange={onToggleMute} accessibilityLabel={M.mute} />} />
       </ListGroup>
       <View style={styles.mt12}>
-        <ListGroup>
-          <ListRow icon="flag" danger title={nb.chat.report} subtitle={nb.chat.reportSub} onPress={onReport} />
-          <ListRow
-            icon="ban"
-            danger
-            chevron={false}
-            title={blocked ? nb.chat.unblockTitle : nb.chat.block}
-            subtitle={blocked ? nb.chat.unblockSub(first) : nb.chat.blockSub(first)}
-            onPress={onBlock}
-          />
+        <ListGroup tone="page">
+          <ListRow icon="flag" title={M.report} onPress={onReport} />
+          <ListRow icon="ban" danger chevron={false} title={blocked ? M.unblock : M.block} onPress={onBlock} />
         </ListGroup>
       </View>
     </Sheet>
@@ -385,42 +381,19 @@ const styles = StyleSheet.create({
   flex: { flex: 1, minWidth: 0, gap: 3 },
   dim: { opacity: 0.5 },
   pressed: { transform: [{ scale: 0.95 }] },
-  f15: { fontSize: 15 },
   mt12: { marginTop: 12 },
   mt18: { marginTop: 18 },
   mt20: { marginTop: 20 },
   mb10: { marginBottom: 10 },
-  atiles: { flexDirection: 'row', flexWrap: 'wrap', gap: TILE_GAP, justifyContent: 'flex-start' },
-  // three a row, all the same size: a last row with fewer tiles is not stretched
-  atileWrap: { width: '30%' }, // only until the row is measured
-  atile: {
-    height: 104,
-    borderRadius: 20,
-    borderWidth: 1.5,
-    borderColor: colors.line,
-    backgroundColor: colors.white,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 10,
-  },
-  icirc: { width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center' },
-  icircSm: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
-  atileText: { fontFamily: text.label.fontFamily, fontSize: 14, color: colors.ink },
-  adis: {
-    marginTop: 12,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 14,
-    padding: 14,
-    borderRadius: 20,
-    borderWidth: 1.5,
-    borderStyle: 'dashed',
-    borderColor: colors.dashed,
-    backgroundColor: colors.surface2,
-    opacity: 0.72,
-  },
-  aEnabled: { opacity: 1, borderStyle: 'solid', borderColor: colors.line, backgroundColor: colors.white },
-  adisSub: { fontFamily: text.body.fontFamily, fontSize: 12.5, lineHeight: 17, color: colors.mute },
+  atiles: { flexDirection: 'row', flexWrap: 'wrap', columnGap: TILE_GAP, rowGap: 14 },
+  atileWrap: { width: '22%' }, // only until the row is measured
+  atile: { alignItems: 'center', gap: 8, paddingVertical: 4 },
+  th: { width: 56, height: 56, borderRadius: 18, backgroundColor: colors.fill, alignItems: 'center', justifyContent: 'center' },
+  atileText: { fontFamily: fonts.bodyMedium, fontSize: 12.5, lineHeight: 15.5, color: colors.ink, textAlign: 'center' },
+  muted: { color: colors.mute },
+  busy: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 12 },
+  lockNote: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 18 },
+  lockText: { flex: 1, fontFamily: fonts.body, fontSize: 12.5, lineHeight: 17, color: colors.mute },
   dayrow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   day: {
     width: '22.5%',
@@ -443,9 +416,9 @@ const styles = StyleSheet.create({
   tprev: { marginTop: 18, padding: 14, borderRadius: 18, backgroundColor: colors.cyanTint, flexDirection: 'row', alignItems: 'center', gap: 12 },
   tprevIc: { width: 42, height: 42, borderRadius: 21, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' },
   tprevB: { fontFamily: text.h3.fontFamily, fontSize: 17, lineHeight: 19, color: colors.ink },
-  mhead: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 16 },
-  mname: { fontFamily: text.h3.fontFamily, fontSize: 19, lineHeight: 23, color: colors.ink },
-  mmeta: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 3 },
+  mhead: { alignItems: 'center', gap: 6, marginTop: 4, marginBottom: 18 },
+  mname: { ...text.h3, marginTop: 6, textAlign: 'center' },
+  mmeta: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   mrating: { fontFamily: text.label.fontFamily, fontSize: 13, color: colors.ink },
   sumRadius: { borderRadius: radius.card },
 });

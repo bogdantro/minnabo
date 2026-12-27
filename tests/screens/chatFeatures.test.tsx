@@ -101,11 +101,15 @@ test('holding a saved quick reply removes it; tapping still sends it', async () 
   expect(onSend).toHaveBeenCalledWith('Kommer om ti minutter');
 });
 
-test('Innboks: «Mine oppdrag» and «Jeg hjelper» split the conversations', async () => {
+test('Meldinger: the folders «Mine oppdrag» and «Jeg hjelper» split the conversations', async () => {
   await renderWithProviders(<InnboksScreen />);
   await waitFor(() => expect(screen.getByText('Emma Larsen')).toBeTruthy());
-  await fireEvent.press(screen.getByText('Jeg hjelper'));
-  await waitFor(() => expect(screen.queryByText('Mine oppdrag')).toBeTruthy());
+  // the folders sit behind «Mer» › «Mapper» in 2027
+  await fireEvent.press(screen.getByLabelText('Flere valg for meldinger'));
+  await fireEvent.press(await screen.findByText('Mapper'));
+  await fireEvent.press(await screen.findByLabelText(/^Jeg hjelper/));
+  // the active folder shows as a chip that clears it again
+  expect(await screen.findByLabelText('Jeg hjelper. Fjern filteret')).toBeTruthy();
 });
 
 test('the role in a conversation follows who owns what kind of post', () => {
