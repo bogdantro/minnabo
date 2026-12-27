@@ -435,6 +435,8 @@ export const text = {
   listTitle: { fontFamily: fonts.bodySemi, fontSize: 16, lineHeight: 20.8, letterSpacing: -0.16, color: colors.ink },
   listMeta: { fontFamily: fonts.body, fontSize: 14, lineHeight: 18.9, color: colors.mute },
   stat: { fontFamily: fonts.display, fontSize: 28, lineHeight: 28, letterSpacing: -1.12, color: colors.ink },
+  // `.td-stats b` – the helper's three numbers on TjenesteDetaljer
+  statSm: { fontFamily: fonts.display, fontSize: 22, lineHeight: 22, letterSpacing: -0.66, color: colors.ink },
   navTitle: { fontFamily: fonts.bodySemi, fontSize: 16, lineHeight: 19.2, color: colors.ink },
   payNote: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18.9, color: colors.mute },
   noteText: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20.3, color: colors.ink2 },
@@ -453,6 +455,8 @@ export const radius = {
   checkbox: 24, sectionIcon: 40, rowIcon: 12, day: 14, toast: 18, option: 18, nav: 35,
   stateTile: 64, bubble: 22, bubbleTail: 8,
   l: 22, xl: 28, stage: 32, tileRow: 12, tile56: 16, tile64: 18, quick: 18, fact: 18, chip: 40,
+  // 2027 detail pages: the big gallery photo (`.od-gal`) and the «Del oppdraget» preview (`.od-prev`)
+  photo: 20,
 } as const;
 
 export const sizes = {

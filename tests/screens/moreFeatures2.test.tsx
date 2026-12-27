@@ -47,8 +47,8 @@ test('Gi tilbud shows what earlier tilbud in the category landed on', async () =
 
 test('Gi tilbud shows no guidance until there is enough data', async () => {
   await renderWithProviders(<TaskDetailScreen listing={task()} onBack={() => {}} />);
-  await fireEvent.press(screen.getByText('Gi tilbud'));
-  await screen.findByText('Ditt pristilbud');
+  await fireEvent.press(await screen.findByTestId('give-offer'));
+  await screen.findByText('Kort melding');
   expect(screen.queryByText(/Vanlig i ditt område/)).toBeNull();
 });
 
@@ -57,8 +57,8 @@ test('an oppdrag sent only to me says so, and shows that it repeats', async () =
   const l = task();
   const invited = { ...l, invitedProfileId: 'u-mb', task: { ...l.task!, recurrence: 'WEEKLY' as const } };
   await renderWithProviders(<TaskDetailScreen listing={invited} onBack={() => {}} />);
-  expect(await screen.findByText(`${l.owner.displayName.split(' ')[0]} ber deg om hjelp igjen`)).toBeTruthy();
-  expect(screen.getByText('Bare du ser dette oppdraget og kan gi tilbud.')).toBeTruthy();
+  expect(await screen.findByText(new RegExp(`${l.owner.displayName.split(' ')[0]} ber deg om hjelp igjen`))).toBeTruthy();
+  expect(screen.getByText(/Bare du ser dette oppdraget og kan gi tilbud\./)).toBeTruthy();
   expect(screen.getByText('Gjentas hver uke')).toBeTruthy();
 });
 

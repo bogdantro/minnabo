@@ -6,7 +6,7 @@ import Svg, { Rect } from 'react-native-svg';
 import type { Listing, NoticeboardPost } from '@/domain/types';
 import { categoryArtId, categoryLabel } from '@/domain/categories';
 import { SITE } from '@/config/links';
-import { captureViewAsFile, shareImageFile, shareListing, shareNotice } from '@/lib/share';
+import { captureViewAsFile, listingUrl, shareImageFile, shareListing, shareNotice } from '@/lib/share';
 import { EVENT_ICON, EVENT_STYLE } from '@/components/community/noticeKinds';
 import { toast } from '@/lib/toast';
 import nb from '@/i18n/nb';
@@ -14,7 +14,7 @@ import { colors, radius, text } from '@/theme/theme';
 import { listingPrice } from '@/components/OppdragCard';
 import { BrandMark } from '@/components/BrandMark';
 import { BoardArt } from '@/components/art/Scenes';
-import { Avatar, Button, CategoryArt, Chip, Icon, Sheet } from '@/components/ui';
+import { Avatar, Button, CategoryArt, Chip, Icon, Sheet, StatusTag } from '@/components/ui';
 
 const MAX_POSTER_SKILLS = 4;
 
@@ -89,24 +89,69 @@ function ListingImageCard({ listing, innerRef }: { listing: Listing; innerRef: R
   );
 }
 
-/** «Del»: as a link, or as a picture. */
+/**
+ * «Del oppdraget» / «Del oppføringen» (2027): a quiet preview, «Del som bilde» and «Kopier lenke». The picture card
+ * is drawn only once it is asked for, then captured – a hidden card could come out blank. «Del lenken» keeps the
+ * phone's own share sheet for apps that want a link.
+ */
 export function ShareListingSheet({ listing, visible, onClose }: { listing: Listing; visible: boolean; onClose: () => void }) {
   const { ref, busy, share } = useCapture({ title: listing.title, message: `${listing.title}\n${SITE}` });
+  const [asImage, setAsImage] = useState(false);
+  const offer = listing.type === 'SERVICE_OFFER';
+  const price = listingPrice(listing);
+  const place = listing.location.place || listing.location.municipality;
+  // an oppdrag's budget reads «ca. 600 kr», like on the page
+  const priceText = price.label === nb.card.budget ? `ca. ${price.value}` : [price.label, price.value].filter(Boolean).join(' ').toLowerCase();
+  const line = [offer ? listing.owner.displayName : null, place, priceText].filter(Boolean).join(' · ');
+  const close = () => {
+    setAsImage(false);
+    onClose();
+  };
+  const shareImage = async () => {
+    setAsImage(true);
+    // two frames: the card has to be laid out before it can be captured
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    await share();
+  };
   return (
-    <Sheet visible={visible} onClose={onClose} title={nb.share.title} scroll>
-      {visible ? (
+    <Sheet visible={visible} onClose={close} title={offer ? nb.oppf.detail.shareOffer : nb.oppf.detail.shareTask} scroll testID="share-sheet">
+      {visible && asImage ? (
         <View style={styles.preview}>
           <ListingImageCard listing={listing} innerRef={ref} />
         </View>
-      ) : null}
+      ) : (
+        <View style={styles.qprev}>
+          <StatusTag label={offer ? nb.oppf.detail.offer : nb.oppf.detail.need} tone={offer ? 'offer' : 'need'} />
+          <Text style={text.h3} numberOfLines={2}>
+            {listing.title}
+          </Text>
+          <Text style={text.tSmall} numberOfLines={1}>
+            {line}
+          </Text>
+          <View style={styles.qbrand}>
+            <BrandMark size={22} showWordmark={false} />
+            <Text style={styles.qbrandText}>minnaboapp.no</Text>
+          </View>
+        </View>
+      )}
       <View style={styles.btns}>
-        {Platform.OS !== 'web' ? <Button label={nb.share.asImage} icon="image" variant="ink" loading={busy} onPress={() => void share()} /> : null}
+        {Platform.OS !== 'web' ? <Button label={nb.oppf.share.asImage} icon="image" variant="ink" loading={busy} onPress={shareImage} /> : null}
         <Button
-          label={nb.share.asLink}
+          label={nb.oppf.share.copy}
+          icon="copy"
+          variant={Platform.OS === 'web' ? 'ink' : 'fill'}
+          onPress={async () => {
+            await Clipboard.setStringAsync(listingUrl(listing.id)).catch(() => undefined);
+            close();
+            toast.success(nb.oppf.share.copied, { icon: 'copy', bottom: 120 });
+          }}
+        />
+        <Button
+          label={nb.oppf.share.shareLink}
           icon="share"
-          variant="white"
+          variant="ghost"
           onPress={() => {
-            onClose();
+            close();
             void shareListing(listing.id, listing.title);
           }}
         />
@@ -464,6 +509,10 @@ const styles = StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
   pressed: { opacity: 0.85 },
   preview: { marginBottom: 16 },
+  // «Del oppdraget» (2027): the quiet preview card (`.od-prev`)
+  qprev: { borderRadius: radius.photo, backgroundColor: colors.fill, padding: 18, gap: 8, marginBottom: 16 },
+  qbrand: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 6 },
+  qbrandText: { ...text.bodySemi },
   btns: { gap: 10 },
   lcard: { backgroundColor: colors.ink, borderRadius: radius.listingCard, padding: 18, gap: 10, overflow: 'hidden' },
   glow: { position: 'absolute', right: -70, top: -80, width: 220, height: 220, borderRadius: 110, backgroundColor: colors.lime, opacity: 0.3 },

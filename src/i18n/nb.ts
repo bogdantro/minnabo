@@ -6,6 +6,7 @@
 import felles from './nbFelles';
 import innboks from './nbInnboks';
 import op from './nbOppdrag';
+import oppf from './nb27Oppforing';
 
 const nb = {
   app: {
@@ -5224,6 +5225,8 @@ const nb = {
   innboks,
   // Oppdrag (0110)
   op,
+  // Oppføringer 2027 (Oppdragsdetaljer, TjenesteDetaljer, StartSamtale, Profil, Partner)
+  oppf,
 } as const;
 
 export default nb;

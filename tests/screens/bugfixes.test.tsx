@@ -146,7 +146,7 @@ test('home notes are shared once you have an avtale with the owner', async () =>
   chatRepository.respondToProposal('p-emma-klippe', 'ACCEPT', 'RECIPIENT');
   expect(chatRepository.listMyAgreements().some((a) => a.counterpartId === listing.owner.id)).toBe(true);
   await renderWithProviders(<TaskDetailScreen listing={listing} onBack={() => {}} />);
-  expect(await screen.findByText('Porten er på baksiden')).toBeTruthy();
+  expect(await screen.findByText(/Porten er på baksiden/)).toBeTruthy();
   await settle();
 });
 

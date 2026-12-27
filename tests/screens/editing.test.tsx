@@ -25,33 +25,32 @@ const mine = () => chatRepository.proposalsForListing('l-vaskehjelp').filter((p)
 test('a sent tilbud can be edited: prefilled sheet → Lagre endringene → price updated, still SENT', async () => {
   await renderWithProviders(<TaskDetailScreen listing={task()} onBack={() => {}} />);
   await settle();
-  await fireEvent.press(screen.getByText('Gi tilbud'));
+  await fireEvent.press(screen.getByTestId('give-offer'));
   await fireEvent.changeText(screen.getByLabelText('Beløp i kroner'), '850');
-  await fireEvent.changeText(screen.getByLabelText('Melding til Emma'), 'Hei! Jeg kan komme i morgen.');
-  await fireEvent.press(screen.getByText('Se over tilbudet'));
+  await fireEvent.changeText(screen.getByLabelText('Kort melding'), 'Hei! Jeg kan komme i morgen.');
   await fireEvent.press(screen.getByText('Send tilbud'));
   await waitFor(() => expect(mine()).toHaveLength(1));
+  await fireEvent.press(await screen.findByText('Ferdig'));
 
-  await fireEvent.press(await screen.findByText('Endre tilbud'));
-  expect(await screen.findByText('Endre tilbudet')).toBeTruthy();
+  await fireEvent.press(await screen.findByText('Endre'));
+  expect(await screen.findByText('Endre tilbud')).toBeTruthy();
   // prefilled from the sent tilbud
   expect(screen.getByDisplayValue('850')).toBeTruthy();
   await fireEvent.changeText(screen.getByLabelText('Beløp i kroner'), '950');
-  await fireEvent.press(screen.getByText('Se over tilbudet'));
-  await fireEvent.press(screen.getByText('Lagre endringene'));
+  await fireEvent.press(screen.getByText('Lagre'));
 
   await waitFor(() => expect(mine()[0].price.amountMinor).toBe(95000));
   expect(mine()[0].status).toBe('SENT');
   expect(mine()).toHaveLength(1); // edited, not a second tilbud
-  expect(await screen.findByText('Tilbudet er oppdatert – Emma får beskjed')).toBeTruthy();
+  expect(await screen.findByText('Tilbudet er endret')).toBeTruthy();
 });
 
-test('the owner gets "Rediger" next to "Se mottatte tilbud"', async () => {
+test('the owner gets "Rediger" on the owner card and «Se tilbud» in the bar', async () => {
   const listing = repositories.listings.get('l-male-gjerdet')!;
   await renderWithProviders(<TaskDetailScreen listing={listing} onBack={() => {}} />);
   await settle();
   expect(screen.getByText('Rediger')).toBeTruthy();
-  expect(screen.getByText('Se mottatte tilbud')).toBeTruthy();
+  expect(screen.getByText('Se tilbud')).toBeTruthy();
 });
 
 test('updateListing (mock) changes the oppdrag, keeps its id, and stores the form for the next edit', async () => {

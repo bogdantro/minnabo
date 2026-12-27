@@ -26,9 +26,12 @@ export async function shareImageFile(uri: string, fallback: { title: string; mes
   await Share.share(fallback).catch(() => undefined);
 }
 
+/** The deep link to a listing («Kopier lenke»). */
+export const listingUrl = (id: string): string => Linking.createURL(`/oppdrag/${id}`);
+
 /** Share a deep link to a listing via the OS share sheet. */
 export async function shareListing(id: string, title: string): Promise<void> {
-  const url = Linking.createURL(`/oppdrag/${id}`);
+  const url = listingUrl(id);
   try {
     await Share.share({
       title,
