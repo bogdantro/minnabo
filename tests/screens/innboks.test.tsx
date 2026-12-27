@@ -12,7 +12,7 @@ test('search filters live on name, oppdrag and message; empty search shows "Inge
   expect(screen.getByText('Andreas')).toBeTruthy();
   expect(screen.queryByText('Emma Larsen')).toBeNull();
   await fireEvent.changeText(screen.getByLabelText('Søk i meldinger'), 'xyzzy');
-  expect(screen.getByText('Ingen treff på «xyzzy»')).toBeTruthy();
+  expect(screen.getByText('Ingen treff')).toBeTruthy();
 });
 
 test('"Merk alle som lest" clears unread, is held for Angre and then sent', async () => {
@@ -20,9 +20,10 @@ test('"Merk alle som lest" clears unread, is held for Angre and then sent', asyn
   try {
     await renderWithProviders(<InnboksScreen />);
     await jest.advanceTimersByTimeAsync(400);
-    expect(screen.getByText(/uleste? meldinge?r? i \d+ samtaler?/)).toBeTruthy();
-    await fireEvent.press(screen.getByText('Merk alle som lest'));
-    expect(screen.getByText('Alt er lest')).toBeTruthy();
+    expect(screen.getByLabelText(/^Uleste, \d+ uleste$/)).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText('Flere valg for meldinger'));
+    await fireEvent.press(await screen.findByText('Merk alle som lest'));
+    expect(screen.getByLabelText('Uleste')).toBeTruthy();
     expect(chatRepository.listConversations({ unreadOnly: true }).length).toBeGreaterThan(0);
     await jest.advanceTimersByTimeAsync(6000);
     await waitFor(() => expect(chatRepository.listConversations({ unreadOnly: true })).toHaveLength(0));
@@ -31,12 +32,12 @@ test('"Merk alle som lest" clears unread, is held for Angre and then sent', asyn
   }
 });
 
-test('"Uleste" with nothing unread shows "Du er à jour!"', async () => {
+test('"Uleste" with nothing unread shows "Alt er lest"', async () => {
   chatRepository.listConversations().forEach((c) => chatRepository.markRead(c.id));
   await renderWithProviders(<InnboksScreen />);
   await waitFor(() => expect(screen.getByText('Emma Larsen')).toBeTruthy());
   await fireEvent.press(screen.getByText('Uleste'));
-  expect(screen.getByText('Du er à jour!')).toBeTruthy();
+  expect(screen.getByText('Alt er lest')).toBeTruthy();
 });
 
 test('a conversation I just wrote in is not unread and shows "Du:"', async () => {

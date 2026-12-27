@@ -1,5 +1,5 @@
 /** Innboks and chat additions (0109): pin, snooze, quick reply, bulk, search, edit, delete, «Send senere», address. */
-import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { apiClient } from '@/api/client';
 import { inbox } from '@mocks/mockInbox';
 import { chatRepository } from '@mocks/data/chatRepository';
@@ -34,7 +34,9 @@ describe('Innboks', () => {
     await renderWithProviders(<InnboksScreen />);
     await waitFor(() => expect(screen.getByText('Emma Larsen')).toBeTruthy());
     expect(screen.queryByText('Andreas')).toBeNull();
-    await fireEvent.press(screen.getByLabelText('Slumrer, 1'));
+    await fireEvent.press(screen.getByLabelText('Flere valg for meldinger'));
+    await fireEvent.press(await screen.findByText('Mapper'));
+    await fireEvent.press(await screen.findByLabelText('Slumrer, 1'));
     expect(await screen.findByText('Andreas')).toBeTruthy();
   });
 
@@ -49,7 +51,8 @@ describe('Innboks', () => {
   test('«Velg» marks several conversations as read at once', async () => {
     await renderWithProviders(<InnboksScreen />);
     await waitFor(() => expect(screen.getByText('Emma Larsen')).toBeTruthy());
-    await fireEvent.press(screen.getByText('Velg'));
+    await fireEvent.press(screen.getByLabelText('Flere valg for meldinger'));
+    await fireEvent.press(await screen.findByText('Velg samtaler'));
     await fireEvent.press(screen.getByLabelText(/^Emma Larsen, /));
     await fireEvent.press(screen.getByLabelText(/^Fjellbygg AS, /));
     expect(screen.getByText('2 valgt')).toBeTruthy();

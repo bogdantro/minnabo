@@ -4,10 +4,19 @@ import { colors, radius, shadow, sizes, text } from '@/theme/theme';
 import { Icon, type IconName } from './Icon';
 
 /** `.group` (design 2027) – white radius-22 card, sh-1; rows are split by a full-width line2 hairline. */
-export function ListGroup({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
+export function ListGroup({
+  children,
+  tone = 'white',
+  style,
+}: {
+  children: ReactNode;
+  /** `page`: the page grey without a shadow, radius 20 – a group inside a white sheet (Meldinger's `.ml-sl`). */
+  tone?: 'white' | 'page';
+  style?: StyleProp<ViewStyle>;
+}) {
   const rows = Children.toArray(children).filter(isValidElement);
   return (
-    <View style={[styles.group, shadow.sh1, style]}>
+    <View style={[styles.group, tone === 'page' ? styles.groupPage : shadow.sh1, style]}>
       {rows.map((row, i) => (
         <View key={row.key ?? i}>
           {i > 0 ? <View style={styles.divider} /> : null}
@@ -137,6 +146,7 @@ export function StatTile({ value, label, style }: { value: string; label: string
 
 const styles = StyleSheet.create({
   group: { backgroundColor: colors.card, borderRadius: radius.l, overflow: 'hidden' },
+  groupPage: { backgroundColor: colors.bg, borderRadius: radius.sheetGroup },
   divider: { position: 'absolute', top: 0, left: 0, right: 0, height: 1, backgroundColor: colors.line2 },
   row: {
     flexDirection: 'row',

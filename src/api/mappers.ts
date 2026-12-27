@@ -217,6 +217,7 @@ export type ConversationRow = {
   /** null when the conversation is about an oppslag (0041) */
   listing: (Pick<ListingRow, 'id' | 'title' | 'type' | 'place'> & {
     owner_id?: string | null;
+    category_slug?: string | null;
     listing_images?: { storage_path: string; ord: number }[] | null;
   }) | null;
   notice_id?: string | null;
@@ -755,6 +756,7 @@ export function toConversation(row: ConversationRow, meId: string, meta?: Conver
           type: row.listing.type,
           place: row.listing.place,
           imageUrl: publicUrl('listing-images', thumb?.storage_path ?? null) ?? undefined,
+          categorySlug: row.listing.category_slug ?? undefined,
         }
       : { id: '', title: row.notice_title ?? 'Oppslag', type: 'TASK_REQUEST', place: row.notice_place ?? '' },
     notice: isNotice ? { id: row.notice_id ?? undefined, title: row.notice_title ?? 'Oppslag' } : undefined,
