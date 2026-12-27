@@ -89,7 +89,7 @@ export function AgreedSumScreen({ year }: { year: number }) {
             <PaymentNote style={styles.mt14} />
           </FadeUp>
 
-          <FadeUp delay={100} style={styles.mt30}>
+          <FadeUp delay={100}>
             <SectionHeader title={t.perPerson} />
             <View style={styles.px}>
               {data.people.length ? (
@@ -207,7 +207,7 @@ const styles = StyleSheet.create({
   rowHead: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   kr: { fontFamily: text.bodySemi.fontFamily, fontSize: 15, color: colors.ink },
   barWrap: { paddingLeft: 44, gap: 8 },
-  overText: { color: colors.warn, fontFamily: text.bodySemi.fontFamily },
+  overText: { color: colors.ink },
   jobs: { paddingLeft: 60, paddingRight: 16, paddingBottom: 10 },
   job: { flexDirection: 'row', justifyContent: 'space-between', gap: 12, paddingVertical: 10, borderTopWidth: 1, borderTopColor: colors.line2 },
   jobTitle: { fontFamily: text.body.fontFamily, fontSize: 14, lineHeight: 19, color: colors.ink },

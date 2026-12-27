@@ -52,25 +52,28 @@ export function YearRecapScreen({ year }: { year: number }) {
   const me = useCurrentUser();
   const { data, isLoading, isError, isFetching, refetch } = useYearRecap(year);
   const first = me.displayName.split(' ')[0] ?? '';
+  // the design's offsets (bars at 54, title row at 66) already include a 54 pt status bar: only a taller
+  // notch pushes them down
+  const shift = Math.max(0, insets.top - 54);
   const close = () => (router.canGoBack() ? router.back() : router.replace('/meg'));
 
   const empty = !!data && data.helped + data.gotHelp === 0;
   const story = !!data && !empty;
 
   const top = (extra?: ReactNode, fg: string = colors.white) => (
-    <View style={[styles.top, { top: insets.top + 12 }]}>
+    <View style={[styles.top, { top: 66 + shift }]}>
       <Text style={[styles.topTitle, { color: fg }]}>{t.title(year)}</Text>
       {extra}
       <IconButton icon="x" variant="ghost" iconColor={fg} accessibilityLabel={t.close} onPress={close} />
     </View>
   );
 
-  if (story) return <Story recap={data} year={year} first={first} top={top} insetTop={insets.top} insetBottom={insets.bottom} />;
+  if (story) return <Story recap={data} year={year} first={first} top={top} insetTop={shift} insetBottom={insets.bottom} />;
 
   return (
     <View style={[styles.stage, { backgroundColor: colors.ink }]}>
       {top()}
-      <View style={[styles.body, { top: insets.top + 130, bottom: insets.bottom + 56 }]}>
+      <View style={[styles.body, { top: shift + 130, bottom: insets.bottom + 56 }]}>
         {isLoading ? (
           <View style={styles.gap16} accessibilityLabel={t.loading} accessibilityState={{ busy: true }}>
             <Skeleton width="55%" height={140} radius={22} style={styles.skDark} />
