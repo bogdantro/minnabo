@@ -250,6 +250,7 @@ export const colors = {
   onInk05: 'rgba(255,255,255,0.05)',
   onInk66: 'rgba(255,255,255,0.66)',
   onInk70: 'rgba(255,255,255,0.7)',
+  jdTrack: '#25305A', // Jobbdag 2027 status steps not reached yet (on the ink card)
   onInk60: 'rgba(255,255,255,0.6)',
   chipOnMap: 'rgba(255,255,255,0.92)',
   zoneLime: 'rgba(184,238,60,0.32)',
@@ -542,6 +543,7 @@ export const shadow = {
   sh3: sh('0 2px 6px rgba(10,23,64,.06), 0 24px 48px -12px rgba(10,23,64,.22)'),
   hairlineTop: sh('0 -1px 0 #E9E9E6'),       // action bar top line
   inputLine: sh('inset 0 0 0 1px #E9E9E6'),  // .inp, .chip, .b-white
+  headOn: sh('inset 0 0 0 2px #0A1740'),     // Sammenlign 2027 picked helper (.hd.on)
   none: { boxShadow: 'none' } as ViewStyle,
 } as const;
 

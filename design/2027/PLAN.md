@@ -38,11 +38,11 @@ Status: ☐ not started · ◐ in progress · ☑ done (tsc + lint + tests green
 | 15 | Profil | `/profil`, `/profil/[id]` | `ProfileScreen` | ☐ |
 | 16 | Partner | `/partner/[id]` | `PartnerScreen` | ☐ |
 | **Tilbud og avtale** |||||
-| 17 | MottatteTilbud | `/tilbud` | `MottatteTilbudScreen` | ☐ |
-| 18 | TilbudDetaljer | `/tilbud/[id]` | `TilbudDetaljScreen` + `TilbudSheets` | ☐ |
-| 19 | Sammenlign | `/tilbud/sammenlign/[listingId]` | `SammenlignTilbudScreen` | ☐ |
-| 20 | Avtale | `/avtale/[id]` | `AvtaleSammendragScreen` | ☐ |
-| 21 | Jobbdag | `/jobbdag/[id]` | `JobbdagScreen` | ☐ |
+| 17 | MottatteTilbud | `/tilbud` | `MottatteTilbudScreen` | ☑ |
+| 18 | TilbudDetaljer | `/tilbud/[id]` | `TilbudDetaljScreen` + `TilbudSheets` | ☑ |
+| 19 | Sammenlign | `/tilbud/sammenlign/[listingId]` | `SammenlignTilbudScreen` | ☑ |
+| 20 | Avtale | `/avtale/[id]` | `AvtaleSammendragScreen` | ☑ |
+| 21 | Jobbdag | `/jobbdag/[id]` | `JobbdagScreen` | ☑ |
 | **Etter jobben** |||||
 | 22 | Fullforing | `/fullfor/[id]` | `CompletionScreen` | ☐ |
 | 23 | Vurdering | `/vurder/[id]` | `ReviewScreen` | ☐ |

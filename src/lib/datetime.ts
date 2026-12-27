@@ -86,6 +86,13 @@ export function dayMonthYear(iso: string): string {
   return `${d.getDate()}. ${MONTHS_SHORT[d.getMonth()]} ${d.getFullYear()}`;
 }
 
+const DAYS_LONG = ['søndag', 'mandag', 'tirsdag', 'onsdag', 'torsdag', 'fredag', 'lørdag'];
+
+/** "søndag" (Avtale 2027: «Jonas hjelper deg søndag kl. 09:00»). */
+export function weekdayLong(iso: string): string {
+  return DAYS_LONG[new Date(iso).getDay()];
+}
+
 /** "Fre 25. sep" */
 export function shortDate(iso: string): string {
   const d = new Date(iso);

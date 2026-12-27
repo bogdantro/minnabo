@@ -687,6 +687,18 @@ export function useProfile(id: string) {
   });
 }
 
+/** Several profiles at once (Mottatte tilbud sorts by rating). Shares the cache with useProfile. */
+export function useProfilesByIds(ids: string[]) {
+  return useQueries({
+    queries: ids.map((id) => ({
+      queryKey: profileKeys.profile(id),
+      queryFn: () => apiClient.getProfile(id),
+      enabled: !!id,
+    })),
+    combine: (results) => Object.fromEntries(ids.map((id, i) => [id, results[i]?.data])),
+  });
+}
+
 /** Whether "Anbefal" is allowed on this profile (a completed avtale together). */
 export function useCanEndorse(profileId: string | undefined) {
   return useQuery({

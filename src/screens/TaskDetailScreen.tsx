@@ -389,7 +389,7 @@ export function TaskDetailScreen({ listing, onBack, showTips = false }: { listin
                 style={styles.flex1}
               />
             ) : null}
-            <Button label={nb.detail.receivedOffers} iconRight="arrow" onPress={() => safePush('/tilbud')} block={false} style={styles.flex115} />
+            <Button label={nb.detail.receivedOffers} iconRight="arrow" onPress={() => safePush(`/tilbud?oppdrag=${listing.id}`)} block={false} style={styles.flex115} />
           </FooterRow>
         ) : sent ? (
           <FadeUp>
