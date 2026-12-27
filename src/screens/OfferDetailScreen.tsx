@@ -1,350 +1,311 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import nb from '@/i18n/nb';
-import { ImageViewer } from '@/components/ImageViewer';
 import { ListingQuestions } from '@/components/ListingQuestions';
-import { ViewsCard } from '@/components/ListingOwnerCards';
 import { ReliableBadge } from '@/components/ReliableBadge';
-import { useIsSaved, useRecordListingView, useStartConversation } from '@/api/queries';
+import { ShareListingSheet } from '@/components/ShareCards';
+import {
+  AreaBlock,
+  CheckList,
+  DetailGallery,
+  DetailNav,
+  DetailTitle,
+  Facts,
+  FoldText,
+  MenuSheet,
+  SafetySheet,
+  SecTitle,
+  StatusStrip,
+  type Fact,
+} from '@/components/listing/DetailParts';
+import { useIsSaved, useListingViewCount, useProfile, useRecordListingView, useReviews } from '@/api/queries';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { useCategoryCatalog } from '@/hooks/useCategories';
 import { categoryArtId, categoryLabel } from '@/domain/categories';
-import { WEEKDAYS, experienceText, freeOn } from '@/domain/offer';
-import type { Listing } from '@/domain/types';
+import { experienceText, freeOn, offerAvailability, weekdaysLabel } from '@/domain/offer';
+import type { Listing, Review } from '@/domain/types';
 import { postedAgo } from '@/lib/datetime';
-import { serverMessage } from '@/lib/errors';
-import { haptics } from '@/lib/haptics';
 import { safePush } from '@/lib/nav';
-import { shareListing } from '@/lib/share';
 import { toast } from '@/lib/toast';
 import { colors, radius, screenPadding, shadow, text } from '@/theme/theme';
 import { listingPrice } from '@/components/OppdragCard';
-import {
-  Avatar,
-  Button,
-  CategoryArt,
-  FadeUp,
-  Icon,
-  IconButton,
-  PaymentNote,
-  Pill,
-  Screen,
-  Stars,
-  StickyFooter,
-  SubHeader,
-  type IconKey,
-} from '@/components/ui';
+import { ActionBar, Avatar, Button, Icon, KeyValueRow, ListGroup, ListRow, NoteBox, PaymentNote, Pill, VerifiedIcon, type IconName } from '@/components/ui';
+
+const o27 = nb.oppf.offer;
+const d = nb.oppf.detail;
+const TOAST_BOTTOM = 120;
+const SAFE_ICONS: IconName[] = ['msg', 'lock', 'users'];
+const REVIEWS_SHOWN = 2;
+const YEAR = 365.25 * 24 * 60 * 60 * 1000;
 
 /**
- * A «Tilbyr hjelp» post (0076): what the nabo can do, when they are usually free, roughly where,
- * and «Spør om hjelp» – a chat where the helper sends the tilbud. The owner sees «Rediger».
+ * TjenesteDetaljer – a «Tilbyr hjelp» post (0076; design/2027/screens/TjenesteDetaljer.dc.html): photos, the
+ * helper with three numbers, four fact tiles, «Om hjelpen» with what they do, the price, two reviews, the public
+ * questions and «Trygt for begge». «Spør om hjelp» starts a chat where the helper sends the tilbud; the owner
+ * gets «Rediger», a youth account a «Kun for voksne» pill.
  */
 export function OfferDetailScreen({ listing, onBack }: { listing: Listing; onBack: () => void }) {
   useCategoryCatalog();
   const me = useCurrentUser();
+  const insets = useSafeAreaInsets();
   const [saved, toggleSaved] = useIsSaved(listing.id);
-  const start = useStartConversation();
   const [today] = useState(() => new Date());
-  const [viewer, setViewer] = useState<number | null>(null);
-  const photos = listing.images.map((img) => img.url);
+  const [shareOpen, setShareOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [safeOpen, setSafeOpen] = useState(false);
   const o = listing.offer;
   const owner = listing.owner;
-  const first = owner.displayName.split(' ')[0];
   const isOwner = !!me.id && owner.id === me.id;
   useRecordListingView(listing.id, !isOwner && !!me.id);
+  const views = useListingViewCount(listing.id, isOwner).data ?? 0;
+  const reviews = (useReviews(owner.id).data ?? []).filter((r) => r.approval !== 'PENDING' && r.approval !== 'REJECTED');
   const cat = categoryArtId(listing.category.slug);
   const price = listingPrice(listing);
-  const place = [listing.location.place, listing.location.municipality].filter((x, i, a) => x && a.indexOf(x) === i).join(', ');
-  const paragraphs = (o?.about ?? '').split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
-  const services = [categoryLabel(cat), ...(o?.services ?? [])].filter((s, i, a) => s && a.indexOf(s) === i);
-  const facts: { icon: IconKey; label: string; value: string }[] = [
-    ...(experienceText(o?.experienceMonths) ? [{ icon: 'award' as const, label: nb.offer.experience, value: experienceText(o?.experienceMonths)! }] : []),
-    ...(o?.equipmentText ? [{ icon: 'brief' as const, label: nb.offer.equipment, value: o.equipmentText }] : []),
-    ...(o?.maxDistanceKm ? [{ icon: 'nav' as const, label: nb.offer.reachLabel, value: nb.offer.reach(o.maxDistanceKm) }] : []),
+  const place = listing.location.place || listing.location.municipality;
+  const services = (o?.services ?? []).filter((s, i, a) => s && a.indexOf(s) === i);
+  const jobs = o?.completedJobs ?? owner.completedTasks ?? 0;
+  const since = owner.memberSinceDate ? Math.floor((today.getTime() - Date.parse(owner.memberSinceDate)) / YEAR) : today.getFullYear() - Number(owner.memberSince || today.getFullYear());
+
+  const facts: Fact[] = [
+    ...(freeOn(listing, today)
+      ? [{ icon: 'cal' as const, label: d.when, value: o27.freeToday, sub: weekdaysLabel(o?.availableWeekdays) ?? undefined }]
+      : offerAvailability(listing)
+        ? [{ icon: 'cal' as const, label: d.when, value: offerAvailability(listing)! }]
+        : []),
+    { icon: 'pin', label: d.area, value: place, sub: o?.maxDistanceKm ? o27.reach(o.maxDistanceKm) : undefined },
+    ...(o?.equipmentText ? [{ icon: 'package' as const, label: o27.equipment, value: o.equipmentText }] : []),
+    ...(experienceText(o?.experienceMonths) ? [{ icon: 'award' as const, label: o27.experience, value: experienceText(o?.experienceMonths)! }] : []),
   ];
 
-  const ask = async () => {
-    try {
-      const conv = await start.mutateAsync(listing.id);
-      haptics.light();
-      safePush(`/chat/${conv.id}`);
-    } catch (e) {
-      toast.error(serverMessage(e, nb.toast.genericError), { bottom: 150 });
-    }
-  };
+  // «Spør om hjelp» goes through «Ny samtale»: the chat is only created with the first message
+  const ask = () => safePush(`/chat/start?listing=${listing.id}`);
   const onSave = () => {
     toggleSaved();
-    if (saved) toast.info(nb.detail.unsavedToast, { icon: 'x', bottom: 150 });
-    else toast.success(nb.detail.savedToast, { icon: 'heart', bottom: 150 });
+    if (saved) toast.info(d.unsaved, { icon: 'x', bottom: TOAST_BOTTOM });
+    else toast.success(d.saved, { icon: 'heart', bottom: TOAST_BOTTOM, action: { label: d.seeSaved, onPress: () => safePush('/lagrede') } });
   };
+  const profile = () => safePush(`/profil/${owner.id}`);
 
   return (
-    <View style={styles.flex}>
-      <Screen
-        scroll
-        spacer="foot"
-        header={
-          <SubHeader
-            title={nb.offer.pill}
-            onBack={onBack}
-            sideWidth={98}
-            right={
-              <View style={styles.headBtns}>
-                <IconButton
-                  icon="heart"
-                  iconSize={18}
-                  iconFilled={saved}
-                  iconColor={saved ? colors.heart : colors.ink}
-                  accessibilityLabel={saved ? nb.detail.unsave : nb.detail.save}
-                  onPress={onSave}
-                />
-                <IconButton icon="share" iconSize={18} accessibilityLabel={nb.detail.share} onPress={() => void shareListing(listing.id, listing.title)} />
-              </View>
-            }
-          />
-        }
-        footer={
-          <StickyFooter>
-            {isOwner ? (
-              <>
-                <Text style={[text.meta, styles.center, styles.mb8]}>{nb.offer.yours}</Text>
-                <Button label={nb.offer.edit} icon="edit" variant="ink" size="lg" onPress={() => safePush(`/legg-ut/tilbyr?rediger=${listing.id}`)} />
-              </>
-            ) : me.isYouth ? null : (
-              <>
-                <Button label={nb.offer.ask(first)} icon="msg" size="lg" loading={start.isPending} onPress={ask} />
-              </>
-            )}
-          </StickyFooter>
-        }
-      >
-        <FadeUp style={styles.px}>
-          <Pressable
-            accessibilityRole={photos.length ? 'imagebutton' : undefined}
-            accessibilityLabel={photos.length ? nb.detail.openImage(1, photos.length) : undefined}
-            disabled={!photos.length}
-            onPress={() => setViewer(0)}
-            style={[styles.hero, shadow.medium]}
-          >
-            <CategoryArt category={cat} uri={photos[0]} width="100%" height={210} radius={28} iconSize={56} />
-            {photos.length > 1 ? (
-              <View style={styles.more}>
-                <Icon name="image" size={14} color={colors.white} />
-                <Text style={styles.moreText}>{photos.length}</Text>
-              </View>
-            ) : null}
-          </Pressable>
-          {photos.length > 1 ? (
-            <View style={styles.thumbs}>
-              {photos.slice(1, 5).map((u, k) => (
-                <Pressable key={u} accessibilityRole="imagebutton" accessibilityLabel={nb.detail.openImage(k + 2, photos.length)} onPress={() => setViewer(k + 1)} style={styles.thumb}>
-                  <CategoryArt category={cat} uri={u} width="100%" height={72} radius={16} />
-                </Pressable>
-              ))}
-            </View>
-          ) : null}
-        </FadeUp>
-
-        <FadeUp delay={80} style={[styles.px, styles.titleBlock]}>
-          <View style={styles.row6}>
-            <Pill label={nb.offer.pill} tone="offer" dot size="lg" />
-            <Pill label={categoryLabel(cat)} tone="neutral" icon={cat} size="lg" />
-            {freeOn(listing, today) ? <Pill label={nb.offer.freeToday} tone="ok" icon="check" size="lg" /> : null}
-          </View>
-          <Text style={text.h1} accessibilityRole="header">
-            {listing.title}
-          </Text>
-          <Text style={text.meta}>{postedAgo(listing.createdAt, today, true)}</Text>
-        </FadeUp>
+    <View style={styles.wrap}>
+      <ScrollView contentContainerStyle={{ paddingBottom: 140 + insets.bottom }} showsVerticalScrollIndicator={false}>
+        <DetailNav
+          onBack={onBack}
+          shareLabel={d.shareOffer}
+          onShare={() => setShareOpen(true)}
+          save={isOwner ? undefined : { saved, label: saved ? d.unsave : d.saveOffer, onPress: onSave }}
+          onMore={() => setMenuOpen(true)}
+        />
+        <DetailGallery listing={listing} label={d.galleryOffer} />
+        <DetailTitle
+          title={listing.title}
+          photos={listing.images.length > 0}
+          tag={{ label: d.offer, tone: 'offer' }}
+          meta={`${categoryLabel(cat)} · ${postedAgo(listing.createdAt, today, true)}`}
+        />
 
         {isOwner ? (
           <View style={[styles.px, styles.mt16]}>
-            <ViewsCard listing={listing} offers={0} />
+            <NoteBox icon="eye">
+              <Text style={styles.noteB}>{`${o27.ownerNoteB(views)} `}</Text>
+              {o27.ownerNote}
+            </NoteBox>
+          </View>
+        ) : me.isYouth ? (
+          <View style={[styles.px, styles.mt16]}>
+            <NoteBox icon="lock">{o27.youthNote}</NoteBox>
           </View>
         ) : null}
 
-        {/* the helper and the price */}
-        <FadeUp delay={120} style={[styles.px, styles.mt16]}>
-          <View style={[styles.card, styles.who, shadow.card]}>
-            <Avatar initials={owner.initials} uri={owner.avatarUrl} seed={owner.id} size={56} />
-            <View style={styles.flex1}>
-              <Text style={[text.label, styles.name]} numberOfLines={1}>
-                {owner.displayName}
-              </Text>
-              {owner.rating?.count ? (
-                <Stars rating={owner.rating.average} count={owner.rating.count} />
-              ) : (
-                <Text style={text.meta}>{nb.offer.by(first)}</Text>
-              )}
-              <ReliableBadge profileId={owner.id} style={styles.mt4} />
-            </View>
-            <View style={styles.priceCol}>
-              {price.label ? <Text style={text.priceLabel}>{price.label}</Text> : null}
-              <Text style={[text.num, styles.price]}>{price.value}</Text>
-            </View>
-          </View>
-          <Button label={nb.offer.seeProfile(first)} variant="text" size="sm" block={false} iconRight="arrow" onPress={() => safePush(`/profil/${owner.id}`)} style={styles.profileLink} />
-        </FadeUp>
-
-        {/* what they can do */}
-        <FadeUp delay={160} style={[styles.px, styles.mt16]}>
-          <Text style={[text.eyebrow, styles.mb10]}>{nb.offer.services}</Text>
-          <View style={styles.wrap}>
-            {services.map((s) => (
-              <View key={s} style={styles.svc}>
-                <Icon name="check" size={14} color={colors.cyanDeep} />
-                <Text style={styles.svcText}>{s}</Text>
-              </View>
-            ))}
-          </View>
-        </FadeUp>
-
-        {/* when */}
-        {o?.availableWeekdays?.length || o?.availabilityText ? (
-          <FadeUp delay={200} style={[styles.px, styles.mt20]}>
-            <View style={[styles.card, styles.pad16, shadow.card]}>
-              <Text style={[text.eyebrow, styles.mb10]}>{nb.offer.days}</Text>
-              <View style={styles.days} accessibilityLabel={`${nb.offer.days}: ${WEEKDAYS.filter((w) => o?.availableWeekdays?.includes(w.i)).map((w) => w.long).join(', ')}`}>
-                {WEEKDAYS.map((w) => {
-                  const on = !!o?.availableWeekdays?.includes(w.i);
-                  const isToday = today.getDay() === w.i;
-                  return (
-                    <View key={w.i} style={[styles.day, on && styles.dayOn, isToday && styles.dayToday]}>
-                      <Text style={[styles.dayText, on && styles.dayTextOn]}>{w.short}</Text>
-                    </View>
-                  );
-                })}
-              </View>
-              {o?.availabilityText ? (
-                <View style={[styles.row6, styles.mt12]}>
-                  <Icon name="clock" size={16} color={colors.mute} />
-                  <Text style={text.body}>{o.availabilityText}</Text>
-                </View>
-              ) : null}
-            </View>
-          </FadeUp>
-        ) : null}
-
-        {/* where + facts */}
-        <FadeUp delay={240} style={[styles.px, styles.mt12]}>
-          <View style={[styles.card, shadow.card]}>
-            <Fact icon="pin" label={nb.offer.approxArea} value={place} first />
-            {facts.map((f) => (
-              <Fact key={f.label + f.value} icon={f.icon} label={f.label} value={f.value} />
-            ))}
-          </View>
-        </FadeUp>
-
-        {paragraphs.length ? (
-          <FadeUp delay={280} style={[styles.px, styles.mt20]}>
-            <Text style={[text.eyebrow, styles.mb10]}>{nb.offer.about}</Text>
-            <View style={styles.gap10}>
-              {paragraphs.map((p) => (
-                <Text key={p.slice(0, 24)} style={[text.body, styles.para]}>
-                  {p}
+        {/* the helper */}
+        <View style={[styles.px, styles.mt22]}>
+          <Pressable
+            accessibilityRole="link"
+            accessibilityLabel={d.seeProfileOf(owner.displayName)}
+            onPress={profile}
+            style={({ pressed }) => [styles.help, shadow.card, pressed && styles.dim]}
+          >
+            <View style={styles.who}>
+              <Avatar initials={owner.initials} uri={owner.avatarUrl} seed={owner.id} size={64} verified />
+              <View style={styles.flex}>
+                <Text style={text.h3} numberOfLines={1}>
+                  {owner.displayName}
                 </Text>
-              ))}
+                <View style={styles.vl}>
+                  <VerifiedIcon size={16} />
+                  <Text style={styles.mute}>{d.vipps}</Text>
+                </View>
+                {owner.youthAge != null ? <Pill label={nb.youth.marker(owner.youthAge)} tone="dark" icon="shield" size="sm" style={styles.start} /> : null}
+              </View>
+              <Icon name="right" size={20} color={colors.mute} />
             </View>
-          </FadeUp>
-        ) : null}
-
-        <View style={[styles.px, styles.mt20]}>
-          <ListingQuestions listing={listing} meId={me.id} isOwner={isOwner} youth={me.isYouth} onContact={ask} />
+            <View style={styles.stats}>
+              <Stat
+                value={owner.rating?.count ? owner.rating.average.toLocaleString('nb-NO', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : '–'}
+                star={!!owner.rating?.count}
+                label={owner.rating?.count ? `${owner.rating.count} ${o27.reviews(owner.rating.count)}` : d.newMember}
+              />
+              <Stat value={String(jobs)} label={o27.jobs} line />
+              <Stat value={o27.years(since)} label={o27.onApp} line />
+            </View>
+          </Pressable>
+          <ReliableBadge profileId={owner.id} style={styles.mt8} />
         </View>
 
-        <FadeUp delay={320} style={[styles.px, styles.mt20, styles.noteGap]}>
-          <PaymentNote />
-        </FadeUp>
-      </Screen>
-      <ImageViewer images={viewer === null ? [] : photos} index={viewer ?? 0} caption={listing.title} subtitle={listing.location.place || listing.location.municipality} onClose={() => setViewer(null)} />
+        <Facts items={facts} style={styles.mt12} />
+
+        {/* about */}
+        {o?.about || services.length ? (
+          <View style={styles.mt30}>
+            <SecTitle title={o27.about} />
+            <View style={[styles.px, styles.gap8]}>
+              {o?.about ? <FoldText testID="offer-about">{o.about.trim()}</FoldText> : null}
+              <CheckList items={services} allLabel={o27.all} />
+            </View>
+          </View>
+        ) : null}
+
+        {/* price */}
+        <View style={styles.mt30}>
+          <SecTitle title={o27.price} />
+          <View style={styles.px}>
+            <ListGroup style={styles.kv}>
+              <KeyValueRow label={price.label || o27.priceRow} value={price.label ? price.value.toLowerCase() : price.value} last />
+            </ListGroup>
+            <PaymentNote style={styles.mt12} />
+          </View>
+        </View>
+
+        {/* reviews */}
+        {reviews.length ? (
+          <View style={styles.mt30}>
+            <SecTitle title={o27.reviewsTitle} action={o27.seeAll(owner.rating?.count ?? reviews.length)} onAction={() => safePush(`/profil/${owner.id}?fane=vurderinger`)} />
+            <View style={styles.px}>
+              <ListGroup>
+                {reviews.slice(0, REVIEWS_SHOWN).map((r) => (
+                  <ReviewRow key={r.id} review={r} />
+                ))}
+              </ListGroup>
+            </View>
+          </View>
+        ) : null}
+
+        <View style={styles.mt30}>
+          <SecTitle title={d.area} />
+          <AreaBlock municipality={listing.location.municipality} place={place} />
+        </View>
+
+        {/* more */}
+        <View style={[styles.px, styles.mt30]}>
+          <ListGroup>
+            <ListingQuestions listing={listing} meId={me.id} isOwner={isOwner} youth={me.isYouth} onContact={ask} />
+            <ListRow icon="shield" title={d.safeTitle} subtitle={d.safeSub} onPress={() => setSafeOpen(true)} />
+          </ListGroup>
+        </View>
+      </ScrollView>
+      <StatusStrip />
+
+      <ActionBar title={price.label ? `${price.label} ${price.value.toLowerCase()}` : price.value} sub={isOwner ? o27.ownerSub : owner.displayName}>
+        {isOwner ? (
+          <Button label={o27.edit} variant="ink" block={false} onPress={() => safePush(`/legg-ut/tilbyr?rediger=${listing.id}`)} />
+        ) : me.isYouth ? (
+          <Pill label={o27.youthPill} icon="lock" tone="neutral" size="lg" />
+        ) : (
+          <Button label={o27.ask} variant="ink" block={false} onPress={ask} testID="ask-help" />
+        )}
+      </ActionBar>
+
+      <ShareListingSheet listing={listing} visible={shareOpen} onClose={() => setShareOpen(false)} />
+      <MenuSheet
+        visible={menuOpen}
+        onClose={() => setMenuOpen(false)}
+        testID="detail-menu"
+        rows={[
+          { icon: 'shield', title: d.menuSafety, chevron: true, onPress: () => safePush('/sikkerhet') },
+          ...(isOwner ? [] : [{ icon: 'flag' as const, title: d.report, danger: true, onPress: () => safePush(`/rapporter?listing=${listing.id}`) }]),
+        ]}
+      />
+      <SafetySheet
+        visible={safeOpen}
+        onClose={() => setSafeOpen(false)}
+        tips={o27.safeTips.map((tip, i) => ({ icon: SAFE_ICONS[i], text: tip }))}
+        onMore={() => {
+          setSafeOpen(false);
+          safePush('/sikkerhet');
+        }}
+      />
     </View>
   );
 }
 
-function Fact({ icon, label, value, first }: { icon: IconKey; label: string; value: string; first?: boolean }) {
+/** One of the three numbers under the helper (`.td-stats`). */
+function Stat({ value, label, star = false, line = false }: { value: string; label: string; star?: boolean; line?: boolean }) {
   return (
-    <View style={[styles.fact, !first && styles.factLine]}>
-      <View style={styles.factIc}>
-        <Icon name={icon} size={16} color={colors.ink2} />
+    <View style={[styles.stat, line && styles.statLine]}>
+      <View style={styles.statV}>
+        <Text style={styles.statB}>{value}</Text>
+        {star ? <Icon name="star" size={15} color={colors.ink} filled /> : null}
       </View>
-      <View style={styles.flex1}>
-        <Text style={text.meta}>{label}</Text>
-        <Text style={[text.label, styles.factValue]}>{value}</Text>
+      <Text style={styles.statL}>{label}</Text>
+    </View>
+  );
+}
+
+function ReviewRow({ review }: { review: Review }) {
+  const from = useProfile(review.fromProfileId).data;
+  const when = new Date(review.createdAt).toLocaleDateString('nb-NO', { month: 'long', year: 'numeric' });
+  return (
+    <View style={styles.rev}>
+      <View style={styles.rh}>
+        <Avatar initials={from?.initials ?? 'N'} uri={from?.avatarUrl} seed={review.fromProfileId} size={40} />
+        <View style={styles.flex}>
+          <Text style={text.title} numberOfLines={1}>
+            {from?.displayName ?? nb.questions.neighbour}
+          </Text>
+          <Text style={styles.cap}>{when.charAt(0).toUpperCase() + when.slice(1)}</Text>
+        </View>
+        <View style={styles.statV} accessibilityLabel={`${review.rating} av 5 stjerner`}>
+          <Icon name="star" size={14} color={colors.ink} filled />
+          <Text style={text.bodySemi}>{review.rating}</Text>
+        </View>
       </View>
+      {review.comment ? (
+        <Text style={styles.rt} numberOfLines={2}>
+          {review.comment}
+        </Text>
+      ) : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  mt4: { marginTop: 4 },
-  // a little air between the payment note and the sticky button bar
-  noteGap: { marginBottom: 14 },
-  flex: { flex: 1 },
-  flex1: { flex: 1, minWidth: 0, gap: 3 },
+  wrap: { flex: 1, backgroundColor: colors.bg },
   px: { paddingHorizontal: screenPadding },
-  center: { textAlign: 'center' },
+  flex: { flex: 1, minWidth: 0 },
+  start: { alignSelf: 'flex-start', marginTop: 4 },
+  dim: { opacity: 0.8 },
+  gap8: { gap: 8 },
   mt8: { marginTop: 8 },
-  mb8: { marginBottom: 8 },
-  mb10: { marginBottom: 10 },
   mt12: { marginTop: 12 },
   mt16: { marginTop: 16 },
-  mt20: { marginTop: 20 },
-  gap10: { gap: 10 },
-  pad16: { padding: 16 },
-  row6: { flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' },
-  headBtns: { flexDirection: 'row', gap: 6 },
-  hero: { borderRadius: 28, overflow: 'hidden', marginTop: 4 },
-  more: {
-    position: 'absolute',
-    right: 12,
-    bottom: 12,
-    height: 32,
-    paddingHorizontal: 11,
-    borderRadius: radius.pill,
-    backgroundColor: colors.scrim,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  moreText: { fontFamily: text.label.fontFamily, fontSize: 13, color: colors.white },
-  thumbs: { flexDirection: 'row', gap: 8, marginTop: 8 },
-  thumb: { flex: 1, minHeight: 44 },
-  titleBlock: { gap: 8, marginTop: 18 },
-  card: { borderRadius: radius.card, backgroundColor: colors.white },
-  who: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14 },
-  name: { fontSize: 16 },
-  priceCol: { alignItems: 'flex-end', gap: 2 },
-  price: { fontSize: 20 },
-  profileLink: { alignSelf: 'flex-start', marginTop: 4 },
-  wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  svc: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    minHeight: 34,
-    paddingHorizontal: 12,
-    borderRadius: radius.pill,
-    backgroundColor: colors.cyanTint,
-  },
-  svcText: { ...text.chip, color: colors.cyanDeep },
-  days: { flexDirection: 'row', gap: 6 },
-  day: {
-    flex: 1,
-    height: 44,
-    borderRadius: 14,
-    backgroundColor: colors.bg,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1.5,
-    borderColor: colors.bg,
-  },
-  dayOn: { backgroundColor: colors.cyanTint, borderColor: colors.cyanTint },
-  dayToday: { borderColor: colors.ink },
-  dayText: { ...text.meta, fontSize: 12.5 },
-  dayTextOn: { ...text.label, fontSize: 12.5, color: colors.cyanDeep },
-  fact: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 12 },
-  factLine: { borderTopWidth: 1, borderTopColor: colors.line2 },
-  factIc: { width: 34, height: 34, borderRadius: 17, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center' },
-  factValue: { fontSize: 14.5 },
-  para: { fontSize: 15, lineHeight: 23, color: colors.ink2 },
+  mt22: { marginTop: 22 },
+  mt30: { marginTop: 30 },
+  noteB: { fontFamily: text.bodySemi.fontFamily, color: colors.ink },
+  mute: { ...text.tSmall, color: colors.mute },
+  cap: { ...text.cap, color: colors.mute },
+  // `.card.td-help`
+  help: { backgroundColor: colors.card, borderRadius: radius.card, padding: 20 },
+  who: { flexDirection: 'row', alignItems: 'center', gap: 16 },
+  vl: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 5 },
+  stats: { flexDirection: 'row', marginTop: 18, paddingTop: 16, borderTopWidth: 1, borderTopColor: colors.line2 },
+  stat: { flex: 1, alignItems: 'center', gap: 4 },
+  statLine: { borderLeftWidth: 1, borderLeftColor: colors.line2 },
+  statV: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  statB: text.statSm,
+  statL: { ...text.cap, color: colors.mute, textAlign: 'center' },
+  kv: { paddingHorizontal: 18, paddingVertical: 2 },
+  rev: { padding: 16 },
+  rh: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  rt: { ...text.body, color: colors.ink2, marginTop: 10 },
 });

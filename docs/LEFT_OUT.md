@@ -222,6 +222,9 @@ Legend: 🔴 blocks real use · 🟠 design element hidden until data exists · 
 | Oppdragsdetaljer (2027) | «Hvorfor?» in «Pause fra å gi tilbud» explains the pause in the sheet instead of opening Uteblitt | Uteblitt opens one report, and the pause sheet doesn't know which one | – |
 | Oppdragsdetaljer (2027) | «Ledig igjen» shows only to a nabo whose tilbud was asked «Gjelder den fortsatt?» (0074); a nabo who never offered sees the oppdrag as open, with the haste tag | The page can't see someone else's cancelled avtale | – |
 | Oppdragsdetaljer (2027) | The owner's verification list, «Medlem siden» and the anonymous «N naboer har gitt tilbud» card are gone: the verified tick on the avatar, «Svarer vanligvis innen …» and the «Tilbud» fact tile carry it. The dugnad/recurring pills sit next to the tag; intake answers, «Oppmøte», «Hjemme» and equipment are the checklist under «Om oppdraget» | The 2027 page draws one poster row and four fact tiles | – |
+| TjenesteDetaljer (2027) | The weekday grid is gone: the «Når» tile says «Ledig i dag» or the days in short («Tir, tor, lør, søn»), and the price is one «Fra / 500 kr» row | The 2027 page shows those facts as tiles and one price row | – |
+| TjenesteDetaljer (2027) | «Spør om hjelp» opens Ny samtale (`/chat/start`) instead of creating a chat at once; the old «N naboer har sett» card is a one-line note for the owner | As designed; the chat is still created on the first message | – |
+| StartSamtale (2027) | The helper's «Svarer vanligvis innen …» line shows only when the reply-time stat exists; the prototype's scripted typing and reply are not faked | No fake activity in a real chat | – |
 | Del oppdraget (2027) | «Del lenken» (the phone's own share sheet) is kept under «Kopier lenke»; «Del som bilde» is phone only (no picture sharing in a browser) | Some apps want a link from the share sheet | – |
 
 ---
