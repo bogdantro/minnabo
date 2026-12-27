@@ -72,7 +72,7 @@ test('the owner sees how many saw it, «Rediger» and «Se tilbud» – never «
   expect(screen.queryByTestId('give-offer')).toBeNull();
   expect(screen.queryByTestId('detail-save')).toBeNull();
   await fireEvent.press(screen.getByText('Se tilbud'));
-  expect(router.push).toHaveBeenCalledWith('/tilbud');
+  expect(router.push).toHaveBeenCalledWith('/tilbud?oppdrag=l-male-gjerdet');
   await fireEvent.press(screen.getByLabelText('Flere valg'));
   expect(screen.queryByText('Rapporter oppføringen')).toBeNull();
 });
