@@ -263,6 +263,17 @@ test('Bedrift: a rejection shows the reason and "Send inn på nytt"', async () =
   businessStore._reset();
 });
 
+test('the partner page keeps «Spør fagfolk» in a sheet: sending waits for a real question', async () => {
+  const partner = (await apiClient.listPartners()).find((p) => p.featured)!;
+  await renderWithProviders(<PartnerScreen partnerId={partner.id} />);
+  await fireEvent.press(await screen.findByText('Spør fagfolk', {}, WAIT));
+  expect(await screen.findByText('Spørsmål og svar kan alle lese.')).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Send spørsmålet' })).toBeDisabled();
+  await fireEvent.changeText(screen.getByLabelText('Ditt spørsmål'), 'Når bør jeg klippe rosene?');
+  expect(screen.getByRole('button', { name: 'Send spørsmålet' })).not.toBeDisabled();
+  expect(screen.getByText('Støtter nabolaget')).toBeTruthy();
+});
+
 test('only hovedpartnere have a page: a støttespiller opened by direct link shows no website link', async () => {
   const supporter = (await apiClient.listPartners()).find((p) => !p.featured && !p.localHero)!;
   expect(supporter).toBeTruthy();
@@ -317,10 +328,10 @@ test('thanking a partner raises the count and can only be done once', async () =
   const main = (await apiClient.listPartners()).find((p) => p.featured)!;
   extras.partnerThanks = { [main.id]: { count: 46, mine: false } };
   await renderWithProviders(<PartnerScreen partnerId={main.id} />);
-  await fireEvent.press(await screen.findByText('Takk for støtten', {}, WAIT));
+  await fireEvent.press(await screen.findByText('Takk', {}, WAIT));
   expect(await screen.findByText('47 naboer har takket', {}, WAIT)).toBeTruthy();
-  expect(await screen.findByText('Du har takket', {}, WAIT)).toBeTruthy();
-  expect(screen.queryByText('Takk for støtten')).toBeNull();
+  expect(await screen.findByText('Takket', {}, WAIT)).toBeTruthy();
+  expect(screen.queryByText('Takk')).toBeNull();
   // a second call from the same person does not count again
   expect(await apiClient.thankPartner(main.id)).toBe(47);
 });
@@ -328,9 +339,10 @@ test('thanking a partner raises the count and can only be done once', async () =
 test('nobody has thanked yet: no count is shown, and the first thank reads "1 nabo har takket"', async () => {
   const main = (await apiClient.listPartners()).find((p) => p.featured)!;
   await renderWithProviders(<PartnerScreen partnerId={main.id} />);
-  await screen.findByText('Takk for støtten', {}, WAIT);
+  await screen.findByText('Takk', {}, WAIT);
   expect(screen.queryByText(/har takket/)).toBeNull();
-  await fireEvent.press(screen.getByText('Takk for støtten'));
+  expect(screen.getByText('Bli den første som takker')).toBeTruthy();
+  await fireEvent.press(screen.getByText('Takk'));
   expect(await screen.findByText('1 nabo har takket', {}, WAIT)).toBeTruthy();
 });
 
@@ -351,7 +363,7 @@ test('a hovedpartner page lists their prices, with the note that MinNabo has not
   expect(await screen.findByText('Priser', {}, WAIT)).toBeTruthy();
   expect(screen.getByText('Herreklipp')).toBeTruthy();
   expect(screen.getByText('fra 650 kr')).toBeTruthy();
-  expect(screen.getByText(`Prisene er satt av ${main.name}. MinNabo håndterer ikke betaling.`)).toBeTruthy();
+  expect(screen.getByText(/Pris og betaling avtales direkte mellom dere. MinNabo håndterer ikke betaling./)).toBeTruthy();
 });
 
 test('a hovedpartner without prices shows no «Priser» section', async () => {
