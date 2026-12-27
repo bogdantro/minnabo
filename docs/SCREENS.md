@@ -136,10 +136,10 @@ Youth permission rules (backend must enforce, UI only reflects):
 
 | Design file | Screen | Must work |
 |---|---|---|
-| `MottatteTilbud.dc.html` | ✅ Mottatte tilbud | Segmented Alle / Nye / Besvart, grouped by own oppdrag, status pills, "Sammenlign" → Sammenlign, rows → TilbudDetaljer |
-| `TilbudDetaljer.dc.html` | ✅ Tilbudsdetaljer | Godta → [S] agreement summary + required checkbox → success (confetti) → Avtale / Chat. Avslå → [S] reasons → status + [T] Angre. Be om endring → [S]. "Vis som avsender" demo → Trekk tilbudet. *(Add youth-account marker when offer is from a youth.)* |
-| `Sammenlign.dc.html` | ✅ Sammenlign | Columns, animated price bars, "Lavest pris" / "Best vurdert", sort, select column → "Gå videre med …" |
-| `Avtale.dc.html` | ✅ Avtalesammendrag | Frozen agreement, stamp + timestamp, countdown, parties, timeline, Legg i kalender [T], Chat, Jobbdag, Avlys [D] |
+| `MottatteTilbud.dc.html` | ✅ Mottatte tilbud (2027) | One oppdrag at a time with Bytt oppdrag, pick up to 3 → «Sammenlign N», sort sheet with Alle / Nye / Besvart, Avsluttede toggle, «…» menu (Bytt oppdrag, Rediger, Få flere tilbud, Slik fungerer tilbud), rows → TilbudDetaljer |
+| `TilbudDetaljer.dc.html` | ✅ Tilbudsdetaljer | Godta → [S] agreement summary + required checkbox → «Avtalen er inngått» → Avtale / Chat (2027: no confetti; Be om endring, Historikk, Rapporter in «…»). Avslå → [S] reasons → status + [T] Angre. Be om endring → [S]. "Vis som avsender" demo → Trekk tilbudet. *(Add youth-account marker when offer is from a youth.)* |
+| `Sammenlign.dc.html` | ✅ Sammenlign (2027) | 3 heads with radio, table Pris / Tidspunkt / Vurdering / Fullførte jobber / Møter opp with «Best» ticks, Flere detaljer sheet, sort sheet, «Godta X» → Godta sheet → Avtalen er inngått |
+| `Avtale.dc.html` | ✅ Avtale (2027) | Calm confirmation (klar / gjort / avlyst), one summary card (tid, sted, motpart, fast avtale, pris), quick actions Kalender / Trygg kontakt / Mer (finished: Be igjen / Bilder / Mer), Jobbdagen row, «Mer» sheet (nytt tidspunkt, fast avtale, PDF, hjelp, Avlys [D]), Del med trygg kontakt [S] via SMS, Åpne chat / Gi vurdering / Se andre tilbud |
 | `MineAvtaler.dc.html` | ✅ Mine avtaler | Kommende / Fullført, week strip with dots, role pills ("Du hjelper" / "Du får hjelp"), empty day |
 
 ## 5 · Innboks, chat, job day
@@ -148,7 +148,7 @@ Youth permission rules (backend must enforce, UI only reflects):
 |---|---|---|
 | `Innboks.dc.html` | ✅ Innboks (tab) | Search filters live, Alle / Uleste, status tags, unread counts, "Merk alle som lest", empty state. Addition (not in the design, asked for): a tick before my own last message – one = sendt, two = levert, two in cyan = lest |
 | `Chat.dc.html` | ✅ Chat | Header menu [S] (profil, oppføring, mute, rapporter, blokker [D]). Pinned listing (collapsible) + pinned message. Inline OfferCard: Godta [D] → accepted state + system message + banner → Avtale / Jobbdag; Avslå + Angre. Tap bubble → reactions. Quick replies. Attach [S] (Bilde, Kamera, Foreslå tid; Send tilbud only for the helper). Foreslå tid [S] → time card with Passer / Foreslå annen. Send → Sendt → Levert → Lest, typing, reply |
-| `Jobbdag.dc.html` | ✅ Jobbdag | Live timer start/pause/stop. Tabs Sjekkliste (toggle, progress ring, add) / Materialer (kr, who pays, sum, add [S]) / Bilder (before/after with drag slider). "Marker som ferdig" → Fullforing |
+| `Jobbdag.dc.html` | ✅ Jobbdag (2027) | Ink status card Avtalt → På vei → Framme → Ferdig with «Jeg kommer / Jeg er på vei / Jeg er framme» for the helper, «Ikke bekreftet ennå» note for the owner, motpart card + quick replies, folded Sjekkliste (who-button beside each task, Fra oppdraget, add), Trygg tur [S] (112, Kom ikke hjelperen?), Verktøy [S] Tid / Materialer / Bilder. «Marker som ferdig» → Fullforing |
 | `Fullforing.dc.html` | ✅ Fullføring | Two-party confirm, animation + confetti, → Vurdering; "Noe er ikke i orden?" [S] |
 | `Vurdering.dc.html` | ✅ Vurdering | 5 stars with labels, tags multi-select, comment counter, recommend Ja/Nei, submit disabled until stars, success + preview |
 

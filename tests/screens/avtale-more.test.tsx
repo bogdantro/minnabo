@@ -28,7 +28,8 @@ test('Foreslå nytt tidspunkt sends a proposal that waits for the other person',
   await screen.findByText('Avtalen er klar');
   const before = chatRepository.getAgreement(ID)?.scheduledText;
 
-  await fireEvent.press(screen.getByText('Foreslå nytt tidspunkt'));
+  await fireEvent.press(screen.getAllByLabelText('Flere valg')[0]);
+  await fireEvent.press(await screen.findByText('Foreslå nytt tidspunkt'));
   // the first day in the sheet is tomorrow
   const day = (await screen.findAllByLabelText(/^(man|tir|ons|tor|fre|lør|søn)\S* \d/i))[0];
   await fireEvent.press(day);
@@ -41,7 +42,7 @@ test('Foreslå nytt tidspunkt sends a proposal that waits for the other person',
   expect(extras.time[0].scheduledText).toMatch(/kl\. 10:00$/);
   // nothing changes until the other person answers
   expect(chatRepository.getAgreement(ID)?.scheduledText).toBe(before);
-  expect(await screen.findByText('Du har foreslått nytt tidspunkt')).toBeTruthy();
+  expect(await screen.findByText(/^Du foreslo /)).toBeTruthy();
   expect(screen.getByText('Trekk forslaget')).toBeTruthy();
 });
 
@@ -50,13 +51,13 @@ test('I can withdraw my own proposal', async () => {
   await renderWithProviders(<AvtaleSammendragScreen proposalId={ID} />);
   await fireEvent.press(await screen.findByText('Trekk forslaget'));
   await waitFor(() => expect(extras.time[0].status).toBe('WITHDRAWN'));
-  await waitFor(() => expect(screen.queryByText('Du har foreslått nytt tidspunkt')).toBeNull());
+  await waitFor(() => expect(screen.queryByText(/^Du foreslo /)).toBeNull());
 });
 
 test('accepting the proposal from the other person moves the avtale', async () => {
   pending(chatRepository.getProposal(ID)!.fromProfileId, 14, 'fre 9. okt kl. 14:00');
   await renderWithProviders(<AvtaleSammendragScreen proposalId={ID} />);
-  expect(await screen.findByText(/foreslår nytt tidspunkt/)).toBeTruthy();
+  expect(await screen.findByText('Martin foreslår fre 9. okt kl. 14:00')).toBeTruthy();
   await fireEvent.press(screen.getByText('Godta'));
   await waitFor(() => expect(extras.time[0].status).toBe('ACCEPTED'));
   expect(chatRepository.getAgreement(ID)?.scheduledText).toBe('fre 9. okt kl. 14:00');
@@ -72,26 +73,21 @@ test('"Passer ikke" leaves the avtale as it was', async () => {
   expect(chatRepository.getAgreement(ID)?.scheduledText).toBe(before);
 });
 
-test('Be om hjelp igjen is not offered while the job is still open', async () => {
+test('Be igjen is not offered while the job is still open', async () => {
   await renderWithProviders(<AvtaleSammendragScreen proposalId={ID} />);
   await screen.findByText('Avtalen er klar');
-  expect(screen.queryByText('Be om hjelp igjen')).toBeNull();
+  expect(screen.queryByText('Be igjen')).toBeNull();
 });
 
-test('Be om hjelp igjen on a finished job sends the oppdrag to the same helper', async () => {
+test('Be igjen on a finished job sends the oppdrag to the same helper', async () => {
   repositories.listings.setStatus(chatRepository.getProposal(ID)!.listingId, 'COMPLETED');
   await renderWithProviders(<AvtaleSammendragScreen proposalId={ID} />);
-  await fireEvent.press(await screen.findByText('Be om hjelp igjen'));
+  await fireEvent.press(await screen.findByText('Be igjen'));
+  expect(await screen.findByText('Be Martin igjen')).toBeTruthy();
   await fireEvent.changeText(await screen.findByLabelText('Når passer det?'), 'Neste lørdag');
-  await fireEvent.press(screen.getByText('Send forespørsel'));
+  await fireEvent.press(screen.getByText('Send til Martin'));
   await waitFor(() => expect(extras.again).toEqual([{ proposalId: ID, when: 'Neste lørdag', note: undefined }]));
   await waitFor(() => expect(router.push).toHaveBeenCalledWith('/oppdrag/again-1'));
   // a finished job can't be moved
   expect(screen.queryByText('Foreslå nytt tidspunkt')).toBeNull();
-});
-
-test('the progress step names grow only a little with large text, so «Jobbdag» is not split («Jobbda / g», 2026-11-18)', async () => {
-  await renderWithProviders(<AvtaleSammendragScreen proposalId={ID} />);
-  const label = await screen.findByText('Jobbdag');
-  expect(label.props.maxFontSizeMultiplier).toBeLessThanOrEqual(1.15);
 });

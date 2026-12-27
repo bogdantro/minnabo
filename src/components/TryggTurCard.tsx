@@ -29,7 +29,7 @@ const namesOf = (cs: { name: string }[]) => {
 const hhmm = (d: Date) => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 
 /** Three end-time choices: 2, 4 and 6 hours after the next full hour. */
-function endOptions(now: Date): Date[] {
+export function endOptions(now: Date): Date[] {
   const base = new Date(now);
   base.setMinutes(0, 0, 0);
   base.setHours(base.getHours() + 1);
@@ -37,7 +37,7 @@ function endOptions(now: Date): Date[] {
 }
 
 /** Opens the SMS app with the message pre-filled to the trusted contacts. */
-async function openSms(contacts: TrustedContact[], body: string): Promise<void> {
+export async function openSms(contacts: TrustedContact[], body: string): Promise<void> {
   const to = contacts.map((c) => c.phone.replace(/\s/g, '')).join(',');
   const sep = Platform.OS === 'ios' ? '&' : '?';
   try {

@@ -1,444 +1,399 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useMemo, useState } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { useQueries } from '@tanstack/react-query';
-import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 import type { Proposal, PublicProfile } from '@/domain/types';
-import { categoryArtId } from '@/domain/categories';
-import { formatPrice } from '@/domain/price';
+import { formatPrice, groupThousands } from '@/domain/price';
+import { budgetKr } from '@/domain/newHelper';
+import { isExpiredProposal, isTakenListing } from '@/domain/editing';
 import nb from '@/i18n/nb';
-import { apiClient } from '@/api/client';
-import { profileKeys, useListing, useProposalsForListing, useReliability, useReplyMinutes } from '@/api/queries';
-import { replyTime } from '@/lib/datetime';
+import { useListing, useProfilesByIds, useProposalsForListing, useReliability, useReplyMinutes, useRespondToProposal } from '@/api/queries';
+import { useCurrentUser } from '@/hooks/useCurrentUser';
+import { formatTime, replyTime, shortDate } from '@/lib/datetime';
 import { agreedDate } from '@/lib/deviceCalendar';
+import { haptics } from '@/lib/haptics';
+import { serverMessage } from '@/lib/errors';
 import { safePush } from '@/lib/nav';
-import { colors, fonts, motion, radius, screenPadding, shadow, text } from '@/theme/theme';
+import { toast } from '@/lib/toast';
+import { colors, fonts, radius, screenPadding, shadow, sizes, text } from '@/theme/theme';
+import { AcceptedOverlay, GodtaSheet, type AgreementSummary } from '@/components/TilbudSheets';
 import {
+  ActionBar,
   Avatar,
   Button,
-  CategoryArt,
+  Card,
   ErrorState,
-  FadeUp,
   Icon,
   IconButton,
-  ListingListSkeleton,
+  OptionCard,
   PaymentNote,
-  Pill,
   Radio,
-  ScaleIn,
   Screen,
-  Segmented,
-  SlideIn,
-  StickyFooter,
+  Sheet,
+  Skeleton,
   SubHeader,
 } from '@/components/ui';
 
 type Sort = 'pris' | 'vurdering' | 'dato';
-type Row = { p: Proposal; from?: PublicProfile; kr: number };
-const COL_W = 164;
-const kr = (n: number) => formatPrice({ amountMinor: n * 100, currency: 'NOK' });
-const OPEN = ['SENT', 'REVISION_PENDING', 'ACCEPTED'];
+const SORTS: Sort[] = ['pris', 'vurdering', 'dato'];
+/** The grid has room for three columns on a phone (`.sm-grid.n3`). */
+const MAX_COLS = 3;
+/** «Møter opp» this high counts as the best (design: ≥ 99 %). */
+const SHOWS_UP_BEST = 99;
+/** Fewer completed jobs than this reads «Ny her». */
+const NEW_HERE_BELOW = 3;
+const OPEN = ['SENT', 'REVISION_PENDING'];
 
-/** Sammenlign tilbud (design/screens/Sammenlign.dc.html). */
-export function SammenlignTilbudScreen({ listingId }: { listingId: string }) {
+type Col = { p: Proposal; from?: PublicProfile; kr: number; first: string };
+
+/** Sort key for «Tidligst»: the offered time, tilbud without a day last. */
+const whenKey = (p: Proposal) => agreedDate(p)?.getTime() ?? Number.MAX_SAFE_INTEGER;
+/** 'søn 27. des' + 'kl. 09:00' from the real timestamp, else the free text as it was typed. */
+function whenParts(p: Proposal): [string, string | undefined] {
+  if (p.scheduledAt) return [shortDate(p.scheduledAt), `kl. ${formatTime(p.scheduledAt)}`];
+  const [day, time] = (p.scheduledText ?? '–').split(/ (?=kl\. )/);
+  return [day, time];
+}
+
+/**
+ * Sammenlign (design/2027/screens/Sammenlign.dc.html): two or three tilbud side by side – price, time,
+ * rating, jobs and «Møter opp», the best of each ticked. Pick a neighbour and «Godta» right here.
+ * `picked`: the tilbud ticked on Mottatte tilbud (otherwise the first three open ones).
+ */
+export function SammenlignTilbudScreen({ listingId, picked }: { listingId: string; picked?: string[] }) {
   const router = useRouter();
+  const me = useCurrentUser();
   const { data: listing } = useListing(listingId);
   const { data, isLoading, isError, isFetching, refetch } = useProposalsForListing(listingId);
   const [sort, setSort] = useState<Sort>('pris');
   const [sel, setSel] = useState<string | null>(null);
-  const [round, setRound] = useState(0);
+  const [sheet, setSheet] = useState<'sort' | 'more' | 'godta' | null>(null);
+  const [success, setSuccess] = useState(false);
+  const t = nb.tb27.sm;
 
-  const proposals = useMemo(() => (data ?? []).filter((p) => OPEN.includes(p.status)), [data]);
-  const profiles = useQueries({
-    queries: proposals.map((p) => ({
-      queryKey: profileKeys.profile(p.fromProfileId),
-      queryFn: () => apiClient.getProfile(p.fromProfileId),
-    })),
+  const proposals = useMemo(() => {
+    const open = (data ?? []).filter((p) => OPEN.includes(p.status) && !isExpiredProposal(p));
+    const chosen = picked?.length ? open.filter((p) => picked.includes(p.id)) : [];
+    return (chosen.length >= 2 ? chosen : open).slice(0, MAX_COLS);
+  }, [data, picked]);
+  const profiles = useProfilesByIds(useMemo(() => proposals.map((p) => p.fromProfileId), [proposals]));
+  const cols: Col[] = proposals.map((p) => {
+    const from = profiles[p.fromProfileId];
+    return { p, from, kr: Math.round(p.price.amountMinor / 100), first: (from?.displayName ?? '').split(' ')[0] };
   });
-  const rows: Row[] = proposals.map((p, i) => ({ p, from: profiles[i]?.data, kr: Math.round(p.price.amountMinor / 100) }));
-  const sorted = [...rows].sort((a, b) => {
+  const sorted = [...cols].sort((a, b) => {
     if (sort === 'vurdering') return (b.from?.rating?.average ?? 0) - (a.from?.rating?.average ?? 0);
     if (sort === 'dato') return whenKey(a.p) - whenKey(b.p);
     return a.kr - b.kr;
   });
-  const prices = rows.map((r) => r.kr);
-  const minP = Math.min(...prices);
-  const maxP = Math.max(...prices);
-  const ratings = rows.map((r) => r.from?.rating?.average ?? 0);
-  const bestR = Math.max(...ratings);
-  const budget = listing?.price && listing.priceMode !== 'BY_AGREEMENT' ? Math.round(listing.price.amountMinor / 100) : null;
-  const selRow = rows.find((r) => r.p.id === sel);
-  const cat = categoryArtId(listing?.category.slug ?? 'annet');
+  const selCol = cols.find((c) => c.p.id === sel);
+  const respond = useRespondToProposal(selCol?.p.conversationId ?? '');
+  const taken = !!listing && isTakenListing(listing.status);
+  const place = listing?.location.place || listing?.location.municipality;
 
   const header = (
-    <SubHeader title={nb.sammenlign.title} onBack={() => (router.canGoBack() ? router.back() : router.replace('/tilbud'))} />
+    <SubHeader
+      title={t.title}
+      subtitle={listing?.title}
+      onBack={() => (router.canGoBack() ? router.back() : router.replace(`/tilbud?oppdrag=${listingId}`))}
+      right={cols.length ? <IconButton icon="sliders" variant="ghost" accessibilityLabel={t.sortAria(t.sorts[sort])} onPress={() => setSheet('sort')} /> : undefined}
+    />
   );
 
-  if (isLoading || isError || rows.length === 0) {
+  if (isLoading || isError || cols.length === 0 || taken) {
     return (
       <Screen header={header}>
         {isLoading ? (
-          <ListingListSkeleton count={3} />
+          <View style={[styles.px, styles.skel]}>
+            <Skeleton height={130} radius={radius.card} />
+            <Skeleton height={380} radius={radius.card} />
+          </View>
         ) : isError ? (
           <View style={styles.errorBox}>
             <ErrorState onRetry={() => void refetch()} retrying={isFetching} />
           </View>
         ) : (
           <View style={styles.errorBox}>
-            <ErrorState title={nb.sammenlign.empty} onRetry={() => void refetch()} />
+            <ErrorState title={t.empty} onRetry={() => void refetch()} />
           </View>
         )}
       </Screen>
     );
   }
 
-  // Price track: from a bit under the cheapest to a bit over the dearest (incl. budget).
-  const lo = Math.min(minP, budget ?? minP);
-  const hi = Math.max(maxP, budget ?? maxP);
-  const pad = Math.max((hi - lo) * 0.18, 50);
-  const pos = (v: number) => (v - (lo - pad)) / (hi + pad - (lo - pad));
+  const minP = Math.min(...cols.map((c) => c.kr));
+  const maxP = Math.max(...cols.map((c) => c.kr));
+  const rated = cols.filter((c) => c.from?.rating?.count);
+  const bestR = rated.length ? Math.max(...rated.map((c) => c.from!.rating!.average)) : null;
+  const minWhen = Math.min(...cols.map((c) => whenKey(c.p)));
+  const maxJobs = Math.max(...cols.map((c) => c.from?.completedTasks ?? 0));
+  const budget = listing ? budgetKr(listing) : null;
+
+  const summary: AgreementSummary | null = selCol
+    ? { task: listing?.title ?? '', helper: '', price: formatPrice(selCol.p.price), when: selCol.p.scheduledText ?? whenParts(selCol.p).filter(Boolean).join(' '), place, caveats: selCol.p.caveats }
+    : null;
+
+  const accept = async () => {
+    if (!selCol) return false;
+    try {
+      await respond.mutateAsync({ proposalId: selCol.p.id, event: 'ACCEPT', actor: 'RECIPIENT' });
+      haptics.success();
+      setSheet(null);
+      setSuccess(true);
+      return true;
+    } catch (e) {
+      // the database's own reason (a review owed, the oppdrag already taken …)
+      toast.error(serverMessage(e, nb.toast.genericError));
+      return false;
+    }
+  };
 
   return (
     <View style={styles.flex}>
-      <Screen scroll header={header}>
-        {/* context + price range */}
-        <FadeUp delay={50} style={[styles.px, styles.mt6]}>
-          <View style={[styles.card, styles.ctxCard, shadow.card]}>
-            <View style={styles.row12}>
-              <CategoryArt category={cat} uri={listing?.images[0]?.url} width={48} height={48} radius={15} iconSize={22} />
-              <View style={styles.ctxText}>
-                <Pill label={nb.sammenlign.needHelp} tone="need" dot size="sm" style={styles.selfStart} />
-                <Text style={[text.label, styles.f155]} numberOfLines={1}>
-                  {listing?.title ?? ''}
-                </Text>
-              </View>
-              <Pill label={nb.sammenlign.count(rows.length)} tone="line" />
-            </View>
-            <View style={[styles.between, styles.mt16]}>
-              <Text style={text.eyebrow}>{nb.sammenlign.range}</Text>
-              <Text style={[text.num, styles.f16]}>{minP === maxP ? kr(minP) : `${kr(minP).replace(/\s*kr$/, '')} – ${kr(maxP)}`}</Text>
-            </View>
-            <View style={styles.track} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-              <View style={styles.ln} />
-              {budget != null ? (
-                <View style={[styles.bd, { left: `${pos(budget) * 100}%` }]}>
-                  <View style={styles.bdl}>
-                    <Text style={styles.bdlText} numberOfLines={1}>
-                      {nb.sammenlign.budget(kr(budget).replace(/\s*kr$/, ''))}
-                    </Text>
-                  </View>
-                </View>
-              ) : null}
-              {rows.map((r, i) => (
-                <ScaleIn key={r.p.id} delay={150 + i * 50} style={[styles.pt, { left: `${pos(r.kr) * 100}%` }]}>
-                  <Avatar initials={r.from?.initials ?? '·'} uri={r.from?.avatarUrl} seed={r.p.fromProfileId} size={28} />
-                </ScaleIn>
-              ))}
-            </View>
-          </View>
-        </FadeUp>
-
-        {/* sort */}
-        <FadeUp delay={100} style={[styles.px, styles.mt18]}>
-          <View style={[styles.between, styles.mb10]}>
-            <Text style={text.eyebrow}>{nb.sammenlign.sortBy}</Text>
-            {rows.length > 2 ? (
-              <View style={styles.row4}>
-                <Text style={text.meta}>{nb.sammenlign.swipe}</Text>
-                <Icon name="arrow" size={14} color={colors.mute} />
-              </View>
-            ) : null}
-          </View>
-          <Segmented
-            accessibilityLabel={nb.sammenlign.sortLabel}
-            options={(['pris', 'vurdering', 'dato'] as const).map((s) => ({ value: s, label: nb.sammenlign.sorts[s] }))}
-            value={sort}
-            onChange={(s) => {
-              if (s === sort) return;
-              setSort(s);
-              setRound((r) => r + 1);
-            }}
-          />
-        </FadeUp>
-
-        {/* columns */}
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          snapToInterval={COL_W + 12}
-          decelerationRate="fast"
-          contentContainerStyle={styles.cols}
-          accessibilityRole="radiogroup"
-          accessibilityLabel={nb.sammenlign.pick}
-        >
-          {sorted.map((r, i) => {
-            const on = sel === r.p.id;
-            const low = r.kr === minP;
-            const best = !!r.from?.rating?.count && r.from.rating.average === bestR;
-            const Wrap = round > 0 ? SlideIn : FadeUp;
+      <Screen
+        scroll
+        spacer="foot"
+        header={header}
+        footer={
+          selCol ? (
+            <ActionBar title={selCol.from?.displayName ?? ''} sub={[formatPrice(selCol.p.price), whenParts(selCol.p)[0]].join(' · ')}>
+              <Button label={t.godtaName(selCol.first)} block={false} onPress={() => setSheet('godta')} />
+            </ActionBar>
+          ) : (
+            <ActionBar title={t.pickOne} sub={t.pickOneSub}>
+              <Button label={t.godta} block={false} disabled onPress={() => undefined} />
+            </ActionBar>
+          )
+        }
+      >
+        {/* heads */}
+        <View style={[styles.px, styles.grid, styles.mt12]} accessibilityRole="radiogroup" accessibilityLabel={t.pick}>
+          {sorted.map((c) => {
+            const on = sel === c.p.id;
             return (
-              <Wrap key={`${r.p.id}-${round}`} delay={(i + 2) * 50}>
-                <Pressable
-                  accessibilityRole="radio"
-                  accessibilityState={{ checked: on }}
-                  accessibilityLabel={`${r.from?.displayName ?? ''}, ${formatPrice(r.p.price)}`}
-                  onPress={() => setSel(on ? null : r.p.id)}
-                  style={[styles.col, on ? [styles.colOn, shadow.colOn] : shadow.card]}
-                >
-                  <View style={styles.colTop}>
-                    <View style={styles.marks}>
-                      {low ? (
-                        <View style={[styles.mk, styles.mkLow]}>
-                          <Icon name="tag" size={12} color={colors.okText} />
-                          <Text style={[styles.mkText, { color: colors.okText }]}>{nb.sammenlign.lowest}</Text>
-                        </View>
-                      ) : null}
-                      {r.p.availableTodayAt ? (
-                        <View style={[styles.mk, styles.mkLow]}>
-                          <Icon name="check" size={12} color={colors.okText} />
-                          <Text style={[styles.mkText, { color: colors.okText }]}>{nb.rescue.canToday}</Text>
-                        </View>
-                      ) : null}
-                      {best ? (
-                        <View style={[styles.mk, styles.mkBest]}>
-                          <Icon name="star" size={12} color={colors.bestText} filled />
-                          <Text style={[styles.mkText, { color: colors.bestText }]}>{nb.sammenlign.best}</Text>
-                        </View>
-                      ) : null}
-                    </View>
-                    <Radio selected={on} />
-                  </View>
-                  <View style={styles.who}>
-                    <Avatar initials={r.from?.initials ?? '·'} uri={r.from?.avatarUrl} seed={r.p.fromProfileId} size={56} />
-                    <Text style={styles.whoName} numberOfLines={1}>
-                      {r.from?.displayName ?? ''}
-                    </Text>
-                  </View>
-                  <Text style={[text.num, styles.colPrice]}>{formatPrice(r.p.price)}</Text>
-                  <PriceBar fill={r.kr / maxP} color={low ? colors.areaBorder : on ? colors.ink : colors.barMute} playKey={round} />
-                  <Cell label={nb.sammenlign.when}>
-                    <Text style={styles.cellB}>{r.p.scheduledText || '–'}</Text>
-                  </Cell>
-                  <Cell label={nb.sammenlign.duration}>
-                    <Text style={styles.cellB}>{r.p.durationText ?? listing?.task?.durationText ?? '–'}</Text>
-                  </Cell>
-                  <Cell label={nb.sammenlign.rating}>
-                    {r.from?.rating?.count ? (
-                      <View style={styles.stars}>
-                        <Icon name="star" size={14} color={colors.star} filled />
-                        <Text style={styles.starsVal}>{r.from.rating.average.toFixed(1).replace('.', ',')}</Text>
-                        <Text style={styles.starsMeta}>{`(${r.from.rating.count})`}</Text>
-                      </View>
-                    ) : (
-                      <Text style={styles.cellB}>{nb.sammenlign.noRating}</Text>
-                    )}
-                  </Cell>
-                  <Cell label={nb.sammenlign.jobs}>
-                    <Text style={styles.cellB}>{String(r.from?.completedTasks ?? 0)}</Text>
-                  </Cell>
-                  <Cell label={nb.sammenlign.showsUp}>
-                    <ShowsUpValue profileId={r.p.fromProfileId} />
-                  </Cell>
-                  <Cell label={nb.sammenlign.livesIn}>
-                    <Text style={styles.cellB} numberOfLines={1}>
-                      {r.from?.location.place || r.from?.location.municipality || '–'}
-                    </Text>
-                  </Cell>
-                  <Cell label={nb.sammenlign.reply}>
-                    <ReplyValue profileId={r.p.fromProfileId} />
-                  </Cell>
-                  <Cell label={nb.sammenlign.caveats} tall>
-                    <Text style={styles.clamp} numberOfLines={2}>
-                      {r.p.caveats || nb.sammenlign.noCaveats}
-                    </Text>
-                  </Cell>
-                </Pressable>
-              </Wrap>
+              <Pressable
+                key={c.p.id}
+                accessibilityRole="radio"
+                accessibilityState={{ checked: on }}
+                accessibilityLabel={t.colAria(c.from?.displayName ?? '', formatPrice(c.p.price))}
+                onPress={() => setSel(on ? null : c.p.id)}
+                style={[styles.head, on ? styles.headOn : shadow.sh1]}
+              >
+                <Avatar initials={c.from?.initials ?? '·'} uri={c.from?.avatarUrl} seed={c.p.fromProfileId} size={48} verified />
+                <Text style={styles.nm} numberOfLines={1}>
+                  {c.first}
+                </Text>
+                {c.p.availableTodayAt ? <Text style={styles.today}>{t.canToday}</Text> : null}
+                <Radio selected={on} />
+              </Pressable>
             );
           })}
-        </ScrollView>
+        </View>
 
-        <FadeUp delay={300} style={[styles.px, styles.gap12]}>
-          <View style={styles.tip}>
-            <View style={styles.tipIc}>
-              <Icon name="sparkle" size={16} color={colors.cyanDeep} />
-            </View>
-            <View style={styles.tipText}>
-              <Text style={[text.label, styles.f145]}>{nb.sammenlign.tipTitle}</Text>
-              <Text style={text.meta}>{nb.sammenlign.tipBody}</Text>
-            </View>
-          </View>
+        {/* the five rows */}
+        <View style={[styles.px, styles.mt12]}>
+          <Card style={styles.table}>
+            <CompareRow first label={t.rows.price} cols={sorted} cell={(c) => ({ v: formatPrice(c.p.price), best: c.kr === minP && cols.length > 1 })} />
+            <CompareRow
+              label={t.rows.when}
+              cols={sorted}
+              cell={(c) => {
+                const [day, time] = whenParts(c.p);
+                return { v: day, sub: time, best: whenKey(c.p) === minWhen && minWhen !== Number.MAX_SAFE_INTEGER };
+              }}
+            />
+            <CompareRow
+              label={t.rows.rating}
+              cols={sorted}
+              cell={(c) =>
+                c.from?.rating?.count
+                  ? { v: c.from.rating.average.toFixed(1).replace('.', ','), sub: t.reviews(c.from.rating.count), best: c.from.rating.average === bestR }
+                  : { v: '–', sub: t.noRating }
+              }
+            />
+            <CompareRow
+              label={t.rows.jobs}
+              cols={sorted}
+              cell={(c) => {
+                const n = c.from?.completedTasks ?? 0;
+                return { v: String(n), sub: n < NEW_HERE_BELOW ? t.newHere : undefined, best: n === maxJobs && n > 0 };
+              }}
+            />
+            <ShowsUpRow cols={sorted} />
+          </Card>
+        </View>
+
+        <View style={[styles.px, styles.mt8]}>
+          <Pressable accessibilityRole="button" onPress={() => setSheet('more')} style={styles.more}>
+            <Text style={text.more}>{t.moreDetails}</Text>
+            <Icon name="right" size={16} color={colors.mute} />
+          </Pressable>
+        </View>
+        <View style={[styles.px, styles.mt14]}>
           <PaymentNote />
-        </FadeUp>
-        <View style={styles.bottom} />
+        </View>
       </Screen>
 
-      <StickyFooter>
-        {selRow ? (
-          <FadeUp>
-            <View style={styles.selRow}>
-              <Avatar initials={selRow.from?.initials ?? '·'} uri={selRow.from?.avatarUrl} seed={selRow.p.fromProfileId} size={40} />
-              <View style={styles.selText}>
-                <Text style={[text.label, styles.f145]} numberOfLines={1}>
-                  {selRow.from?.displayName ?? ''}
-                </Text>
-                {selRow.p.scheduledText ? (
-                  <Text style={text.meta} numberOfLines={1}>
-                    {selRow.p.scheduledText}
-                  </Text>
-                ) : null}
-              </View>
-              <Text style={[text.num, styles.f19]}>{formatPrice(selRow.p.price)}</Text>
-              <IconButton icon="x" iconSize={16} variant="ghost" accessibilityLabel={nb.sammenlign.clear} onPress={() => setSel(null)} />
+      <Sheet visible={sheet === 'sort'} onClose={() => setSheet(null)} title={t.sortTitle} hideClose>
+        <View style={styles.gap8} accessibilityRole="radiogroup" accessibilityLabel={t.sortBy}>
+          {SORTS.map((s) => (
+            <OptionCard
+              key={s}
+              selected={sort === s}
+              onPress={() => {
+                setSort(s);
+                setSheet(null);
+              }}
+              accessibilityLabel={t.sorts[s]}
+            >
+              <Text style={[text.optionName, styles.flex]}>{t.sorts[s]}</Text>
+              <Radio selected={sort === s} />
+            </OptionCard>
+          ))}
+        </View>
+      </Sheet>
+
+      <Sheet visible={sheet === 'more'} onClose={() => setSheet(null)} title={t.moreDetails} hideClose scroll>
+        <View style={[styles.grid, styles.pb6]}>
+          {sorted.map((c) => (
+            <View key={c.p.id} style={styles.cell}>
+              <Avatar initials={c.from?.initials ?? '·'} uri={c.from?.avatarUrl} seed={c.p.fromProfileId} size={32} />
+              <Text style={styles.small}>{c.first}</Text>
             </View>
-            <Button
-              label={nb.sammenlign.goOnWith((selRow.from?.displayName ?? '').split(' ')[0])}
-              iconRight="arrow"
-              size="lg"
-              onPress={() => safePush(`/tilbud/${selRow.p.id}`)}
-              style={styles.mt10}
-            />
-          </FadeUp>
-        ) : (
-          <>
-            <View style={styles.hint}>
-              <Icon name="hand" size={16} color={colors.mute} />
-              <Text style={text.meta}>{nb.sammenlign.tapHint}</Text>
-            </View>
-            <Button label={nb.sammenlign.goOn} size="lg" disabled onPress={() => undefined} style={styles.mt10} />
-          </>
-        )}
-      </StickyFooter>
+          ))}
+        </View>
+        <MoreRow label={t.more.duration} cols={sorted} value={(c) => c.p.durationText ?? listing?.task?.durationText ?? '–'} />
+        <View style={styles.rowLine}>
+          <Text style={styles.lab}>{t.more.reply}</Text>
+          <View style={styles.grid}>
+            {sorted.map((c) => (
+              <ReplyCell key={c.p.id} profileId={c.p.fromProfileId} />
+            ))}
+          </View>
+        </View>
+        <MoreRow label={t.more.livesIn} cols={sorted} value={(c) => c.from?.location.place || c.from?.location.municipality || '–'} />
+        <MoreRow label={t.more.caveats} cols={sorted} value={(c) => c.p.caveats || t.none} />
+        <MoreRow label={t.more.vipps} cols={sorted} value={() => t.yes} />
+        <Text style={[text.cap, styles.mt8]}>{t.range(groupThousands(minP), groupThousands(maxP), budget != null ? groupThousands(budget) : null)}</Text>
+      </Sheet>
+
+      {selCol && summary ? (
+        <GodtaSheet visible={sheet === 'godta'} onClose={() => setSheet(null)} first={selCol.first} title={t.godtaTitle(selCol.first)} summary={summary} onConfirm={accept} />
+      ) : null}
+
+      {success && selCol && summary ? (
+        <AcceptedOverlay
+          meInitials={me.initials}
+          meAvatar={me.avatarUrl}
+          them={{ initials: selCol.from?.initials ?? '·', avatarUrl: selCol.from?.avatarUrl, id: selCol.p.fromProfileId }}
+          summary={summary}
+          onClose={() => setSuccess(false)}
+          onAgreement={() => router.replace(`/avtale/${selCol.p.id}`)}
+          onChat={() => safePush(`/chat/${selCol.p.conversationId}`)}
+        />
+      ) : null}
     </View>
   );
 }
 
-/** Sort key for "Dato": the offered time, offers without a day last. */
-const whenKey = (p: Proposal) => agreedDate(p)?.getTime() ?? Number.MAX_SAFE_INTEGER;
+type CellValue = { v: string; sub?: string; best?: boolean };
 
-/** "Svartid" – the helper's median reply time, "–" until there is enough history. */
-/** «Møter opp» – share of avtaler the helper turned up for (0074 counts no-shows); «Ny» before 3. */
-function ShowsUpValue({ profileId }: { profileId: string }) {
+/** `.sm-row` – a label over one cell per column; the best value is bold with a green tick. */
+function CompareRow({ label, cols, cell, first }: { label: string; cols: Col[]; cell: (c: Col) => CellValue; first?: boolean }) {
+  return (
+    <View style={[styles.rowLine, first && styles.rowFirst]}>
+      <Text style={styles.lab}>{label}</Text>
+      <View style={styles.grid}>
+        {cols.map((c) => (
+          <Cell key={c.p.id} {...cell(c)} />
+        ))}
+      </View>
+    </View>
+  );
+}
+
+function Cell({ v, sub, best }: CellValue) {
+  return (
+    <View style={styles.cell}>
+      <View style={styles.cellTop}>
+        <Text style={[styles.cellV, best && styles.cellBest]} numberOfLines={2}>
+          {v}
+        </Text>
+        {best ? <View accessible accessibilityLabel={nb.tb27.sm.best}><Icon name="check" size={14} color={colors.ok} /></View> : null}
+      </View>
+      {sub ? <Text style={styles.small}>{sub}</Text> : null}
+    </View>
+  );
+}
+
+/** «Møter opp» needs each helper's reliability (0074 counts no-shows), so its row loads them itself. */
+function ShowsUpRow({ cols }: { cols: Col[] }) {
+  const t = nb.tb27.sm;
+  return (
+    <View style={styles.rowLine}>
+      <Text style={styles.lab}>{t.rows.showsUp}</Text>
+      <View style={styles.grid}>
+        {cols.map((c) => (
+          <ShowsUpCell key={c.p.id} profileId={c.p.fromProfileId} />
+        ))}
+      </View>
+    </View>
+  );
+}
+
+function ShowsUpCell({ profileId }: { profileId: string }) {
   const r = useReliability(profileId).data;
-  if (r?.showsUp == null) return <Text style={styles.cellB}>{nb.sammenlign.tooFew}</Text>;
-  return (
-    <Text style={[styles.cellB, r.showsUp >= 95 ? { color: colors.okText } : r.showsUp < 80 ? { color: colors.warn } : null]}>
-      {`${r.showsUp} %`}
-    </Text>
-  );
+  if (r?.showsUp == null) return <Cell v="–" sub={nb.tb27.sm.tooFew} />;
+  return <Cell v={`${r.showsUp} %`} best={r.showsUp >= SHOWS_UP_BEST} />;
 }
 
-function ReplyValue({ profileId }: { profileId: string }) {
+function ReplyCell({ profileId }: { profileId: string }) {
   const minutes = useReplyMinutes(profileId).data;
-  return <Text style={styles.cellB}>{minutes != null ? replyTime(minutes) : '–'}</Text>;
-}
-
-function Cell({ label, children, tall }: { label: string; children: ReactNode; tall?: boolean }) {
   return (
-    <View style={[styles.cell, tall && styles.cellTall]}>
-      <Text style={styles.cellLabel}>{label}</Text>
-      {children}
+    <View style={styles.cell}>
+      <Text style={styles.moreV}>{minutes != null ? replyTime(minutes, true) : '–'}</Text>
     </View>
   );
 }
 
-/** `.pbar` – price relative to the dearest offer; grows in (and again after a re-sort). */
-function PriceBar({ fill, color, playKey }: { fill: number; color: string; playKey: number }) {
-  const reduced = useReducedMotion();
-  const p = useSharedValue(reduced ? fill : 0);
-  useEffect(() => {
-    if (reduced) return;
-    p.set(0);
-    p.set(withDelay(150, withTiming(fill, { duration: 1000, easing: Easing.bezier(...motion.ease) })));
-  }, [fill, playKey, reduced, p]);
-  const bar = useAnimatedStyle(() => ({ width: `${p.value * 100}%` }));
+function MoreRow({ label, cols, value }: { label: string; cols: Col[]; value: (c: Col) => string }) {
   return (
-    <View style={styles.pbar}>
-      <Animated.View style={[styles.pbarFill, { backgroundColor: color }, bar]} />
+    <View style={styles.rowLine}>
+      <Text style={styles.lab}>{label}</Text>
+      <View style={styles.grid}>
+        {cols.map((c) => (
+          <View key={c.p.id} style={styles.cell}>
+            <Text style={styles.moreV}>{value(c)}</Text>
+          </View>
+        ))}
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  flex: { flex: 1 },
+  flex: { flex: 1, minWidth: 0 },
   px: { paddingHorizontal: screenPadding },
-  selfStart: { alignSelf: 'flex-start' },
-  f145: { fontSize: 14.5 },
-  f155: { fontSize: 15.5 },
-  f16: { fontSize: 16, lineHeight: 19 },
-  f19: { fontSize: 19, lineHeight: 22 },
-  mt6: { marginTop: 6 },
-  mt10: { marginTop: 10 },
-  mt16: { marginTop: 16 },
-  mt18: { marginTop: 18 },
-  mb10: { marginBottom: 10 },
-  gap12: { gap: 12 },
-  row4: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  row12: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  between: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
+  mt8: { marginTop: 8 },
+  mt12: { marginTop: 12 },
+  mt14: { marginTop: 14 },
+  pb6: { paddingBottom: 6 },
+  gap8: { gap: 8 },
+  skel: { gap: 12, marginTop: 12 },
   errorBox: { height: 420 },
-  card: { backgroundColor: colors.white, borderRadius: radius.card },
-  ctxCard: { paddingTop: 16, paddingHorizontal: 18, paddingBottom: 12 },
-  ctxText: { flex: 1, minWidth: 0, gap: 5 },
-  track: { height: 64, marginTop: 10 },
-  ln: { position: 'absolute', left: 0, right: 0, top: 30, height: 6, borderRadius: 3, backgroundColor: colors.lime, opacity: 0.45 },
-  bd: { position: 'absolute', top: 10, bottom: 0, width: 2, marginLeft: -1, borderRadius: 1, backgroundColor: colors.ink },
-  bdl: {
-    position: 'absolute',
-    top: -18,
-    left: -70,
-    width: 142,
-    alignItems: 'center',
-  },
-  bdlText: {
-    fontFamily: text.label.fontFamily,
-    fontSize: 11,
-    color: colors.ink,
-    backgroundColor: colors.white,
-    paddingVertical: 3,
-    paddingHorizontal: 7,
-    borderRadius: radius.pill,
-    borderWidth: 1,
-    borderColor: colors.line,
-    overflow: 'hidden',
-  },
-  pt: { position: 'absolute', top: 18, marginLeft: -14 },
-  cols: { gap: 12, paddingTop: 8, paddingHorizontal: screenPadding, paddingBottom: 18 },
-  col: {
-    width: COL_W,
-    backgroundColor: colors.white,
-    borderRadius: 26,
-    borderWidth: 2,
-    borderColor: 'transparent',
-    paddingTop: 12,
-    paddingHorizontal: 12,
-    paddingBottom: 6,
-  },
-  colOn: { borderColor: colors.ink },
-  colTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', minHeight: 28 },
-  marks: { gap: 4, flexShrink: 1 },
-  mk: { flexDirection: 'row', alignItems: 'center', gap: 4, height: 24, paddingHorizontal: 8, borderRadius: radius.pill, alignSelf: 'flex-start' },
-  mkLow: { backgroundColor: colors.okTint },
-  mkBest: { backgroundColor: colors.bestTint },
-  mkText: { fontFamily: text.label.fontFamily, fontSize: 11 },
-  who: { alignItems: 'center', gap: 8, paddingTop: 6, paddingBottom: 12 },
-  whoName: { fontFamily: text.label.fontFamily, fontSize: 15, lineHeight: 18, color: colors.ink, textAlign: 'center' },
-  colPrice: { fontSize: 25, lineHeight: 28 },
-  pbar: { height: 8, borderRadius: 4, backgroundColor: colors.line2, overflow: 'hidden', marginTop: 8, marginBottom: 12 },
-  pbarFill: { height: '100%', borderRadius: 4 },
-  cell: { paddingVertical: 10, borderTopWidth: 1, borderTopColor: colors.line2, gap: 4, minHeight: 60 },
-  cellTall: { minHeight: 74 },
-  cellLabel: { fontFamily: text.label.fontFamily, fontSize: 10.5, letterSpacing: 0.74, textTransform: 'uppercase', color: colors.faint },
-  cellB: { fontFamily: text.label.fontFamily, fontSize: 14, lineHeight: 18, color: colors.ink },
-  clamp: { fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 17.5, color: colors.ink2 },
-  stars: { flexDirection: 'row', alignItems: 'center', gap: 3 },
-  starsVal: { fontFamily: text.label.fontFamily, fontSize: 13, color: colors.ink },
-  starsMeta: { fontFamily: text.meta.fontFamily, fontSize: 13, color: colors.mute },
-  tip: { flexDirection: 'row', gap: 12, alignItems: 'flex-start', padding: 14, paddingHorizontal: 16, borderRadius: radius.card, backgroundColor: colors.white },
-  tipIc: { width: 34, height: 34, borderRadius: 17, backgroundColor: colors.cyanTint, alignItems: 'center', justifyContent: 'center' },
-  tipText: { flex: 1, gap: 3 },
-  bottom: { height: 180 },
-  selRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  selText: { flex: 1, minWidth: 0, gap: 2 },
-  hint: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
+  grid: { flexDirection: 'row', gap: 8 },
+  head: { flex: 1, minWidth: 0, alignItems: 'center', gap: 8, paddingTop: 16, paddingHorizontal: 6, paddingBottom: 14, borderRadius: 20, backgroundColor: colors.white },
+  headOn: { ...shadow.headOn, borderWidth: 0 },
+  nm: { fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 18, color: colors.ink, maxWidth: '100%' },
+  today: { fontFamily: fonts.bodySemi, fontSize: 12, lineHeight: 15, color: colors.okText },
+  table: { paddingVertical: 4, paddingHorizontal: 16 },
+  rowLine: { paddingVertical: 14, borderTopWidth: 1, borderTopColor: colors.line2 },
+  rowFirst: { borderTopWidth: 0 },
+  lab: { fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 13, color: colors.mute, marginBottom: 10 },
+  cell: { flex: 1, minWidth: 0, alignItems: 'center', gap: 2 },
+  cellTop: { flexDirection: 'row', alignItems: 'center', gap: 4, maxWidth: '100%', paddingHorizontal: 2 },
+  cellV: { fontFamily: fonts.body, fontSize: 15, lineHeight: 19.5, color: colors.ink2, flexShrink: 1, textAlign: 'center' },
+  cellBest: { fontFamily: fonts.bodySemi, color: colors.ink },
+  small: { fontFamily: fonts.body, fontSize: 12.5, lineHeight: 16, color: colors.mute, textAlign: 'center' },
+  moreV: { fontFamily: fonts.body, fontSize: 14, lineHeight: 18, color: colors.ink2, textAlign: 'center' },
+  more: { minHeight: sizes.minTouch, flexDirection: 'row', alignItems: 'center', gap: 2, alignSelf: 'flex-start' },
 });
