@@ -241,6 +241,19 @@ Legend: 🔴 blocks real use · 🟠 design element hidden until data exists · 
 | Jobbdag (2027) | The quick replies («Porten er åpen», «Er på vei» …) are sent as normal chat messages | – | – |
 | Søk (2027) | «Hvor» opens the same place sheet as Hjem (position, kommune grid, «Med», waiting list, reach) with the title «Hvor vil du lete?», not the design's simpler chip list | One sheet for choosing a place everywhere; here it only moves this search, not Hjem | – |
 | LeggUtValg (2027) | The youth bar's + still goes straight to «Tilbyr hjelp»; the locked «Jeg trenger hjelp» card only shows if a youth account opens the sheet another way (e.g. the sesong row) | One tap less for youth, who can only offer help (rule 5) | – |
+| LeggUt (2027) | Eight steps became six (Kategori, Beskriv, Når, Hvor, Pris, Se over). A draft saved on an old step opens on the step that now holds it | The 2027 file draws six steps | – |
+| LeggUt (2027) | The category questions are optional («Detaljer», Valgfritt) – a required question no longer stops «Neste» | The 2027 file shows them in an optional sheet | Say if some must stay required |
+| LeggUt (2027) | «Publiser» is on «Se over»; the Forhåndsvisning route is kept and publishes the same way. After «Lagre endringer» the bar says «Til oppdraget» instead of closing by itself | The 2027 file publishes from the last step | – |
+| LeggUt (2027) | Pris opens on «Budsjett» with the usual amount filled in (was «Ønsker tilbud» first); «Legg inn eget anslag» is the private estimate | The 2027 file starts on Budsjett | – |
+| LeggUt (2027) | The map zone is always in the middle of the kommune map, not at the chosen area; «Hele kommunen» is a bigger circle | There are no coordinates per nabolag | Add coordinates per nabolag on the website if you want the zone to move |
+| LeggUt (2027) | Category, equipment and question labels come from the website's categories and wizardConfig, not the design's sample labels; the hero is this month's most asked-for category («Mest etterspurt i dag») | Real data | – |
+| LeggUt (2027) | «Faste hjelpere først» shows only when you have faste hjelpere; «Del hjelperen med gata» only for snømåking and hage | Nothing to switch on otherwise | – |
+| LeggUt (2027) | The old «Vanlig her» price hint (PriceRangeHint) was removed; the «Vanlig i <kommune>» bar on Pris replaces it | Same data, the 2027 look | – |
+| LeggUtTilbyr (2027) | «Reiser inntil» starts at 5 km (was 10); extra services from an older offer are kept on save but can no longer be edited | The 2027 file starts at 5 km and has no services field | – |
+| LeggUtTilbyr (2027) | The map's reach circle grows with the km but sits in the middle of the kommune map | No coordinates per nabolag | – |
+| LeggUtTilbyr (2027) | A new offer now ends on Publisert («Tilbudet er ute!») instead of opening the offer with a toast | The 2027 file shows Publisert after «Publiser» | – |
+| Publisert (2027) | The «38 naboer i nærheten får beskjed» line with avatars is left out | No count of naboer who are told; the only related call sends notifications, so it can't be used just to count | Add a read-only count on the backend if you want the line |
+| Publisert (2027) | The share link is the website's front page | The website has no page per post yet | – |
 
 ---
 

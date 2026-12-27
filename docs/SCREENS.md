@@ -156,9 +156,10 @@ Youth permission rules (backend must enforce, UI only reflects):
 
 | Design file | Screen | Must work |
 |---|---|---|
-| `LeggUt.dc.html` | ✅ Veiviser, 9 steps | Kategori → Tittel (suggestions) → Beskrivelse + category questions + photos → Sted (GPS, privacy note) → Når → Pris (budget / Ønsker tilbud) → Utstyr og praktisk → Hvem kan gi tilbud → Bekreft (Endre per section). Progress bar, back, "Lagre utkast" [T], per-step validation with shake, slide transitions |
-| `Forhandsvisning.dc.html` | ✅ Forhåndsvisning | Kortet / Detaljsiden toggle, readiness checklist, Rediger, Publiser (spinner) → Publisert |
-| `Publisert.dc.html` | ✅ Publisert | Drawn check + confetti, live card, Del [S] (copy link [T]), Se oppføringen, Til forsiden |
+| `LeggUt.dc.html` (2027) | ✅ Veiviser, 6 steps | Kategori (hero + tiles + «Alle kategorier», drafts) → Beskriv (title, suggestions, description, add-chips, photos, Detaljer) → Når (quick days, 14-day strip, tid på dagen, «Det haster», Varighet og dato) → Hvor (map zone, area chips, Finn område, Praktisk på stedet) → Pris (Budsjett / Ønsker tilbud / Timepris, slider, usual range) → Se over (card, checklist «Endre», faste hjelpere først, Publiser). Live preview, cheer line, Lagre [T], inactive «Neste» says what is missing, shake, close sheet |
+| `Forhandsvisning.dc.html` | ✅ Forhåndsvisning | Kortet / Detaljsiden toggle, readiness checklist, Rediger, Publiser (spinner) → Publisert (route kept; the 2027 wizard publishes from «Se over») |
+| `LeggUtTilbyr.dc.html` (2027) | ✅ Tilbyr hjelp, 5 steps | Hva → Om hjelpen (title, suggestions, about, add-chips, photos, Erfaring og utstyr) → Pris (Fra-pris / Fast pris / Timepris / Etter avtale, slider) → Når og hvor (weekdays, Hverdager/Helg/Alle dager, reach circle, Reiser inntil, area, Tidspunkt) → Se over → Publisert; edit → «Til tilbudet» |
+| `Publisert.dc.html` (2027) | ✅ Publisert | Drawn check + confetti, «Oppdraget/Tilbudet er ute!», the post as a row («Ute nå» / «Haster»), «Hva skjer nå?», Del [S] (Kopier lenke [T], Melding, E-post, Mer, «Spør naboene i gata»), Se alle under Mine oppføringer, Til Hjem, Se oppføringen |
 
 ## 7 · Profil
 

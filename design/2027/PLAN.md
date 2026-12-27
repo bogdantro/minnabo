@@ -57,9 +57,9 @@ Status: ☐ not started · ◐ in progress · ☑ done (tsc + lint + tests green
 | 31 | ArrangementChat | `/arrangement/[id]` | `EventChatScreen` | ☐ |
 | **Legg ut** |||||
 | 32 | LeggUtValg | + tab (sheet) | `LeggUtChooser` | ☑ |
-| 33 | LeggUt | `/legg-ut` (+ `/legg-ut/forhandsvisning`) | `LeggUt/LeggUtWizard` + `PreviewScreen` + `MiniPreview` | ☐ |
-| 34 | LeggUtTilbyr | `/legg-ut/tilbyr` | `LeggUt/OfferWizard` | ☐ |
-| 35 | Publisert | `/legg-ut/publisert` | `LeggUt/PublishedScreen` | ☐ |
+| 33 | LeggUt | `/legg-ut` (+ `/legg-ut/forhandsvisning`) | `LeggUt/LeggUtWizard` + `PreviewScreen` + `MiniPreview` | ☑ |
+| 34 | LeggUtTilbyr | `/legg-ut/tilbyr` | `LeggUt/OfferWizard` | ☑ |
+| 35 | Publisert | `/legg-ut/publisert` | `LeggUt/PublishedScreen` | ☑ |
 | **Meg** |||||
 | 36 | Meg | NEW `/(tabs)/meg` | NEW `MegScreen` (replaces `MenySheet`) | ◐ built with F5; check against Meg.png |
 | 37 | MineOppforinger | `/mine` | `MyListingsScreen` | ☐ |
@@ -206,11 +206,11 @@ Every row of `docs/FUNCTIONS_KEEP.md`, checked against the code on 2026-12-26.
 | Function | Today | Code | Work |
 |---|---|---|---|
 | + asks «Hva vil du legge ut?» | Yes | `LeggUtChooser` (in `BottomNav`) | ☑ 2027 look: two cards with drifting example chips, youth sees the oppdrag card locked, «Slik fungerer det» inside the sheet |
-| Oppdrag wizard (all steps, shake, Lagre utkast) | Yes | `LeggUt/LeggUtWizard`, `wizardConfig.ts`, `wizardModel.ts` | «Hvem kan gi tilbud» was removed on purpose; max km kept |
-| Live preview | Partly | `MiniPreview` only on middle steps | Show on every step |
-| Forhåndsvisning (Kortet/Detaljsiden, checklist, Publiser) | Yes | `LeggUt/PreviewScreen` | Keep as last step, 2027 look |
-| Publisert + share sheet | Yes | `LeggUt/PublishedScreen` | |
-| Tilbyr hjelp wizard | Yes | `LeggUt/OfferWizard` | |
+| Oppdrag wizard (all steps, shake, Lagre utkast) | Yes | `LeggUt/LeggUtWizard`, `WizardSteps*.tsx`, `wizardModel.ts`, `wizard27.ts` | ☑ 2027: six steps (Kategori, Beskriv, Når, Hvor, Pris, Se over), drafts, haste, faste hjelpere, AI from photo and blur kept; «Hvem kan gi tilbud» was removed on purpose; max km kept |
+| Live preview | Yes | `MiniPreview` | ☑ sticky on steps 1–5 (1–4 on «Tilbyr hjelp»), grey bars until filled |
+| Forhåndsvisning (Kortet/Detaljsiden, checklist, Publiser) | Yes | `LeggUt/PreviewScreen` | ☑ «Se over» (step 6) is the checklist and publishes; the route stays and publishes the same way |
+| Publisert + share sheet | Yes | `LeggUt/PublishedScreen` | ☑ 2027: «Oppdraget/Tilbudet er ute!», «Hva skjer nå?», share sheet, «Spør naboene i gata» |
+| Tilbyr hjelp wizard | Yes | `LeggUt/OfferWizard`, `OfferSteps.tsx`, `offerModel.ts` | ☑ 2027: five steps in the offer blue, ends on Publisert |
 
 ### Profil and Meg
 | Function | Today | Code | Work |
