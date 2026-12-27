@@ -1,81 +1,81 @@
 import { useEffect, useState } from 'react';
 import { Linking, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import Svg, { Circle } from 'react-native-svg';
-import Animated, { useAnimatedProps, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withSpring, withTiming, Easing } from 'react-native-reanimated';
 import { categoryArtId } from '@/domain/categories';
-import { formatPrice, groupThousands } from '@/domain/price';
+import { groupThousands } from '@/domain/price';
 import nb from '@/i18n/nb';
 import { clearLive, showLive } from '@/lib/appServices';
 import {
   useAgreementByProposal,
+  useConfirmAttendance,
   useJobWorkspace,
   useListing,
   useProfile,
   useProposal,
   useProposalsForListing,
+  useSendMessage,
   useSetHelperStatus,
   useUpdateJobWorkspace,
   useSharedContact,
 } from '@/api/queries';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
-import { formatTime } from '@/lib/datetime';
+import { formatTime, shortDate } from '@/lib/datetime';
 import { parseDurationHours } from '@/lib/deviceCalendar';
 import { haptics } from '@/lib/haptics';
 import { safeNavigate, safePush } from '@/lib/nav';
 import { WeatherNote } from '@/components/WeatherNote';
 import { toast } from '@/lib/toast';
 import { pickAndUploadMany } from '@/lib/uploads';
-import { colors, fonts, motion, radius, screenPadding, shadow, text } from '@/theme/theme';
+import { colors, fonts, screenPadding, shadow, text } from '@/theme/theme';
 import { FallbackScreen } from '@/components/FallbackScreen';
-import { TryggTurCard } from '@/components/TryggTurCard';
-import { AttendanceCard, showAttendance } from '@/components/rescue/AttendanceCard';
+import { TryggTurRow, TryggTurSheet } from '@/components/jobbdag/TryggTurSheet';
 import { NoShowSheet } from '@/components/rescue/NoShowSheet';
 import { ArrivedSheet } from '@/components/rescue/ArrivedSheet';
-import { NoShowEntryCard } from '@/components/rescue/NoShowEntryCard';
-import { attendanceOf, canReportNoShow } from '@/domain/noShow';
+import { attendanceOf, canReportNoShow, type Attendance } from '@/domain/noShow';
 import { isRepeating } from '@/domain/repeat';
 import { serverMessage } from '@/lib/errors';
 import { BeforeAfter } from '@/components/BeforeAfter';
 import { checklistSuggestions } from '@/domain/checklist';
 import {
+  ActionBar,
   AmountInput,
   Avatar,
   Button,
   CategoryArt,
   Checkbox,
   Chip,
+  ChipRow,
   ErrorText,
-  FadeUp,
   Field,
   Icon,
   IconButton,
   Input,
-  Note,
+  ListGroup,
+  ListRow,
+  PaymentNote,
   PhotoAddTile,
-  ScaleIn,
   Screen,
   Segmented,
   Sheet,
-  StickyFooter,
+  Skeleton,
+  StatusTag,
   SubHeader,
-  Tabs,
+  TextLink,
+  type IconName,
 } from '@/components/ui';
 import type { ChecklistItem, JobParty, JobPhotoPhase, MaterialPayer } from '@/domain/types';
 
-type Tab = 'sjekk' | 'mat' | 'bilder';
+type Tool = 'tid' | 'mat' | 'bilder';
 type Run = 'idle' | 'running' | 'paused' | 'stopped';
-const AnimatedCircle = Animated.createAnimatedComponent(Circle);
-const R = 28;
-const C = 2 * Math.PI * R;
 const pad = (n: number) => String(n).padStart(2, '0');
 const dur = (ms: number) => {
   const min = Math.floor(ms / 60_000);
   const h = Math.floor(min / 60);
   return h ? `${h} t ${min % 60} min` : `${min} min`;
 };
+const RANK: Record<Attendance, number> = { none: -1, confirmed: 0, onTheWay: 1, arrived: 2 };
+const STEP_ICONS: IconName[] = ['check', 'nav', 'pin', 'checks'];
 
-/** Jobbdag (design/screens/Jobbdag.dc.html). */
 /** On the lock screen while the clock runs, so it isn't forgotten with the phone in a pocket. */
 function LiveTimer({ running, startedAt, title, proposalId }: { running: boolean; startedAt?: number | null; title: string; proposalId: string }) {
   useEffect(() => {
@@ -88,7 +88,13 @@ function LiveTimer({ running, startedAt, title, proposalId }: { running: boolean
   return null;
 }
 
+/**
+ * Jobbdag (design/2027/screens/Jobbdag.dc.html): where things stand today (avtalt → på vei →
+ * framme → ferdig), the other person one tap away, the checklist folded, and Trygg tur and
+ * Verktøy (tid, materialer, bilder) in sheets.
+ */
 export function JobbdagScreen({ proposalId }: { proposalId: string }) {
+  const t = nb.tb27.jd;
   const router = useRouter();
   const me = useCurrentUser();
   const { data: proposal, isLoading, isError, refetch } = useProposal(proposalId);
@@ -105,18 +111,21 @@ export function JobbdagScreen({ proposalId }: { proposalId: string }) {
   const { data: ws } = useJobWorkspace(proposalId);
   const update = useUpdateJobWorkspace(proposalId);
   const helperStatus = useSetHelperStatus(proposalId);
+  const confirm = useConfirmAttendance(proposalId);
+  const send = useSendMessage(proposal?.conversationId ?? '', me.id);
   const offers = useProposalsForListing(proposal?.listingId ?? '');
   const [noShowOpen, setNoShowOpen] = useState(false);
 
-  const [tab, setTab] = useState<Tab>('sjekk');
+  const [sheet, setSheet] = useState<'trip' | 'tools' | null>(null);
+  const [tool, setTool] = useState<Tool>('tid');
+  const [listOpen, setListOpen] = useState(false);
   const [now, setNow] = useState(() => Date.now());
   const [newItem, setNewItem] = useState('');
   const [adding, setAdding] = useState(false);
   const [arrivedOpen, setArrivedOpen] = useState(false);
-  const [matOpen, setMatOpen] = useState(false);
-  const [photoOpen, setPhotoOpen] = useState(false);
+  const [matForm, setMatForm] = useState(false);
+  const [photoPick, setPhotoPick] = useState(false);
   const [uploading, setUploading] = useState(false);
-  const [caption, setCaption] = useState('');
 
   const running = ws?.timerStartedAt != null;
   // the clock also ticks during a pause ("Pauser" counts up)
@@ -128,7 +137,8 @@ export function JobbdagScreen({ proposalId }: { proposalId: string }) {
   }, [ticking]);
 
   if (!proposal) {
-    return <FallbackScreen status={isError ? 'error' : isLoading ? 'loading' : 'empty'} onRetry={() => refetch()} title={nb.jobWorkspace.screenTitle} />;
+    if (isLoading) return <JobbdagSkeleton />;
+    return <FallbackScreen status={isError ? 'error' : 'empty'} onRetry={() => refetch()} title={t.title} />;
   }
 
   const first = (other?.displayName ?? '').split(' ')[0];
@@ -137,12 +147,12 @@ export function JobbdagScreen({ proposalId }: { proposalId: string }) {
   // CLIENT posted the oppdrag (received the tilbud), HELPER sent it.
   const iAmHelper = proposal.fromProfileId === me.id;
   const myFirst = me.displayName.split(' ')[0];
-  const party = {
+  const party: Party = {
     CLIENT: iAmHelper
       ? { name: first, initials: other?.initials ?? '·', uri: other?.avatarUrl, me: false }
       : { name: myFirst, initials: me.initials, uri: me.avatarUrl, me: true },
     HELPER: iAmHelper
-      ? { name: myFirst, initials: me.initials, uri: me.avatarUrl, me: true }
+      ? { name: t.me, initials: me.initials, uri: me.avatarUrl, me: true }
       : { name: first, initials: other?.initials ?? '·', uri: other?.avatarUrl, me: false },
   };
   const tracked = ws ? ws.timerAccumMs + (ws.timerStartedAt ? Math.max(0, now - ws.timerStartedAt) : 0) : 0;
@@ -158,27 +168,80 @@ export function JobbdagScreen({ proposalId }: { proposalId: string }) {
   const suggested = checklistSuggestions(listing, items.map((x) => x.text));
   const mats = ws?.materials ?? [];
   const sum = mats.reduce((a, m) => a + m.amountKr, 0);
-  const sumOf = (payer: MaterialPayer) => mats.filter((m) => (m.payer ?? 'CLIENT') === payer).reduce((a, m) => a + m.amountKr, 0);
-  const befores = ws?.photos.filter((p) => p.phase === 'BEFORE') ?? [];
-  const afters = ws?.photos.filter((p) => p.phase === 'AFTER') ?? [];
+  const photos = ws?.photos ?? [];
+  const befores = photos.filter((p) => p.phase === 'BEFORE');
+  const afters = photos.filter((p) => p.phase === 'AFTER');
   const pairs = Math.min(befores.length, afters.length);
-  const extras = [...befores.slice(pairs), ...afters.slice(pairs), ...(ws?.photos.filter((p) => p.phase === 'DURING') ?? [])];
-  const phaseLabel = { BEFORE: nb.jobWorkspace.before, AFTER: nb.jobWorkspace.after, DURING: nb.jobWorkspace.alongTheWay };
-  const clock = (iso?: string) => (iso ? `kl. ${formatTime(iso)}` : null);
-  const photoCount = ws?.photos.length ?? 0;
+  const phaseLabel: Record<JobPhotoPhase, string> = { BEFORE: t.before, AFTER: t.after, DURING: t.during };
   const cat = categoryArtId(listing?.category.slug ?? 'annet');
-  const when = agreement?.scheduledText ?? proposal.scheduledText;
+  const scheduledAt = agreement?.scheduledAt ?? proposal.scheduledAt;
+  const timeText = scheduledAt ? `kl. ${formatTime(scheduledAt)}` : (agreement?.scheduledText ?? proposal.scheduledText ?? '');
+  const jobTitle = listing?.title ?? '';
+  const place = listing ? listing.location.place || listing.location.municipality : undefined;
 
-  const toggle = () => {
+  // ---- where things stand today (0074: confirmed, on the way, arrived)
+  const att = attendanceOf(agreement);
+  const rank = RANK[att];
+  const warned = !iAmHelper && att === 'none' && !!agreement?.ownerWarnedAt;
+  const at = (iso?: string | null) => (iso ? formatTime(iso) : '');
+  const stepTimes = [at(agreement?.helperConfirmedAt), att === 'onTheWay' ? at(agreement?.helperStatusAt) : '', att === 'arrived' ? at(agreement?.helperStatusAt) : '', ''];
+  const status = iAmHelper
+    ? {
+        none: [t.helperNone(first), t.helperNoneSub],
+        confirmed: [t.helperConfirmed, t.helperConfirmedSub],
+        onTheWay: [t.helperOnTheWay, t.helperOnTheWaySub(first)],
+        arrived: [t.helperArrived, t.helperArrivedSub],
+      }[att]
+    : {
+        none: [t.clientNone(first), t.clientNoneSub],
+        confirmed: [t.clientConfirmed(first), t.confirmedAt(stepTimes[0])],
+        onTheWay: [t.clientOnTheWay(first), t.clientOnTheWaySub(scheduledAt ? `kl. ${formatTime(scheduledAt)}` : '')],
+        arrived: [t.clientArrived(first), t.arrivedAt(at(agreement?.helperStatusAt))],
+      }[att];
+  const next = !iAmHelper ? null : att === 'none' ? t.confirm : att === 'confirmed' ? t.onTheWay : att === 'onTheWay' ? t.arrived : null;
+  const busy = confirm.isPending || helperStatus.isPending;
+  const nextStep = () => {
+    if (busy) return;
+    // «framme» asks first whether to share roughly where the helper is (ArrivedSheet, 0078)
+    if (att === 'onTheWay') {
+      setArrivedOpen(true);
+      return;
+    }
+    const onSuccess = () => {
+      haptics.success();
+      toast.success(t.toldFirst(first), { icon: 'check', bottom: 150 });
+    };
+    const onError = (e: unknown) => toast.error(serverMessage(e, nb.toast.genericError), { bottom: 150 });
+    if (att === 'none') confirm.mutate(undefined, { onSuccess, onError });
+    else helperStatus.mutate('ON_THE_WAY', { onSuccess, onError });
+  };
+
+  const canNoShow = canReportNoShow(proposal, agreement, me.id, false);
+  const offerPost = listing?.type === 'SERVICE_OFFER';
+  const otherOffers = offerPost ? 0 : (offers.data ?? []).filter((p) => p.id !== proposalId && (p.status === 'SENT' || p.status === 'REVISION_PENDING')).length;
+  const phone = contact?.phone?.replace(/\s/g, '');
+  const ratingText = other?.rating?.count ? other.rating.average.toFixed(1).replace('.', ',') : '';
+  // the helper who can't come cancels on the avtale (late cancels count half, 0074); the owner reports
+  const wrong = iAmHelper ? () => safePush(`/avtale/${proposalId}`) : canNoShow ? () => setNoShowOpen(true) : undefined;
+
+  const quickSend = (msg: string) => {
+    if (!proposal.conversationId) return;
+    send.mutate(msg, {
+      onSuccess: () => toast.success(t.sent(msg), { icon: 'send', bottom: 150 }),
+      onError: (e) => toast.error(serverMessage(e, nb.toast.genericError), { bottom: 150 }),
+    });
+  };
+
+  const toggleTimer = () => {
     haptics.light();
     update.mutate({ kind: 'toggleTimer' });
   };
   const start = () => {
-    if (!running) toggle();
+    if (!running) toggleTimer();
     toast.info(run === 'paused' ? nb.jobWorkspace.resumedToast : nb.jobWorkspace.startedToast, { icon: 'play', bottom: 150 });
   };
   const pause = () => {
-    if (running) toggle();
+    if (running) toggleTimer();
     toast.info(nb.jobWorkspace.pausedToast, { icon: 'pause', bottom: 150 });
   };
   const stop = () => {
@@ -198,7 +261,7 @@ export function JobbdagScreen({ proposalId }: { proposalId: string }) {
     setAdding(true);
     haptics.light();
     try {
-      for (const t of texts) await update.mutateAsync({ kind: 'addChecklist', text: t });
+      for (const s of texts) await update.mutateAsync({ kind: 'addChecklist', text: s });
       toast.success(texts.length > 1 ? nb.jobWorkspace.suggestAddedMany(texts.length) : nb.jobWorkspace.addedToast, { icon: 'plus', bottom: 150 });
     } catch (e) {
       toast.error(serverMessage(e, nb.jobWorkspace.suggestFailed));
@@ -207,26 +270,26 @@ export function JobbdagScreen({ proposalId }: { proposalId: string }) {
     }
   };
   const addItem = () => {
-    const t = newItem.trim();
-    if (!t) return;
-    update.mutate({ kind: 'addChecklist', text: t });
+    const s = newItem.trim();
+    if (!s) return;
+    update.mutate({ kind: 'addChecklist', text: s });
     setNewItem('');
     toast.success(nb.jobWorkspace.addedToast, { icon: 'plus', bottom: 150 });
   };
   // Felles → client → helper → Felles
   const cycleWho = (it: ChecklistItem) => {
-    const next: JobParty | undefined = !it.who ? 'CLIENT' : it.who === 'CLIENT' ? 'HELPER' : undefined;
+    const nx: JobParty | undefined = !it.who ? 'CLIENT' : it.who === 'CLIENT' ? 'HELPER' : undefined;
     haptics.light();
-    update.mutate({ kind: 'setChecklistWho', itemId: it.id, who: next });
+    update.mutate({ kind: 'setChecklistWho', itemId: it.id, who: nx });
   };
   const addPhoto = async (phase: JobPhotoPhase) => {
+    if (uploading) return;
     setUploading(true);
     try {
       const res = await pickAndUploadMany({ bucket: 'listing-images', folder: me.id, max: 10 });
-      for (const r of res) update.mutate({ kind: 'addPhoto', url: r.publicUrl, phase, caption: caption.trim() || undefined });
+      for (const r of res) update.mutate({ kind: 'addPhoto', url: r.publicUrl, phase });
       if (res.length) {
-        setCaption('');
-        setPhotoOpen(false);
+        setPhotoPick(false);
         toast.success(nb.jobWorkspace.photoShared(first), { icon: 'image', bottom: 150 });
       }
     } catch (e) {
@@ -235,364 +298,325 @@ export function JobbdagScreen({ proposalId }: { proposalId: string }) {
       setUploading(false);
     }
   };
-  // «Jeg er på vei» / «Jeg er framme» are real states the owner sees (0074) – and still a line in the chat
-  const status = (s: 'ON_THE_WAY' | 'ARRIVED') =>
-    // «framme» asks first whether to share roughly where the helper is (ArrivedSheet)
-    s === 'ARRIVED' ? setArrivedOpen(true) : helperStatus.mutate(s, {
-      onSuccess: () => toast.success(nb.avtale.statusSent, { bottom: 150 }),
-      onError: (e) => toast.error(serverMessage(e, nb.toast.genericError), { bottom: 150 }),
-    });
-  const canNoShow = canReportNoShow(proposal, agreement, me.id, false);
-  const offerPost = listing?.type === 'SERVICE_OFFER';
-  const otherOffers = offerPost ? 0 : (offers.data ?? []).filter((p) => p.id !== proposalId && (p.status === 'SENT' || p.status === 'REVISION_PENDING')).length;
-  const dayCard = !!agreement && showAttendance(agreement);
-  const phone = contact?.phone?.replace(/\s/g, '');
+  const payerLabel = (payer: MaterialPayer) =>
+    payer === 'CLIENT'
+      ? nb.jobWorkspace.buys(party.CLIENT.name)
+      : payer === 'HELPER'
+        ? nb.jobWorkspace.brings(iAmHelper ? t.i : party.HELPER.name)
+        : nb.jobWorkspace.paysOut(iAmHelper ? t.i : party.HELPER.name);
 
   return (
     <View style={styles.flex}>
       <Screen
         scroll
+        spacer="foot"
         header={
           <SubHeader
-            title={nb.jobWorkspace.screenTitle}
+            title={t.title}
+            subtitle={scheduledAt ? shortDate(scheduledAt) : undefined}
             onBack={() => (router.canGoBack() ? router.back() : router.replace(`/avtale/${proposalId}`))}
-            right={<LivePill run={run} />}
-            sideWidth={96}
           />
         }
+        footer={
+          <ActionBar>
+            {/* a fast avtale is finished once, when the season is over (0101) */}
+            {isRepeating(agreement) ? (
+              <Button label={t.toAvtale} icon="repeat" onPress={() => safePush(`/avtale/${proposalId}`)} style={styles.flex} />
+            ) : (
+              <Button label={t.finish} onPress={() => safePush(`/fullfor/${proposalId}`)} style={styles.flex} />
+            )}
+          </ActionBar>
+        }
       >
-        {/* summary strip */}
-        <FadeUp style={[styles.px, styles.mt6]}>
-          <View style={[styles.card, styles.strip, shadow.card]}>
-            <CategoryArt category={cat} uri={listing?.images[0]?.url} width={48} height={48} radius={15} iconSize={22} />
-            <View style={styles.flex1}>
-              <Text style={[text.label, styles.f155]} numberOfLines={1}>
-                {listing?.title ?? ''}
-              </Text>
-              <Text style={text.meta} numberOfLines={1}>
-                {[when, listing?.location.place || listing?.location.municipality].filter(Boolean).join(' · ')}
-              </Text>
-            </View>
-            <View style={styles.avs}>
-              <View style={styles.avRing}>
-                <Avatar initials={me.initials} uri={me.avatarUrl} me size={32} ring={false} />
-              </View>
-              <View style={[styles.avRing, styles.avOverlap]}>
-                <Avatar initials={other?.initials ?? '·'} uri={other?.avatarUrl} seed={otherId} size={32} ring={false} />
-              </View>
-            </View>
-            <IconButton icon="msg" iconSize={18} accessibilityLabel={nb.jobWorkspace.openChat(first)} onPress={() => openChat()} />
-          </View>
-        </FadeUp>
+        <LiveTimer running={run === 'running'} startedAt={ws?.timerStartedAt} title={jobTitle} proposalId={proposalId} />
 
-        <LiveTimer running={run === 'running'} startedAt={ws?.timerStartedAt} title={listing?.title ?? ''} proposalId={proposalId} />
-        {/* one tap from the job, not three screens away */}
-        <FadeUp delay={60} style={[styles.px, styles.mt14]}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={nb.jobWorkspace.emergencyA11y}
-            onPress={() => void Linking.openURL('tel:112')}
-            style={({ pressed }) => [styles.sos, pressed && styles.sosPressed]}
-          >
-            <View style={styles.sosIcon}>
-              <Icon name="phone" size={16} color={colors.white} />
+        {/* status */}
+        <View style={[styles.px, styles.mt8]}>
+          <View style={styles.status} accessibilityRole="summary">
+            <Text style={[text.tSmall, styles.onInkSub]}>{iAmHelper ? t.jobAtHome(jobTitle, first, timeText) : t.jobAt(jobTitle, timeText)}</Text>
+            <Text style={[text.h1, styles.onInk, styles.mt6]} accessibilityRole="header">
+              {status[0]}
+            </Text>
+            <Text style={[text.tSmall, styles.onInkSub, styles.mt6]}>{status[1]}</Text>
+            <View
+              style={styles.steps}
+              accessible
+              accessibilityRole="image"
+              accessibilityLabel={t.stepsAria(t.steps.filter((_, i) => i <= rank).join(', '))}
+            >
+              {t.steps.map((label, i) => {
+                const isDone = i <= rank;
+                const cur = i === rank + 1;
+                return (
+                  <View key={label} style={styles.node}>
+                    {i > 0 ? <View style={[styles.nodeLine, isDone && styles.nodeLineDone]} /> : null}
+                    <View style={[styles.nodeC, isDone && styles.nodeDone, cur && styles.nodeCur]}>
+                      <Icon name={isDone ? 'check' : STEP_ICONS[i]} size={14} color={isDone ? colors.ink : cur ? colors.white : colors.onInk75} />
+                    </View>
+                    <Text style={[styles.nodeLabel, !isDone && !cur && styles.nodeTodo]}>{label}</Text>
+                    <Text style={styles.nodeTime}>{isDone ? stepTimes[i] : ''}</Text>
+                  </View>
+                );
+              })}
             </View>
-            <Text style={styles.sosText}>{nb.jobWorkspace.emergency}</Text>
-            <Text style={styles.sosNumber}>112</Text>
-          </Pressable>
-        </FadeUp>
+            {next ? (
+              <Button label={busy ? t.sending : next} variant="lime" loading={busy} loadingLabel={t.sending} onPress={nextStep} style={styles.mt20} />
+            ) : null}
+            {iAmHelper && att === 'none' ? (
+              <Pressable accessibilityRole="link" onPress={() => safePush(`/avtale/${proposalId}`)} style={styles.cantCome}>
+                <Text style={[text.link, styles.onInk]}>{t.cantCome}</Text>
+              </Pressable>
+            ) : null}
+          </View>
+        </View>
+
+        {warned ? (
+          <View style={[styles.px, styles.mt14]}>
+            <View style={styles.warn} accessibilityRole="alert">
+              <View style={styles.row10}>
+                <Icon name="alert" size={19} color={colors.ink} />
+                <Text style={text.bodySemi}>{t.warnedTitle}</Text>
+              </View>
+              <Text style={text.tSmall}>{t.warnedBody}</Text>
+              <View style={styles.row8}>
+                <Button label={t.write} variant="white" size="sm" block={false} onPress={openChat} style={styles.flex} />
+                {canNoShow ? <Button label={t.findOther} variant="ink" size="sm" block={false} onPress={() => setNoShowOpen(true)} style={styles.flex} /> : null}
+              </View>
+            </View>
+          </View>
+        ) : null}
+
+        {/* other person */}
+        <View style={[styles.px, styles.mt14]}>
+          <View style={[styles.person, shadow.sh1]}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={other?.displayName ?? first}
+              onPress={() => otherId && safePush(`/profil/${otherId}`)}
+              style={({ pressed }) => [styles.personMain, pressed && styles.pressed]}
+            >
+              <Avatar initials={other?.initials ?? '·'} uri={other?.avatarUrl} seed={otherId} size={48} verified />
+              <View style={styles.grow}>
+                <Text style={text.title} numberOfLines={1}>
+                  {other?.displayName ?? ''}
+                </Text>
+                <Text style={text.tSmall} numberOfLines={1}>
+                  {iAmHelper ? t.metaClient(ratingText) : t.metaHelper(ratingText)}
+                </Text>
+              </View>
+            </Pressable>
+            {phone ? <IconButton icon="phone" variant="fill" accessibilityLabel={t.callTo(first)} onPress={() => void Linking.openURL(`tel:${phone}`)} /> : null}
+            <IconButton icon="msg" variant="fill" accessibilityLabel={t.writeTo(first)} onPress={openChat} />
+          </View>
+        </View>
+        <View accessibilityLabel={t.quickAria}>
+          <ChipRow style={styles.quick}>
+            {(iAmHelper ? t.quickHelper : t.quickClient).map((q) => (
+              <Chip key={q} label={q} size="sm" onPress={() => quickSend(q)} />
+            ))}
+          </ChipRow>
+        </View>
 
         {/* the real forecast for the job, from MET */}
-        <WeatherNote
-          category={cat}
-          dateISO={agreement?.scheduledAt ?? proposal.scheduledAt}
-          municipality={listing?.location.municipality}
-          style={[styles.px, styles.mt14]}
-        />
+        {!warned ? <WeatherNote category={cat} dateISO={scheduledAt} municipality={listing?.location.municipality} style={[styles.px, styles.mt18]} /> : null}
 
-        {/* time tracker */}
-        <FadeUp delay={100} style={[styles.px, styles.mt14]}>
-          <View style={[styles.hero, shadow.hero]}>
-            <View style={styles.glow} />
-            <View style={styles.glow2} />
-            <View style={styles.between}>
-              <Text style={[text.eyebrow, { color: colors.onInk62 }]}>{nb.jobWorkspace.workToday}</Text>
-              <View style={styles.row6}>
-                <Icon name="clock" size={14} color={colors.onInk72} />
-                <Text style={styles.heroState}>{nb.jobWorkspace.state[run]}</Text>
+        {/* checklist (folded) */}
+        <View style={[styles.px, styles.mt26]}>
+          <ListGroup>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityState={{ expanded: listOpen }}
+              accessibilityLabel={`${t.checklist}, ${t.doneOf(done, items.length)}`}
+              onPress={() => setListOpen((o) => !o)}
+              style={({ pressed }) => [styles.listHead, pressed && styles.pressed]}
+            >
+              <Icon name="list" size={21} color={colors.ink} />
+              <View style={styles.grow}>
+                <Text style={text.rowTitle}>{t.checklist}</Text>
+                <Text style={text.rowSub}>{t.doneOf(done, items.length)}</Text>
               </View>
-            </View>
-            <View style={styles.digits} accessibilityRole="timer" accessibilityLabel={nb.jobWorkspace.timerA11y(hh, mm)}>
-              <Text style={[styles.digit, run !== 'running' && styles.dim]}>{pad(hh)}</Text>
-              <Text style={[styles.digit, styles.colon]}>:</Text>
-              <Text style={[styles.digit, run !== 'running' && styles.dim]}>{pad(mm)}</Text>
-              <Text style={[styles.digit, styles.colon]}>:</Text>
-              <Text style={[styles.digit, styles.sec, run !== 'running' && styles.secDim]}>{pad(ss)}</Text>
-            </View>
-            {estMs ? (
-              <>
-                <View style={styles.hbar}>
-                  <View style={[styles.hbarFill, { width: `${pct}%` }]} />
-                </View>
-                <View style={[styles.between, styles.mt7]}>
-                  <Text style={styles.heroSmall}>{nb.jobWorkspace.ofEstimate(pct)}</Text>
-                  <Text style={styles.heroSmall}>{nb.jobWorkspace.estimate(`ca. ${String(parseDurationHours(estText)).replace(".", ",")} t`)}</Text>
-                </View>
-              </>
-            ) : null}
-            <View style={styles.hstats}>
-              <HStat label={nb.jobWorkspace.started} value={ws?.firstStartedAt ? `kl. ${formatTime(new Date(ws.firstStartedAt).toISOString())}` : '–'} />
-              <HStat label={nb.jobWorkspace.pauses} value={dur(paused)} />
-              <HStat label={nb.jobWorkspace.total} value={dur(tracked)} />
-            </View>
-            <View style={styles.hbtns}>
-              <Button label={run === 'paused' ? nb.jobWorkspace.resume : nb.jobWorkspace.startBtn} icon="play" disabled={running} onPress={start} style={styles.g12} />
-              <HeroBtn label={nb.jobWorkspace.pause} icon="pause" disabled={!running} onPress={pause} />
-              <HeroBtn label={nb.jobWorkspace.stopBtn} stop disabled={run === 'stopped' || run === 'idle'} onPress={stop} />
-            </View>
-          </View>
-        </FadeUp>
-
-        {/* tabs */}
-        <FadeUp delay={150} style={styles.mt22}>
-          <Tabs
-            tabs={[
-              { value: 'sjekk', label: nb.jobWorkspace.tabs.sjekk, count: undefined },
-              { value: 'mat', label: nb.jobWorkspace.tabs.mat },
-              { value: 'bilder', label: nb.jobWorkspace.tabs.bilder },
-            ]}
-            value={tab}
-            onChange={setTab}
-            badges={{ sjekk: `${done}/${items.length}`, mat: String(mats.length), bilder: String(photoCount) }}
-          />
-        </FadeUp>
-
-        <View style={[styles.px, styles.mt16, styles.gap12]}>
-          {tab === 'sjekk' ? (
-            <>
-              <View style={[styles.card, styles.ringcard, shadow.card]}>
-                <Ring frac={items.length ? done / items.length : 0} label={`${items.length ? Math.round((done / items.length) * 100) : 0}%`} />
-                <View style={styles.flex1}>
-                  <Text style={styles.ringBig}>{nb.jobWorkspace.tasksDone(done, items.length)}</Text>
-                  <Text style={text.meta}>{nb.jobWorkspace.tasksSub}</Text>
-                </View>
-              </View>
-              {items.length > 0 && done === items.length ? (
-                <ScaleIn style={styles.alldone}>
-                  <View style={styles.okIc}>
-                    <Icon name="check" size={18} color={colors.white} />
-                  </View>
-                  <Text style={styles.alldoneText}>{nb.jobWorkspace.allDone}</Text>
-                </ScaleIn>
-              ) : null}
-              {suggested.length ? (
-                <FadeUp style={[styles.card, styles.suggest, shadow.card]} testID="checklist-suggest">
-                  <View style={styles.suggestHead}>
-                    <View style={styles.flex1}>
-                      <Text style={styles.suggestEyebrow}>{nb.jobWorkspace.suggestTitle}</Text>
-                      <Text style={text.meta}>{nb.jobWorkspace.suggestSub}</Text>
+              <Icon name={listOpen ? 'up' : 'down'} size={18} color={colors.soft} />
+            </Pressable>
+            {listOpen ? (
+              <View>
+                {items.length === 0 ? <Text style={[text.tSmall, styles.empty]}>{t.emptyTasks}</Text> : null}
+                {items.map((it) => {
+                  const who = it.who ? party[it.who] : null;
+                  return (
+                    <View key={it.id} style={styles.task}>
+                      <Pressable
+                        accessibilityRole="checkbox"
+                        accessibilityState={{ checked: it.done }}
+                        accessibilityLabel={it.text}
+                        accessibilityHint={t.removeHint}
+                        onPress={() => toggleItem(it.id)}
+                        onLongPress={() => update.mutate({ kind: 'removeChecklist', itemId: it.id })}
+                        style={styles.taskMain}
+                      >
+                        <Checkbox checked={it.done} />
+                        <Text style={[styles.taskText, it.done && styles.taskDone]}>{it.text}</Text>
+                      </Pressable>
+                      {/* a sibling of the task, never inside it: one press, one action */}
+                      <Pressable accessibilityRole="button" accessibilityLabel={t.whoAria(who?.name ?? t.shared)} onPress={() => cycleWho(it)} style={styles.who}>
+                        {who ? (
+                          <Avatar initials={who.initials} uri={who.uri} me={who.me} seed={otherId} size={24} />
+                        ) : (
+                          <View style={styles.whoShared}>
+                            <Icon name="plus" size={12} color={colors.ink2} />
+                          </View>
+                        )}
+                        <Text style={styles.whoText}>{who?.name ?? t.shared}</Text>
+                      </Pressable>
                     </View>
-                    {suggested.length > 1 ? (
-                      <Button label={nb.jobWorkspace.suggestAll} icon="plus" variant="ink" size="sm" block={false} loading={adding} onPress={() => void addSuggested(suggested)} />
-                    ) : null}
+                  );
+                })}
+                {suggested.length ? (
+                  <View testID="checklist-suggest">
+                    <View style={styles.sugHead}>
+                      <Text style={[text.cap, styles.grow]}>{t.fromListing}</Text>
+                      {suggested.length > 1 ? <TextLink label={t.addAll} icon={null} onPress={() => void addSuggested(suggested)} /> : null}
+                    </View>
+                    <View style={styles.sug}>
+                      {suggested.map((s) => (
+                        <Chip key={s} label={s} icon="plus" size="sm" accessibilityLabel={t.addTaskAria(s)} onPress={adding ? undefined : () => void addSuggested([s])} />
+                      ))}
+                    </View>
                   </View>
-                  <View style={styles.suggestChips}>
-                    {suggested.map((t) => (
-                      <Chip key={t} label={t} icon="plus" size="sm" accessibilityLabel={nb.jobWorkspace.suggestA11y(t)} onPress={adding ? undefined : () => void addSuggested([t])} />
-                    ))}
-                  </View>
-                </FadeUp>
-              ) : null}
-              <View style={[styles.card, styles.list, shadow.card]}>
-                {items.length === 0 ? <Text style={[text.meta, styles.emptyLine]}>{nb.jobWorkspace.emptyTasks}</Text> : null}
-                {items.map((it, i) => (
-                  <Pressable
-                    key={it.id}
-                    accessibilityRole="checkbox"
-                    accessibilityState={{ checked: it.done }}
-                    accessibilityLabel={it.text}
-                    accessibilityHint={nb.jobWorkspace.removeTask(it.text)}
-                    onPress={() => toggleItem(it.id)}
-                    onLongPress={() => update.mutate({ kind: 'removeChecklist', itemId: it.id })}
-                    style={styles.task}
-                  >
-                    {i > 0 ? <View style={styles.taskLine} /> : null}
-                    <Checkbox checked={it.done} />
-                    <StrikeText textValue={it.text} done={it.done} />
-                    <Pressable
-                      accessibilityRole="button"
-                      accessibilityLabel={nb.jobWorkspace.whoA11y(it.who ? party[it.who].name : nb.jobWorkspace.shared)}
-                      accessibilityHint={nb.jobWorkspace.whoHint}
-                      hitSlop={{ top: 14, bottom: 14, left: 8, right: 8 }}
-                      onPress={() => cycleWho(it)}
-                      style={styles.who}
-                    >
-                      {it.who ? (
-                        <Avatar initials={party[it.who].initials} uri={party[it.who].uri} me={party[it.who].me} seed={otherId} size={22} ring={false} />
-                      ) : (
-                        <View style={styles.whoShared}>
-                          <Icon name="users" size={12} color={colors.mute} />
-                        </View>
-                      )}
-                      <Text style={styles.whoText}>{it.who ? party[it.who].name : nb.jobWorkspace.shared}</Text>
-                    </Pressable>
-                  </Pressable>
-                ))}
-                <View style={styles.addrow}>
+                ) : null}
+                <View style={styles.addRow}>
                   <TextInput
                     value={newItem}
                     onChangeText={setNewItem}
                     onSubmitEditing={addItem}
                     returnKeyType="done"
-                    placeholder={nb.jobWorkspace.taskPh}
+                    placeholder={t.taskPh}
                     placeholderTextColor={colors.placeholder}
-                    accessibilityLabel={nb.jobWorkspace.newTask}
+                    accessibilityLabel={t.newTask}
+                    maxLength={120}
                     style={styles.addInput}
                   />
-                  <Button label={nb.jobWorkspace.add} icon="plus" variant="ink" size="sm" block={false} disabled={!newItem.trim()} onPress={addItem} style={styles.addBtn} />
+                  <IconButton icon="plus" variant="dark" accessibilityLabel={t.addTask} disabled={!newItem.trim()} onPress={addItem} />
                 </View>
               </View>
-            </>
-          ) : tab === 'mat' ? (
-            <>
-              <View style={[styles.card, styles.list, shadow.card]}>
-                {mats.length === 0 ? <Text style={[text.meta, styles.emptyLine]}>{nb.jobWorkspace.emptyMaterials}</Text> : null}
+            ) : null}
+          </ListGroup>
+        </View>
+
+        {/* safety + tools */}
+        <View style={[styles.px, styles.mt14]}>
+          <ListGroup>
+            <TryggTurRow onPress={() => setSheet('trip')} />
+            <ListRow icon="brief" title={t.tools} subtitle={t.toolsSub} onPress={() => setSheet('tools')} />
+          </ListGroup>
+        </View>
+      </Screen>
+
+      <TryggTurSheet
+        visible={sheet === 'trip'}
+        onClose={() => setSheet(null)}
+        context={{ proposalId, title: jobTitle, who: other?.displayName, place }}
+        iAmHelper={iAmHelper}
+        onWrong={wrong}
+      />
+
+      {/* tools */}
+      <Sheet visible={sheet === 'tools'} onClose={() => setSheet(null)} title={t.tools} scroll>
+        <Segmented
+          accessibilityLabel={t.tools}
+          value={tool}
+          onChange={setTool}
+          options={(['tid', 'mat', 'bilder'] as Tool[]).map((v) => ({ value: v, label: t.tabs[v] }))}
+        />
+        {tool === 'tid' ? (
+          <View style={styles.mt22}>
+            <View style={styles.between}>
+              <Text style={text.tLabel}>{t.workTime}</Text>
+              <StatusTag label={t.run[run]} tone={run === 'running' ? 'ok' : run === 'paused' ? 'warn' : 'plain'} />
+            </View>
+            <Text style={[styles.clock, styles.mt14]} accessibilityRole="timer" accessibilityLabel={nb.jobWorkspace.timerA11y(hh, mm)}>
+              {`${pad(hh)}:${pad(mm)}:${pad(ss)}`}
+            </Text>
+            <View style={[styles.bar, styles.mt14]}>
+              <View style={[styles.barFill, { width: `${pct}%` }]} />
+            </View>
+            <Text style={[text.cap, styles.mt8]}>{t.timeCap(estText ?? '', dur(paused))}</Text>
+            <View style={[styles.row8, styles.mt18]}>
+              <Button label={run === 'paused' ? t.resume : t.start} block={false} disabled={running} onPress={start} style={styles.g13} />
+              <Button label={t.pause} variant="fill" block={false} disabled={!running} onPress={pause} style={styles.flex} />
+              <Button label={t.stop} variant="fill" block={false} disabled={run === 'stopped' || run === 'idle'} onPress={stop} style={styles.flex} />
+            </View>
+          </View>
+        ) : tool === 'mat' ? (
+          <View style={styles.mt14}>
+            {matForm ? (
+              <MaterialForm
+                payerLabel={payerLabel}
+                onCancel={() => setMatForm(false)}
+                onAdd={(label, amountKr, payer) => {
+                  update.mutate({ kind: 'addMaterial', label, amountKr, payer });
+                  setMatForm(false);
+                  toast.success(nb.jobWorkspace.matAdded(label), { icon: 'plus', bottom: 150 });
+                }}
+              />
+            ) : (
+              <>
+                {mats.length === 0 ? <Text style={[text.tSmall, styles.emptyMat]}>{t.noMaterials}</Text> : null}
                 {mats.map((m, i) => (
                   <Pressable
                     key={m.id}
                     accessibilityRole="button"
-                    accessibilityLabel={`${m.label}, ${m.amountKr ? formatPrice({ amountMinor: m.amountKr * 100, currency: 'NOK' }) : nb.jobWorkspace.bringsOwn}`}
+                    accessibilityLabel={`${m.label}, ${m.amountKr ? `ca. ${groupThousands(m.amountKr)} kr` : t.ownGear}`}
+                    accessibilityHint={t.removeHint}
                     onLongPress={() => update.mutate({ kind: 'removeMaterial', itemId: m.id })}
-                    style={styles.mat}
+                    style={[styles.matRow, i > 0 && styles.matLine]}
                   >
-                    {i > 0 ? <View style={styles.matLine} /> : null}
-                    <View style={styles.mi}>
-                      <Icon name="tag" size={18} color={colors.limeDeep} />
-                    </View>
-                    <View style={styles.flex1}>
+                    <View style={styles.grow}>
                       <Text style={styles.matName}>{m.label}</Text>
-                      <WhoPill payer={m.payer ?? 'CLIENT'} party={party} />
+                      <Text style={text.cap}>{payerLabel(m.payer ?? 'CLIENT')}</Text>
                     </View>
-                    <View style={styles.mamt}>
-                      <Text style={styles.mamtB}>{m.amountKr ? `${groupThousands(m.amountKr)} kr` : nb.jobWorkspace.bringsOwn}</Text>
-                      <Text style={styles.mamtS}>
-                        {m.payer === 'HELPER_OUTLAY' ? nb.jobWorkspace.outlay : m.amountKr ? nb.jobWorkspace.approx : nb.jobWorkspace.ownGear}
-                      </Text>
-                    </View>
+                    <Text style={styles.matName}>{m.amountKr ? `ca. ${groupThousands(m.amountKr)} kr` : t.ownGear}</Text>
                   </Pressable>
                 ))}
-                <View style={styles.sumrow}>
-                  <View>
-                    <Text style={[text.label, styles.f15]}>{nb.jobWorkspace.sumMaterials}</Text>
-                    <Text style={[text.meta, styles.mt3]}>
-                      {sum
-                        ? nb.jobWorkspace.split(party.CLIENT.name, `${groupThousands(sumOf('CLIENT'))} kr`, party.HELPER.name, `${groupThousands(sumOf('HELPER_OUTLAY'))} kr`)
-                        : nb.jobWorkspace.materialsCount(mats.length)}
-                    </Text>
-                  </View>
-                  <Text style={[text.num, styles.f24]}>{`${groupThousands(sum)} kr`}</Text>
+                <View style={[styles.matRow, styles.matLine]}>
+                  <Text style={[text.title, styles.grow]}>{t.sum}</Text>
+                  <Text style={text.title}>{`ca. ${groupThousands(sum)} kr`}</Text>
                 </View>
+                <PaymentNote style={styles.mt6} />
+                <Button label={t.add} icon="plus" variant="white" onPress={() => setMatForm(true)} style={styles.mt16} />
+              </>
+            )}
+          </View>
+        ) : (
+          <View style={styles.mt18}>
+            {Array.from({ length: pairs }, (_, i) => (
+              <View key={befores[i].id} style={styles.pair}>
+                <BeforeAfter before={befores[i].url} after={afters[i].url} accessibilityLabel={t.compare(i + 1)} />
               </View>
-              <Note>{nb.jobWorkspace.matNote}</Note>
-              <Button label={nb.jobWorkspace.addMaterial} icon="plus" variant="white" onPress={() => setMatOpen(true)} />
-            </>
-          ) : (
-            <>
-              {Array.from({ length: pairs }, (_, i) => (
-                <View key={befores[i].id} style={[styles.card, styles.pair, shadow.card]}>
-                  <BeforeAfter before={befores[i].url} after={afters[i].url} accessibilityLabel={nb.jobWorkspace.compareA11y(i + 1)} />
-                  <View style={styles.pairFoot}>
-                    <View style={styles.flex1}>
-                      <Text style={[text.label, styles.f15]}>{befores[i].caption ?? afters[i].caption ?? nb.jobWorkspace.pairTitle(i + 1)}</Text>
-                      {clock(befores[i].at) && clock(afters[i].at) ? (
-                        <Text style={text.meta}>{nb.jobWorkspace.pairMeta(clock(befores[i].at)!, clock(afters[i].at)!)}</Text>
-                      ) : null}
-                    </View>
-                    <View style={styles.pill}>
-                      <Icon name="image" size={14} color={colors.ink2} />
-                      <Text style={styles.pillText}>{nb.jobWorkspace.twoPhotos}</Text>
-                    </View>
-                  </View>
+            ))}
+            <View style={styles.pgrid}>
+              {photos.map((p) => (
+                <View key={p.id} style={styles.ph} accessible accessibilityRole="image" accessibilityLabel={p.caption ?? phaseLabel[p.phase]}>
+                  <CategoryArt category={cat} uri={p.url} width="100%" height="100%" radius={16} />
+                  <Text style={styles.phTag} numberOfLines={1}>
+                    {p.caption ?? (p.at ? `${phaseLabel[p.phase]} · ${formatTime(p.at)}` : phaseLabel[p.phase])}
+                  </Text>
                 </View>
               ))}
-              <View>
-                <View style={styles.labelRow}>
-                  <Text style={text.label}>{nb.jobWorkspace.alongTheWay}</Text>
-                  <Text style={text.hint}>{nb.jobWorkspace.photosCount(extras.length)}</Text>
-                </View>
-                <View style={styles.pgrid}>
-                  {extras.map((p) => (
-                    <View key={p.id} style={styles.ptile}>
-                      <CategoryArt category={cat} uri={p.url} width="100%" height="100%" radius={18} />
-                      <Text style={styles.fchip} numberOfLines={1}>
-                        {p.caption ?? phaseLabel[p.phase]}
-                      </Text>
-                    </View>
-                  ))}
-                  <View style={styles.ptile}>
-                    <PhotoAddTile onPress={() => setPhotoOpen(true)} label={nb.jobWorkspace.addPhoto} />
-                  </View>
-                </View>
+              <View style={styles.ph}>
+                <PhotoAddTile onPress={() => setPhotoPick((o) => !o)} label={t.add} />
               </View>
-            </>
-          )}
-        </View>
-
-        {/* safety + contact (existing job-day tools) */}
-        <FadeUp delay={200} style={[styles.px, styles.mt22, styles.gap12]}>
-          <Text style={text.eyebrow}>{nb.jobWorkspace.safety}</Text>
-          {dayCard && agreement ? (
-            <AttendanceCard
-              proposalId={proposalId}
-              agreement={agreement}
-              iAmHelper={iAmHelper}
-              otherFirst={first}
-              onWrite={() => openChat()}
-              onFindOther={canNoShow ? () => setNoShowOpen(true) : undefined}
-              onCantCome={() => safePush(`/avtale/${proposalId}`)}
-            />
-          ) : iAmHelper ? (
-            <View style={styles.row8}>
-              <Button label={nb.avtale.enRoute} icon="nav" variant="white" size="sm" block={false} disabled={helperStatus.isPending || attendanceOf(agreement) === 'arrived'} onPress={() => status('ON_THE_WAY')} style={styles.grow} />
-              <Button label={nb.avtale.arrived} icon="pin" variant="white" size="sm" block={false} disabled={helperStatus.isPending || attendanceOf(agreement) === 'arrived'} onPress={() => status('ARRIVED')} style={styles.grow} />
             </View>
-          ) : null}
-          {phone ? (
-            <View style={styles.row8}>
-              <Button label={nb.avtale.call} icon="phone" variant="white" size="sm" block={false} onPress={() => Linking.openURL(`tel:${phone}`)} style={styles.grow} />
-              <Button label={nb.avtale.sms} icon="msg" variant="white" size="sm" block={false} onPress={() => Linking.openURL(`sms:${phone}`)} style={styles.grow} />
-            </View>
-          ) : null}
-          <TryggTurCard
-            context={{
-              proposalId,
-              title: listing?.title ?? '',
-              who: other?.displayName,
-              place: listing ? listing.location.place || listing.location.municipality : undefined,
-            }}
-          />
-          {canNoShow && !iAmHelper && attendanceOf(agreement) !== 'arrived' ? (
-            <NoShowEntryCard
-              helperFirst={first}
-              timeText={agreement?.scheduledAt ? `kl. ${formatTime(agreement.scheduledAt)}` : undefined}
-              attendance={attendanceOf(agreement)}
-              onWrite={() => openChat()}
-              onReport={() => setNoShowOpen(true)}
-            />
-          ) : null}
-        </FadeUp>
-        <View style={styles.bottom} />
-      </Screen>
-
-      <StickyFooter>
-        {/* a fast avtale is finished once, when the season is over (0101) */}
-        {isRepeating(agreement) ? (
-          <Button label={nb.avtaleSum.title} icon="repeat" variant="ink" size="lg" onPress={() => safePush(`/avtale/${proposalId}`)} />
-        ) : (
-          <Button label={nb.jobWorkspace.finish} icon="check" size="lg" onPress={() => safePush(`/fullfor/${proposalId}`)} />
+            {photoPick ? (
+              <View style={[styles.row8, styles.mt14]}>
+                <Button label={t.before} variant="fill" size="sm" block={false} disabled={uploading} onPress={() => void addPhoto('BEFORE')} style={styles.flex} />
+                <Button label={t.during} variant="fill" size="sm" block={false} disabled={uploading} onPress={() => void addPhoto('DURING')} style={styles.flex} />
+                <Button label={uploading ? t.uploading : t.after} size="sm" block={false} disabled={uploading} onPress={() => void addPhoto('AFTER')} style={styles.flex} />
+              </View>
+            ) : null}
+            <Text style={[text.cap, styles.mt12]}>{t.sharedWith(first)}</Text>
+          </View>
         )}
-        <Text style={[text.meta, styles.center, styles.f12, styles.mt6]}>{isRepeating(agreement) ? nb.fast.jobbdagNote : nb.jobWorkspace.finishNote(first)}</Text>
-      </StickyFooter>
+      </Sheet>
 
       {iAmHelper ? <ArrivedSheet visible={arrivedOpen} onClose={() => setArrivedOpen(false)} proposalId={proposalId} otherFirst={first} /> : null}
       <NoShowSheet
@@ -602,135 +626,18 @@ export function JobbdagScreen({ proposalId }: { proposalId: string }) {
         helperFirst={first}
         otherOffers={otherOffers}
         offerPost={offerPost}
+        initialReason={warned ? 'NO_REPLY' : undefined}
         onDone={() => router.replace(`/avtale/${proposalId}`)}
       />
-      <MaterialSheet
-        visible={matOpen}
-        onClose={() => setMatOpen(false)}
-        party={party}
-        onAdd={(label, amountKr, payer) => {
-          update.mutate({ kind: 'addMaterial', label, amountKr, payer });
-          setMatOpen(false);
-          toast.success(nb.jobWorkspace.matAdded(label), { icon: 'plus', bottom: 150 });
-        }}
-      />
-      <Sheet visible={photoOpen} onClose={() => setPhotoOpen(false)} title={nb.jobWorkspace.photoPhase} titleSize="h2">
-        <View style={styles.gap10}>
-          <Field label={nb.jobWorkspace.captionLabel} hint={nb.jobWorkspace.optional}>
-            <Input value={caption} onChangeText={setCaption} placeholder={nb.jobWorkspace.captionPh} maxLength={40} accessibilityLabel={nb.jobWorkspace.captionLabel} />
-          </Field>
-          <Button label={nb.jobWorkspace.photoBefore} icon="image" variant="white" loading={uploading} onPress={() => void addPhoto('BEFORE')} />
-          <Button label={nb.jobWorkspace.photoDuring} icon="camera" variant="white" loading={uploading} onPress={() => void addPhoto('DURING')} />
-          <Button label={nb.jobWorkspace.photoAfter} icon="image" loading={uploading} onPress={() => void addPhoto('AFTER')} />
-        </View>
-      </Sheet>
-    </View>
-  );
-}
-
-function LivePill({ run }: { run: Run }) {
-  const reduced = useReducedMotion();
-  const p = useSharedValue(0);
-  useEffect(() => {
-    if (run === 'running' && !reduced) p.set(withRepeat(withTiming(1, { duration: 1600, easing: Easing.out(Easing.ease) }), -1, false));
-    else p.set(0);
-  }, [run, reduced, p]);
-  const ring = useAnimatedStyle(() => ({ opacity: 0.55 * (1 - p.value), transform: [{ scale: 1 + p.value * 1.2 }] }));
-  const tone = run === 'running' ? { bg: colors.limeTint, fg: colors.limeDeep } : run === 'paused' ? { bg: colors.warnTint, fg: colors.warn } : { bg: colors.neutralPill, fg: colors.ink2 };
-  return (
-    <View style={[styles.live, { backgroundColor: tone.bg }]} accessibilityRole="text" accessibilityLiveRegion="polite">
-      <View>
-        {run === 'running' ? <Animated.View style={[styles.liveRing, ring]} /> : null}
-        <View style={[styles.liveDot, { backgroundColor: run === 'running' ? colors.liveGreen : tone.fg }]} />
-      </View>
-      <Text style={[styles.liveText, { color: tone.fg }]}>{nb.jobWorkspace.live[run]}</Text>
-    </View>
-  );
-}
-
-function HStat({ label, value }: { label: string; value: string }) {
-  return (
-    <View style={styles.hstat}>
-      <Text style={styles.hstatL}>{label}</Text>
-      <Text style={styles.hstatV} numberOfLines={1}>
-        {value}
-      </Text>
-    </View>
-  );
-}
-
-function HeroBtn({ label, icon, stop, disabled, onPress }: { label: string; icon?: 'pause'; stop?: boolean; disabled: boolean; onPress: () => void }) {
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityState={{ disabled }}
-      disabled={disabled}
-      onPress={onPress}
-      style={({ pressed }) => [styles.hbtn, stop ? styles.hbtnStop : styles.hbtnGlass, disabled && styles.hbtnDis, pressed && styles.pressed]}
-    >
-      {stop ? <View style={styles.stopSq} /> : <Icon name={icon ?? 'pause'} size={16} color={colors.white} />}
-      {/* shrinks to fit: with large text «Pause» and «Stopp» ran into each other (2026-11-19) */}
-      <Text style={[styles.hbtnText, styles.hbtnLabel, stop && { color: colors.stopText }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
-        {label}
-      </Text>
-    </Pressable>
-  );
-}
-
-function Ring({ frac, label }: { frac: number; label: string }) {
-  const p = useSharedValue(0);
-  useEffect(() => {
-    p.set(withSpring(frac, motion.spring));
-  }, [frac, p]);
-  const props = useAnimatedProps(() => ({ strokeDasharray: [Math.max(0, p.value) * C, C], strokeOpacity: p.value > 0.005 ? 1 : 0 }));
-  return (
-    <View style={styles.ring}>
-      <Svg width={72} height={72} viewBox="0 0 72 72" style={styles.ringSvg}>
-        <Circle cx={36} cy={36} r={R} fill="none" stroke={colors.track} strokeWidth={8} />
-        <AnimatedCircle cx={36} cy={36} r={R} fill="none" stroke={colors.limeDot} strokeWidth={8} strokeLinecap="round" animatedProps={props} />
-      </Svg>
-      <Text style={styles.ringV}>{label}</Text>
-    </View>
-  );
-}
-
-/** Task text with a strike line that draws across when done. */
-function StrikeText({ textValue, done }: { textValue: string; done: boolean }) {
-  const p = useSharedValue(done ? 1 : 0);
-  useEffect(() => {
-    p.set(withTiming(done ? 1 : 0, { duration: 400 }));
-  }, [done, p]);
-  const line = useAnimatedStyle(() => ({ width: `${p.value * 100}%` }));
-  return (
-    <View style={styles.flex1}>
-      <Text style={[styles.tx, done && { color: colors.faint }]}>{textValue}</Text>
-      <Animated.View style={[styles.strike, line]} />
     </View>
   );
 }
 
 type Party = Record<JobParty, { name: string; initials: string; uri?: string; me: boolean }>;
-const PAYER_TONE: Record<MaterialPayer, { bg: string; fg: string }> = {
-  CLIENT: { bg: colors.neutralPill, fg: colors.ink },
-  HELPER: { bg: colors.cyanTint, fg: colors.cyanDeep },
-  HELPER_OUTLAY: { bg: colors.warnTint, fg: colors.warn },
-};
-const payerLabel = (payer: MaterialPayer, party: Party) =>
-  payer === 'CLIENT' ? nb.jobWorkspace.buys(party.CLIENT.name) : payer === 'HELPER' ? nb.jobWorkspace.brings(party.HELPER.name) : nb.jobWorkspace.paysOut(party.HELPER.name);
 
-/** `.whop` – who sorts out a material. */
-function WhoPill({ payer, party }: { payer: MaterialPayer; party: Party }) {
-  const who = party[payer === 'CLIENT' ? 'CLIENT' : 'HELPER'];
-  const tone = PAYER_TONE[payer];
-  return (
-    <View style={[styles.whop, { backgroundColor: tone.bg }]}>
-      <Avatar initials={who.initials} uri={who.uri} me={who.me} seed={who.name} size={16} ring={false} />
-      <Text style={[styles.whopText, { color: tone.fg }]}>{payerLabel(payer, party)}</Text>
-    </View>
-  );
-}
-
-function MaterialSheet({ visible, onClose, onAdd, party }: { visible: boolean; onClose: () => void; onAdd: (label: string, kr: number, payer: MaterialPayer) => void; party: Party }) {
+/** «Legg til» in Verktøy › Materialer: what, about how much, and who sorts it out. */
+function MaterialForm({ onAdd, onCancel, payerLabel }: { onAdd: (label: string, kr: number, payer: MaterialPayer) => void; onCancel: () => void; payerLabel: (p: MaterialPayer) => string }) {
+  const t = nb.tb27.jd;
   const [name, setName] = useState('');
   const [amount, setAmount] = useState('');
   const [payer, setPayer] = useState<MaterialPayer>('CLIENT');
@@ -742,184 +649,143 @@ function MaterialSheet({ visible, onClose, onAdd, party }: { visible: boolean; o
       return;
     }
     onAdd(n, Number(amount) || 0, payer);
-    setName('');
-    setAmount('');
-    setPayer('CLIENT');
-    setErr(0);
   };
   return (
-    <Sheet visible={visible} onClose={onClose} title={nb.jobWorkspace.addMaterial} titleSize="h2" scroll>
-      <Field label={nb.jobWorkspace.matName}>
+    <View>
+      <Field label={t.what}>
         <Input
           value={name}
           onChangeText={(v) => {
             setName(v);
             setErr(0);
           }}
-          placeholder={nb.jobWorkspace.matNamePh}
+          placeholder={t.whatPh}
           error={err > 0}
-          accessibilityLabel={nb.jobWorkspace.matName}
+          maxLength={60}
+          accessibilityLabel={t.what}
         />
-        {err > 0 ? <ErrorText shakeKey={err}>{nb.jobWorkspace.matNameErr}</ErrorText> : null}
+        {err > 0 ? <ErrorText shakeKey={err}>{t.whatErr}</ErrorText> : null}
       </Field>
-      <Field label={nb.jobWorkspace.matAmount} hint={nb.jobWorkspace.optional} style={styles.mt16}>
-        <AmountInput value={amount} onChangeText={setAmount} suffix="kr" accessibilityLabel={nb.jobWorkspace.matAmount} />
+      <Field label={t.amount} style={styles.mt14}>
+        <AmountInput value={amount} onChangeText={setAmount} accessibilityLabel={t.amount} />
       </Field>
-      <Text style={[text.label, styles.whoLabel]}>{nb.jobWorkspace.whoSorts}</Text>
+      <Text style={[text.tLabel, styles.whoLabel]}>{t.whoSorts}</Text>
       <Segmented
-        accessibilityLabel={nb.jobWorkspace.whoSorts}
+        accessibilityLabel={t.whoSorts}
         value={payer}
         onChange={setPayer}
-        options={(['CLIENT', 'HELPER', 'HELPER_OUTLAY'] as MaterialPayer[]).map((v) => ({ value: v, label: payerLabel(v, party) }))}
+        options={(['CLIENT', 'HELPER', 'HELPER_OUTLAY'] as MaterialPayer[]).map((v) => ({ value: v, label: payerLabel(v) }))}
       />
-      <Note style={styles.mt14}>{nb.jobWorkspace.matSheetNote}</Note>
-      <Button label={nb.jobWorkspace.add} icon="plus" size="lg" onPress={save} style={styles.mt18} />
-    </Sheet>
+      <View style={[styles.row8, styles.mt18]}>
+        <Button label={t.cancel} variant="fill" block={false} onPress={onCancel} style={styles.flex} />
+        <Button label={t.add} block={false} onPress={save} style={styles.flex} />
+      </View>
+    </View>
+  );
+}
+
+/** Loading: the status card and the two groups as grey shapes. */
+function JobbdagSkeleton() {
+  return (
+    <Screen header={<SubHeader title={nb.tb27.jd.title} />}>
+      <View style={[styles.px, styles.mt8, styles.gap14]}>
+        <Skeleton width="100%" height={230} radius={22} />
+        <Skeleton width="100%" height={76} radius={22} />
+        <Skeleton width="100%" height={56} radius={22} />
+        <Skeleton width="100%" height={112} radius={22} />
+      </View>
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  sos: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 48, paddingHorizontal: 12, borderRadius: radius.m, backgroundColor: colors.dangerTint },
-  sosPressed: { opacity: 0.8 },
-  sosIcon: { width: 30, height: 30, borderRadius: 15, backgroundColor: colors.danger, alignItems: 'center', justifyContent: 'center' },
-  sosText: { flex: 1, fontFamily: text.bodySemi.fontFamily, fontSize: 14, color: colors.danger },
-  sosNumber: { fontFamily: text.h3.fontFamily, fontSize: 18, color: colors.danger },
   flex: { flex: 1 },
-  flex1: { flex: 1, minWidth: 0, gap: 2 },
+  grow: { flex: 1, minWidth: 0 },
   px: { paddingHorizontal: screenPadding },
-  center: { textAlign: 'center' },
-  grow: { flexGrow: 1, flexShrink: 1, flexBasis: 'auto' },
-  g12: { flexGrow: 1.2, flexShrink: 1, flexBasis: 0, height: 50 },
-  pressed: { transform: [{ scale: 0.97 }] },
-  dim: { color: colors.onInk55 },
-  f12: { fontSize: 12 },
-  f15: { fontSize: 15 },
-  f155: { fontSize: 15.5 },
-  f24: { fontSize: 24 },
-  gap10: { gap: 10 },
-  gap12: { gap: 12 },
-  mt3: { marginTop: 3 },
+  gap14: { gap: 14 },
   mt6: { marginTop: 6 },
-  mt7: { marginTop: 7 },
+  mt8: { marginTop: 8 },
+  mt12: { marginTop: 12 },
   mt14: { marginTop: 14 },
   mt16: { marginTop: 16 },
   mt18: { marginTop: 18 },
+  mt20: { marginTop: 20 },
   mt22: { marginTop: 22 },
-  row6: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  mt26: { marginTop: 26 },
+  g13: { flex: 1.3 },
   row8: { flexDirection: 'row', gap: 8 },
+  row10: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   between: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  card: { backgroundColor: colors.white, borderRadius: radius.card },
-  strip: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 10 },
-  avs: { flexDirection: 'row' },
-  avRing: { borderRadius: 18, borderWidth: 2.5, borderColor: colors.white },
-  avOverlap: { marginLeft: -10 },
-  live: { flexDirection: 'row', alignItems: 'center', gap: 7, height: 32, paddingHorizontal: 12, borderRadius: radius.pill },
-  liveDot: { width: 8, height: 8, borderRadius: 4 },
-  liveRing: { position: 'absolute', top: 0, left: 0, width: 8, height: 8, borderRadius: 4, backgroundColor: colors.liveGreen },
-  liveText: { fontFamily: text.label.fontFamily, fontSize: 12.5 },
-  hero: { borderRadius: 30, backgroundColor: colors.ink, paddingTop: 20, paddingHorizontal: 20, paddingBottom: 18, overflow: 'hidden' },
-  glow: { position: 'absolute', right: -70, top: -90, width: 240, height: 240, borderRadius: 120, backgroundColor: colors.lime, opacity: 0.38 },
-  glow2: { position: 'absolute', left: -60, bottom: -110, width: 200, height: 200, borderRadius: 100, backgroundColor: colors.cyan, opacity: 0.18 },
-  heroState: { fontFamily: text.bodySemi.fontFamily, fontSize: 12.5, color: colors.onInk72 },
-  digits: { flexDirection: 'row', alignItems: 'baseline', marginTop: 14, marginBottom: 4 },
-  digit: { fontFamily: text.h1.fontFamily, fontSize: 58, lineHeight: 62, letterSpacing: -2.3, color: colors.white, fontVariant: ['tabular-nums'] },
-  colon: { opacity: 0.4, marginHorizontal: 1 },
-  sec: { color: colors.lime },
-  secDim: { color: colors.limeHalf },
-  hbar: { height: 6, borderRadius: 3, backgroundColor: colors.onInk12, overflow: 'hidden', marginTop: 12 },
-  hbarFill: { height: '100%', borderRadius: 3, backgroundColor: colors.lime },
-  heroSmall: { fontFamily: text.body.fontFamily, fontSize: 12, color: colors.onInk62 },
-  hstats: { flexDirection: 'row', gap: 8, marginTop: 14 },
-  hstat: { flex: 1, padding: 10, borderRadius: 14, backgroundColor: colors.onInk07, gap: 4 },
-  hstatL: { fontFamily: text.bodySemi.fontFamily, fontSize: 11.5, color: colors.onInk62 },
-  hstatV: { fontFamily: text.h3.fontFamily, fontSize: 15, lineHeight: 17, color: colors.white },
-  hbtns: { flexDirection: 'row', gap: 8, marginTop: 16 },
-  // minWidth 0 + a shrinking label: with large text «Pause» grew into «Stopp» (2026-11-19)
-  hbtn: { flexGrow: 1, flexShrink: 1, flexBasis: 0, minWidth: 0, paddingHorizontal: 8, height: 50, borderRadius: radius.pill, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, borderWidth: 1 },
-  hbtnLabel: { flexShrink: 1 },
-  hbtnGlass: { backgroundColor: colors.onInk10, borderColor: colors.onInk16b },
-  hbtnStop: { backgroundColor: colors.stopBg, borderColor: colors.stopBorder },
-  hbtnDis: { opacity: 0.45 },
-  hbtnText: { fontFamily: text.label.fontFamily, fontSize: 15, color: colors.white },
-  stopSq: { width: 12, height: 12, borderRadius: 3, backgroundColor: colors.stopText },
-  ringcard: { flexDirection: 'row', alignItems: 'center', gap: 16, padding: 16 },
-  ring: { width: 72, height: 72, alignItems: 'center', justifyContent: 'center' },
-  ringSvg: { position: 'absolute', transform: [{ rotate: '-90deg' }] },
-  ringV: { fontFamily: text.h3.fontFamily, fontSize: 17, color: colors.ink },
-  ringBig: { fontFamily: text.h3.fontFamily, fontSize: 21, lineHeight: 23, letterSpacing: -0.42, color: colors.ink },
-  alldone: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 18, backgroundColor: colors.okTint },
-  okIc: { width: 34, height: 34, borderRadius: 17, backgroundColor: colors.ok, alignItems: 'center', justifyContent: 'center' },
-  alldoneText: { flex: 1, fontFamily: text.label.fontFamily, fontSize: 14.5, lineHeight: 19, color: colors.okText },
-  list: { overflow: 'hidden' },
-  suggest: { padding: 16, gap: 12, borderWidth: 1.5, borderColor: colors.limeTint },
-  suggestHead: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  suggestEyebrow: { ...text.eyebrow, color: colors.limeDeep, marginBottom: 2 },
-  suggestChips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  emptyLine: { padding: 16 },
-  who: { flexDirection: 'row', alignItems: 'center', gap: 5 },
-  whoShared: { width: 22, height: 22, borderRadius: 11, backgroundColor: colors.track, alignItems: 'center', justifyContent: 'center' },
-  whoText: { fontFamily: fonts.bodyBold, fontSize: 11.5, color: colors.mute },
-  whop: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 5, marginTop: 5, height: 22, paddingLeft: 3, paddingRight: 8, borderRadius: radius.pill },
-  whopText: { fontFamily: fonts.bodyBold, fontSize: 11.5 },
-  whoLabel: { marginTop: 18, marginBottom: 10 },
-  task: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 14, minHeight: 60 },
-  taskLine: { position: 'absolute', top: 0, left: 52, right: 0, height: 1, backgroundColor: colors.line2 },
-  tx: { fontFamily: text.bodySemi.fontFamily, fontSize: 15, lineHeight: 20, color: colors.ink },
-  strike: { position: 'absolute', top: '55%', left: 0, height: 1.5, backgroundColor: colors.faint },
-  addrow: { flexDirection: 'row', gap: 8, padding: 12, paddingLeft: 14, borderTopWidth: 1, borderTopColor: colors.line2 },
+  pressed: { opacity: 0.7 },
+  onInk: { color: colors.white },
+  onInkSub: { color: colors.onInk75 },
+  status: { backgroundColor: colors.ink, borderRadius: 22, paddingTop: 20, paddingHorizontal: 18, paddingBottom: 18 },
+  steps: { flexDirection: 'row', marginTop: 22 },
+  node: { flex: 1, alignItems: 'center', gap: 7 },
+  nodeLine: { position: 'absolute', top: 13, right: '50%', width: '100%', height: 2, backgroundColor: colors.jdTrack },
+  nodeLineDone: { backgroundColor: colors.lime },
+  nodeC: { width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.jdTrack },
+  nodeDone: { backgroundColor: colors.lime },
+  nodeCur: { backgroundColor: colors.ink, borderWidth: 2, borderColor: colors.white },
+  nodeLabel: { fontFamily: fonts.bodySemi, fontSize: 12.5, lineHeight: 15, color: colors.white, textAlign: 'center' },
+  nodeTodo: { fontFamily: fonts.bodyMedium, color: colors.onInk70 },
+  nodeTime: { fontFamily: fonts.body, fontSize: 12, lineHeight: 12, minHeight: 12, color: colors.onInk70 },
+  cantCome: { alignSelf: 'center', marginTop: 4, minHeight: 44, justifyContent: 'center' },
+  warn: { borderRadius: 18, backgroundColor: colors.warnT, padding: 16, gap: 10 },
+  person: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.white, borderRadius: 22, paddingVertical: 14, paddingLeft: 16, paddingRight: 14 },
+  personMain: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 14 },
+  quick: { paddingTop: 10, paddingHorizontal: 20 },
+  listHead: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 56, paddingVertical: 12, paddingHorizontal: 18 },
+  empty: { paddingHorizontal: 18, paddingVertical: 12, borderTopWidth: 1, borderTopColor: colors.line2 },
+  task: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingRight: 8, borderTopWidth: 1, borderTopColor: colors.line2 },
+  taskMain: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 54, paddingVertical: 8, paddingLeft: 18 },
+  taskText: { flex: 1, fontFamily: fonts.body, fontSize: 15, lineHeight: 20, color: colors.ink },
+  taskDone: { color: colors.mute, textDecorationLine: 'line-through' },
+  who: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, paddingHorizontal: 8 },
+  whoShared: { width: 24, height: 24, borderRadius: 12, backgroundColor: colors.fill, alignItems: 'center', justifyContent: 'center' },
+  whoText: { fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.ink2 },
+  sugHead: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingTop: 12, paddingBottom: 8, paddingHorizontal: 18, borderTopWidth: 1, borderTopColor: colors.line2 },
+  sug: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingTop: 4, paddingHorizontal: 16, paddingBottom: 14 },
+  addRow: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingTop: 10, paddingHorizontal: 12, paddingBottom: 12, borderTopWidth: 1, borderTopColor: colors.line2 },
   addInput: {
-    // may shrink below its own width: on a small phone «Legg til» was pushed out of the card (2026-11-19)
+    // may shrink below its own width: on a small phone the button was pushed out of the card (2026-11-19)
     flex: 1,
     minWidth: 0,
-    height: 46,
+    height: 48,
     borderRadius: 14,
-    borderWidth: 1.5,
+    borderWidth: 1,
     borderColor: colors.line,
     paddingHorizontal: 14,
-    fontFamily: fonts.bodyMedium,
-    fontSize: 15,
+    fontFamily: fonts.body,
+    fontSize: 16,
     color: colors.ink,
     backgroundColor: colors.white,
   },
-  addBtn: { height: 46, flexShrink: 0 },
-  mat: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 14, minHeight: 66 },
-  matLine: { position: 'absolute', top: 0, left: 66, right: 0, height: 1, backgroundColor: colors.line2 },
-  mi: { width: 40, height: 40, borderRadius: 13, backgroundColor: colors.limeTint, alignItems: 'center', justifyContent: 'center' },
-  matName: { fontFamily: text.bodySemi.fontFamily, fontSize: 15, lineHeight: 19, color: colors.ink },
-  mamt: { alignItems: 'flex-end' },
-  mamtB: { fontFamily: text.h3.fontFamily, fontSize: 16, color: colors.ink },
-  mamtS: { fontFamily: text.bodySemi.fontFamily, fontSize: 11, color: colors.mute, marginTop: 4 },
-  sumrow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'baseline',
-    paddingVertical: 14,
-    paddingHorizontal: 16,
-    borderTopWidth: 1.5,
-    borderStyle: 'dashed',
-    borderTopColor: colors.line,
-    backgroundColor: colors.surface2,
-  },
-  pair: { overflow: 'hidden' },
-  pairFoot: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingTop: 12, paddingHorizontal: 16, paddingBottom: 14 },
-  pill: { flexDirection: 'row', alignItems: 'center', gap: 5, height: 26, paddingHorizontal: 10, borderRadius: radius.pill, backgroundColor: colors.neutralPill },
-  pillText: { fontFamily: text.label.fontFamily, fontSize: 12, color: colors.ink2 },
-  labelRow: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 8, rowGap: 2, alignItems: 'baseline', gap: 8, marginBottom: 10 },
-  pgrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  ptile: { width: '31%', aspectRatio: 1, borderRadius: 18, overflow: 'hidden' },
-  fchip: {
+  clock: { fontFamily: fonts.display, fontSize: 48, lineHeight: 50, letterSpacing: -1, color: colors.ink, fontVariant: ['tabular-nums'] },
+  bar: { height: 6, borderRadius: 3, backgroundColor: colors.fill, overflow: 'hidden' },
+  barFill: { height: '100%', borderRadius: 3, backgroundColor: colors.ink },
+  emptyMat: { paddingVertical: 10 },
+  matRow: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingVertical: 10 },
+  matLine: { borderTopWidth: 1, borderTopColor: colors.line2 },
+  matName: { fontFamily: fonts.bodySemi, fontSize: 14, lineHeight: 19.6, color: colors.ink },
+  whoLabel: { marginTop: 16, marginBottom: 10, marginHorizontal: 2 },
+  pair: { borderRadius: 16, overflow: 'hidden', marginBottom: 12 },
+  pgrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  ph: { width: '31.6%', aspectRatio: 1, borderRadius: 16, overflow: 'hidden', backgroundColor: colors.fill },
+  // on a real photo the caption needs its own dark chip to stay readable
+  phTag: {
     position: 'absolute',
     left: 6,
     bottom: 6,
+    maxWidth: '90%',
+    paddingHorizontal: 7,
     height: 20,
     lineHeight: 20,
-    paddingHorizontal: 7,
-    borderRadius: radius.pill,
+    borderRadius: 10,
     overflow: 'hidden',
     backgroundColor: colors.galleryCap,
-    fontFamily: text.label.fontFamily,
-    fontSize: 10,
+    fontFamily: fonts.bodyMedium,
+    fontSize: 11,
     color: colors.white,
   },
-  bottom: { height: 160 },
 });
