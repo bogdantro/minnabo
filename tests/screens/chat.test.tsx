@@ -8,11 +8,11 @@ import { renderWithProviders } from '../testUtils';
 
 beforeEach(() => chatRepository._reset());
 
-test('Innboks lists conversations with status tags', async () => {
+test('Meldinger lists conversations with status tags', async () => {
   await renderWithProviders(<InnboksScreen />);
-  expect(screen.getByText('Innboks')).toBeTruthy();
+  expect(screen.getByText('Meldinger')).toBeTruthy();
   await waitFor(() => expect(screen.getByText('Emma Larsen')).toBeTruthy());
-  expect(screen.getAllByText('Nytt tilbud').length).toBeGreaterThan(0);
+  expect(screen.getAllByText(/^Nytt tilbud/).length).toBeGreaterThan(0);
   // an accepted tilbud shows the avtale itself now (0109): «Avtale …» with its time, or «Avtalt»
   expect(screen.getAllByText(/^(Avtale |Avtalt|Tilbud godtatt)/).length).toBeGreaterThan(0);
 });
@@ -52,7 +52,7 @@ test('a counterpart phone number is hidden until an agreement exists', async () 
   expect((await apiClient.getProfile('u-emma')).phone).toBeUndefined();
 });
 
-test('the pinned job card shows the agreed price once an offer is accepted', async () => {
+test('the oppdrag card in the header says «Avtalt» with the time once an offer is accepted', async () => {
   const conversation = chatRepository.getConversation('c-emma')!;
   await renderWithProviders(<ChatScreen conversation={conversation} onBack={() => {}} />);
 
@@ -63,9 +63,8 @@ test('the pinned job card shows the agreed price once an offer is accepted', asy
   await fireEvent.press(buttons[buttons.length - 1]);
 
   const facts = await screen.findByTestId('chat-job-facts');
-  expect(within(facts).getByText(/600/)).toBeTruthy();
-  expect(within(facts).getByText('Avtale inngått – I morgen kl. 17:00')).toBeTruthy();
-  expect(within(facts).getByText('Avtalt')).toBeTruthy();
+  expect(within(facts).getByText('Avtalt · I morgen kl. 17:00')).toBeTruthy();
+  expect(within(facts).getByText('Se avtale')).toBeTruthy();
 });
 
 test('tapping a quick reply sends it', async () => {
@@ -101,9 +100,8 @@ test('pinning a message shows the pinned banner until unpinned', async () => {
 
   await renderWithProviders(<ChatScreen conversation={conversation} onBack={() => {}} />);
 
-  expect(await screen.findByText('Festet:')).toBeTruthy();
-  await fireEvent.press(screen.getByLabelText('Løsne festet melding'));
-  await waitFor(() => expect(screen.queryByText('Festet:')).toBeNull());
+  await fireEvent.press(await screen.findByLabelText('Løsne festet melding'));
+  await waitFor(() => expect(screen.queryByLabelText('Løsne festet melding')).toBeNull());
 });
 
 test('the "Foreslå tid" action opens the time picker sheet', async () => {
@@ -174,7 +172,7 @@ test('sending a message appends it and persists it', async () => {
   const before = chatRepository.getMessages('c-sara').length;
   await renderWithProviders(<ChatScreen conversation={conversation} onBack={() => {}} />);
 
-  await fireEvent.changeText(screen.getByPlaceholderText('Skriv en melding …'), 'Hei der!');
+  await fireEvent.changeText(screen.getByPlaceholderText('Melding'), 'Hei der!');
   await fireEvent.press(screen.getByLabelText('Send melding'));
 
   await waitFor(() => expect(screen.getByText('Hei der!')).toBeTruthy());
@@ -206,7 +204,7 @@ test('blocking from the menu replaces the composer with the blocked bar', async 
   const conversation = chatRepository.getConversation('c-sara')!;
   await renderWithProviders(<ChatScreen conversation={conversation} onBack={() => {}} />);
 
-  await fireEvent.press(await screen.findByLabelText('Flere valg'));
+  await fireEvent.press(await screen.findByLabelText('Valg for samtalen'));
   await fireEvent.press(screen.getByText('Blokker'));
   await fireEvent.press(screen.getAllByText('Blokker').at(-1)!);
   expect(await screen.findByText(/Du har blokkert Andreas/)).toBeTruthy();

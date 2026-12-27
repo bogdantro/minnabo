@@ -81,13 +81,16 @@ import { colors, motion, radius, shadow, text } from '@/theme/theme';
 import { confirm } from '@/lib/confirm';
 import { PhotoBlurEditor, canBlurPhotos } from '@/components/PhotoBlurEditor';
 import { GiTilbudSheet } from '@/components/GiTilbudSheet';
-import { AgreementBanner, BlockedBar, ChatTopBar, Composer, ListingStrip, PinBar } from '@/components/chat/ChatTop';
+import { BlockedBar, ChatTopBar, Composer, ContextCard, PinBar } from '@/components/chat/ChatTop';
+import { listingPrice } from '@/components/OppdragCard';
+import { categoryArtId } from '@/domain/categories';
 import { DateChip, MessageRow, parseTimeProposal, SysPill, TimeCard, timeAnswer } from '@/components/chat/ChatThread';
 import { ChatMenuSheet, PlaceSheet, ShareSheet, TimeSheet, openMapLink } from '@/components/chat/ChatSheets';
 import { MessageActionsSheet, PhotosSheet, messagePreview } from '@/components/chat/MessageExtras';
-import { Button, Dialog, ErrorState, Icon, KeyValueRow, OfferCard, RowSkeleton, TypingIndicator, Avatar, Toggle } from '@/components/ui';
+import { Button, Dialog, Icon, KeyValueRow, OfferCard, Skeleton, StateView, TypingIndicator, Avatar, Toggle } from '@/components/ui';
 
 const STATUS = nb.chat.status;
+const C = nb.meld27.chat;
 
 /** Chat (design/screens/Chat.dc.html). */
 export function ChatScreen({ conversation: c, onBack, jumpTo }: { conversation: Conversation; onBack: () => void; jumpTo?: string }) {
@@ -190,6 +193,31 @@ export function ChatScreen({ conversation: c, onBack, jumpTo }: { conversation: 
   // «Spør … igjen»: my finished oppdrag, the same helper
   const helpAgain = useRequestHelpAgain(activeAgreement?.proposalId ?? '');
   const canAskAgain = jobDone && isOwner && !isOfferPost && !!activeAgreement;
+
+  // ---- the oppdrag card in the header: where the conversation stands, from the latest tilbud
+  const lastProposalId = [...list].reverse().find((m) => m.kind === 'PROPOSAL' && m.proposalId)?.proposalId;
+  const { data: lastProposal } = useProposal(lastProposalId);
+  const ctx = (() => {
+    const kind = c.notice ? C.ctx.kindNotice : isOfferPost ? C.ctx.kindOffer : C.ctx.kindNeed;
+    if (c.notice) return { kind, line: C.ctx.notice, tone: 'plain' as const, action: undefined };
+    if (activeAgreement) return { kind, line: C.ctx.agreed(activeAgreement.scheduledText), tone: 'ok' as const, action: 'agreement' as const };
+    const p = lastProposal;
+    if (p && (p.status === 'SENT' || p.status === 'REVISION_PENDING')) {
+      const line = p.fromProfileId === me.id ? C.ctx.sentOffer(formatPrice(p.price)) : C.ctx.newOffer(formatPrice(p.price));
+      return { kind, line, tone: 'warn' as const, action: 'offer' as const };
+    }
+    if (p && p.status === 'DECLINED') return { kind, line: C.ctx.declined(Math.max(0, (offerCount ?? 1) - 1)), tone: 'plain' as const, action: 'offer' as const };
+    // no tilbud yet: the price of the post, like on its card
+    const lp = listing ? listingPrice(listing) : null;
+    if (isOfferPost) return { kind, line: C.ctx.offerPost(lp ? (lp.label === nb.card.from ? `${lp.label} ${lp.value}` : lp.value) : undefined), tone: 'offer' as const, action: undefined };
+    return { kind, line: lp ? lp.value : nb.chat.wantsOffers, tone: 'need' as const, action: undefined };
+  })();
+  const jumpToMessage = (id: string) => {
+    const y = rowY.current.get(id);
+    if (y != null) scrollRef.current?.scrollTo({ y: Math.max(0, y - 80), animated: true });
+    setFlash(id);
+    setTimeout(() => setFlash((f) => (f === id ? null : f)), FLASH_MS);
+  };
 
   // Send pending declines when leaving the screen.
   useEffect(() => {
@@ -441,7 +469,7 @@ export function ChatScreen({ conversation: c, onBack, jumpTo }: { conversation: 
     }
     if (m.kind === 'PROPOSAL' && m.proposalId) {
       return (
-        <View key={m.id}>
+        <View key={m.id} onLayout={(e) => rowY.current.set(m.id, e.nativeEvent.layout.y)} style={flash === m.id ? styles.flash : undefined}>
           {chip}
           <ProposalMessage
             proposalId={m.proposalId}
@@ -557,23 +585,24 @@ export function ChatScreen({ conversation: c, onBack, jumpTo }: { conversation: 
           setSelected(null);
           setSheet('menu');
         }}
-      />
-
-      <View style={styles.topStack}>
-        {activeAgreement ? (
-          <AgreementBanner
-            agreement={activeAgreement}
-            title={c.listing.title}
-            place={listing?.location.place || c.listing.place}
-            onAgreement={() => safePush(`/avtale/${activeAgreement.proposalId}`)}
-            onJobDay={() => safeNavigate(`/jobbdag/${activeAgreement.proposalId}`)}
-          />
-        ) : null}
-        {/* With an avtale the green banner already says what, when, price and «Avtalt»: the oppdrag strip under it
-            repeated that and, with «Borte til», three bars took a third of the screen (2026-11-17). */}
-        {activeAgreement ? null : (
-          <ListingStrip c={c} listing={listing} agreed={false} offerCount={offerCount} onOpen={() => safePush(c.notice ? '/oppslagstavle' : `/oppdrag/${c.listing.id}`)} />
-        )}
+      >
+        <ContextCard
+          c={c}
+          categorySlug={categoryArtId(listing?.category.slug ?? c.listing.categorySlug ?? 'annet')}
+          kind={ctx.kind}
+          line={ctx.line}
+          tone={ctx.tone}
+          action={ctx.action}
+          testID={activeAgreement ? 'chat-job-facts' : 'chat-context'}
+          onOpen={() => safePush(c.notice ? '/oppslagstavle' : `/oppdrag/${c.listing.id}`)}
+          onAction={() => {
+            if (activeAgreement) safePush(`/avtale/${activeAgreement.proposalId}`);
+            else {
+              const pm = [...list].reverse().find((m) => m.kind === 'PROPOSAL' && m.proposalId);
+              if (pm) jumpToMessage(pm.id);
+            }
+          }}
+        />
         {pinnedMessage ? <PinBar textValue={pinnedMessage.kind === 'IMAGE' ? `📷 ${nb.chat.image}` : pinnedMessage.kind === 'AUDIO' ? `🎤 ${nb.chat.voiceMessage}` : pinnedMessage.text} onUnpin={unpin} /> : null}
         {awayUntil ? (
           <TopNote tone="warn" icon="sun" title={nb.innboks.settings.awayBadge(new Date(awayUntil).toLocaleDateString('nb-NO', { day: 'numeric', month: 'long' }))} testID="away-note" />
@@ -626,16 +655,26 @@ export function ChatScreen({ conversation: c, onBack, jumpTo }: { conversation: 
           otherName={first}
           onRevoke={() => addressActions.revoke.mutate(undefined, { onError: (e) => toast.error(serverMessage(e, nb.toast.genericError), { bottom: 150 }) })}
         />
-      </View>
+      </ChatTopBar>
 
       <View style={styles.flex}>
         {isLoading ? (
-          <View style={styles.pad}>
-            <RowSkeleton />
-            <RowSkeleton />
+          <View style={styles.sk} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" testID="chat-loading">
+            <Skeleton width="62%" height={42} radius={21} />
+            <Skeleton width="48%" height={42} radius={21} style={styles.skMe} />
+            <Skeleton width="70%" height={66} radius={21} />
           </View>
         ) : isError ? (
-          <ErrorState onRetry={() => void refetch()} />
+          <StateView
+            compact
+            icon="wifioff"
+            tone="neutral"
+            title={nb.meld27.meldinger.errorTitle}
+            body={nb.meld27.meldinger.errorBody}
+            actionLabel={nb.meld27.meldinger.retry}
+            actionIcon="refresh"
+            onAction={() => void refetch()}
+          />
         ) : (
           <ScrollView
             ref={scrollRef}
@@ -682,6 +721,7 @@ export function ChatScreen({ conversation: c, onBack, jumpTo }: { conversation: 
             setSelected(null);
             setSheet('share');
           }}
+          onCamera={() => void pickImage('camera')}
           onTyping={notifyTyping}
           replies={replies}
           onVoice={sendVoice}
@@ -783,50 +823,39 @@ export function ChatScreen({ conversation: c, onBack, jumpTo }: { conversation: 
         onClose={() => setSearchOpen(false)}
         onPick={(m) => {
           setSearchOpen(false);
-          const y = rowY.current.get(m.id);
-          if (y != null) scrollRef.current?.scrollTo({ y: Math.max(0, y - 80), animated: true });
-          setFlash(m.id);
-          setTimeout(() => setFlash((f) => (f === m.id ? null : f)), FLASH_MS);
+          jumpToMessage(m.id);
         }}
       />
       <ChatMenuSheet
         visible={sheet === 'menu'}
         onClose={closeSheet('menu')}
         profile={counterpart ?? c.counterpart}
-        listingTitle={c.listing.title}
+        verified={verified}
         muted={muted}
         blocked={blocked}
-        photoCount={photos.length}
+        fileCount={list.filter((m) => !m.deletedAt && (m.kind === 'IMAGE' || m.kind === 'AUDIO' || !!m.attachmentKind)).length}
         onSearch={() => {
           setSheet(null);
           setSearchOpen(true);
         }}
-        extraRows={[
-          {
-            key: 'about',
-            icon: 'info',
-            title: nb.innboks.chat.about,
-            onPress: () => {
-              setSheet(null);
-              setExtraSheet('about');
-            },
-          },
-          ...(activeAgreement
-            ? [{ key: 'checklist', icon: 'list' as const, title: nb.innboks.chat.checklist, onPress: () => {
+        onFiles={() => {
+          setSheet(null);
+          setExtraSheet('about');
+        }}
+        onChecklist={
+          activeAgreement
+            ? () => {
                 setSheet(null);
                 safeNavigate(`/jobbdag/${activeAgreement.proposalId}`);
-              } }]
-            : []),
-          {
-            key: 'pdf',
-            icon: 'download',
-            title: nb.innboks.chat.export,
-            onPress: () => {
-              setSheet(null);
-              void sharePdf(conversationPdfHtml({ name: c.counterpart.displayName, title: c.listing.title, meId: me.id, messages: list }), nb.innboks.chat.exportTitle(c.counterpart.displayName, c.listing.title));
-            },
-          },
-          ...(aiEnabled
+              }
+            : undefined
+        }
+        onPdf={() => {
+          setSheet(null);
+          void sharePdf(conversationPdfHtml({ name: c.counterpart.displayName, title: c.listing.title, meId: me.id, messages: list }), nb.innboks.chat.exportTitle(c.counterpart.displayName, c.listing.title));
+        }}
+        extraRows={
+          aiEnabled
             ? [
                 {
                   key: 'translate',
@@ -836,19 +865,11 @@ export function ChatScreen({ conversation: c, onBack, jumpTo }: { conversation: 
                   right: <Toggle size="sm" value={translateOn} onValueChange={() => toggleTranslateAlways(c.id)} accessibilityLabel={nb.innboks.chat.alwaysTranslate} />,
                 },
               ]
-            : []),
-        ]}
-        onPhotos={() => {
-          setSheet(null);
-          setPhotosOpen(true);
-        }}
+            : []
+        }
         onProfile={() => {
           setSheet(null);
           safePush(`/profil/${c.counterpart.id}`);
-        }}
-        onListing={() => {
-          setSheet(null);
-          safePush(c.notice ? '/oppslagstavle' : `/oppdrag/${c.listing.id}`);
         }}
         onToggleMute={() => {
           const on = toggleMute();
@@ -959,10 +980,7 @@ export function ChatScreen({ conversation: c, onBack, jumpTo }: { conversation: 
         }}
         onJump={(m) => {
           setExtraSheet(null);
-          const y = rowY.current.get(m.id);
-          if (y != null) scrollRef.current?.scrollTo({ y: Math.max(0, y - 80), animated: true });
-          setFlash(m.id);
-          setTimeout(() => setFlash((f) => (f === m.id ? null : f)), FLASH_MS);
+          jumpToMessage(m.id);
         }}
       />
       <PhotosSheet
@@ -1083,14 +1101,14 @@ const FLASH_MS = 2200;
 
 const styles = StyleSheet.create({
   flash: { backgroundColor: colors.limeTint, borderRadius: 18 },
-  wrap: { flex: 1, backgroundColor: colors.bg },
+  wrap: { flex: 1, backgroundColor: colors.chatBg },
   flex: { flex: 1 },
   center: { textAlign: 'center' },
-  pad: { paddingTop: 16 },
+  sk: { gap: 12, paddingTop: 16, paddingHorizontal: 12 },
+  skMe: { alignSelf: 'flex-end' },
   grow1: { flexGrow: 1, flexShrink: 1, flexBasis: 'auto' },
   grow14: { flexGrow: 1.4, flexShrink: 1, flexBasis: 'auto' },
-  topStack: { gap: 8, paddingTop: 10, paddingHorizontal: 12, zIndex: 4 },
-  thread: { paddingTop: 14, paddingBottom: 14, paddingHorizontal: 12 },
+  thread: { paddingTop: 4, paddingBottom: 16, paddingHorizontal: 12 },
   typingRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 8, marginTop: 12 },
   jump: {
     position: 'absolute',
