@@ -2,7 +2,8 @@
 // Nothing reaches Supabase, Vipps or real users. See dev/test-login/.
 import { spawn } from 'node:child_process';
 
-const PORT = '8200';
+// PREVIEW_PORT lets several copies run side by side (one per git worktree)
+const PORT = process.env.PREVIEW_PORT || '8200';
 
 console.log(`\nMinNabo med testinnlogging: http://localhost:${PORT}\nDen første starten tar et par minutter. Stopp med Ctrl+C.\n`);
 
