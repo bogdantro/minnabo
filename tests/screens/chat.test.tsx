@@ -129,8 +129,7 @@ test('the Send tilbud row opens the Gi tilbud sheet and sends a proposal', async
   await waitFor(() => expect(screen.getByText('Gi et pristilbud på oppdraget')).toBeTruthy());
   await fireEvent.press(screen.getByText('Send tilbud'));
   await fireEvent.changeText(await screen.findByLabelText('Beløp i kroner'), '850');
-  await fireEvent.changeText(screen.getByLabelText('Melding til Emma'), 'Jeg kan montere skapet i morgen.');
-  await fireEvent.press(screen.getByText('Se over tilbudet'));
+  await fireEvent.changeText(screen.getByLabelText('Kort melding'), 'Jeg kan montere skapet i morgen.');
   const send = screen.getAllByText('Send tilbud');
   await fireEvent.press(send[send.length - 1]);
 

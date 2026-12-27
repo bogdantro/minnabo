@@ -33,49 +33,53 @@ const listing = (over: Partial<Listing> = {}) =>
 beforeEach(() => extras.reset());
 
 describe('Spørsmål fra naboer', () => {
+  const open = async () => fireEvent.press(await screen.findByTestId('questions-row'));
+
+  test('the row counts the questions: «Ingen ennå» before the first', async () => {
+    await renderWithProviders(<ListingQuestions listing={listing()} meId="me" isOwner={false} youth={false} onContact={jest.fn()} />);
+    expect(await screen.findByText('Spørsmål fra naboer')).toBeTruthy();
+    expect(screen.getByText('Ingen ennå')).toBeTruthy();
+  });
+
   test('a neighbour can ask, and the question shows for everyone', async () => {
     await renderWithProviders(<ListingQuestions listing={listing()} meId="me" isOwner={false} youth={false} onContact={jest.fn()} />);
-    await fireEvent.press(await screen.findByText('Still et spørsmål'));
+    await open();
+    expect(screen.getByText('Ingen spørsmål ennå.')).toBeTruthy();
+    await fireEvent.press(screen.getByText('Still et spørsmål'));
     await fireEvent.press(await screen.findByText('Still et offentlig spørsmål'));
-    await fireEvent.changeText(screen.getByPlaceholderText('F.eks. Har du med eget utstyr?'), 'Har du med eget utstyr?');
+    await fireEvent.changeText(screen.getByPlaceholderText('F.eks. Strør du også trappa?'), 'Har du med eget utstyr?');
     await fireEvent.press(screen.getByRole('checkbox'));
     await fireEvent.press(screen.getByText('Send spørsmålet'));
     expect(await screen.findByText('Har du med eget utstyr?')).toBeTruthy();
     expect(screen.getByText('Venter på svar')).toBeTruthy();
-  });
-
-  test('the heading and «Still et spørsmål» wrap instead of running together (small phone, large text, 2026-11-18)', async () => {
-    const { StyleSheet } = jest.requireActual('react-native');
-    await renderWithProviders(<ListingQuestions listing={listing()} meId="me" isOwner={false} youth={false} onContact={jest.fn()} />);
-    let row = (await screen.findByText('Spørsmål fra naboer')).parent;
-    while (row && StyleSheet.flatten(row.props.style)?.flexDirection !== 'row') row = row.parent;
-    const s = StyleSheet.flatten(row?.props.style);
-    expect(s.flexWrap).toBe('wrap');
-    expect(s.columnGap).toBeGreaterThan(0);
+    expect(await screen.findByText('1 spørsmål')).toBeTruthy();
   });
 
   test('a question is not sent until the person has ticked that it is public', async () => {
     await renderWithProviders(<ListingQuestions listing={listing()} meId="me" isOwner={false} youth={false} onContact={jest.fn()} />);
-    await fireEvent.press(await screen.findByText('Still et spørsmål'));
+    await open();
+    await fireEvent.press(screen.getByText('Still et spørsmål'));
     await fireEvent.press(await screen.findByText('Still et offentlig spørsmål'));
-    await fireEvent.changeText(screen.getByPlaceholderText('F.eks. Har du med eget utstyr?'), 'Hei, kan du komme på lørdag?');
+    await fireEvent.changeText(screen.getByPlaceholderText('F.eks. Strør du også trappa?'), 'Hei, kan du komme på lørdag?');
     await fireEvent.press(screen.getByText('Send spørsmålet'));
-    expect(await screen.findByText('Kryss av for at du har forstått dette.')).toBeTruthy();
+    expect(await screen.findByText('Kryss av for å gå videre.')).toBeTruthy();
     expect(extras.questions).toHaveLength(0);
   });
 
   test('the first step offers the private chat, and that opens it instead of a question', async () => {
     const contact = jest.fn();
     await renderWithProviders(<ListingQuestions listing={listing()} meId="me" isOwner={false} youth={false} onContact={contact} />);
-    await fireEvent.press(await screen.findByText('Still et spørsmål'));
-    expect(await screen.findByText(/er ikke en melding til/)).toBeTruthy();
-    await fireEvent.press(screen.getByText(/^Kontakt /));
+    await open();
+    await fireEvent.press(screen.getByText('Still et spørsmål'));
+    expect(await screen.findByText('Spørsmål her kan alle lese. Jobben avtaler dere privat.')).toBeTruthy();
+    await fireEvent.press(screen.getByText('Kontakt Kari'));
     expect(contact).toHaveBeenCalled();
   });
 
   test('a youth account reads but is not offered to ask', async () => {
     extras.questions = [{ id: 'q1', listingId: 'l-test', authorId: 'u1', body: 'Har du rake?', answer: 'Ja.', createdAt: new Date().toISOString() }];
     await renderWithProviders(<ListingQuestions listing={listing()} meId="me" isOwner={false} youth onContact={jest.fn()} />);
+    await open();
     expect(await screen.findByText('Har du rake?')).toBeTruthy();
     expect(screen.queryByText('Still et spørsmål')).toBeNull();
   });
@@ -83,15 +87,18 @@ describe('Spørsmål fra naboer', () => {
   test('the owner answers from the same list', async () => {
     extras.questions = [{ id: 'q1', listingId: 'l-test', authorId: 'u1', body: 'Har du rake?', createdAt: new Date().toISOString() }];
     await renderWithProviders(<ListingQuestions listing={listing()} meId="u-owner" isOwner youth={false} onContact={jest.fn()} />);
+    await open();
     await fireEvent.press(await screen.findByText('Svar'));
     await fireEvent.changeText(screen.getByPlaceholderText('Skriv svaret ditt'), 'Ja, den står i garasjen.');
-    await fireEvent.press(screen.getByText('Publiser svaret'));
+    await fireEvent.press(screen.getByText('Publiser svar'));
     expect(await screen.findByText('Ja, den står i garasjen.')).toBeTruthy();
   });
 
-  test('nothing shows for the owner while there are no questions', async () => {
+  test('the owner is never offered to ask on their own post', async () => {
     await renderWithProviders(<ListingQuestions listing={listing()} meId="u-owner" isOwner youth={false} onContact={jest.fn()} />);
-    await waitFor(() => expect(screen.queryByText('Spørsmål fra naboer')).toBeNull());
+    await open();
+    expect(screen.getByText('Ingen spørsmål ennå.')).toBeTruthy();
+    await waitFor(() => expect(screen.queryByText('Still et spørsmål')).toBeNull());
   });
 });
 

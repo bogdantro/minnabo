@@ -17,6 +17,7 @@ const realParams = expoRouter.useLocalSearchParams;
 beforeEach(() => jest.clearAllMocks());
 afterEach(() => {
   expoRouter.useLocalSearchParams = realParams;
+  jest.restoreAllMocks();
 });
 
 const anOffer = (): Listing => repositories.listings.list({ type: 'SERVICE_OFFER' })[0];
@@ -109,22 +110,30 @@ describe('the offer wizard', () => {
 
 // ------------------------------------------------------------
 describe('the offer page', () => {
-  test('a nabo asks for help: a chat opens with the helper', async () => {
+  test('a nabo asks for help: «Ny samtale» opens with the helper (the chat starts with the first message)', async () => {
     const o = anOffer();
     await renderWithProviders(<OfferDetailScreen listing={o} onBack={() => undefined} />);
     expect(screen.getByText(o.title)).toBeTruthy();
     expect(screen.getAllByText('Tilbyr hjelp').length).toBeGreaterThan(0);
     expect(screen.getByText(/Pris og betaling avtales direkte/)).toBeTruthy();
-    const first = o.owner.displayName.split(' ')[0];
-    await fireEvent.press(screen.getByText(`Spør ${first} om hjelp`));
-    await waitFor(() => expect(router.push).toHaveBeenCalledWith(expect.stringMatching(/^\/chat\//)));
+    expect(screen.getByText('Bekreftet med Vipps')).toBeTruthy();
+    await fireEvent.press(screen.getByText('Spør om hjelp'));
+    expect(router.push).toHaveBeenCalledWith(`/chat/start?listing=${o.id}`);
   });
 
-  test('on my own offer: Rediger, no «Spør om hjelp»', async () => {
+  test('a youth account sees «Kun for voksne» instead of «Spør om hjelp»', async () => {
+    jest.spyOn(apiClient, 'getMyAccount').mockResolvedValue({ vipps: true, youth: true, age: 16, birthYear: 2010, fullName: 'Emil Nygård', phoneMasked: '' } as never);
+    await renderWithProviders(<OfferDetailScreen listing={anOffer()} onBack={() => undefined} />);
+    expect(await screen.findByText('Kun for voksne')).toBeTruthy();
+    expect(screen.getByText('Med ungdomskonto kan du ikke bestille hjelp.')).toBeTruthy();
+    expect(screen.queryByText('Spør om hjelp')).toBeNull();
+  });
+
+  test('on my own offer: Rediger, no «Spør om hjelp», no report row', async () => {
     const o = { ...anOffer(), owner: { ...anOffer().owner, id: ME } };
     await renderWithProviders(<OfferDetailScreen listing={o} onBack={() => undefined} />);
     expect(screen.getByText('Dette er tilbudet ditt')).toBeTruthy();
-    expect(screen.queryByText(/om hjelp$/)).toBeNull();
+    expect(screen.queryByText('Spør om hjelp')).toBeNull();
     await fireEvent.press(screen.getByText('Rediger'));
     expect(router.push).toHaveBeenCalledWith(`/legg-ut/tilbyr?rediger=${o.id}`);
   });

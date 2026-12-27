@@ -32,11 +32,11 @@ Status: ☐ not started · ◐ in progress · ☑ done (tsc + lint + tests green
 | 10 | ForMeg | `/oppdrag-for-meg` | `ForMegScreen` | ☑ |
 | 11 | EnkelVisning | `/(tabs)/index` when Enkel visning is on | `SeniorHomeScreen` (exists) | ☑ |
 | **Oppføringer** |||||
-| 12 | Oppdragsdetaljer | `/oppdrag/[id]` (TASK_REQUEST) | `TaskDetailScreen` + `GiTilbudSheet` | ☐ |
-| 13 | TjenesteDetaljer | `/oppdrag/[id]` (SERVICE_OFFER) | `OfferDetailScreen` | ☐ |
-| 14 | StartSamtale | `/chat/start` | `StartChatScreen` | ☐ |
-| 15 | Profil | `/profil`, `/profil/[id]` | `ProfileScreen` | ☐ |
-| 16 | Partner | `/partner/[id]` | `PartnerScreen` | ☐ |
+| 12 | Oppdragsdetaljer | `/oppdrag/[id]` (TASK_REQUEST) | `TaskDetailScreen` + `GiTilbudSheet` | ☑ |
+| 13 | TjenesteDetaljer | `/oppdrag/[id]` (SERVICE_OFFER) | `OfferDetailScreen` | ☑ |
+| 14 | StartSamtale | `/chat/start` | `StartChatScreen` | ☑ |
+| 15 | Profil | `/profil`, `/profil/[id]` | `ProfileScreen` | ☑ |
+| 16 | Partner | `/partner/[id]` | `PartnerScreen` | ☑ |
 | **Tilbud og avtale** |||||
 | 17 | MottatteTilbud | `/tilbud` | `MottatteTilbudScreen` | ☑ |
 | 18 | TilbudDetaljer | `/tilbud/[id]` | `TilbudDetaljScreen` + `TilbudSheets` | ☑ |

@@ -9,6 +9,7 @@ import op from './nbOppdrag';
 import hjem27 from './nb27Hjem';
 import tb27 from './nb27Tilbud';
 import etter from './nb27Etter';
+import oppf from './nb27Oppforing';
 
 const nb = {
   app: {
@@ -891,25 +892,15 @@ const nb = {
     endorsementsTitle: 'Ferdigheter naboer går god for',
     endorseHint: 'Trykk for å gå god for en ferdighet',
     endorsed: 'Du går god for dette',
-    follow: 'Følg',
-    following: 'Følger',
     portfolioTitle: 'Portefølje',
     portfolioHint: 'Bilder fra tidligere jobber – gjerne før og etter.',
-    followedToast: 'Lagt til blant faste hjelpere.',
-    unfollowedToast: 'Fjernet fra faste hjelpere.',
     // Profil (design/screens/Profil.dc.html)
-    shareLabel: 'Del profilen',
-    settingsLabel: 'Innstillinger',
     linkCopied: 'Lenke til profilen er kopiert',
     previewTap: 'Dette er en forhåndsvisning av profilen din',
     vacBanner: 'Feriemodus er på – oppføringene dine er skjult',
     vacTurnOff: 'Slå av',
     onVacation: 'På ferie',
-    vippsVerified: 'Verifisert med Vipps',
-    memberSinceLine: (since: string) => `Medlem siden ${since}`,
     contact: 'Ta kontakt',
-    statJobs: 'fullførte jobber',
-    statReply: 'svarer vanligvis innen',
     statReviews: (n: number) => `${n} ${n === 1 ? 'vurdering' : 'vurderinger'}`,
     viewLabel: 'Visning',
     viewMe: 'Min visning',
@@ -920,15 +911,6 @@ const nb = {
     vacOffDesc: 'Skjul oppføringene dine midlertidig når du er borte.',
     vacOnToast: 'Feriemodus er slått på',
     vacOffToast: 'Feriemodus er slått av – du er synlig igjen',
-    tabsLabel: 'Profilinnhold',
-    tabOm: 'Om',
-    tabRev: (n: number) => `Vurderinger (${n})`,
-    tabPort: 'Portefølje',
-    catsEyebrow: 'Tjenester og kategorier',
-    seeMyListings: 'Se oppføringene mine',
-    verifEyebrow: 'Verifisering',
-    tapForDetails: 'Trykk for detaljer',
-    verifAria: (title: string) => `${title} – bekreftet. Se hva som ble sjekket`,
     verifChecked: 'Dette ble sjekket',
     verifNotShared: 'Dette deles ikke',
     verifReadMore: 'Les mer om verifisering',
@@ -954,14 +936,6 @@ const nb = {
         private: 'Bare organisasjonsnummer og firmanavn vises for andre.',
       },
     },
-    vippsName: (name: string) => `Fullt navn er hentet fra Vipps: ${name}`,
-    vippsAdult: 'Alder er bekreftet – over 18 år',
-    vippsOne: 'Kontoen er knyttet til én Vipps-bruker',
-    relTop: 'Svært pålitelig',
-    relShowsUp: 'Møter opp',
-    relOnTime: 'Presis',
-    relCompletes: 'Fullfører',
-    relBasis12: (n: number) => `Basert på ${n} fullførte ${n === 1 ? 'avtale' : 'avtaler'} siste 12 måneder.`,
     hasCar: 'Har bil',
     before: 'Før',
     after: 'Etter',
@@ -976,12 +950,6 @@ const nb = {
     replyPh: 'Takk for hyggelig tilbakemelding!',
     replySend: 'Publiser svaret',
     replySent: 'Svaret er publisert',
-    relBasis: (n: number) => `Basert på ${n} fullførte ${n === 1 ? 'avtale' : 'avtaler'}.`,
-    recsEyebrow: 'Anbefalt av naboer',
-    recsCount: (n: number) => (n === 0 ? 'Ingen anbefalinger ennå' : `${n} ${n === 1 ? 'nabo anbefaler' : 'naboer anbefaler'}`),
-    recsNote: (first: string) => `Bare naboer som har hatt en fullført avtale med ${first} kan anbefale.`,
-    recommend: 'Anbefal',
-    recommended: 'Anbefalt',
     recommendAria: (skill: string, on: boolean) => (on ? `Du anbefaler ${skill}. Trykk for å trekke tilbake` : `Anbefal ${skill}`),
     privateEyebrow: 'Privat – bare for deg',
     privPhone: 'Telefon',
@@ -996,12 +964,9 @@ const nb = {
     roleHelper: (first: string) => `${first} hjalp`,
     roleClient: (first: string) => `${first} var oppdragsgiver`,
     starsAria: (n: number) => `${n} av 5 stjerner`,
-    noFiltered: 'Ingen vurderinger med dette filteret',
     revFoot: (shown: number, total: number) =>
       `Viser ${shown} av ${total} · Bare parter i en fullført avtale kan vurdere hverandre.`,
-    portIntro: (first: string) => `Før og etter fra jobber ${first} har gjort for naboer. Trykk for å se større.`,
     portAdd: 'Legg til før og etter',
-    portEmpty: 'Ingen bilder ennå',
     portOpen: (i: number) => `Åpne bilde ${i}`,
     portCount: (i: number, n: number) => `Bilde ${i} av ${n}`,
     prev: 'Forrige',
@@ -1788,7 +1753,6 @@ const nb = {
     hours: 'Åpningstider',
     area: 'Område',
     prices: 'Priser',
-    pricesNote: (name: string) => `Prisene er satt av ${name}. MinNabo håndterer ikke betaling.`,
   },
 
   fellesskap: {
@@ -4621,6 +4585,8 @@ const nb = {
   tb27,
   // Etter jobben (design 2027)
   etter,
+  // Oppføringer 2027 (Oppdragsdetaljer, TjenesteDetaljer, StartSamtale, Profil, Partner)
+  oppf,
 } as const;
 
 export default nb;
