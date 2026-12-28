@@ -67,12 +67,12 @@ Status: ☐ not started · ◐ in progress · ☑ done (tsc + lint + tests green
 | 39 | RedigerProfil | `/profil/rediger` | `EditProfileScreen` | ☐ |
 | 40 | Husstand | `/husstand` | `HouseholdScreen` | ☐ |
 | **Fellesskap** |||||
-| 41 | Fellesskap | `/(tabs)/fellesskap` (+ `/fellesskap-ung`) | `FellesskapScreen` + `components/community/*` | ☐ |
-| 42 | Partnere | NEW `/partnere` | NEW `PartnersScreen` | ☐ |
-| 43 | Oppslagstavle | `/oppslagstavle` | `NoticeboardScreen` | ☐ |
-| 44 | Utlan | `/utlan` | `LendScreen` | ☐ |
-| 45 | FellesskapSok | `/fellesskap-sok` | `felles/FellesSearchScreen` | ☐ |
-| 46 | Nabolag | `/nabolag` | `NeighbourhoodScreen` | ☐ |
+| 41 | Fellesskap | `/(tabs)/fellesskap` (+ `/fellesskap-ung`) | `FellesskapScreen` + `components/community/*` | ☑ |
+| 42 | Partnere | NEW `/partnere` | NEW `PartnersScreen` | ☑ |
+| 43 | Oppslagstavle | `/oppslagstavle` | `NoticeboardScreen` | ☑ |
+| 44 | Utlan | `/utlan` | `LendScreen` | ☑ |
+| 45 | FellesskapSok | `/fellesskap-sok` | `felles/FellesSearchScreen` | ☑ |
+| 46 | Nabolag | `/nabolag` | `NeighbourhoodScreen` | ☑ |
 | 47 | NabolagInfo | `/nabolag-info/[id]` | `felles/NabolagInfoScreen` | ☐ |
 | 48 | Foreninger | `/foreninger` | `felles/OrganisationsScreen` | ☐ |
 | 49 | Prosjekter | `/prosjekter` | `felles/ProjectsScreen` | ☐ |
