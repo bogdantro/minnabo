@@ -6,6 +6,7 @@ import { FellesskapScreen } from '@/screens/FellesskapScreen';
 import { NoticeboardScreen } from '@/screens/NoticeboardScreen';
 import { moreRows } from '@/components/community/FellesTop';
 import { safePush } from '@/lib/nav';
+import { apiClient } from '@/api/client';
 import { renderWithProviders } from '../testUtils';
 
 jest.mock('@/lib/nav', () => ({ safePush: jest.fn() }));
@@ -19,67 +20,59 @@ beforeEach(() => {
 afterEach(() => jest.restoreAllMocks());
 
 describe('the Fellesskap tab', () => {
-  test('shows this week in the nabolag and how often neighbours helped this month', async () => {
+  test('«Denne uka» opens this week in the kommune: the big number and three counts', async () => {
     await renderWithProviders(<FellesskapScreen />);
-    expect(await screen.findByTestId('felles-week')).toBeTruthy();
-    // the card reads as one sentence: the week's counts and the month's number
-    expect(screen.getByLabelText(/6 jobber gjort.*hjalp hverandre 23 ganger/)).toBeTruthy();
+    await fireEvent.press(await screen.findByTestId('felles-week'));
+    expect(await screen.findByText('Denne uka i Lillehammer')).toBeTruthy();
+    expect(screen.getAllByText('jobber gjort').length).toBeGreaterThan(0);
+    expect(screen.getByText('nye oppslag')).toBeTruthy();
+    expect(screen.getByText('arrangementer')).toBeTruthy();
   });
 
-  test('«Ukas bilde» is the photo with the most hearts, on Oppslagstavla (moved 2026-11-15)', async () => {
-    await renderWithProviders(<NoticeboardScreen />);
-    expect(await screen.findByText('Morgentåke over Mjøsa')).toBeTruthy();
-    expect(screen.queryByText('Fullmåne over Hafjell')).toBeNull();
-  });
-
-  test('Fellesskap no longer shows «Ukas bilde» or «Nye naboer»', async () => {
+  test('«Ukas bilde» and Utlån are shortcuts on Fellesskap (2027), with the rest of the neighbourhood', async () => {
     await renderWithProviders(<FellesskapScreen />);
-    expect(await screen.findByTestId('felles-week')).toBeTruthy();
-    expect(screen.queryByTestId('ukas-bilde')).toBeNull();
-    expect(screen.queryByTestId('new-neighbours')).toBeNull();
-    expect(screen.getByText('Gratis for deg')).toBeTruthy();
-    // Utlån and «Skjer i nærheten» moved to Oppslagstavla (2026-11-16)
-    expect(screen.queryByTestId('fellesskap-utlan')).toBeNull();
-    expect(screen.queryByText('Skjer i nærheten')).toBeNull();
+    await fireEvent.press(await screen.findByTestId('felles-sc-photo'));
+    expect(safePush).toHaveBeenCalledWith('/ukas-bilde');
+    await fireEvent.press(screen.getByTestId('felles-sc-lend'));
+    expect(safePush).toHaveBeenCalledWith('/utlan');
+    await fireEvent.press(screen.getByTestId('felles-sc-partners'));
+    expect(safePush).toHaveBeenCalledWith('/partnere');
   });
 
-  test('Oppslagstavla has the Utlån card', async () => {
-    await renderWithProviders(<NoticeboardScreen />);
-    expect(await screen.findByTestId('tavle-utlan')).toBeTruthy();
-    expect(screen.getByText('Ting naboene låner ut')).toBeTruthy();
+  test('a youth gets no Sesong shortcut (a home-owner thing)', async () => {
+    jest.spyOn(apiClient, 'getMyAccount').mockResolvedValue({ vipps: true, youth: true, age: 16, birthYear: 2010, fullName: 'Emil Nygård', phoneMasked: '' });
+    await renderWithProviders(<FellesskapScreen />);
+    expect(await screen.findByTestId('felles-sc-lend')).toBeTruthy();
+    await waitFor(() => expect(screen.queryByTestId('felles-sc-season')).toBeNull());
   });
 
-  test('«Jeg kan hjelpe i dag» is gone from Fellesskap (removed 2026-11-15)', async () => {
+  test('«Jeg kan hjelpe i dag» and «Ditt år i Fellesskap» stay gone from Fellesskap', async () => {
     await renderWithProviders(<FellesskapScreen />);
     expect(await screen.findByTestId('felles-week')).toBeTruthy();
     expect(screen.queryByTestId('help-today')).toBeNull();
     expect(screen.queryByLabelText('Jeg kan hjelpe i dag')).toBeNull();
-    // «Ditt år i Fellesskap» went too
     expect(screen.queryByText('Ditt år i Fellesskap')).toBeNull();
   });
 
-  test('«Mer i nabolaget» left Fellesskap for a menu on Oppslagstavla (2026-11-16)', async () => {
-    await renderWithProviders(<FellesskapScreen />);
-    expect(await screen.findByTestId('felles-week')).toBeTruthy();
-    expect(screen.queryByTestId('felles-more')).toBeNull();
-    expect(screen.queryByText('Mer i nabolaget')).toBeNull();
-    // «Gratis for deg» stays: it introduces the støttespillere below it
-    expect(screen.getByText('Gratis for deg')).toBeTruthy();
-  });
-
-  test('Oppslagstavla has a «Mer i nabolaget» menu row in its group card', async () => {
+  test('Oppslagstavla keeps «Mer i nabolaget» behind ⋯: Utlån, Ukas bilde, lag and the rest', async () => {
     await renderWithProviders(<NoticeboardScreen />);
-    expect(await screen.findByTestId('tavle-more')).toBeTruthy();
-    expect(screen.getByText('Lag, prosjekter, språkvenn og mer')).toBeTruthy();
+    await fireEvent.press(await screen.findByTestId('tavle-more'));
+    expect(await screen.findByText('Ting naboene låner ut')).toBeTruthy();
+    expect(screen.getByText('Ukas bilde')).toBeTruthy();
+    expect(screen.getByText('Lag og foreninger')).toBeTruthy();
+    await fireEvent.press(screen.getByText('Ting naboene låner ut'));
+    expect(safePush).toHaveBeenCalledWith('/utlan');
   });
 
-  test('the menu: no Ukas bilde (already on the board), and a youth gets no sesongsjekk', () => {
+  test('the menu rows: a youth gets no sesongsjekk', () => {
     expect(moreRows(false).map((r) => r.path)).toEqual(['/foreninger', '/prosjekter', '/naboskap', '/sesongsjekk']);
     expect(moreRows(true).map((r) => r.path)).toEqual(['/foreninger', '/prosjekter', '/naboskap']);
   });
 
   test('a vote for a lag counts once, and moving it moves the one vote', async () => {
     await renderWithProviders(<FellesskapScreen />);
+    // «Støtte til lag» is a row on Fellesskap that opens the vote in a sheet
+    await fireEvent.press(await screen.findByTestId('felles-support'));
     expect(await screen.findByTestId('support-card')).toBeTruthy();
     await fireEvent.press(screen.getByLabelText('Stem: Lillehammer IL'));
     await waitFor(() => expect(screen.getByText('13 stemmer')).toBeTruthy());
