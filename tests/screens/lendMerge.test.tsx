@@ -59,7 +59,8 @@ describe('the link', () => {
 describe('the screens', () => {
   test('«Lån ut» on the board opens the Utlån form, and what it saves is on both', async () => {
     await renderWithProviders(<NoticeboardScreen />);
-    await fireEvent.press((await screen.findAllByLabelText('Lån ut'))[0]);
+    await fireEvent.press((await screen.findAllByLabelText('Nytt oppslag'))[0]);
+    await fireEvent.press(await screen.findByRole('radio', { name: 'Lån ut' }));
     expect(await screen.findByText('Lån ut noe')).toBeTruthy();
     expect(screen.getByText('Hva slags ting?')).toBeTruthy();
     await fireEvent.changeText(screen.getByLabelText('Hva er det?'), 'Partytelt 3x6');
@@ -85,7 +86,7 @@ describe('the screens', () => {
     noticeboardStore._patch(it.noticeId!, { authorProfileId: 'u-emma' });
 
     await renderWithProviders(<NoticeboardScreen />);
-    expect(await screen.findByText('Ledig i dag')).toBeTruthy();
+    expect(await screen.findByText('Ledig i dag · gratis')).toBeTruthy();
     await fireEvent.press(screen.getByText('Spør om lån'));
     // the Utlån popup: its 14 days, then the ask
     expect(await screen.findByText('De neste 14 dagene')).toBeTruthy();
