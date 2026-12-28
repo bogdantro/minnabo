@@ -390,8 +390,11 @@ export function FellesskapScreen() {
               {[{ id: null as string | null, label: t.areaAll(kommune), sub: t.areaAllSub }, ...myNabolag.map((n) => ({ id: n.id as string | null, label: t.areaNabolag(n.place), sub: t.members(n.memberCount) }))].map(
                 (o) => (
                   <OptionCard key={o.id ?? 'all'} selected={onlyNabolag === o.id} onPress={() => setOnlyNabolag(o.id)} accessibilityLabel={`${o.label}, ${o.sub}`}>
-                    <Text style={text.rowTitle}>{o.label}</Text>
-                    <Text style={[text.rowSub, styles.mute]}>{o.sub}</Text>
+                    {/* OptionCard lays children in a row; the name sits above its count as drawn */}
+                    <View style={styles.optText}>
+                      <Text style={text.rowTitle}>{o.label}</Text>
+                      <Text style={[text.rowSub, styles.mute]}>{o.sub}</Text>
+                    </View>
                   </OptionCard>
                 ),
               )}
@@ -587,7 +590,9 @@ const styles = StyleSheet.create({
   composerText: { fontFamily: fonts.body, fontSize: 15, color: colors.mute },
   partners: { marginTop: 30 },
   partnersSub: { paddingHorizontal: screenPadding, marginBottom: 14, fontFamily: fonts.body, fontSize: 14, lineHeight: 19, color: colors.mute },
-  cards: { gap: 12, paddingHorizontal: screenPadding, paddingTop: 2, paddingBottom: 4 },
+  optText: { flex: 1, minWidth: 0, gap: 2 },
+  // each card keeps its own height: a card without an offer would otherwise stretch with an empty bottom half
+  cards: { alignItems: 'flex-start', gap: 12, paddingHorizontal: screenPadding, paddingTop: 2, paddingBottom: 4 },
   heroes: { flexDirection: 'row', alignItems: 'center', gap: 14, marginTop: 12, marginHorizontal: screenPadding, paddingVertical: 14, paddingHorizontal: 16, borderRadius: radius.card, backgroundColor: colors.card },
   stack: { flexDirection: 'row' },
   stackTile: { borderWidth: 2, borderColor: colors.card },

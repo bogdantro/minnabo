@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import nb from '@/i18n/nb';
 import { useNoticeboard, usePartners } from '@/api/queries';
@@ -156,11 +156,18 @@ export function FellesSearchScreen() {
           testID="felles-search"
         />
       </View>
-      <View style={styles.chips} accessibilityRole="radiogroup" accessibilityLabel={t.scopeA11y}>
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        style={styles.chipsRow}
+        contentContainerStyle={styles.chips}
+        accessibilityRole="radiogroup"
+        accessibilityLabel={t.scopeA11y}
+      >
         {SCOPES.map((s) => (
           <Chip key={s} role="radio" label={t.scopes[s]} selected={scope === s} onPress={() => setScope(s)} />
         ))}
-      </View>
+      </ScrollView>
 
       <View style={styles.px}>
         {!searching ? (
@@ -271,7 +278,8 @@ export function FellesSearchScreen() {
 const styles = StyleSheet.create({
   px: { paddingHorizontal: screenPadding, paddingTop: 8 },
   flex: { flex: 1, minWidth: 0 },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 14, paddingHorizontal: screenPadding },
+  chipsRow: { marginTop: 14, flexGrow: 0 },
+  chips: { gap: 8, paddingHorizontal: screenPadding },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   center: { justifyContent: 'center', marginTop: 8 },
   recent: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 56, paddingLeft: 16, paddingRight: 8 },
