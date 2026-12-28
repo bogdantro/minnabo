@@ -11,27 +11,33 @@ import { dayMonth } from '@/lib/datetime';
 import { serverMessage } from '@/lib/errors';
 import { haptics } from '@/lib/haptics';
 import { toast } from '@/lib/toast';
-import { LendHero } from '@/components/lend/LendHero';
 import { LendItemCard } from '@/components/lend/LendItemCard';
 import { LendItemSheet } from '@/components/lend/LendItemSheet';
 import { LendItemForm } from '@/components/lend/LendItemForm';
 import { LendRequestCard } from '@/components/lend/LendRequestCard';
-import { colors, fonts, radius, screenPadding, shadow, text } from '@/theme/theme';
+import { colors, radius, screenPadding, shadow, text } from '@/theme/theme';
 import {
   Button,
   CategoryArt,
+  Chip,
   Dialog,
   EmptyState,
   ErrorState,
   FadeUp,
   Icon,
   IconButton,
-  ListingCardSkeleton,
+  ListGroup,
+  ListRow,
+  PaymentNote,
+  RowGroupSkeleton,
   RowSkeleton,
   Screen,
   SearchField,
-  Segmented,
+  Sheet,
+  Skeleton,
   SubHeader,
+  Tabs,
+  Tile,
   Toggle,
 } from '@/components/ui';
 
@@ -44,10 +50,13 @@ export function matchesLendSearch(item: Pick<LendItem, 'title' | 'note'>, q: str
   return `${item.title} ${item.note ?? ''}`.toLocaleLowerCase('nb-NO').includes(needle);
 }
 
+/** The grid shows this many things, then «Vis alle N» (as drawn). */
+const PAGE = 6;
+
 /**
- * Utlån (0101, redesigned 2026-11-13): what neighbours in the kommune lend out – a hero with live numbers, search,
- * kinds with counts and a photo grid; a thing opens in one popup (details, the next 14 days, ask, sent).
- * «Mine ting» and «Forespørsler» for what I lend out and the requests both ways. Youth can borrow, not lend out.
+ * Utlån (2027): what neighbours in the kommune lend out – search, kinds as chips and a two-column grid; a thing
+ * opens in one sheet (details, the next 14 days, ask, sent). «Mine ting» and «Forespørsler» for what I lend out
+ * and the requests both ways. Youth may borrow and lend out one thing (0107; the backend holds the limit).
  * `ownerId` = one person's shelf (from a profile).
  */
 export function LendScreen({ ownerId, startTab }: { ownerId?: string; startTab?: Tab }) {
@@ -55,38 +64,41 @@ export function LendScreen({ ownerId, startTab }: { ownerId?: string; startTab?:
   const me = useCurrentUser();
   const { municipality } = useLocationScope();
   const kommune = me.municipality || municipality || '';
-  // youth may lend out too since 0107 (decided 2026-11-13)
   const canLend = !!me.id;
   const [tab, setTab] = useState<Tab>(startTab === 'mine' && !canLend ? 'all' : (startTab ?? 'all'));
   const [q, setQ] = useState('');
   const [cat, setCat] = useState<LendCategory | 'ALL'>('ALL');
+  const [showAll, setShowAll] = useState(false);
   const [open, setOpen] = useState<LendItem | null>(null);
   const [form, setForm] = useState<{ item?: LendItem } | null>(null);
   const t = nb.lend;
+  const t27 = nb.felles27.lend;
 
   const all = useLendItems(ownerId ? { ownerId } : { municipality: kommune });
   const mine = useLendItems({ ownerId: me.id }, canLend && !!me.id);
   const asks = useLendRequests();
 
   const others = useMemo(() => (all.data ?? []).filter((i) => i.active && i.ownerId !== me.id), [all.data, me.id]);
-  const shown = useMemo(() => others.filter((i) => (cat === 'ALL' || i.category === cat) && matchesLendSearch(i, q)), [others, cat, q]);
-  const lenders = useMemo(() => [...new Set(others.map((i) => i.ownerId))], [others]);
-  const counts = useMemo(() => {
-    const c: Partial<Record<LendCategory, number>> = {};
-    for (const i of others) c[i.category] = (c[i.category] ?? 0) + 1;
-    return c;
-  }, [others]);
+  const matching = useMemo(() => others.filter((i) => (cat === 'ALL' || i.category === cat) && matchesLendSearch(i, q)), [others, cat, q]);
+  const shown = showAll ? matching : matching.slice(0, PAGE);
   const incoming = (asks.data ?? []).filter((r) => r.ownerId === me.id);
   const outgoing = (asks.data ?? []).filter((r) => r.borrowerId === me.id);
   const waiting = incoming.filter((r) => r.status === 'PENDING').length;
   const myItems = mine.data ?? [];
+  // a youth lends out one thing at a time (0107); the button goes when it is used
+  const canAdd = canLend && !(me.isYouth && myItems.length >= 1);
+  const filtered = !!q || cat !== 'ALL';
 
   const tabs = [
     { value: 'all' as const, label: t.tabAll },
     ...(canLend && !ownerId ? [{ value: 'mine' as const, label: t.tabMine }] : []),
-    { value: 'asks' as const, label: t.tabAsks, count: waiting || undefined },
+    { value: 'asks' as const, label: t.tabAsks },
   ];
   const back = () => (router.canGoBack() ? router.back() : router.replace('/fellesskap'));
+  const pickCat = (c: LendCategory | 'ALL') => {
+    setCat(c);
+    setShowAll(false);
+  };
 
   return (
     <View style={styles.flex}>
@@ -95,96 +107,143 @@ export function LendScreen({ ownerId, startTab }: { ownerId?: string; startTab?:
         header={
           <SubHeader
             title={t.title}
+            subtitle={kommune || undefined}
             onBack={back}
-            right={canLend ? <IconButton icon="plus" iconSize={18} accessibilityLabel={t.addA11y} onPress={() => setForm({})} /> : undefined}
+            right={canAdd ? <IconButton icon="plus" variant="ghost" accessibilityLabel={t.addA11y} onPress={() => setForm({})} /> : undefined}
           />
         }
       >
-        <View style={styles.body}>
-          {tab === 'all' && !ownerId ? (
-            <FadeUp>
-              <LendHero kommune={kommune} things={others.length} lenders={lenders.length} faces={lenders.slice(0, 2)} onAdd={canLend ? () => setForm({}) : undefined} />
-            </FadeUp>
-          ) : null}
+        {tabs.length > 1 ? (
+          <Tabs tabs={tabs} value={tab} onChange={setTab} badges={waiting ? { asks: String(waiting) } : undefined} style={styles.tabs} />
+        ) : null}
 
-          {tabs.length > 1 ? <Segmented options={tabs} value={tab} onChange={setTab} accessibilityLabel={t.title} /> : null}
+        {tab === 'all' ? (
+          <>
+            <View style={styles.searchWrap}>
+              <SearchField
+                placeholder={t27.searchPh}
+                accessibilityLabel={t.searchA11y}
+                value={q}
+                onChangeText={(v) => {
+                  setQ(v);
+                  setShowAll(false);
+                }}
+                onClear={() => setQ('')}
+              />
+            </View>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              style={styles.chipScroll}
+              contentContainerStyle={styles.chips}
+              accessibilityRole="radiogroup"
+            >
+              <Chip role="radio" label={t.all} selected={cat === 'ALL'} onPress={() => pickCat('ALL')} />
+              {LEND_CATEGORIES.map((c) => (
+                <Chip key={c} role="radio" label={t.cats[c]} selected={cat === c} onPress={() => pickCat(c)} />
+              ))}
+            </ScrollView>
 
-          {tab === 'all' ? (
-            <>
-              <SearchField placeholder={t.search} value={q} onChangeText={setQ} />
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chipScroll} contentContainerStyle={styles.chips}>
-                <KindChip label={t.all} count={others.length} on={cat === 'ALL'} onPress={() => setCat('ALL')} />
-                {LEND_CATEGORIES.map((c) => (
-                  <KindChip key={c} label={t.cats[c]} kind={c} count={counts[c] ?? 0} on={cat === c} onPress={() => setCat(c)} />
+            {all.isLoading ? (
+              <View style={styles.grid}>
+                {[0, 1, 2, 3].map((n) => (
+                  <View key={n} style={[styles.cell, styles.skCard, shadow.card]}>
+                    <Skeleton width={48} height={48} radius={radius.tile} />
+                    <Skeleton width="80%" height={14} style={styles.mt18} />
+                    <Skeleton width="55%" height={12} style={styles.mt10} />
+                  </View>
                 ))}
-              </ScrollView>
-
-              {all.isLoading ? (
+              </View>
+            ) : all.isError ? (
+              <ErrorState onRetry={() => void all.refetch()} />
+            ) : shown.length ? (
+              <>
                 <View style={styles.grid}>
-                  <View style={styles.cell}>
-                    <ListingCardSkeleton />
-                  </View>
-                  <View style={styles.cell}>
-                    <ListingCardSkeleton />
-                  </View>
+                  {shown.map((i, n) => (
+                    <FadeUp key={i.id} delay={Math.min(n, 8) * 40} style={styles.cell}>
+                      <LendItemCard item={i} onOpen={() => setOpen(i)} />
+                    </FadeUp>
+                  ))}
                 </View>
-              ) : all.isError ? (
-                <ErrorState onRetry={() => void all.refetch()} />
-              ) : shown.length ? (
-                <>
-                  <Text style={styles.count}>{t.resultCount(shown.length)}</Text>
-                  <View style={styles.grid}>
-                    {shown.map((i, n) => (
-                      <FadeUp key={i.id} delay={Math.min(n, 8) * 40} style={styles.cell}>
-                        <LendItemCard item={i} onOpen={() => setOpen(i)} />
-                      </FadeUp>
-                    ))}
+                {matching.length > shown.length ? (
+                  <View style={styles.pad}>
+                    <Button label={t27.showAll(matching.length)} variant="white" onPress={() => setShowAll(true)} style={styles.mt16} />
                   </View>
-                </>
-              ) : (
-                <EmptyState
-                  icon="montering"
-                  title={q || cat !== 'ALL' ? t.emptySearchTitle : t.emptyTitle}
-                  body={q || cat !== 'ALL' ? t.emptySearch : t.empty(kommune)}
-                  actionLabel={canLend && !q && cat === 'ALL' ? t.addCta : undefined}
-                  actionIcon="plus"
-                  onAction={canLend && !q && cat === 'ALL' ? () => setForm({}) : undefined}
-                />
-              )}
-            </>
-          ) : null}
+                ) : null}
+              </>
+            ) : (
+              <EmptyState
+                icon="package"
+                title={filtered ? t.emptySearchTitle : t.emptyTitle}
+                body={filtered ? t.emptySearch : t27.emptyBody(kommune)}
+                actionLabel={canAdd && !filtered ? t.addCta : undefined}
+                onAction={canAdd && !filtered ? () => setForm({}) : undefined}
+              >
+                {filtered ? (
+                  <Button
+                    label={t27.showAllKinds}
+                    variant="white"
+                    size="sm"
+                    block={false}
+                    align="center"
+                    onPress={() => {
+                      setQ('');
+                      pickCat('ALL');
+                    }}
+                  />
+                ) : null}
+              </EmptyState>
+            )}
+            <View style={[styles.pad, styles.mt26]}>
+              <PaymentNote />
+            </View>
+          </>
+        ) : null}
 
-          {tab === 'mine' ? (
-            <MineTab items={myItems} loading={mine.isLoading} waiting={waiting} onAdd={() => setForm({})} onEdit={(i) => setForm({ item: i })} onOpen={setOpen} onAsks={() => setTab('asks')} />
-          ) : null}
+        {tab === 'mine' ? (
+          <MineTab
+            items={myItems}
+            loading={mine.isLoading}
+            error={mine.isError}
+            onRetry={() => void mine.refetch()}
+            waiting={waiting}
+            youth={me.isYouth}
+            canAdd={canAdd}
+            onAdd={() => setForm({})}
+            onEdit={(i) => setForm({ item: i })}
+            onOpen={setOpen}
+            onAsks={() => setTab('asks')}
+          />
+        ) : null}
 
-          {tab === 'asks' ? (
-            asks.isLoading ? (
+        {tab === 'asks' ? (
+          <View style={styles.pad}>
+            {asks.isLoading ? (
               <RowSkeleton />
             ) : asks.isError ? (
               <ErrorState onRetry={() => void asks.refetch()} />
             ) : incoming.length || outgoing.length ? (
-              <View style={styles.gap18}>
+              <>
                 {incoming.length ? (
-                  <Section title={t.toYou} count={incoming.length}>
+                  <Section title={t.toYou}>
                     {incoming.map((r) => (
                       <LendRequestCard key={r.id} r={r} meId={me.id} item={myItems.find((i) => i.id === r.itemId)} />
                     ))}
                   </Section>
                 ) : null}
                 {outgoing.length ? (
-                  <Section title={t.fromYou} count={outgoing.length}>
+                  <Section title={t.fromYou}>
                     {outgoing.map((r) => (
                       <LendRequestCard key={r.id} r={r} meId={me.id} item={(all.data ?? []).find((i) => i.id === r.itemId)} />
                     ))}
                   </Section>
                 ) : null}
-              </View>
+              </>
             ) : (
-              <EmptyState icon="msg" title={t.emptyAsksTitle} body={t.emptyAsks} />
-            )
-          ) : null}
-        </View>
+              <EmptyState icon="msg" title={t.emptyAsksTitle} body={t27.noAsksBody} />
+            )}
+          </View>
+        ) : null}
         <View style={styles.bottom} />
       </Screen>
 
@@ -194,43 +253,11 @@ export function LendScreen({ ownerId, startTab }: { ownerId?: string; startTab?:
   );
 }
 
-function KindChip({ label, kind, count, on, onPress }: { label: string; kind?: LendCategory; count: number; on: boolean; onPress: () => void }) {
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityState={{ selected: on }}
-      accessibilityLabel={`${label}, ${count}`}
-      onPress={() => {
-        haptics.select();
-        onPress();
-      }}
-      style={({ pressed }) => [styles.kind, on && styles.kindOn, pressed && styles.pressed]}
-    >
-      {kind ? (
-        <CategoryArt category={LEND_ART[kind]} width={28} height={28} radius={14} iconSize={14} />
-      ) : (
-        <View style={[styles.kindAll, on && styles.kindAllOn]}>
-          <Icon name="annet" size={14} color={on ? colors.ink : colors.ink2} />
-        </View>
-      )}
-      <Text style={[styles.kindText, on && styles.kindTextOn]}>{label}</Text>
-      <View style={[styles.kindCount, on && styles.kindCountOn]}>
-        <Text style={[styles.kindCountText, on && styles.kindCountTextOn]}>{count}</Text>
-      </View>
-    </Pressable>
-  );
-}
-
-function Section({ title, count, children }: { title: string; count: number; children: React.ReactNode }) {
-  return (
-    <View style={styles.gap10}>
-      <View style={styles.sectionHead}>
-        <Text style={styles.sectionTitle}>{title}</Text>
-        <View style={styles.sectionCount}>
-          <Text style={styles.sectionCountText}>{count}</Text>
-        </View>
-      </View>
-      {children}
+    <View style={styles.section}>
+      <Text style={styles.sectionTitle}>{title}</Text>
+      <View style={styles.gap12}>{children}</View>
     </View>
   );
 }
@@ -238,7 +265,11 @@ function Section({ title, count, children }: { title: string; count: number; chi
 function MineTab({
   items,
   loading,
+  error,
+  onRetry,
   waiting,
+  youth,
+  canAdd,
   onAdd,
   onEdit,
   onOpen,
@@ -246,13 +277,19 @@ function MineTab({
 }: {
   items: LendItem[];
   loading: boolean;
+  error: boolean;
+  onRetry: () => void;
   waiting: number;
+  youth: boolean;
+  canAdd: boolean;
   onAdd: () => void;
   onEdit: (i: LendItem) => void;
   onOpen: (i: LendItem) => void;
   onAsks: () => void;
 }) {
   const t = nb.lend;
+  const t27 = nb.felles27.lend;
+  const [menu, setMenu] = useState<LendItem | null>(null);
   const [removing, setRemoving] = useState<LendItem | null>(null);
   const del = useDeleteLendItem();
   const confirmRemove = () => {
@@ -266,39 +303,56 @@ function MineTab({
       onError: (e) => toast.error(serverMessage(e, nb.toast.genericError)),
     });
   };
-  if (loading) return <RowSkeleton />;
+  const fromMenu = (then: (i: LendItem) => void) => {
+    const i = menu;
+    setMenu(null);
+    if (i) then(i);
+  };
+  if (loading) return <View style={styles.pad}><RowGroupSkeleton count={3} /></View>;
+  if (error) return <ErrorState onRetry={onRetry} />;
   return (
-    <View style={styles.gap12}>
-      {/* a summary on ink, with the way to the requests when someone is waiting */}
-      <FadeUp style={[styles.summary, shadow.medium]}>
-        <View style={styles.summaryRow}>
-          <View style={styles.summaryDisc}>
-            <Icon name="montering" size={22} color={colors.ink} />
-          </View>
-          <View style={styles.flex}>
-            <Text style={styles.summaryTitle}>{t.mineTitle(items.length)}</Text>
-            <Text style={styles.summarySub}>{t.mineSub(waiting)}</Text>
-          </View>
+    <View style={[styles.pad, styles.mineWrap]}>
+      {waiting ? (
+        <ListGroup>
+          <ListRow icon="msg" title={t27.waiting(waiting)} subtitle={t27.waitingSub} onPress={onAsks} />
+        </ListGroup>
+      ) : null}
+      {youth ? (
+        <View style={styles.youthNote}>
+          <Icon name="info" size={16} color={colors.mute} />
+          <Text style={styles.youthText}>{t27.youthOne}</Text>
         </View>
-        {waiting ? <Button label={t.tabAsks} icon="arrow" variant="lime" size="sm" onPress={onAsks} /> : null}
-      </FadeUp>
-
-      {items.map((i, n) => (
-        <FadeUp key={i.id} delay={Math.min(n, 6) * 40}>
-          <MineRow item={i} onEdit={() => onEdit(i)} onOpen={() => onOpen(i)} onRemove={() => setRemoving(i)} />
-        </FadeUp>
-      ))}
-
-      <Pressable accessibilityRole="button" accessibilityLabel={t.addA11y} onPress={onAdd} style={({ pressed }) => [styles.addTile, pressed && styles.pressed]}>
-        <View style={styles.addDisc}>
-          <Icon name="plus" size={22} color={colors.ink} />
+      ) : null}
+      <Text style={styles.mineTitle}>{t.mineTitle(items.length)}</Text>
+      {items.length ? (
+        <ListGroup>
+          {items.map((i) => (
+            <MineRow key={i.id} item={i} onMenu={() => setMenu(i)} />
+          ))}
+        </ListGroup>
+      ) : null}
+      {canAdd ? <Button label={t.addCta} icon="plus" variant="white" accessibilityLabel={t.addA11y} onPress={onAdd} style={styles.mt4} /> : null}
+      {youth && !canAdd ? (
+        <View style={styles.youthNote}>
+          <Icon name="lock" size={18} color={colors.mute} />
+          <Text style={styles.youthText}>{t27.youthFull}</Text>
         </View>
-        <View style={styles.flex}>
-          <Text style={text.label}>{items.length ? t.add : t.mineEmptyTitle}</Text>
-          <Text style={text.meta}>{t.mineEmptyBody}</Text>
-        </View>
-      </Pressable>
+      ) : null}
 
+      <Sheet visible={!!menu} onClose={() => setMenu(null)} hideClose>
+        {menu ? (
+          <>
+            <Text style={styles.menuTitle} numberOfLines={1}>
+              {menu.title}
+            </Text>
+            <ListGroup>
+              <ListRow icon="eye" title={t27.view} chevron={false} onPress={() => fromMenu(onOpen)} />
+              <ListRow icon="edit" title={t.edit} chevron={false} onPress={() => fromMenu(onEdit)} />
+              <ListRow icon="trash" danger title={t.remove} chevron={false} onPress={() => fromMenu(setRemoving)} />
+            </ListGroup>
+          </>
+        ) : null}
+      </Sheet>
       <Dialog
         visible={!!removing}
         onClose={() => !del.isPending && setRemoving(null)}
@@ -317,83 +371,71 @@ function MineTab({
   );
 }
 
-function MineRow({ item, onEdit, onOpen, onRemove }: { item: LendItem; onEdit: () => void; onOpen: () => void; onRemove: () => void }) {
+/** One of my things: the tile, «Synlig for naboene» / «Skjult» / «Utlånt 2.–3. jan», and the switch. */
+function MineRow({ item, onMenu }: { item: LendItem; onMenu: () => void }) {
   const t = nb.lend;
   const save = useSaveLendItem();
   const busy = useLendBusyDays(item.id).data ?? [];
   const next = busy[0];
   const toggle = (on: boolean) =>
     save.mutate({ id: item.id, title: item.title, category: item.category, note: item.note, active: on }, { onError: (e) => toast.error(serverMessage(e, nb.toast.genericError)) });
+  const meta = next
+    ? nb.felles27.lend.lentFrom(dayMonth(dateOf(next.fromDate).toISOString()), dayMonth(dateOf(next.toDate).toISOString()))
+    : item.active
+      ? t.visible
+      : t.hidden;
   return (
-    <View style={[styles.mine, shadow.card, !item.active && styles.mineOff]}>
-      <Pressable accessibilityRole="button" accessibilityLabel={item.title} onPress={onOpen} style={styles.mineMain}>
-        <CategoryArt category={LEND_ART[item.category]} uri={item.imageUrl} width={72} height={72} radius={18} iconSize={28} />
+    <View style={[styles.mineRow, !item.active && styles.dim]}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={nb.felles27.lend.menuA11y(item.title)}
+        onPress={onMenu}
+        style={({ pressed }) => [styles.mineMain, pressed && styles.pressed]}
+      >
+        {item.imageUrl ? (
+          <CategoryArt category={LEND_ART[item.category]} uri={item.imageUrl} width={40} height={40} radius={radius.tileRow} iconSize={20} />
+        ) : (
+          <Tile icon={LEND_ART[item.category]} size={40} />
+        )}
         <View style={styles.flex}>
-          <Text style={text.label} numberOfLines={2}>
+          <Text style={text.rowTitle} numberOfLines={2}>
             {item.title}
           </Text>
-          <Text style={text.meta}>{t.cats[item.category]}</Text>
-          {next ? (
-            <View style={styles.loanPill}>
-              <Icon name="cal" size={12} color={colors.white} />
-              <Text style={styles.loanText}>{t.nextLoan(dayMonth(dateOf(next.fromDate).toISOString()), dayMonth(dateOf(next.toDate).toISOString()))}</Text>
-            </View>
-          ) : null}
+          <Text style={text.rowSub}>{meta}</Text>
         </View>
       </Pressable>
-      <View style={styles.mineFoot}>
-        <View style={styles.visibleRow}>
-          <Toggle size="sm" value={item.active} onValueChange={toggle} accessibilityLabel={t.visibleA11y(item.title)} />
-          <Text style={styles.visibleText}>{item.active ? t.visible : t.hidden}</Text>
-        </View>
-        <IconButton icon="edit" iconSize={17} accessibilityLabel={t.editA11y(item.title)} onPress={onEdit} />
-        <IconButton icon="trash" iconSize={17} accessibilityLabel={t.removeA11y(item.title)} onPress={onRemove} />
-      </View>
+      <Toggle value={item.active} onValueChange={toggle} accessibilityLabel={t.visibleA11y(item.title)} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   flex: { flex: 1, minWidth: 0, gap: 2 },
-  body: { paddingHorizontal: screenPadding, paddingTop: 6, gap: 14 },
-  gap10: { gap: 10 },
-  gap12: { gap: 12 },
-  gap18: { gap: 18 },
-  pressed: { opacity: 0.8 },
-  chipScroll: { marginHorizontal: -screenPadding },
+  pad: { paddingHorizontal: screenPadding },
+  tabs: { marginTop: 4 },
+  searchWrap: { paddingHorizontal: screenPadding, paddingTop: 18 },
+  chipScroll: { marginTop: 14, flexGrow: 0 },
   chips: { gap: 8, paddingHorizontal: screenPadding },
-  kind: { flexDirection: 'row', alignItems: 'center', gap: 7, height: 44, paddingLeft: 7, paddingRight: 8, borderRadius: radius.pill, backgroundColor: colors.white, borderWidth: 1, borderColor: colors.line },
-  kindOn: { backgroundColor: colors.ink, borderColor: colors.ink },
-  kindAll: { width: 28, height: 28, borderRadius: 14, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center' },
-  kindAllOn: { backgroundColor: colors.lime },
-  kindText: { fontFamily: fonts.bodySemi, fontSize: 13.5, color: colors.ink },
-  kindTextOn: { color: colors.white },
-  kindCount: { minWidth: 22, height: 22, paddingHorizontal: 6, borderRadius: 11, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center' },
-  kindCountOn: { backgroundColor: colors.lime },
-  kindCountText: { fontFamily: fonts.bodyBold, fontSize: 11.5, color: colors.ink2 },
-  kindCountTextOn: { color: colors.ink },
-  count: { ...text.eyebrow, fontSize: 11 },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
+  grid: { marginTop: 20, paddingHorizontal: screenPadding, flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   cell: { width: '47.5%', flexGrow: 1 },
-  sectionHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  sectionTitle: { fontFamily: fonts.display, fontSize: 18, color: colors.ink },
-  sectionCount: { minWidth: 24, height: 24, paddingHorizontal: 7, borderRadius: 12, backgroundColor: colors.lime, alignItems: 'center', justifyContent: 'center' },
-  sectionCountText: { fontFamily: fonts.bodyBold, fontSize: 12, color: colors.ink },
-  summaryRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  summary: { gap: 14, padding: 16, borderRadius: radius.card, backgroundColor: colors.ink },
-  summaryDisc: { width: 48, height: 48, borderRadius: 24, backgroundColor: colors.lime, alignItems: 'center', justifyContent: 'center' },
-  summaryTitle: { fontFamily: fonts.display, fontSize: 17, color: colors.white },
-  summarySub: { ...text.meta, color: colors.onInk72 },
-  mine: { borderRadius: radius.card, backgroundColor: colors.white, padding: 12, gap: 10 },
-  mineOff: { opacity: 0.7 },
-  mineMain: { flexDirection: 'row', gap: 12, alignItems: 'center' },
-  loanPill: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 5, height: 24, paddingHorizontal: 9, borderRadius: radius.pill, backgroundColor: colors.ink, marginTop: 4 },
-  loanText: { fontFamily: fonts.bodyBold, fontSize: 11.5, color: colors.white },
-  mineFoot: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingTop: 8, borderTopWidth: 1, borderTopColor: colors.line2 },
-  visibleRow: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8 },
-  visibleText: { fontFamily: fonts.bodySemi, fontSize: 13, color: colors.ink2 },
-  addTile: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: radius.card, borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.limeDeep, backgroundColor: colors.limeTint },
-  addDisc: { width: 48, height: 48, borderRadius: 24, backgroundColor: colors.lime, alignItems: 'center', justifyContent: 'center', borderWidth: 3, borderColor: colors.white },
+  skCard: { height: 178, padding: 16, borderRadius: radius.card, backgroundColor: colors.card },
+  mt4: { marginTop: 4 },
+  mt10: { marginTop: 10 },
+  mt16: { marginTop: 16 },
+  mt18: { marginTop: 18 },
+  mt26: { marginTop: 26 },
+  gap12: { gap: 12 },
+  pressed: { opacity: 0.8 },
+  section: { paddingTop: 22 },
+  sectionTitle: { ...text.label, marginHorizontal: 2, marginBottom: 12 },
+  mineWrap: { paddingTop: 20, gap: 12 },
+  youthNote: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 2 },
+  youthText: { ...text.cap, flex: 1, color: colors.mute },
+  mineTitle: { ...text.label, marginTop: 10, marginHorizontal: 2 },
+  mineRow: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64, paddingHorizontal: 16, paddingVertical: 10 },
+  mineMain: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44 },
+  dim: { opacity: 0.6 },
+  menuTitle: { ...text.cap, color: colors.mute, textAlign: 'center', marginBottom: 12 },
   dlg: { gap: 10, alignSelf: 'stretch' },
   bottom: { height: 80 },
 });

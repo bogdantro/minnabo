@@ -7,14 +7,11 @@ import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import nb from '@/i18n/nb';
 import type { NoticeboardPost, Partner } from '@/domain/types';
-import type { NabolagSummary } from '@/api/ApiClient';
 import {
-  useCommunitySummary,
   useOrganisations,
   useSupportVotes,
   useTipBusiness,
   useVoteSupport,
-  useAreaPhotos,
 } from '@/api/communityQueries';
 import { useMetAlert } from '@/lib/metAlerts';
 import { formatPrice, nok } from '@/domain/price';
@@ -23,218 +20,64 @@ import { toast } from '@/lib/toast';
 import { haptics } from '@/lib/haptics';
 import { safePush } from '@/lib/nav';
 import { colors, fonts, radius, screenPadding, shadow, text } from '@/theme/theme';
-import { Image } from '@/components/ui/Image';
-import { Button, Field, GrowBar, Icon, Input, ListGroup, ListRow, PressableScale, SectionHeader, Sheet, type IconName } from '@/components/ui';
-
-const MONTHS = ['januar', 'februar', 'mars', 'april', 'mai', 'juni', 'juli', 'august', 'september', 'oktober', 'november', 'desember'];
-
-// ------------------------------------------------------------
-// «Denne uka i nabolaget» + the kommune pulse (light card, asked 2026-11-15; «Ditt år» removed)
-// ------------------------------------------------------------
-export function WeekCard({ kommune }: { kommune: string }) {
-  const summary = useCommunitySummary(kommune).data;
-  if (!kommune || !summary) return null;
-  const month = MONTHS[new Date().getMonth()];
-  const stats: { n: number; label: string; icon: IconName; bg: string; fg: string }[] = [
-    { n: summary.weekJobs, label: nb.felles.week.jobs, icon: 'check', bg: colors.lime, fg: colors.ink },
-    { n: summary.weekNotices, label: nb.felles.week.notices, icon: 'pinned', bg: colors.cyanTint, fg: colors.cyanDeep },
-    { n: summary.weekEvents, label: nb.felles.week.events, icon: 'cal', bg: colors.lavenderTint, fg: colors.lavender },
-  ];
-  return (
-    <View style={[styles.px, styles.mt22]}>
-      <View
-        style={[styles.week, shadow.medium]}
-        testID="felles-week"
-        accessible
-        accessibilityLabel={`${nb.felles.week.title}. ${stats.map((x) => `${x.n} ${x.label}`).join(', ')}. ${
-          summary.monthHelped ? nb.felles.week.pulse(kommune, summary.monthHelped, month) : nb.felles.week.pulseNone(kommune)
-        }`}
-      >
-        {/* the base design's shapes: a blob, a dashed ring and a small disc */}
-        <View style={styles.weekBlob} />
-        <View style={styles.weekRing} />
-        <View style={styles.weekDot} />
-
-        <View style={styles.weekHead}>
-          <View style={styles.weekBadge}>
-            <Icon name="sparkle" size={13} color={colors.ink} />
-            <Text style={styles.weekBadgeText}>{nb.felles.week.title}</Text>
-          </View>
-        </View>
-
-        {/* the kommune pulse is the headline: one big number */}
-        <View style={styles.weekHero}>
-          <Text style={styles.weekBig} accessibilityElementsHidden>
-            {summary.monthHelped || '·'}
-          </Text>
-          <View style={styles.flex}>
-            <Text style={styles.weekHeroTitle}>{summary.monthHelped ? nb.felles.week.heroTitle(summary.monthHelped) : nb.felles.week.heroTitleNone}</Text>
-            <Text style={styles.weekHeroSub}>{summary.monthHelped ? nb.felles.week.heroSub(kommune, month) : nb.felles.week.pulseNone(kommune)}</Text>
-          </View>
-        </View>
-
-        <View style={styles.weekStats}>
-          {stats.map((x) => (
-            <View key={x.label} style={styles.weekStat}>
-              <View style={[styles.weekIcon, { backgroundColor: x.bg }]}>
-                <Icon name={x.icon} size={14} color={x.fg} />
-              </View>
-              <Text style={styles.weekNum}>{x.n}</Text>
-              <Text style={styles.weekLabel} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
-                {x.label}
-              </Text>
-            </View>
-          ))}
-        </View>
-
-      </View>
-    </View>
-  );
-}
-
-// ------------------------------------------------------------
-// «Ukas bilde»
-// ------------------------------------------------------------
-/** `inset`: the side margin; Oppslagstavla's cards sit closer to the edge than the rest of the app. */
-export function AreaPhotoCard({ kommune, inset = screenPadding }: { kommune: string; inset?: number }) {
-  const photos = useAreaPhotos(kommune).data ?? [];
-  const top = photos[0];
-  if (!kommune) return null;
-  if (!top) {
-    return (
-      <View style={[styles.mt12, { paddingHorizontal: inset }]}>
-        <PressableScale accessibilityRole="link" onPress={() => safePush('/ukas-bilde')} style={styles.photoEmpty}>
-          <View style={[styles.weekIcon, { backgroundColor: colors.cyanTint }]}>
-            <Icon name="camera" size={16} color={colors.cyanDeep} />
-          </View>
-          <Text style={[text.meta, styles.flex]}>{nb.felles.photos.empty}</Text>
-          <Icon name="right" size={16} color={colors.faint} />
-        </PressableScale>
-      </View>
-    );
-  }
-  return (
-    <View style={[styles.mt12, { paddingHorizontal: inset }]}>
-      <PressableScale
-        accessibilityRole="link"
-        accessibilityLabel={`${nb.felles.photos.winner}: ${top.caption}. ${nb.felles.photos.by(top.by)}. ${nb.felles.photos.seeAll}`}
-        onPress={() => safePush('/ukas-bilde')}
-        scaleTo={0.985}
-        style={[styles.photoCard, shadow.card]}
-        testID="ukas-bilde"
-      >
-        <Image source={{ uri: top.url }} style={StyleSheet.absoluteFill} resizeMode="cover" accessibilityIgnoresInvertColors />
-        <View style={styles.photoPill}>
-          <Icon name="award" size={13} color={colors.ink} />
-          <Text style={styles.photoPillText}>{nb.felles.photos.winner}</Text>
-        </View>
-        <View style={styles.photoFoot}>
-          <View style={styles.flex}>
-            {top.caption ? (
-              <Text style={styles.photoCaption} numberOfLines={1}>
-                {top.caption}
-              </Text>
-            ) : null}
-            <Text style={styles.photoBy}>{nb.felles.photos.by(top.by)}</Text>
-          </View>
-          <View style={styles.photoLikes}>
-            <Icon name="heart" size={14} color={colors.heart} filled />
-            <Text style={styles.photoLikesText}>{top.likes}</Text>
-          </View>
-        </View>
-      </PressableScale>
-    </View>
-  );
-}
-
-// ------------------------------------------------------------
-// Search entry and the nabolag filter
-// ------------------------------------------------------------
-export function FellesSearchLink() {
-  return (
-    <View style={[styles.px, styles.mt12]}>
-      <Pressable accessibilityRole="search" accessibilityLabel={nb.felles.search.a11y} onPress={() => safePush('/fellesskap-sok')} style={[styles.search, shadow.card]}>
-        <Icon name="search" size={18} color={colors.mute} />
-        <Text style={styles.searchText} numberOfLines={1}>
-          {nb.felles.search.ph}
-        </Text>
-      </Pressable>
-    </View>
-  );
-}
-
-export function NabolagFilter({ nabolag, value, onChange }: { nabolag: NabolagSummary[]; value: string | null; onChange: (id: string | null) => void }) {
-  if (nabolag.length < 2) return null;
-  const all = [{ id: null as string | null, label: nb.felles.nabolag.filterAll }, ...nabolag.map((n) => ({ id: n.id as string | null, label: n.place }))];
-  return (
-    <ScrollView
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      contentContainerStyle={styles.filterRow}
-      style={styles.mt12}
-      accessibilityRole="radiogroup"
-      accessibilityLabel={nb.felles.nabolag.filterA11y}
-    >
-      {all.map((o) => {
-        const on = o.id === value;
-        return (
-          <Pressable
-            key={o.id ?? 'all'}
-            accessibilityRole="radio"
-            accessibilityState={{ selected: on }}
-            onPress={() => onChange(o.id)}
-            style={[styles.fchip, on && styles.fchipOn]}
-          >
-            {o.id ? <Icon name="home" size={14} color={on ? colors.lime : colors.ink2} /> : null}
-            <Text style={[styles.fchipText, on && styles.fchipTextOn]}>{o.label}</Text>
-          </Pressable>
-        );
-      })}
-    </ScrollView>
-  );
-}
+import { Button, Field, GrowBar, Icon, Input, ListGroup, ListRow, PressableScale, SectionHeader, Segmented, Sheet, StatusTag, type IconName } from '@/components/ui';
 
 // ------------------------------------------------------------
 // Farevarsel (MET) with «Trenger noen hjelp?»
 // ------------------------------------------------------------
+/**
+ * A farevarsel from MET for the kommune (2027): one row («Snø i Innlandet», «Gult farevarsel · i dag») that opens a
+ * sheet with the text and «Legg ut oppdrag» (not for youth). Nothing when there is no warning.
+ */
 export function WeatherAlertCard({ kommune, youth }: { kommune: string; youth: boolean }) {
   const alert = useMetAlert(kommune || undefined).data;
+  const [open, setOpen] = useState(false);
   if (!alert) return null;
   const snow = /snø/i.test(alert.title);
-  const tone = alert.level === 'red' ? { bg: colors.dangerTint, fg: colors.danger } : alert.level === 'orange' ? { bg: colors.warnTint, fg: colors.warnDark } : { bg: colors.warnTint, fg: colors.warn };
+  const level = nb.felles27.home.levels[alert.level];
+  const fg = alert.level === 'red' ? colors.danger : alert.level === 'orange' ? colors.warnDark : colors.warn;
   return (
-    <View style={[styles.px, styles.mt12]}>
-      <View style={[styles.alert, { backgroundColor: tone.bg }]} testID="met-alert" accessible accessibilityLabel={`${nb.felles.weather.eyebrow}: ${alert.title}. ${nb.felles.weather.levels[alert.level]}`}>
-        <View style={styles.alertHead}>
-          <View style={[styles.weekIcon, { backgroundColor: colors.white }]}>
-            <Icon name={snow ? 'snomaking' : 'alert'} size={16} color={tone.fg} />
-          </View>
-          <View style={styles.flex}>
-            <Text style={[styles.alertEyebrow, { color: tone.fg }]}>{`${nb.felles.weather.eyebrow} · ${nb.felles.weather.levels[alert.level]}`}</Text>
-            <Text style={styles.alertTitle}>{alert.title}</Text>
-          </View>
-        </View>
-        {alert.description ? (
-          <Text style={[text.meta, styles.ink2]} numberOfLines={3}>
-            {alert.description}
-          </Text>
-        ) : null}
+    <>
+      <ListGroup>
+        <ListRow
+          leading={
+            <View style={styles.alertTile}>
+              <Icon name={snow ? 'snomaking' : 'alert'} size={20} color={fg} />
+            </View>
+          }
+          title={alert.title}
+          subtitle={`${level} · ${nb.felles27.home.today}`}
+          onPress={() => setOpen(true)}
+          testID="met-alert"
+        />
+      </ListGroup>
+      <Sheet visible={open} onClose={() => setOpen(false)} hideClose>
+        <StatusTag label={level} tone="warn" />
+        <Text style={[text.h2, styles.alertSheetTitle]}>{alert.title}</Text>
+        {alert.description ? <Text style={[text.body, styles.ink2, styles.mt8]}>{alert.description}</Text> : null}
+        <Text style={[text.cap, styles.mute, styles.mt8]}>{nb.felles.weather.source}</Text>
         {!youth ? (
-          <View style={styles.alertHelp}>
-            <Text style={styles.alertHelpTitle}>{nb.felles.weather.help}</Text>
-            <Text style={text.meta}>{nb.felles.weather.helpSub}</Text>
-            <Button label={nb.felles.weather.post} variant="ink" size="sm" block={false} icon="plus" onPress={() => safePush(snow ? '/legg-ut?kategori=snomaking' : '/legg-ut')} />
-          </View>
+          <>
+            <Button
+              label={nb.felles.weather.post}
+              icon="plus"
+              variant="ink"
+              onPress={() => {
+                setOpen(false);
+                safePush(snow ? '/legg-ut?kategori=snomaking' : '/legg-ut');
+              }}
+              style={styles.mt22}
+            />
+            <Text style={[text.cap, styles.mute, styles.centerText, styles.mt10]}>{nb.felles27.home.alertHelp}</Text>
+          </>
         ) : null}
-        <Text style={styles.alertSource}>{nb.felles.weather.source}</Text>
-      </View>
-    </View>
+      </Sheet>
+    </>
   );
 }
 
 // ------------------------------------------------------------
 // «Mer i nabolaget» – a menu on Oppslagstavla since 2026-11-16 (it was a tile grid on Fellesskap).
-// «Ukas bilde» is not in it: that card already sits on the board.
 // ------------------------------------------------------------
 type MoreRow = { key: string; label: string; sub: string; icon: IconName; bg: string; fg: string; path: string };
 
@@ -244,12 +87,32 @@ export function moreRows(youth: boolean): MoreRow[] {
     { key: 'orgs', label: nb.felles.more.orgs, sub: nb.felles.more.orgsSub, icon: 'award', bg: colors.limeTint, fg: colors.limeDeep, path: '/foreninger' },
     { key: 'projects', label: nb.felles.more.projects, sub: nb.felles.more.projectsSub, icon: 'hand', bg: colors.cyanTint, fg: colors.cyanDeep, path: '/prosjekter' },
     { key: 'buddies', label: nb.felles.more.buddies, sub: nb.felles.more.buddiesSub, icon: 'smile', bg: colors.okTint, fg: colors.okText, path: '/naboskap' },
-    ...(!youth ? [{ key: 'season', label: nb.felles.more.season, sub: nb.felles.more.seasonSub, icon: 'home' as IconName, bg: colors.warnTint, fg: colors.warn, path: '/sesongsjekk' }] : []),
+    ...(!youth ? [{ key: 'season', label: nb.felles.more.season, sub: nb.felles.more.seasonSub, icon: 'leaf' as IconName, bg: colors.warnTint, fg: colors.warn, path: '/sesongsjekk' }] : []),
   ];
 }
 
-export function MoreMenuSheet({ visible, onClose, youth, kommune }: { visible: boolean; onClose: () => void; youth: boolean; kommune: string }) {
+/**
+ * «Mer» on Oppslagstavla (2027): «Vis oppslag fra» Hele kommunen / Mine nabolag (only with a nabolag), then
+ * «Mer i nabolaget» – the map, Utlån, Ukas bilde, the rows above and «Tips en bedrift» (not for youth).
+ */
+export function MoreMenuSheet({
+  visible,
+  onClose,
+  youth,
+  kommune,
+  mineOnly,
+  onScope,
+}: {
+  visible: boolean;
+  onClose: () => void;
+  youth: boolean;
+  kommune: string;
+  /** Leave out when I'm in no nabolag: then there is nothing to choose between. */
+  mineOnly?: boolean;
+  onScope?: (mine: boolean) => void;
+}) {
   const [tip, setTip] = useState(false);
+  const t = nb.felles27.board;
   // close first, so the next screen or sheet doesn't open under this one
   const go = (path: string) => {
     onClose();
@@ -257,34 +120,44 @@ export function MoreMenuSheet({ visible, onClose, youth, kommune }: { visible: b
   };
   return (
     <>
-      <Sheet visible={visible} onClose={onClose} title={nb.felles.more.title} subtitle={nb.felles.more.sub}>
+      <Sheet visible={visible} onClose={onClose} hideClose>
         <View testID="felles-more">
-          <ListGroup>
-            {moreRows(youth).map((r) => (
-              <ListRow key={r.key} icon={r.icon} iconBg={r.bg} iconColor={r.fg} title={r.label} subtitle={r.sub} onPress={() => go(r.path)} testID={`more-${r.key}`} />
-            ))}
-          </ListGroup>
-          {!youth ? (
-            <PressableScale
-              accessibilityRole="button"
-              accessibilityLabel={`${nb.felles.more.tip}. ${nb.felles.more.tipSub}`}
-              onPress={() => {
-                onClose();
-                setTip(true);
-              }}
-              scaleTo={0.98}
-              style={[styles.tipRow, styles.tipGap]}
-            >
-              <View style={styles.tipIcon}>
-                <Icon name="plus" size={16} color={colors.ink} />
-              </View>
-              <View style={styles.flex}>
-                <Text style={styles.tileLabel}>{nb.felles.more.tip}</Text>
-                <Text style={styles.tileSub}>{nb.felles.more.tipSub}</Text>
-              </View>
-              <Icon name="building" size={18} color={colors.mute} />
-            </PressableScale>
+          {onScope ? (
+            <>
+              <Text style={[styles.moreSub, styles.moreSubFirst]}>{t.scopeTitle}</Text>
+              <Segmented
+                accessibilityLabel={t.scopeTitle}
+                value={mineOnly ? 'mine' : 'all'}
+                onChange={(v) => onScope(v === 'mine')}
+                options={[
+                  { value: 'all', label: t.scopeAll },
+                  { value: 'mine', label: t.scopeMine },
+                ]}
+              />
+            </>
           ) : null}
+          <Text style={[styles.moreSub, !onScope && styles.moreSubFirst]}>{nb.felles.more.title}</Text>
+          <ListGroup>
+            <ListRow icon="map" title={t.onMap} accessibilityLabel={t.onMap} onPress={() => go('/kart?mode=notice')} testID="more-map" />
+            <ListRow icon="package" title={t.lend} onPress={() => go('/utlan')} testID="more-lend" />
+            <ListRow icon="camera" title={nb.felles.more.photo} onPress={() => go('/ukas-bilde')} testID="more-photo" />
+            {moreRows(youth).map((r) => (
+              <ListRow key={r.key} icon={r.icon} title={r.label} onPress={() => go(r.path)} testID={`more-${r.key}`} />
+            ))}
+            {!youth ? (
+              <ListRow
+                icon="building"
+                title={nb.felles.more.tip}
+                right={<Icon name="plus" size={18} color={colors.mute} />}
+                chevron={false}
+                onPress={() => {
+                  onClose();
+                  setTip(true);
+                }}
+                testID="more-tip"
+              />
+            ) : null}
+          </ListGroup>
         </View>
       </Sheet>
       <TipBusinessSheet visible={tip} onClose={() => setTip(false)} kommune={kommune} />
@@ -354,7 +227,8 @@ export function NeighbourOffers({ partners }: { partners: Partner[] }) {
 // ------------------------------------------------------------
 // «Stem på neste støtte» and the next payout
 // ------------------------------------------------------------
-export function SupportCard({ kommune }: { kommune: string }) {
+/** `bare`: no card around it – inside the «Støtte til lag» sheet on Fellesskap (2027). */
+export function SupportCard({ kommune, bare = false }: { kommune: string; bare?: boolean }) {
   const state = useSupportVotes(kommune).data;
   const orgs = useOrganisations(kommune).data ?? [];
   const vote = useVoteSupport(kommune);
@@ -362,8 +236,8 @@ export function SupportCard({ kommune }: { kommune: string }) {
   const ranked = [...orgs].sort((a, b) => (state?.counts[b.id] ?? 0) - (state?.counts[a.id] ?? 0)).slice(0, 3);
   const goal = state?.goal;
   return (
-    <View style={[styles.px, styles.mt12]}>
-      <View style={[styles.support, shadow.card]} testID="support-card">
+    <View style={bare ? null : [styles.px, styles.mt12]}>
+      <View style={bare ? null : [styles.support, shadow.card]} testID="support-card">
         {goal ? (
           <View style={styles.supportGoal}>
             <Text style={styles.todayTitle}>{nb.felles.support.progressTitle}</Text>
@@ -500,13 +374,13 @@ const styles = StyleSheet.create({
   fchipText: { fontFamily: fonts.bodySemi, fontSize: 14, color: colors.ink },
   fchipTextOn: { color: colors.white },
 
-  alert: { padding: 16, borderRadius: radius.card, gap: 10 },
-  alertHead: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  alertEyebrow: { fontFamily: fonts.bodyBold, fontSize: 12, letterSpacing: 0.4, textTransform: 'uppercase', color: colors.mute },
-  alertTitle: { fontFamily: fonts.display, fontSize: 18, lineHeight: 22, color: colors.ink },
-  alertHelp: { padding: 12, borderRadius: radius.tile, backgroundColor: colors.surface, gap: 6 },
-  alertHelpTitle: { fontFamily: fonts.bodyBold, fontSize: 14.5, color: colors.ink },
-  alertSource: { fontFamily: fonts.body, fontSize: 11.5, color: colors.mute },
+  // `.th.s40` with the warning colour on the icon
+  alertTile: { width: 40, height: 40, borderRadius: radius.tileRow, backgroundColor: colors.fill, alignItems: 'center', justifyContent: 'center' },
+  alertSheetTitle: { marginTop: 10 },
+  mt8: { marginTop: 8 },
+  mt10: { marginTop: 10 },
+  mute: { color: colors.mute },
+  centerText: { textAlign: 'center' },
 
   todayTitle: { fontFamily: fonts.bodyBold, fontSize: 15, lineHeight: 20, color: colors.ink },
 
@@ -515,9 +389,9 @@ const styles = StyleSheet.create({
   tileIcon: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' },
   tileLabel: { fontFamily: fonts.bodyBold, fontSize: 15, lineHeight: 19, color: colors.ink },
   tileSub: { fontFamily: fonts.body, fontSize: 12.5, lineHeight: 16, color: colors.ink2 },
-  tipRow: { width: '100%', flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64, paddingHorizontal: 14, borderRadius: radius.card, borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.line2 },
-  tipGap: { marginTop: 12 },
-  tipIcon: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.lime, alignItems: 'center', justifyContent: 'center' },
+  // `.ot-sub`: the small grey label over each part of the «Mer» sheet
+  moreSub: { ...text.glabel, marginTop: 22, marginBottom: 6 },
+  moreSubFirst: { marginTop: 0 },
 
   youth: { padding: 18, borderRadius: radius.card, backgroundColor: colors.ink, overflow: 'hidden', gap: 8 },
   youthBlob: { position: 'absolute', right: -30, bottom: -50, width: 140, height: 140, borderRadius: 70, backgroundColor: colors.onInk08 },

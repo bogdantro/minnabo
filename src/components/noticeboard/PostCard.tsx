@@ -4,16 +4,16 @@ import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming, runOnJS } from 'react-native-reanimated';
 import type { NoticeboardPost } from '@/domain/types';
 import nb from '@/i18n/nb';
-import { useNoticeComments, useProfile } from '@/api/queries';
-import { postedAgo } from '@/lib/datetime';
+import { useProfile } from '@/api/queries';
+import { agoShort } from '@/lib/datetime';
 import { haptics } from '@/lib/haptics';
-import { colors, fonts, radius, text } from '@/theme/theme';
+import { colors, fonts, radius, shadow, text } from '@/theme/theme';
 import { LendPanel } from '@/components/lend/LendPanel';
-import { EVENT_ICON, eventTypeOf, noticeLook, noticeType } from '@/components/community/noticeKinds';
+import { eventTypeOf, noticeType } from '@/components/community/noticeKinds';
 import { EventExtras, TopicPanel } from '@/components/noticeboard/TopicPanels';
-import { ANSWER_PROMPT_AFTER, AnswerPrompt, EventPanel, PollPanel, QueuePanel, ReactionBar, isEvent } from '@/components/noticeboard/NoticePanels';
+import { ANSWER_PROMPT_AFTER, EventPanel, PollPanel, PostBox, QueuePanel, ReactionBar, isEvent } from '@/components/noticeboard/NoticePanels';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
-import { Avatar, Button, Icon, IconButton, Note, Pill, type IconName } from '@/components/ui';
+import { Avatar, Button, Icon, IconButton, Note, StatusTag, type IconName } from '@/components/ui';
 import { Image } from '@/components/ui/Image';
 
 /** Long text is folded after this many lines, with «Se mer» (like any feed). */
@@ -27,12 +27,21 @@ const SWIPE_SHARE = 0.25;
 const SWIPE_SPEED = 500;
 const SNAP = { damping: 22, stiffness: 220, mass: 0.8 };
 
+/** «Arrangement», «Gis bort», «Mistet og funnet» … – the kind word in a post's meta line and in Søk i Fellesskap. */
+export function postKindLabel(post: NoticeboardPost): string {
+  const ev = eventTypeOf(post);
+  if (ev) return nb.events.types[ev];
+  if (post.topic) return nb.felles.topics.names[post.topic];
+  const type = noticeType(post);
+  return type === 'LOST_FOUND' ? nb.felles27.post.lostFound : nb.noticeboard.kindsShort[type];
+}
+
 export const photosOf = (p: NoticeboardPost) => (p.imageUrls?.length ? p.imageUrls : p.imageUrl ? [p.imageUrl] : []);
 
 /**
- * One oppslag in the feed, shaped like a post in a group (Facebook / Instagram, asked 2026-11-10): who and
- * where in one line, the text with «Se mer», photos you swipe through (double tap = «Liker»), the counts,
- * the actions, the newest svar and a «Skriv et svar …» row. Brand colours and shapes only.
+ * One oppslag in a feed (2027 `.post`): avatar, name and «Type · sted · tid», the ⋯ menu, the title and text with
+ * «Se mer», the photos (swipe; double tap = «Liker»), the grey box for an arrangement, a queue, a poll or a loan,
+ * and the action row: Liker, Svar (or Kommenter on Fellesskap), Reager and Del. Lagre lives in the ⋯ menu.
  */
 export function PostCard({
   post,
@@ -40,11 +49,9 @@ export function PostCard({
   fresh,
   mine,
   meId,
-  me,
-  saved,
+  replyWord = 'reply',
   onLike,
   onReply,
-  onSave,
   onShare,
   onMore,
   onPhoto,
@@ -57,11 +64,10 @@ export function PostCard({
   fresh: boolean;
   mine: boolean;
   meId: string;
-  me: { initials: string; avatarUrl?: string };
-  saved: boolean;
+  /** «Svar» on Oppslagstavla, «Kommenter» in the Fellesskap feed (as drawn) */
+  replyWord?: 'reply' | 'comment';
   onLike: () => void;
   onReply: () => void;
-  onSave: () => void;
   onShare: () => void;
   onMore: () => void;
   onPhoto: (index: number) => void;
@@ -71,62 +77,49 @@ export function PostCard({
   onSeen?: () => void;
 }) {
   const { data: author } = useProfile(post.authorProfileId);
-  const type = noticeType(post);
-  // a newer kind (0108) has its own look and name
-  const k = noticeLook(post);
-  // an arrangement shows its own kind on the tag: «Dugnad», «Loppemarked» …
-  const ev = eventTypeOf(post);
   const { isYouth } = useCurrentUser();
   const authorFirst = (author?.displayName ?? '').split(' ')[0];
   const hasPoll = !!post.pollOptions?.length;
   const queue = post.kind === 'GIVEAWAY' && !post.doneAt;
-  // «Svar på dette»: someone else's oppslag that nobody has answered for a day
+  // «Ingen har svart ennå»: someone else's oppslag that nobody has answered for a day
   const unanswered = !mine && !post.doneAt && !(post.replies ?? 0) && now - Date.parse(post.createdAt) > ANSWER_PROMPT_AFTER;
   const likes = post.likes ?? 0;
   const replies = post.replies ?? 0;
+  const liked = !!post.likedByMe;
   const [folded, setFolded] = useState(true);
   const [long, setLong] = useState(false);
-  const where = post.neighbourhoodId ? nb.noticeboard.onlyNabolag(post.place) : post.place;
-  const when = fresh ? nb.noticeboard.justNow : postedAgo(post.createdAt, new Date(now));
+  const [reacting, setReacting] = useState(false);
+  const t = nb.felles27.post;
+  const kind = postKindLabel(post);
+  const meta = [
+    post.pinnedAt ? t.pinned : null,
+    kind,
+    // a nabolag-only oppslag says so («Bare Vingnes»): the reader should know who else can see it
+    post.neighbourhoodId ? nb.noticeboard.onlyNabolag(post.place) : post.place,
+    fresh ? 'nå' : agoShort(post.createdAt, new Date(now)),
+    post.doneAt ? (post.autoClosed ? t.autoDone : t.done) : null,
+    post.editedAt ? t.edited : null,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+  const comment = replyWord === 'comment';
 
   return (
-    <View style={[styles.card, fresh && styles.fresh]} testID={`notice-${post.id}`}>
+    <View style={[styles.card, shadow.card, fresh && styles.fresh]} testID={`notice-${post.id}`}>
       <View style={styles.head}>
-        <Avatar initials={author?.initials ?? '·'} uri={author?.avatarUrl} seed={post.authorProfileId} size={42} ring={false} />
+        <Avatar initials={author?.initials ?? '·'} uri={author?.avatarUrl} seed={post.authorProfileId} size={40} ring={false} />
         <View style={styles.flex}>
-          <View style={styles.nameRow}>
-            <Text style={styles.who} numberOfLines={1}>
-              {author?.displayName ?? ''}
-            </Text>
-            <View style={[styles.kindTag, { backgroundColor: k.bg }]}>
-              <Icon name={ev ? EVENT_ICON[ev] : k.icon} size={11} color={k.fg} />
-              <Text style={[styles.kind, { color: k.fg }]} numberOfLines={1}>
-                {ev ? nb.events.types[ev] : post.topic ? nb.felles.topics.names[post.topic] : nb.noticeboard.kindsShort[type]}
-              </Text>
-            </View>
-          </View>
-          {post.pinnedAt ? (
-            <View style={styles.pinned}>
-              <Icon name="pinned" size={11} color={colors.limeDeep} />
-              <Text style={styles.pinnedText}>{nb.felles.nabolag.pinned}</Text>
-            </View>
-          ) : null}
-          <View style={styles.metaRow}>
-            <Icon name={post.neighbourhoodId ? 'home' : 'globe'} size={11} color={colors.mute} />
-            <Text style={styles.meta} numberOfLines={1}>
-              {[where, when, post.editedAt ? nb.noticeboard.edited : null].filter(Boolean).join(' · ')}
-            </Text>
-          </View>
+          <Text style={styles.who} numberOfLines={1}>
+            {author?.displayName ?? ''}
+          </Text>
+          <Text style={styles.meta} numberOfLines={1}>
+            {meta}
+          </Text>
         </View>
-        <IconButton icon="more" variant="ghost" iconSize={20} accessibilityLabel={nb.noticeboard.moreAria(post.title)} onPress={onMore} />
+        <IconButton icon="more" variant="ghost" iconColor={colors.mute} accessibilityLabel={nb.noticeboard.moreAria(post.title)} onPress={onMore} />
       </View>
 
       <View style={styles.textBlock}>
-        {post.doneAt ? (
-          <View style={styles.doneRow}>
-            <Pill label={post.autoClosed ? nb.noticeboard.autoClosed : nb.noticeboard.done} tone="ok" icon="check" size="sm" />
-          </View>
-        ) : null}
         <Text style={styles.title}>{post.title}</Text>
         {post.body ? (
           <>
@@ -140,12 +133,13 @@ export function PostCard({
               {post.body}
             </Text>
             {long ? (
-              <Pressable accessibilityRole="button" onPress={() => setFolded((f) => !f)} hitSlop={8} style={styles.more}>
+              <Pressable accessibilityRole="button" onPress={() => setFolded((f) => !f)} hitSlop={4} style={styles.more}>
                 <Text style={styles.moreText}>{folded ? nb.noticeboard.seeMore : nb.noticeboard.seeLess}</Text>
               </Pressable>
             ) : null}
           </>
         ) : null}
+        {unanswered ? <StatusTag label={t.waiting} tone="warn" style={styles.waiting} /> : null}
       </View>
 
       {mine && post.stillAskedAt && !post.doneAt ? <StillCurrent onKeep={onKeep} onClose={onClose} /> : null}
@@ -155,72 +149,36 @@ export function PostCard({
         </Note>
       ) : null}
 
-      <PhotoCarousel post={post} liked={!!post.likedByMe} onLike={onLike} onOpen={onPhoto} />
+      <PhotoCarousel post={post} liked={liked} onLike={onLike} onOpen={onPhoto} />
 
-      {isEvent(post) || post.kind === 'TOOL_LEND' || queue || hasPoll || (post.topic && !post.doneAt) ? (
-        <View style={styles.panels}>
-          {post.topic ? <TopicPanel post={post} mine={mine} now={now} onSeen={onSeen ?? onReply} /> : null}
-          {isEvent(post) ? <EventPanel post={post} mine={mine} youth={isYouth} now={now} /> : null}
-          {isEvent(post) ? <EventExtras post={post} mine={mine} meId={meId} youth={isYouth} now={now} /> : null}
-          {post.kind === 'TOOL_LEND' ? <LendPanel post={post} meId={meId} mine={mine} /> : null}
-          {queue ? <QueuePanel post={post} mine={mine} authorFirst={authorFirst} onReply={onReply} /> : null}
-          {hasPoll ? <PollPanel post={post} now={now} /> : null}
-        </View>
+      {post.topic && !post.doneAt ? (
+        <PostBox>
+          <TopicPanel post={post} mine={mine} now={now} onSeen={onSeen ?? onReply} />
+        </PostBox>
       ) : null}
+      {isEvent(post) ? (
+        <EventPanel post={post} mine={mine} youth={isYouth} now={now}>
+          <EventExtras post={post} mine={mine} meId={meId} youth={isYouth} now={now} />
+        </EventPanel>
+      ) : null}
+      {post.kind === 'TOOL_LEND' ? <LendPanel post={post} meId={meId} mine={mine} /> : null}
+      {queue ? <QueuePanel post={post} mine={mine} authorFirst={authorFirst} onReply={onReply} /> : null}
+      {hasPoll ? <PollPanel post={post} now={now} /> : null}
 
-      {likes || replies ? (
-        <View style={styles.counts}>
-          {likes ? (
-            <View style={styles.likeCount}>
-              <View style={styles.heartDot}>
-                <Icon name="heart" size={11} color={colors.white} filled />
-              </View>
-              <Text style={styles.countText}>{nb.noticeboard.likes(likes)}</Text>
-            </View>
-          ) : (
-            <View />
-          )}
-          {replies ? (
-            <Pressable accessibilityRole="button" onPress={onReply} hitSlop={8}>
-              <Text style={styles.countText}>{nb.noticeboard.replies(replies)}</Text>
-            </Pressable>
-          ) : null}
-        </View>
-      ) : null}
+      <ReactionBar post={post} meId={meId} open={reacting} onPicked={() => setReacting(false)} />
 
       <View style={styles.actions}>
-        <LikeAction on={!!post.likedByMe} a11y={nb.noticeboard.likeAria(post.title, likes)} onPress={onLike} />
-        <Action icon="msg" label={nb.noticeboard.reply} a11y={nb.noticeboard.replyAria(post.title, replies)} onPress={onReply} />
-        <Action icon="share" label={nb.noticeboard.share} a11y={nb.noticeboard.shareAria(post.title)} onPress={onShare} />
-        {mine ? null : (
-          <Action
-            icon="bookmark"
-            label={saved ? nb.noticeboard.savedLabel : nb.noticeboard.save}
-            on={saved}
-            onColor={colors.ink}
-            a11y={saved ? nb.noticeboard.savedLabel : nb.noticeboard.save}
-            onPress={onSave}
-          />
-        )}
+        <LikeAction title={post.title} on={liked} count={likes} onPress={onLike} />
+        <Action
+          icon="comment"
+          label={replies ? String(replies) : comment ? t.comment : t.reply}
+          a11y={comment ? t.commentAria(replies) : t.replyAria(replies, post.title)}
+          onPress={onReply}
+        />
+        <View style={styles.flex} />
+        <Action icon="smile" a11y={nb.reactions.pickA11y} on={reacting} onPress={() => setReacting((v) => !v)} />
+        <Action icon="share" a11y={t.shareAria(post.title)} onPress={onShare} />
       </View>
-
-      <View style={styles.reactions}>
-        <ReactionBar post={post} meId={meId} />
-      </View>
-
-      {replies ? <LatestReply postId={post.id} total={replies} now={now} onOpen={onReply} /> : null}
-      {unanswered ? (
-        <View style={styles.answerWrap}>
-          <AnswerPrompt authorFirst={authorFirst} onReply={onReply} />
-        </View>
-      ) : post.doneAt ? null : (
-        <Pressable accessibilityRole="button" accessibilityLabel={nb.noticeboard.writeReplyA11y(post.title)} onPress={onReply} style={styles.prompt}>
-          <Avatar initials={me.initials} uri={me.avatarUrl} seed={meId} size={30} ring={false} />
-          <View style={styles.promptBox}>
-            <Text style={styles.promptText}>{nb.noticeboard.writeReply}</Text>
-          </View>
-        </Pressable>
-      )}
     </View>
   );
 }
@@ -356,15 +314,16 @@ function PhotoCarousel({ post, liked, onLike, onOpen }: { post: NoticeboardPost;
   );
 }
 
-/** «Liker» with a small bounce when it turns on. */
-function LikeAction({ on, a11y, onPress }: { on: boolean; a11y: string; onPress: () => void }) {
+/** «Liker» with a small bounce when it turns on; the count replaces the word once someone likes it. */
+// the label names the oppslag («Lik …, 3 liker»): a screen reader lists many «Liker» buttons on one feed
+function LikeAction({ title, on, count, onPress }: { title: string; on: boolean; count: number; onPress: () => void }) {
   const s = useSharedValue(1);
   const pop = useAnimatedStyle(() => ({ transform: [{ scale: s.get() }] }));
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityState={{ selected: on }}
-      accessibilityLabel={a11y}
+      accessibilityLabel={nb.noticeboard.likeAria(title, count)}
       onPress={() => {
         if (!on) s.set(withSequence(withSpring(1.35, { damping: 6, stiffness: 400 }), withSpring(1)));
         onPress();
@@ -372,50 +331,24 @@ function LikeAction({ on, a11y, onPress }: { on: boolean; a11y: string; onPress:
       style={({ pressed }) => [styles.action, pressed && styles.actionPressed]}
     >
       <Animated.View style={pop}>
-        <Icon name="heart" size={20} color={on ? colors.heart : colors.ink2} filled={on} />
+        <Icon name={on ? 'heartf' : 'heart'} size={20} color={on ? colors.red : colors.mute} />
       </Animated.View>
-      <Text style={[styles.actionText, { color: on ? colors.heart : colors.ink2 }]} numberOfLines={1}>
-        {nb.noticeboard.like}
+      <Text style={[styles.actionText, on && styles.actionOn]} numberOfLines={1}>
+        {count ? String(count) : nb.felles27.post.like}
       </Text>
     </Pressable>
   );
 }
 
-function Action({ icon, label, on = false, onColor, a11y, onPress }: { icon: IconName; label: string; on?: boolean; onColor?: string; a11y: string; onPress: () => void }) {
-  const color = on ? (onColor ?? colors.ink) : colors.ink2;
+function Action({ icon, label, on = false, a11y, onPress }: { icon: IconName; label?: string; on?: boolean; a11y: string; onPress: () => void }) {
   return (
     <Pressable accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={a11y} onPress={onPress} style={({ pressed }) => [styles.action, pressed && styles.actionPressed]}>
-      <Icon name={icon} size={19} color={color} filled={on} />
-      <Text style={[styles.actionText, { color }]} numberOfLines={1}>
-        {label}
-      </Text>
-    </Pressable>
-  );
-}
-
-/** The newest answer right under the post, like a comment in a group. */
-function LatestReply({ postId, total, now, onOpen }: { postId: string; total: number; now: number; onOpen: () => void }) {
-  const list = useNoticeComments(postId).data ?? [];
-  const last = list[list.length - 1];
-  const { data: author } = useProfile(last?.authorProfileId ?? '');
-  if (!last) return null;
-  return (
-    <Pressable accessibilityRole="button" accessibilityLabel={nb.noticeboard.seeAll(total)} onPress={onOpen} style={styles.preview}>
-      {total > 1 ? <Text style={styles.seeAll}>{nb.noticeboard.seeAll(total)}</Text> : null}
-      <View style={styles.previewRow}>
-        <Avatar initials={author?.initials ?? '·'} uri={author?.avatarUrl} seed={last.authorProfileId} size={30} ring={false} />
-        <View style={styles.flex}>
-          <View style={styles.previewBubble}>
-            <Text style={styles.previewName} numberOfLines={1}>
-              {author?.displayName ?? ''}
-            </Text>
-            <Text style={styles.previewText} numberOfLines={2}>
-              {last.body}
-            </Text>
-          </View>
-          <Text style={styles.previewMeta}>{postedAgo(last.createdAt, new Date(now))}</Text>
-        </View>
-      </View>
+      <Icon name={icon} size={20} color={on ? colors.ink : colors.mute} />
+      {label ? (
+        <Text style={[styles.actionText, on && styles.actionOn]} numberOfLines={1}>
+          {label}
+        </Text>
+      ) : null}
     </Pressable>
   );
 }
@@ -426,7 +359,7 @@ function StillCurrent({ onKeep, onClose }: { onKeep: () => void; onClose: () => 
     <View style={styles.still} testID="notice-still">
       <View style={styles.stillTop}>
         <View style={styles.stillIcon}>
-          <Icon name="hourglass" size={18} color={colors.limeDeep} />
+          <Icon name="hourglass" size={18} color={colors.ink} />
         </View>
         <View style={styles.flex}>
           <Text style={styles.stillTitle}>{nb.noticeboard.stillTitle}</Text>
@@ -441,30 +374,24 @@ function StillCurrent({ onKeep, onClose }: { onKeep: () => void; onClose: () => 
   );
 }
 
-const PAD = 14;
+const PAD = 16;
 
 const styles = StyleSheet.create({
-  pinned: { flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start', marginTop: 3, paddingHorizontal: 8, height: 20, borderRadius: radius.pill, backgroundColor: colors.limeTint },
-  pinnedText: { fontFamily: fonts.bodyBold, fontSize: 11, color: colors.limeDeep },
   flex: { flex: 1, minWidth: 0 },
   f125: { fontSize: 12.5 },
-  card: { marginHorizontal: 10, borderRadius: radius.card, backgroundColor: colors.surface, overflow: 'hidden', paddingTop: 12 },
+  card: { borderRadius: radius.card, backgroundColor: colors.surface, overflow: 'hidden' },
   fresh: { borderWidth: 2, borderColor: colors.lime },
-  head: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingLeft: PAD, paddingRight: 4 },
-  nameRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  who: { flexShrink: 1, fontFamily: fonts.bodyBold, fontSize: 15, lineHeight: 19, color: colors.ink },
-  kindTag: { flexDirection: 'row', alignItems: 'center', gap: 4, height: 20, paddingHorizontal: 7, borderRadius: radius.pill },
-  metaRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 1 },
-  kind: { fontFamily: fonts.bodyBold, fontSize: 11.5, lineHeight: 14 },
-  meta: { flexShrink: 1, fontFamily: fonts.body, fontSize: 12.5, lineHeight: 16, color: colors.mute },
-  textBlock: { paddingHorizontal: PAD, paddingTop: 10, paddingBottom: 12, gap: 4 },
-  doneRow: { flexDirection: 'row', marginBottom: 4 },
-  title: { fontFamily: fonts.display, fontSize: 17.5, lineHeight: 22, letterSpacing: -0.2, color: colors.ink },
-  body: { fontFamily: fonts.body, fontSize: 15, lineHeight: 21.5, color: colors.ink },
-  more: { alignSelf: 'flex-start', minHeight: 24, justifyContent: 'center' },
-  moreText: { fontFamily: fonts.bodyBold, fontSize: 14, color: colors.mute },
+  head: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingTop: 16, paddingBottom: 10, paddingLeft: PAD, paddingRight: 6 },
+  who: { fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 19, color: colors.ink },
+  meta: { fontFamily: fonts.body, fontSize: 13, lineHeight: 17, color: colors.mute },
+  textBlock: { paddingHorizontal: PAD, paddingBottom: 14, gap: 4 },
+  title: { fontFamily: fonts.bodySemi, fontSize: 16, lineHeight: 21.6, letterSpacing: -0.16, color: colors.ink },
+  body: { fontFamily: fonts.body, fontSize: 15.5, lineHeight: 23, color: colors.ink2 },
+  more: { alignSelf: 'flex-start', minHeight: 36, justifyContent: 'center' },
+  moreText: { fontFamily: fonts.bodySemi, fontSize: 14, color: colors.ink },
+  waiting: { marginTop: 10 },
   autoNote: { marginHorizontal: PAD, marginBottom: 12 },
-  carousel: { position: 'relative' },
+  carousel: { position: 'relative', marginBottom: 14 },
   // userSelect: no text/image selection while dragging with a mouse
   viewport: { overflow: 'hidden', userSelect: 'none' },
   photoRow: { flexDirection: 'row' },
@@ -473,35 +400,19 @@ const styles = StyleSheet.create({
   arrowR: { right: 10 },
   photoBg: { backgroundColor: colors.track },
   burst: { position: 'absolute', left: 0, right: 0, top: 0, alignItems: 'center', justifyContent: 'center' },
-  counter: { position: 'absolute', top: 12, right: 12, height: 26, paddingHorizontal: 10, borderRadius: radius.pill, backgroundColor: colors.scrim, justifyContent: 'center' },
-  counterText: { fontFamily: fonts.bodyBold, fontSize: 12, color: colors.white },
+  counter: { position: 'absolute', top: 12, right: 12, height: 26, paddingHorizontal: 10, borderRadius: radius.pill, backgroundColor: colors.photoCount, justifyContent: 'center' },
+  counterText: { fontFamily: fonts.bodySemi, fontSize: 12, color: colors.white },
   dots: { flexDirection: 'row', justifyContent: 'center', gap: 5, paddingTop: 10 },
-  dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.line },
-  dotOn: { backgroundColor: colors.cyan, width: 7, height: 7, borderRadius: 3.5, marginTop: -0.5 },
-  panels: { paddingHorizontal: PAD, paddingTop: 12, gap: 10 },
-  reactions: { paddingHorizontal: PAD, paddingTop: 8 },
-  answerWrap: { paddingHorizontal: PAD, paddingTop: 10, paddingBottom: 14 },
-  counts: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: PAD, paddingTop: 10 },
-  likeCount: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  heartDot: { width: 20, height: 20, borderRadius: 10, backgroundColor: colors.heart, alignItems: 'center', justifyContent: 'center' },
-  countText: { fontFamily: fonts.body, fontSize: 13, color: colors.mute },
-  actions: { flexDirection: 'row', marginTop: 8, marginHorizontal: 6, paddingVertical: 2, borderTopWidth: 1, borderTopColor: colors.line2 },
-  action: { flex: 1, minHeight: 46, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, borderRadius: radius.m },
+  dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.dotIdle27 },
+  dotOn: { backgroundColor: colors.ink },
+  actions: { flexDirection: 'row', alignItems: 'center', gap: 2, marginHorizontal: 8, paddingTop: 4, paddingBottom: 6, paddingHorizontal: 0, borderTopWidth: 1, borderTopColor: colors.line2 },
+  action: { minHeight: 44, minWidth: 44, paddingHorizontal: 10, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, borderRadius: radius.pill },
   actionPressed: { backgroundColor: colors.bg },
-  actionText: { fontFamily: fonts.bodySemi, fontSize: 13.5 },
-  preview: { paddingHorizontal: PAD, paddingTop: 2, gap: 6 },
-  seeAll: { fontFamily: fonts.bodySemi, fontSize: 13.5, color: colors.mute },
-  previewRow: { flexDirection: 'row', gap: 8 },
-  previewBubble: { alignSelf: 'flex-start', maxWidth: '100%', paddingVertical: 7, paddingHorizontal: 12, borderRadius: 18, backgroundColor: colors.bg },
-  previewName: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.ink },
-  previewText: { fontFamily: fonts.body, fontSize: 14, lineHeight: 19, color: colors.ink },
-  previewMeta: { fontFamily: fonts.bodySemi, fontSize: 12, color: colors.mute, marginTop: 3, marginLeft: 12 },
-  prompt: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: PAD, paddingTop: 10, paddingBottom: 14 },
-  promptBox: { flex: 1, height: 36, borderRadius: radius.pill, backgroundColor: colors.bg, justifyContent: 'center', paddingHorizontal: 14 },
-  promptText: { fontFamily: fonts.body, fontSize: 14, color: colors.mute },
-  still: { marginHorizontal: PAD, marginBottom: 12, padding: 14, gap: 12, borderRadius: radius.card, backgroundColor: colors.limeTint },
+  actionText: { fontFamily: fonts.bodyMedium, fontSize: 14, color: colors.mute },
+  actionOn: { color: colors.ink },
+  still: { marginHorizontal: PAD, marginBottom: 14, padding: 14, gap: 12, borderRadius: radius.m, backgroundColor: colors.bg },
   stillTop: { flexDirection: 'row', gap: 12, alignItems: 'flex-start' },
   stillIcon: { width: 38, height: 38, borderRadius: 19, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' },
-  stillTitle: { ...text.cardTitle, fontSize: 15.5, marginBottom: 2 },
+  stillTitle: { ...text.title, fontSize: 15.5, marginBottom: 2 },
   stillBtns: { flexDirection: 'row', gap: 8 },
 });

@@ -27,7 +27,7 @@ test('a newer kind is a GENERAL oppslag with its topic, and overskuddsmat closes
 
 test('choosing «Savnet dyr» when writing posts it with that topic and its own label', async () => {
   await renderWithProviders(<NoticeboardScreen />);
-  await fireEvent.press(await screen.findByLabelText('Skriv et oppslag'));
+  await fireEvent.press(await screen.findByLabelText('Nytt oppslag'));
   await fireEvent.press(await screen.findByLabelText('Savnet dyr'));
   expect(screen.getByText('Alle i nabolaget får beskjed med en gang.')).toBeTruthy();
   await fireEvent.changeText(screen.getByLabelText('Tittel'), 'Grå katt savnet');
@@ -39,7 +39,7 @@ test('choosing «Savnet dyr» when writing posts it with that topic and its own 
 test('a youth is never offered samkjøring', async () => {
   jest.spyOn(apiClient, 'getMyAccount').mockResolvedValue({ vipps: true, youth: true, age: 16, birthYear: 2010, fullName: 'Emil', phoneMasked: '' });
   await renderWithProviders(<NoticeboardScreen />);
-  await fireEvent.press(await screen.findByLabelText('Skriv et oppslag'));
+  await fireEvent.press(await screen.findByLabelText('Nytt oppslag'));
   expect(await screen.findByLabelText('Savnet dyr')).toBeTruthy();
   expect(screen.queryByLabelText('Samkjøring')).toBeNull();
 });
@@ -71,7 +71,7 @@ test('only a vert can pin, and a pinned oppslag comes first', async () => {
   community.hosts['nb-sentrum'] = ['u-mb'];
   await apiClient.pinNotice(older.id, true);
   await renderWithProviders(<NoticeboardScreen />);
-  expect(await screen.findByText('Festet')).toBeTruthy();
+  expect(await screen.findByText(/^Festet · /)).toBeTruthy();
   const titles = screen.getAllByTestId(/^notice-n/).map((n) => n.props.testID);
   expect(titles[0]).toBe(`notice-${older.id}`);
 });

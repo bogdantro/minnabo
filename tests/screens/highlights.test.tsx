@@ -18,7 +18,7 @@ test('turning it on under Personvern puts you on Nabolag with this month’s job
   first.unmount();
 
   await renderWithProviders(<NeighbourhoodHighlights kommune="Lillehammer" />);
-  expect(await screen.findByText('Mest hjelpsomme denne måneden')).toBeTruthy();
+  expect(await screen.findByText(/^Mest hjelpsomme i /)).toBeTruthy();
   expect(await screen.findByText('Marius B.')).toBeTruthy();
   expect(screen.getByText('6 jobber')).toBeTruthy();
   // already on the list: no "slå det på" line

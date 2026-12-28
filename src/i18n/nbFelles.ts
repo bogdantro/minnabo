@@ -123,7 +123,6 @@ const felles = {
     pulseNone: (k: string) => `Bli en av de første som hjelper en nabo i ${k}.`,
   },
   search: {
-    ph: 'Søk i oppslag, arrangementer og lag',
     a11y: 'Søk i Fellesskap',
     title: 'Søk i Fellesskap',
     notices: 'Oppslag',
@@ -131,9 +130,6 @@ const felles = {
     orgs: 'Lag og foreninger',
     partners: 'Lokale bedrifter',
     projects: 'Prosjekter',
-    empty: (q: string) => `Ingen treff på «${q}»`,
-    emptySub: 'Prøv et annet ord, f.eks. «stige», «quiz» eller «korps».',
-    start: 'Skriv for å søke i alt som skjer i nabolaget.',
   },
   weather: {
     eyebrow: 'Farevarsel',

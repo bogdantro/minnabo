@@ -16,7 +16,7 @@ import { serverMessage } from '@/lib/errors';
 import { toast } from '@/lib/toast';
 import { haptics } from '@/lib/haptics';
 import { safePush } from '@/lib/nav';
-import { colors, fonts, radius, text } from '@/theme/theme';
+import { colors, fonts, radius, shadow, text } from '@/theme/theme';
 import { Image } from '@/components/ui/Image';
 import { Button, Icon, IconButton, Input, Note, PaymentNote, TextLink } from '@/components/ui';
 
@@ -69,9 +69,9 @@ function Metoo({ post }: { post: NoticeboardPost }) {
           haptics.light();
           set.mutate(!on, { onError: (e) => toast.error(serverMessage(e, nb.toast.genericError)) });
         }}
-        style={[styles.metoo, on && styles.metooOn]}
+        style={[styles.metoo, on ? styles.metooOn : shadow.inputLine]}
       >
-        <Icon name={on ? 'check' : 'zap'} size={15} color={on ? colors.white : colors.warn} />
+        <Icon name={on ? 'check' : 'zap'} size={18} color={on ? colors.white : colors.ink} />
         <Text style={[styles.metooText, on && styles.white]}>{on ? nb.felles.topics.metooOn : nb.felles.topics.metoo}</Text>
       </Pressable>
       {n ? <Text style={[text.meta, styles.flex]}>{nb.felles.topics.metooCount(n)}</Text> : null}
@@ -291,11 +291,11 @@ const styles = StyleSheet.create({
   danger: { color: colors.danger },
   box: { gap: 8 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  metoo: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 40, paddingHorizontal: 14, borderRadius: radius.pill, backgroundColor: colors.warnTint },
-  metooOn: { backgroundColor: colors.warn },
-  metooText: { fontFamily: fonts.bodyBold, fontSize: 14, color: colors.warn },
+  metoo: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, paddingHorizontal: 16, borderRadius: radius.pill, backgroundColor: colors.white },
+  metooOn: { backgroundColor: colors.ink },
+  metooText: { ...text.buttonSm, color: colors.ink },
   extras: { gap: 10 },
-  list: { gap: 6, padding: 12, borderRadius: radius.tile, backgroundColor: colors.surface2 },
+  list: { gap: 6, padding: 12, borderRadius: radius.tile, backgroundColor: colors.white },
   listTitle: { fontFamily: fonts.bodyBold, fontSize: 14.5, color: colors.ink },
   item: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44 },
   itemLabel: { fontFamily: fonts.bodySemi, fontSize: 14, color: colors.ink },

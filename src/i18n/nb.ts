@@ -13,6 +13,7 @@ import oppf from './nb27Oppforing';
 import meld27 from './nb27Meldinger';
 import meg27 from './nb27Meg';
 import lu27 from './nb27LeggUt';
+import felles27 from './nb27Felles';
 
 const nb = {
   app: {
@@ -107,6 +108,7 @@ const nb = {
     photoChosen: 'Profilbilde valgt',
     addPhoto: 'Legg til bilde',
     filter: 'Filtre',
+    clear: 'Tøm søket',
   },
 
   // What MinNabo's moderation did to an oppdrag (shown to its owner)
@@ -1168,7 +1170,6 @@ const nb = {
     stillKeep: 'Ja, behold',
     stillDone: 'Nei, avslutt',
     stillKept: 'Flott! Vi spør igjen om 14 dager.',
-    autoClosed: 'Avsluttet automatisk',
     autoClosedNote: 'Ingen svarte på om det var aktuelt, så det ble avsluttet. Åpne det igjen fra menyen (⋯).',
     shownIn: (kommune: string) => `Vises i ${kommune} kommune`,
     approxOnly: 'Bare omtrentlig område vises for andre.',
@@ -1191,12 +1192,6 @@ const nb = {
   // Nabolag (design/screens/Nabolag.dc.html)
   neighbourhood: {
     title: 'Nabolag',
-    share: 'Del gruppen',
-    linkCopied: 'Lenke til gruppen er kopiert',
-    open: 'Åpen gruppe',
-    moderated: 'Moderert',
-    where: (place: string, kommune: string) => (place === kommune ? `${kommune} kommune` : `${place}, ${kommune} kommune`),
-    members: 'medlemmer',
     membersAria: (n: number) => `${n} medlemmer`,
     join: 'Bli med',
     member: 'Medlem',
@@ -1204,33 +1199,17 @@ const nb = {
     joinedToast: (name: string) => `Du er nå medlem av ${name}`,
     leftToast: (name: string) => `Du har forlatt ${name}`,
     undo: 'Angre',
-    tabs: { oppdrag: 'Oppdrag', oppslag: 'Oppslag' },
-    scope: (kommune: string) => `I ${kommune} kommune`,
     openTasks: (n: number) => `${n} åpne oppdrag`,
-    posts: (n: number) => `${n} oppslag`,
-    seeAll: (kommune: string) => `Se alle oppdrag i ${kommune}`,
     openBoard: 'Åpne oppslagstavla',
-    noTasks: 'Ingen åpne oppdrag i kommunen akkurat nå.',
     noPosts: 'Ingen oppslag ennå.',
-    about: 'Om gruppen',
-    created: (monthYear: string) => `Opprettet ${monthYear}`,
     aboutBody: (place: string) =>
       `For alle som bor i og rundt ${place}. Her hjelper vi hverandre med småjobber, låner bort ting og holder hverandre oppdatert.`,
     rulesEyebrow: 'Enkle regler',
-    rules: [
-      'Vær vennlig og hjelpsom – vi er naboer.',
-      'Oppgi bare omtrentlig sted, aldri full adresse.',
-      'Ingen reklame. Bedrifter bruker egne bedriftsprofiler.',
-      'Pris og betaling avtales direkte mellom dere. MinNabo håndterer ikke betaling.',
-      'Si fra om innhold som bryter reglene.',
-    ],
     report: 'Rapporter innhold',
     noArea: 'Legg inn hvilken kommune du bor i, så viser vi nabolagene der.',
     pickArea: 'Velg kommune',
     // the list (not in the design: nabolag are picked here, not at sign-up)
     listHeading: 'Velg nabolag',
-    listLead: (max: number) => `Du kan være med i opptil ${max} nabolag. Du får varsel når noen legger ut et oppslag der.`,
-    listEyebrow: (kommune: string) => `Nabolag i ${kommune}`,
     counter: (n: number, max: number) => `${n} av ${max} valgt`,
     rowMembers: (n: number) => (n === 1 ? '1 medlem' : `${n} medlemmer`),
     rowAria: (place: string, n: number, member: boolean) => `${place}, ${n === 1 ? '1 medlem' : `${n} medlemmer`}${member ? ', du er medlem' : ''}`,
@@ -1238,45 +1217,21 @@ const nb = {
     leaveAria: (place: string) => `Forlat ${place}`,
     full: (max: number) => `Du er med i ${max} nabolag. Forlat ett for å bli med i et nytt.`,
     none: (kommune: string) => `Det er ingen nabolag i ${kommune} ennå. Oppslag gjelder hele kommunen.`,
-    membersOnly: 'Bli med for å se oppslagene i dette nabolaget.',
     notFound: 'Fant ikke nabolaget.',
     allNabolag: 'Alle nabolag',
-    yours: 'Ditt nabolag',
-    cardMeta: (members: number, fresh: number) =>
-      [members === 1 ? '1 medlem' : `${members} medlemmer`, fresh ? `${fresh} ${fresh === 1 ? 'nytt oppslag' : 'nye oppslag'}` : null]
-        .filter(Boolean)
-        .join(' · '),
     mineTitle: 'Mine nabolag',
-    allIn: (kommune: string) => `Alle nabolag i ${kommune}`,
-    allInSub: 'Bli med i opptil 3. Trykk på et nabolag for å se det.',
-    switchTo: 'Alle nabolag',
     // redesign 2026-11-10
-    slotsEmpty: 'Velg der du bor – og gjerne der du jobber.',
-    memberWord: (n: number) => (n === 1 ? 'medlem' : 'medlemmer'),
-    suggestEyebrow: 'Foreslått for deg',
-    suggestTitle: (place: string) => `Bor du på ${place}? Bli med i nabolaget.`,
     suggestJoinAria: (place: string) => `Bli med i nabolaget ${place}`,
     searchPh: 'Søk etter nabolag',
     searchClear: 'Tøm søket',
-    searchNone: (q: string) => `Fant ikke noe nabolag som heter «${q}».`,
     sortLabel: 'Sorter nabolag',
     sortMembers: 'Flest medlemmer',
     sortName: 'A–Å',
-    popular: 'Mest aktive',
     freshBadge: (n: number) => (n === 1 ? '1 ny' : `${n} nye`),
     inviteText: (name: string) => `Bli med i ${name} på MinNabo, så hjelper vi hverandre i nabolaget.`,
-    statPosts: 'oppslag denne uka',
-    statPostsAria: (n: number) => `${n} oppslag denne uka`,
-    statTasks: 'åpne oppdrag',
-    statTasksAria: (n: number) => `${n} åpne oppdrag i kommunen`,
     write: 'Skriv oppslag',
     invite: 'Inviter naboer',
-    joinTitle: (place: string) => `Bli med i ${place}`,
-    joinWhy: 'Se oppslagene her, skriv til naboene og få varsel når noe nytt kommer.',
     facesTitle: 'Naboene her',
-    moreFaces: 'flere',
-    you: 'Deg',
-    composerPh: (place: string) => `Skriv noe til naboene på ${place} …`,
     noPostsSub: 'Gi bort, lån ut, eller spør naboene om noe. Bare medlemmer ser det.',
   },
 
@@ -2298,10 +2253,8 @@ const nb = {
     a11y: (pct: number, step: string) => `Profilen din er ${pct} prosent ferdig. Neste steg: ${step}`,
   },
   highlights: {
-    title: 'Mest hjelpsomme denne måneden',
     jobs: (n: number) => (n === 1 ? '1 jobb' : `${n} jobber`),
     rowA11y: (rank: number, name: string, n: number) => `Nummer ${rank}: ${name}, ${n === 1 ? '1 jobb' : `${n} jobber`} denne måneden`,
-    join: 'Vil du være med på lista? Slå det på i Personvern',
     optInTitle: 'Vis meg blant de mest hjelpsomme',
     optInSub: 'Valgfritt · navnet ditt og antall jobber denne måneden vises på Nabolag',
     optInOn: 'Du kan nå vises på Nabolag',
@@ -3774,13 +3727,11 @@ const nb = {
     pick: 'Reager',
     pickA11y: 'Velg en reaksjon',
     answerTitle: 'Ingen har svart ennå',
-    answerBody: (first: string) => `Vet du noe om dette? ${first} venter på svar.`,
-    answerCta: 'Svar på dette',
   },
   // «Jeg vil ha den» på «Gis bort» (0101)
   queue: {
     join: 'Jeg vil ha den',
-    leave: 'Ta meg ut av køen',
+    leave: 'Gå ut av køen',
     first: 'Du står først i køen',
     firstSub: (first: string) => `Svar på oppslaget, så avtaler du og ${first} når du kan hente.`,
     place: (n: number) => `Du er nr. ${n} i køen`,
@@ -3814,16 +3765,7 @@ const nb = {
   },
   // «Ting jeg låner ut» (0101) – redesigned 2026-11-13
   lend: {
-    cardEyebrow: 'Utlån',
-    cardTitle: 'Ting naboene låner ut',
-    cardBody: 'Stige, tilhenger, høytrykksspyler … Lån av naboen i stedet for å kjøpe.',
-    cardCta: 'Se hva du kan låne',
     title: 'Utlån',
-    heroEyebrow: (kommune: string) => (kommune ? `Utlån i ${kommune}` : 'Utlån'),
-    heroTitle: 'Lån av naboen',
-    heroLead: 'Spar penger og plass – lån det du trenger en gang i blant, og lån bort det som bare står.',
-    statThings: (n: number) => (n === 1 ? '1 ting å låne' : `${n} ting å låne`),
-    statLenders: (n: number) => (n === 1 ? '1 nabo låner ut' : `${n} naboer låner ut`),
     addCta: 'Lån ut noe',
     addA11y: 'Legg til noe du kan låne ut',
     tabAll: 'Lån',
@@ -3833,7 +3775,6 @@ const nb = {
     searchA11y: 'Søk i ting naboene låner ut',
     cats: { VERKTOY: 'Verktøy', HAGE: 'Hage', FRITID: 'Fritid', KJOKKEN: 'Kjøkken', TRANSPORT: 'Transport', ANNET: 'Annet' } as Record<string, string>,
     all: 'Alle',
-    resultCount: (n: number) => (n === 1 ? '1 ting' : `${n} ting`),
     emptyTitle: 'Ingen låner ut noe her ennå',
     empty: (kommune: string) => `Bli den første i ${kommune || 'kommunen'} – legg ut noe du kan låne bort.`,
     emptySearchTitle: 'Fant ingenting',
@@ -3926,11 +3867,6 @@ const nb = {
     formSub: 'Den vises på Utlån og som «Lån ut» på Oppslagstavla. Du svarer på hver forespørsel selv.',
     audienceLabel: 'Hvem kan låne den?',
     // on the board (0107): a «Lån ut» oppslag is the same thing as on Utlån
-    freeToday: 'Ledig i dag',
-    nextWeek: 'Neste 7 dager',
-    weekA11y: (free: number, days: number) => (free === days ? `Ledig alle de neste ${days} dagene` : `Ledig ${free} av de neste ${days} dagene`),
-    seeAsks: 'Se forespørsler',
-    noAsksYet: 'Ingen har spurt ennå',
     wantCount: (n: number) => (n === 1 ? '1 vil låne den' : `${n} vil låne den`),
     name: 'Hva er det?',
     namePh: 'F.eks. Stige 3 meter',
@@ -4060,6 +3996,8 @@ const nb = {
   meg27,
   // Legg ut 2027
   lu27,
+  // Fellesskap 2027 (Fellesskap, Partnere, Oppslagstavle, Utlån, Søk i Fellesskap, Nabolaget)
+  felles27,
 } as const;
 
 export default nb;

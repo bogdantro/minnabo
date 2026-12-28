@@ -540,6 +540,8 @@ export const radius = {
   sheetGroup: 20, // a grey row group inside a sheet (Meldinger `.ml-sl`)
   choice: 26, // Legg ut 2027 choice cards (.lv-card)
   luTile: 20, luSlot: 20, luPhoto: 16, luUrg: 22, luBox: 24, pvThumb: 14, pvCard: 20, luOpt: 18, // Legg ut 2027 wizards
+  // 2027 Fellesskap: partner cards, «gitt videre» and «Driver du en bedrift?» (`.pt-hc`, `.pt-give`, `.pt-join`)
+  partner: 24,
 } as const;
 
 export const sizes = {
