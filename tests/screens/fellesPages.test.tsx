@@ -101,6 +101,33 @@ describe('Søk i Fellesskap', () => {
     await fireEvent.changeText(screen.getByLabelText('Søk i Fellesskap'), 'nøkkelknippe');
     expect(await screen.findByText('Funnet: nøkkelknippe ved Søndre park')).toBeTruthy();
   });
+
+  test('the «Lag» chip keeps only lag, and a scope with nothing says to try «Alt»', async () => {
+    await renderWithProviders(<FellesSearchScreen />);
+    await fireEvent.changeText(await screen.findByLabelText('Søk i Fellesskap'), 'korps');
+    expect(await screen.findByText('Nordre Ål skolekorps')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('radio', { name: 'Prosjekter' }));
+    expect(await screen.findByText('Ingen treff i prosjekter. Prøv «Alt».')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('radio', { name: 'Lag' }));
+    expect(await screen.findByText('Nordre Ål skolekorps')).toBeTruthy();
+  });
+
+  test('a popular word searches and lands in «Nylige søk», and × removes it again', async () => {
+    await renderWithProviders(<FellesSearchScreen />);
+    await fireEvent.press(await screen.findByText('korps'));
+    expect(await screen.findByText('Nordre Ål skolekorps')).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText('Tøm søket'));
+    expect(await screen.findByText('Nylige søk')).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText('Fjern «korps» fra nylige søk'));
+    expect(screen.queryByText('Nylige søk')).toBeNull();
+  });
+
+  test('no hits shows «Ingen treff» with words to try and «Spør naboene»', async () => {
+    await renderWithProviders(<FellesSearchScreen />);
+    await fireEvent.changeText(await screen.findByLabelText('Søk i Fellesskap'), 'trampoline');
+    expect(await screen.findByText('Ingen treff på «trampoline»')).toBeTruthy();
+    expect(screen.getByText('Spør naboene')).toBeTruthy();
+  });
 });
 
 describe('Lag og foreninger', () => {
