@@ -6,6 +6,7 @@ import { nok, groupThousands } from '@/domain/price';
 import { categoryArtId, categoryBySlug, slugForArtId, categoryLabel } from '@/domain/categories';
 import { type CategoryId } from '@/theme/theme';
 import { isUrgent, URGENCY_DAYS, urgentDeadline, type Urgency } from '@/domain/urgent';
+import nb from '@/i18n/nb';
 import { EQUIPMENT, FORMS, TIMES_OF_DAY, type EquipKey, type IntakeField } from './wizardConfig';
 
 export type WhenMode = 'fast' | 'flex' | 'innen';
@@ -65,7 +66,8 @@ export const emptyWizard = (kommune = ''): WizardState => ({
   days: [],
   tod: [],
   hours: 2,
-  priceMode: 'offer',
+  // 2027 starts on «Budsjett» with the usual price filled in when step 5 opens
+  priceMode: 'budget',
   amount: '',
   eq: { utstyr: false, materialer: false, parkering: false, dyr: false, hjemme: false, nokkel: false, strom: false, avfall: false, trapp: false },
   practical: '',
@@ -206,34 +208,51 @@ export const fmtKr = (n: number) => `${groupThousands(n)} kr`;
 
 // ---------------------------------------------------------------- validation
 
-export type WizardError = { field: 'cat' | 'title' | 'desc' | 'area' | 'days' | 'amount' | `q:${string}`; message: string };
+export type WizardError = {
+  field: 'cat' | 'title' | 'desc' | 'area' | 'days' | 'amount';
+  /** under the field */
+  message: string;
+  /** on the inactive «Neste» button, so it says what is missing (LeggUt 2027) */
+  button: string;
+};
 
+/** The six steps of LeggUt 2027: 1 Kategori, 2 Beskriv, 3 Når, 4 Hvor, 5 Pris, 6 Se over. */
+export const WIZARD_STEPS = 6;
+
+const wizErr = (field: WizardError['field'], [message, button]: readonly [string, string]): WizardError => ({ field, message, button });
+
+/**
+ * What is missing on a step, or null. The category questions («Detaljer») are optional in 2027,
+ * so a missing answer never blocks – the detail page simply shows what was filled in.
+ */
 export function validateStep(step: number, s: WizardState): WizardError | null {
-  if (step === 1 && !s.cat) return { field: 'cat', message: 'Velg en kategori for å gå videre.' };
+  const e = nb.lu27.wiz.err;
+  if (step === 1 && !s.cat) return wizErr('cat', e.cat);
   if (step === 2) {
     const l = s.title.trim().length;
-    if (l === 0) return { field: 'title', message: 'Skriv en tittel for oppdraget.' };
-    if (l < 5) return { field: 'title', message: 'Tittelen må ha minst 5 tegn.' };
+    if (l === 0) return wizErr('title', e.title);
+    if (l < 5) return wizErr('title', e.titleShort);
+    if (s.desc.trim().length < 20) return wizErr('desc', e.desc);
   }
-  if (step === 3 && s.desc.trim().length < 20) return { field: 'desc', message: 'Beskriv oppdraget med minst 20 tegn.' };
-  if (step === 3) {
-    const missing = FORMS[s.cat ?? 'annet'].fields.find(
-      (f) => f.kind === 'choice' && f.required && answerText(f, s.answers[f.key]) == null,
-    );
-    if (missing) return { field: `q:${missing.key}`, message: `Svar på «${missing.label.replace(/\?$/, '')}».` };
-  }
-  if (step === 4 && !s.area.trim()) return { field: 'area', message: 'Skriv inn område eller bydel.' };
-  if (step === 5 && s.days.length === 0 && !s.keepWhen) {
-    return { field: 'days', message: s.whenMode === 'flex' ? 'Velg minst én dag som passer.' : 'Velg en dato.' };
-  }
-  if (step === 6 && s.priceMode === 'budget' && !(Number(s.amount) > 0)) {
-    return { field: 'amount', message: 'Skriv inn et budsjett, eller velg «Ønsker tilbud».' };
-  }
-  if (step === 6 && s.priceMode === 'hourly' && !(Number(s.amount) > 0)) {
-    return { field: 'amount', message: 'Skriv inn en timepris, eller velg «Ønsker tilbud».' };
+  if (step === 3 && !s.urgent && s.days.length === 0 && !s.keepWhen) return wizErr('days', s.whenMode === 'flex' ? e.days : e.date);
+  if (step === 4 && !s.area.trim()) return wizErr('area', e.area);
+  if (step === 5 && s.priceMode !== 'offer' && !(Number(s.amount) > 0)) return wizErr('amount', e.amount);
+  return null;
+}
+
+/** The first step (1–5) that isn't done, with what is missing – «Publiser» goes back there. */
+export function firstInvalid(s: WizardState): { step: number; error: WizardError } | null {
+  for (let n = 1; n < WIZARD_STEPS; n++) {
+    const error = validateStep(n, s);
+    if (error) return { step: n, error };
   }
   return null;
 }
+
+/** A draft saved by the 8-step wizard (before 2027) opens on the matching 2027 step. */
+const OLD_STEP_TO_2027: Record<number, number> = { 1: 1, 2: 2, 3: 2, 4: 4, 5: 3, 6: 5, 7: 4, 8: 6, 9: 6 };
+export const draftStep = (d: { step: number; v?: number }) =>
+  d.v === 2 ? Math.min(Math.max(d.step, 1), WIZARD_STEPS) : (OLD_STEP_TO_2027[d.step] ?? 1);
 
 // ---------------------------------------------------------------- summary + listing
 
@@ -410,7 +429,8 @@ const DRAFTS_KEY = 'minnabo.leggUt.drafts.v1';
 /** Kept on the phone; the oldest goes when a sixth is started. */
 export const MAX_DRAFTS = 5;
 
-export type SavedDraft = { id: string; state: WizardState; step: number; updatedAt: string };
+/** `v: 2` = the step is a 2027 step (1–6); older drafts counted 8 steps. */
+export type SavedDraft = { id: string; state: WizardState; step: number; updatedAt: string; v?: number };
 
 /** A draft with a category or a title is worth keeping; an untouched one isn't. */
 export const draftHasContent = (d: { state: WizardState }) => !!(d.state.cat || d.state.title.trim());
@@ -450,7 +470,7 @@ export const wizardDraft = {
   },
   async save(state: WizardState, step: number, id = 'main') {
     const all = (await readDrafts()).filter((d) => d.id !== id);
-    const next = [{ id, state, step, updatedAt: new Date().toISOString() }, ...all].slice(0, MAX_DRAFTS);
+    const next = [{ id, state, step, updatedAt: new Date().toISOString(), v: 2 }, ...all].slice(0, MAX_DRAFTS);
     await AsyncStorage.setItem(DRAFTS_KEY, JSON.stringify(next));
   },
   /** One draft, or every draft when no id is given. */

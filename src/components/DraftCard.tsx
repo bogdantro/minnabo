@@ -7,11 +7,10 @@ import { haptics } from '@/lib/haptics';
 import { safePush } from '@/lib/nav';
 import { toast } from '@/lib/toast';
 import { colors, radius, shadow, text } from '@/theme/theme';
-import { draftHasContent, wizardDraft, type SavedDraft } from '@/screens/LeggUt/wizardModel';
+import { WIZARD_STEPS, draftHasContent, draftStep, wizardDraft, type SavedDraft } from '@/screens/LeggUt/wizardModel';
 import { Button, CategoryArt, FadeUp, Icon } from './ui';
 
-/** Steps in the oppdrag wizard (LeggUtWizard LAST). */
-const STEPS = 8;
+const STEPS = WIZARD_STEPS;
 
 const draftTitle = (d: SavedDraft) => d.state.title.trim() || (d.state.cat ? categoryLabel(d.state.cat) : nb.draft.untitled);
 
@@ -46,7 +45,7 @@ export function DraftCard({ style }: { style?: StyleProp<ViewStyle> }) {
       action: {
         label: nb.draft.undo,
         onPress: () => {
-          void wizardDraft.save(d.state, d.step, d.id);
+          void wizardDraft.save(d.state, draftStep(d), d.id);
           setDrafts((list) => [d, ...list.filter((x) => x.id !== d.id)].sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt)));
         },
       },
@@ -64,10 +63,10 @@ export function DraftCard({ style }: { style?: StyleProp<ViewStyle> }) {
             <Text style={[text.label, styles.name]} numberOfLines={1}>
               {draftTitle(first)}
             </Text>
-            <View style={styles.track} accessibilityLabel={nb.draft.progress(first.step, STEPS)}>
-              <View style={[styles.fill, { width: `${Math.round((first.step / STEPS) * 100)}%` }]} />
+            <View style={styles.track} accessibilityLabel={nb.draft.progress(draftStep(first), STEPS)}>
+              <View style={[styles.fill, { width: `${Math.round((draftStep(first) / STEPS) * 100)}%` }]} />
             </View>
-            <Text style={text.meta}>{nb.draft.progress(first.step, STEPS)}</Text>
+            <Text style={text.meta}>{nb.draft.progress(draftStep(first), STEPS)}</Text>
           </View>
         </View>
         <View style={styles.btns}>
@@ -92,7 +91,7 @@ export function DraftRow({ draft, onPress, onDiscard }: { draft: SavedDraft; onP
     <View style={styles.row}>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`${nb.draft.resume}: ${draftTitle(draft)}, ${nb.draft.progress(draft.step, STEPS)}`}
+        accessibilityLabel={`${nb.draft.resume}: ${draftTitle(draft)}, ${nb.draft.progress(draftStep(draft), STEPS)}`}
         onPress={onPress}
         style={({ pressed }) => [styles.rowMain, pressed && styles.pressed]}
       >
@@ -101,7 +100,7 @@ export function DraftRow({ draft, onPress, onDiscard }: { draft: SavedDraft; onP
           <Text style={[text.label, styles.rowName]} numberOfLines={1}>
             {draftTitle(draft)}
           </Text>
-          <Text style={text.meta}>{nb.draft.progress(draft.step, STEPS)}</Text>
+          <Text style={text.meta}>{nb.draft.progress(draftStep(draft), STEPS)}</Text>
         </View>
         <Icon name="right" size={18} color={colors.faint} />
       </Pressable>

@@ -1,67 +1,115 @@
-import { screen, fireEvent, waitFor } from '@testing-library/react-native';
+import { screen, fireEvent, waitFor, within } from '@testing-library/react-native';
 import { router } from 'expo-router';
+import { apiClient } from '@/api/client';
 import { LeggUtWizard } from '@/screens/LeggUt/LeggUtWizard';
 import { PreviewScreen } from '@/screens/LeggUt/PreviewScreen';
 import { draftStore } from '@/data/draftStore';
 import { buildListing, emptyWizard, upcomingDays } from '@/screens/LeggUt/wizardModel';
 import { renderWithProviders } from '../testUtils';
 
-const DAY_LABEL = /^(Man|Tir|Ons|Tor|Fre|Lør|Søn) \d+\. /;
+const DAY_LABEL = /^(man|tir|ons|tor|fre|lør|søn) \d+\. /;
+const DESC = 'Plenen er ca. 300 m² og løvet skal i sekker.';
 
 beforeEach(() => {
   jest.clearAllMocks();
   draftStore.clear();
 });
 
-test('Legg ut opens straight into step 1 and validates before moving on', async () => {
-  await renderWithProviders(<LeggUtWizard />);
-  expect(screen.getByText('Hva trenger du hjelp med?')).toBeTruthy();
-  expect(screen.getByText('Steg 1 av 8')).toBeTruthy();
-  await fireEvent.press(screen.getByText('Neste'));
-  expect(screen.getByText('Velg en kategori for å gå videre.')).toBeTruthy();
+/** Taps a category on step 1 (or in «Alle kategorier» when it isn't a tile) and waits for step 2. */
+async function pickCategory(name: string) {
+  const tile = screen.queryByLabelText(name);
+  if (tile) await fireEvent.press(tile);
+  else {
+    await fireEvent.press(screen.getByText(/^Alle \d+ kategorier$/));
+    const all = screen.getAllByText(name);
+    await fireEvent.press(all[all.length - 1]);
+  }
+  expect(await screen.findByText('Beskriv oppdraget', {}, { timeout: 3000 })).toBeTruthy();
+}
 
-  await fireEvent.press(screen.getByLabelText('Hage'));
-  await fireEvent.press(screen.getByText('Neste'));
-  expect(screen.getByText('Gi oppdraget en tittel')).toBeTruthy();
+/** Step 1 → 3: Hage, a suggested title and a description. */
+async function toWhen() {
+  await pickCategory('Hage');
+  await fireEvent.press(screen.getByText('Klippe plen og rake løv'));
+  await fireEvent.changeText(screen.getByLabelText('Beskrivelse'), DESC);
+  await fireEvent.press(screen.getByText('Neste: Når'));
+  expect(screen.getByText('Når passer det?')).toBeTruthy();
+}
+
+/** Step 4: Nordre Ål in Lillehammer, then on to Pris. */
+async function pickArea() {
+  expect(screen.getByText('Hvor er jobben?')).toBeTruthy();
+  await fireEvent.press((await screen.findAllByRole('radio', { name: 'Nordre Ål' }))[0]);
+  await fireEvent.press(screen.getByText('Neste: Pris'));
+}
+
+test('Legg ut opens on «Hva skal gjøres?» and the inactive «Neste» says what is missing', async () => {
+  await renderWithProviders(<LeggUtWizard />);
+  expect(screen.getByText('Hva skal gjøres?')).toBeTruthy();
+  expect(screen.getByLabelText('Steg 1 av 6')).toBeTruthy();
+  await fireEvent.press(screen.getByText('Velg en kategori'));
+  expect(screen.getByText('Velg en kategori.')).toBeTruthy();
+
+  await pickCategory('Hage');
   await fireEvent.changeText(screen.getByLabelText('Tittel'), 'Plen');
-  await fireEvent.press(screen.getByText('Neste'));
-  expect(screen.getByText('Tittelen må ha minst 5 tegn.')).toBeTruthy();
+  await fireEvent.press(screen.getByText('Litt lengre tittel'));
+  expect(screen.getByText('Tittelen trenger minst 5 tegn.')).toBeTruthy();
+  await fireEvent.changeText(screen.getByLabelText('Tittel'), 'Klippe plenen');
+  await fireEvent.press(screen.getByText('Beskriv litt mer'));
+  expect(screen.getByText('Skriv minst 20 tegn.')).toBeTruthy();
 });
 
-test('walking all 8 steps ends in Forhåndsvisning with a built oppdrag', async () => {
+test('walking all six steps publishes the oppdrag and goes straight to Publisert', async () => {
+  const create = jest.spyOn(apiClient, 'createListing');
   await renderWithProviders(<LeggUtWizard />);
-  await fireEvent.press(screen.getByLabelText('Hage'));
-  await fireEvent.press(screen.getByText('Neste'));
-  await fireEvent.press(screen.getByText('Klippe plen og rake løv'));
-  await fireEvent.press(screen.getByText('Neste'));
-  await fireEvent.changeText(screen.getByLabelText('Beskrivelse'), 'Plenen er ca. 300 m² og løvet skal i sekker.');
-  await fireEvent.press(screen.getByText('Plen'));
-  await fireEvent.press(screen.getByText('Neste'));
-  // Område: search the kommune's nabolag and pick one
-    await fireEvent.changeText(await screen.findByLabelText('Søk etter område'), 'nordre');
-    await fireEvent.press(await screen.findByRole('radio', { name: 'Nordre Ål' }));
-  await fireEvent.press(screen.getByText('Neste'));
+  await toWhen();
   await fireEvent.press(screen.getAllByLabelText(DAY_LABEL)[2]);
-  await fireEvent.press(screen.getByText('Neste'));
-  await fireEvent.press(screen.getByText('Neste')); // Pris: Ønsker tilbud
-  await fireEvent.press(screen.getByText('Neste')); // Utstyr
-  // no «Hvem kan gi tilbud?» step: everyone logs in with Vipps, so everyone is verified
+  await fireEvent.press(screen.getByText('Neste: Hvor'));
+  await pickArea();
+  // Pris starts on «Budsjett» with the usual amount filled in
+  expect(screen.getByText('Hva vil du betale?')).toBeTruthy();
+  expect(screen.getByText('Innenfor det vanlige')).toBeTruthy();
+  expect(screen.getByText('Pris og betaling avtales direkte mellom dere. MinNabo håndterer ikke betaling.')).toBeTruthy();
+  await fireEvent.press(screen.getByText('Se over'));
   expect(screen.getByText('Ser alt riktig ut?')).toBeTruthy();
-  expect(screen.getByText('Steg 8 av 8')).toBeTruthy();
-  expect(screen.queryByText('Hvem kan gi tilbud?')).toBeNull();
-  // nor in the header: step 8 is «Bekreft» (the old step's name was still shown there, 2026-11-19)
-  expect(screen.queryByText('Hvem kan gi tilbud')).toBeNull();
-  expect(screen.getByText('Bekreft')).toBeTruthy();
-  expect(screen.queryByText('Synlighet')).toBeNull();
-  expect(screen.getByText('Nordre Ål, Lillehammer (omtrentlig)')).toBeTruthy();
+  expect(screen.getByText('Klar til publisering')).toBeTruthy();
+  expect(screen.getByText('5 av 5')).toBeTruthy();
+  expect(screen.getAllByText('Nordre Ål, Lillehammer').length).toBeGreaterThan(0);
 
-  await fireEvent.press(screen.getByText('Forhåndsvis'));
-  expect(router.push).toHaveBeenCalledWith('/legg-ut/forhandsvisning');
-  const l = draftStore.get();
-  expect(l?.title).toBe('Klippe plen og rake løv');
-  expect(l?.category.slug).toBe('hage');
-  expect(l?.priceMode).toBe('BY_AGREEMENT');
-  expect(l?.location).toMatchObject({ municipality: 'Lillehammer', place: 'Nordre Ål' });
+  await fireEvent.press(screen.getByText('Publiser'));
+  await waitFor(() => expect(router.replace).toHaveBeenCalledWith(expect.stringMatching(/^\/legg-ut\/publisert\?id=/)), { timeout: 5000 });
+  const [l] = create.mock.calls[0];
+  expect(l.title).toBe('Klippe plen og rake løv');
+  expect(l.category.slug).toBe('hage');
+  expect(l.priceMode).toBe('BUDGET');
+  expect(l.location).toMatchObject({ municipality: 'Lillehammer', place: 'Nordre Ål' });
+  create.mockRestore();
+});
+
+test('«Endre» on Se over goes to that step, and «Ferdig» comes straight back', async () => {
+  await renderWithProviders(<LeggUtWizard />);
+  await toWhen();
+  await fireEvent.press(screen.getAllByLabelText(DAY_LABEL)[1]);
+  await fireEvent.press(screen.getByText('Neste: Hvor'));
+  await pickArea();
+  await fireEvent.press(screen.getByText('Se over'));
+  await fireEvent.press(screen.getByLabelText('Endre når'));
+  expect(screen.getByText('Når passer det?')).toBeTruthy();
+  await fireEvent.press(screen.getByText('Ferdig'));
+  expect(screen.getByText('Ser alt riktig ut?')).toBeTruthy();
+});
+
+test('switching price mode keeps what was typed for each mode', async () => {
+  await renderWithProviders(<LeggUtWizard />);
+  await toWhen();
+  await fireEvent.press(screen.getAllByLabelText(DAY_LABEL)[1]);
+  await fireEvent.press(screen.getByText('Neste: Hvor'));
+  await pickArea();
+  await fireEvent.changeText(screen.getByLabelText('Budsjett i kroner'), '777');
+  await fireEvent.press(screen.getByText('Ønsker tilbud'));
+  expect(screen.getByText('Naboene foreslår pris')).toBeTruthy();
+  await fireEvent.press(screen.getByText('Budsjett'));
+  expect(screen.getByDisplayValue('777')).toBeTruthy();
 });
 
 test('Forhåndsvisning publishes and goes straight to Publisert', async () => {
@@ -69,7 +117,7 @@ test('Forhåndsvisning publishes and goes straight to Publisert', async () => {
     ...emptyWizard('Lillehammer'),
     cat: 'hage' as const,
     title: 'Klippe plen',
-    desc: 'Plenen er ca. 300 m² og løvet skal i sekker.',
+    desc: DESC,
     area: 'Nordre Ål',
     priceMode: 'budget' as const,
     amount: '400',
@@ -77,8 +125,6 @@ test('Forhåndsvisning publishes and goes straight to Publisert', async () => {
   draftStore.set(buildListing(s, upcomingDays(new Date())));
   await renderWithProviders(<PreviewScreen />);
   expect(screen.getByText('Klar til publisering')).toBeTruthy();
-  await fireEvent.press(screen.getByText('Detaljsiden'));
-  expect(screen.getByText('Åpent oppdrag')).toBeTruthy();
   await fireEvent.press(screen.getByText('Publiser'));
   // No extra "Fortsett" tap – publishing goes straight to Publisert.
   await waitFor(() => expect(router.replace).toHaveBeenCalledWith(expect.stringMatching(/^\/legg-ut\/publisert\?id=/)), { timeout: 5000 });
@@ -97,12 +143,11 @@ describe('Legg ut keeps a draft by itself', () => {
 
   test('what was typed is saved shortly after, and is back when the draft is opened again', async () => {
     const first = await renderWithProviders(<LeggUtWizard />);
-    await fireEvent.press(screen.getByLabelText('Hage'));
-    await fireEvent.press(screen.getByText('Neste'));
+    await pickCategory('Hage');
     await fireEvent.changeText(screen.getByLabelText('Tittel'), 'Rake løv i hagen');
     await waitFor(async () => expect((await draft())?.state.title).toBe('Rake løv i hagen'), { timeout: 3000 });
 
-    await first.unmount(); // the app was closed – nobody tapped «Lagre utkast»
+    await first.unmount(); // the app was closed – nobody tapped «Lagre»
     const id = (await draft()).id;
     jest.spyOn(expoRouter, 'useLocalSearchParams').mockReturnValue({ utkast: id }); // «Fortsett» on Oppdrag
     await renderWithProviders(<LeggUtWizard />);
@@ -113,9 +158,15 @@ describe('Legg ut keeps a draft by itself', () => {
   test('a new oppdrag keeps the half-written one and offers it on step 1', async () => {
     await wizardDraft.save({ ...emptyWizard('Lillehammer'), cat: 'hage', title: 'Rake løv' }, 3, 'd1');
     await renderWithProviders(<LeggUtWizard />);
-    expect(await screen.findByText('Fortsett på et utkast')).toBeTruthy();
-    expect(screen.getByText('Hva trenger du hjelp med?')).toBeTruthy();
-    await fireEvent.press(screen.getByLabelText('Hage'));
+    await fireEvent.press(await screen.findByLabelText('Utkast: Rake løv'));
+    expect(router.replace).toHaveBeenCalledWith('/legg-ut?utkast=d1');
+  });
+
+  test('a new oppdrag next to a draft makes a second draft', async () => {
+    await wizardDraft.save({ ...emptyWizard('Lillehammer'), cat: 'hage', title: 'Rake løv' }, 3, 'd1');
+    await renderWithProviders(<LeggUtWizard />);
+    await screen.findByLabelText('Utkast: Rake løv');
+    await pickCategory('Hage');
     await waitFor(async () => expect((await wizardDraft.list()).length).toBe(2), { timeout: 3000 });
   });
 
@@ -125,19 +176,19 @@ describe('Legg ut keeps a draft by itself', () => {
     expect(await draft()).toBeNull();
   });
 
-  test('«Forkast» throws the draft away for good', async () => {
+  test('«Forkast utkastet» throws the draft away for good', async () => {
     await renderWithProviders(<LeggUtWizard />);
-    await fireEvent.press(screen.getByLabelText('Hage'));
+    await pickCategory('Hage');
     await waitFor(async () => expect(await draft()).not.toBeNull(), { timeout: 3000 });
     await fireEvent.press(screen.getAllByLabelText('Lukk')[0]); // the X at the top
-    await fireEvent.press(await screen.findByText('Forkast utkastet'));
+    expect(await screen.findByText('Lukke uten å publisere?')).toBeTruthy();
+    await fireEvent.press(screen.getByText('Forkast utkastet'));
     await new Promise((r) => setTimeout(r, 1200));
     expect(await draft()).toBeNull();
   });
 });
 
 test('after publishing, the app going to the background does not bring the oppdrag back as a draft', async () => {
-  const AsyncStorage = require('@react-native-async-storage/async-storage').default;
   const { AppState } = require('react-native');
   const { wizardDraft } = require('@/screens/LeggUt/wizardModel');
   const listeners: ((s: string) => void)[] = [];
@@ -146,12 +197,13 @@ test('after publishing, the app going to the background does not bring the oppdr
     return { remove: () => undefined };
   });
   await renderWithProviders(<LeggUtWizard />);
-  await fireEvent.press(screen.getByLabelText('Hage'));
+  await pickCategory('Hage');
   await waitFor(async () => expect(await wizardDraft.load()).not.toBeNull(), { timeout: 3000 });
-  await wizardDraft.clear((await wizardDraft.load()).id); // what Forhåndsvisning does when the oppdrag is published
+  await wizardDraft.clear((await wizardDraft.load()).id); // what publishing does
   listeners.forEach((l) => l('background'));
   await new Promise((r) => setTimeout(r, 50));
   expect(await wizardDraft.load()).toBeNull();
+  jest.restoreAllMocks();
 });
 
 test('every oppdrag is open to all naboer – the old «Kun verifiserte» choice is gone', () => {
@@ -160,7 +212,7 @@ test('every oppdrag is open to all naboer – the old «Kun verifiserte» choice
   expect(extrasFor({ ...emptyWizard(), who: 'verif' }).offerAudience).toBe('ALL');
 });
 
-test('a draft saved at the old step 9 (before several drafts) opens on the summary', async () => {
+test('a draft saved at the old step 9 (before several drafts) opens on «Se over»', async () => {
   const AsyncStorage = require('@react-native-async-storage/async-storage').default;
   const { wizardDraft } = require('@/screens/LeggUt/wizardModel');
   const expoRouter = require('expo-router');
@@ -170,7 +222,7 @@ test('a draft saved at the old step 9 (before several drafts) opens on the summa
   expect(await AsyncStorage.getItem('minnabo.leggUt.draft.v3')).toBeNull();
   jest.spyOn(expoRouter, 'useLocalSearchParams').mockReturnValue({ utkast: old.id });
   await renderWithProviders(<LeggUtWizard />);
-  expect(await screen.findByText('Steg 8 av 8')).toBeTruthy();
+  expect(await screen.findByLabelText('Steg 6 av 6')).toBeTruthy();
   jest.restoreAllMocks();
   await wizardDraft.clear();
 });
@@ -179,53 +231,42 @@ test('a draft saved at the old step 9 (before several drafts) opens on the summa
 // «Det haster» – in the Når step, shown first in the feed until the deadline
 // ------------------------------------------------------------
 describe('Hasteoppdrag', () => {
-  const toNaar = async () => {
-    await fireEvent.press(screen.getByLabelText('Hage'));
-    await fireEvent.press(screen.getByText('Neste'));
-    await fireEvent.press(screen.getByText('Klippe plen og rake løv'));
-    await fireEvent.press(screen.getByText('Neste'));
-    await fireEvent.changeText(screen.getByLabelText('Beskrivelse'), 'Plenen er ca. 300 m² og løvet skal i sekker.');
-    await fireEvent.press(screen.getByText('Plen'));
-    await fireEvent.press(screen.getByText('Neste'));
-    // Område: search the kommune's nabolag and pick one
-    await fireEvent.changeText(await screen.findByLabelText('Søk etter område'), 'nordre');
-    await fireEvent.press(await screen.findByRole('radio', { name: 'Nordre Ål' }));
-    await fireEvent.press(screen.getByText('Neste'));
-  };
-
-  test('«Det haster» lives in Når: choosing «I dag» sets the date and the oppdrag gets a deadline', async () => {
+  test('«Det haster» lives in Når: choosing «I dag» gives the oppdrag a deadline tonight', async () => {
+    const create = jest.spyOn(apiClient, 'createListing');
     await renderWithProviders(<LeggUtWizard />);
-    await toNaar();
-    expect(screen.getByText('Når passer det?')).toBeTruthy();
+    await toWhen();
     await fireEvent.press(screen.getByRole('switch', { name: 'Det haster' }));
-    expect(screen.getByText('Hvor fort må det gjøres?')).toBeTruthy();
-    // the date strip is replaced by the haste choice – no day to pick
-    expect(screen.queryByText('Fast dato')).toBeNull();
-    await fireEvent.press(screen.getByText('I dag'));
-    await fireEvent.press(screen.getByText('Neste'));
-    await fireEvent.press(screen.getByText('Neste')); // Pris
-    await fireEvent.press(screen.getByText('Neste')); // Utstyr
-    expect(screen.getByText(/^Haster · Innen /)).toBeTruthy();
-    await fireEvent.press(screen.getByText('Forhåndsvis'));
-    const l = draftStore.get();
+    // the day strip and quick choices make way for «Hvor fort?»
+    expect(screen.queryByText('I helgen')).toBeNull();
+    await fireEvent.press(screen.getByRole('radio', { name: 'I dag' }));
+    await fireEvent.press(screen.getByText('Neste: Hvor'));
+    await pickArea();
+    await fireEvent.press(screen.getByText('Se over'));
+    expect(screen.getAllByText('Haster · i dag').length).toBeGreaterThan(0);
+    await fireEvent.press(screen.getByText('Publiser'));
+    await waitFor(() => expect(create).toHaveBeenCalled(), { timeout: 5000 });
     const end = new Date();
     end.setHours(23, 59, 59, 999);
-    expect(l?.urgentUntil).toBe(end.toISOString());
-    expect(draftStore.meta().extras?.urgentUntil).toBe(end.toISOString());
+    expect(create.mock.calls[0][1]?.urgentUntil).toBe(end.toISOString());
+    create.mockRestore();
   });
 
-  test('turning it off again sends no deadline and brings the date choice back', async () => {
+  test('turning it off again sends no deadline and brings the day choice back', async () => {
+    const create = jest.spyOn(apiClient, 'createListing');
     await renderWithProviders(<LeggUtWizard />);
-    await toNaar();
+    await toWhen();
     const sw = screen.getByRole('switch', { name: 'Det haster' });
     await fireEvent.press(sw);
     await fireEvent.press(sw);
-    expect(screen.getByText('Fast dato')).toBeTruthy();
-    await fireEvent.press(screen.getByText('Neste'));
-    await fireEvent.press(screen.getByText('Neste'));
-    await fireEvent.press(screen.getByText('Neste'));
-    await fireEvent.press(screen.getByText('Forhåndsvis'));
-    expect(draftStore.get()?.urgentUntil).toBeUndefined();
+    expect(screen.getByText('I helgen')).toBeTruthy();
+    await fireEvent.press(screen.getAllByLabelText(DAY_LABEL)[1]);
+    await fireEvent.press(screen.getByText('Neste: Hvor'));
+    await pickArea();
+    await fireEvent.press(screen.getByText('Se over'));
+    await fireEvent.press(screen.getByText('Publiser'));
+    await waitFor(() => expect(create).toHaveBeenCalled(), { timeout: 5000 });
+    expect(create.mock.calls[0][1]?.urgentUntil ?? null).toBeNull();
+    create.mockRestore();
   });
 });
 
@@ -233,33 +274,29 @@ test('«Neste» with an error scrolls to that field, not just shows it off-scree
   const lib = require('@/lib/scrollIntoView');
   const spy = jest.spyOn(lib, 'scrollIntoView');
   await renderWithProviders(<LeggUtWizard />);
-  await fireEvent.press(screen.getByLabelText('Hage'));
-  await fireEvent.press(screen.getByText('Neste'));
+  await pickCategory('Hage');
   await fireEvent.press(screen.getByText('Klippe plen og rake løv'));
-  await fireEvent.press(screen.getByText('Neste'));
-  // step 3: the description is too short
-  await fireEvent.press(screen.getByText('Neste'));
-  expect(screen.getByText('Beskriv oppdraget med minst 20 tegn.')).toBeTruthy();
+  // the description is too short
+  await fireEvent.press(screen.getByText('Beskriv litt mer'));
+  expect(screen.getByText('Skriv minst 20 tegn.')).toBeTruthy();
   await waitFor(() => expect(spy).toHaveBeenCalled());
-  // the marker it measured is the one right above the description field
   const [target, container] = spy.mock.calls[spy.mock.calls.length - 1];
   expect(target).toBeTruthy();
   expect(container).toBeTruthy();
   spy.mockRestore();
 });
 
-test('photo first: a picture taken on step 1 is already there on step 3', async () => {
+test('a photo taken in «Bilder» shows in the strip as the cover', async () => {
   // no storage in tests: the upload hands back a link straight away
   jest.spyOn(require('@/lib/uploads'), 'pickAndUpload').mockResolvedValue({ path: 'u/cam.jpg', publicUrl: 'https://x/cam.jpg' });
   await renderWithProviders(<LeggUtWizard />);
-  expect(screen.getByText('Ta et bilde av jobben')).toBeTruthy();
+  await pickCategory('Hage');
+  expect(screen.getByText('Valgfritt')).toBeTruthy();
+  await fireEvent.press(screen.getByLabelText('Legg til bilder'));
   await fireEvent.press(screen.getByText('Ta bilde'));
-  expect(await screen.findByText('1 bilde lagt til')).toBeTruthy();
-  await fireEvent.press(screen.getByLabelText('Hage'));
-  await fireEvent.press(screen.getByText('Neste'));
-  await fireEvent.press(screen.getByText('Klippe plen og rake løv'));
-  await fireEvent.press(screen.getByText('Neste'));
-  expect(screen.getByText('1/6 · valgfritt')).toBeTruthy();
+  expect((await screen.findAllByLabelText('Bilde 1, forside')).length).toBeGreaterThan(0);
+  expect(screen.getAllByText('1 av 6').length).toBeGreaterThan(0);
+  jest.restoreAllMocks();
 });
 
 test('«Legg ut igjen»: an older oppdrag is filled in, only a new date is needed', async () => {
@@ -269,37 +306,22 @@ test('«Legg ut igjen»: an older oppdrag is filled in, only a new date is neede
   try {
     await renderWithProviders(<LeggUtWizard />);
     // opens on «Når»: the old date has passed
-    expect(await screen.findByText('Steg 5 av 8')).toBeTruthy();
+    expect(await screen.findByLabelText('Steg 3 av 6')).toBeTruthy();
     expect(screen.getByText('Når passer det?')).toBeTruthy();
-    // the rest is there already
-    await fireEvent.press(screen.getAllByLabelText('Forrige steg')[0]);
-    await fireEvent.press(screen.getAllByLabelText('Forrige steg')[0]);
-    await fireEvent.press(screen.getAllByLabelText('Forrige steg')[0]);
+    await fireEvent.press(screen.getByLabelText('Tilbake'));
     expect(screen.getByDisplayValue('Male gjerdet')).toBeTruthy();
   } finally {
     expoRouter.useLocalSearchParams = real;
   }
 });
 
-test('live preview: the card naboene will see follows every step', async () => {
+test('live preview: the card naboene will see fills in from step 1', async () => {
   await renderWithProviders(<LeggUtWizard />);
-  expect(screen.queryByTestId('live-preview')).toBeNull();
-  await fireEvent.press(screen.getByLabelText('Hage'));
-  await fireEvent.press(screen.getByText('Neste'));
-  expect(screen.getByText('Tittelen kommer her')).toBeTruthy();
+  expect(screen.getByTestId('live-preview').props.accessibilityLabel).toBe('Forhåndsvisning, tom');
+  await pickCategory('Hage');
   await fireEvent.changeText(screen.getByLabelText('Tittel'), 'Rake løv i hagen');
-  expect(screen.getAllByText('Rake løv i hagen').length).toBeGreaterThan(0);
-  expect(screen.queryByText('Tittelen kommer her')).toBeNull();
-});
-
-test('the live preview lets «Trenger hjelp» drop under the eyebrow instead of past the card edge (large text, 2026-11-18)', async () => {
-  const { StyleSheet } = jest.requireActual('react-native');
-  const { MiniPreview } = jest.requireActual('@/screens/LeggUt/MiniPreview');
-  const listing = { title: 'Male gjerdet', category: { slug: 'hage' }, images: [], location: { municipality: 'Lillehammer' }, task: {} };
-  await renderWithProviders(<MiniPreview listing={listing as never} />);
-  let row = screen.getByText('Slik ser naboene det').parent;
-  while (row && StyleSheet.flatten(row.props.style)?.flexDirection !== 'row') row = row.parent;
-  expect(StyleSheet.flatten(row?.props.style).flexWrap).toBe('wrap');
+  expect(screen.getByText('Rake løv i hagen')).toBeTruthy();
+  expect(screen.getByTestId('live-preview').props.accessibilityLabel).toMatch(/^Forhåndsvisning: Hage, Rake løv i hagen/);
 });
 
 test('the «Tid på dagen» labels shrink to fit their tile instead of running past it (large text, 2026-11-18)', async () => {
@@ -308,7 +330,7 @@ test('the «Tid på dagen» labels shrink to fit their tile instead of running p
   expoRouter.useLocalSearchParams = () => ({ kopier: 'l-male-gjerdet' });
   try {
     await renderWithProviders(<LeggUtWizard />);
-    expect(await screen.findByText('Steg 5 av 8')).toBeTruthy();
+    expect(await screen.findByLabelText('Steg 3 av 6')).toBeTruthy();
     const label = screen.getByText('Ettermiddag');
     expect(label.props.numberOfLines).toBe(1);
     expect(label.props.adjustsFontSizeToFit).toBe(true);
@@ -319,17 +341,20 @@ test('the «Tid på dagen» labels shrink to fit their tile instead of running p
 
 test('category names in the tiles grow only a little with large text, so words are not split («Vinduspus / s», 2026-11-18)', async () => {
   await renderWithProviders(<LeggUtWizard />);
-  const label = screen.getByText('Vinduspuss');
-  expect(label.props.maxFontSizeMultiplier).toBe(1); // 1.1 still split «Arrangements- / hjelp» on a 360 dp phone
+  const tiles = screen.getAllByRole('radio');
+  // the first tile is the wide hero; the others are the half-width ones where it matters
+  const names = within(tiles[1]).getAllByText(/.+/);
+  expect(names.some((n) => n.props.maxFontSizeMultiplier === 1)).toBe(true);
 });
 
-test('a heading and its hint wrap instead of the hint running off screen («F.eks. snømåking eller…», 2026-11-18)', async () => {
+test('«Gjentas oppdraget?» wraps instead of running off screen («F.eks. snømåking eller…», 2026-11-18)', async () => {
   const { StyleSheet } = jest.requireActual('react-native');
   const expoRouter = jest.requireMock('expo-router');
   const real = expoRouter.useLocalSearchParams;
   expoRouter.useLocalSearchParams = () => ({ kopier: 'l-male-gjerdet' });
   try {
     await renderWithProviders(<LeggUtWizard />);
+    await fireEvent.press(await screen.findByText('Varighet og dato'));
     let row = (await screen.findByText('Gjentas oppdraget?')).parent;
     while (row && StyleSheet.flatten(row.props.style)?.flexDirection !== 'row') row = row.parent;
     expect(StyleSheet.flatten(row?.props.style).flexWrap).toBe('wrap');

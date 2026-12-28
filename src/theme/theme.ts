@@ -262,6 +262,16 @@ export const colors = {
   limeD: '#3B7300', limeT: '#EEF6DF',
   blue: '#0A74B4', blueD: '#065C8F', blueT: '#E6F1F8', // «Tilbyr hjelp»
   red: '#D92D20',        // unread badges, «Haster» dot, filled heart
+  // Legg ut 2027 (LeggUt.dc.html)
+  urgentT: '#FCEDE9',     // «Det haster» card when on (.lu-urg.on)
+  urgentSub: '#6B4A44',   // its sub line when on
+  zoneFill: 'rgba(184,238,60,0.34)',   // .lu-zone – the approximate area on the map
+  zoneLine: 'rgba(59,115,0,0.55)',     // its ring
+  zoneGhost: 'rgba(255,255,255,0.35)', // .lu-zone.ghost – no area chosen yet
+  zoneGhostLine: 'rgba(10,23,64,0.35)',
+  zoneOfferFill: 'rgba(10,116,180,0.15)', // .lt-zone – a «Tilbyr hjelp» reach circle, in the offer blue
+  zoneOfferLine: 'rgba(6,92,143,0.5)',
+  blueRing: '#8CC8EE',  // .lt-hero.on – the chosen hero tile's ring in «Tilbyr hjelp»
   dangerT: '#FBEDEB', warnT: '#FBF1DE', okT: '#E5F2E9',
   tagNeed: '#66A80F', tagWarn: '#D08700',
   tabIcon: '#7D8291', tabLabel: '#6E7383', // inactive tab bar icon / label
@@ -453,6 +463,63 @@ export const text = {
   payNote: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18.9, color: colors.mute },
   noteText: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20.3, color: colors.ink2 },
   glabel: { fontFamily: fonts.bodySemi, fontSize: 13, lineHeight: 13, color: colors.mute },
+  // Legg ut 2027 «Hva vil du legge ut?» (.lv-t, .lv-m, .lv-st, .lv-n)
+  choiceTitle: { fontFamily: fonts.display, fontSize: 24, lineHeight: 26.9, letterSpacing: -0.72 },
+  choiceSub: { fontFamily: fonts.body, fontSize: 14.5, lineHeight: 19.6 },
+  howStep: { fontFamily: fonts.bodyMedium, fontSize: 15.5, lineHeight: 20.9, color: colors.ink },
+  howNum: { fontFamily: fonts.bodySemi, fontSize: 13.5, lineHeight: 13.5, color: colors.ink },
+  // Legg ut 2027 wizard (LeggUt.dc.html)
+  luCheer: { fontFamily: fonts.bodySemi, fontSize: 14, lineHeight: 17, color: colors.ink },
+  luSave: { fontFamily: fonts.bodySemi, fontSize: 14.5, lineHeight: 17, color: colors.ink },
+  pvCap: { fontFamily: fonts.bodyMedium, fontSize: 12.5, lineHeight: 15, color: colors.mute },
+  pvTitle: { fontFamily: fonts.bodySemi, fontSize: 16, lineHeight: 21, letterSpacing: -0.16, color: colors.ink },
+  pvMeta: { fontFamily: fonts.body, fontSize: 14, lineHeight: 18, color: colors.mute },
+  pvPrice: { fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 19, color: colors.ink },
+  luLab: { fontFamily: fonts.bodySemi, fontSize: 14.5, lineHeight: 17.4, color: colors.ink },
+  luLabSmall: { fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 16, color: colors.mute },
+  luLabAction: { fontFamily: fonts.bodySemi, fontSize: 14, lineHeight: 17, color: colors.ink },
+  luTile: { fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 18.75, letterSpacing: -0.15, color: colors.ink },
+  luHeroTitle: { fontFamily: fonts.bodySemi, fontSize: 18, lineHeight: 21.6, letterSpacing: -0.27, color: colors.white },
+  luHeroSub: { fontFamily: fonts.body, fontSize: 14, lineHeight: 18.2, color: colors.onInk75 },
+  luCt: { fontFamily: fonts.bodySemi, fontSize: 14, lineHeight: 17.5, color: colors.ink },
+  luDraft: { fontFamily: fonts.bodyMedium, fontSize: 14, lineHeight: 17, color: colors.ink },
+  luDraftB: { fontFamily: fonts.bodySemi, fontSize: 14, lineHeight: 17, color: colors.ink },
+  luBig: { fontFamily: fonts.display, fontSize: 26, lineHeight: 31, letterSpacing: -0.78, color: colors.ink },
+  luAdd: { fontFamily: fonts.bodyMedium, fontSize: 14, lineHeight: 17, color: colors.ink },
+  luCov: { fontFamily: fonts.bodySemi, fontSize: 10.5, lineHeight: 11, color: colors.ink },
+  luQ: { fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 20, color: colors.ink },
+  luStp: { fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 18, color: colors.ink },
+  luYn: { fontFamily: fonts.bodyMedium, fontSize: 14, lineHeight: 17, color: colors.mute },
+  luYnOn: { fontFamily: fonts.bodySemi, fontSize: 14, lineHeight: 17, color: colors.ink },
+  luDayWd: { fontFamily: fonts.bodyMedium, fontSize: 12.5, lineHeight: 13, color: colors.mute },
+  luDayDn: { fontFamily: fonts.display, fontSize: 24, lineHeight: 26, letterSpacing: -0.72, color: colors.ink },
+  luDayMo: { fontFamily: fonts.bodyMedium, fontSize: 12, lineHeight: 13, color: colors.mute },
+  luSum: { fontFamily: fonts.bodySemi, fontSize: 14, lineHeight: 18.9, color: colors.ink },
+  luTod: { fontFamily: fonts.bodyMedium, fontSize: 12.5, lineHeight: 14, color: colors.ink },
+  luUrgTitle: { fontFamily: fonts.bodySemi, fontSize: 15.5, lineHeight: 20, color: colors.ink },
+  luUrgSub: { fontFamily: fonts.body, fontSize: 13.5, lineHeight: 18.2, color: colors.mute },
+  luLock: { fontFamily: fonts.body, fontSize: 13, lineHeight: 17.5, color: colors.mute },
+  luZoneLab: { fontFamily: fonts.bodySemi, fontSize: 12.5, lineHeight: 13, color: colors.ink },
+  luAmtCa: { fontFamily: fonts.displaySemi, fontSize: 20, lineHeight: 22, color: colors.mute },
+  luAmt: { fontFamily: fonts.display, fontSize: 56, lineHeight: 62, letterSpacing: -2.24, color: colors.ink },
+  luAmtKr: { fontFamily: fonts.display, fontSize: 24, lineHeight: 26, letterSpacing: -0.72, color: colors.ink },
+  luUsual: { fontFamily: fonts.bodySemi, fontSize: 13.5, lineHeight: 16, color: colors.ink },
+  luUsualSub: { fontFamily: fonts.bodyMedium, fontSize: 13.5, lineHeight: 16, color: colors.mute },
+  luCalm: { fontFamily: fonts.display, fontSize: 30, lineHeight: 34.5, letterSpacing: -0.9, color: colors.ink },
+  luFmeta: { fontFamily: fonts.body, fontSize: 14.5, lineHeight: 19.6, color: colors.ink2 },
+  luFprice: { fontFamily: fonts.display, fontSize: 26, lineHeight: 28, letterSpacing: -0.52, color: colors.ink },
+  luFwho: { fontFamily: fonts.bodySemi, fontSize: 14, lineHeight: 18.2, color: colors.ink },
+  luCkh: { fontFamily: fonts.bodySemi, fontSize: 17, lineHeight: 20.4, letterSpacing: -0.25, color: colors.ink },
+  luCkK: { fontFamily: fonts.bodyMedium, fontSize: 12.5, lineHeight: 15, color: colors.mute },
+  luCkV: { fontFamily: fonts.bodyMedium, fontSize: 15, lineHeight: 20, color: colors.ink },
+  // «Tilbyr hjelp» wizard (LeggUtTilbyr.dc.html)
+  luOptT: { fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 18.75, color: colors.ink },
+  luOptS: { fontFamily: fonts.body, fontSize: 13, lineHeight: 16.9, color: colors.mute },
+  luWd: { fontFamily: fonts.bodySemi, fontSize: 14, lineHeight: 17, color: colors.ink },
+  // Publisert (Publisert.dc.html)
+  pbStTitle: { fontFamily: fonts.bodySemi, fontSize: 15.5, lineHeight: 20, color: colors.ink },
+  pbStSub: { fontFamily: fonts.body, fontSize: 13.5, lineHeight: 18.2, color: colors.mute, marginTop: 2 },
+  pbShare: { fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 16.25, color: colors.ink },
 } satisfies Record<string, TextStyle>;
 
 // ---------------------------------------------------------------- layout
@@ -471,6 +538,8 @@ export const radius = {
   // 2027 detail pages: the big gallery photo (`.od-gal`) and the «Del oppdraget» preview (`.od-prev`)
   photo: 20,
   sheetGroup: 20, // a grey row group inside a sheet (Meldinger `.ml-sl`)
+  choice: 26, // Legg ut 2027 choice cards (.lv-card)
+  luTile: 20, luSlot: 20, luPhoto: 16, luUrg: 22, luBox: 24, pvThumb: 14, pvCard: 20, luOpt: 18, // Legg ut 2027 wizards
 } as const;
 
 export const sizes = {
@@ -485,6 +554,7 @@ export const sizes = {
   day: 46, segment: 40, tab: 46, progress: 3, grabberW: 36, grabberH: 5, toastIcon: 28,
   stateIllW: 170, stateIllH: 150, stateTile: 80, rowMin: 56, amountSuffixRight: 18,
   multilineMin: 120, spacerNav: 132, spacerFoot: 128, headerTop: 10,
+  choiceChip: 34, // the drifting chips in «Hva vil du legge ut?» (.lv-ch)
   tile: 48, tileRow: 40, avatar: 40, verifiedBadge: 18, tabPlus: 48, storyBar: 3, stageH: 400, thumb: 72, cardPhotoH: 132,
 } as const;
 
