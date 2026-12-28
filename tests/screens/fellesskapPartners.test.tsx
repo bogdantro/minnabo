@@ -1,5 +1,5 @@
 import { screen, waitFor } from '@testing-library/react-native';
-import { FellesskapScreen } from '@/screens/FellesskapScreen';
+import { PartnersScreen } from '@/screens/PartnersScreen';
 import { partners } from '@mocks/data/seedCommunity';
 import { renderWithProviders } from '../testUtils';
 
@@ -19,7 +19,7 @@ afterAll(() => {
 });
 
 test('støttespillere show their logo and full name, without a city tag', async () => {
-  await renderWithProviders(<FellesskapScreen />);
+  await renderWithProviders(<PartnersScreen />);
   const name = await screen.findByText('Lillehammer Byggevare og Interiør AS');
   expect(name.props.numberOfLines).toBe(2);
   // the logo is the partner's own image, not the placeholder icon
@@ -28,13 +28,13 @@ test('støttespillere show their logo and full name, without a city tag', async 
 });
 
 test('«Hele Innlandet» (no kommune) shows in every kommune – lokale helter and støttespillere alike', async () => {
-  await renderWithProviders(<FellesskapScreen />);
+  await renderWithProviders(<PartnersScreen />);
   expect(await screen.findByText('Håndverker Innlandet')).toBeTruthy();
   expect(await screen.findByText('Innlandet Hjelpelag')).toBeTruthy();
 });
 
 test('lokale helter have no «Lokal helt» tag', async () => {
-  await renderWithProviders(<FellesskapScreen />);
+  await renderWithProviders(<PartnersScreen />);
   await screen.findByText('Innlandet Hjelpelag');
   await waitFor(() => expect(screen.queryByText('Lokal helt')).toBeNull());
 });

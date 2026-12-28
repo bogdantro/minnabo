@@ -292,28 +292,15 @@ const withContact = async () => {
   return main;
 };
 
-test('hovedpartner card: "Besøk nettsiden" and "Ring" go straight there and count as clicks', async () => {
-  const { Linking } = require('react-native');
-  const { router } = require('expo-router');
-  const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
+test('the hovedpartner card opens the partner page, where «Besøk nettsiden» and «Ring» live (2027)', async () => {
+  const nav = jest.requireActual('@/lib/nav');
+  const push = jest.spyOn(nav, 'safePush').mockImplementation(() => undefined);
   const main = await withContact();
   await renderWithProviders(<FellesskapScreen />);
-
-  await fireEvent.press(await screen.findByLabelText(`Besøk nettsiden til ${main.name}`, {}, WAIT));
-  expect(open).toHaveBeenLastCalledWith('https://partner.example.no');
-  await fireEvent.press(screen.getByLabelText(`Ring ${main.name}`));
-  expect(open).toHaveBeenLastCalledWith('tel:61250000');
-
-  expect(extras.partnerEvents.filter((e) => e.kind === 'click').map((e) => e.partnerId)).toEqual([main.id, main.id]);
-  // the buttons don't open the partner page
-  expect((router.push as jest.Mock).mock.calls.some((c) => String(c[0]).startsWith('/partner/'))).toBe(false);
-});
-
-test('a hovedpartner without website and phone shows no action buttons', async () => {
-  await renderWithProviders(<FellesskapScreen />);
-  await screen.findAllByText('Hovedpartner', {}, WAIT);
+  await fireEvent.press(await screen.findByLabelText(new RegExp(`^${main.name}, hovedpartner`), {}, WAIT));
+  expect(push).toHaveBeenCalledWith(`/partner/${main.id}`);
   expect(screen.queryByText('Besøk nettsiden')).toBeNull();
-  expect(screen.queryByText('Ring')).toBeNull();
+  push.mockRestore();
 });
 
 test('"N naboer har takket": shown on the card, counted once per person', async () => {

@@ -1,5 +1,6 @@
 import { screen, waitFor, fireEvent } from '@testing-library/react-native';
 import { FellesskapScreen } from '@/screens/FellesskapScreen';
+import { PartnersScreen } from '@/screens/PartnersScreen';
 import { RapporterScreen } from '@/screens/RapporterScreen';
 import { BlockedListScreen } from '@/screens/BlockedListScreen';
 import { TrustedContactsScreen } from '@/screens/TrustedContactsScreen';
@@ -13,44 +14,42 @@ beforeEach(() => {
   trustedContacts._reset();
 });
 
-test('Fellesskap shows partners and documented donations – and nothing about Røde Kors', async () => {
+test('Fellesskap shows the local partners and «Støtte til lag» – and nothing about Røde Kors', async () => {
   await renderWithProviders(<FellesskapScreen />);
-  expect(screen.getByText('Sammen gjør vi en forskjell')).toBeTruthy();
-  expect(screen.getByText('Hovedpartnere')).toBeTruthy();
-  expect(screen.getByText('Støtte til lag og foreninger')).toBeTruthy();
-  expect(screen.getByText('Lokale bedrifter holder MinNabo gratis og bidrar til lokale lag og foreninger.')).toBeTruthy();
+  expect(await screen.findByText('Lokale partnere')).toBeTruthy();
+  expect(screen.getByText('De holder MinNabo gratis for deg.')).toBeTruthy();
+  expect(screen.getByText('Støtte til lag')).toBeTruthy();
   expect(screen.queryByText(/Røde Kors/)).toBeNull();
-  expect(screen.queryByText('Kommer')).toBeNull();
 });
 
-test('Fellesskap shows MAIN partners always but hides out-of-kommune LOCAL partners', async () => {
-  await renderWithProviders(<FellesskapScreen />);
+test('Lokale partnere shows MAIN partners always but hides out-of-kommune LOCAL partners', async () => {
+  await renderWithProviders(<PartnersScreen />);
   expect(await screen.findByText('Fjellbygg AS')).toBeTruthy(); // MAIN, always shown
   // demo user is in Lillehammer; every LOCAL partner sits in another kommune
   await waitFor(() => expect(screen.queryByText('Mjøsa Elektro')).toBeNull());
-  expect(
-    await screen.findByText(/Ingen lokale støttespillere i Lillehammer/),
-  ).toBeTruthy();
+  expect(screen.queryByText('Lokale støttespillere')).toBeNull();
 });
 
 test('a hovedpartner opens its own page; a lokal helt opens the short sheet', async () => {
   const { adminStore } = require('@mocks/data/adminStore');
-  const { router } = jest.requireMock('expo-router') as { router: { push: jest.Mock } };
-  router.push.mockClear();
+  const nav = jest.requireActual('@/lib/nav');
+  const push = jest.spyOn(nav, 'safePush').mockImplementation(() => undefined);
   // Fjellbygg AS is the Lillehammer demo user's local hovedpartner; make it a lokal helt instead
   adminStore.setMain([], 'p-main-2', false);
   adminStore.setHero('p-main-2', true);
   try {
-    await renderWithProviders(<FellesskapScreen />);
-    await fireEvent.press(await screen.findByLabelText('Les om Innlandet Sparebank'));
-    expect(router.push).toHaveBeenCalledWith('/partner/p-main-1');
+    await renderWithProviders(<PartnersScreen />);
+    await fireEvent.press(await screen.findByLabelText(/^Innlandet Sparebank, hovedpartner/));
+    expect(push).toHaveBeenCalledWith('/partner/p-main-1');
 
-    expect(screen.getByText('Lokale helter')).toBeTruthy();
-    await fireEvent.press(screen.getByLabelText('Les om Fjellbygg AS'));
-    expect(await screen.findByText('Takk for støtten')).toBeTruthy();
-    expect(router.push).toHaveBeenCalledTimes(1);
+    expect(screen.getAllByText('Lokale helter').length).toBeGreaterThan(0);
+    await fireEvent.press(screen.getByLabelText(/^Fjellbygg AS, lokal helt/));
+    expect(await screen.findByText('Lokal helt')).toBeTruthy();
+    expect(screen.getByText('Takk')).toBeTruthy();
+    expect(push).toHaveBeenCalledTimes(1);
   } finally {
     adminStore._reset();
+    push.mockRestore();
   }
 });
 
