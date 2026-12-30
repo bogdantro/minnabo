@@ -20,28 +20,42 @@ test('a fresh conversation shows the pinned oppdrag, intro, safety note and open
   await waitFor(() => expect(screen.getByText('Si hei til Emma')).toBeTruthy());
   expect(screen.getByText('Vaskehjelp før visning')).toBeTruthy();
   expect(screen.getByText(/Del aldri koder fra Vipps/)).toBeTruthy();
-  expect(screen.getByText('Forslag')).toBeTruthy();
+  expect(screen.getByLabelText('Forslag')).toBeTruthy();
   expect(screen.getByText(/MinNabo håndterer ikke betaling/)).toBeTruthy();
   expect(convFor('l-vaskehjelp')).toHaveLength(before);
 });
 
-test('an opener fills the composer; sending creates the conversation and shows the banner', async () => {
+test('a suggestion starts the message with «Hei!»; sending creates the conversation, then «Gå til samtalen»', async () => {
   await renderWithProviders(<StartChatScreen listingId="l-vaskehjelp" />);
   await waitFor(() => expect(screen.getByText('Si hei til Emma')).toBeTruthy());
-  expect(screen.getByLabelText('Send melding')).toBeDisabled();
+  expect(screen.getByLabelText('Send')).toBeDisabled();
+  // the keyboard's return key sends (change log: every chat field)
+  expect(screen.getByLabelText('Melding til Emma').props.returnKeyType).toBe('send');
+  expect(screen.getByLabelText('Melding til Emma').props.placeholder).toBe('Melding til Emma …');
 
   await fireEvent.press(screen.getByText('Kan du fortelle litt mer?'));
-  expect(screen.getByLabelText('Melding til Emma').props.value).toBe('Kan du fortelle litt mer?');
-  await fireEvent.press(screen.getByLabelText('Send melding'));
+  expect(screen.getByLabelText('Melding til Emma').props.value).toBe('Hei! Kan du fortelle litt mer?');
+  // a second suggestion is added after what is written
+  await fireEvent.press(screen.getByText('Skal jeg ta med utstyr?'));
+  expect(screen.getByLabelText('Melding til Emma').props.value).toBe('Hei! Kan du fortelle litt mer? Skal jeg ta med utstyr?');
+  await fireEvent.press(screen.getByLabelText('Send'));
 
-  await waitFor(() => expect(screen.getByText('Samtalen er i gang')).toBeTruthy());
-  expect(screen.getByText(/Sendt/)).toBeTruthy();
-  expect(screen.getByText('Du får varsel når Emma svarer.')).toBeTruthy();
+  await waitFor(() => expect(screen.getByText('Sendt · du får varsel når Emma svarer')).toBeTruthy());
+  expect(screen.getByText('Melding sendt til Emma')).toBeTruthy();
+  // one message from here; the suggestions are gone and the button stays off
+  expect(screen.queryByText('Kan du fortelle litt mer?')).toBeNull();
+  await fireEvent.changeText(screen.getByLabelText('Melding til Emma'), 'En til');
+  expect(screen.getByLabelText('Send')).toBeDisabled();
   const conv = convFor('l-vaskehjelp')[0];
-  expect(chatRepository.getMessages(conv.id).some((m) => m.text === 'Kan du fortelle litt mer?')).toBe(true);
+  expect(chatRepository.getMessages(conv.id).some((m) => m.text === 'Hei! Kan du fortelle litt mer? Skal jeg ta med utstyr?')).toBe(true);
 
-  await fireEvent.press(screen.getByText('Fortsett samtalen'));
+  await fireEvent.press(screen.getByText('Gå til samtalen'));
   expect(router.replace).toHaveBeenCalledWith(`/chat/${conv.id}`);
+});
+
+test('the greeting uses the same rating and Vipps line as the profile', async () => {
+  await renderWithProviders(<StartChatScreen listingId="l-vaskehjelp" />);
+  await waitFor(() => expect(screen.getByText(/^Bekreftet med Vipps/)).toBeTruthy());
 });
 
 test('an offer shows offer openers and links back to the offer', async () => {

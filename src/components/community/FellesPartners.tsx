@@ -64,8 +64,8 @@ export function PartnerMono({ partner, size, radius: r, font, style }: { partner
   );
 }
 
-/** `.fe-tb`: the tier label pill. */
-function TierBadge({ label, icon, tone }: { label: string; icon: IconName; tone: 'main' | 'hero' | 'sup' }) {
+/** `.fe-tb`: the tier label pill (also on Lokale partnere and a partner's page). */
+export function TierBadge({ label, icon, tone }: { label: string; icon: IconName; tone: 'main' | 'hero' | 'sup' }) {
   const look = TIER[tone];
   return (
     <View style={[styles.tierBadge, { backgroundColor: look.bg }]}>
@@ -82,7 +82,7 @@ const TIER = {
   sup: { bg: colors.line2, fg: colors.ink2, icon: colors.ok },
 } as const;
 
-function TierRow({ children, side, first = false }: { children: ReactNode; side: string; first?: boolean }) {
+export function TierRow({ children, side, first = false }: { children: ReactNode; side: string; first?: boolean }) {
   return (
     <View style={[styles.tier, first && styles.tierFirst]}>
       {children}
@@ -166,7 +166,8 @@ function MainSlot({ none }: { none: boolean }) {
 // ------------------------------------------------------------
 // Lokal helt card
 // ------------------------------------------------------------
-function HeroCard({ partner: p, onOpen }: { partner: Partner; onOpen: (p: Partner) => void }) {
+/** `zeroLabel`: the line before anyone has thanked (Lokale partnere says «Bli den første som takker»). */
+export function HeroCard({ partner: p, onOpen, zeroLabel = t.thanksFirst }: { partner: Partner; onOpen: (p: Partner) => void; zeroLabel?: string }) {
   const { count, mine } = usePartnerThanksFor(p.id);
   const send = useSendThanks();
   const line = p.about || p.tagline;
@@ -203,7 +204,7 @@ function HeroCard({ partner: p, onOpen }: { partner: Partner; onOpen: (p: Partne
           </Text>
         </Pressable>
         <Text style={styles.heroCount} numberOfLines={1}>
-          {count ? t.thanksN(count) : t.thanksFirst}
+          {count ? t.thanksN(count) : zeroLabel}
         </Text>
       </View>
     </View>

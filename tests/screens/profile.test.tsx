@@ -17,35 +17,72 @@ test('own profile shows the head, the verification sheet and the reviews sheet',
   expect(screen.getByText('Rediger profil')).toBeTruthy();
   expect(screen.getByText('Privat – bare for deg')).toBeTruthy();
 
-  // «Bekreftet med Vipps ›» lists what was checked, and what is never shown
-  await fireEvent.press(screen.getByText('Bekreftet med Vipps'));
-  expect(await screen.findByText('Identitet med Vipps')).toBeTruthy();
-  expect(screen.getByText('Fødselsnummer, adresse og bankopplysninger vises aldri.')).toBeTruthy();
+  // the green tick on the avatar lists what was checked, and what is never shown
+  await fireEvent.press(screen.getByLabelText('Bekreftet informasjon'));
+  expect(await screen.findByText('Navn bekreftet med Vipps')).toBeTruthy();
+  expect(screen.getByText('Telefonnummer bekreftet')).toBeTruthy();
+  expect(screen.getByText('Vi viser aldri adresse eller fødselsdato.')).toBeTruthy();
 
-  await fireEvent.press(screen.getByText('Se alle 2'));
+  await fireEvent.press(screen.getByText(/^Se alle \d+$/));
+  expect(await screen.findByText(/^\d+ vurderinger · ★/)).toBeTruthy();
   expect((await screen.findAllByText(/Ryddig og punktlig/)).length).toBeGreaterThan(0);
-  expect(screen.getByText('Det naboer trekker fram')).toBeTruthy();
-  await fireEvent.press(screen.getByText('5 stjerner'));
-  expect(screen.getByText('Bare parter i en fullført avtale kan vurdere hverandre.')).toBeTruthy();
 });
 
 test('?fane=vurderinger opens the reviews sheet straight away', async () => {
   await renderWithProviders(<ProfileScreen initialTab="rev" />);
-  expect(await screen.findByText('Bare parter i en fullført avtale kan vurdere hverandre.', {}, { timeout: 5000 })).toBeTruthy();
+  expect(await screen.findByText(/^\d+ vurderinger · ★/, {}, { timeout: 5000 })).toBeTruthy();
 });
 
-test('blocking someone from the menu asks first, then shows the blocked note with «Opphev»', async () => {
+test('blocking someone from the menu asks first; unblocking asks too', async () => {
   const toggle = jest.spyOn(apiClient, 'toggleBlock');
   await renderWithProviders(<ProfileScreen profileId="u-andreas" />);
   await waitFor(() => expect(screen.getByText('Andreas')).toBeTruthy());
-  await fireEvent.press(screen.getByLabelText('Flere valg for profilen'));
+  await fireEvent.press(screen.getByLabelText('Valg for profilen'));
   await fireEvent.press(await screen.findByText('Blokker Andreas'));
   expect(await screen.findByText('Blokkere Andreas?')).toBeTruthy();
+  expect(screen.getByText('Dere kan ikke sende meldinger til hverandre. Andreas får ikke beskjed.')).toBeTruthy();
+  expect(toggle).not.toHaveBeenCalled();
   await fireEvent.press(screen.getByText('Blokker'));
   await waitFor(() => expect(toggle).toHaveBeenCalledWith('u-andreas'));
   expect(await screen.findByText('Du har blokkert Andreas.')).toBeTruthy();
-  expect(screen.queryByText('Følg')).toBeNull();
-  await apiClient.toggleBlock('u-andreas'); // leave the store as it was for the tests below
+  expect(screen.queryByText('Legg til fast')).toBeNull();
+
+  await fireEvent.press(screen.getByText('Opphev'));
+  expect(await screen.findByText('Oppheve blokkeringen?')).toBeTruthy();
+  expect(screen.getByText('Andreas kan se profilen din og skrive til deg igjen.')).toBeTruthy();
+  const buttons = screen.getAllByText('Opphev');
+  await fireEvent.press(buttons[buttons.length - 1]);
+  await waitFor(() => expect(toggle).toHaveBeenCalledTimes(2));
+  expect(await screen.findByText('Legg til fast')).toBeTruthy();
+});
+
+test('the review count is the same number in the stats, «Se alle» and the sheet; tabs split by role', async () => {
+  await renderWithProviders(<ProfileScreen />);
+  await waitFor(() => expect(screen.getByText('Marius B.')).toBeTruthy());
+  const statLabel = screen.getByTestId('profile-stat-reviews').props.accessibilityLabel as string;
+  const n = statLabel.match(/(\d+) vurdering/)![1];
+  expect(screen.getByText(`Se alle ${n}`)).toBeTruthy();
+  expect(screen.getAllByText(/^Som hjelper · \d+$/).length).toBeGreaterThan(0);
+  expect(screen.getAllByText(/^Som oppdragsgiver · \d+$/).length).toBeGreaterThan(0);
+  await fireEvent.press(screen.getByTestId('profile-stat-reviews'));
+  expect(await screen.findByText(new RegExp(`^${n} vurderinger · ★`))).toBeTruthy();
+});
+
+test('the name is the only header; the empty top-bar title is not one', async () => {
+  await renderWithProviders(<ProfileScreen profileId="u-andreas" />);
+  await waitFor(() => expect(screen.getByText('Andreas')).toBeTruthy());
+  const headers = screen.getAllByRole('header');
+  expect(headers).toHaveLength(1);
+  expect(headers[0].props.children).toBe('Andreas');
+});
+
+test('the numbers open «Alle vurderinger» and «Pålitelighet»; «Merker og takk» is an info sheet with ✕', async () => {
+  await renderWithProviders(<ProfileScreen profileId="u-andreas" />);
+  await waitFor(() => expect(screen.getByText('Andreas')).toBeTruthy());
+  await fireEvent.press(screen.getByTestId('profile-stat-rel'));
+  expect(await screen.findByText('Vi teller avtaler som ble gjennomført, avlyst eller der noen ikke møtte opp.')).toBeTruthy();
+  await fireEvent.press(screen.getByText('Merker og takk'));
+  expect(await screen.findByText(/merker? · \d+ takk fra naboer/)).toBeTruthy();
 });
 
 test('"Slik ser andre deg" hides private details and editing', async () => {
@@ -56,8 +93,8 @@ test('"Slik ser andre deg" hides private details and editing', async () => {
   expect(screen.queryByText('Rediger profil')).toBeNull();
   expect(screen.queryByText('Privat – bare for deg')).toBeNull();
   expect(screen.queryByLabelText('Feriemodus')).toBeNull();
-  // the same buttons a neighbour sees: "Følg" – no "Be om tilbud" (rule 1)
-  expect(screen.getByText('Følg')).toBeTruthy();
+  // the same buttons a neighbour sees: «Legg til fast» – no "Be om tilbud" (rule 1)
+  expect(screen.getByText('Legg til fast')).toBeTruthy();
   expect(screen.queryByText('Be om tilbud')).toBeNull();
 });
 
@@ -174,8 +211,8 @@ test('endorsing a skill on another profile increments the count', async () => {
 
 test('a helper profile shows their portfolio gallery', async () => {
   await renderWithProviders(<ProfileScreen profileId="u-andreas" />);
-  await waitFor(() => expect(screen.getByText('Portefølje')).toBeTruthy());
-  await fireEvent.press((await screen.findAllByLabelText('Tidligere jobb 2'))[0]);
+  await waitFor(() => expect(screen.getByText('Bilder fra jobber')).toBeTruthy());
+  await fireEvent.press((await screen.findAllByLabelText(/^Tidligere jobb 2.*Åpne stort$/))[0]);
   // the tile and the viewer's heading
   await waitFor(() => expect(screen.getAllByText('Tidligere jobb 2').length).toBeGreaterThan(0));
 });
@@ -186,8 +223,11 @@ test('following a helper from their profile adds them to the follow list', async
   await waitFor(() => expect(screen.getByText('Andreas')).toBeTruthy());
 
   expect(followStore.isFollowing('u-andreas')).toBe(false);
-  await fireEvent.press(screen.getByText('Følg'));
+  await fireEvent.press(screen.getByText('Legg til fast'));
   await waitFor(() => expect(followStore.isFollowing('u-andreas')).toBe(true));
+  expect(await screen.findByText('Fast hjelper')).toBeTruthy();
+  await fireEvent.press(screen.getByText('Fast hjelper'));
+  await waitFor(() => expect(followStore.isFollowing('u-andreas')).toBe(false));
 });
 
 test('reliability score is computed from completions and no-shows', () => {

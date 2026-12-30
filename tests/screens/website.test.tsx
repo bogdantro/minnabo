@@ -268,11 +268,13 @@ test('Bedrift: a rejection shows the reason and "Send inn på nytt"', async () =
 test('the partner page keeps «Spør fagfolk» in a sheet: sending waits for a real question', async () => {
   const partner = (await apiClient.listPartners()).find((p) => p.featured)!;
   await renderWithProviders(<PartnerScreen partnerId={partner.id} />);
-  await fireEvent.press(await screen.findByText('Spør fagfolk', {}, WAIT));
-  expect(await screen.findByText('Spørsmål og svar kan alle lese.')).toBeTruthy();
-  expect(screen.getByRole('button', { name: 'Send spørsmålet' })).toBeDisabled();
-  await fireEvent.changeText(screen.getByLabelText('Ditt spørsmål'), 'Når bør jeg klippe rosene?');
-  expect(screen.getByRole('button', { name: 'Send spørsmålet' })).not.toBeDisabled();
+  await fireEvent.press(await screen.findByText('Still et spørsmål', {}, WAIT));
+  expect(await screen.findByText('Svaret blir synlig for alle naboer. Du får varsel når det er svart.')).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Send spørsmål' })).toBeDisabled();
+  await fireEvent.changeText(screen.getByLabelText('Spørsmål'), 'Hei?');
+  expect(screen.getByRole('button', { name: 'Send spørsmål' })).toBeDisabled();
+  await fireEvent.changeText(screen.getByLabelText('Spørsmål'), 'Når bør jeg klippe rosene?');
+  expect(screen.getByRole('button', { name: 'Send spørsmål' })).not.toBeDisabled();
   expect(screen.getByText('Støtter nabolaget')).toBeTruthy();
 });
 
@@ -346,7 +348,7 @@ test('a hovedpartner page lists their prices, with the note that MinNabo has not
   expect(await screen.findByText('Priser', {}, WAIT)).toBeTruthy();
   expect(screen.getByText('Herreklipp')).toBeTruthy();
   expect(screen.getByText('fra 650 kr')).toBeTruthy();
-  expect(screen.getByText(/Pris og betaling avtales direkte mellom dere. MinNabo håndterer ikke betaling./)).toBeTruthy();
+  expect(screen.getByText('Du handler direkte med bedriften. MinNabo tar ikke betalt.')).toBeTruthy();
 });
 
 test('a hovedpartner without prices shows no «Priser» section', async () => {
@@ -354,4 +356,17 @@ test('a hovedpartner without prices shows no «Priser» section', async () => {
   await renderWithProviders(<PartnerScreen partnerId={main.id} />);
   await screen.findByText(main.name, {}, WAIT);
   expect(screen.queryByText('Priser')).toBeNull();
+});
+
+test('a hovedpartner page: Følg turns into Følger, and the address sits in «Kontakt og åpningstider» (final 2027)', async () => {
+  const all = await apiClient.listPartners();
+  const main = all.find((p) => p.featured)!;
+  const address = 'Storgata 1, 2615 Lillehammer';
+  jest.spyOn(apiClient, 'listPartners').mockResolvedValue(all.map((p) => (p.id === main.id ? { ...p, address, openingHours: 'Man–fre 09–17' } : p)));
+  await renderWithProviders(<PartnerScreen partnerId={main.id} />);
+  expect(await screen.findByText('Adresse', {}, WAIT)).toBeTruthy();
+  expect(screen.getByText(address)).toBeTruthy();
+  expect(screen.getByText('Man–fre')).toBeTruthy();
+  await fireEvent.press(screen.getByText('Følg'));
+  expect(await screen.findByText('Følger', {}, WAIT)).toBeTruthy();
 });

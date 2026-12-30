@@ -24,6 +24,8 @@ export type PillProps = {
   /** Override the dot colour (e.g. lime dot on the dark "Nytt tilbud" pill). */
   dotColor?: string;
   icon?: IconName;
+  /** Passed to Icon: `false` draws the outline version (e.g. the green «Vipps» pill's outline tick). */
+  iconFilled?: boolean;
   /** Custom leading element (e.g. a brand mark). */
   leading?: ReactNode;
   style?: StyleProp<ViewStyle>;
@@ -58,7 +60,7 @@ const TONES: Record<PillTone, Look> = {
 };
 
 /** `.xpill` (final 2027) – 24 high, radius 12, Figtree 600 12, icon 13; never wraps. */
-export function Pill({ label, tone = 'neutral', size = 'md', onPhoto, dot, dotColor, icon, leading, style, testID }: PillProps) {
+export function Pill({ label, tone = 'neutral', size = 'md', onPhoto, dot, dotColor, icon, iconFilled, leading, style, testID }: PillProps) {
   const t = TONES[tone];
   const lg = size === 'lg';
   const sm = size === 'sm';
@@ -81,7 +83,7 @@ export function Pill({ label, tone = 'neutral', size = 'md', onPhoto, dot, dotCo
         />
       ) : null}
       {leading}
-      {icon ? <Icon name={icon} size={13} color={t.fg} /> : null}
+      {icon ? <Icon name={icon} size={13} color={t.fg} filled={iconFilled} /> : null}
       <Text numberOfLines={1} maxFontSizeMultiplier={onPhoto ? 1.2 : undefined} style={[lg ? text.pillLg : text.pill, sm && styles.smText, { color: t.fg }]}>
         {label}
       </Text>

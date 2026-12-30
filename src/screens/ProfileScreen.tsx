@@ -6,13 +6,15 @@ import * as Clipboard from 'expo-clipboard';
 import * as Linking from 'expo-linking';
 import type { CategoryId } from '@/theme/theme';
 import type { IconName } from '@/components/ui';
-import type { Listing, Review } from '@/domain/types';
+import type { Listing } from '@/domain/types';
 import { CATEGORIES, categoryArtId, categoryLabel } from '@/domain/categories';
 import { milestonesFor } from '@/domain/milestones';
 import { alwaysShowsUp } from '@/domain/reliability';
 import { weekdaysLabel } from '@/domain/offer';
 import { isOpenListing } from '@/domain/editing';
+import { memberSinceYear } from '@/domain/memberSince';
 import nb from '@/i18n/nb';
+import { languagesLabel } from '@/i18n/nbXProfil';
 import { CompletenessCard } from '@/components/profile/CompletenessCard';
 import {
   useBlockedProfileIds,
@@ -40,14 +42,13 @@ import {
 import { useSession } from '@/auth/session';
 import { useMyAccount } from '@/auth/identity';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
-import { dayMonthYear, longDate } from '@/lib/datetime';
 import { haptics } from '@/lib/haptics';
 import { safePush } from '@/lib/nav';
 import { toast } from '@/lib/toast';
-import { categoryLabels, colors, radius, safeTopExtra, screenPadding, shadow, text } from '@/theme/theme';
+import { categoryLabels, colors, fonts, screenPadding, text } from '@/theme/theme';
 import { FallbackScreen } from '@/components/FallbackScreen';
-import { listingPrice } from '@/components/OppdragCard';
-import { ProfileReviews, firstName } from '@/components/profile/ProfileReviews';
+import { AllReviewsSheet } from '@/components/profile/ProfileReviews';
+import { JobPhotoGrid, OfferRow, ReviewCard27, ReviewTabs, SeeAllLink, XdSection, XdStats, firstName, ratingText, useReviewRoles, type JobPhoto, type ReviewRole } from '@/components/profile/Profile27';
 import { ProfileThanks } from '@/components/ThankCards';
 import { useFeatureFlags } from '@/config/featureFlags';
 import { PosterRow, ProfilePosterSheet } from '@/components/ShareCards';
@@ -55,37 +56,37 @@ import { skillLevel } from '@/components/profile/SkillRings';
 import { communityBadgeList } from '@/components/profile/CommunityBadges';
 import { useCommunityBadges } from '@/api/communityQueries';
 import { PortfolioViewer, VERIF_ART, type VerifKind } from '@/components/profile/ProfileSheets';
-import { MenuSheet, SecTitle, StatusStrip, FoldText, type MenuRow } from '@/components/listing/DetailParts';
+import { FoldPara } from '@/components/listing/Detail27';
 import {
   Avatar,
   Button,
   Card,
   Chip,
-  Dialog,
+  ConfirmSheet,
   GrowBar,
   Icon,
   IconButton,
   KeyValueRow,
-  ListGroup,
-  ListRow,
   NoteBox,
+  OptionRow,
   PaymentNote,
   Pill,
   Segmented,
   Sheet,
+  SubHeader,
   TextLink,
   Tile,
   Toggle,
-  VerifiedIcon,
   pullRefreshControl,
   usePullRefresh,
 } from '@/components/ui';
-import { Image } from '@/components/ui/Image';
 
+const x = nb.xProfil.prof;
 const p27 = nb.oppf.prof;
 type View_ = 'me' | 'public';
-type SheetKind = 'verif' | 'skill' | 'rel' | 'badges' | 'rev' | 'menu' | null;
-const YEAR_MS = 365.25 * 24 * 60 * 60 * 1000;
+type SheetKind = 'ver' | 'skill' | 'rel' | 'badges' | 'all' | 'menu' | null;
+/** Reviews on the page itself, before «Se alle». */
+const PAGE_REVIEWS = 3;
 
 /** Category art for an endorsed skill ("Hagearbeid" → hage); `annet` when nothing matches. */
 function artForSkill(skill: string): CategoryId {
@@ -98,17 +99,23 @@ function artForSkill(skill: string): CategoryId {
   return cat ? categoryArtId(cat.slug) : 'annet';
 }
 
+/** «Snøfreser», «Trillebår», «Stige» -> «Snøfreser», «trillebår», «stige» (names like «iPad» or «DAB-radio» stay as typed). */
+const midSentence = (title: string, i: number) => (i > 0 && /^\p{Lu}\p{Ll}/u.test(title) ? title[0].toLocaleLowerCase('nb-NO') + title.slice(1) : title);
+
 /** Only ever «vist», never what the attest says. Behind the flag until the lawyer has answered. */
 function PoliceBadge({ profileId }: { profileId: string }) {
   const on = useFeatureFlags().policeCertificate;
   const { data } = usePoliceBadge(profileId, on);
-  return data ? <Pill label={nb.police.badge} tone="ok" icon="shield" size="sm" /> : null;
+  return data ? <Pill label={nb.police.badge} tone="green" icon="shield" /> : null;
 }
 
-/** One skill chip: a category (or an endorsed skill), its finished jobs and its endorsements. */
+/** One skill pill: a category (or an endorsed skill) and its finished jobs. */
 type Skill = { name: string; icon: CategoryId; jobs: number };
 
-/** Profil (design/2027/screens/Profil.dc.html) – someone else's profile, or your own with a public preview. */
+/**
+ * Profil (design/final-2027/source/Ny-Profil.html) – someone else's profile, or your own with a public preview.
+ * Rating, review count, jobs and «medlem siden» come from the same profile record as every other screen.
+ */
 export function ProfileScreen({ profileId, initialTab }: { profileId?: string; initialTab?: 'om' | 'rev' | 'port' }) {
   const pull = usePullRefresh();
   const router = useRouter();
@@ -119,7 +126,7 @@ export function ProfileScreen({ profileId, initialTab }: { profileId?: string; i
   const id = profileId ?? myId;
   const isSelf = id === myId;
   const { data: profile, isLoading, isError, refetch } = useProfile(id);
-  const { data: reviews } = useReviews(id);
+  const reviewList = useReviews(id).data ?? [];
   const { data: endorsements } = useEndorsements(id);
   const endorse = useToggleEndorsement(id);
   const canEndorse = !!useCanEndorse(isSelf ? undefined : id).data;
@@ -132,11 +139,12 @@ export function ProfileScreen({ profileId, initialTab }: { profileId?: string; i
   const replyMinutes = useReplyMinutes(id || undefined).data;
   const rel = useReliability(id || undefined).data;
   const invited = useInviteCount(id || undefined).data ?? 0;
-  const { data: portfolioItems } = usePortfolio(id || undefined);
+  const portfolio = usePortfolio(id || undefined).data ?? [];
   const skillJobs = useCategoryJobs(id).data ?? [];
   const communityBadges = useCommunityBadges(id).data;
   const thanks = useThankCards(id).data ?? [];
   const lendItems = (useLendItems({ ownerId: id }).data ?? []).filter((i) => i.active);
+  const { helper, client } = useReviewRoles(id, reviewList);
   // «Jonas tilbyr»: their open «Tilbyr hjelp» posts. Youth never see other helpers (rule 5).
   const municipality = profile?.location.municipality;
   const othersOffers = useListings(
@@ -148,12 +156,12 @@ export function ProfileScreen({ profileId, initialTab }: { profileId?: string; i
 
   const [poster, setPoster] = useState(false);
   const [view, setView] = useState<View_>('me');
-  const [sheet, setSheet] = useState<SheetKind>(initialTab === 'rev' ? 'rev' : null);
+  const [sheet, setSheet] = useState<SheetKind>(initialTab === 'rev' ? 'all' : null);
   const [skillAt, setSkillAt] = useState(0);
-  const [blockAsk, setBlockAsk] = useState(false);
+  const [confirm, setConfirm] = useState<'block' | 'unblock' | null>(null);
   const [photo, setPhoto] = useState<number | null>(null);
-  // «1 år på MinNabo» is counted from when the page opened (render must stay pure)
-  const [openedAt] = useState(() => Date.now());
+  // the tab with reviews opens first (a nabo who has only posted oppdrag has none «Som hjelper»)
+  const [tab, setTab] = useState<ReviewRole | null>(null);
 
   const back = () => (router.canGoBack() ? router.back() : router.replace('/'));
   const close = () => setSheet(null);
@@ -172,24 +180,20 @@ export function ProfileScreen({ profileId, initialTab }: { profileId?: string; i
   const isPub = !isSelf || view === 'public';
   const preview = isSelf && view === 'public';
   const first = firstName(profile.displayName);
-  const reviewList = reviews ?? [];
-  const portfolio = portfolioItems ?? [];
   const isFollowing = (followed ?? []).includes(id);
   const blocked = !isSelf && blockedIds.includes(id);
+  const role: ReviewRole = tab ?? (helper.length || !client.length ? 'h' : 'o');
   const conversation = isSelf
     ? undefined
-    : [...(conversations ?? [])]
-        .filter((c) => c.counterpart.id === id)
-        .sort((a, b) => b.lastMessageAt.localeCompare(a.lastMessageAt))[0];
-  const offers: Listing[] = (isSelf ? (myOffers ?? []) : (othersOffers ?? []).filter((l) => l.owner.id === id)).filter((l) =>
-    isOpenListing(l.status),
-  );
+    : [...(conversations ?? [])].filter((c) => c.counterpart.id === id).sort((a, b) => b.lastMessageAt.localeCompare(a.lastMessageAt))[0];
+  const offers: Listing[] = (isSelf ? (myOffers ?? []) : (othersOffers ?? []).filter((l) => l.owner.id === id)).filter((l) => isOpenListing(l.status));
 
   // ---- actions ----
   const share = async () => {
+    close();
     try {
       await Clipboard.setStringAsync(Linking.createURL(`/profil/${id}`));
-      toast.success(nb.profile.linkCopied, { icon: 'copy' });
+      toast.success(x.linkCopied, { icon: 'copy' });
     } catch {
       toast.error(nb.toast.genericError);
     }
@@ -210,17 +214,16 @@ export function ProfileScreen({ profileId, initialTab }: { profileId?: string; i
     toggleFollow.mutate(id, {
       onSuccess: () => {
         haptics.light();
-        if (isFollowing) toast.info(p27.unfollowed, { icon: 'x' });
-        else toast.success(p27.followed);
+        toast.success(isFollowing ? x.removedFast : x.addedFast);
       },
       onError: () => toast.error(nb.toast.genericError),
     });
   const setBlocked = (on: boolean) =>
     toggleBlock.mutate(id, {
       onSuccess: () => {
-        setBlockAsk(false);
-        if (on) toast.info(p27.blockedToast(first), { icon: 'ban', action: { label: p27.seeBlocked, onPress: () => safePush('/blokkerte') } });
-        else toast.success(p27.unblocked);
+        setConfirm(null);
+        if (on) toast.info(x.blockedToast(first), { icon: 'ban', action: { label: p27.seeBlocked, onPress: () => safePush('/blokkerte') } });
+        else toast.success(x.unblockedToast);
       },
       onError: () => toast.error(nb.toast.genericError),
     });
@@ -232,16 +235,7 @@ export function ProfileScreen({ profileId, initialTab }: { profileId?: string; i
       : undefined;
 
   // ---- what the page shows ----
-  // Vipps-ID is always there: login is Vipps only (CLAUDE.md rule 3).
-  const verifKinds: VerifKind[] = ['VIPPS', ...profile.verifications.filter((v) => v.verified).map((v) => v.kind as VerifKind)];
-  const verifDate = (k: VerifKind): string | undefined => {
-    const at = k === 'VIPPS' ? profile.onboardedAt : profile.verifications.find((x) => x.kind === k)?.verifiedAt;
-    return at ? longDate(at) : undefined;
-  };
-  const since = profile.memberSinceDate ? new Date(profile.memberSinceDate) : null;
-  const sinceYear = since ? String(since.getFullYear()) : profile.memberSince;
-  const yearsOn = since ? Math.floor((openedAt - since.getTime()) / YEAR_MS) : 0;
-
+  const sinceYear = memberSinceYear(profile);
   const endorseList = endorsements ?? profile.endorsements ?? [];
   const jobsFor = (slug: string) => skillJobs.find((j) => j.categorySlug === slug)?.jobs ?? 0;
   const slugs = Array.from(new Set([...(profile.categorySlugs ?? []), ...skillJobs.filter((j) => j.jobs > 0).map((j) => j.categorySlug)]));
@@ -255,59 +249,75 @@ export function ProfileScreen({ profileId, initialTab }: { profileId?: string; i
   const extraServices = (profile.services ?? []).filter((s) => !catLabels.has(s.toLowerCase()));
 
   const pills: { label: string; icon: IconName }[] = [
-    ...(profile.languages?.length ? [{ label: profile.languages.join(', '), icon: 'globe' as IconName }] : []),
+    ...(profile.languages?.length ? [{ label: languagesLabel(profile.languages), icon: 'globe' as IconName }] : []),
     ...(profile.hasCar ? [{ label: nb.profile.hasCar, icon: 'transport' as IconName }] : []),
     ...(weekdaysLabel(profile.availableWeekdays) ? [{ label: nb.availability.free(weekdaysLabel(profile.availableWeekdays)!), icon: 'cal' as IconName }] : []),
     ...(profile.availabilityText ? [{ label: profile.availabilityText, icon: 'clock' as IconName }] : []),
   ];
 
+  const reliable = alwaysShowsUp(rel);
   const milestones = milestonesFor({
     completedTasks: profile.completedTasks,
     replyMinutes,
     rating: profile.rating,
-    alwaysShowsUp: alwaysShowsUp(rel),
+    alwaysShowsUp: reliable,
     invitedCount: invited,
     sameKommune: !isSelf && !!me.municipality && me.municipality === profile.location.municipality,
   });
-  const badgeTiles = [...milestones.map((m) => ({ icon: m.icon, label: m.label })), ...communityBadgeList(communityBadges)];
+  const topRated = milestones.some((m) => m.key === 'top');
+  const badgeRows = [
+    ...milestones.map((m) => ({ icon: m.icon as IconName, title: m.label, sub: x.badgeInfo[m.key] })),
+    ...communityBadgeList(communityBadges).map((b) => ({ icon: b.icon, title: b.label, sub: undefined as string | undefined })),
+  ];
 
-  // Last-12-months figures when the backend has them (0044); the old overall score otherwise.
-  const score = profile.reliability?.score;
-  const relBars = (
-    [
-      { label: p27.relLabels.showsUp, value: rel?.showsUp ?? score },
-      { label: p27.relLabels.onTime, value: rel?.onTime },
-      { label: p27.relLabels.completes, value: rel?.completes },
-    ] as { label: string; value: number | undefined }[]
-  ).filter((x): x is { label: string; value: number } => x.value != null);
-  const relBasis = rel?.completed ?? profile.reliability?.completed ?? 0;
+  // Last-12-months figure when the backend has it (0044); the old overall score otherwise.
+  const showsUp = rel?.showsUp ?? profile.reliability?.score;
+  const relTotal = rel?.completed ?? profile.reliability?.completed ?? 0;
+  const relKept = showsUp != null ? Math.round((relTotal * showsUp) / 100) : 0;
 
   const rating = profile.rating?.count ? profile.rating : null;
-  const menuRows: MenuRow[] = isSelf
-    ? [
-        { icon: 'share', title: p27.share, onPress: share },
-        { icon: 'gear', title: p27.settings, onPress: () => safePush('/innstillinger') },
-      ]
-    : [
-        { icon: 'share', title: p27.share, onPress: share },
-        { icon: 'flag', title: p27.report(first), subtitle: p27.reportSub(first), onPress: () => safePush(`/rapporter?profil=${id}`) },
-        { icon: 'ban', title: blocked ? p27.unblockRow : p27.block(first), danger: true, onPress: () => (blocked ? setBlocked(false) : setBlockAsk(true)) },
-      ];
+  const shownReviews = (role === 'h' ? helper : client).slice(0, PAGE_REVIEWS);
+
+  // job photos two by two: a before/after pair is two tiles
+  const jobPhotos: JobPhoto[] = portfolio.flatMap((item, i) =>
+    item.beforeUrl
+      ? [
+          { key: `${item.id}-b`, uri: item.beforeUrl, caption: p27.before(item.title), index: i },
+          { key: `${item.id}-a`, uri: item.afterUrl, caption: p27.after(item.title), index: i },
+        ]
+      : [{ key: item.id, uri: item.afterUrl, caption: item.title, index: i }],
+  );
+
+  // «Anbefal Jonas» recommends them for their main skill (endorsements are per skill; only after an avtale together)
+  const mainSkill = skills[0]?.name;
+  const mainEndorsement = endorseList.find((e) => e.skill === mainSkill);
+  const recommendedByMe = !!mainEndorsement?.byMe;
+  const recommend = () => {
+    close();
+    if (!mainSkill) return;
+    endorse.mutate(mainSkill, {
+      onSuccess: () => toast.success(recommendedByMe ? x.unrecommendedToast : x.recommendedToast(first)),
+      onError: () => toast.error(nb.toast.genericError),
+    });
+  };
+
+  const lendLine = lendItems.length ? x.lendsLine(lendItems.slice(0, 3).map((i, n) => midSentence(i.title, n))) : '';
 
   return (
     <View style={styles.wrap}>
-      <ScrollView
-        contentContainerStyle={{ paddingBottom: 48 + insets.bottom }}
-        refreshControl={pullRefreshControl(pull)}
-        showsVerticalScrollIndicator={false}
-      >
-        {/* `.navbar` */}
-        <View style={[styles.nav, { paddingTop: insets.top + safeTopExtra }]}>
-          <IconButton icon="back" variant="ghost" accessibilityLabel={nb.a11y.back} onPress={back} />
-          <View style={styles.flex} />
-          <IconButton icon="more" variant="ghost" accessibilityLabel={p27.more} onPress={() => setSheet('menu')} />
-        </View>
-
+      {/* `.xtop` – the empty title is not a header: the name is */}
+      <SubHeader
+        title=""
+        titleIsHeader={false}
+        onBack={back}
+        actions={
+          <>
+            <IconButton icon="share" variant="flat" accessibilityLabel={x.shareA11y} onPress={() => void share()} />
+            <IconButton icon="more" variant="flat" accessibilityLabel={x.moreA11y} onPress={() => setSheet('menu')} />
+          </>
+        }
+      />
+      <ScrollView contentContainerStyle={{ paddingBottom: 32 + insets.bottom }} refreshControl={pullRefreshControl(pull)} showsVerticalScrollIndicator={false}>
         {isSelf && !isPub && profile.paused ? (
           <View style={[styles.px, styles.mb12]}>
             <NoteBox icon="moon" tone="warn">
@@ -317,87 +327,87 @@ export function ProfileScreen({ profileId, initialTab }: { profileId?: string; i
           </View>
         ) : null}
 
-        {/* `.pf-head` */}
+        {/* `.pf-hd` */}
         <View style={styles.head}>
-          <Avatar initials={profile.initials} uri={profile.avatarUrl} size={96} seed={profile.id} verified me={isSelf} />
-          <Text style={[text.h1, styles.mt14, styles.center]} accessibilityRole="header">
+          <View style={styles.avWrap}>
+            <Avatar initials={profile.initials} uri={profile.avatarUrl} size={104} seed={profile.id} me={isSelf} />
+            <Pressable accessibilityRole="button" accessibilityLabel={x.verifiedA11y} onPress={() => setSheet('ver')} hitSlop={8} style={styles.verBadge} testID="profile-verified">
+              <Icon name="check" size={16} color={colors.white} />
+            </Pressable>
+          </View>
+          <Text style={styles.name} accessibilityRole="header">
             {profile.displayName}
           </Text>
-          <Text style={[styles.small, styles.mt6, styles.center]}>{p27.placeSince(profile.location.place || profile.location.municipality, sinceYear)}</Text>
-          <Pressable accessibilityRole="button" onPress={() => setSheet('verif')} style={({ pressed }) => [styles.ver, pressed && styles.dim]}>
-            <VerifiedIcon size={18} />
-            <Text style={styles.verText}>{p27.vipps}</Text>
-            <Icon name="right" size={15} color={colors.mute} />
-          </Pressable>
-          <View style={styles.pillRow}>
+          <Text style={styles.since}>{x.placeSince(profile.location.place || profile.location.municipality, sinceYear)}</Text>
+          <View style={styles.badges}>
+            <Pill label={x.vippsPill} tone="green" icon="verified" iconFilled={false} />
+            {topRated ? <Pill label={nb.milestones.top} tone="lime" icon="award" /> : null}
+            {reliable ? <Pill label={nb.milestones.reliable} tone="sand" /> : null}
             <PoliceBadge profileId={profile.id} />
             {isPub && profile.paused ? <Pill label={nb.profile.onVacation} tone="warn" icon="moon" /> : null}
-            {profile.youthAge != null ? <Pill label={nb.youth.marker(profile.youthAge)} tone="dark" icon="shield" size="sm" /> : null}
+            {profile.youthAge != null ? <Pill label={nb.youth.marker(profile.youthAge)} tone="ink" icon="shield" /> : null}
           </View>
         </View>
 
-        <View style={[styles.px, styles.mt10]}>
-          {/* `.group.pf-stats` */}
-          <View style={[styles.stats, shadow.card]}>
-            <Stat
-              value={rating ? rating.average.toLocaleString('nb-NO', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : '–'}
-              star={!!rating}
-              label={rating ? nb.profile.statReviews(rating.count) : p27.noRating}
+        {/* `.xd-stats` */}
+        <XdStats
+          style={styles.stats}
+          items={[
+            { value: rating ? ratingText(rating.average) : '–', star: !!rating, label: rating ? nb.profile.statReviews(rating.count) : x.noRating, onPress: () => setSheet('all'), testID: 'profile-stat-reviews' },
+            { value: String(profile.completedTasks ?? 0), label: x.jobs },
+            { value: showsUp != null ? x.percent(showsUp) : '–', label: x.showsUp, onPress: () => setSheet('rel'), testID: 'profile-stat-rel' },
+          ]}
+        />
+
+        {/* `.pf-acts` – what a neighbour sees (a tap in the preview only explains) */}
+        {isPub && !blocked ? (
+          <View style={styles.acts}>
+            {preview ? (
+              <Button label={x.addFast} variant="outline" icon="plus" onPress={previewTap} style={styles.act} />
+            ) : (
+              <>
+                {message ? <Button label={x.sendMsg} variant="ink" icon="msg" onPress={message} style={styles.act} /> : null}
+                <Button
+                  label={isFollowing ? x.isFast : x.addFast}
+                  variant={isFollowing ? 'fill' : 'outline'}
+                  icon={isFollowing ? 'check' : 'plus'}
+                  accessibilityLabel={x.fastA11y}
+                  loading={toggleFollow.isPending}
+                  onPress={follow}
+                  style={styles.act}
+                />
+              </>
+            )}
+          </View>
+        ) : null}
+        {blocked ? (
+          <View style={[styles.px, styles.mt18]}>
+            <NoteBox icon="ban" tone="danger">
+              <Text style={text.bodySemi}>{p27.blocked(first)}</Text>
+            </NoteBox>
+            <TextLink label={p27.unblock} onPress={() => setConfirm('unblock')} />
+          </View>
+        ) : null}
+
+        {/* own profile: edit and the public preview switch */}
+        {isSelf ? (
+          <View style={[styles.px, styles.mt18]}>
+            {!preview ? <Button label={nb.profile.edit} variant="outline" icon="edit" onPress={() => safePush('/profil/rediger')} /> : null}
+            <Segmented
+              accessibilityLabel={nb.profile.viewLabel}
+              value={view}
+              onChange={setView}
+              options={[
+                { value: 'me', label: nb.profile.viewMe },
+                { value: 'public', label: nb.profile.viewPub, icon: 'eye' },
+              ]}
+              style={styles.mt12}
             />
-            <Stat value={String(profile.completedTasks ?? 0)} label={nb.oppf.offer.jobs} line />
-            <Stat value={nb.oppf.offer.years(yearsOn)} label={nb.oppf.offer.onApp} line />
+            {preview ? <Text style={[text.note, styles.mt8]}>{nb.profile.previewNote}</Text> : null}
           </View>
+        ) : null}
 
-          {/* own profile: edit, the public preview switch */}
-          {isSelf ? (
-            <View style={styles.mt12}>
-              {!preview ? <Button label={nb.profile.edit} variant="white" icon="edit" onPress={() => safePush('/profil/rediger')} /> : null}
-              <Segmented
-                accessibilityLabel={nb.profile.viewLabel}
-                value={view}
-                onChange={setView}
-                options={[
-                  { value: 'me', label: nb.profile.viewMe },
-                  { value: 'public', label: nb.profile.viewPub, icon: 'eye' },
-                ]}
-                style={styles.mt12}
-              />
-              {preview ? <Text style={[text.note, styles.mt8]}>{nb.profile.previewNote}</Text> : null}
-            </View>
-          ) : null}
-
-          {/* `.pf-btns` – what a neighbour sees (a tap in the preview only explains) */}
-          {isPub && !blocked ? (
-            <View style={styles.btns}>
-              {preview ? (
-                <Button label={p27.follow} variant="white" icon="plus" onPress={previewTap} style={styles.flex} />
-              ) : (
-                <>
-                  {message ? <Button label={p27.sendMsg} variant="ink" icon="msg" onPress={message} style={styles.flex} /> : null}
-                  <Button
-                    label={isFollowing ? p27.following : p27.follow}
-                    variant={isFollowing ? 'fill' : 'white'}
-                    icon={isFollowing ? 'check' : 'plus'}
-                    block={!message}
-                    loading={toggleFollow.isPending}
-                    onPress={follow}
-                    style={message ? undefined : styles.flex}
-                  />
-                </>
-              )}
-            </View>
-          ) : null}
-          {blocked ? (
-            <View style={styles.mt12}>
-              <NoteBox icon="ban" tone="danger">
-                <Text style={text.bodySemi}>{p27.blocked(first)}</Text>
-              </NoteBox>
-              <TextLink label={p27.unblock} onPress={() => setBlocked(false)} />
-            </View>
-          ) : null}
-        </View>
-
-        {/* own: how complete the profile is, Feriemodus, private details */}
+        {/* own: how complete the profile is, Feriemodus */}
         {isSelf && !preview ? (
           <View style={styles.mt16}>
             <CompletenessCard profile={profile} portfolioCount={portfolio.length} />
@@ -414,215 +424,204 @@ export function ProfileScreen({ profileId, initialTab }: { profileId?: string; i
           </View>
         ) : null}
 
-        {/* about + skills */}
-        {profile.presentation || skills.length || extraServices.length || pills.length ? (
-          <View style={styles.sec}>
-            <SecTitle title={p27.about(first)} />
-            <View style={styles.px}>
-              {profile.presentation ? <FoldText lines={2}>{profile.presentation}</FoldText> : null}
-              {skills.length || extraServices.length ? (
-                <View style={[styles.wrap8, styles.mt8]} accessibilityLabel={p27.skills}>
+        <View style={styles.px}>
+          {/* «Om Jonas» + skills */}
+          {profile.presentation || skills.length || extraServices.length || pills.length ? (
+            <XdSection title={p27.about(first)}>
+              {profile.presentation ? <FoldPara chevron={false}>{profile.presentation}</FoldPara> : null}
+              {skills.length || extraServices.length || pills.length ? (
+                <View style={styles.skills} accessibilityLabel={p27.skills}>
                   {skills.map((s, i) => (
-                    <Chip
+                    <Pressable
                       key={s.name}
-                      icon={s.icon as IconName}
-                      label={p27.skillChip(s.name, s.jobs)}
+                      accessibilityRole="button"
+                      accessibilityLabel={p27.skillChip(s.name, s.jobs)}
                       onPress={() => {
                         setSkillAt(i);
                         setSheet('skill');
                       }}
-                    />
+                      hitSlop={3}
+                    >
+                      <Pill label={p27.skillChip(s.name, s.jobs)} icon={s.icon as IconName} tone="sand" />
+                    </Pressable>
                   ))}
                   {extraServices.map((s) => (
-                    <Pill key={s} label={s} tone="line" />
+                    <Pill key={s} label={s} tone="sand" />
                   ))}
-                </View>
-              ) : null}
-              {pills.length ? (
-                <View style={[styles.wrap8, styles.mt12]}>
                   {pills.map((pl) => (
-                    <Pill key={pl.label} label={pl.label} icon={pl.icon} tone="neutral" />
+                    <Pill key={pl.label} label={pl.label} icon={pl.icon} tone="sand" />
                   ))}
                 </View>
               ) : null}
-            </View>
-          </View>
-        ) : null}
+            </XdSection>
+          ) : null}
 
-        {/* «Jonas tilbyr» */}
-        {offers.length ? (
-          <View style={styles.sec}>
-            <SecTitle title={isSelf ? p27.offersMine : p27.offers(first)} />
-            <View style={styles.px}>
-              <ListGroup>
-                {offers.map((l) => {
-                  const pr = listingPrice(l);
-                  return (
-                    <ListRow
-                      key={l.id}
-                      icon={categoryArtId(l.category.slug) as IconName}
-                      title={l.title}
-                      subtitle={[[pr.label, pr.value].filter(Boolean).join(' ').toLowerCase(), l.location.place || l.location.municipality].filter(Boolean).join(' · ')}
-                      onPress={() => safePush(`/oppdrag/${l.id}`)}
-                      chevron
-                    />
-                  );
-                })}
-              </ListGroup>
-              <PaymentNote style={styles.mt12} />
-            </View>
-          </View>
-        ) : null}
+          {/* «Jonas tilbyr» */}
+          {offers.length ? (
+            <XdSection title={isSelf ? p27.offersMine : p27.offers(first)}>
+              {offers.map((l, i) => (
+                <OfferRow key={l.id} listing={l} last={i === offers.length - 1} onPress={() => safePush(`/oppdrag/${l.id}`)} />
+              ))}
+            </XdSection>
+          ) : null}
 
-        {/* portefølje rail */}
-        {portfolio.length || !isPub ? (
-          <View style={styles.sec}>
-            <View style={styles.secRow}>
-              <Text style={text.sectionTitle} accessibilityRole="header">
-                {p27.portfolio}
-              </Text>
-              {portfolio.length ? <Text style={styles.cnt}>{p27.photos(portfolio.length)}</Text> : null}
-            </View>
-            {portfolio.length ? (
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.rail}>
-                {portfolio.flatMap((item, i) =>
-                  (item.beforeUrl
-                    ? [
-                        { uri: item.beforeUrl, cap: p27.before(item.title), key: `${item.id}-b` },
-                        { uri: item.afterUrl, cap: p27.after(item.title), key: `${item.id}-a` },
-                      ]
-                    : [{ uri: item.afterUrl, cap: item.title, key: item.id }]
-                  ).map((pic) => (
-                    <Pressable
-                      key={pic.key}
-                      accessibilityRole="imagebutton"
-                      accessibilityLabel={item.beforeUrl ? nb.profile.portOpenTitle(item.title) : item.title}
-                      onPress={() => setPhoto(i)}
-                      style={styles.pic}
-                    >
-                      <Image source={{ uri: pic.uri }} style={styles.picImg} resizeMode="cover" accessibilityIgnoresInvertColors />
-                      <Text style={styles.picCap} numberOfLines={1}>
-                        {pic.cap}
-                      </Text>
-                    </Pressable>
-                  )),
-                )}
-              </ScrollView>
-            ) : null}
-            {!isPub ? (
-              <View style={[styles.px, styles.mt12]}>
-                <Button label={p27.addPhotos} variant="white" icon="plus" onPress={() => safePush('/profil/rediger')} />
-              </View>
-            ) : null}
-          </View>
-        ) : null}
+          {/* «Bilder fra jobber» */}
+          {jobPhotos.length || !isPub ? (
+            <XdSection title={x.photosTitle} side={jobPhotos.length ? <Text style={styles.xsm}>{p27.photos(jobPhotos.length)}</Text> : undefined}>
+              {jobPhotos.length ? <JobPhotoGrid photos={jobPhotos} onOpen={setPhoto} /> : null}
+              {!isPub ? <Button label={p27.addPhotos} variant="outline" icon="plus" onPress={() => safePush('/profil/rediger')} style={jobPhotos.length ? styles.mt12 : undefined} /> : null}
+            </XdSection>
+          ) : null}
 
-        {/* reviews */}
-        <View style={styles.sec}>
-          <SecTitle title={p27.reviews} action={reviewList.length ? p27.seeAll(reviewList.length) : undefined} onAction={() => setSheet('rev')} />
-          <View style={styles.px}>
+          {/* «Vurderinger» */}
+          <XdSection title={p27.reviews} side={reviewList.length ? <SeeAllLink label={p27.seeAll(rating?.count ?? reviewList.length)} onPress={() => setSheet('all')} /> : undefined}>
             {reviewList.length ? (
-              <ListGroup>
-                {reviewList.slice(0, 2).map((r) => (
-                  <TopReview key={r.id} review={r} />
+              <>
+                <ReviewTabs value={role} onChange={setTab} helper={helper.length} client={client.length} />
+                {shownReviews.map((r) => (
+                  <ReviewCard27 key={r.id} review={r} role={role} profile={profile} />
                 ))}
-              </ListGroup>
+                {!shownReviews.length ? <Text style={styles.small}>{x.noneInTab}</Text> : null}
+              </>
             ) : (
               <Text style={styles.small}>{p27.noReviews}</Text>
             )}
-          </View>
-        </View>
+          </XdSection>
 
-        {/* more: reliability, badges + thanks, lending */}
-        <View style={[styles.px, styles.sec]}>
-          <ListGroup>
-            <ListRow icon="clock" title={p27.rel} subtitle={relBars[0] ? p27.relSub(relBars[0].value) : p27.relNone} onPress={() => setSheet('rel')} chevron />
-            <ListRow icon="award" title={p27.badges} subtitle={p27.badgesSub(badgeTiles.length, thanks.length)} onPress={() => setSheet('badges')} chevron />
-            {lendItems.length ? (
-              <ListRow
-                icon="package"
-                title={p27.lends}
-                subtitle={lendItems.slice(0, 3).map((i) => i.title).join(', ')}
-                onPress={() => safePush(`/utlan?profil=${id}`)}
-                chevron
-              />
-            ) : null}
-          </ListGroup>
-        </View>
+          {/* «Låner ut» */}
+          {lendItems.length ? (
+            <XdSection title={x.lends}>
+              <Pressable accessibilityRole="link" accessibilityLabel={x.lendsA11y(first)} onPress={() => safePush(`/utlan?profil=${id}`)}>
+                <Text style={text.odPara}>{lendLine}</Text>
+              </Pressable>
+            </XdSection>
+          ) : null}
 
-        {/* own: private details and the poster */}
-        {!isPub ? (
-          <View style={[styles.px, styles.sec]}>
-            <Text style={[text.sectionTitle, styles.mb12]} accessibilityRole="header">
-              {nb.profile.privateEyebrow}
-            </Text>
-            <Card pad>
-              {account?.phoneMasked ? <KeyValueRow label={nb.profile.privPhone} value={account.phoneMasked} /> : null}
-              {account?.emailMasked ? <KeyValueRow label={nb.profile.privEmail} value={account.emailMasked} /> : null}
-              <KeyValueRow label={nb.profile.privHome} value={profile.homeNotes ? nb.profile.privHomeShared : nb.profile.privNone} last />
-              <TextLink label={nb.profile.privEdit} onPress={() => safePush('/profil/rediger')} />
-            </Card>
-            {!me.isYouth ? (
-              <View style={styles.mt12}>
-                <PosterRow onPress={() => setPoster(true)} />
-                <ProfilePosterSheet
-                  visible={poster}
-                  onClose={() => setPoster(false)}
-                  id={profile.id}
-                  name={profile.displayName}
-                  initials={profile.initials}
-                  avatarUrl={profile.avatarUrl}
-                  place={profile.location.place || profile.location.municipality}
-                  skills={(profile.categorySlugs ?? []).map((c) => categoryLabel(categoryArtId(c)))}
-                />
+          {/* «Merker og takk» */}
+          <XdSection last={isPub}>
+            <Pressable accessibilityRole="button" onPress={() => setSheet('badges')} style={({ pressed }) => [styles.xrow, pressed && styles.dim]}>
+              <Icon name="award" size={22} color={colors.ink} />
+              <View style={styles.flex}>
+                <Text style={styles.xrowB}>{x.badges}</Text>
+                <Text style={styles.xrowSmall}>{x.badgesSub(badgeRows.length, thanks.length)}</Text>
               </View>
-            ) : null}
-          </View>
-        ) : null}
+              <Icon name="right" size={18} color={colors.mute} />
+            </Pressable>
+          </XdSection>
+
+          {/* own: private details and the poster */}
+          {!isPub ? (
+            <XdSection title={nb.profile.privateEyebrow} last>
+              <Card pad>
+                {account?.phoneMasked ? <KeyValueRow label={nb.profile.privPhone} value={account.phoneMasked} /> : null}
+                {account?.emailMasked ? <KeyValueRow label={nb.profile.privEmail} value={account.emailMasked} /> : null}
+                <KeyValueRow label={nb.profile.privHome} value={profile.homeNotes ? nb.profile.privHomeShared : nb.profile.privNone} last />
+                <TextLink label={nb.profile.privEdit} onPress={() => safePush('/profil/rediger')} />
+              </Card>
+              {!me.isYouth ? (
+                <View style={styles.mt12}>
+                  <PosterRow onPress={() => setPoster(true)} />
+                  <ProfilePosterSheet
+                    visible={poster}
+                    onClose={() => setPoster(false)}
+                    id={profile.id}
+                    name={profile.displayName}
+                    initials={profile.initials}
+                    avatarUrl={profile.avatarUrl}
+                    place={profile.location.place || profile.location.municipality}
+                    skills={(profile.categorySlugs ?? []).map((c) => categoryLabel(categoryArtId(c)))}
+                  />
+                </View>
+              ) : null}
+            </XdSection>
+          ) : null}
+        </View>
+
+        {/* rule 4: prices are shown above */}
+        <PaymentNote divider />
       </ScrollView>
-      <StatusStrip />
 
-      <MenuSheet visible={sheet === 'menu'} onClose={close} rows={menuRows} testID="profile-menu" />
-
-      <Dialog
-        visible={blockAsk}
-        onClose={() => setBlockAsk(false)}
-        title={p27.blockTitle(first)}
-        body={p27.blockBody(first)}
-        confirmLabel={p27.blockConfirm}
-        confirmVariant="danger"
-        cancelLabel={nb.common.cancel}
-        loading={toggleBlock.isPending}
-        onConfirm={() => setBlocked(true)}
-      />
-
-      {/* verification */}
-      <Sheet visible={sheet === 'verif'} onClose={close} title={p27.verifTitle}>
-        {verifKinds.map((k) => (
-          <View key={k} style={styles.vrow}>
-            <Tile icon={VERIF_ART[k].icon} size={40} />
-            <View style={styles.flex}>
-              <Text style={text.bodySemi}>{nb.profile.verif[k].title}</Text>
-              <Text style={[styles.small, styles.mt2]}>
-                {k === 'VIPPS' ? p27.verifVippsSub(verifDate(k)) : k === 'BUSINESS' ? p27.verifBusinessSub : p27.verifContactSub}
-              </Text>
-            </View>
-            <Icon name="check" size={20} color={colors.okText} />
-          </View>
-        ))}
-        <Text style={[styles.cap, styles.mt8]}>{p27.verifNever}</Text>
-        <Button
-          label={p27.readMore}
-          variant="fill"
-          onPress={() => {
-            close();
-            safePush('/verifisering');
-          }}
-          style={styles.mt16}
-        />
+      {/* ⋯ */}
+      <Sheet visible={sheet === 'menu'} onClose={close} kind="menu" testID="profile-menu">
+        {isSelf ? (
+          <>
+            <OptionRow icon="share" title={p27.share} onPress={() => void share()} />
+            <OptionRow
+              icon="gear"
+              title={p27.settings}
+              onPress={() => {
+                close();
+                safePush('/innstillinger');
+              }}
+              last
+            />
+          </>
+        ) : (
+          <>
+            {mainSkill && (canEndorse || recommendedByMe) ? (
+              <OptionRow icon="thumb" title={recommendedByMe ? x.recommended : x.recommend(first)} sub={x.recommendSub(first)} onPress={recommend} />
+            ) : null}
+            <OptionRow icon="share" title={p27.share} onPress={() => void share()} />
+            <OptionRow
+              icon="flag"
+              title={x.report(first)}
+              onPress={() => {
+                close();
+                safePush(`/rapporter?profil=${id}`);
+              }}
+            />
+            <OptionRow
+              icon="ban"
+              title={blocked ? x.unblockRow : x.block(first)}
+              sub={x.blockSub(first)}
+              danger
+              last
+              onPress={() => {
+                close();
+                setConfirm(blocked ? 'unblock' : 'block');
+              }}
+            />
+          </>
+        )}
       </Sheet>
 
-      {/* skill */}
+      {/* «Blokkere Jonas?» / «Oppheve blokkeringen?» – the same confirm as in Chat */}
+      <ConfirmSheet
+        visible={confirm !== null}
+        onClose={() => setConfirm(null)}
+        title={confirm === 'unblock' ? x.unblockTitle : x.blockTitle(first)}
+        body={confirm === 'unblock' ? x.unblockBody(first) : x.blockBody(first)}
+        confirmLabel={confirm === 'unblock' ? x.unblockLabel : x.blockLabel}
+        cancelLabel={nb.common.cancel}
+        loading={toggleBlock.isPending}
+        onConfirm={() => setBlocked(confirm !== 'unblock')}
+      />
+
+      {/* «Bekreftet informasjon» */}
+      <Sheet visible={sheet === 'ver'} onClose={close} title={x.verTitle}>
+        <InfoOpt icon="verified" tone="ok" title={x.verName} sub={profile.displayName} />
+        <InfoOpt icon="phone" tone="ok" title={x.verPhone} sub={x.verPhoneSub} />
+        {profile.verifications
+          .filter((v) => v.verified && v.kind in VERIF_ART && v.kind !== 'PHONE')
+          .map((v) => (
+            <InfoOpt key={v.kind} icon={VERIF_ART[v.kind as VerifKind].icon} tone="ok" title={nb.profile.verif[v.kind as VerifKind].title} sub={v.kind === 'BUSINESS' ? p27.verifBusinessSub : p27.verifContactSub} />
+          ))}
+        {profile.youthAge == null ? <InfoOpt icon="check" tone="ok" title={x.verAdult} /> : null}
+        <Text style={[styles.xsm, styles.mt12]}>{x.verNever}</Text>
+        {isSelf ? (
+          <Button
+            label={p27.readMore}
+            variant="fill"
+            onPress={() => {
+              close();
+              safePush('/verifisering');
+            }}
+            style={styles.mt16}
+          />
+        ) : null}
+      </Sheet>
+
+      {/* skill: level and «Anbefal» for that skill */}
       {skills[skillAt] ? (
         <SkillSheet
           visible={sheet === 'skill'}
@@ -634,92 +633,59 @@ export function ProfileScreen({ profileId, initialTab }: { profileId?: string; i
         />
       ) : null}
 
-      {/* reliability */}
-      <Sheet visible={sheet === 'rel'} onClose={close} title={p27.rel}>
-        {relBars.length ? (
-          relBars.map((b) => (
-            <View key={b.label} style={styles.relRow}>
-              <Text style={[text.body, styles.relLabel]}>{b.label}</Text>
-              <GrowBar fill={b.value / 100} color={colors.ink} height={6} style={styles.flex} />
-              <Text style={[text.bodySemi, styles.relVal]}>{`${b.value} %`}</Text>
-            </View>
-          ))
-        ) : (
-          <Text style={styles.small}>{p27.relNone}</Text>
-        )}
-        <Text style={[styles.cap, styles.mt10]}>{p27.relBasis(relBasis)}</Text>
-      </Sheet>
-
-      {/* badges + thanks */}
-      <Sheet visible={sheet === 'badges'} onClose={close} title={p27.badges} scroll>
-        {badgeTiles.length ? (
-          <View style={styles.badges}>
-            {badgeTiles.map((b) => (
-              <View key={b.label} style={styles.badge} accessible accessibilityLabel={b.label}>
-                <Icon name={b.icon} size={22} color={colors.ink} />
-                <Text style={styles.badgeText}>{b.label}</Text>
-              </View>
-            ))}
+      {/* «Pålitelighet» */}
+      <Sheet visible={sheet === 'rel'} onClose={close} title={x.relTitle}>
+        <View style={styles.relBox}>
+          <Icon name="check" size={22} color={colors.odSentText} />
+          <View style={styles.flex}>
+            <Text style={styles.relB}>{showsUp != null ? x.relBox(showsUp) : x.relNone}</Text>
+            {showsUp != null ? <Text style={styles.relSmall}>{x.relBoxSub(relKept, relTotal)}</Text> : null}
           </View>
-        ) : (
-          <Text style={styles.small}>{p27.noBadges}</Text>
-        )}
-        {thanks.length ? (
-          <>
-            <Text style={styles.lbl}>{p27.thanks}</Text>
-            <ProfileThanks profileId={profile.id} />
-          </>
-        ) : null}
+        </View>
+        <Text style={[styles.xsm, styles.mt12]}>{x.relNote}</Text>
       </Sheet>
 
-      {/* all reviews */}
-      <Sheet visible={sheet === 'rev'} onClose={close} title={p27.reviews} scroll heightRatio={0.9}>
-        <ProfileReviews profile={profile} reviews={reviewList} />
+      {/* «Merker og takk» */}
+      <Sheet visible={sheet === 'badges'} onClose={close} title={x.badges} scroll>
+        {badgeRows.map((b, i) => (
+          <InfoOpt key={b.title} icon={b.icon} tone="lime" title={b.title} sub={b.sub} last={i === badgeRows.length - 1 && !thanks.length} />
+        ))}
+        {thanks.length ? <ThanksRow fromIds={thanks.map((t) => t.fromProfileId)} /> : null}
+        {!badgeRows.length && !thanks.length ? <Text style={styles.small}>{p27.noBadges}</Text> : null}
+        {thanks.length ? <ProfileThanks profileId={profile.id} style={styles.mt16} /> : null}
       </Sheet>
+
+      {/* «Se alle 18» */}
+      <AllReviewsSheet visible={sheet === 'all'} onClose={close} profile={profile} reviews={reviewList} role={role} onRole={setTab} />
 
       <PortfolioViewer items={portfolio} index={photo} onIndex={setPhoto} onClose={() => setPhoto(null)} />
     </View>
   );
 }
 
-/** One of the three numbers in `.pf-stats`. */
-function Stat({ value, label, star, line }: { value: string; label: string; star?: boolean; line?: boolean }) {
+/** `.xopt` without an action: a tinted 40 px tile, a bold line and a quiet one (the information sheets). */
+function InfoOpt({ icon, tone, title, sub, last = false }: { icon: IconName; tone: 'ok' | 'lime'; title: string; sub?: string; last?: boolean }) {
+  const t = tone === 'ok' ? { bg: colors.okTint, fg: colors.ok } : { bg: colors.limeTint, fg: colors.limeDeep };
   return (
-    <View style={[styles.stat, line && styles.statLine]} accessible accessibilityLabel={`${value} ${label}`}>
-      <View style={styles.statV}>
-        <Text style={text.statMd}>{value}</Text>
-        {star ? <Icon name="star" size={16} color={colors.ink} filled /> : null}
+    <View style={[styles.opt, !last && styles.optLine]} accessible accessibilityLabel={sub ? `${title}, ${sub}` : title}>
+      <View style={[styles.optIc, { backgroundColor: t.bg }]}>
+        <Icon name={icon} size={20} color={t.fg} />
       </View>
-      <Text style={styles.statL}>{label}</Text>
+      <View style={styles.flex}>
+        <Text style={styles.optB}>{title}</Text>
+        {sub ? <Text style={styles.optSmall}>{sub}</Text> : null}
+      </View>
     </View>
   );
 }
 
-/** `.pf-rev` – a review on the page itself: who, when, stars and two lines of text. */
-function TopReview({ review }: { review: Review }) {
-  const from = useProfile(review.fromProfileId).data;
-  return (
-    <View style={styles.rev}>
-      <View style={styles.revHead}>
-        <Avatar initials={from?.initials ?? 'N'} uri={from?.avatarUrl} seed={review.fromProfileId} size={40} />
-        <View style={styles.flex}>
-          <Text style={text.title} numberOfLines={1}>
-            {from?.displayName ?? nb.questions.neighbour}
-          </Text>
-          <Text style={styles.cap}>{dayMonthYear(review.createdAt)}</Text>
-        </View>
-        <View style={styles.statV} accessible accessibilityLabel={nb.profile.starsAria(review.rating)}>
-          <Icon name="star" size={14} color={colors.ink} filled />
-          <Text style={text.bodySemi}>{review.rating}</Text>
-        </View>
-      </View>
-      {review.comment ? (
-        <Text style={[text.body, styles.mt10]} numberOfLines={2}>
-          {review.comment}
-        </Text>
-      ) : null}
-    </View>
-  );
+/** «2 takk · Fra Kari og Grete» – the first two senders by first name. */
+function ThanksRow({ fromIds }: { fromIds: string[] }) {
+  const ids = Array.from(new Set(fromIds));
+  const a = useProfile(ids[0] ?? '').data;
+  const b = useProfile(ids[1] ?? '').data;
+  const names = [a, b].filter(Boolean).map((p) => firstName(p!.displayName));
+  return <InfoOpt icon="heart" tone="lime" title={x.thanksN(fromIds.length)} sub={names.length ? x.thanksFrom(names) : undefined} last />;
 }
 
 /** The skill sheet: level, jobs to the next level, and «Anbefal» for a nabo with a finished avtale. */
@@ -768,57 +734,61 @@ function SkillSheet({
 }
 
 const styles = StyleSheet.create({
-  wrap: { flex: 1, backgroundColor: colors.bg },
+  wrap: { flex: 1, backgroundColor: colors.surface },
   px: { paddingHorizontal: screenPadding },
   flex: { flex: 1, minWidth: 0 },
-  center: { textAlign: 'center' },
   dim: { opacity: 0.7 },
   ink: { color: colors.ink },
   mt2: { marginTop: 2 },
-  mt6: { marginTop: 6 },
   mt8: { marginTop: 8 },
   mt10: { marginTop: 10 },
   mt12: { marginTop: 12 },
-  mt14: { marginTop: 14 },
   mt16: { marginTop: 16 },
+  mt18: { marginTop: 18 },
   mb12: { marginBottom: 12 },
   small: { ...text.tSmall, color: colors.mute },
   cap: { ...text.cap, color: colors.mute },
-  nav: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingBottom: 6 },
-  // `.pf-head`
-  head: { alignItems: 'center', paddingHorizontal: screenPadding, paddingTop: 4 },
-  ver: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, marginTop: 2, paddingHorizontal: 4 },
-  verText: { ...text.bodySemi, color: colors.ink },
-  pillRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 6 },
-  // `.group.pf-stats`
-  stats: { flexDirection: 'row', backgroundColor: colors.card, borderRadius: radius.card, paddingVertical: 16 },
-  stat: { flex: 1, alignItems: 'center', gap: 5 },
-  statLine: { borderLeftWidth: StyleSheet.hairlineWidth, borderLeftColor: colors.line2 },
-  statV: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  statL: { ...text.cap, color: colors.mute, textAlign: 'center' },
-  btns: { flexDirection: 'row', gap: 8, marginTop: 12 },
+  xsm: { fontFamily: fonts.body, fontSize: 13.5, lineHeight: 18.9, color: colors.mute },
+  // `.pf-hd`
+  head: { alignItems: 'center', paddingTop: 8, paddingHorizontal: screenPadding },
+  avWrap: { width: 104, height: 104 },
+  verBadge: {
+    position: 'absolute',
+    right: 2,
+    bottom: 2,
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    backgroundColor: colors.ok,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 3,
+    borderColor: colors.surface,
+  },
+  name: { marginTop: 14, fontFamily: fonts.display, fontSize: 26, lineHeight: 28.6, letterSpacing: -0.52, color: colors.ink, textAlign: 'center' },
+  since: { marginTop: 6, fontFamily: fonts.body, fontSize: 14, lineHeight: 18.2, color: colors.mute, textAlign: 'center' },
+  badges: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 6, marginTop: 10 },
+  stats: { marginTop: 18, marginHorizontal: screenPadding },
+  // `.pf-acts`
+  acts: { flexDirection: 'row', gap: 8, marginTop: 18, marginHorizontal: screenPadding },
+  // Sized by content with tighter sides so «Send melding» + «Legg til fast» fit on one line at 360 pt
+  // (change log round 11); at 390 pt the spare room is shared, so they look nearly equal like the board.
+  act: { flexGrow: 1, flexShrink: 1, flexBasis: 'auto', paddingHorizontal: 12 },
   vac: { flexDirection: 'row', alignItems: 'center', gap: 14 },
-  sec: { marginTop: 32 },
-  secRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: screenPadding, marginBottom: 12 },
-  cnt: { ...text.cap, color: colors.mute },
-  wrap8: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  // portefølje rail (`.pf-pic`)
-  rail: { gap: 10, paddingHorizontal: screenPadding },
-  pic: { width: 150 },
-  picImg: { width: 150, height: 150, borderRadius: radius.tile64, backgroundColor: colors.fill },
-  picCap: { ...text.cap, color: colors.ink2, marginTop: 8 },
-  // `.pf-rev`
-  rev: { padding: 16 },
-  revHead: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  skills: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 14 },
+  // `.xrow`
+  xrow: { flexDirection: 'row', alignItems: 'center', gap: 16, minHeight: 56 },
+  xrowB: { fontFamily: fonts.bodyMedium, fontSize: 16, lineHeight: 20, color: colors.ink },
+  xrowSmall: { marginTop: 2, fontFamily: fonts.body, fontSize: 13, lineHeight: 17.55, color: colors.mute },
   // sheets
-  vrow: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 14, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.line2 },
-  relRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10 },
-  relLabel: { width: 88 },
-  relVal: { width: 48, textAlign: 'right' },
-  badges: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  badge: { width: '31.5%', alignItems: 'center', gap: 8, paddingVertical: 14, paddingHorizontal: 6, borderRadius: radius.m, backgroundColor: colors.fill },
-  badgeText: { ...text.cap, color: colors.ink, textAlign: 'center' },
-  lbl: { ...text.cap, color: colors.mute, marginTop: 22, marginBottom: 8 },
+  opt: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 15, paddingHorizontal: 2 },
+  optLine: { borderBottomWidth: 1, borderBottomColor: colors.line2 },
+  optIc: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  optB: { fontFamily: fonts.bodySemi, fontSize: 15.5, lineHeight: 19.4, color: colors.ink },
+  optSmall: { marginTop: 2, fontFamily: fonts.body, fontSize: 13.5, lineHeight: 18.2, color: colors.mute },
+  relBox: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 14, paddingHorizontal: 16, borderRadius: 16, backgroundColor: colors.okTint },
+  relB: { fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 18.75, color: colors.odSentText },
+  relSmall: { marginTop: 2, fontFamily: fonts.body, fontSize: 13, lineHeight: 16.9, color: colors.odSentText },
   between: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   recCard: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 22, paddingVertical: 14, paddingHorizontal: 16 },
 });
