@@ -416,3 +416,18 @@ What the final boards dropped from these tabs, and where it went. Nothing was de
 | 🟡 | Meldinger row menu: Demp varsler, Minn meg på, Sammenlign tilbud, Slett samtalen | The final row sheet (Ny-Meldinger-Valg) has four quick actions + report/block; these four are one step in, under «Flere valg». |
 | 🟡 | Meldinger «Forlat gruppen» (group chats) | Shown in the design's row sheet, but there is no «leave an event chat» call yet (you leave by answering «Kan ikke» on the arrangement). Hidden until the backend has it. |
 | 🟠 | Feriemodus end date | Needs **migration 0125** (`profiles.paused_until` + a 10-minute pg_cron job that lifts ended pauses). Until it is applied, saving a pause with an end date fails on the live backend; «Til jeg slår av» still works. |
+
+## 7. Final 2027 – Etter jobben (group G8: Bekreft jobben, Vurdering, Uteblitt, Mine avtaler, Avtalt sum, Året ditt)
+
+What the final boards dropped or changed, and where it went.
+
+| Prio | What | Where it is now / why |
+|------|------|-----------------------|
+| 🟠 | Typed «Avtalt sum» on Bekreft jobben | Needs **migration 0155** (`agreed_sum_entries` + `set_my_agreed_sum`). Until it is applied the job is still confirmed; the sum is not saved (a warning is logged) and «Avtalt sum i år» keeps using the agreed price. |
+| 🟠 | «Avlyste selv» on Uteblitt | Needs **migration 0156** (`report_helper_no_show` accepts `HELPER_CANCELLED`, counts half). Until it is applied that one reason is refused by the server with its normal message; the other three work. |
+| 🟡 | Takkekort: the free-text «Liten hilsen» field | Not on the final Ny-Fullforing sheet (cards + preview only). Old cards with a message still show it on the profile. |
+| 🟡 | Uteblitt: the inline «Kan hjelpe i dag» list with «Godta» on the reporter's case view | The final board has «Se andre tilbud»; it opens Mottatte tilbud for the oppdrag (`/tilbud?oppdrag=…`), and the «Kan i dag» list is still on Avtale (G7). |
+| 🟡 | Mine avtaler: the two-week day picker in the calendar sheet | The final sheet is «Legg til alle kommende» + «Synkroniser automatisk» (stored on the phone, adds new dated avtaler while Mine avtaler is open). Kommende is already in date order. |
+| 🟡 | Avtalt sum: the dark hero and the «Skjønner» button in «Om tallene» | Warm hero and three rows as drawn; the «Sjekk reglene hos Skatteetaten» link is kept under the rows. |
+| 🟡 | Året ditt: the white share card with a 2×2 grid and «Bare du ser dette til du deler det» | The final last page is «Takk for {år}, {navn}» with four rows on navy; «Del kortet» shares an image of those rows (text only in the web preview). |
+| 🟡 | Bottom tab bar on Mine avtaler and Avtalt sum | Not drawn here: stack pages opened from Meg, like G3's «Tilbud du har sendt». |
