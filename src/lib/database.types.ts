@@ -2206,6 +2206,7 @@ export type Database = {
           municipality: string | null
           onboarded_at: string | null
           paused: boolean
+          paused_until: string | null
           phone: string | null
           place: string | null
           portfolio: string[]
@@ -2237,6 +2238,7 @@ export type Database = {
           municipality?: string | null
           onboarded_at?: string | null
           paused?: boolean
+          paused_until?: string | null
           phone?: string | null
           place?: string | null
           portfolio?: string[]
@@ -2268,6 +2270,7 @@ export type Database = {
           municipality?: string | null
           onboarded_at?: string | null
           paused?: boolean
+          paused_until?: string | null
           phone?: string | null
           place?: string | null
           portfolio?: string[]

@@ -342,6 +342,8 @@ export type UpdateProfilePatch = {
   avatarPath?: string | null;
   maxDistanceKm?: number;
   paused?: boolean;
+  /** Feriemodus ends then (0125); null = until switched off. Ignored when `paused` is false. */
+  pausedUntil?: string | null;
   availableForJobs?: boolean;
   /** the categories I want jobs in (Oppdrag for meg, match notifications) */
   categorySlugs?: string[];

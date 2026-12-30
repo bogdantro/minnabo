@@ -383,3 +383,16 @@ Legend: 🔴 blocks real use · 🟠 design element hidden until data exists · 
 | Test account → Vipps ("Koble kontoen til Vipps" in Innstillinger, shown once Vipps is configured) | `vipps-login` `linkToken`. Not tried against Vipps (A3) |
 | Waiting list for other kommuner (under every kommune list) + count in Admin → Statistikk | 0053 `kommune_waitlist` |
 | Milestones on the profile (5/10/25/50 oppdrag fullført, Rask til å svare, Toppvurdert) | `domain/milestones.ts` |
+
+## 6. Final 2027 – Hjem, Meldinger, Meg (group G2)
+
+What the final boards dropped from these tabs, and where it went. Nothing was deleted from the code base.
+
+| Prio | What | Where it is now / why |
+|------|------|-----------------------|
+| 🟡 | Hjem greeting + weather line, area picker at the top | The area moved into Hjem › Filtre › Område (its kommune row opens the same LocationSheet). The weather now shows as the «Fint vær i helgen» rail only when the weekend forecast is known (never on web). |
+| 🟡 | Hjem saved-search chips, PhotoNudgeCard, MiniStrips (snart / siste sjanse / hjulpet før), CombineCard, MonthHeroes strip, SeasonalRow | Not on the final Hjem board. Saved searches live in Lagrede › Søk; «Månedens hjelper» is now a badge on the helper photos. The components are still in `src/components/oppdrag/HomeParts.tsx` for other screens. |
+| 🟡 | Meldinger «Ny samtale» pencil in the header | The final board has only «…»; «Ny samtale» is a row in that sheet. |
+| 🟡 | Meldinger row menu: Demp varsler, Minn meg på, Sammenlign tilbud, Slett samtalen | The final row sheet (Ny-Meldinger-Valg) has four quick actions + report/block; these four are one step in, under «Flere valg». |
+| 🟡 | Meldinger «Forlat gruppen» (group chats) | Shown in the design's row sheet, but there is no «leave an event chat» call yet (you leave by answering «Kan ikke» on the arrangement). Hidden until the backend has it. |
+| 🟠 | Feriemodus end date | Needs **migration 0125** (`profiles.paused_until` + a 10-minute pg_cron job that lifts ended pauses). Until it is applied, saving a pause with an end date fails on the live backend; «Til jeg slår av» still works. |

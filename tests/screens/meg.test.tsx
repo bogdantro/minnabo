@@ -75,3 +75,61 @@ test('Feriemodus is a switch on Meg', async () => {
   await renderWithProviders(<MegScreen />);
   expect(screen.getByLabelText('Feriemodus')).toBeTruthy();
 });
+
+// ---------------------------------------------------------------------------
+// Final 2027 (Ny-Meg, Ny-Meg-Mangler, Ny-Meg-Ferie)
+// ---------------------------------------------------------------------------
+/* eslint-disable @typescript-eslint/no-require-imports */
+const { apiClient } = require('@/api/client');
+const { profileRepository } = require('@mocks/data/profileRepository');
+/* eslint-enable @typescript-eslint/no-require-imports */
+
+afterEach(() => jest.restoreAllMocks());
+
+test('«Lagrede» counts oppføringer, innlegg, søk and hjelpere together (one source with Lagrede)', async () => {
+  jest.spyOn(apiClient, 'listSavedListingIds').mockResolvedValue(['a', 'b']);
+  jest.spyOn(apiClient, 'listSavedNoticeIds').mockResolvedValue(['n1']);
+  jest.spyOn(apiClient, 'listSavedSearches').mockResolvedValue([{ id: 's1' }, { id: 's2' }]);
+  jest.spyOn(apiClient, 'listFollowedProfileIds').mockResolvedValue(['u1']);
+  await renderWithProviders(<MegScreen />);
+  await waitFor(() => expect(screen.getByLabelText('Lagrede, 6 lagret')).toBeTruthy());
+});
+
+test('«Tilbud du har sendt» opens Tilbud du har sendt and says how many wait for an answer', async () => {
+  await renderWithProviders(<MegScreen />);
+  const row = await screen.findByTestId('row-offers-sent');
+  expect(row.props.accessibilityLabel).toMatch(/^Tilbud du har sendt, (\d+ venter på svar|Ingen ennå)$/);
+  await fireEvent.press(row);
+  expect(router.push).toHaveBeenLastCalledWith('/tilbud-sendt');
+});
+
+test('a new member sees «Ny på MinNabo» and a locked «Året ditt» that is not a button', async () => {
+  const real = apiClient.getProfile.bind(apiClient);
+  jest.spyOn(apiClient, 'getProfile').mockImplementation(async (...args: unknown[]) => ({ ...(await real(args[0] as string)), completedTasks: 0, rating: undefined }));
+  await renderWithProviders(<MegScreen />);
+  expect(await screen.findByText('Ny på MinNabo')).toBeTruthy();
+  const recap = screen.getByTestId('tile-recap');
+  expect(recap.props.accessibilityRole).toBeUndefined();
+  expect(recap.props.accessibilityLabel).toBe('Året ditt, Klar etter første jobb');
+});
+
+test('Feriemodus asks how long, then pauses until that morning', async () => {
+  const update = jest.spyOn(apiClient, 'updateProfile');
+  profileRepository.updateProfile({ paused: false });
+  await renderWithProviders(<MegScreen />);
+  await fireEvent(await screen.findByTestId('meg-vacation'), 'valueChange', true);
+  expect(await screen.findByText('Ta en pause uten å miste noe')).toBeTruthy();
+  expect(update).not.toHaveBeenCalled();
+  await fireEvent.press(screen.getByTestId('vacation-1w'));
+  expect(screen.getByText(/^Du blir synlig igjen \S+ \d+\. \S+$/)).toBeTruthy();
+  await fireEvent.press(screen.getByTestId('vacation-off'));
+  expect(screen.getByText('Du blir synlig igjen når du slår det av')).toBeTruthy();
+  await fireEvent.press(screen.getByTestId('vacation-1w'));
+  await fireEvent.press(screen.getByTestId('vacation-go'));
+  await waitFor(() => expect(update).toHaveBeenCalledWith(expect.objectContaining({ paused: true, pausedUntil: expect.any(String) })));
+  const until = new Date((update.mock.calls[0][0] as { pausedUntil: string }).pausedUntil);
+  const days = Math.round((until.getTime() - Date.now()) / 86_400_000);
+  expect(days).toBeGreaterThanOrEqual(6);
+  expect(days).toBeLessThanOrEqual(7);
+  profileRepository.updateProfile({ paused: false });
+});

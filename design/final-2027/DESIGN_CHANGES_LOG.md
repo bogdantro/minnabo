@@ -32,7 +32,7 @@ Status column: ☐ = not done in code yet. Tick it when it's built.
 |---|---|---|---|
 | ☐ | Legg ut, step «Beskriv» (`LeggUt/LeggUtWizard`, also `OfferWizard` for «Tilbyr hjelp») | Minimum length of the description | **20 → 10 characters.** Error: «Skriv minst 10 tegn. Du har {n}.» The title minimum stays at 5 («Tittelen trenger minst 5 tegn.»). The «Tittel og beskrivelse» summary row counts as complete at title ≥ 5 and description ≥ 10. |
 | ☐ | Prosjekter → «Start et prosjekt» (`felles/Projects`) | Minimum length of the project description | **20 → 10 characters.** Error: «Skriv en tittel og minst 10 tegn.» |
-| ☐ | Hjem → Filtre sheet (`Search`/filters) | «Nullstill» button | **Disabled (dimmed)** when every filter is already at its default. Before, it looked active but did nothing. |
+| ☑ | Hjem → Filtre sheet (`Search`/filters) | «Nullstill» button | **Disabled (dimmed)** when every filter is already at its default. Before, it looked active but did nothing. (src/components/oppdrag/HomeSheets.tsx (HomeFilterSheet), tests/screens/oppdrag.test.tsx) |
 | ☐ | Legg ut wizard (all steps) | Validation on «Neste» | When a step has errors, **scroll to and focus the first field with an error**. |
 | ☐ | Legg ut, step «Når» | Date chips | The list **starts at today** (no past days). |
 
@@ -53,7 +53,7 @@ Status column: ☐ = not done in code yet. Tick it when it's built.
 | | |
 |---|---|
 | ☐ | A list of offers the adult has sent on other people's oppdrag. Filters: Alle · Venter · Godtatt · Avsluttet (with counts). Each row shows the title, the owner, the price, a status pill, the offer message, and actions: **Chat**, **Trekk tilbudet** (with a confirm sheet «Trekke tilbudet? Du kan ikke angre …»), or **Se avtalen** when the offer was accepted. Info button «Slik fungerer tilbud». |
-| ☐ | Entry points: a row on **Meg** under the four tiles («Tilbud du har sendt», sub-line «{n} venter på svar», or «Ingen ennå» when empty), and the link in the «Offer sent» banner on Oppdrag. Youth keep their own `UngMineTilbud`. |
+| ☑ | Entry points: a row on **Meg** under the four tiles («Tilbud du har sendt», sub-line «{n} venter på svar», or «Ingen ennå» when empty), and the link in the «Offer sent» banner on Oppdrag. Youth keep their own `UngMineTilbud`. (Meg row → /tilbud-sendt: src/screens/MegScreen.tsx (the Oppdrag banner link is G3)) |
 
 ### Other screens
 | | Where | Change |
@@ -76,12 +76,12 @@ Status column: ☐ = not done in code yet. Tick it when it's built.
 | | Where | Change |
 |---|---|---|
 | ☑ | Buttons, pills, chips, tabs (all screens) | **Never wrap onto two lines.** On small phones (360 pt) side-by-side buttons such as «Send melding» / «Legg til fast» (Profil) and «Skriv oppslag» / «Medlem» (Nabolag) stay on one line. ☑ (component) never wrap: `src/components/ui/Button.tsx`, `Pill.tsx`, `Chip.tsx`, `Segmented.tsx` (numberOfLines 1, adjustsFontSizeToFit on buttons); side-by-side screen buttons are the screen groups' |
-| ☐ | Meldinger list | The message preview is **one line with «…»** (`numberOfLines={1}`). |
+| ☑ | Meldinger list | The message preview is **one line with «…»** (`numberOfLines={1}`). (src/components/inbox/MessageRow.tsx) |
 | ☐ | Fellesskap header «Nordre Ål nabolag · 142 naboer» | One line; on narrow phones it ends with «…» before the chevron (it wrapped into a centred two-line block). The same pin icon as Oppslagstavla's switcher (that one used a different pin). |
 | ☐ | Rediger profil → Område, Legg ut → Velg område | The list shows **all areas** at once (it was a small scroll box that cut off after 7, so Follebu and Segalstad bru were easy to miss). |
 | ☐ | Rediger profil, «Lagret» state of the save button | Text colour = mute `#61667A` (was too pale to read). |
 | ☐ | Kart, water/place labels | Colour `#46647A` (was below 4.5 : 1 contrast). |
-| ☐ | Meg for a new user (no completed jobs) | «Året ditt» is a **neutral, locked tile** (not the dark highlight, not tappable) with «Klar etter første jobb». It opens once the first job is completed. |
+| ☑ | Meg for a new user (no completed jobs) | «Året ditt» is a **neutral, locked tile** (not the dark highlight, not tappable) with «Klar etter første jobb». It opens once the first job is completed. (src/screens/MegScreen.tsx (MegTile locked), tests/screens/meg.test.tsx) |
 | ☐ | Plurals | «1 kommentar» / «{n} kommentarer» (Fellesskap, Oppslagstavla). Avtalt sum: «1 fullført jobb» / «{n} fullførte jobber», «1 oppdragsgiver» / «{n} oppdragsgivere». |
 
 ### Official logos, badges and the Vipps button — round 14
@@ -111,12 +111,12 @@ Every tab, filter chip and segment on every screen was tapped and checked.
 
 | | Where | Change |
 |---|---|---|
-| ☐ | Hjem, category filter (e.g. «Snømåking») | If «Haster nå» has matches but «Nye i nærheten» has none, don't show the big «Ingen … akkurat nå» empty state (it contradicted the card right above). Show a compact note instead: «Flere oppdrag i nærheten ligger i andre kategorier.» + «Alle kategorier». Sub-line: «Ingen andre akkurat nå». The big empty state is only for when the category has nothing at all. |
-| ☐ | Hjem, empty-state button | «Vis alle» → **«Alle kategorier»** (it sat next to the header link «Se alle», which opens a different screen). |
+| ☑ | Hjem, category filter (e.g. «Snømåking») | If «Haster nå» has matches but «Nye i nærheten» has none, don't show the big «Ingen … akkurat nå» empty state (it contradicted the card right above). Show a compact note instead: «Flere oppdrag i nærheten ligger i andre kategorier.» + «Alle kategorier». Sub-line: «Ingen andre akkurat nå». The big empty state is only for when the category has nothing at all. (src/screens/OppdragScreen.tsx, src/components/oppdrag/Home27.tsx (NoneNote)) |
+| ☑ | Hjem, empty-state button | «Vis alle» → **«Alle kategorier»** (it sat next to the header link «Se alle», which opens a different screen). (src/screens/OppdragScreen.tsx) |
 | ☐ | Søk i Fellesskap, no hits in one tab | «Ingen treff på «{søk}» i {fane}» (the search word was missing). |
 | ☐ | Prosjekter → Avsluttet | A finished project shows a **«Ferdig» badge**, not a «Støtt» button. In its detail sheet: «Prosjektet er ferdig. Takk til alle {n} som støttet!» instead of the support button. |
 | ☐ | Mine avtaler tabs | «Fullført» shows its count too («Fullført 3»), like every other tab row. |
-| ☐ | Meldinger → «Uleste» | The MinNabo official row shows only under «Alle». Under «Uleste» it made 4 rows while the chip said 3. Rule: a filter shows exactly the items its number counts. |
+| ☑ | Meldinger → «Uleste» | The MinNabo official row shows only under «Alle». Under «Uleste» it made 4 rows while the chip said 3. Rule: a filter shows exactly the items its number counts. (src/screens/InnboksScreen.tsx, tests/screens/meldingerFinal.test.tsx) |
 
 ### One source of truth for people and items (data in the design was inconsistent)
 | | Entity | Values to use everywhere |
@@ -126,7 +126,7 @@ Every tab, filter chip and segment on every screen was tapped and checked.
 | ☐ | Sander Berg (helper) | «Hjelp med PC og mobil» · Sentrum · 5,0 ★ · 12 jobber. Hjem and Lagrede called this helper «Magnus R.» with Sander's photo. |
 | ☐ | Nora Sand (helper) | 4,7 ★ · 21 jobber · Vingrom · «Hundelufting og kattepass» (Lagrede said 4,8 · Søre Ål). |
 | ☐ | Trailer «Tilhenger 750 kg» | Owner **Arne Bakken, Nordre Ål**, on Fellesskap, Oppslagstavla, Utlån and Lagrede (Oppslagstavla said Ola Bakken, Utlån said Kari). |
-| ☐ | In code | Helper cards, lists, map, saved, chat headers and profiles all read the same user record; never store name/rating/job count per screen. |
+| ☐ | In code | Helper cards, lists, map, saved, chat headers and profiles all read the same user record; never store name/rating/job count per screen. (G2: Hjem helper cards/rows read useProfile (src/components/oppdrag/Home27.tsx)) |
 
 ### Larger text (iOS Dynamic Type / Android font scale) — round 12
 Tested with all text at 130 %. The app must follow the phone's text size **and** the in-app «Tekststørrelse» setting.
@@ -137,7 +137,7 @@ Tested with all text at 130 %. The app must follow the phone's text size **and**
 | ☑ | Lagrede tabs | When the four tabs don't fit (large text or a narrow phone), the tab row **scrolls sideways**; the cut-off tab at the edge shows there is more. ☑ (component) `Tabs scrollable` in `src/components/ui/Segmented.tsx` |
 | ☑ | Hjem «Trenger hjelp / Tilbyr hjelp» toggle | Labels **never wrap**. Cap the label at `maxFontSizeMultiplier={1.2}` so both fit. ☑ (component) `Segmented` caps labels at 1.2 in `src/components/ui/Segmented.tsx` |
 | ☑ | Caps for fixed UI chrome | `maxFontSizeMultiplier`: tab bar labels 1.2, segmented toggles 1.2, small badges/pills on photos 1.2, the big «Året ditt» numbers 1.2. Body text, titles, list rows and buttons are **not** capped. ☑ (component) tab bar `src/components/BottomNav.tsx`, `Segmented.tsx`, `Pill onPhoto` in `Pill.tsx`; «Året ditt» numbers are the Meg group's |
-| ☐ | Hjem «Månedens hjelper» badge on helper photos | Never wider than the card; ends in «…» if it ever must. |
+| ☑ | Hjem «Månedens hjelper» badge on helper photos | Never wider than the card; ends in «…» if it ever must. (src/components/oppdrag/Home27.tsx (HelperCard)) |
 | ☑ | Value rows (Partner «Adresse», Tjenestedetaljer prices, Jobbdag) | The value on the right may wrap onto two lines (right-aligned) instead of running off the screen; the label on the left never shrinks. ☑ (component) `KeyValueRow` in `src/components/ui/List.tsx` (value wraps right-aligned, label never shrinks) |
 | ☑ | Innstillinger → Tekststørrelse | The row icon is a **«T» text icon** (it was the pencil, which means «edit» everywhere else). ☑ (component) `type` glyph + `theme.meaningIcons.textSize` in `src/theme/theme.ts`, `icons2027.ts`, `iconMap.ts` |
 
@@ -205,8 +205,8 @@ button), **or** carries out the action at once and shows a toast with **«Angre�
 |---|---|---|
 | ☑ | All search fields (Hjem, Søk i Fellesskap, Meldinger, Hjelp) | Grey filled field with full radius. While focused: 1.5 pt ink outline. **One** clear button: a thin ✕ (14 pt icon, 32 pt hit area, label «Tøm søket») that appears when there is text. **No system clear button**: RN `clearButtonMode="never"` on iOS; nothing extra on Android. (In the design, the browser added its own blue ✕ next to ours, so two ✕ showed.) ☑ (component) `src/components/ui/SearchField.tsx` (grey, full radius, 1.5 ink focus ring, one ✕ «Tøm søket» 14/32, `clearButtonMode="never"`) |
 | ☐ | Hjelp search | Now has the same «Tøm søket» ✕. The «Søkeresultat» label is hidden when there are no hits. |
-| ☐ | No results, all searches | Title **«Ingen treff på «{søk}»»** everywhere (Hjelp said «Fant ikke noe svar», Meldinger «Ingen treff»). Keep each screen's own help line and button. |
-| ☐ | Meldinger search | The line «0 treff for «…»» is not shown when there are no hits (it repeated the empty state). With hits: «{n} treff for «{søk}»». |
+| ☐ | No results, all searches | Title **«Ingen treff på «{søk}»»** everywhere (Hjelp said «Fant ikke noe svar», Meldinger «Ingen treff»). Keep each screen's own help line and button. (G2: Hjem search (src/screens/HomeSearchScreen.tsx) and Meldinger (src/screens/InnboksScreen.tsx) done) |
+| ☑ | Meldinger search | The line «0 treff for «…»» is not shown when there are no hits (it repeated the empty state). With hits: «{n} treff for «{søk}»». (src/screens/InnboksScreen.tsx, tests/screens/meldingerFinal.test.tsx) |
 
 ### Accessibility: one screen title per screen
 | | Where | Rule |
@@ -214,7 +214,7 @@ button), **or** carries out the action at once and shows a toast with **«Angre�
 | ☑ | Every screen | Exactly **one** element has `accessibilityRole="header"` as the screen title. Where there is a top bar title, that is the header. Big titles in the content below it (Avtale «Jonas hjelper deg …», Jobbdag «Jonas er på vei», Tilbud «ca. 450 kr», Bekreft jobben, Gi vurdering) are secondary headings. ☑ (component) `SectionHeader` and `StateView` titles are no longer headers; `SubHeader titleIsHeader` (`SectionHeader.tsx`, `States.tsx`, `Layout.tsx`); per-screen checks are the screen groups' |
 | ☐ | Profil | The empty top bar title is not a header. The name («Jonas Lie») is the screen header. |
 | ☐ | Chat, event chat, MinNabo chat, Året ditt | The name in the header bar is the screen header. |
-| ☐ | Hjem, Kart, Søk i Fellesskap | These have no visible title, so give the screen a hidden header label: «Hjem», «Kart», «Søk i Fellesskap». |
+| ☐ | Hjem, Kart, Søk i Fellesskap | These have no visible title, so give the screen a hidden header label: «Hjem», «Kart», «Søk i Fellesskap». (G2: Hjem done (src/screens/OppdragScreen.tsx)) |
 | ☐ | Section headings | Sections directly under the screen title are level 2 (Vurdering «Hva var bra?», Uteblitt «Hva skjedde?», Vilkår sections, Prosjekter and Oppslagstavla card titles, Søk-sections). |
 
 ### Navigation: back targets (for a deep link with no history)
@@ -230,13 +230,13 @@ These numbers didn't match between screens in the design. In code, each one must
 
 | | Number | Shown on | Rule |
 |---|---|---|---|
-| ☐ | Saved items | Meg «Lagrede» tile, Lagrede tabs | Meg = **total** of Oppføringer + **Innlegg** + Søk + Hjelpere (design: 6 + 3 + 3 + 3 = «15 lagret»). |
-| ☐ | My listings | Meg «Mine oppføringer» tile | The sub-line = number of **active** listings («7 aktive»). The red «{n} nye» pill = **new offers**. Don't show the same number twice. |
+| ☑ | Saved items | Meg «Lagrede» tile, Lagrede tabs | Meg = **total** of Oppføringer + **Innlegg** + Søk + Hjelpere (design: 6 + 3 + 3 + 3 = «15 lagret»). (src/screens/MegScreen.tsx, tests/screens/meg.test.tsx) |
+| ☑ | My listings | Meg «Mine oppføringer» tile | The sub-line = number of **active** listings («7 aktive»). The red «{n} nye» pill = **new offers**. Don't show the same number twice. (src/screens/MegScreen.tsx) |
 | ☐ | Unread notifications | Enkel visning «Varsler» badge, Varsler «Uleste · n», bell dot | The same unread count everywhere. |
-| ☐ | Unread conversations | Meldinger tab badge, «Uleste» chip, Enkel visning «Meldinger» | The same count (threads, not messages). The design's tab badge was a fixed «3», also for a new user with 1 unread. |
+| ☑ | Unread conversations | Meldinger tab badge, «Uleste» chip, Enkel visning «Meldinger» | The same count (threads, not messages). The design's tab badge was a fixed «3», also for a new user with 1 unread. (src/api/queries.ts (useUnreadConversationCount), src/screens/InnboksScreen.tsx, src/components/PushBridge.tsx) |
 | ☐ | Members of a neighbourhood | Fellesskap header, Nabolag, Nabolagsinfo, «Bytt nabolag» sheet | The same count. |
-| ☐ | A user's rating, review count, job count | Profile, offer cards, Sammenlign, chat header, Hjem helper cards | The same values everywhere. «Vurderinger» = number of reviews. «jobber» = completed jobs. |
-| ☐ | «Medlem siden» | Meg, Profil | = account creation year. It must not be later than the Vipps verification date. |
+| ☐ | A user's rating, review count, job count | Profile, offer cards, Sammenlign, chat header, Hjem helper cards | The same values everywhere. «Vurderinger» = number of reviews. «jobber» = completed jobs. (G2: Hjem helper cards done (src/components/oppdrag/Home27.tsx)) |
+| ☑ | «Medlem siden» | Meg, Profil | = account creation year. It must not be later than the Vipps verification date. (src/screens/MegScreen.tsx (memberSinceDate year)) |
 | ☐ | Trusted contacts | Trygghetssenter, Trygg tur, Avtale «Del trygt» | One list. |
 
 ## 4. Copy standards (use everywhere)
@@ -265,7 +265,7 @@ These numbers didn't match between screens in the design. In code, each one must
 | ☑ | **Text wrapping:** no single word alone on the last line. Headings use balanced wrapping. Short descriptions and sub-lines use balanced wrapping. Paragraphs use «pretty» wrapping. In React Native, use `textBreakStrategy="balanced"` on Android and check iOS by eye. This only changes *where* lines break: it must never make a one-line element (button, pill, chip, tab, preview) wrap. ☑ (component) `textBreakStrategy="balanced"` on StateView, SectionHeader and Sheet titles (`States.tsx`, `SectionHeader.tsx`, `Sheet.tsx`); screen text is the screen groups' |
 | ☑ | **Tap targets:** at least 44 × 44 pt for every tappable element. Small text links and icon buttons («Se alle», «Les mer», «Endre», «Logg ut», ⋯, heart, location switchers, voice-message speed) get an invisible hit area (`hitSlop`) and don't grow visually. ☑ (component) `hitSlopFor()` / `MIN_TOUCH` in `src/theme/theme.ts`, used by `Button` sm/text, `IconButton`, `SearchField` ✕, `SectionHeader`, `OfflineBanner` |
 | ☐ | **Section labels** (small caps labels like «TIL FELLESSKAP») line up with the left edge of the content below them. They must never add their own side margin inside an already padded block. |
-| ☐ | **Tiles** (Meg, Hjem «For deg», Legg ut categories): icon at the top, text at the bottom, the same top and bottom padding. |
+| ☐ | **Tiles** (Meg, Hjem «For deg», Legg ut categories): icon at the top, text at the bottom, the same top and bottom padding. (G2: Meg tiles and Hjem «For deg» done (src/screens/MegScreen.tsx, src/components/oppdrag/Home27.tsx)) |
 | ☐ | **Cards with a list inside:** the last row has no bottom padding, so the card's top and bottom margins are equal. |
 | ☐ | **Legg ut «Til Fellesskap»:** a 2 × 2 grid of row tiles (icon + label). Before, it was 4 small tiles, and «Arrangement» wrapped. |
 | ☑ | **One icon per meaning** (same icon for the same thing on adult and youth screens): saved listings = heart · saved posts = bookmark · Trygge kontakter = people (`users`, was a heart on Meg) · Utlån = two arrows (`repeat`, youth screens used a key) · «Merk alle som lest» = double tick (`checks`, Meldinger used a single tick) · «Velg samtaler» = checklist (`list`). ☑ (component) `theme.meaningIcons` in `src/theme/theme.ts` |

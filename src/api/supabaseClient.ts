@@ -1116,6 +1116,7 @@ export class SupabaseApiClient extends SupabaseOppdrag implements ApiClient {
     if (patch.avatarPath !== undefined) row.avatar_path = patch.avatarPath;
     if (patch.maxDistanceKm !== undefined) row.max_distance_km = patch.maxDistanceKm;
     if (patch.paused !== undefined) row.paused = patch.paused;
+    if (patch.pausedUntil !== undefined) row.paused_until = patch.pausedUntil;
     if (patch.availableForJobs !== undefined) row.available_for_jobs = patch.availableForJobs;
     if (patch.categorySlugs !== undefined) row.category_slugs = patch.categorySlugs;
     if (patch.languages !== undefined) row.languages = patch.languages;
