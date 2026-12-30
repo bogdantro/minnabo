@@ -40,7 +40,7 @@ Migrations: each group has its own number range (below) so files never clash. Th
 | G13 Trygghet + Innstillinger | Ny-Sikkerhet, Ny-Rapporter, Ny-TryggeKontakter, Ny-Blokkerte, Ny-Personvern, Ny-Verifisering, Ny-Innstillinger, Ny-Varslinger, Ny-Vilkar, Ny-SlettKonto, Ny-Hjelp, Ny-Bedrift (+Venter, Godkjent, Avvist) | Sikkerhet, Rapporter, TrustedContacts, BlockedList, Personvern, Verifiseringssenter, Settings, NotificationPrefs, Vilkar, DeleteAccount, Help, BedriftRegistrering | nbXTrygg | 0180–0184 |
 | G14 Ungdom | Ny-Ungdomskonto, Ny-UngHjem, Ny-UngMineTilbud, Ny-UngProfil, Ny-Foresatt | YouthAccountScreen, youth/*, GuardianScreen | nbXUng | 0185–0189 |
 
-Running: G1 wt-a · G2 wt-b · G3 wt-c · G4 wt-d (branches grp-G1..G4).
+Running: G1 wt-a · G2 wt-b · G3 wt-c · G5 wt-d (branches grp-G1..G4).
 
 ## Screen checklist (ticked when merged, typecheck + lint + tests green)
 
@@ -51,7 +51,7 @@ Running: G1 wt-a · G2 wt-b · G3 wt-c · G4 wt-d (branches grp-G1..G4).
 G1 ☐ Main ☐ LoggInn (5 states) ☐ Oppsett ☐ Suspendert
 G2 ☐ Hjem (4) ☐ Meldinger (3) ☐ Meg (3) ☐ tab bar
 G3 ☐ Oppdrag (10 states) ☐ TjenesteDetaljer ☐ MineTilbud
-G4 ☐ Fellesskap (5) ☐ Arrangement
+G4 ☑ Fellesskap (5) ☑ Arrangement (merged; migration 0135 passes)
 G5 ☐ SeAlle ☐ Kart ☐ Varsler ☐ ForMeg ☐ Enkel
 G6 ☐ StartSamtale ☐ Profil ☐ Partner ☐ Partnere
 G7 ☐ MottatteTilbud ☐ TilbudDetaljer ☐ Sammenlign ☐ Avtale ☐ Jobbdag (2)
