@@ -7,9 +7,8 @@ import { haptics } from '@/lib/haptics';
 import { toast } from '@/lib/toast';
 import nb from '@/i18n/nb';
 import { colors, radius, shadow, text } from '@/theme/theme';
-import { Button, Chip, Icon, Input, Sheet, type IconKey } from '@/components/ui';
+import { Button, Chip, Icon, Sheet, type IconKey } from '@/components/ui';
 
-const MESSAGE_MAX = 200;
 /** On the profile: the newest, the rest is a number. */
 const SHOWN = 3;
 
@@ -22,13 +21,20 @@ const CARDS: { id: ThankCardKind; icon: IconKey; bg: string; fg: string }[] = [
 ];
 const cardOf = (k: ThankCardKind) => CARDS.find((c) => c.id === k) ?? CARDS[0];
 
-/** «Send takkekort» after a finished job (Fullforing.dc.html): pick a card, add a line, send. */
+/** The order of the chips on «Send takkekort» (Ny-Fullforing `.ff-card`); «Reddet dagen» is picked to start with. */
+const SHEET_ORDER: ThankCardKind[] = ['SAVED', 'PRECISE', 'TIDY', 'STRONG', 'KIND'];
+
+/**
+ * «Send takkekort» after a finished job (design/final-2027 Ny-Fullforing): pick a card, see it, send.
+ * Information sheet, so it keeps its ✕. `fromFirst` signs the preview («Takk fra Mari for hjelpen»).
+ */
 export function ThankCardSheet({
   visible,
   onClose,
   proposalId,
   toProfileId,
   first,
+  fromFirst,
   onSent,
 }: {
   visible: boolean;
@@ -36,17 +42,17 @@ export function ThankCardSheet({
   proposalId: string;
   toProfileId: string;
   first: string;
+  fromFirst?: string;
   onSent: () => void;
 }) {
   const send = useSendThankCard(toProfileId);
-  const [pick, setPick] = useState<ThankCardKind | null>(null);
-  const [message, setMessage] = useState('');
-  const t = nb.etter.ff;
+  const [pick, setPick] = useState<ThankCardKind>('SAVED');
+  const t = nb.xEtter.ff;
 
   const submit = () => {
-    if (!pick || send.isPending) return;
+    if (send.isPending) return;
     send.mutate(
-      { proposalId, card: pick, message: message.trim() || undefined },
+      { proposalId, card: pick },
       {
         onSuccess: () => {
           haptics.success();
@@ -57,32 +63,27 @@ export function ThankCardSheet({
     );
   };
   return (
-    <Sheet visible={visible} onClose={() => !send.isPending && onClose()} title={t.thanksTitle(first)} subtitle={t.thanksHint}>
+    <Sheet visible={visible} onClose={() => !send.isPending && onClose()} title={t.cardTitle} subtitle={t.cardSub(first)}>
       <View style={styles.chips} accessibilityRole="radiogroup" accessibilityLabel={t.cardsLabel}>
-        {CARDS.map((c) => (
+        {SHEET_ORDER.map((id) => (
           <Chip
-            key={c.id}
-            label={nb.thanks.cards[c.id]}
-            selected={pick === c.id}
+            key={id}
+            label={nb.thanks.cards[id]}
+            selected={pick === id}
+            role="radio"
             onPress={() => {
               haptics.select();
-              setPick(c.id);
+              setPick(id);
             }}
           />
         ))}
       </View>
-      <Input
-        value={message}
-        onChangeText={(v) => setMessage(v.slice(0, MESSAGE_MAX))}
-        placeholder={t.msgPh}
-        multiline
-        maxLength={MESSAGE_MAX}
-        accessibilityLabel={t.msgLabel}
-        containerStyle={styles.msgBox}
-        style={styles.msgInput}
-      />
-      {/* looks off until a card is picked, but stays tappable like every 2027 main button */}
-      <Button label={t.send} inactive={!pick} loading={send.isPending} loadingLabel={t.sending} onPress={submit} style={styles.sendBtn} />
+      {/* `.ff-prev` – the card as Jonas will see it */}
+      <View style={styles.preview}>
+        <Text style={[text.ffCardTitle, styles.center]}>{nb.thanks.cards[pick]}</Text>
+        <Text style={[text.ffCardSub, styles.center, styles.mt6]}>{t.cardFrom(fromFirst ?? '')}</Text>
+      </View>
+      <Button label={t.send} loading={send.isPending} loadingLabel={t.sending} onPress={submit} style={styles.sendBtn} />
     </Sheet>
   );
 }
@@ -125,9 +126,10 @@ const styles = StyleSheet.create({
   box: { backgroundColor: colors.surface, borderRadius: radius.card, padding: 16, gap: 10 },
   title: { fontSize: 15.5 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  msgBox: { marginTop: 16 },
-  msgInput: { minHeight: 92 },
-  sendBtn: { marginTop: 18 },
+  preview: { marginTop: 14, padding: 20, borderRadius: radius.card, backgroundColor: colors.ink },
+  center: { textAlign: 'center' },
+  mt6: { marginTop: 6 },
+  sendBtn: { marginTop: 16 },
   row: { flexDirection: 'row', gap: 12, alignItems: 'flex-start' },
   rowIcon: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },
   msg: { marginVertical: 2 },

@@ -1047,6 +1047,8 @@ export class SupabaseApiClient extends SupabaseOppdrag implements ApiClient {
           role: r.proposals.from_profile_id === me ? ('HELPER' as const) : ('CLIENT' as const),
           cancelled: r.proposals.status === 'CANCELLED' || !!a.cancelledAt,
           myRating: (r.reviews ?? []).find((x) => x.from_profile_id === me)?.rating,
+          helperConfirmedAt: a.helperConfirmedAt,
+          helperStatus: a.helperStatus,
         };
       })
       .sort((x, y) => Date.parse(y.agreedAt) - Date.parse(x.agreedAt));
@@ -1325,13 +1327,14 @@ export class SupabaseApiClient extends SupabaseOppdrag implements ApiClient {
   async getYearRecap(year: number): Promise<YearRecap> {
     const { data, error } = await supabase.rpc('my_year_recap', { p_year: year });
     if (error) fail(error);
-    const r = (data ?? {}) as Partial<YearRecap> & { topCategory?: string | null; stars?: number | null };
+    const r = (data ?? {}) as Partial<YearRecap> & { topCategory?: string | null; topCategoryJobs?: number | null; stars?: number | null };
     return {
       year,
       helped: r.helped ?? 0,
       gotHelp: r.gotHelp ?? 0,
       neighbours: r.neighbours ?? 0,
       topCategory: r.topCategory ?? undefined,
+      topCategoryJobs: r.topCategoryJobs == null ? undefined : Number(r.topCategoryJobs),
       thanks: r.thanks ?? 0,
       stars: r.stars == null ? undefined : Number(r.stars),
     };
@@ -1341,7 +1344,16 @@ export class SupabaseApiClient extends SupabaseOppdrag implements ApiClient {
     const { data, error } = await supabase.rpc('my_agreed_sum', { p_year: year });
     if (error) fail(error);
     const r = (data ?? {}) as Partial<AgreedSum>;
-    return { year, totalMinor: Number(r.totalMinor ?? 0), jobs: Number(r.jobs ?? 0), people: r.people ?? [] };
+    return {
+      year,
+      totalMinor: Number(r.totalMinor ?? 0),
+      jobs: Number(r.jobs ?? 0),
+      people: (r.people ?? []).map((p) => ({
+        ...p,
+        minor: Number(p.minor),
+        items: p.items?.map((i) => ({ title: i.title, count: Number(i.count), minor: Number(i.minor) })),
+      })),
+    };
   }
 
   async getMyPoliceCertificate(): Promise<PoliceCertificate> {
@@ -1366,6 +1378,17 @@ export class SupabaseApiClient extends SupabaseOppdrag implements ApiClient {
     return !error && !!data;
   }
 
+  async getMyAgreedSum(agreementProposalId: string): Promise<number | null> {
+    const { data, error } = await supabase
+      .from('agreed_sum_entries')
+      .select('amount_minor')
+      .eq('proposal_id', agreementProposalId)
+      .maybeSingle();
+    // before 0155 is pushed the table is missing: no sum typed in yet
+    if (error || !data) return null;
+    return Number((data as { amount_minor: number }).amount_minor);
+  }
+
   async getCompletion(agreementProposalId: string): Promise<CompletionConfirmation[]> {
     const { data, error } = await supabase
       .from('completion_confirmations')
@@ -1384,11 +1407,17 @@ export class SupabaseApiClient extends SupabaseOppdrag implements ApiClient {
   async confirmCompletion(
     agreementProposalId: string,
     _byProfileId: string,
+    agreedSumMinor?: number | null,
   ): Promise<CompletionConfirmation[]> {
     const { data, error } = await supabase.rpc('confirm_completion', {
       p_agreement_proposal_id: agreementProposalId,
     });
     if (error) fail(error);
+    if (agreedSumMinor !== undefined) {
+      const saved = await supabase.rpc('set_my_agreed_sum', { p_proposal_id: agreementProposalId, p_amount_minor: agreedSumMinor });
+      // the job is confirmed either way; the sum is only for my own overview (and 0155 may not be pushed yet)
+      if (saved.error) console.warn('Could not save the agreed sum', saved.error.message);
+    }
     return (data as { agreement_proposal_id: string; by_profile_id: string; confirmed_at: string }[]).map(
       (r) => ({
         agreementProposalId: r.agreement_proposal_id,
@@ -1431,7 +1460,7 @@ export class SupabaseApiClient extends SupabaseOppdrag implements ApiClient {
 
   // --- no-show rescue (0074) ---
 
-  async reportHelperNoShow(proposalId: string, reason: Exclude<NoShowReason, 'HELPER_CANCELLED'>, makeUrgent: boolean): Promise<RescueResult> {
+  async reportHelperNoShow(proposalId: string, reason: NoShowReason, makeUrgent: boolean): Promise<RescueResult> {
     const { data, error } = await supabase.rpc('report_helper_no_show', {
       p_proposal_id: proposalId,
       p_reason: reason,

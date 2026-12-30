@@ -323,7 +323,7 @@ function useRefreshAgreement(proposalId: string) {
 export function useReportHelperNoShow(proposalId: string) {
   const refresh = useRefreshAgreement(proposalId);
   return useMutation({
-    mutationFn: (v: { reason: Exclude<NoShowReason, 'HELPER_CANCELLED'>; makeUrgent: boolean }) =>
+    mutationFn: (v: { reason: NoShowReason; makeUrgent: boolean }) =>
       apiClient.reportHelperNoShow(proposalId, v.reason, v.makeUrgent),
     onSuccess: refresh,
   });
@@ -941,13 +941,25 @@ export function useCompletion(agreementProposalId: string) {
   });
 }
 
+/** The «Avtalt sum» I typed in on «Bekreft jobben» (0155), in øre. */
+export function useMyAgreedSum(agreementProposalId: string) {
+  return useQuery({
+    queryKey: ['my-agreed-sum', agreementProposalId],
+    queryFn: () => apiClient.getMyAgreedSum(agreementProposalId),
+    enabled: !!agreementProposalId,
+  });
+}
+
 export function useConfirmCompletion(agreementProposalId: string) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (byProfileId: string) =>
-      apiClient.confirmCompletion(agreementProposalId, byProfileId),
+    mutationFn: (v: { byProfileId: string; agreedSumMinor?: number | null }) =>
+      apiClient.confirmCompletion(agreementProposalId, v.byProfileId, v.agreedSumMinor),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: profileKeys.completion(agreementProposalId) });
+      void qc.invalidateQueries({ queryKey: ['my-agreed-sum', agreementProposalId] });
+      void qc.invalidateQueries({ queryKey: ['agreedSum'] });
+      void qc.invalidateQueries({ queryKey: ['my-agreements'] });
       // the second confirmation makes a review due
       void qc.invalidateQueries({ queryKey: profileKeys.pendingReviews });
     },

@@ -150,6 +150,8 @@ export const extras = {
   thankTo: null as string | null,
   recap: null as YearRecap | null,
   agreedSum: null as AgreedSum | null,
+  /** «Avtalt sum» typed in on Bekreft jobben, per avtale (0155) */
+  agreedSums: {} as Record<string, number | null>,
   police: { status: 'NONE' } as PoliceCertificate,
   // 0101
   visits: {} as Record<string, string[]>,
@@ -198,6 +200,7 @@ export const extras = {
     this.thankTo = null;
     this.recap = null;
     this.agreedSum = null;
+    this.agreedSums = {};
     this.police = { status: 'NONE' };
     this.categories = null;
     this.claimedReports = {};
@@ -516,7 +519,8 @@ export class MockApiClient extends MockOppdrag implements ApiClient {
 
   async getAgreedSum(year: number): Promise<AgreedSum> {
     await delay(20);
-    return extras.agreedSum ?? { year, totalMinor: 0, jobs: 0, people: [] };
+    // one year per call, like my_agreed_sum
+    return extras.agreedSum?.year === year ? extras.agreedSum : { year, totalMinor: 0, jobs: 0, people: [] };
   }
 
   async getMyPoliceCertificate(): Promise<PoliceCertificate> {
@@ -644,17 +648,17 @@ export class MockApiClient extends MockOppdrag implements ApiClient {
     return true;
   }
 
-  async reportHelperNoShow(proposalId: string, reason: Exclude<NoShowReason, 'HELPER_CANCELLED'>, makeUrgent: boolean): Promise<RescueResult> {
+  async reportHelperNoShow(proposalId: string, reason: NoShowReason, makeUrgent: boolean): Promise<RescueResult> {
     await delay(150);
     const p = chatRepository.getProposal(proposalId);
     const a = chatRepository.getAgreement(proposalId);
     if (!p || p.toProfileId !== profileRepository.currentUserId) throw new UserError('Bare den som la ut oppdraget kan melde fra om dette.');
     if (p.status !== 'ACCEPTED' || !a || a.cancelledAt) throw new UserError('Avtalen er ikke aktiv lenger.');
     if (!noShowWindowOpen(a)) throw new UserError('Du kan melde fra fra morgenen på jobbdagen.');
-    const label = { NO_SHOW: 'Hjelperen kom ikke', NO_REPLY: 'Hjelperen svarte ikke', LATE: 'Hjelperen kom for sent' }[reason];
+    const label = { NO_SHOW: 'Hjelperen kom ikke', NO_REPLY: 'Hjelperen svarte ikke', LATE: 'Hjelperen kom for sent', HELPER_CANCELLED: 'Hjelperen avlyste nær jobben' }[reason];
     const id = 'ns-' + Date.now();
     noShowStore.add({
-      id, proposalId, reason, status: 'PENDING', weight: reason === 'LATE' ? 0.5 : 1,
+      id, proposalId, reason, status: 'PENDING', weight: reason === 'LATE' || reason === 'HELPER_CANCELLED' ? 0.5 : 1,
       countsAt: new Date(Date.now() + 48 * 3_600_000).toISOString(), createdAt: new Date().toISOString(),
       reporterName: profileRepository.getProfile(profileRepository.currentUserId)?.displayName.split(' ')[0] ?? '',
       reportedName: profileRepository.getProfile(p.fromProfileId)?.displayName.split(' ')[0] ?? '',
@@ -1027,9 +1031,17 @@ export class MockApiClient extends MockOppdrag implements ApiClient {
   async confirmCompletion(
     agreementProposalId: string,
     byProfileId: string,
+    agreedSumMinor?: number | null,
   ): Promise<CompletionConfirmation[]> {
     await delay(150);
-    return profileRepository.confirmCompletion(agreementProposalId, byProfileId);
+    const done = profileRepository.confirmCompletion(agreementProposalId, byProfileId);
+    if (agreedSumMinor !== undefined) extras.agreedSums[agreementProposalId] = agreedSumMinor;
+    return done;
+  }
+
+  async getMyAgreedSum(agreementProposalId: string): Promise<number | null> {
+    await delay(20);
+    return extras.agreedSums[agreementProposalId] ?? null;
   }
 
   async submitReview(input: SubmitReviewInput): Promise<Review> {

@@ -4,6 +4,7 @@
  * Everything you do lasts until you reload the page.
  */
 import type { MyAccount } from '../../src/api/ApiClient';
+import type { AgreedSum } from '../../src/domain/types';
 import { chatRepository } from '../../tests/mocks/data/chatRepository';
 import { noticeboardStore } from '../../tests/mocks/data/noticeboardStore';
 import { profileRepository } from '../../tests/mocks/data/profileRepository';
@@ -51,6 +52,12 @@ class TestClient extends MockApiClient {
     }
   }
 
+  /** Last year too, so the year chips on «Avtalt sum i år» have something to show. */
+  async getAgreedSum(year: number): Promise<AgreedSum> {
+    if (year !== new Date().getFullYear() - 1) return super.getAgreedSum(year);
+    return { year, totalMinor: 220000, jobs: 5, people: [{ name: 'Kari Holm', minor: 220000, jobs: 5, items: [{ title: 'Måke innkjørsel', count: 5, minor: 220000 }] }] };
+  }
+
   async getMyAccount(): Promise<MyAccount> {
     const youth = testPerson.get() === 'youth';
     return {
@@ -72,15 +79,16 @@ extras.questions = [
 const moving = repositories.listings.get('l-flytting');
 if (moving) moving.helpersNeeded = 2;
 extras.slots['l-flytting'] = { needed: 2, taken: 1 };
-extras.recap = { year: new Date().getFullYear(), helped: 14, gotHelp: 3, neighbours: 11, thanks: 6, topCategory: 'hage', stars: 4.9 };
+extras.recap = { year: new Date().getFullYear(), helped: 14, gotHelp: 3, neighbours: 11, thanks: 6, topCategory: 'hage', topCategoryJobs: 6, stars: 4.9 };
 extras.agreedSum = {
   year: new Date().getFullYear(),
   totalMinor: 985000,
   jobs: 9,
   people: [
-    { name: 'Kari Holm', minor: 720000, jobs: 5 },
-    { name: 'Per Olsen', minor: 180000, jobs: 3 },
-    { name: 'Emma Larsen', minor: 85000, jobs: 1 },
+    // the job lines under each person (0155)
+    { name: 'Kari Holm', minor: 720000, jobs: 5, items: [{ title: 'Måke innkjørsel', count: 4, minor: 160000 }, { title: 'Beise terrassen', count: 1, minor: 560000 }] },
+    { name: 'Per Olsen', minor: 180000, jobs: 3, items: [{ title: 'Rake løv', count: 2, minor: 90000 }, { title: 'Henge opp julelys', count: 1, minor: 90000 }] },
+    { name: 'Emma Larsen', minor: 85000, jobs: 1, items: [{ title: 'Sette opp ny iPad', count: 1, minor: 85000 }] },
   ],
 };
 extras.thanks = [{ id: 't1', proposalId: 'p', fromProfileId: 'u-emma', toProfileId: TEST_USER_ID, card: 'SAVED', message: 'Tusen takk for hjelpen!', createdAt: hours(-30) }];
@@ -129,6 +137,26 @@ if (myReviews[0]) Object.assign(myReviews[0], { imageUrls: ['https://images.unsp
 
 // 2026-11-11 batch (0101): fast avtale, arrangementer, avstemning, kø, utlån, ferdigheter, fordeler, husstand, foresatt
 extras.settings = { ...extras.settings, aiEnabled: true };
+// Mine avtaler › Kommende (G8): upcoming avtaler for the preview, made like real instant bookings so the
+// seeded tilbud other screens show stay untouched
+const at = (days: number, hour: number) => {
+  const d = new Date();
+  d.setDate(d.getDate() + days);
+  d.setHours(hour, 0, 0, 0);
+  return d.toISOString();
+};
+for (const [listingId, when, text, confirmed] of [
+  ['l-tilbyr-transport', at(1, 10), 'i morgen kl. 10:00', false],
+  ['l-tilbyr-gressklipping', at(4, 17), 'kl. 17:00', true],
+] as const) {
+  try {
+    const { proposalId } = chatRepository.instantBook(listingId);
+    chatRepository.patchProposal(proposalId, { scheduledAt: when, scheduledText: text });
+    chatRepository.patchAgreement(proposalId, { scheduledAt: when, scheduledText: text, ...(confirmed ? { helperConfirmedAt: hours(-2) } : {}) });
+  } catch {
+    // the listing changed or is my own: Kommende just shows fewer rows
+  }
+}
 const flytt = chatRepository.getAgreement('p-martin-flytting');
 if (flytt) Object.assign(flytt, { scheduledAt: hours(-6 * 24 + 2), repeatEveryDays: 14, repeatUntil: day(60) });
 const lopp = noticeboardStore.create({

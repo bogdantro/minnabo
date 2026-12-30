@@ -139,19 +139,22 @@ describe('cards for the owner', () => {
 });
 
 describe('takkekort', () => {
-  test('pick a card, add a line, send', async () => {
+  test('«Reddet dagen» is picked first, another card can be chosen, and the preview is signed', async () => {
     extras.thankTo = 'u-helper';
     const onSent = jest.fn();
-    await renderWithProviders(<ThankCardSheet visible onClose={() => undefined} proposalId="p1" toProfileId="u-helper" first="Jonas" onSent={onSent} />);
-    expect(screen.getByText('Takk Jonas')).toBeTruthy();
-    // nothing is sent before a card is picked
-    await fireEvent.press(screen.getByText('Send kortet'));
-    expect(extras.thanks).toHaveLength(0);
-    await fireEvent.press(screen.getByText('Reddet dagen'));
-    await fireEvent.changeText(screen.getByPlaceholderText('Liten hilsen (valgfritt)'), 'Tusen takk!');
+    await renderWithProviders(
+      <ThankCardSheet visible onClose={() => undefined} proposalId="p1" toProfileId="u-helper" first="Jonas" fromFirst="Mari" onSent={onSent} />,
+    );
+    expect(screen.getByText('Send takkekort')).toBeTruthy();
+    expect(screen.getByText('Vises på profilen til Jonas. Betyr mye for en nabo.')).toBeTruthy();
+    expect(screen.getByText('Takk fra Mari for hjelpen')).toBeTruthy();
+    // «Reddet dagen» is chosen from the start: on the chip and on the preview
+    expect(screen.getAllByText('Reddet dagen')).toHaveLength(2);
+    await fireEvent.press(screen.getByText('Kom presis'));
+    expect(screen.getAllByText('Kom presis')).toHaveLength(2);
     await fireEvent.press(screen.getByText('Send kortet'));
     await waitFor(() => expect(onSent).toHaveBeenCalled());
-    expect(extras.thanks[0]).toMatchObject({ card: 'SAVED', message: 'Tusen takk!' });
+    expect(extras.thanks[0]).toMatchObject({ card: 'PRECISE' });
   });
 
   test('the profile shows nothing until there is a card', async () => {
@@ -173,16 +176,38 @@ describe('Hjelp', () => {
 });
 
 describe('my numbers', () => {
-  test('«Avtalt sum» shows what is left to the limit, per person, and says the numbers are only agreed prices', async () => {
-    extras.agreedSum = { year: 2026, totalMinor: 150000, jobs: 2, people: [{ name: 'Kari', minor: 150000, jobs: 2 }] };
+  test('«Avtalt sum» shows what is left to the limit, per person, with plurals and the payment note', async () => {
+    extras.agreedSum = {
+      year: 2026,
+      totalMinor: 150000,
+      jobs: 2,
+      people: [{ name: 'Kari', minor: 150000, jobs: 2, items: [{ title: 'Måke innkjørsel', count: 2, minor: 150000 }] }],
+    };
     await renderWithProviders(<AgreedSumScreen year={2026} />);
     expect(await screen.findByText('Kari')).toBeTruthy();
-    expect(screen.getByText('2 fullførte jobber i 2026')).toBeTruthy();
+    expect(screen.getAllByRole('header')).toHaveLength(1);
+    expect(screen.getByText('Avtalt på fullførte jobber i 2026')).toBeTruthy();
+    expect(screen.getByText('2 fullførte jobber · 1 oppdragsgiver')).toBeTruthy();
     expect(screen.getByText(/^4.500 kr til 6 000 kr$/)).toBeTruthy();
-    expect(screen.getByText('Pris og betaling avtales direkte mellom dere. MinNabo håndterer ikke betaling.')).toBeTruthy();
-    await fireEvent.press(screen.getByLabelText('Om tallene og skatt'));
-    expect(await screen.findByText(/Vi vet ikke hva som faktisk ble betalt/)).toBeTruthy();
+    expect(screen.getByText(/^Bare for din oversikt\. Pris og betaling avtales direkte mellom dere\. MinNabo håndterer ikke betaling\.$/)).toBeTruthy();
+    // the jobs open under the person
+    await fireEvent.press(screen.getByLabelText(/^Kari, /));
+    expect(screen.getByText('Måke innkjørsel, 2 ganger')).toBeTruthy();
+    // «Om tallene» is an information sheet: it keeps its ✕
+    await fireEvent.press(screen.getByLabelText('Om tallene'));
+    expect(await screen.findByText('Du skriver inn summen selv')).toBeTruthy();
+    expect(screen.getByText('Bare du ser dette')).toBeTruthy();
     expect(screen.getByText('Sjekk reglene hos Skatteetaten')).toBeTruthy();
+    expect(screen.getAllByLabelText('Lukk').length).toBeGreaterThan(0);
+  });
+
+  test('one job and one oppdragsgiver are singular, and last year can be picked', async () => {
+    extras.agreedSum = { year: 2026, totalMinor: 60000, jobs: 1, people: [{ name: 'Per', minor: 60000, jobs: 1 }] };
+    await renderWithProviders(<AgreedSumScreen year={2026} />);
+    expect(await screen.findByText('1 fullført jobb · 1 oppdragsgiver')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('radio', { name: '2025' }));
+    expect(await screen.findByText('Avtalt på fullførte jobber i 2025')).toBeTruthy();
+    expect(screen.getByText('Ingen fullførte jobber ennå')).toBeTruthy();
   });
 
   test('over the limit says so', async () => {
@@ -203,25 +228,39 @@ describe('my numbers', () => {
     expect(screen.getByText('Finn et oppdrag')).toBeTruthy();
   });
 
-  test('a year with jobs plays the numbers page by page and ends on the card', async () => {
-    extras.recap = { year: 2026, helped: 12, gotHelp: 3, neighbours: 9, thanks: 4, topCategory: 'hage' };
+  test('a year with jobs plays the numbers page by page and ends on «Takk for 2026»', async () => {
+    extras.recap = { year: 2026, helped: 12, gotHelp: 3, neighbours: 9, thanks: 4, topCategory: 'hage', topCategoryJobs: 5 };
     await renderWithProviders(<YearRecapScreen year={2026} />);
     expect(await screen.findByText('2026')).toBeTruthy();
+    // «Året ditt» in the brand row is the screen's one header
+    expect(screen.getAllByRole('header')).toHaveLength(1);
+    expect(screen.getByRole('header').props.children).toBe('Året ditt');
+    expect(screen.getByText('2026').props.maxFontSizeMultiplier).toBe(1.2);
     expect(screen.getByText('Side 1 av 7')).toBeTruthy();
+    expect(screen.getByText('Trykk til høyre for neste')).toBeTruthy();
     await fireEvent.press(screen.getByLabelText('Neste'));
     expect(screen.getByText('12')).toBeTruthy();
     expect(screen.getByText('jobber du gjorde for naboer')).toBeTruthy();
     await fireEvent.press(screen.getByLabelText('Forrige'));
     expect(screen.getByText('Side 1 av 7')).toBeTruthy();
     for (let n = 0; n < 4; n++) await fireEvent.press(screen.getByLabelText('Neste'));
-    expect(screen.getByText('var det du gjorde mest')).toBeTruthy();
+    expect(screen.getByText('5')).toBeTruthy();
+    expect(screen.getByText(/^av jobbene var /)).toBeTruthy();
     await fireEvent.press(screen.getByLabelText('Neste'));
     expect(screen.getByText('takkekort fra naboer')).toBeTruthy();
     await fireEvent.press(screen.getByLabelText('Neste'));
-    expect(screen.getByText('Bare du ser dette til du deler det.')).toBeTruthy();
-    expect(screen.getByText('nye naboer')).toBeTruthy();
-    await fireEvent.press(screen.getByText('Se igjen'));
+    expect(screen.getByText(/^Takk for 2026/)).toBeTruthy();
+    expect(screen.getByText('Nye naboer')).toBeTruthy();
+    expect(screen.getByText('Del kortet')).toBeTruthy();
+    await fireEvent.press(screen.getByText('Spill av igjen'));
     expect(screen.getByText('Side 1 av 7')).toBeTruthy();
+  });
+
+  test('pause holds the page and play goes on', async () => {
+    extras.recap = { year: 2026, helped: 2, gotHelp: 0, neighbours: 1, thanks: 0 };
+    await renderWithProviders(<YearRecapScreen year={2026} />);
+    await fireEvent.press(await screen.findByLabelText('Pause'));
+    expect(screen.getByLabelText('Spill av')).toBeTruthy();
   });
 
   test('a year with no takkekort and no top category skips those pages', async () => {
