@@ -54,10 +54,11 @@ test('the bell in the header mutes the group and says so', async () => {
 test('the name in the header bar is the one header of the screen, and Enter sends', async () => {
   const post = makeEvent();
   await renderWithProviders(<EventChatScreen noticeId={post.id} />);
-  const headers = await screen.findAllByRole('header');
+  // Wait for the loaded screen: under load the first render can still be the skeleton.
+  const field = await screen.findByLabelText('Skriv til alle som kommer', {}, { timeout: 5000 });
+  const headers = screen.getAllByRole('header');
   expect(headers).toHaveLength(1);
   expect(headers[0]).toHaveTextContent('Dugnad: skøytebane');
-  const field = screen.getByLabelText('Skriv til alle som kommer');
   expect(field.props.returnKeyType).toBe('send');
   await fireEvent.changeText(field, 'Ses der.');
   await fireEvent(field, 'submitEditing');

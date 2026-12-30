@@ -188,7 +188,8 @@ describe('the offer wizard', () => {
     expoRouter.useLocalSearchParams = () => ({ rediger: o.id });
     await renderWithProviders(<OfferWizard />);
     expect(await screen.findByRole('header', { name: 'Rediger tilbudet' }, { timeout: 3000 })).toBeTruthy();
-    await fireEvent.press(screen.getByLabelText('Endre pris'));
+    // The header shows while the offer is still loading; Se over only has its buttons once it has.
+    await fireEvent.press(await screen.findByLabelText('Endre pris', {}, { timeout: 5000 }));
     expect(screen.getByText('Hva tar du?')).toBeTruthy();
     await fireEvent.press(screen.getByText('Tilbake til oversikten'));
     expect(screen.getByText('Lagre endringer')).toBeTruthy();
@@ -247,7 +248,7 @@ describe('the offer wizard', () => {
     const update = jest.spyOn(apiClient, 'updateOffer');
     await renderWithProviders(<OfferWizard />);
     expect(await screen.findByRole('header', { name: 'Rediger tilbudet' }, { timeout: 3000 })).toBeTruthy();
-    await fireEvent.press(screen.getByText('Lagre endringer'));
+    await fireEvent.press(await screen.findByText('Lagre endringer', {}, { timeout: 5000 }));
     await waitFor(() => expect(update).toHaveBeenCalledWith(o.id, expect.objectContaining({ title: o.title })));
     await fireEvent.press(await screen.findByText('Til tilbudet'));
     expect(router.push).not.toHaveBeenCalledWith(expect.stringMatching(/publisert/));
