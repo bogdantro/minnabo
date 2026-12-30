@@ -1158,7 +1158,7 @@ export class SupabaseApiClient extends SupabaseOppdrag implements ApiClient {
     const me = await myId();
     const { data, error } = await supabase
       .from('notifications')
-      .select('*')
+      .select('*, actor:profiles!notifications_actor_id_fkey(id, display_name, initials, avatar_path)')
       .eq('profile_id', me)
       .order('created_at', { ascending: false });
     if (error) fail(error);
@@ -1184,6 +1184,29 @@ export class SupabaseApiClient extends SupabaseOppdrag implements ApiClient {
     if (!ids.length) return;
     // RLS (p_notif_all) already limits the update to the signed-in person's own rows
     const { error } = await supabase.from('notifications').update({ read: false }).in('id', ids);
+    if (error) fail(error);
+  }
+
+  async deleteNotification(id: string): Promise<void> {
+    // RLS (p_notif_all) limits the delete to the signed-in person's own rows
+    const { error } = await supabase.from('notifications').delete().eq('id', id);
+    if (error) fail(error);
+  }
+
+  async restoreNotification(n: AppNotification): Promise<void> {
+    // «Angre» after «Fjern varselet»: the same row again, with its id, time and sender (0140)
+    const me = await myId();
+    const { error } = await supabase.from('notifications').insert({
+      id: n.id,
+      profile_id: me,
+      kind: n.kind,
+      title: n.title,
+      body: n.body,
+      route: n.route ?? null,
+      read: n.read,
+      created_at: n.createdAt,
+      actor_id: n.actor?.id ?? null,
+    });
     if (error) fail(error);
   }
 

@@ -1,24 +1,31 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import type { AppNotification, NotificationKind } from '@/domain/types';
 import nb from '@/i18n/nb';
-import { useMarkAllNotificationsRead, useNotifications, useSetNotificationsRead } from '@/api/queries';
+import {
+  useMarkAllNotificationsRead,
+  useNotifications,
+  useRemoveNotification,
+  useRestoreNotification,
+  useSetNotificationsRead,
+} from '@/api/queries';
 import { daysAgo, dayMonth, formatTime } from '@/lib/datetime';
 import { safePush } from '@/lib/nav';
 import { toast } from '@/lib/toast';
-import { colors, fonts, screenPadding, sizes } from '@/theme/theme';
+import { colors, fonts, screenPadding, text } from '@/theme/theme';
+import { HomeTabBar } from '@/components/HomeTabBar';
 import {
+  Avatar,
   Button,
   Chip,
+  ErrorState,
   FadeUp,
   Icon,
   IconButton,
-  ListGroup,
-  LIST_PAGE,
+  OptionRow,
   PaymentNote,
   Screen,
-  SectionHeader,
   Sheet,
   Skeleton,
   StateView,
@@ -28,36 +35,53 @@ import {
   type IconName,
 } from '@/components/ui';
 
-const t = nb.hjem27.varsler;
+const t = nb.xUtforsk.varsler;
+const logo = require('../../assets/logo-icon.png');
 
-type Cat = 'offer' | 'msg' | 'deal' | 'other';
-type Filter = 'all' | 'unread' | Cat;
+type Filter = 'all' | 'un';
+/** `.ic-*` – the small badge on the avatar: what kind of thing happened, in one colour each. */
+type Badge = 'msg' | 'tag' | 'cal' | 'ok' | 'spark' | 'users';
 
-/** Which «Vis» filter a kind belongs to, and the icon in its round tile. */
-const KIND: Record<NotificationKind, { cat: Cat; icon: IconName }> = {
-  NEW_MESSAGE: { cat: 'msg', icon: 'msg' },
-  NOTICE_REPLY: { cat: 'msg', icon: 'reply' },
-  NEW_OFFER: { cat: 'offer', icon: 'tag' },
-  OFFER_CHANGED: { cat: 'offer', icon: 'edit' },
-  OFFER_WITHDRAWN: { cat: 'offer', icon: 'undo' },
-  OFFER_ACCEPTED: { cat: 'offer', icon: 'check' },
-  OFFER_DECLINED: { cat: 'offer', icon: 'x' },
-  AGREED_TIME: { cat: 'deal', icon: 'cal' },
-  COMPLETION_REQUESTED: { cat: 'deal', icon: 'hourglass' },
-  AGREEMENT_CANCELLED: { cat: 'deal', icon: 'ban' },
-  JOB_DAY: { cat: 'deal', icon: 'clock' },
-  NO_SHOW: { cat: 'deal', icon: 'alert' },
-  NEW_MATCH: { cat: 'other', icon: 'sparkle' },
-  NABOLAG_POST: { cat: 'other', icon: 'home' },
-  REVIEW_RECEIVED: { cat: 'other', icon: 'star' },
-  MODERATION: { cat: 'other', icon: 'shield' },
+const BADGE: Record<Badge, { bg: string; fg: string }> = {
+  msg: { bg: colors.blue, fg: colors.white },
+  tag: { bg: colors.lime, fg: colors.ink },
+  cal: { bg: colors.ink, fg: colors.white },
+  ok: { bg: colors.ok, fg: colors.white },
+  spark: { bg: colors.warn, fg: colors.white },
+  users: { bg: colors.vsUsers, fg: colors.white },
 };
-const kindOf = (k: NotificationKind) => KIND[k] ?? { cat: 'other' as const, icon: 'bell' as const };
 
-const FILTERS: Filter[] = ['all', 'unread', 'offer', 'msg', 'deal', 'other'];
-/** «Tidligere» shows this many rows before «Vis eldre». */
+/** Which badge (colour) and icon a kind gets. */
+const KIND: Record<NotificationKind, { badge: Badge; icon: IconName }> = {
+  NEW_MESSAGE: { badge: 'msg', icon: 'msg' },
+  NOTICE_REPLY: { badge: 'users', icon: 'users' },
+  NABOLAG_POST: { badge: 'users', icon: 'users' },
+  NEW_OFFER: { badge: 'tag', icon: 'tag' },
+  OFFER_CHANGED: { badge: 'tag', icon: 'tag' },
+  OFFER_WITHDRAWN: { badge: 'tag', icon: 'undo' },
+  OFFER_DECLINED: { badge: 'tag', icon: 'x' },
+  OFFER_ACCEPTED: { badge: 'ok', icon: 'check' },
+  COMPLETION_REQUESTED: { badge: 'ok', icon: 'check' },
+  MODERATION: { badge: 'ok', icon: 'check' },
+  AGREED_TIME: { badge: 'cal', icon: 'cal' },
+  JOB_DAY: { badge: 'cal', icon: 'cal' },
+  AGREEMENT_CANCELLED: { badge: 'cal', icon: 'ban' },
+  NEW_MATCH: { badge: 'spark', icon: 'sparkle' },
+  REVIEW_RECEIVED: { badge: 'spark', icon: 'star' },
+  NO_SHOW: { badge: 'spark', icon: 'alert' },
+};
+const kindOf = (k: NotificationKind) => KIND[k] ?? { badge: 'cal' as const, icon: 'bell' as const };
+
+/** An unread new or changed offer gets «Se tilbudet» under the text. */
+const OFFER_ACTION: NotificationKind[] = ['NEW_OFFER', 'OFFER_CHANGED'];
+/** Kinds about an offer: the list then ends with the payment note (product rule 4). */
+const OFFER_KINDS: NotificationKind[] = ['NEW_OFFER', 'OFFER_CHANGED', 'OFFER_ACCEPTED', 'OFFER_DECLINED', 'OFFER_WITHDRAWN'];
+/** «Tidligere» shows this many rows before «Vis eldre (n)». */
 const OLDER_FIRST = 4;
 const SKELETON_ROWS = [1, 2, 3, 4, 5];
+/** `.vs-row .xav` and its badge. */
+const AVATAR = 48;
+const BADGE_SIZE = 24;
 
 /** today «13:48», yesterday «I går 21:10», older «22. des» */
 const timeOf = (iso: string) => {
@@ -65,49 +89,41 @@ const timeOf = (iso: string) => {
   return d <= 0 ? formatTime(iso) : d === 1 ? t.yesterday(formatTime(iso)) : dayMonth(iso);
 };
 
-/** A notification is a heading and a sentence; drawn as one line of text with the heading in bold. */
+/** A notification is a heading and a sentence; drawn as one paragraph with the heading in bold. */
 const sentence = (n: AppNotification) => (n.body ? `${n.title}: ${n.body}` : n.title);
 
-/** Varsler (design/2027/screens/Varsler.dc.html). */
+/** Varsler (design/final-2027/source/Ny-Varsler.html). */
 export function NotificationsScreen() {
   const router = useRouter();
   const { data, isLoading, isError, isFetching, refetch } = useNotifications();
   const pull = usePullRefresh();
   const markAll = useMarkAllNotificationsRead();
   const setRead = useSetNotificationsRead();
+  const remove = useRemoveNotification();
+  const restore = useRestoreNotification();
   const [filter, setFilter] = useState<Filter>('all');
-  const [sheet, setSheet] = useState<'filter' | 'row' | null>(null);
+  const [sheet, setSheet] = useState<'more' | 'row' | null>(null);
   // kept while the row sheet slides away, so it doesn't empty out on the way down
   const [rowId, setRowId] = useState<string | null>(null);
-  const [olderShown, setOlderShown] = useState(OLDER_FIRST);
+  const [olderAll, setOlderAll] = useState(false);
 
   const items = data ?? [];
-  const unread = items.filter((n) => !n.read);
-  const inFilter = (n: AppNotification) =>
-    filter === 'all' || (filter === 'unread' ? !n.read : kindOf(n.kind).cat === filter);
-  const visible = items.filter(inFilter);
+  // the same count as the bell dot and Enkel visning: one query, unread rows (change log §3)
+  const unreadIds = items.filter((n) => !n.read).map((n) => n.id);
+  const visible = items.filter((n) => filter === 'all' || !n.read);
   const fresh = visible.filter((n) => daysAgo(n.createdAt) <= 0);
   const older = visible.filter((n) => daysAgo(n.createdAt) > 0);
-  const olderRows = older.slice(0, olderShown);
-  const filterName = t.filters[filter];
-  const filtered = filter !== 'all';
+  const olderRows = olderAll || filter === 'un' ? older : older.slice(0, OLDER_FIRST);
+  const hiddenOlder = older.length - olderRows.length;
   const ready = !isLoading && !isError;
   const picked = rowId ? items.find((n) => n.id === rowId) : undefined;
-  const moreOf = (n: AppNotification) => () => {
-    setRowId(n.id);
-    setSheet('row');
-  };
-
-  const pick = (f: Filter) => {
-    setFilter(f);
-    setOlderShown(OLDER_FIRST);
-    setSheet(null);
-  };
+  const aboutOffers = visible.some((n) => OFFER_KINDS.includes(n.kind));
 
   const failed = () => toast.error(t.failed);
 
   const onMarkAll = () => {
-    const before = unread.map((n) => n.id);
+    setSheet(null);
+    const before = unreadIds;
     setRead.mutate({ ids: before, read: true }, { onError: failed });
     markAll.mutate();
     toast.success(t.allMarked, {
@@ -121,6 +137,11 @@ export function NotificationsScreen() {
     if (n.route) safePush(n.route);
   };
 
+  const menuOf = (n: AppNotification) => () => {
+    setRowId(n.id);
+    setSheet('row');
+  };
+
   const toggle = (n: AppNotification) => {
     setSheet(null);
     const read = !n.read;
@@ -128,161 +149,94 @@ export function NotificationsScreen() {
     toast.success(read ? t.markedRead : t.markedUnread, { icon: read ? 'checks' : 'undo' });
   };
 
+  const onRemove = (n: AppNotification) => {
+    setSheet(null);
+    remove.mutate(n, { onError: failed });
+    toast.success(t.removed, { action: { label: t.undo, onPress: () => restore.mutate(n, { onError: failed }) } });
+  };
+
   const prefs = () => {
     setSheet(null);
     safePush('/varslinger');
   };
 
-  // «Merk alle som lest» sits on the first section shown, so an unread «Tidligere» row can still be cleared
-  // when nothing came today (the design only has it on «Nye»)
-  const markAllAction = unread.length > 0 ? { actionLabel: t.markAll, onAction: onMarkAll, actionChevron: false } : {};
+  const row = (n: AppNotification) => (
+    <NotificationRow key={n.id} n={n} onPress={() => open(n)} onMenu={menuOf(n)} onOffer={() => open(n)} />
+  );
 
   return (
     <Screen
       scroll
+      spacer="nav"
       header={
         <SubHeader
           title={t.title}
           onBack={() => (router.canGoBack() ? router.back() : router.replace('/'))}
-          right={
-            <IconButton
-              icon="sliders"
-              variant="ghost"
-              accessibilityLabel={t.filterA11y(filtered ? filterName : null)}
-              onPress={() => setSheet('filter')}
-            />
-          }
+          right={<IconButton icon="more" variant="flat" accessibilityLabel={t.more} onPress={() => setSheet('more')} />}
         />
       }
+      footer={<HomeTabBar />}
       scrollProps={{ refreshControl: pullRefreshControl(pull) }}
     >
-      {filtered ? (
-        <View style={styles.filterRow}>
-          <Chip
-            label={filterName}
-            selected
-            onPress={() => pick('all')}
-            accessibilityLabel={t.clearA11y(filterName)}
-            trailing={<Icon name="x" size={16} color={colors.white} />}
-          />
-        </View>
-      ) : null}
+      <View style={styles.chips} accessibilityRole="radiogroup" accessibilityLabel={t.filterA11y}>
+        <Chip role="radio" label={t.all} selected={filter === 'all'} onPress={() => setFilter('all')} />
+        <Chip role="radio" label={t.unread(unreadIds.length)} selected={filter === 'un'} onPress={() => setFilter('un')} />
+      </View>
 
       {isLoading ? (
-        <View style={styles.skelWrap}>
-          <ListGroup>
-            {SKELETON_ROWS.map((k) => (
-              <View key={k} style={styles.row}>
-                <Skeleton width={sizes.minTouch} height={sizes.minTouch} radius={sizes.minTouch / 2} />
-                <View style={styles.skelText}>
-                  <Skeleton height={13} />
-                  <Skeleton width="40%" height={11} />
-                </View>
+        <View testID="varsler-loading" style={styles.skelWrap}>
+          {SKELETON_ROWS.map((k) => (
+            <View key={k} style={styles.row}>
+              <Skeleton width={AVATAR} height={AVATAR} radius={AVATAR / 2} />
+              <View style={styles.skelText}>
+                <Skeleton height={13} />
+                <Skeleton width="40%" height={11} />
               </View>
-            ))}
-          </ListGroup>
+            </View>
+          ))}
         </View>
       ) : null}
 
       {isError ? (
-        <StateView
-          icon="wifioff"
-          tone="neutral"
-          title={t.errorTitle}
-          body={t.errorBody}
-          actionLabel={isFetching ? t.retrying : t.retry}
-          onAction={() => void refetch()}
-          actionLoading={isFetching}
-          style={styles.stateTop}
-        />
+        <ErrorState title={t.errorTitle} body={t.errorBody} onRetry={() => void refetch()} retrying={isFetching} />
       ) : null}
 
       {ready && fresh.length > 0 ? (
         <FadeUp>
-          <SectionHeader title={t.fresh} style={styles.secFresh} {...markAllAction} />
-          <View style={styles.px}>
-            <ListGroup>
-              {fresh.map((n) => (
-                <NotificationRow key={n.id} n={n} onPress={() => open(n)} onMore={moreOf(n)} />
-              ))}
-            </ListGroup>
-          </View>
+          <Text style={[text.eyebrow, styles.gh, styles.ghFirst]}>{t.fresh}</Text>
+          {fresh.map(row)}
         </FadeUp>
       ) : null}
 
       {ready && older.length > 0 ? (
         <FadeUp>
-          <SectionHeader
-            title={t.older}
-            style={fresh.length ? styles.secOlder : styles.secFresh}
-            {...(fresh.length ? {} : markAllAction)}
-          />
-          <View style={styles.px}>
-            <ListGroup>
-              {olderRows.map((n) => (
-                <NotificationRow key={n.id} n={n} onPress={() => open(n)} onMore={moreOf(n)} />
-              ))}
-            </ListGroup>
-            {older.length > olderShown ? (
-              <Pressable
-                accessibilityRole="button"
-                onPress={() => setOlderShown((s) => s + LIST_PAGE)}
-                style={styles.more}
-              >
-                <Text style={styles.moreText}>{t.showOlder(older.length - olderShown)}</Text>
-                <Icon name="down" size={16} color={colors.mute} />
-              </Pressable>
-            ) : null}
-          </View>
+          <Text style={[text.eyebrow, styles.gh, !fresh.length && styles.ghFirst]}>{t.older}</Text>
+          {olderRows.map(row)}
+          {hiddenOlder > 0 ? (
+            <View style={styles.olderWrap}>
+              <Button label={t.showOlder(hiddenOlder)} variant="outline" onPress={() => setOlderAll(true)} />
+            </View>
+          ) : null}
         </FadeUp>
       ) : null}
 
-      {ready && visible.length === 0 ? (
-        <StateView
-          icon="bell"
-          tone="neutral"
-          title={filter === 'unread' ? t.emptyRead : t.emptyTitle}
-          body={t.emptyBody}
-          style={styles.stateTop}
-        >
-          {filtered ? (
-            <Button label={t.showAll} variant="white" size="sm" block={false} onPress={() => pick('all')} style={styles.emptyBtn} />
-          ) : null}
-        </StateView>
-      ) : null}
+      {ready && visible.length === 0 ? <StateView icon="checks" tone="neutral" title={t.emptyTitle} body={t.emptyBody} style={styles.empty} /> : null}
 
-      {ready && visible.length > 0 ? <PaymentNote style={styles.note} /> : null}
-      <View style={styles.bottom} />
+      {ready && aboutOffers ? <PaymentNote short style={styles.note} /> : null}
 
-      <Sheet visible={sheet === 'filter'} onClose={() => setSheet(null)} title={t.sheetTitle} testID="varsler-filter">
-        <View style={styles.chips} accessibilityRole="radiogroup" accessibilityLabel={t.sheetTitle}>
-          {FILTERS.map((f) => (
-            <Chip
-              key={f}
-              role="radio"
-              label={f === 'unread' && unread.length ? t.unreadCount(t.filters[f], unread.length) : t.filters[f]}
-              selected={filter === f}
-              onPress={() => pick(f)}
-            />
-          ))}
+      <Sheet visible={sheet === 'more'} onClose={() => setSheet(null)} kind="menu" testID="varsler-more">
+        <View accessibilityLabel={t.menuA11y}>
+          <OptionRow icon="checks" title={t.markAll} onPress={onMarkAll} />
+          <OptionRow icon="gear" title={t.prefs} sub={t.prefsSub} onPress={prefs} last />
         </View>
-        <View style={styles.hr} />
-        <SheetLink icon="gear" label={t.prefs} onPress={prefs} />
       </Sheet>
 
-      <Sheet visible={sheet === 'row' && !!picked} onClose={() => setSheet(null)} testID="varsler-row">
+      <Sheet visible={sheet === 'row' && !!picked} onClose={() => setSheet(null)} kind="menu" testID="varsler-row">
         {picked ? (
-          <View accessibilityLabel={t.rowSheetA11y}>
-            <Text style={styles.rowText} numberOfLines={2}>
-              {sentence(picked)}
-            </Text>
-            <SheetLink
-              icon={picked.read ? 'undo' : 'checks'}
-              label={picked.read ? t.markUnread : t.markRead}
-              onPress={() => toggle(picked)}
-              chevron={false}
-            />
-            <SheetLink icon="bell" label={t.likeThis} onPress={prefs} />
+          <View accessibilityLabel={t.rowMenuA11y}>
+            <OptionRow icon="check" title={picked.read ? t.markUnread : t.markRead} onPress={() => toggle(picked)} />
+            <OptionRow icon="trash" title={t.remove} onPress={() => onRemove(picked)} />
+            <OptionRow icon="bell" title={t.fewer} sub={t.fewerSub} onPress={prefs} last />
           </View>
         ) : null}
       </Sheet>
@@ -290,98 +244,95 @@ export function NotificationsScreen() {
   );
 }
 
-/** `.li.vs-li` – round kind tile, the sentence (two lines at most) and the time; «…» opens the row's sheet. */
-function NotificationRow({ n, onPress, onMore }: { n: AppNotification; onPress: () => void; onMore: () => void }) {
+/**
+ * `.vs-row` – avatar with the kind badge, the sentence with the heading in bold, the time and, for an unread offer,
+ * «Se tilbudet». Unread rows are warm with a red dot. Tap opens it; hold (or the screen reader's long-press action)
+ * opens the row's menu.
+ */
+function NotificationRow({ n, onPress, onMenu, onOffer }: { n: AppNotification; onPress: () => void; onMenu: () => void; onOffer: () => void }) {
   const unread = !n.read;
   const time = timeOf(n.createdAt);
+  const k = kindOf(n.kind);
+  const badge = BADGE[k.badge];
+  const offer = unread && OFFER_ACTION.includes(n.kind) && !!n.route;
   return (
-    <View style={styles.rowWrap}>
-      {/* the «…» is a sibling of the row's button: a button inside a button is invalid on the web */}
+    <View style={[styles.rowWrap, unread && styles.rowUnread]}>
       <Pressable
         accessibilityRole={n.route ? 'link' : 'button'}
-        accessibilityLabel={`${unread ? t.unreadPrefix : ''}${sentence(n)}. ${time}`}
+        accessibilityLabel={t.rowA11y(sentence(n), time, unread)}
+        accessibilityActions={[{ name: 'longpress', label: t.rowMenuA11y }]}
+        onAccessibilityAction={(e) => e.nativeEvent.actionName === 'longpress' && onMenu()}
         onPress={onPress}
-        style={({ pressed }) => [styles.row, styles.rowMain, pressed && styles.pressed]}
+        onLongPress={onMenu}
+        style={({ pressed }) => [styles.row, pressed && styles.pressed]}
       >
-        <View style={styles.tile}>
-          <Icon name={kindOf(n.kind).icon} size={22} color={colors.ink} />
-        </View>
-        <View style={styles.lb}>
-          {n.body ? (
-            <Text style={[styles.text, unread && styles.textUnread]} numberOfLines={2}>
-              <Text style={styles.who}>{n.title}</Text>
-              {`: ${n.body}`}
-            </Text>
+        <View style={styles.av}>
+          {n.actor ? (
+            <Avatar uri={n.actor.avatarUrl} initials={n.actor.initials} seed={n.actor.id} size={AVATAR} />
           ) : (
-            <Text style={[styles.text, styles.who]} numberOfLines={2}>
-              {n.title}
-            </Text>
+            <View style={styles.logoAv}>
+              <Image source={logo} style={styles.logo} accessibilityIgnoresInvertColors />
+            </View>
           )}
-          <View style={styles.timeRow}>
-            {unread ? <View style={styles.dot} /> : null}
-            <Text style={[styles.time, unread && styles.timeUnread]}>{time}</Text>
+          <View style={[styles.badge, { backgroundColor: badge.bg }, unread ? styles.badgeRingUnread : styles.badgeRing]}>
+            <Icon name={k.icon} size={12} color={badge.fg} strokeWidth={2.4} />
           </View>
         </View>
+        <View style={styles.tx}>
+          <Text style={styles.text}>
+            <Text style={styles.b}>{n.title}</Text>
+            {n.body ? `: ${n.body}` : ''}
+          </Text>
+          <Text style={styles.time}>{time}</Text>
+          {/* keeps room for «Se tilbudet», which sits on top as a sibling so no button is inside another */}
+          {offer ? <View style={styles.actSpace} /> : null}
+        </View>
+        {unread ? <View style={styles.dot} /> : null}
       </Pressable>
-      <IconButton icon="more" variant="ghost" iconSize={20} iconColor={colors.mute} accessibilityLabel={t.moreA11y} onPress={onMore} style={styles.moreBtn} />
+      {offer ? (
+        <View style={styles.act} pointerEvents="box-none">
+          <Button label={t.seeOffer} size="sm" block={false} onPress={onOffer} />
+        </View>
+      ) : null}
     </View>
   );
 }
 
-/** `.sheet .r` – a sheet row flush with the sheet's padding. */
-function SheetLink({ icon, label, onPress, chevron = true }: { icon: IconName; label: string; onPress: () => void; chevron?: boolean }) {
-  return (
-    <Pressable
-      accessibilityRole={chevron ? 'link' : 'button'}
-      onPress={onPress}
-      style={({ pressed }) => [styles.sheetRow, pressed && styles.pressed]}
-    >
-      <Icon name={icon} size={21} color={colors.ink} />
-      <Text style={styles.sheetLabel}>{label}</Text>
-      {chevron ? <Icon name="right" size={18} color={colors.soft} /> : null}
-    </Pressable>
-  );
-}
-
 const styles = StyleSheet.create({
-  px: { paddingHorizontal: screenPadding },
-  filterRow: { paddingHorizontal: screenPadding, marginTop: 6, flexDirection: 'row' },
-  skelWrap: { paddingHorizontal: screenPadding, marginTop: 24 },
-  skelText: { flex: 1, gap: 8 },
-  stateTop: { flex: 0, paddingTop: 90 },
-  secFresh: { marginTop: 18 },
-  secOlder: { marginTop: 30 },
-  rowWrap: { flexDirection: 'row', alignItems: 'center', paddingRight: 16 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 14, paddingLeft: 16 },
-  rowMain: { flex: 1, minWidth: 0, paddingRight: 4 },
+  chips: { flexDirection: 'row', gap: 8, paddingHorizontal: screenPadding, paddingTop: 6, paddingBottom: 8 },
+  skelWrap: { marginTop: 14 },
+  skelText: { flex: 1, gap: 8, paddingTop: 6 },
+  // `.xgh`
+  gh: { marginTop: 28, marginBottom: 4, marginHorizontal: screenPadding },
+  ghFirst: { marginTop: 14 },
+  rowWrap: { position: 'relative' },
+  rowUnread: { backgroundColor: colors.warm },
+  row: { flexDirection: 'row', alignItems: 'flex-start', gap: 14, paddingVertical: 14, paddingHorizontal: screenPadding },
   pressed: { backgroundColor: colors.fill },
-  tile: {
-    width: sizes.minTouch,
-    height: sizes.minTouch,
-    borderRadius: sizes.minTouch / 2,
-    backgroundColor: colors.fill,
+  av: { width: AVATAR, height: AVATAR },
+  logoAv: { width: AVATAR, height: AVATAR, borderRadius: AVATAR / 2, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
+  logo: { width: '58%', height: '58%', resizeMode: 'contain' },
+  badge: {
+    position: 'absolute',
+    right: -4,
+    bottom: -4,
+    width: BADGE_SIZE,
+    height: BADGE_SIZE,
+    borderRadius: BADGE_SIZE / 2,
     alignItems: 'center',
     justifyContent: 'center',
+    borderWidth: 2.5,
   },
-  lb: { flex: 1, minWidth: 0, gap: 3 },
-  // `.vs-t`
-  text: { fontFamily: fonts.body, fontSize: 15, lineHeight: 21, color: colors.ink2 },
-  textUnread: { fontFamily: fonts.bodyMedium, color: colors.ink },
-  who: { fontFamily: fonts.bodySemi, color: colors.ink },
-  // `.vs-tm`
-  timeRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  time: { fontFamily: fonts.body, fontSize: 13, lineHeight: 17, color: colors.mute },
-  timeUnread: { fontFamily: fonts.bodyMedium, color: colors.ink },
-  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.ink },
-  moreBtn: { marginRight: -10 },
-  more: { minHeight: sizes.minTouch, flexDirection: 'row', alignItems: 'center', gap: 2, marginTop: 4, alignSelf: 'flex-start' },
-  moreText: { fontFamily: fonts.bodyMedium, fontSize: 14, color: colors.mute },
-  emptyBtn: { marginTop: 6, alignSelf: 'center' },
+  badgeRing: { borderColor: colors.white },
+  badgeRingUnread: { borderColor: colors.warm },
+  tx: { flex: 1, minWidth: 0 },
+  text: { fontFamily: fonts.body, fontSize: 14.5, lineHeight: 20.3, color: colors.ink },
+  b: { fontFamily: fonts.bodySemi },
+  time: { marginTop: 4, fontFamily: fonts.body, fontSize: 12.5, lineHeight: 15, color: colors.mute },
+  actSpace: { height: 50 },
+  act: { position: 'absolute', left: screenPadding + AVATAR + 14, bottom: 14, flexDirection: 'row' },
+  dot: { width: 9, height: 9, borderRadius: 4.5, backgroundColor: colors.danger, marginTop: 8 },
+  olderWrap: { paddingHorizontal: screenPadding, paddingTop: 10 },
+  empty: { flex: 0, paddingTop: 36 },
   note: { paddingHorizontal: screenPadding, marginTop: 24 },
-  bottom: { height: 48 },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  hr: { height: 1, backgroundColor: colors.line, marginTop: 20, marginBottom: 4 },
-  rowText: { fontFamily: fonts.body, fontSize: 14, lineHeight: 19.6, color: colors.mute, marginBottom: 8 },
-  sheetRow: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: sizes.rowMin, paddingVertical: 12 },
-  sheetLabel: { flex: 1, fontFamily: fonts.bodyMedium, fontSize: 15.5, lineHeight: 20, color: colors.ink },
 });

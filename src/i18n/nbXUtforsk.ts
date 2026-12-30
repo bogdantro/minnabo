@@ -175,10 +175,14 @@ const xUtforsk = {
     messages: 'Meldinger',
     agreements: 'Mine avtaler',
     agreementsNone: 'Ingen avtaler nå',
+    /** «Lør kl. 10:00 · Måke innkjørsel», «I dag kl. 14:30 · …» (copy standard: kl. 09:00) */
+    next: (day: string, time: string, title: string) => `${day} kl. ${time} · ${title}`,
+    today: 'I dag',
+    tomorrow: 'I morgen',
     notifications: 'Varsler',
     /** «3 nye» – unread conversations / unread varsler, from the same counts as the tab badge and the bell */
-    fresh: (n: number) => (n ? `${n} nye` : 'Ingen nye'),
-    countA11y: (label: string, n: number) => (n ? `${label}, ${n} nye` : label),
+    fresh: (n: number) => (n === 1 ? '1 ny' : n ? `${n} nye` : 'Ingen nye'),
+    countA11y: (label: string, n: number) => (n === 1 ? `${label}, 1 ny` : n ? `${label}, ${n} nye` : label),
     helpCentre: 'Hjelp',
     helpCentreSub: 'Spør oss om hva som helst',
     toNormal: 'Bytt til vanlig visning',

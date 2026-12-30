@@ -130,6 +130,12 @@ export const profileRepository = {
   addNotifications(list: AppNotification[]): void {
     notifications = [...list, ...notifications];
   },
+  deleteNotification(id: string): void {
+    notifications = notifications.filter((n) => n.id !== id);
+  },
+  restoreNotification(n: AppNotification): void {
+    if (!notifications.some((x) => x.id === n.id)) notifications = [...notifications, n];
+  },
   markNotificationsUnread(ids: string[]): void {
     notifications = notifications.map((n) => (ids.includes(n.id) ? { ...n, read: false } : n));
   },

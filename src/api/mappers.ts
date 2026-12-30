@@ -210,6 +210,8 @@ export type NotificationRow = {
   route: string | null;
   read: boolean;
   created_at: string;
+  /** joined from profiles through notifications.actor_id (0140) */
+  actor?: { id: string; display_name: string; initials: string; avatar_path: string | null } | null;
 };
 
 export type ConversationRow = {
@@ -678,6 +680,9 @@ export function toNotification(row: NotificationRow): AppNotification {
     route: row.route ?? undefined,
     read: row.read,
     createdAt: row.created_at,
+    actor: row.actor
+      ? { id: row.actor.id, name: row.actor.display_name, initials: row.actor.initials, avatarUrl: publicUrl('avatars', row.actor.avatar_path) }
+      : undefined,
   };
 }
 
