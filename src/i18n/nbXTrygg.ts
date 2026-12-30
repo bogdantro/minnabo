@@ -359,7 +359,9 @@ const xTrygg = {
     notLinked: 'Du er ikke koblet til noen ungdomskonto.',
     removeTitle: (first: string) => `Fjerne koblingen til ${first}?`,
     removeBody: (first: string) => `Du får ikke lenger beskjed når ${first} får en avtale. ${first} får vite at koblingen er fjernet.`,
-    removeBodyYouth: (first: string) => `${first} får ikke lenger beskjed når du får en avtale. ${first} får vite at koblingen er fjernet.`,
+    removeTitleYouth: 'Fjerne koblingen til foresatt?',
+    // the design says «Hun/han»; the app doesn't know the gender, so the name is repeated
+    removeBodyYouth: (name: string) => `${name} får ikke lenger beskjed om avtalene dine. ${name} får vite at koblingen er fjernet.`,
     remove: 'Fjern',
   },
   /** Varslinger (Ny-Varslinger). Groups map onto the stored per-type push/e-post switches. */

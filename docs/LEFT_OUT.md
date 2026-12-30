@@ -474,3 +474,20 @@ Mine oppføringer, Lagrede, Rediger profil and Husstand. What differs from the b
 | 🟡 | Husstand, «gjelder i 48 timer» | The backend code lasts 7 days (0101). The card counts hours when 48 or fewer are left, otherwise days («gjelder i 7 dager»). Changing the lifetime is a product decision. |
 | 🟢 | Husstand, the partner's oppdrag | Not on the board; kept (read-only list under the avtaler) because 0101 exposes it and it was part of the feature. |
 | 🟢 | Husstand, ⓘ «Slik fungerer husstand» sheet | Removed with the board; the hero and the foot note explain it. |
+
+## 8. Final 2027 – Trygghet, Innstillinger og hjelp (group G13)
+
+| Prio | What | Where it is now / why |
+|------|------|-----------------------|
+| 🟡 | Rapporter, case number, timeline and «Blokker også» | The backend has no case number or event timeline for reports; blocking stays on the profile and in the chat. |
+| 🟢 | Rapporter, more than one screenshot | One image per report – that is what the reports table stores. |
+| 🟡 | Personvern «Vis meg på Nabolag» | Needs migration 0180 (`profiles.show_on_nabolag`) applied before the switch does anything on the hosted database. |
+| 🟢 | Verifisering «Profilen din» | 7 steps (Vipps + the 6 Meg uses) instead of the board's 6, so the counts agree everywhere. |
+| 🟢 | Innstillinger «Tekststørrelse» | The slider is a preview; the app follows the phone's text size and the sheet opens the phone's settings. |
+| 🟢 | Innstillinger «Feriemodus» and «Område» | Feriemodus is the switch in place (not a chevron to Meg-Ferie); Område opens the shared area sheet. |
+| 🟢 | Varslinger, selected channel | Ink segment (the shared Segmented control) instead of the board's white pill. |
+| 🟢 | Vilkår «Til toppen» | Dropped; the contents sheet jumps to any section. |
+| 🟡 | Vilkår on the website | The app says «Meg → Innstillinger → Slett konto»; the website's copy of the terms still says «Meny → …» and must be changed there. |
+| 🟢 | Slett konto, step 2 | Skipped when there are no active avtaler. |
+| 🟡 | For bedrifter, contact details | The board's form is the org.nr only, so phone, categories and the «Jeg bekrefter …» box are gone; the admin gets the account's name and e-mail. Add fields back if the admin needs a business phone. |
+| 🟢 | Tab bar on these sub-screens | Not shown – they are stack screens, like the rest of the app. |

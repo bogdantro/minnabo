@@ -147,8 +147,8 @@ export function GuardianSheet({ visible, onClose }: { visible: boolean; onClose:
       <ConfirmSheet
         visible={!!confirm}
         onClose={() => setConfirm(null)}
-        title={confirm ? g.removeTitle(firstName(confirm.name)) : ''}
-        body={confirm ? (youth ? g.removeBodyYouth(firstName(confirm.name)) : g.removeBody(firstName(confirm.name))) : ''}
+        title={confirm ? (youth ? g.removeTitleYouth : g.removeTitle(firstName(confirm.name))) : ''}
+        body={confirm ? (youth ? g.removeBodyYouth(confirm.name) : g.removeBody(firstName(confirm.name))) : ''}
         confirmLabel={g.remove}
         loading={unlink.isPending}
         onConfirm={remove}
