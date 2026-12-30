@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { pullRefreshControl, usePullRefresh } from '@/components/ui/PullRefresh';
 import { useRouter } from 'expo-router';
@@ -6,112 +6,140 @@ import type { AgendaItem } from '@/domain/types';
 import { formatPrice, nok } from '@/domain/price';
 import nb from '@/i18n/nb';
 import { useAgreedSum, useMyAgreements, useProfile } from '@/api/queries';
-import { addAgreementToCalendar, daysUntil, deviceCalendarSupported, agreedDate, parseDurationHours } from '@/lib/deviceCalendar';
+import { addAgreementToCalendar, agreedDate, daysUntil, deviceCalendarSupported, parseDurationHours } from '@/lib/deviceCalendar';
+import { hhmm } from '@/lib/dayWord';
+import { setLocalIds, getLocalIds, useLocalSet } from '@/lib/localSet';
 import { safePush, leaveFlow } from '@/lib/nav';
 import { toast } from '@/lib/toast';
 import { colors, radius, screenPadding, text } from '@/theme/theme';
 import {
-  Button,
-  Chip,
+  Avatar,
   ErrorState,
   FadeUp,
   Icon,
   IconButton,
   ListGroup,
   ListRow,
+  OptionRow,
   PaymentNote,
+  Pill,
   RowGroupSkeleton,
-  ScaleIn,
   Screen,
-  Segmented,
   Sheet,
   StateView,
-  StatusTag,
   SubHeader,
+  Tabs,
   type IconName,
-  type StatusTagTone,
+  type PillTone,
 } from '@/components/ui';
 
-const t = nb.etter.ma;
-type Seg = 'up' | 'now' | 'done';
-const WD = ['Søn', 'Man', 'Tir', 'Ons', 'Tor', 'Fre', 'Lør'];
-const MON = ['jan', 'feb', 'mar', 'apr', 'mai', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'des'];
-const dayKeyOf = (d: Date) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
-const dayLabel = (d: Date) => `${WD[d.getDay()]} ${d.getDate()}. ${MON[d.getMonth()]}`;
-const hhmm = (d: Date) => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-const EMPTY_ICON: Record<Seg, IconName> = { up: 'cal', now: 'clock', done: 'check' };
-
-/** ISO week number. */
-function isoWeek(d: Date): number {
-  const u = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
-  const day = u.getUTCDay() || 7;
-  u.setUTCDate(u.getUTCDate() + 4 - day);
-  const y0 = new Date(Date.UTC(u.getUTCFullYear(), 0, 1));
-  return Math.ceil(((u.getTime() - y0.getTime()) / 86_400_000 + 1) / 7);
-}
+const t = nb.xEtter.ma;
+type Tab = 'up' | 'now' | 'done';
+// the date tile's weekday is set in capitals in the design (`.ma-row .dt small` «LØR»)
+const WD = ['SØN', 'MAN', 'TIR', 'ONS', 'TOR', 'FRE', 'LØR'];
+const EMPTY_ICON: Record<Tab, IconName> = { up: 'cal', now: 'clock', done: 'check' };
+/** On this phone: 'sync' when «Synkroniser automatisk» is on, and `p:<proposal id>` for every avtale already added. */
+const CAL_KEY = 'minnabo.calendar.v1';
+const SYNC = 'sync';
 
 /** «Året ditt» looks back on last year in January, like /aret-ditt does. */
 const recapYear = (now: Date) => (now.getMonth() === 0 ? now.getFullYear() - 1 : now.getFullYear());
+const sameDay = (a: Date | null, b: Date) => !!a && a.toDateString() === b.toDateString();
+/** Only show a time when the avtale named one («lørdag kl. 10» – not just «lørdag»). */
+const timeOf = (a: AgendaItem, at: Date | null) => (at && /kl\.?\s*\d|\d{1,2}[:.]\d{2}/.test(a.scheduledText ?? '') ? hhmm(at) : '');
 
 type Row = { a: AgendaItem; at: Date | null };
 
-/** Mine avtaler (design/2027/screens/MineAvtaler.dc.html). */
+/** The dated upcoming avtaler not yet in the phone's calendar get added; returns how many were. */
+async function addToCalendar(rows: Row[]): Promise<{ added: number; denied: boolean }> {
+  let added = 0;
+  const done = new Set(getLocalIds(CAL_KEY));
+  for (const { a, at } of rows) {
+    if (!at || done.has(`p:${a.proposalId}`)) continue;
+    const res = await addAgreementToCalendar({ title: a.listingTitle, start: at, hours: parseDurationHours(a.durationText), notes: formatPrice(a.price) });
+    if (res.ok) {
+      added += 1;
+      done.add(`p:${a.proposalId}`);
+    } else if (res.reason === 'denied') {
+      setLocalIds(CAL_KEY, [...done]);
+      return { added, denied: true };
+    }
+  }
+  setLocalIds(CAL_KEY, [...done]);
+  return { added, denied: false };
+}
+
+/** Mine avtaler (design/final-2027/source/Ny-MineAvtaler.html): Kommende, Pågår and Fullført. */
 export function MineAvtalerScreen() {
   const router = useRouter();
   const { data, isLoading, isError, isFetching, refetch } = useMyAgreements();
   // the spinner only while pulling: a background refetch drew it over the screen on Android (2026-11-18)
   const pull = usePullRefresh();
-  const [seg, setSeg] = useState<Seg>('up');
-  const [day, setDay] = useState<string | null>(null);
+  const [tab, setTab] = useState<Tab>('up');
   const [cal, setCal] = useState(false);
+  const [calIds, , setCalIds] = useLocalSet(CAL_KEY);
+  const syncOn = calIds.includes(SYNC);
   // captured once so render stays pure; the list is refetched on pull anyway
   const [now] = useState(() => new Date());
-  const year = now.getFullYear();
-  const agreedSum = useAgreedSum(year);
+  const agreedSum = useAgreedSum(now.getFullYear());
 
   const all = useMemo<Row[]>(() => (data ?? []).map((a) => ({ a, at: agreedDate(a) })), [data]);
   const open = all.filter(({ a }) => !a.fullyCompleted && !a.cancelled);
   // «Pågår»: the agreed time has come and the job isn't confirmed done yet. A day that has passed without
   // both confirming stays here (it still needs «Bekreft»), so an avtale is never missing from every tab (2026-11-17).
   const ongoing = open.filter(({ at }) => at && at.getTime() <= now.getTime()).sort((x, y) => y.at!.getTime() - x.at!.getTime());
+  // Kommende: every upcoming avtale in date order, the ones without a date last (change log round 14)
   const upcoming = open
     .filter(({ at }) => !at || at.getTime() > now.getTime())
     .sort((x, y) => (x.at?.getTime() ?? Infinity) - (y.at?.getTime() ?? Infinity));
   const finished = all
     .filter(({ a }) => a.fullyCompleted || a.cancelled)
     .sort((x, y) => (y.at?.getTime() ?? Date.parse(y.a.agreedAt)) - (x.at?.getTime() ?? Date.parse(x.a.agreedAt)));
+  const dated = upcoming.filter((r) => r.at);
+  const live = ongoing.filter((r) => sameDay(r.at, now));
+  const earlier = ongoing.filter((r) => !sameDay(r.at, now));
 
-  // two weeks from Monday of this week
-  const days = useMemo(() => {
-    const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay() + 6) % 7));
-    return Array.from({ length: 14 }, (_, i) => new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i));
-  }, [now]);
-  const hasDeal = new Set(open.filter((r) => r.at).map((r) => dayKeyOf(r.at!)));
-  const selDay = days.find((d) => dayKeyOf(d) === day);
-  const visibleUp = upcoming.filter(({ at }) => !day || (at && dayKeyOf(at) === day));
-  const firstDated = upcoming.find((r) => r.at)?.a.proposalId;
+  // «Synkroniser automatisk»: new dated avtaler go into the calendar by themselves while the screen is open
+  const pendingSync = syncOn && deviceCalendarSupported ? dated.filter(({ a }) => !calIds.includes(`p:${a.proposalId}`)) : [];
+  const syncKey = pendingSync.map((r) => r.a.proposalId).join(',');
+  useEffect(() => {
+    if (!syncKey) return;
+    void addToCalendar(pendingSync);
+    // syncKey stands for pendingSync: rerun only when the set of missing avtaler changes
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [syncKey]);
 
   const calAll = async () => {
     setCal(false);
-    const dated = open.filter((x) => x.at && x.at.getTime() > now.getTime());
+    if (!deviceCalendarSupported) {
+      toast.info(t.calUnsupported, { icon: 'cal' });
+      return;
+    }
     if (!dated.length) {
       toast.info(t.calNone, { icon: 'cal' });
       return;
     }
-    let ok = 0;
-    for (const { a, at } of dated) {
-      const res = await addAgreementToCalendar({ title: a.listingTitle, start: at!, hours: parseDurationHours(a.durationText), notes: formatPrice(a.price) });
-      if (res.ok) ok += 1;
-      else if (res.reason === 'denied') {
-        toast.error(nb.avtaleSum.calDenied);
-        return;
-      }
-    }
-    toast.success(t.calToast(ok), { icon: 'cal' });
+    // «Legg til alle» adds them all again, so the count in the toast matches the sheet
+    setLocalIds(CAL_KEY, getLocalIds(CAL_KEY).filter((id) => id === SYNC));
+    const { added, denied } = await addToCalendar(dated);
+    if (denied) toast.error(t.calDenied);
+    else toast.success(t.calToast(added), { icon: 'check' });
   };
 
-  const list = seg === 'up' ? visibleUp : seg === 'now' ? ongoing : finished;
-  const segEmpty = (seg === 'up' ? upcoming : list).length === 0;
+  const toggleSync = () => {
+    setCal(false);
+    if (!deviceCalendarSupported) {
+      toast.info(t.calUnsupported, { icon: 'cal' });
+      return;
+    }
+    setCalIds(syncOn ? calIds.filter((id) => id !== SYNC) : [SYNC, ...calIds]);
+    toast.success(syncOn ? t.syncOffToast : t.syncOnToast, { icon: 'check' });
+  };
+
+  const count = { up: upcoming.length, now: ongoing.length, done: finished.length };
+  // the count badge only when there is something (`.n` hidden at 0); Fullført shows its count too (round 13)
+  const tabs = (['up', 'now', 'done'] as const).map((v) => ({ value: v, label: t.tabs[v], count: count[v] || undefined }));
+  const empty = count[tab] === 0;
 
   return (
     <Screen
@@ -119,59 +147,37 @@ export function MineAvtalerScreen() {
       header={
         <SubHeader
           title={t.title}
-          onBack={() => (router.canGoBack() ? router.back() : router.replace('/'))}
-          right={<IconButton icon="cal" variant="ghost" accessibilityLabel={t.calendar} onPress={() => setCal(true)} />}
+          onBack={() => (router.canGoBack() ? router.back() : router.replace('/meg'))}
+          right={<IconButton icon="cal" variant="flat" accessibilityLabel={t.calendar} onPress={() => setCal(true)} />}
         />
       }
       scrollProps={{ refreshControl: pullRefreshControl(pull) }}
     >
-      <View style={[styles.px, styles.pt10]}>
-        <Segmented
-          accessibilityLabel={t.segLabel}
-          options={(['up', 'now', 'done'] as const).map((v) => ({ value: v, label: t.segs[v] }))}
-          value={seg}
-          onChange={setSeg}
-        />
-      </View>
+      <Tabs tabs={tabs} value={tab} onChange={setTab} />
 
       {isLoading ? (
-        <View style={[styles.px, styles.mt24]} accessibilityLabel={t.loading}>
-          <RowGroupSkeleton count={3} />
+        <View style={[styles.px, styles.mt16]} accessibilityLabel={t.loading}>
+          <RowGroupSkeleton count={4} />
         </View>
       ) : isError ? (
         <View style={styles.state}>
           <ErrorState title={t.errorTitle} body={t.errorBody} onRetry={() => void refetch()} retrying={isFetching} />
         </View>
-      ) : segEmpty ? (
+      ) : empty ? (
         <View style={styles.state}>
-          <StateView icon={EMPTY_ICON[seg]} title={t.empty[seg].title} body={t.empty[seg].sub} actionLabel={t.findJob} onAction={() => leaveFlow('/')} />
+          <StateView icon={EMPTY_ICON[tab]} title={t.empty[tab].title} body={t.empty[tab].sub} actionLabel={t.findJob} onAction={() => leaveFlow('/')} />
         </View>
       ) : (
-        <>
-          {seg === 'up' && selDay ? (
-            <ScaleIn style={[styles.px, styles.mt16, styles.start]}>
-              <Chip label={dayLabel(selDay)} selected icon="x" accessibilityLabel={t.dayChipA11y(dayLabel(selDay))} onPress={() => setDay(null)} />
-            </ScaleIn>
-          ) : null}
-
-          <View style={[styles.px, styles.mt20]}>
-            {list.length ? (
-              <FadeUp>
-                <ListGroup>
-                  {list.map((r) => (
-                    <AgreementRow key={r.a.proposalId} row={r} seg={seg} now={now} dark={seg === 'up' ? r.a.proposalId === firstDated : isSameDay(r.at, now)} />
-                  ))}
-                </ListGroup>
-              </FadeUp>
-            ) : selDay ? (
-              <ScaleIn>
-                <StateView icon="cal" title={t.dayEmpty(dayLabel(selDay).toLowerCase())} body={t.dayEmptySub} actionLabel={t.showAll} onAction={() => setDay(null)} />
-              </ScaleIn>
-            ) : null}
+        <FadeUp key={tab}>
+          {tab === 'now' ? live.map((r) => <LiveCard key={r.a.proposalId} row={r} />) : null}
+          <View style={styles.list}>
+            {(tab === 'up' ? upcoming : tab === 'now' ? earlier : finished).map((r) => (
+              <AgreementRow key={r.a.proposalId} row={r} tab={tab} now={now} />
+            ))}
           </View>
 
-          {seg === 'done' ? (
-            <FadeUp delay={100} style={[styles.px, styles.mt12]}>
+          {tab === 'done' ? (
+            <View style={[styles.px, styles.mt12]}>
               <ListGroup>
                 <ListRow
                   icon="chart"
@@ -181,155 +187,176 @@ export function MineAvtalerScreen() {
                 />
                 <ListRow icon="sparkle" title={t.year(recapYear(now))} onPress={() => safePush('/aret-ditt')} />
               </ListGroup>
-            </FadeUp>
+            </View>
           ) : null}
-
-          <PaymentNote style={[styles.px, styles.mt22]} />
-        </>
+        </FadeUp>
       )}
+      {isLoading || isError ? null : <PaymentNote divider style={styles.note} />}
       <View style={styles.bottom} />
 
-      <Sheet visible={cal} onClose={() => setCal(false)} title={t.calendar}>
-        {[days.slice(0, 7), days.slice(7)].map((week) => (
-          <View key={dayKeyOf(week[0])}>
-            <Text style={styles.wk}>{t.week(isoWeek(week[0]))}</Text>
-            <View style={styles.days} accessibilityLabel={t.week(isoWeek(week[0]))}>
-              {week.map((d) => {
-                const key = dayKeyOf(d);
-                const on = day === key;
-                const isToday = isSameDay(d, now);
-                const past = !isToday && d.getTime() < now.getTime();
-                const dot = hasDeal.has(key);
-                return (
-                  <Pressable
-                    key={key}
-                    accessibilityRole="button"
-                    accessibilityState={{ selected: on }}
-                    accessibilityLabel={`${dayLabel(d)}${isToday ? t.todaySuffix : ''}${dot ? t.hasDeal : ''}`}
-                    onPress={() => {
-                      setDay(on ? null : key);
-                      setSeg('up');
-                      setCal(false);
-                    }}
-                    style={({ pressed }) => [styles.d, on && styles.dOn, pressed && styles.pressed]}
-                  >
-                    <Text style={[styles.dWd, on && styles.onText]}>{WD[d.getDay()]}</Text>
-                    <Text style={[styles.dNum, past && !on && styles.dPast, isToday && styles.dToday, on && styles.onText]}>{d.getDate()}</Text>
-                    <View style={[styles.dot, dot && (on ? styles.dotOn : styles.dotHas)]} />
-                  </Pressable>
-                );
-              })}
-            </View>
-          </View>
-        ))}
-        {deviceCalendarSupported ? <Button label={t.addToCalendar} icon="download" variant="white" style={styles.mt22} onPress={() => void calAll()} /> : null}
+      {/* a picker, so no ✕ (change log: sheets) */}
+      <Sheet visible={cal} onClose={() => setCal(false)} title={t.calTitle} subtitle={t.calSub} kind="menu">
+        <OptionRow icon="cal" title={t.calAll} sub={t.calCount(dated.length)} onPress={() => void calAll()} />
+        <OptionRow icon="refresh" title={syncOn ? t.calSyncOn : t.calSyncOff} sub={t.calSyncSub} onPress={toggleSync} last />
       </Sheet>
     </Screen>
   );
 }
 
-function isSameDay(a: Date | null, b: Date) {
-  return !!a && dayKeyOf(a) === dayKeyOf(b);
+/** `.ma-live` – a job that is on today: ink card, lime dot, to the jobbdag. */
+function LiveCard({ row: { a, at } }: { row: Row }) {
+  const { data: other } = useProfile(a.counterpartId);
+  const first = (other?.displayName ?? '').split(' ')[0];
+  const time = timeOf(a, at);
+  const helper = a.role === 'HELPER';
+  const line = helper
+    ? a.helperStatus === 'ARRIVED'
+      ? t.liveYouArrived
+      : a.helperStatus === 'ON_THE_WAY'
+        ? t.liveYouOnTheWay
+        : t.liveHelper(first, time)
+    : a.helperStatus === 'ARRIVED'
+      ? t.liveArrived(first)
+      : a.helperStatus === 'ON_THE_WAY'
+        ? t.liveOnTheWay(first, time)
+        : t.liveClient(first, time);
+  return (
+    <Pressable
+      accessibilityRole="link"
+      accessibilityLabel={t.liveA11y(a.listingTitle, line)}
+      onPress={() => safePush(`/jobbdag/${a.proposalId}`)}
+      style={({ pressed }) => [styles.live, pressed && styles.pressed]}
+    >
+      <View style={styles.liveHalo}>
+        <View style={styles.liveDot} />
+      </View>
+      <View style={styles.flex}>
+        <Text style={[text.maTitle, styles.white]} numberOfLines={2}>
+          {a.listingTitle}
+        </Text>
+        <Text style={[text.maLiveSmall, styles.mt3]} numberOfLines={2}>
+          {line}
+        </Text>
+      </View>
+      <Icon name="right" size={18} color={colors.lime} />
+    </Pressable>
+  );
 }
 
-/** `.li.ma-row` – date tile, title, who, status tag. Where it goes depends on the state. */
-function AgreementRow({ row: { a, at }, seg, now, dark }: { row: Row; seg: Seg; now: Date; dark: boolean }) {
+/** `.ma-row` – date tile, title, who, a pill and the other person's face. Where it goes depends on the state. */
+function AgreementRow({ row: { a, at }, tab, now }: { row: Row; tab: Tab; now: Date }) {
   const { data: other } = useProfile(a.counterpartId);
   const name = other?.displayName ?? '';
   const first = name.split(' ')[0];
   const helper = a.role === 'HELPER';
-  const time = at && /kl\.?\s*\d|\d{1,2}[:.]\d{2}/.test(a.scheduledText ?? '') ? hhmm(at) : '';
+  const time = timeOf(a, at);
 
-  let meta: string;
-  let status: string;
-  let tone: StatusTagTone;
-  let href: string;
-  if (seg === 'done') {
-    meta = a.cancelled ? name : helper ? t.youHelped(name) : t.helpedYou(name);
-    href = `/avtale/${a.proposalId}`;
-    if (a.cancelled) [status, tone] = [t.cancelled, 'plain'];
-    else if (a.myRating == null) [status, tone, href] = [t.giveReview, 'warn', `/vurder/${a.proposalId}`];
-    else [status, tone] = [t.reviewed(a.myRating), 'ok'];
+  let sub: string;
+  let pill: string;
+  let tone: PillTone;
+  let href = `/avtale/${a.proposalId}`;
+  if (tab === 'done') {
+    const line = helper ? t.youHelped(first) : t.helpedYou(first);
+    sub = a.myRating != null && !a.cancelled ? t.withStars(line, a.myRating) : line;
+    if (a.cancelled) [pill, tone] = [t.cancelled, 'sand'];
+    else if (a.myRating == null) [pill, tone, href] = [t.giveReview, 'lime', `/vurder/${a.proposalId}`];
+    else [pill, tone] = [t.finished, 'sand'];
   } else {
-    meta = [helper ? t.youHelp(first) : t.helpsYou(first), time].filter(Boolean).join(' · ');
-    if (seg === 'now') {
-      // started today: the job day; an earlier day: it only waits for «Bekreft»
-      const today = isSameDay(at, now);
-      [status, tone, href] = today ? [t.inProgress, 'ok', `/jobbdag/${a.proposalId}`] : [t.confirmDone, 'warn', `/fullfor/${a.proposalId}`];
+    sub = [helper ? t.youHelp(first) : t.helpsYou(first), time].filter(Boolean).join(' · ');
+    if (tab === 'now') {
+      // an earlier day that still waits for «Bekreft jobben»
+      [pill, tone, href] = [t.confirmDone, 'warn', `/fullfor/${a.proposalId}`];
     } else if (!at) {
-      [status, tone, href] = [t.agreeTime, 'warn', `/avtale/${a.proposalId}`];
+      // no time yet: it is agreed in the chat
+      [pill, tone, href] = [t.agreeTime, 'sand', `/avtale/${a.proposalId}`];
     } else {
-      const n = daysUntil(at);
-      status = n <= 0 ? t.today : n === 1 ? t.tomorrow : t.inDays(n);
-      tone = n <= 1 ? 'ok' : 'plain';
-      href = `/avtale/${a.proposalId}`;
+      const n = daysUntil(at, now);
+      if (n <= 1) [pill, tone] = [n <= 0 ? t.today : t.tomorrow, 'lime'];
+      else if (a.helperConfirmedAt) [pill, tone] = [t.confirmed, 'green'];
+      else [pill, tone] = [helper ? t.waitingYou : t.waitingOn(first), 'warn'];
     }
   }
-  const when = at ? dayLabel(at).toLowerCase() : t.noDate;
+  const when = at ? at.toLocaleDateString('nb-NO', { weekday: 'long', day: 'numeric', month: 'long' }) : t.noDate;
 
   return (
     <Pressable
       accessibilityRole="link"
-      accessibilityLabel={t.rowA11y(a.listingTitle, when, status)}
+      accessibilityLabel={t.rowA11y(a.listingTitle, when, pill)}
       onPress={() => safePush(href)}
       style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
     >
-      <View style={[styles.date, dark && styles.dateDark]}>
-        {at ? (
-          <>
-            <Text style={[styles.dateWd, dark && styles.dateWdDark]}>{WD[at.getDay()].toUpperCase()}</Text>
-            <Text style={[styles.dateNum, dark && styles.onText]}>{at.getDate()}</Text>
-          </>
-        ) : (
-          <Icon name="cal" size={20} color={colors.mute} />
-        )}
-      </View>
-      <View style={styles.lb}>
-        <Text style={[text.title, a.cancelled && styles.muted]} numberOfLines={1}>
+      {at ? (
+        <View style={styles.date}>
+          <Text style={text.maDateWd} maxFontSizeMultiplier={1.3}>
+            {WD[at.getDay()]}
+          </Text>
+          <Text style={[text.maDateNum, styles.mt4]} maxFontSizeMultiplier={1.3}>
+            {at.getDate()}
+          </Text>
+        </View>
+      ) : (
+        <View style={[styles.date, styles.dateQ]}>
+          <Icon name="cal" size={22} color={colors.mute} />
+        </View>
+      )}
+      <View style={styles.flex}>
+        <Text style={[text.maTitle, a.cancelled && styles.muted]} numberOfLines={2}>
           {a.listingTitle}
         </Text>
-        <Text style={text.rowSub} numberOfLines={1}>
-          {meta}
+        <Text style={[text.maSub, styles.mt3]} numberOfLines={1}>
+          {sub}
         </Text>
-        <StatusTag label={status} tone={tone} style={styles.tag} />
+        <View style={styles.pill}>
+          <Pill label={pill} tone={tone} />
+        </View>
       </View>
-      <Icon name="right" size={18} color={colors.faint} />
+      <Avatar initials={other?.initials ?? '·'} uri={other?.avatarUrl} seed={a.counterpartId} size={36} />
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
+  flex: { flex: 1, minWidth: 0 },
   px: { paddingHorizontal: screenPadding },
-  pt10: { paddingTop: 10 },
-  start: { alignItems: 'flex-start' },
+  white: { color: colors.white },
   muted: { color: colors.mute },
+  mt3: { marginTop: 3 },
+  mt4: { marginTop: 4 },
   mt12: { marginTop: 12 },
   mt16: { marginTop: 16 },
-  mt20: { marginTop: 20 },
-  mt22: { marginTop: 22 },
-  mt24: { marginTop: 24 },
   state: { paddingTop: 48 },
-  pressed: { transform: [{ scale: 0.94 }] },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 14, paddingHorizontal: 16, minHeight: 80 },
+  list: { paddingTop: 4 },
+  note: { marginHorizontal: screenPadding, marginTop: 16 },
+  pressed: { opacity: 0.9 },
+  // `.ma-row`
+  row: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 14, paddingHorizontal: screenPadding },
   rowPressed: { backgroundColor: colors.fill },
-  date: { width: 48, height: 52, borderRadius: radius.tile, backgroundColor: colors.fill, alignItems: 'center', justifyContent: 'center', gap: 2 },
-  dateDark: { backgroundColor: colors.ink },
-  dateWd: { fontFamily: text.tLabel.fontFamily, fontSize: 10.5, lineHeight: 11, letterSpacing: 0.5, color: colors.mute },
-  dateWdDark: { color: colors.lime },
-  dateNum: { fontFamily: text.h1.fontFamily, fontSize: 20, lineHeight: 21, letterSpacing: -0.6, color: colors.ink },
-  onText: { color: colors.white },
-  lb: { flex: 1, minWidth: 0, gap: 3 },
-  tag: { marginTop: 4 },
-  wk: { ...text.cap, marginTop: 14, marginBottom: 8, marginHorizontal: 2 },
-  days: { flexDirection: 'row', gap: 4 },
-  d: { flex: 1, height: 60, borderRadius: radius.tile, alignItems: 'center', justifyContent: 'center', gap: 4 },
-  dOn: { backgroundColor: colors.ink },
-  dWd: { ...text.cap, fontSize: 11.5, lineHeight: 12 },
-  dNum: { ...text.title, lineHeight: 17 },
-  dPast: { color: colors.mute },
-  dToday: { textDecorationLine: 'underline' },
-  dot: { width: 5, height: 5, borderRadius: 2.5 },
-  dotHas: { backgroundColor: colors.ink },
-  dotOn: { backgroundColor: colors.lime },
+  date: {
+    width: 56,
+    minHeight: 62,
+    borderRadius: radius.maDate,
+    backgroundColor: colors.warm,
+    borderWidth: 1,
+    borderColor: colors.sand,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 6,
+  },
+  dateQ: { backgroundColor: colors.line2, borderColor: colors.line2 },
+  pill: { marginTop: 7, alignItems: 'flex-start' },
+  // `.ma-live`
+  live: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+    marginTop: 16,
+    marginHorizontal: screenPadding,
+    padding: 16,
+    borderRadius: radius.card,
+    backgroundColor: colors.ink,
+  },
+  // a 5 pt lime ring round the dot (`box-shadow: 0 0 0 5px`)
+  liveHalo: { width: 22, height: 22, borderRadius: 11, backgroundColor: colors.liveHalo, alignItems: 'center', justifyContent: 'center' },
+  liveDot: { width: 12, height: 12, borderRadius: 6, backgroundColor: colors.lime },
   bottom: { height: 48 },
 });

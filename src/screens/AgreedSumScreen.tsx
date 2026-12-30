@@ -3,32 +3,29 @@ import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import nb from '@/i18n/nb';
 import { useAgreedSum, useMyAgreements, useProfile } from '@/api/queries';
-import { formatPrice, groupThousands, nok } from '@/domain/price';
-import type { AgendaItem } from '@/domain/types';
+import { formatPrice } from '@/domain/price';
+import type { AgendaItem, AgreedSum } from '@/domain/types';
 import { agreedDate } from '@/lib/deviceCalendar';
-import { dayMonth } from '@/lib/datetime';
 import { leaveFlow } from '@/lib/nav';
-import { colors, radius, screenPadding, text } from '@/theme/theme';
+import { colors, radius, screenPadding, sizes, text } from '@/theme/theme';
 import {
   Avatar,
-  Button,
-  Card,
+  Chip,
   ErrorState,
   FadeUp,
-  GrowBar,
   Icon,
   IconButton,
-  ListGroup,
   PaymentNote,
   Screen,
-  SectionHeader,
   Sheet,
   Skeleton,
   StateView,
   SubHeader,
+  TextLink,
+  type IconName,
 } from '@/components/ui';
 
-const t = nb.etter.as;
+const t = nb.xEtter.as;
 /** Skatteetaten's limit per private household per year. */
 const TAX_FREE_KR = 6000;
 const SKATTEETATEN = 'https://www.skatteetaten.no';
@@ -44,17 +41,20 @@ const initialsOf = (name: string) =>
     .toUpperCase();
 
 /**
- * «Avtalt sum i år» (design/2027/screens/AvtaltSum.dc.html): what a helper has agreed on finished jobs, per
- * oppdragsgiver. Agreed prices only: MinNabo never sees what was actually paid (rule 4), and that's what it says.
+ * «Avtalt sum i år» (design/final-2027/source/Ny-AvtaltSum.html): what a helper has agreed on finished jobs, per
+ * oppdragsgiver, this year or last. The sums are what the helper typed on «Bekreft jobben» (0155), else the agreed
+ * price. MinNabo never sees what was actually paid (rule 4).
  */
-export function AgreedSumScreen({ year }: { year: number }) {
+export function AgreedSumScreen({ year: thisYear }: { year: number }) {
   const router = useRouter();
+  const [year, setYear] = useState(thisYear);
   const { data, isLoading, isError, isFetching, refetch } = useAgreedSum(year);
-  // the jobs under each person come from my own avtaler: finished, as the helper, this year
-  const agenda = useMyAgreements();
-  const myJobs = (agenda.data ?? []).filter((a) => a.role === 'HELPER' && a.fullyCompleted && !a.cancelled && yearOf(a) === year);
-  const [open, setOpen] = useState<number | null>(null);
+  const [open, setOpen] = useState<Record<string, boolean>>({});
   const [info, setInfo] = useState(false);
+  const pick = (y: number) => {
+    setYear(y);
+    setOpen({});
+  };
 
   return (
     <Screen
@@ -62,67 +62,160 @@ export function AgreedSumScreen({ year }: { year: number }) {
       header={
         <SubHeader
           title={t.title}
-          onBack={() => (router.canGoBack() ? router.back() : router.replace('/'))}
-          right={<IconButton icon="info" variant="ghost" accessibilityLabel={t.infoA11y} onPress={() => setInfo(true)} />}
+          onBack={() => (router.canGoBack() ? router.back() : router.replace('/meg'))}
+          right={<IconButton icon="info" variant="flat" accessibilityLabel={t.infoA11y} onPress={() => setInfo(true)} />}
         />
       }
     >
       {isLoading ? (
-        <View style={[styles.px, styles.pt10, styles.gap12]} accessibilityLabel={t.loading}>
-          <Skeleton height={150} radius={radius.card} />
-          <Skeleton height={230} radius={radius.card} style={styles.mt30} />
+        <View style={[styles.px, styles.pt4, styles.gap16]} accessibilityLabel={t.loading}>
+          <Skeleton height={150} radius={radius.hero} />
+          <Skeleton height={36} width={150} radius={radius.full} />
+          <Skeleton height={220} radius={radius.card} />
         </View>
       ) : isError ? (
         <View style={styles.state}>
-          <ErrorState title={nb.etter.ma.errorTitle} body={nb.etter.ma.errorBody} onRetry={() => void refetch()} retrying={isFetching} />
+          <ErrorState title={nb.xEtter.ma.errorTitle} body={nb.xEtter.ma.errorBody} onRetry={() => void refetch()} retrying={isFetching} />
         </View>
       ) : data ? (
-        <>
-          <FadeUp style={[styles.px, styles.pt10]}>
-            <Card tone="dark" style={styles.hero}>
-              <Text style={[text.cap, styles.heroLabel]}>{t.heroLabel}</Text>
-              <Text style={styles.heroValue} adjustsFontSizeToFit numberOfLines={1}>
-                {formatPrice(nok(data.totalMinor / 100))}
-              </Text>
-              <Text style={[text.tSmall, styles.heroJobs]}>{t.jobs(data.jobs, year)}</Text>
-            </Card>
-            <PaymentNote style={styles.mt14} />
-          </FadeUp>
+        <FadeUp key={year}>
+          <Hero data={data} year={year} />
+          <View style={styles.years} accessibilityRole="radiogroup" accessibilityLabel={t.years}>
+            {[thisYear, thisYear - 1].map((y) => (
+              <Chip key={y} label={String(y)} role="radio" selected={year === y} onPress={() => pick(y)} />
+            ))}
+          </View>
 
-          <FadeUp delay={100}>
-            <SectionHeader title={t.perPerson} />
-            <View style={styles.px}>
-              {data.people.length ? (
-                <ListGroup>
-                  {data.people.map((p, i) => (
-                    <Person
-                      key={`${p.name}${i}`}
-                      name={p.name}
-                      minor={p.minor}
-                      open={open === i}
-                      onToggle={() => setOpen(open === i ? null : i)}
-                      jobs={myJobs}
-                    />
-                  ))}
-                </ListGroup>
-              ) : (
-                <StateView icon="chart" title={t.emptyTitle} body={t.emptySub} actionLabel={t.findJob} onAction={() => leaveFlow('/')} />
-              )}
+          {data.people.length ? (
+            <>
+              <Text style={[text.groupHead, styles.gh]} accessibilityRole="text">
+                {t.perPerson.toUpperCase()}
+              </Text>
+              <View style={styles.px}>
+                {data.people.map((p, i) => (
+                  <Person
+                    key={`${p.name}${i}`}
+                    person={p}
+                    year={year}
+                    last={i === data.people.length - 1}
+                    open={!!open[p.name]}
+                    onToggle={() => setOpen({ ...open, [p.name]: !open[p.name] })}
+                  />
+                ))}
+              </View>
+            </>
+          ) : (
+            <View style={styles.empty}>
+              <StateView icon="chart" title={t.emptyTitle} body={t.emptySub} actionLabel={t.findJob} onAction={() => leaveFlow('/')} />
             </View>
-          </FadeUp>
-        </>
+          )}
+          <PaymentNote text={t.note} divider style={styles.note} />
+        </FadeUp>
       ) : null}
       <View style={styles.bottom} />
 
+      {/* an information sheet, so it keeps its ✕ (change log: sheets) */}
       <Sheet visible={info} onClose={() => setInfo(false)} title={t.infoTitle}>
-        <View style={styles.gap14}>
-          <Text style={text.body}>{t.infoTax}</Text>
-          <Text style={[text.body, styles.muted]}>{t.infoAgreed}</Text>
-        </View>
-        <Button label={t.infoLink} variant="text" iconRight="arrowur" block={false} style={styles.mt8} onPress={() => void Linking.openURL(SKATTEETATEN)} />
-        <Button label={t.gotIt} style={styles.mt14} onPress={() => setInfo(false)} />
+        {t.info.map((row, i) => (
+          <View key={row.title} style={[styles.infoRow, i === t.info.length - 1 && styles.infoRowLast]}>
+            <View style={styles.infoIcon}>
+              <Icon name={row.icon as IconName} size={20} color={colors.ink} />
+            </View>
+            <View style={styles.flex}>
+              <Text style={text.optTitle}>{row.title}</Text>
+              {row.sub ? <Text style={text.optSub}>{row.sub}</Text> : null}
+            </View>
+          </View>
+        ))}
+        <TextLink label={t.infoLink} icon="arrowur" style={styles.mt10} onPress={() => void Linking.openURL(SKATTEETATEN)} />
       </Sheet>
     </Screen>
+  );
+}
+
+/** `.as-hero` – the year's total on warm, with «{n} fullførte jobber · {n} oppdragsgivere». */
+function Hero({ data, year }: { data: AgreedSum; year: number }) {
+  return (
+    <View style={styles.hero}>
+      <Text style={text.asHeroLabel}>{t.heroLabel(year)}</Text>
+      <Text style={[text.asHeroValue, styles.mt8]} adjustsFontSizeToFit numberOfLines={1} maxFontSizeMultiplier={1.3}>
+        {kr(data.totalMinor)}
+      </Text>
+      <Text style={[text.asHeroSub, styles.mt8]}>{t.heroSub(data.jobs, data.people.length)}</Text>
+    </View>
+  );
+}
+
+type PersonSum = AgreedSum['people'][number];
+
+/** `.as-p` – one oppdragsgiver: total, a bar towards 6 000 kr, and the jobs when opened. */
+function Person({ person: p, year, last, open, onToggle }: { person: PersonSum; year: number; last: boolean; open: boolean; onToggle: () => void }) {
+  const kroner = p.minor / 100;
+  const over = kroner > TAX_FREE_KR;
+  const share = Math.min(1, kroner / TAX_FREE_KR);
+  const line = over ? t.over : t.left(kr(Math.round(TAX_FREE_KR - kroner) * 100));
+  return (
+    <View style={[styles.person, last && styles.personLast]}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityState={{ expanded: open }}
+        accessibilityLabel={t.rowA11y(p.name, kr(p.minor), line)}
+        onPress={onToggle}
+        style={({ pressed }) => [styles.head, pressed && styles.pressed]}
+      >
+        <Avatar initials={initialsOf(p.name)} seed={p.name} size={40} />
+        <View style={styles.flex}>
+          <Text style={text.asName} numberOfLines={1}>
+            {p.name}
+          </Text>
+          <Text style={[text.asSmall, styles.mt2]}>{line}</Text>
+        </View>
+        <Text style={text.asValue}>{kr(p.minor)}</Text>
+        <Icon name={open ? 'up' : 'down'} size={16} color={colors.mute} />
+      </Pressable>
+      <View style={styles.bar} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        <View style={[styles.barFill, { width: `${Math.round(share * 100)}%` }, over && styles.barOver]} />
+      </View>
+      {open ? p.items ? <Items items={p.items} /> : <AgendaItems name={p.name} year={year} /> : null}
+    </View>
+  );
+}
+
+/** `.as-jobs` – «Måke innkjørsel, 4 ganger · 1 600 kr» (grouped by the server, 0155). */
+function Items({ items }: { items: NonNullable<PersonSum['items']> }) {
+  return (
+    <View style={styles.jobs}>
+      {items.map((j) => (
+        <View key={j.title} style={styles.job}>
+          <Text style={[text.asJob, styles.flex]}>{t.jobLine(j.title, j.count)}</Text>
+          <Text style={text.asJob}>{kr(j.minor)}</Text>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+/** An older server without `items`: my finished avtaler as the helper that year, matched on the name. */
+function AgendaItems({ name, year }: { name: string; year: number }) {
+  const { data } = useMyAgreements();
+  const jobs = (data ?? []).filter((a) => a.role === 'HELPER' && a.fullyCompleted && !a.cancelled && yearOf(a) === year);
+  return (
+    <View style={styles.jobs}>
+      {jobs.map((j) => (
+        <AgendaLine key={j.proposalId} item={j} name={name} />
+      ))}
+    </View>
+  );
+}
+
+function AgendaLine({ item, name }: { item: AgendaItem; name: string }) {
+  const { data: other } = useProfile(item.counterpartId);
+  if (other?.displayName !== name) return null;
+  return (
+    <View style={styles.job}>
+      <Text style={[text.asJob, styles.flex]}>{item.listingTitle}</Text>
+      <Text style={text.asJob}>{formatPrice(item.price)}</Text>
+    </View>
   );
 }
 
@@ -130,88 +223,44 @@ function yearOf(a: AgendaItem) {
   return (agreedDate(a) ?? new Date(a.agreedAt)).getFullYear();
 }
 
-/** One oppdragsgiver: total, a bar towards 6 000 kr, and the jobs when opened. */
-function Person({ name, minor, open, onToggle, jobs }: { name: string; minor: number; open: boolean; onToggle: () => void; jobs: AgendaItem[] }) {
-  const kroner = minor / 100;
-  const over = kroner > TAX_FREE_KR;
-  const share = Math.min(1, kroner / TAX_FREE_KR);
-  return (
-    <View>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityState={{ expanded: open }}
-        accessibilityLabel={t.rowA11y(name, kr(minor), over)}
-        onPress={onToggle}
-        style={({ pressed }) => [styles.row, pressed && styles.pressed]}
-      >
-        <View style={styles.rowHead}>
-          <Avatar initials={initialsOf(name)} seed={name} size={32} />
-          <Text style={[text.title, styles.flex]} numberOfLines={1}>
-            {name}
-          </Text>
-          <Text style={styles.kr}>{kr(minor)}</Text>
-          <Icon name={open ? 'up' : 'down'} size={18} color={colors.faint} />
-        </View>
-        <View style={styles.barWrap}>
-          <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-            {/* tagWarn is the design's #D08700 for a person over 6 000 kr */}
-            <GrowBar fill={share} height={3} delay={150} trackColor={colors.fill2} color={over ? colors.tagWarn : colors.ink} />
-          </View>
-          <Text style={[text.cap, over ? styles.overText : null]}>{over ? t.over : t.left(`${groupThousands(Math.round(TAX_FREE_KR - kroner))} kr`)}</Text>
-        </View>
-      </Pressable>
-      {open ? (
-        <View style={styles.jobs}>
-          {jobs.map((j) => (
-            <JobLine key={j.proposalId} item={j} name={name} />
-          ))}
-        </View>
-      ) : null}
-    </View>
-  );
-}
-
-/** A finished job, shown under the person it was for (the sum only knows names, so match on the name). */
-function JobLine({ item, name }: { item: AgendaItem; name: string }) {
-  const { data: other } = useProfile(item.counterpartId);
-  if (other?.displayName !== name) return null;
-  const at = agreedDate(item);
-  return (
-    <View style={styles.job}>
-      <View style={styles.flex}>
-        <Text style={styles.jobTitle}>{item.listingTitle}</Text>
-        {at ? <Text style={styles.jobDate}>{dayMonth(at.toISOString())}</Text> : null}
-      </View>
-      <Text style={styles.jobKr}>{formatPrice(item.price)}</Text>
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
   px: { paddingHorizontal: screenPadding },
-  pt10: { paddingTop: 10 },
-  gap12: { gap: 12 },
-  gap14: { gap: 14 },
-  muted: { color: colors.mute },
+  pt4: { paddingTop: 4 },
+  gap16: { gap: 16 },
+  mt2: { marginTop: 2 },
   mt8: { marginTop: 8 },
-  mt14: { marginTop: 14 },
-  mt30: { marginTop: 30 },
+  mt10: { marginTop: 10 },
   state: { paddingTop: 48 },
-  hero: { paddingTop: 24, paddingHorizontal: 22, paddingBottom: 22 },
-  heroLabel: { color: colors.onInk66 },
-  heroValue: { fontFamily: text.num.fontFamily, fontSize: 52, lineHeight: 54, letterSpacing: -1.04, color: colors.white, marginTop: 14 },
-  heroJobs: { color: colors.lime, marginTop: 12 },
-  row: { padding: 16, gap: 10 },
-  pressed: { backgroundColor: colors.fill },
-  rowHead: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  kr: { fontFamily: text.bodySemi.fontFamily, fontSize: 15, color: colors.ink },
-  barWrap: { paddingLeft: 44, gap: 8 },
-  overText: { color: colors.ink },
-  jobs: { paddingLeft: 60, paddingRight: 16, paddingBottom: 10 },
-  job: { flexDirection: 'row', justifyContent: 'space-between', gap: 12, paddingVertical: 10, borderTopWidth: 1, borderTopColor: colors.line2 },
-  jobTitle: { fontFamily: text.body.fontFamily, fontSize: 14, lineHeight: 19, color: colors.ink },
-  jobDate: { fontFamily: text.body.fontFamily, fontSize: 12.5, color: colors.mute, marginTop: 2 },
-  jobKr: { fontFamily: text.bodySemi.fontFamily, fontSize: 14, color: colors.ink },
+  empty: { paddingTop: 32 },
+  // `.as-hero`
+  hero: {
+    marginTop: 4,
+    marginHorizontal: screenPadding,
+    padding: 22,
+    borderRadius: radius.hero,
+    backgroundColor: colors.warm,
+    borderWidth: 1,
+    borderColor: colors.sand,
+  },
+  // `.as-yr`
+  years: { flexDirection: 'row', gap: 8, marginTop: 16, marginHorizontal: screenPadding },
+  // `.xgh`
+  gh: { marginTop: 24, marginBottom: 2, marginHorizontal: screenPadding },
+  person: { paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: colors.line2 },
+  personLast: { borderBottomWidth: 0 },
+  head: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44 },
+  pressed: { opacity: 0.7 },
+  // `.as-bar`
+  bar: { height: 6, borderRadius: 3, backgroundColor: colors.line2, marginTop: 10, marginLeft: 52, overflow: 'hidden' },
+  barFill: { height: '100%', borderRadius: 3, backgroundColor: colors.limeDeep },
+  barOver: { backgroundColor: colors.warn },
+  // `.as-jobs`
+  jobs: { marginTop: 10, marginLeft: 52, gap: 6 },
+  job: { flexDirection: 'row', justifyContent: 'space-between', gap: 12 },
+  note: { marginHorizontal: screenPadding },
+  infoRow: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: colors.line2 },
+  infoRowLast: { borderBottomWidth: 0 },
+  infoIcon: { width: sizes.optIcon, height: sizes.optIcon, borderRadius: radius.rowIcon, backgroundColor: colors.warm, alignItems: 'center', justifyContent: 'center' },
   bottom: { height: 48 },
 });

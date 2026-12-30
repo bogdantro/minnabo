@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, Share, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Animated, { Easing, FadeInRight, cancelAnimation, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, { FadeIn, useReducedMotion } from 'react-native-reanimated';
 import nb from '@/i18n/nb';
 import { useYearRecap } from '@/api/queries';
 import { categoryArtId, categoryLabel } from '@/domain/categories';
@@ -11,21 +11,24 @@ import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { leaveFlow } from '@/lib/nav';
 import { captureViewAsFile, shareImageFile } from '@/lib/share';
 import { toast } from '@/lib/toast';
-import { colors, fonts, motion, radius, text } from '@/theme/theme';
-import { BrandMark } from '@/components/BrandMark';
+import { colors, motion, radius, text } from '@/theme/theme';
+import { Image } from '@/components/ui/Image';
 import { Button, Icon, IconButton, Skeleton } from '@/components/ui';
 
-const t = nb.etter.ar;
+const t = nb.xEtter.ar;
+const logoIcon = require('../../assets/logo-icon.png');
 
 type Tone = 'navy' | 'lime' | 'white';
-/** [background, text, big number] per tone: the design's NAVY / LIME / WHITE pages. */
+/** [background, text, big number] per tone: the design's N / L / W pages (the number takes the text colour). */
 const TONES: Record<Tone, { bg: string; fg: string; num: string }> = {
-  navy: { bg: colors.ink, fg: colors.white, num: colors.lime },
+  navy: { bg: colors.ink, fg: colors.white, num: colors.white },
   lime: { bg: colors.lime, fg: colors.ink, num: colors.ink },
   white: { bg: colors.white, fg: colors.ink, num: colors.ink },
 };
-// pages take turns in this order; the share card is always navy
+// pages take turns in this order (N, L, W, N, L, W); the last page is always navy
 const TONE_ORDER: Tone[] = ['navy', 'lime', 'white'];
+// the big numbers grow with the text size only a little, or «2026» no longer fits (change log: caps)
+const BIG_MAX_SCALE = 1.2;
 
 type Page = { num: string; line: string };
 
@@ -37,14 +40,19 @@ function buildPages(r: YearRecap, year: number, first: string): Page[] {
     { num: String(r.gotHelp), line: t.gotHelp(r.gotHelp) },
     { num: String(r.neighbours), line: t.neighbours(r.neighbours) },
   ];
-  if (r.topCategory) pages.push({ num: categoryLabel(categoryArtId(r.topCategory)), line: t.topCategory });
+  if (r.topCategory) {
+    const category = categoryLabel(categoryArtId(r.topCategory));
+    // «6 av jobbene var snømåking» (0155); an older server only knows the category
+    pages.push(r.topCategoryJobs ? { num: String(r.topCategoryJobs), line: t.topCategory(category) } : { num: category, line: t.topCategoryOnly });
+  }
   if (r.thanks) pages.push({ num: String(r.thanks), line: t.thanks(r.thanks) });
   return pages;
 }
 
 /**
- * «Året ditt» (design/2027/screens/AretDitt.dc.html): my year as a story of full-screen number pages, then a
- * card I can share. Only I see it until I share it. Pages turn every 6 s unless paused or reduced motion is on.
+ * «Året ditt» (design/final-2027/source/Ny-AretDitt.html): my year as full-screen number pages, then a thank-you
+ * page with the numbers I can share. Only I see it until I share it. Pages turn every 5 s unless paused or
+ * reduced motion is on.
  */
 export function YearRecapScreen({ year }: { year: number }) {
   const router = useRouter();
@@ -52,31 +60,20 @@ export function YearRecapScreen({ year }: { year: number }) {
   const me = useCurrentUser();
   const { data, isLoading, isError, isFetching, refetch } = useYearRecap(year);
   const first = me.displayName.split(' ')[0] ?? '';
-  // the design's offsets (bars at 54, title row at 66) already include a 54 pt status bar: only a taller
-  // notch pushes them down
-  const shift = Math.max(0, insets.top - 54);
   const close = () => (router.canGoBack() ? router.back() : router.replace('/meg'));
 
   const empty = !!data && data.helped + data.gotHelp === 0;
-  const story = !!data && !empty;
+  if (data && !empty) return <Story recap={data} year={year} first={first} onClose={close} insetTop={insets.top} insetBottom={insets.bottom} />;
 
-  const top = (extra?: ReactNode, fg: string = colors.white) => (
-    <View style={[styles.top, { top: 66 + shift }]}>
-      <Text style={[styles.topTitle, { color: fg }]}>{t.title(year)}</Text>
-      {extra}
-      <IconButton icon="x" variant="ghost" iconColor={fg} accessibilityLabel={t.close} onPress={close} />
-    </View>
-  );
-
-  if (story) return <Story recap={data} year={year} first={first} top={top} insetTop={shift} insetBottom={insets.bottom} />;
-
+  const tone = TONES.navy;
   return (
-    <View style={[styles.stage, { backgroundColor: colors.ink }]}>
-      {top()}
-      <View style={[styles.body, { top: shift + 130, bottom: insets.bottom + 56 }]}>
+    <View style={[styles.stage, { backgroundColor: tone.bg, paddingTop: insets.top }]}>
+      <Progress count={1} at={-1} color={tone.fg} />
+      <Top fg={tone.fg} onClose={close} />
+      <View style={[styles.body, styles.stateBody]}>
         {isLoading ? (
           <View style={styles.gap16} accessibilityLabel={t.loading} accessibilityState={{ busy: true }}>
-            <Skeleton width="55%" height={140} radius={22} style={styles.skDark} />
+            <Skeleton width="55%" height={120} radius={22} style={styles.skDark} />
             <Skeleton width="85%" height={26} radius={10} style={styles.skDark} />
           </View>
         ) : isError ? (
@@ -84,8 +81,8 @@ export function YearRecapScreen({ year }: { year: number }) {
             <View style={styles.stateIcon}>
               <Icon name="wifioff" size={26} color={colors.lime} />
             </View>
-            <Text style={[text.h1, styles.onInk, styles.mt22]}>{t.errorTitle}</Text>
-            <Text style={[text.body, styles.dimText, styles.mt8]}>{t.errorBody}</Text>
+            <Text style={[text.adLine, styles.white, styles.mt22]}>{t.errorTitle}</Text>
+            <Text style={[text.body, styles.dim, styles.mt8]}>{t.errorBody}</Text>
             <Button
               label={isFetching ? t.retrying : t.retry}
               icon={isFetching ? 'hourglass' : 'refresh'}
@@ -100,8 +97,8 @@ export function YearRecapScreen({ year }: { year: number }) {
             <View style={styles.stateIcon}>
               <Icon name="sparkle" size={26} color={colors.lime} />
             </View>
-            <Text style={[text.h1, styles.onInk, styles.mt22]}>{t.emptyTitle}</Text>
-            <Text style={[text.body, styles.dimText, styles.mt8]}>{t.emptyBody}</Text>
+            <Text style={[text.adLine, styles.white, styles.mt22]}>{t.emptyTitle}</Text>
+            <Text style={[text.body, styles.dim, styles.mt8]}>{t.emptyBody}</Text>
             <Button label={t.findJob} variant="lime" block={false} style={styles.mt24} onPress={() => leaveFlow('/')} />
           </View>
         ) : null}
@@ -110,32 +107,61 @@ export function YearRecapScreen({ year }: { year: number }) {
   );
 }
 
+/** `.ad-prog` – one 3 pt bar per page, filled up to the one I'm on. */
+function Progress({ count, at, color }: { count: number; at: number; color: string }) {
+  return (
+    <View style={styles.prog} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      {Array.from({ length: count }, (_, k) => (
+        <View key={k} style={[styles.seg, { backgroundColor: k <= at ? color : colors.adTrack }]} />
+      ))}
+    </View>
+  );
+}
+
+/** `.ad-top` – the logo and «Året ditt» (the screen's header), then pause and ✕. */
+function Top({ fg, onClose, extra }: { fg: string; onClose: () => void; extra?: ReactNode }) {
+  return (
+    <View style={styles.top}>
+      <View style={styles.brand}>
+        <Image source={logoIcon} style={styles.logo} resizeMode="contain" accessibilityIgnoresInvertColors />
+        <Text style={[text.adBrand, { color: fg }]} accessibilityRole="header">
+          {t.title}
+        </Text>
+      </View>
+      <View style={styles.row}>
+        {extra}
+        <IconButton icon="x" variant="flat" iconColor={fg} accessibilityLabel={t.close} onPress={onClose} />
+      </View>
+    </View>
+  );
+}
+
 // ------------------------------------------------------------------
-// The story: number pages + the share card
+// The story: number pages + the thank-you page
 // ------------------------------------------------------------------
 
 function Story({
   recap,
   year,
   first,
-  top,
+  onClose,
   insetTop,
   insetBottom,
 }: {
   recap: YearRecap;
   year: number;
   first: string;
-  top: (extra: ReactNode, fg: string) => ReactNode;
+  onClose: () => void;
   insetTop: number;
   insetBottom: number;
 }) {
   const pages = buildPages(recap, year, first);
-  const count = pages.length + 1; // + the share card
+  const count = pages.length + 1; // + the thank-you page
   const last = count - 1;
   const reduced = useReducedMotion();
   const [i, setI] = useState(0);
   const [paused, setPaused] = useState(false);
-  // bumped on every manual step, so the 6 s timer and the bar start over
+  // bumped on every manual step, so the 5 s timer starts over
   const [run, setRun] = useState(0);
   const card = useRef<View>(null);
   const [sharing, setSharing] = useState(false);
@@ -160,12 +186,17 @@ function Story({
   };
 
   const share = async () => {
-    if (sharing || !card.current) return;
+    if (sharing) return;
     setSharing(true);
     try {
-      const file = await captureViewAsFile(card.current);
-      await shareImageFile(file, { title: t.shareTitle(year), message: t.shareText(year, recap.helped) });
-      toast.success(t.shared, { icon: 'check', bottom: 36 });
+      // an image of the numbers card on the phone; the web preview can only share the text
+      if (Platform.OS !== 'web' && card.current) {
+        const file = await captureViewAsFile(card.current);
+        await shareImageFile(file, { title: t.shareTitle(year), message: t.shareText(year, recap.helped) });
+      } else {
+        await Share.share({ title: t.shareTitle(year), message: t.shareText(year, recap.helped) });
+      }
+      toast.success(t.shared, { icon: 'check', bottom: 40 });
     } catch {
       toast.error(t.shareFailed);
     } finally {
@@ -177,7 +208,7 @@ function Story({
     auto && i < last ? (
       <IconButton
         icon={paused ? 'play' : 'pause'}
-        variant="ghost"
+        variant="flat"
         iconColor={tone.fg}
         accessibilityLabel={paused ? t.play : t.pause}
         onPress={() => {
@@ -188,169 +219,108 @@ function Story({
     ) : null;
 
   const page = i < last ? pages[i] : null;
-  const long = !!page && page.num.length > 3;
 
   return (
-    <View style={[styles.stage, { backgroundColor: tone.bg }]}>
-      <View style={[styles.prog, { top: insetTop + 54 }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-        {Array.from({ length: count }, (_, k) => (
-          <Segment key={k} state={k < i ? 'done' : k > i ? 'todo' : auto && i < last ? 'cur' : 'done'} color={tone.fg} paused={paused} run={run} />
-        ))}
-      </View>
-      {top(pauseButton, tone.fg)}
-
-      {/* tap zones: left 30 % back, the rest forward. Siblings of the content, never around a button. */}
-      {i < last ? (
-        <>
-          <Pressable accessibilityRole="button" accessibilityLabel={t.prev} onPress={() => go(-1)} style={[styles.zone, styles.zoneL, { top: insetTop + 120 }]} />
-          <Pressable accessibilityRole="button" accessibilityLabel={t.next} onPress={() => go(1)} style={[styles.zone, styles.zoneR, { top: insetTop + 120 }]} />
-        </>
-      ) : (
-        <Pressable accessibilityRole="button" accessibilityLabel={t.prev} onPress={() => go(-1)} style={[styles.zone, styles.zoneBack, { top: insetTop + 120 }]} />
-      )}
+    <View style={[styles.stage, { backgroundColor: tone.bg, paddingTop: insetTop }]}>
+      <Progress count={count} at={i} color={tone.fg} />
+      <Top fg={tone.fg} onClose={onClose} extra={pauseButton} />
       <Text style={styles.sr} accessibilityLiveRegion="polite">
         {t.page(i + 1, count)}
       </Text>
 
       {page ? (
-        <Animated.View
-          key={`p${i}`}
-          entering={reduced ? undefined : FadeInRight.duration(450)}
-          pointerEvents="none"
-          style={[styles.body, styles.end, { top: insetTop + 130, bottom: insetBottom + 250 }]}
-        >
-          <Text style={[styles.big, long && styles.bigLong, { color: tone.num }]} numberOfLines={1} adjustsFontSizeToFit>
-            {page.num}
-          </Text>
-          <Text style={[styles.line, { color: tone.fg }]}>{page.line}</Text>
-        </Animated.View>
-      ) : (
-        <Animated.View
-          key="share"
-          entering={reduced ? undefined : FadeInRight.duration(450)}
-          style={[styles.body, { top: insetTop + 116, bottom: insetBottom + 28 }]}
-        >
-          <View ref={card} collapsable={false} style={styles.card}>
-            <View style={styles.cardHead}>
-              <BrandMark size={24} showWordmark={false} />
-              <Text style={styles.cardBrand}>MinNabo</Text>
-              <Text style={[text.tSmall, styles.cardYear]}>{year}</Text>
-            </View>
-            <Text style={styles.cardTitle}>{t.cardTitle(first)}</Text>
-            <View style={styles.grid}>
-              <CardStat value={recap.helped} label={t.cardHelped} />
-              <CardStat value={recap.gotHelp} label={t.cardGotHelp} />
-              <CardStat value={recap.neighbours} label={t.cardNeighbours} />
-              <CardStat value={recap.thanks} label={t.cardThanks} />
-            </View>
-            <Text style={[text.cap, styles.mt24]}>{t.site}</Text>
+        <>
+          <Animated.View key={`p${i}`} entering={reduced ? undefined : FadeIn.duration(400)} pointerEvents="none" style={styles.body}>
+            <Text style={[text.adBig, { color: tone.num }]} numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={BIG_MAX_SCALE}>
+              {page.num}
+            </Text>
+            <Text style={[text.adLine, styles.line, { color: tone.fg }]}>{page.line}</Text>
+          </Animated.View>
+          <View style={[styles.foot, { paddingBottom: 40 + insetBottom }]} pointerEvents="none">
+            <Text style={[text.adHint, styles.hint, { color: tone.fg }]}>{t.tapHint}</Text>
           </View>
-          {/* sharing makes an image of the card: not available in the web preview */}
-          {Platform.OS !== 'web' ? (
+          {/* `.ad-tap`: 40 % each side between the top bar and the hint. Siblings of the content, never around a button. */}
+          <Pressable accessibilityRole="button" accessibilityLabel={t.prev} onPress={() => go(-1)} style={[styles.zone, styles.zoneL, { top: insetTop + 120 }]} />
+          <Pressable accessibilityRole="button" accessibilityLabel={t.next} onPress={() => go(1)} style={[styles.zone, styles.zoneR, { top: insetTop + 120 }]} />
+        </>
+      ) : (
+        <>
+          <Animated.View key="end" entering={reduced ? undefined : FadeIn.duration(400)} style={[styles.body, styles.endBody]}>
+            <Text style={[text.adThanks, styles.mb16]}>{t.endTitle(year, first)}</Text>
+            <View ref={card} collapsable={false} style={styles.card}>
+              <EndRow label={t.rowHelped} value={recap.helped} />
+              <EndRow label={t.rowGotHelp} value={recap.gotHelp} />
+              <EndRow label={t.rowNeighbours} value={recap.neighbours} />
+              <EndRow label={t.rowThanks} value={recap.thanks} last />
+            </View>
+          </Animated.View>
+          <View style={[styles.foot, { paddingBottom: 40 + insetBottom }]}>
+            <Button label={t.share} icon="share" variant="lime" loading={sharing} loadingLabel={t.sharing} onPress={() => void share()} />
             <Button
-              label={sharing ? t.sharing : t.share}
-              icon={sharing ? 'hourglass' : 'share'}
-              variant="lime"
-              style={styles.mt18}
-              onPress={() => void share()}
+              label={t.again}
+              icon="refresh"
+              variant="ghostDark"
+              style={styles.ghostRing}
+              onPress={() => {
+                setI(0);
+                setPaused(false);
+                setRun(run + 1);
+              }}
             />
-          ) : null}
-          <Button
-            label={t.again}
-            icon="refresh"
-            variant="ghostDark"
-            style={styles.mt6}
-            onPress={() => {
-              setI(0);
-              setPaused(false);
-              setRun(run + 1);
-            }}
-          />
-          <Text style={[text.cap, styles.privacy]}>{t.privacy}</Text>
-        </Animated.View>
+          </View>
+        </>
       )}
-
-      {i === 0 ? (
-        <View style={[styles.hint, { bottom: insetBottom + 44 }]} pointerEvents="none">
-          <Text style={styles.hintText}>{t.tapHint}</Text>
-          <Icon name="arrow" size={18} color={colors.lime} />
-        </View>
-      ) : null}
     </View>
   );
 }
 
-/** One progress segment: full when seen, empty when ahead, filling over 6 s on the current page. */
-function Segment({ state, color, paused, run }: { state: 'done' | 'todo' | 'cur'; color: string; paused: boolean; run: number }) {
-  const p = useSharedValue(state === 'done' ? 1 : 0);
-  useEffect(() => {
-    cancelAnimation(p);
-    if (state !== 'cur') {
-      p.set(state === 'done' ? 1 : 0);
-      return;
-    }
-    // like the design, a pause holds the bar and play starts the page over
-    p.set(0);
-    if (!paused) p.set(withTiming(1, { duration: motion.durations.recapSlide, easing: Easing.linear }));
-  }, [state, paused, run, p]);
-  const fill = useAnimatedStyle(() => ({ width: `${p.value * 100}%` }));
+/** `.ad-card .row` – «Jobber for naboer · 14». */
+function EndRow({ label, value, last = false }: { label: string; value: number; last?: boolean }) {
   return (
-    <View style={styles.seg}>
-      <View style={[StyleSheet.absoluteFill, styles.segTrack, { backgroundColor: color }]} />
-      <Animated.View style={[styles.segFill, { backgroundColor: color }, fill]} />
-    </View>
-  );
-}
-
-function CardStat({ value, label }: { value: number; label: string }) {
-  return (
-    <View style={styles.stat}>
-      <Text style={styles.statValue}>{value}</Text>
-      <Text style={styles.statLabel}>{label}</Text>
+    <View style={[styles.endRow, last && styles.endRowLast]}>
+      <Text style={[text.adRow, styles.flex]}>{label}</Text>
+      <Text style={text.adRowNum} maxFontSizeMultiplier={BIG_MAX_SCALE}>
+        {value}
+      </Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   stage: { flex: 1, overflow: 'hidden' },
-  prog: { position: 'absolute', left: 16, right: 16, zIndex: 6, flexDirection: 'row', gap: 4 },
-  seg: { flex: 1, height: 3, borderRadius: 2, overflow: 'hidden' },
-  segTrack: { opacity: 0.25 },
-  segFill: { position: 'absolute', left: 0, top: 0, bottom: 0, borderRadius: 2 },
-  top: { position: 'absolute', left: 16, right: 8, zIndex: 6, flexDirection: 'row', alignItems: 'center', gap: 4 },
-  topTitle: { flex: 1, fontFamily: fonts.bodySemi, fontSize: 14, lineHeight: 16 },
-  zone: { position: 'absolute', bottom: 0, zIndex: 2 },
-  zoneL: { left: 0, width: '30%' },
-  zoneR: { right: 0, width: '70%' },
-  // on the share card only «back» is a tap zone: a narrow strip, so it never covers the buttons
-  zoneBack: { left: 0, width: 28 },
+  flex: { flex: 1, minWidth: 0 },
+  row: { flexDirection: 'row', alignItems: 'center' },
+  white: { color: colors.white },
+  dim: { color: colors.onInk72 },
+  // `.ad-prog`
+  prog: { flexDirection: 'row', gap: 4, paddingTop: 6, paddingHorizontal: 14 },
+  seg: { flex: 1, height: 3, borderRadius: 2 },
+  // `.ad-top`
+  top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 12, paddingLeft: 16, paddingRight: 10, zIndex: 3 },
+  brand: { flexDirection: 'row', alignItems: 'center', gap: 8, flexShrink: 1 },
+  logo: { width: 26, height: 26, borderRadius: 6 },
+  // `.ad-body`
+  body: { flex: 1, justifyContent: 'center', paddingHorizontal: 28 },
+  endBody: { justifyContent: 'flex-start', paddingTop: 30 },
+  stateBody: { justifyContent: 'center' },
+  line: { marginTop: 18, maxWidth: 300 },
+  foot: { paddingHorizontal: 20, gap: 10 },
+  hint: { textAlign: 'center', opacity: 0.7 },
+  zone: { position: 'absolute', bottom: 160, width: '40%', zIndex: 2 },
+  zoneL: { left: 0 },
+  zoneR: { right: 0 },
   sr: { position: 'absolute', width: 1, height: 1, opacity: 0 },
-  body: { position: 'absolute', left: 28, right: 28, zIndex: 3, justifyContent: 'center' },
-  end: { justifyContent: 'flex-end' },
+  // `.ad-card`
+  card: { padding: 22, borderRadius: radius.hero, backgroundColor: colors.adCard, borderWidth: 1, borderColor: colors.onInk18 },
+  endRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: colors.adCardLine },
+  endRowLast: { borderBottomWidth: 0 },
+  ghostRing: { borderWidth: 1.5, borderColor: colors.adGhostRing },
   start: { alignItems: 'flex-start' },
-  big: { fontFamily: fonts.display, fontSize: 168, lineHeight: 168 * 0.86 + 8, letterSpacing: -10 },
-  bigLong: { fontSize: 120, lineHeight: 120 * 0.86 + 8, letterSpacing: -7.2 },
-  line: { fontFamily: fonts.bodySemi, fontSize: 24, lineHeight: 30, letterSpacing: -0.48, marginTop: 22, maxWidth: 300 },
-  hint: { position: 'absolute', left: 28, zIndex: 3, flexDirection: 'row', alignItems: 'center', gap: 8 },
-  hintText: { fontFamily: fonts.bodyMedium, fontSize: 14, lineHeight: 16, color: colors.lime },
-  card: { borderRadius: radius.recapCard, backgroundColor: colors.white, padding: 22 },
-  cardHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  cardBrand: { fontFamily: fonts.display, fontSize: 16, lineHeight: 18, letterSpacing: -0.32, color: colors.ink },
-  cardYear: { marginLeft: 'auto' },
-  cardTitle: { fontFamily: fonts.display, fontSize: 30, lineHeight: 32.4, letterSpacing: -0.9, color: colors.ink, marginTop: 28 },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 18, columnGap: 12, marginTop: 22 },
-  stat: { width: '47%', gap: 4 },
-  statValue: { fontFamily: fonts.display, fontSize: 34, lineHeight: 36, letterSpacing: -1.36, color: colors.ink },
-  statLabel: { fontFamily: fonts.body, fontSize: 13, lineHeight: 17, color: colors.mute },
-  privacy: { textAlign: 'center', marginTop: 6, color: colors.onInk72 },
   stateIcon: { width: 64, height: 64, borderRadius: 32, backgroundColor: colors.onInk08, alignItems: 'center', justifyContent: 'center' },
-  onInk: { color: colors.white },
-  dimText: { color: colors.onInk72 },
   skDark: { backgroundColor: colors.onInk10 },
   gap16: { gap: 16 },
-  mt6: { marginTop: 6 },
+  mb16: { marginBottom: 16 },
   mt8: { marginTop: 8 },
-  mt18: { marginTop: 18 },
   mt22: { marginTop: 22 },
   mt24: { marginTop: 24 },
 });
