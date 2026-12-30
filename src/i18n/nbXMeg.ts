@@ -3,6 +3,7 @@
  * Ny-RedigerProfil, Ny-Husstand). Included in nb.ts as `nb.xMeg`. Text is copied exactly from the design files.
  */
 import { plural } from './plural';
+import { languagesLabel } from './nbXProfil';
 
 const xMeg = {
   // --- Ny-MineOppforinger ---
@@ -183,7 +184,7 @@ const xMeg = {
     languages: 'Språk',
     noLanguages: 'Ingen valgt',
     // «Norsk, engelsk»: only the first word capitalised (change log §4)
-    languageList: (list: string[]) => list.map((l, i) => (i ? l.toLowerCase() : l)).join(', '),
+    languageList: languagesLabel,
     langIntro: 'Hvilke språk kan du snakke med naboene på?',
     notes: 'Hjemmenotater',
     notesSub: 'Privat · vises bare for den du har avtale med',
