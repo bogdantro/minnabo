@@ -1,4 +1,7 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { chatKeys } from '@/api/queries';
 import { router } from 'expo-router';
 import { StartChatScreen } from '@/screens/StartChatScreen';
 import { chatRepository } from '@mocks/data/chatRepository';
@@ -63,4 +66,23 @@ test('an offer shows offer openers and links back to the offer', async () => {
   await waitFor(() => expect(screen.getByText('Har du ledig i helgen?')).toBeTruthy());
   await fireEvent.press(screen.getByLabelText(/Se oppføringen:/));
   expect(router.push).toHaveBeenCalledWith('/oppdrag/l-tilbyr-gressklipping');
+});
+
+// The saved query cache survives a restart. A conversation in it can be gone (deleted, or new ids after a reload in the
+// preview), and following it ended on «Noe gikk galt» instead of letting the person write.
+test('a conversation that is only in the saved cache does not send you away from Ny samtale', async () => {
+  const qc = new QueryClient({ defaultOptions: { queries: { retry: 0, gcTime: Infinity } } });
+  const listing = repositories.listings.get('l-vaskehjelp')!;
+  const gone = { ...chatRepository.listConversations()[0], id: 'c-gone', listing: { ...chatRepository.listConversations()[0].listing, id: listing.id }, lastMessagePreview: 'Hei!' };
+  qc.setQueryData(chatKeys.conversations(undefined, undefined), [gone]);
+  render(
+    <SafeAreaProvider initialMetrics={{ frame: { x: 0, y: 0, width: 390, height: 844 }, insets: { top: 47, left: 0, right: 0, bottom: 34 } }}>
+      <QueryClientProvider client={qc}>
+        <StartChatScreen listingId="l-vaskehjelp" />
+      </QueryClientProvider>
+    </SafeAreaProvider>,
+  );
+  await waitFor(() => expect(screen.getByText('Si hei til Emma')).toBeTruthy());
+  await waitFor(() => expect(qc.getQueryState(chatKeys.conversations(undefined, undefined))?.dataUpdateCount).toBeGreaterThan(1));
+  expect(router.replace).not.toHaveBeenCalledWith('/chat/c-gone');
 });
