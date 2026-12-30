@@ -59,10 +59,10 @@ Status column: ☐ = not done in code yet. Tick it when it's built.
 | | Where | Change |
 |---|---|---|
 | ☐ | Verifisering (`Verifiseringssenter`) → «Profilen din» checklist | A step that isn't done is an **empty circle**. Only done steps show a tick. The card title is «Profilen din» (it was «Bygg tillit», the same as the section heading). Stars are ink, not yellow. The verified badge is green. |
-| ☐ | Lag og foreninger (`felles/Organisations`), Partner/club detail | «Følg» = **primary** (filled navy). «Følger» = **secondary** (soft grey). Before, it was the other way round. |
+| ☐ | Lag og foreninger (`felles/Organisations`), Partner/club detail | «Følg» = **primary** (filled navy). «Følger» = **secondary** (soft grey). Before, it was the other way round. G6 part ☑: Partner page «Følg» fill navy / «Følger» soft grey (`FollowPartnerButton` in `src/components/community/PartnerExtras.tsx`, test in `tests/screens/website.test.tsx`) |
 | ☑ | Events everywhere: feed card, Oppslagstavla, event detail, event chat, search, composer | Reply options are **«Kommer» / «Kanskje» / «Kan ikke»**, replacing «Skal» / «Interessert». Counts read «{n} kommer · {n} kanskje». Composer help text: «Dugnad, fest eller tur – naboer svarer «Kommer»». The group chat is created for people who answer «Kommer» or «Kanskje». ☑ (G4) Fellesskap feed card `src/components/community/FeedPost.tsx`, event page `src/screens/EventScreen.tsx` (Kommer / Kanskje / Kan ikke + party size), composer help text `src/components/community/FeedComposer.tsx`, «Kan ikke» sent as NOT_GOING in `src/screens/EventChatScreen.tsx`, stored in `supabase/migrations/0135_event_replies.sql`; counts «{n} kommer · {n} kanskje» from `nb.xFelles.counts`; chat for GOING+MAYBE (`inEventChat` in `src/domain/types.ts`). Oppslagstavla and search use the same API (their groups) |
 | ☐ | Innstillinger (`Settings`) | The «Enkel visning» switch **opens the Enkel visning home** (`SeniorHome`). |
-| ☐ | Profil (`Profile`) | «Se alle {n}» next to Vurderinger opens a **sheet with all reviews** (tabs «Som hjelper» / «Som oppdragsgiver»). |
+| ☑ | Profil (`Profile`) | «Se alle {n}» next to Vurderinger opens a **sheet with all reviews** (tabs «Som hjelper» / «Som oppdragsgiver»). ☑ `AllReviewsSheet` in `src/components/profile/ProfileReviews.tsx`, tabs/cards in `src/components/profile/Profile27.tsx`, opened from `src/screens/ProfileScreen.tsx` (tests in `tests/screens/profile.test.tsx`) |
 | ☐ | Ungdom → profile photo sheet (`youth/YouthPhoto`) | Two options, like adults: **«Ta bilde»** and **«Velg fra bilder»**. |
 | ☐ | Avtale → «Del trygt» sheet (`AvtaleSammendrag`) | The list is the user's **saved trusted contacts** (the same list as Trygghetssenter → Trygge kontakter), plus «Legg til trygg kontakt». |
 | ☐ | Avtale, action tiles | The tile labels are «Kalender», **«Del trygt»** (was «Trygg kontakt»), «Ny tid», «Gjør fast». Jobbdagen row sub-line: **«Se når Jonas er på vei og framme»**. The helper row has the «Chat» button on the right. |
@@ -75,7 +75,7 @@ Status column: ☐ = not done in code yet. Tick it when it's built.
 ### Round 11 fixes
 | | Where | Change |
 |---|---|---|
-| ☑ | Buttons, pills, chips, tabs (all screens) | **Never wrap onto two lines.** On small phones (360 pt) side-by-side buttons such as «Send melding» / «Legg til fast» (Profil) and «Skriv oppslag» / «Medlem» (Nabolag) stay on one line. ☑ (component) never wrap: `src/components/ui/Button.tsx`, `Pill.tsx`, `Chip.tsx`, `Segmented.tsx` (numberOfLines 1, adjustsFontSizeToFit on buttons); side-by-side screen buttons are the screen groups' |
+| ☑ | Buttons, pills, chips, tabs (all screens) | **Never wrap onto two lines.** On small phones (360 pt) side-by-side buttons such as «Send melding» / «Legg til fast» (Profil) and «Skriv oppslag» / «Medlem» (Nabolag) stay on one line. ☑ (component) never wrap: `src/components/ui/Button.tsx`, `Pill.tsx`, `Chip.tsx`, `Segmented.tsx` (numberOfLines 1, adjustsFontSizeToFit on buttons); side-by-side screen buttons are the screen groups' G6 ☑: Profil «Send melding» / «Legg til fast» checked at 360 pt (`src/screens/ProfileScreen.tsx`, Button numberOfLines 1) |
 | ☐ | Meldinger list | The message preview is **one line with «…»** (`numberOfLines={1}`). |
 | ☑ | Fellesskap header «Nordre Ål nabolag · 142 naboer» | One line; on narrow phones it ends with «…» before the chevron (it wrapped into a centred two-line block). The same pin icon as Oppslagstavla's switcher (that one used a different pin). ☑ (G4) one line, numberOfLines 1 + «…» before the chevron, `mappin` 14 pt: `src/screens/FellesskapScreen.tsx` |
 | ☐ | Rediger profil → Område, Legg ut → Velg område | The list shows **all areas** at once (it was a small scroll box that cut off after 7, so Follebu and Segalstad bru were easy to miss). |
@@ -121,12 +121,12 @@ Every tab, filter chip and segment on every screen was tapped and checked.
 ### One source of truth for people and items (data in the design was inconsistent)
 | | Entity | Values to use everywhere |
 |---|---|---|
-| ☐ | Jonas Lie (helper) | 4,9 ★ · 23 jobber · 18 vurderinger · Søre Ål · «Snømåking og strøing» (the helper list said 38 jobber). |
+| ☐ | Jonas Lie (helper) | 4,9 ★ · 23 jobber · 18 vurderinger · Søre Ål · «Snømåking og strøing» (the helper list said 38 jobber). G6 ☑: Profil reads rating, review count, job count and place from the one profile record (`src/screens/ProfileScreen.tsx`, `XdStats` in `src/components/profile/Profile27.tsx`); the numbers are sample data |
 | ☐ | Thea Lund (helper) | 4,8 ★ · 12 jobber · Nordre Ål · «Plenklipp og hekkeklipp» (the helper list said 4,9 / 52; Lagrede said «Leksehjelp og barnevakt · Søre Ål»). |
 | ☐ | Sander Berg (helper) | «Hjelp med PC og mobil» · Sentrum · 5,0 ★ · 12 jobber. Hjem and Lagrede called this helper «Magnus R.» with Sander's photo. |
 | ☐ | Nora Sand (helper) | 4,7 ★ · 21 jobber · Vingrom · «Hundelufting og kattepass» (Lagrede said 4,8 · Søre Ål). |
 | ☐ | Trailer «Tilhenger 750 kg» | Owner **Arne Bakken, Nordre Ål**, on Fellesskap, Oppslagstavla, Utlån and Lagrede (Oppslagstavla said Ola Bakken, Utlån said Kari). |
-| ☐ | In code | Helper cards, lists, map, saved, chat headers and profiles all read the same user record; never store name/rating/job count per screen. |
+| ☐ | In code | Helper cards, lists, map, saved, chat headers and profiles all read the same user record; never store name/rating/job count per screen. G6 part ☑: Profil and Ny samtale read name/rating/jobs from the profile/owner record, nothing stored per screen (`src/screens/ProfileScreen.tsx`, `src/screens/StartChatScreen.tsx`) |
 
 ### Larger text (iOS Dynamic Type / Android font scale) — round 12
 Tested with all text at 130 %. The app must follow the phone's text size **and** the in-app «Tekststørrelse» setting.
@@ -138,7 +138,7 @@ Tested with all text at 130 %. The app must follow the phone's text size **and**
 | ☑ | Hjem «Trenger hjelp / Tilbyr hjelp» toggle | Labels **never wrap**. Cap the label at `maxFontSizeMultiplier={1.2}` so both fit. ☑ (component) `Segmented` caps labels at 1.2 in `src/components/ui/Segmented.tsx` |
 | ☑ | Caps for fixed UI chrome | `maxFontSizeMultiplier`: tab bar labels 1.2, segmented toggles 1.2, small badges/pills on photos 1.2, the big «Året ditt» numbers 1.2. Body text, titles, list rows and buttons are **not** capped. ☑ (component) tab bar `src/components/BottomNav.tsx`, `Segmented.tsx`, `Pill onPhoto` in `Pill.tsx`; «Året ditt» numbers are the Meg group's |
 | ☐ | Hjem «Månedens hjelper» badge on helper photos | Never wider than the card; ends in «…» if it ever must. |
-| ☑ | Value rows (Partner «Adresse», Tjenestedetaljer prices, Jobbdag) | The value on the right may wrap onto two lines (right-aligned) instead of running off the screen; the label on the left never shrinks. ☑ (component) `KeyValueRow` in `src/components/ui/List.tsx` (value wraps right-aligned, label never shrinks) |
+| ☑ | Value rows (Partner «Adresse», Tjenestedetaljer prices, Jobbdag) | The value on the right may wrap onto two lines (right-aligned) instead of running off the screen; the label on the left never shrinks. ☑ (component) `KeyValueRow` in `src/components/ui/List.tsx` (value wraps right-aligned, label never shrinks) G6 ☑: Partner «Adresse», prices and opening hours use an `.xd-price` row with the same rule (`PriceRow` in `src/screens/PartnerScreen.tsx`) |
 | ☑ | Innstillinger → Tekststørrelse | The row icon is a **«T» text icon** (it was the pencil, which means «edit» everywhere else). ☑ (component) `type` glyph + `theme.meaningIcons.textSize` in `src/theme/theme.ts`, `icons2027.ts`, `iconMap.ts` |
 
 ### Tap areas must not overlap
@@ -164,7 +164,7 @@ In the code: `FellesskapScreen` / `NoticeboardScreen` save with `useToggleSavedN
 | | Kind of sheet | Close |
 |---|---|---|
 | ☑ | Menus (⋯ options), pickers (Sorter, Kalender) and confirm sheets | No ✕. Tapping outside, dragging down or «Avbryt» closes them; picking an option closes them. ☑ (component) `Sheet kind="menu"` (no ✕) in `src/components/ui/Sheet.tsx`; `ConfirmSheet` uses it (`Dialog.tsx`) |
-| ☑ | Information and content sheets | **✕ in the header** (right side), plus tap outside / drag down. Added to: «Om tallene» (Avtalt sum), «Pålitelighet», «Merker og takk», «Bekreftet informasjon» (Profil), «Historikk» (Tilbud), «Slik fungerer tilbud» (Mottatte tilbud), «Slik teller det» (Uteblitt), «Trygt for begge» (Oppdrag and Tjenestedetaljer). ☑ (component) `Sheet kind="info"` (default, ✕ right in the header) in `src/components/ui/Sheet.tsx` |
+| ☑ | Information and content sheets | **✕ in the header** (right side), plus tap outside / drag down. Added to: «Om tallene» (Avtalt sum), «Pålitelighet», «Merker og takk», «Bekreftet informasjon» (Profil), «Historikk» (Tilbud), «Slik fungerer tilbud» (Mottatte tilbud), «Slik teller det» (Uteblitt), «Trygt for begge» (Oppdrag and Tjenestedetaljer). ☑ (component) `Sheet kind="info"` (default, ✕ right in the header) in `src/components/ui/Sheet.tsx` G6 ☑: «Pålitelighet», «Merker og takk», «Bekreftet informasjon» use `Sheet` (info, ✕) in `src/screens/ProfileScreen.tsx` |
 
 ### Toasts: never cover a control
 | | Where | Rule |
@@ -182,7 +182,7 @@ button), **or** carries out the action at once and shows a toast with **«Angre�
 | ☐ | Ungdom jeg følger (`Guardian`) → ⋯ → «Slutte å følge {navn}» | **New confirm sheet:** «Slutte å følge {fornavn}?» / «Du får ikke lenger se avtalene eller «Trygg tur». Hen får beskjed om at koblingen er fjernet.» / «Avbryt» · **«Slutt å følge»** (red). Before, it removed the link at once. |
 | ☐ | Innstillinger → Foresatt → «Fjern kobling» (`Settings`) | **New confirm sheet:** «Fjerne koblingen til {fornavn}?» / «Du får ikke lenger beskjed når {fornavn} får en avtale. {fornavn} får vite at koblingen er fjernet.» / «Avbryt» · **«Fjern»**. |
 | ☐ | Youth profile → Foresatt → «Fjern koblingen» (`YouthApp` / youth Meg) | **New confirm sheet:** «Fjerne koblingen til foresatt?» / «{foresatt} får ikke lenger beskjed om avtalene dine. Hun/han får vite at koblingen er fjernet.» / «Avbryt» · **«Fjern»**. |
-| ☐ | Profil → ⋯ → «Blokker {navn}» (`Profile`) | **New confirm sheet**, the same as in Chat: «Blokkere {fornavn}?» / «Dere kan ikke sende meldinger til hverandre. {fornavn} får ikke beskjed.» / «Avbryt» · **«Blokker»**. When already blocked: «Oppheve blokkeringen?» / «… kan se profilen din og skrive til deg igjen.» / «Opphev». Before, it blocked at once. |
+| ☑ | Profil → ⋯ → «Blokker {navn}» (`Profile`) | **New confirm sheet**, the same as in Chat: «Blokkere {fornavn}?» / «Dere kan ikke sende meldinger til hverandre. {fornavn} får ikke beskjed.» / «Avbryt» · **«Blokker»**. When already blocked: «Oppheve blokkeringen?» / «… kan se profilen din og skrive til deg igjen.» / «Opphev». Before, it blocked at once. ☑ `ConfirmSheet` block/unblock in `src/screens/ProfileScreen.tsx`, copy in `src/i18n/nbXProfil.ts` (test «block and unblock ask first» in `tests/screens/profile.test.tsx`) |
 | ☐ | Nabolag → Medlem → «Forlat {nabolag}» (`Neighbourhood`) | Leaves at once, then shows the toast «Du har forlatt {nabolag}» with **«Angre»**, which rejoins. Before, there was no undo. |
 | ☐ | Already correct (keep) | Slett oppføring (confirm), Trekk tilbudet (confirm), Avlys avtalen (confirm), Avslå tilbud (confirm), Logg ut (confirm), Oppheve blokkering (confirm), Fjern trygg kontakt (confirm), Skjul oppdrag/oppslag/kategori (undo), Avslutt oppføring (undo). |
 
@@ -190,7 +190,7 @@ button), **or** carries out the action at once and shows a toast with **«Angre�
 | | Field (screen) | Attributes / behaviour |
 |---|---|---|
 | ☑ | Every search field (Hjem, Søk i Fellesskap, Hjelp, Meldinger, Legg ut «Søk etter kategori») | Search field with a **«Søk» key** on the keyboard (RN: `returnKeyType="search"`). ☑ (component) `SearchField` sets `returnKeyType="search"` in `src/components/ui/SearchField.tsx` |
-| ☐ | Every chat/comment field (Chat, event chat, MinNabo, Ny samtale, question to a helper, comment on a post) | **«Send» key** (RN: `returnKeyType="send"`). (G4: Fellesskap comment field `returnKeyType="send"` in `src/components/community/FeedComments.tsx`) G3 part ☑: question to a helper (`src/components/ListingQuestions.tsx`, test in `tests/screens/newFeatures.test.tsx`) |
+| ☐ | Every chat/comment field (Chat, event chat, MinNabo, Ny samtale, question to a helper, comment on a post) | **«Send» key** (RN: `returnKeyType="send"`). (G4: Fellesskap comment field `returnKeyType="send"` in `src/components/community/FeedComments.tsx`) G3 part ☑: question to a helper (`src/components/ListingQuestions.tsx`, test in `tests/screens/newFeatures.test.tsx`) G6 part ☑: Ny samtale `returnKeyType="send"` + `submitBehavior="submit"` (`src/screens/StartChatScreen.tsx`, test in `tests/screens/startChat.test.tsx`) |
 | ☐ | Jobbdag «Legg til noe på lista» | «Ferdig» key (`returnKeyType="done"`). |
 | ☐ | Trygge kontakter → Navn / Mobilnummer | Name: `textContentType="name"`, `autoCapitalize="words"`. Phone: **phone keypad** (`keyboardType="phone-pad"`, `textContentType="telephoneNumber"`). |
 | ☐ | Husstand code, Foresatt code | **All caps** (`autoCapitalize="characters"`), no autocorrect or spellcheck. |
@@ -212,7 +212,7 @@ button), **or** carries out the action at once and shows a toast with **«Angre�
 | | Where | Rule |
 |---|---|---|
 | ☑ | Every screen | Exactly **one** element has `accessibilityRole="header"` as the screen title. Where there is a top bar title, that is the header. Big titles in the content below it (Avtale «Jonas hjelper deg …», Jobbdag «Jonas er på vei», Tilbud «ca. 450 kr», Bekreft jobben, Gi vurdering) are secondary headings. ☑ (component) `SectionHeader` and `StateView` titles are no longer headers; `SubHeader titleIsHeader` (`SectionHeader.tsx`, `States.tsx`, `Layout.tsx`); per-screen checks are the screen groups' |
-| ☐ | Profil | The empty top bar title is not a header. The name («Jonas Lie») is the screen header. |
+| ☑ | Profil | The empty top bar title is not a header. The name («Jonas Lie») is the screen header. ☑ `SubHeader titleIsHeader={false}`, name is the header (`src/screens/ProfileScreen.tsx`, test «exactly one header» in `tests/screens/profile.test.tsx`) |
 | ☐ | Chat, event chat, MinNabo chat, Året ditt | The name in the header bar is the screen header. |
 | ☐ | Hjem, Kart, Søk i Fellesskap | These have no visible title, so give the screen a hidden header label: «Hjem», «Kart», «Søk i Fellesskap». |
 | ☐ | Section headings | Sections directly under the screen title are level 2 (Vurdering «Hva var bra?», Uteblitt «Hva skjedde?», Vilkår sections, Prosjekter and Oppslagstavla card titles, Søk-sections). |
@@ -235,8 +235,8 @@ These numbers didn't match between screens in the design. In code, each one must
 | ☐ | Unread notifications | Enkel visning «Varsler» badge, Varsler «Uleste · n», bell dot | The same unread count everywhere. |
 | ☐ | Unread conversations | Meldinger tab badge, «Uleste» chip, Enkel visning «Meldinger» | The same count (threads, not messages). The design's tab badge was a fixed «3», also for a new user with 1 unread. |
 | ☑ | Members of a neighbourhood | Fellesskap header, Nabolag, Nabolagsinfo, «Bytt nabolag» sheet | The same count. ☑ (G4) Fellesskap header and «Vis innlegg fra» sheet both read `NabolagSummary.memberCount` of the same row: `src/screens/FellesskapScreen.tsx`; Nabolag / Nabolagsinfo are their groups' |
-| ☐ | A user's rating, review count, job count | Profile, offer cards, Sammenlign, chat header, Hjem helper cards | The same values everywhere. «Vurderinger» = number of reviews. «jobber» = completed jobs. |
-| ☐ | «Medlem siden» | Meg, Profil | = account creation year. It must not be later than the Vipps verification date. |
+| ☐ | A user's rating, review count, job count | Profile, offer cards, Sammenlign, chat header, Hjem helper cards | The same values everywhere. «Vurderinger» = number of reviews. «jobber» = completed jobs. G6 part ☑: Profil stat box and «Se alle {n}» use `profile.rating.count` and `jobsCompleted`; Ny samtale uses the owner record (`src/screens/ProfileScreen.tsx`, `src/screens/StartChatScreen.tsx`, test «one source» in `tests/screens/profile.test.tsx`) |
+| ☐ | «Medlem siden» | Meg, Profil | = account creation year. It must not be later than the Vipps verification date. G6 part ☑: Profil uses `memberSinceYear` = earlier of account creation and Vipps date (`src/domain/memberSince.ts`, `tests/domain/memberSince.test.ts`) |
 | ☐ | Trusted contacts | Trygghetssenter, Trygg tur, Avtale «Del trygt» | One list. |
 
 ## 4. Copy standards (use everywhere)
@@ -246,12 +246,12 @@ These numbers didn't match between screens in the design. In code, each one must
 | ☑ | Payment note, long | «Pris og betaling avtales direkte mellom dere. MinNabo håndterer ikke betaling.» ☑ (component) `PAYMENT_NOTE` / `PaymentNote` in `src/components/ui/Chat.tsx` |
 | ☑ | Payment note, short (sheet footers) | «Pris og betaling avtales direkte mellom dere.» ☑ (component) `PAYMENT_NOTE_SHORT` / `PaymentNote short` in `src/components/ui/Chat.tsx` |
 | ☑ | Payment consent checkbox | «Jeg forstår at pris og betaling avtales direkte med {navn}.» ☑ `src/i18n/nb27Tilbud.ts` `td.ack` |
-| ☐ | Vipps identity | Always **«Bekreftet med Vipps»** (sentence case mid-line: «★ 4,9 · bekreftet med Vipps»). Never «Vipps-verifisert». |
+| ☐ | Vipps identity | Always **«Bekreftet med Vipps»** (sentence case mid-line: «★ 4,9 · bekreftet med Vipps»). Never «Vipps-verifisert». G6 part ☑: Ny samtale «Bekreftet med Vipps · ★ 4,9 (18)», Profil «Navn bekreftet med Vipps» (`src/i18n/nbXProfil.ts`) |
 | ☐ | Text after «·» | Lowercase, except proper nouns. Examples: «Trenger hjelp · lør 9. jan · ca. 300 kr», «Lillehammer · bare min kommune», «Søre Ål · innen ons 30. des». |
 | ☐ | Weekdays | Capital letter only at the start of a line («Lør 2. jan»), lowercase mid-line («Nordre Ål · lør 26. des»). |
 | ☐ | Time | «kl. HH:MM», 24 h, with a leading zero («kl. 06:30», never «kl. 6.30»). Ranges use an en dash: «11:00–14:00». |
 | ☐ | Prices | «ca. 450 kr», «fra 300 kr», «etter avtale». Thousands use a space: «1 200 kr». |
-| ☐ | Language lists | «Norsk, engelsk» (only the first word capitalised). |
+| ☐ | Language lists | «Norsk, engelsk» (only the first word capitalised). G6 part ☑: Profil languages via `languagesLabel` («Norsk, engelsk») in `src/i18n/nbXProfil.ts`, test in `tests/domain/memberSince.test.ts` |
 | ☐ | Delete-account path (Vilkår) | «Meg → Innstillinger → Slett konto». |
 | ☑ | Event replies | «Kommer», «Kanskje», «Kan ikke» (see section 2). ☑ (G4) see section 2 row: `FeedPost.tsx`, `EventScreen.tsx`, `nbXFelles.ts` |
 

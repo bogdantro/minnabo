@@ -338,6 +338,16 @@ Legend: 🔴 blocks real use · 🟠 design element hidden until data exists · 
 | Tjenestedetaljer (final 2027) | The «Område» map section is gone; the area is the fact «{sted} og nærområdet · Kommer til deg» | Not in the design | – |
 | Tilbud du har sendt (final 2027) | No bottom tab bar on this page, like every other page opened from Meg; the design draws the Meg tab | Pages opened from a tab are stack pages in the app | – |
 | Tilbud du har sendt (final 2027) | The «Det jeg tilbyr» tab of the source file is not built (the design's tab row is switched off); «Tilbyr hjelp» posts are managed in Mine oppføringer | The board only shows «Tilbud sendt» | – |
+| Ny samtale (final 2027) | The payment note stays under the safety note, and the top-right shield (safety tips) is gone | Product rule 4 needs the note near the price in the context card; the board has no shield | Safety tips are still in Hjelp |
+| Ny samtale (final 2027) | The suggestion chips are the same three generic openers for every post, not the board's post-specific ones («Kan du måke i morgen tidlig?») | The board's chips are sample text; no per-category opener list exists | Add openers per category if wanted |
+| Profil (final 2027) | No bottom tab bar on Profil, Partner and Lokale partnere | Stack pages, like every page opened from a tab (G3 precedent) | – |
+| Profil (final 2027) | The review summary (distribution, tag filters) is gone; «Se alle {n}» opens one sheet with two tabs. A review counts as «Som oppdragsgiver» only when it belongs to an oppdrag the person posted, otherwise «Som hjelper» | Reviews have no role field; the board's tabs need one | Add a reviewee role to reviews for an exact split |
+| Profil (final 2027) | «Se alle {n}» and the stat use the profile's rating count; the tab counts are the reviews the app could load, so they can be lower | Change log §3: one source for the count | Page the review list in the sheet |
+| Profil (final 2027) | «Pålitelighet» shows «Møter opp» for the last 12 months with no «ingen avlysninger siste 90 dager», no Presis/Fullfører bars | No cancellation or punctuality data | Add cancellations/punctuality to the profile API |
+| Profil (final 2027) | «Anbefal {fornavn}» in the ⋯ menu endorses the person's main skill and only after an avtale together | Endorsements are per skill (0062) | – |
+| Partner (final 2027) | No «siden 1987» in the verified line and no «Åpent i dag» line; opening hours and the offer are read from free text (first line = title; one row per line of hours) | Partners have no founding year or structured hours | Add `founded_year` / structured hours to partners if wanted |
+| Partner (final 2027) | «Følg» is filled navy and «Følger» soft grey (the board draws «Følg» outlined); the gallery rail is kept; «Besøk nettsiden» moved into the «Kontakt» sheet | Change log §2 wins over the board; features kept reachable | – |
+| Lokale partnere (final 2027) | No rules ⓘ sheet, no «eks. mva» and no rule line under the tiers; «gitt videre» counts this year's donations only; category chips come from the partners' own lines of business | Not on the board / the year is in the label | – |
 ---
 
 ## 4. Screens not finished yet
