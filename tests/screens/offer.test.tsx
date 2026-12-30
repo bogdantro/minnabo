@@ -337,8 +337,10 @@ describe('the offer page', () => {
     canGoBack.mockImplementation(() => false);
     try {
       await renderWithProviders(<Route />);
+      // wait for the loaded page: under a full test run the loading skeleton's own back button can still be there
+      await screen.findAllByText(o.title);
       await fireEvent.press((await screen.findAllByLabelText('Tilbake'))[0]);
-      expect(router.replace).toHaveBeenCalledWith('/');
+      await waitFor(() => expect(router.replace).toHaveBeenCalledWith('/'));
     } finally {
       canGoBack.mockImplementation(before ?? (() => true));
     }
