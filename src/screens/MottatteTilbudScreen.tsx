@@ -378,9 +378,12 @@ function listingMeta(g: Group): string {
   const place = l.location.place || l.location.municipality;
   // the listing has no completion date, so a done oppdrag only says «Fullført»
   if (g.done) return nb.tb27.mt.listingSub(true, 0, 0);
-  const when = l.task?.scheduledText;
+  const when = lowerFirst(l.task?.scheduledText);
   return [place, when].filter(Boolean).join(' · ');
 }
+
+/** Text after «·» starts lowercase (copy standard): 'Fredag ettermiddag' -> 'fredag ettermiddag'. */
+const lowerFirst = (s?: string) => (s ? s.charAt(0).toLowerCase() + s.slice(1) : '');
 
 /** 'søn 27. des, 09:00' from the real timestamp, else the text as it was typed. */
 function whenText(p: Proposal): string {
@@ -388,7 +391,7 @@ function whenText(p: Proposal): string {
     const d = shortDate(p.scheduledAt);
     return `${d.charAt(0).toLowerCase()}${d.slice(1)}, ${formatTime(p.scheduledAt)}`;
   }
-  return p.scheduledText ?? '';
+  return lowerFirst(p.scheduledText);
 }
 
 /** `.mt-of` – the whole card is one button: open the tilbud, or (in compare mode) tick it. */

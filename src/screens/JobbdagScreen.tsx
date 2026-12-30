@@ -149,7 +149,9 @@ export function JobbdagScreen({ proposalId }: { proposalId: string }) {
   const phaseLabel: Record<JobPhotoPhase, string> = { BEFORE: old.before, AFTER: old.after, DURING: old.during };
   const cat = categoryArtId(listing?.category.slug ?? 'annet');
   const scheduledAt = agreement?.scheduledAt ?? proposal.scheduledAt;
-  const timeText = scheduledAt ? `kl. ${formatTime(scheduledAt)}` : (agreement?.scheduledText ?? proposal.scheduledText ?? '');
+  // mid-line a weekday is lowercase («Hjelp med flytting · lørdag kl. 10:00», copy standard)
+  const freeText = agreement?.scheduledText ?? proposal.scheduledText ?? '';
+  const timeText = scheduledAt ? `kl. ${formatTime(scheduledAt)}` : freeText.charAt(0).toLowerCase() + freeText.slice(1);
   const jobTitle = listing?.title ?? '';
   const place = listing ? listing.location.place || listing.location.municipality : undefined;
   // «Jobbdag · i dag» on the day; another day says which («Jobbdag · søn 27. des»)
@@ -226,6 +228,8 @@ export function JobbdagScreen({ proposalId }: { proposalId: string }) {
   // the helper who can't come cancels on the avtale (late cancels count half, 0074); the owner reports
   const wrong = iAmHelper ? () => safePush(`/avtale/${proposalId}`) : canNoShow ? () => safePush(`/uteblitt/ny?avtale=${proposalId}`) : undefined;
 
+  // «Jeg tar med strøsand» only makes sense on a snow job
+  const helperQuick = listing?.category.slug === 'snomaking' ? t.quickHelper : t.quickHelper.slice(0, 2);
   const quickSend = (msg: string) => {
     if (!proposal.conversationId) return;
     send.mutate(msg, {
@@ -382,7 +386,7 @@ export function JobbdagScreen({ proposalId }: { proposalId: string }) {
 
         {/* `.jd-qr` – quick replies, sent straight into the chat */}
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.qr} accessibilityLabel={t.quickAria}>
-          {(iAmHelper ? t.quickHelper : old.quickClient).map((q) => (
+          {(iAmHelper ? helperQuick : old.quickClient).map((q) => (
             <Chip key={q} label={q} onPress={() => quickSend(q)} />
           ))}
         </ScrollView>

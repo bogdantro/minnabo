@@ -338,6 +338,14 @@ Legend: 🔴 blocks real use · 🟠 design element hidden until data exists · 
 | Tjenestedetaljer (final 2027) | The «Område» map section is gone; the area is the fact «{sted} og nærområdet · Kommer til deg» | Not in the design | – |
 | Tilbud du har sendt (final 2027) | No bottom tab bar on this page, like every other page opened from Meg; the design draws the Meg tab | Pages opened from a tab are stack pages in the app | – |
 | Tilbud du har sendt (final 2027) | The «Det jeg tilbyr» tab of the source file is not built (the design's tab row is switched off); «Tilbyr hjelp» posts are managed in Mine oppføringer | The board only shows «Tilbud sendt» | – |
+| Mottatte tilbud (final 2027) | The «Alle / Nye / Besvart» filter and «Rediger oppdraget» in the ⋯ menu are gone; edit the oppdrag from its own page («Se oppdraget») | Not on the board (questions/G7.md 4) | – |
+| Mottatte tilbud + Avtale (final 2027) | No bottom tab bar on these pages; the boards draw one | Stack pages opened from Mine oppføringer / Mine avtaler | – |
+| Sammenlign (final 2027) | No sort sheet and no «Flere detaljer» (svartid, «bor i»); the columns are always sorted by price | Not on the board (questions/G7.md 11) | – |
+| Avtale (final 2027) | The «Hjelp med avtalen» row and the line «Endringer må avtales på nytt i chatten.» are gone; «Delt» on the «Del trygt» tile lasts for the visit only | Not on the board; sharing goes out by SMS and is not stored | – |
+| Avtale + Jobbdag (final 2027) | The weather advice line («Ta med …») is gone; the note is one line with «Kilde: Meteorologisk institutt» | `.jd-wx` has one line | – |
+| Jobbdag (final 2027) | «Hvem gjør det» on a task and removing a task moved to a long press; «Jeg kan ikke likevel» under the helper's button is gone (the way out is in Trygg tur and on the avtale) | Not on the board (questions/G7.md 23–24) | – |
+| Jobbdag (final 2027) | Verktøy is one sheet: «Stopp» pauses the clock (Start carries on); the progress bar against the estimate, the pause count and «stopp for godt» are gone | `.jd-tm` has only the time and Start/Stopp | – |
+| Jobbdag (final 2027) | Trygg tur is shared with one picked trusted contact, as drawn (before: all of them) | The board picks one contact | – |
 ---
 
 ## 4. Screens not finished yet

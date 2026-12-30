@@ -34,7 +34,7 @@ const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 function whenParts(p: Proposal): [string, string | undefined] {
   if (p.scheduledAt) return [lowerFirst(shortDate(p.scheduledAt)), `kl. ${formatTime(p.scheduledAt)}`];
   const [day, time] = (p.scheduledText ?? '–').split(/ (?=kl\. )/);
-  return [day, time];
+  return [lowerFirst(day), time];
 }
 
 /**
