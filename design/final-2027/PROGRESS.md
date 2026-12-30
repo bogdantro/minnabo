@@ -40,7 +40,7 @@ Migrations: each group has its own number range (below) so files never clash. Th
 | G13 Trygghet + Innstillinger | Ny-Sikkerhet, Ny-Rapporter, Ny-TryggeKontakter, Ny-Blokkerte, Ny-Personvern, Ny-Verifisering, Ny-Innstillinger, Ny-Varslinger, Ny-Vilkar, Ny-SlettKonto, Ny-Hjelp, Ny-Bedrift (+Venter, Godkjent, Avvist) | Sikkerhet, Rapporter, TrustedContacts, BlockedList, Personvern, Verifiseringssenter, Settings, NotificationPrefs, Vilkar, DeleteAccount, Help, BedriftRegistrering | nbXTrygg | 0180–0184 |
 | G14 Ungdom | Ny-Ungdomskonto, Ny-UngHjem, Ny-UngMineTilbud, Ny-UngProfil, Ny-Foresatt | YouthAccountScreen, youth/*, GuardianScreen | nbXUng | 0185–0189 |
 
-Running: G9 wt-a · G8 wt-b · G10 wt-c · G11 wt-d (branches grp-G1..G4).
+Running: G9 wt-a · G12 wt-b · G10 wt-c · G11 wt-d (branches grp-G1..G4).
 
 ## Screen checklist (ticked when merged, typecheck + lint + tests green)
 
@@ -55,7 +55,7 @@ G4 ☑ Fellesskap (5) ☑ Arrangement (merged; migration 0135 passes)
 G5 ☑ SeAlle ☑ Kart ☑ Varsler ☑ ForMeg ☑ Enkel (merged; migration 0140)
 G6 ☑ StartSamtale ☑ Profil ☑ Partner ☑ Partnere (merged; no migration)
 G7 ☑ MottatteTilbud ☑ TilbudDetaljer ☑ Sammenlign ☑ Avtale ☑ Jobbdag (2) (merged; no migration)
-G8 ☐ Fullforing ☐ Vurdering ☐ Uteblitt ☐ MineAvtaler ☐ AvtaltSum ☐ AretDitt
+G8 ☑ Fullforing ☑ Vurdering ☑ Uteblitt ☑ MineAvtaler ☑ AvtaltSum ☑ AretDitt (merged; migrations 0155, 0156)
 G9 ☐ Chat ☐ MinNabo ☐ ArrangementChat
 G10 ☐ LeggUtValg ☐ LeggUt (5) ☐ LeggUtTilbyr (2) ☐ Publisert (2)
 G11 ☐ MineOppforinger ☐ Lagrede ☐ RedigerProfil ☐ Husstand (2)
