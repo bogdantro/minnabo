@@ -87,7 +87,9 @@ export function OfferDetailScreen({ listing, onBack }: { listing: Listing; onBac
   const price = listingPrice(listing);
   const place = listing.location.place || listing.location.municipality;
   const services = (off?.services ?? []).filter((s, i, a) => s && a.indexOf(s) === i);
-  const jobs = off?.completedJobs ?? owner.completedTasks ?? 0;
+  // the job count comes from the helper's own profile record, the same number as on Profil, Hjem and Lagrede (§3);
+  // the offer's stored `completedJobs` could drift from it, so it is not shown
+  const jobs = owner.completedTasks ?? 0;
   const reviewCount = owner.rating?.count ?? 0;
   const since = owner.memberSinceDate
     ? Math.floor((today.getTime() - Date.parse(owner.memberSinceDate)) / YEAR)
