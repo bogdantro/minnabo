@@ -1,49 +1,78 @@
 import { screen, waitFor, fireEvent } from '@testing-library/react-native';
+import { Linking } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { router } from 'expo-router';
 import { SikkerhetScreen } from '@/screens/SikkerhetScreen';
 import { safetyStore } from '@mocks/data/safetyStore';
 import { trustedContacts } from '@/lib/trustedContacts';
 import { safeTrip } from '@/lib/safeTrip';
 import { renderWithProviders } from '../testUtils';
 
-beforeEach(() => {
+beforeEach(async () => {
+  await AsyncStorage.clear();
   safetyStore._reset();
   trustedContacts._reset();
   safeTrip._reset();
 });
 
-test('Sikkerhet lists blocked users inline and unblocks after confirming', async () => {
+test('Trygghetssenter has one header and the six tool tiles, with counts from the same lists', async () => {
   safetyStore.toggleBlock('u-emma');
+  trustedContacts.add('Ola Haugen', '90012345');
   await renderWithProviders(<SikkerhetScreen />);
-  expect(screen.getByText('Sikkerhet, rapportering og blokkering')).toBeTruthy();
+  expect(screen.getAllByRole('header')).toHaveLength(1);
+  expect(screen.getByRole('header').props.children).toBe('Trygghetssenter');
+  expect(screen.getByText('Verktøy for å møte naboer trygt.')).toBeTruthy();
+  expect(await screen.findByLabelText('Blokkerte, 1')).toBeTruthy();
+  expect(screen.getByLabelText('Trygge kontakter, 1')).toBeTruthy();
+  for (const label of ['Rapporter noe', 'Personvern', 'Verifisering', 'Lås med Face ID']) expect(screen.getByText(label)).toBeTruthy();
 
-  await fireEvent.press(await screen.findByLabelText('Opphev blokkering av Emma Larsen'));
-  expect(await screen.findByText('Oppheve blokkeringen av Emma Larsen?')).toBeTruthy();
-  await fireEvent.press(screen.getByText('Opphev blokkering'));
-
-  await waitFor(() => expect(safetyStore.isBlocked('u-emma')).toBe(false));
-  expect(await screen.findByText('Du har ikke blokkert noen')).toBeTruthy();
+  await fireEvent.press(screen.getByLabelText('Blokkerte, 1'));
+  expect(router.push).toHaveBeenCalledWith('/blokkerte');
 });
 
-test('Trygg tur needs a trusted contact, then starts and stops', async () => {
+test('Trygg tur needs a trusted contact, then starts, extends and stops', async () => {
   await renderWithProviders(<SikkerhetScreen />);
   expect(screen.getByText('Legg til trygge kontakter')).toBeTruthy();
   expect(screen.queryByText('Start trygg tur')).toBeNull();
 
   trustedContacts.add('Ola Haugen', '90012345');
-  await fireEvent.press(await screen.findByText('Start trygg tur'));
+  trustedContacts.add('Nora Sand', '90054321');
+  expect(await screen.findByText('Ola og Nora får SMS')).toBeTruthy();
+  expect(screen.getAllByRole('radio')).toHaveLength(3);
+  await fireEvent.press(screen.getByText('Start trygg tur'));
   await waitFor(() => expect(safeTrip.get()).not.toBeNull());
-  expect(await screen.findByText('Trygg tur er aktiv')).toBeTruthy();
-  expect(screen.getByText(/Deler jobbdagen med Ola til kl\./)).toBeTruthy();
+  expect(await screen.findByText(/Ola og Nora vet hvor du er til kl\. \d\d:00/)).toBeTruthy();
 
-  await fireEvent.press(screen.getByText('Stopp'));
+  const due = safeTrip.get()!.dueAt;
+  await fireEvent.press(screen.getByText('+1 time'));
+  expect(Date.parse(safeTrip.get()!.dueAt) - Date.parse(due)).toBe(3600_000);
+
+  await fireEvent.press(screen.getByText('Jeg er trygg'));
   await waitFor(() => expect(safeTrip.get()).toBeNull());
 });
 
-test('tips open one at a time and 112 is reachable', async () => {
+test('tips start closed and open one at a time', async () => {
   await renderWithProviders(<SikkerhetScreen />);
-  expect(screen.getByText(/Avtal jobben på dagtid/)).toBeTruthy();
-  await fireEvent.press(screen.getByText('Aldri betal på forhånd til ukjente'));
+  expect(screen.queryByText(/Avtal første jobb på dagtid/)).toBeNull();
+  await fireEvent.press(screen.getByText('Møt i dagslys'));
+  expect(screen.getByText(/Avtal første jobb på dagtid/)).toBeTruthy();
+  await fireEvent.press(screen.getByText('Ikke betal på forhånd'));
   expect(screen.getByText(/vanlig tegn på svindel/)).toBeTruthy();
-  expect(screen.queryByText(/Avtal jobben på dagtid/)).toBeNull();
-  expect(screen.getByText('Er du i akutt fare?')).toBeTruthy();
+  expect(screen.queryByText(/Avtal første jobb på dagtid/)).toBeNull();
+});
+
+test('«Akutt fare? Ring 112» opens the emergency numbers and calls the one picked', async () => {
+  const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
+  await renderWithProviders(<SikkerhetScreen />);
+  await fireEvent.press(screen.getByText('Akutt fare? Ring 112'));
+  expect(await screen.findByText('Nødnumre')).toBeTruthy();
+  await fireEvent.press(screen.getByText('113 · Ambulanse'));
+  expect(open).toHaveBeenCalledWith('tel:113');
+  open.mockRestore();
+});
+
+test('«Om Trygg tur» explains the trip in an information sheet', async () => {
+  await renderWithProviders(<SikkerhetScreen />);
+  await fireEvent.press(screen.getByLabelText('Om Trygg tur'));
+  expect(await screen.findByText(/Trykker du ikke «Jeg er trygg» innen tiden/)).toBeTruthy();
 });

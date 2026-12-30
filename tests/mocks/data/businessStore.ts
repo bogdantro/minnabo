@@ -22,9 +22,7 @@ let rows: Record<string, Row> = { ...SEED };
 export const businessStore = {
   get: (profileId: string): BusinessProfile | null => {
     const r = rows[profileId];
-    if (!r) return null;
-    const { decidedAt: _d, ...rest } = r;
-    return rest;
+    return r ? { ...r, decidedAt: r.decidedAt ?? undefined } : null;
   },
   list: (): Row[] => Object.values(rows).sort((a, b) => a.createdAt.localeCompare(b.createdAt)),
   submit(

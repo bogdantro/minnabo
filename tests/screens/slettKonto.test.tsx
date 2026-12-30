@@ -1,32 +1,44 @@
 import { screen, waitFor, fireEvent } from '@testing-library/react-native';
 import { DeleteAccountScreen } from '@/screens/DeleteAccountScreen';
+import { apiClient } from '@/api/client';
 import { profileRepository } from '@mocks/data/profileRepository';
 import { renderWithProviders } from '../testUtils';
 
-test('Slett konto: what is deleted → active agreements → type SLETT → done', async () => {
+test('Slett konto: what is deleted → active avtaler → reason + «Jeg forstår» → done', async () => {
   await renderWithProviders(<DeleteAccountScreen />);
+  expect(screen.getAllByRole('header')).toHaveLength(1);
   expect(screen.getByText('Dette blir slettet')).toBeTruthy();
-  expect(screen.getByText('Andre ser «Slettet bruker» i sine samtaler')).toBeTruthy();
-  await fireEvent.press(screen.getByRole('radio', { name: 'Jeg har en annen konto' }));
-  await waitFor(() => expect(screen.getByText('Fortsett')).toBeTruthy());
+  expect(screen.getByText('Andre ser «Slettet bruker»')).toBeTruthy();
+  expect(screen.getByText('Steg 1 av 3')).toBeTruthy();
   await fireEvent.press(screen.getByText('Fortsett'));
 
-  // the demo user has active agreements → step 2 warns first
-  if (await screen.findByText(/aktive? avtaler?$/).catch(() => null)) {
-    await fireEvent.press(screen.getByText('Fortsett likevel'));
+  // the demo user has active avtaler → step 2 warns first
+  if (await screen.findByText('Du har aktive avtaler').catch(() => null)) {
+    expect(screen.getByText(/blir avlyst\.$/)).toBeTruthy();
+    await fireEvent.press(screen.getByText('Fortsett'));
   }
 
-  expect(await screen.findByText('Bekreft sletting')).toBeTruthy();
-  await fireEvent.changeText(screen.getByLabelText('Skriv SLETT for å bekrefte'), 'slett');
-  expect(screen.getByText('Det stemmer ikke. Skriv SLETT med store bokstaver.')).toBeTruthy();
-  await fireEvent.press(screen.getByLabelText('Slett kontoen for godt'));
+  expect(await screen.findByText('Fortell oss gjerne hvorfor')).toBeTruthy();
+  await fireEvent.press(screen.getByRole('radio', { name: 'Jeg har en annen konto' }));
+  // nothing happens before «Jeg forstår …» is ticked
+  await fireEvent.press(screen.getAllByText('Slett konto').slice(-1)[0]);
   expect(profileRepository.deletedReasons).toHaveLength(0);
 
-  await fireEvent.changeText(screen.getByLabelText('Skriv SLETT for å bekrefte'), 'SLETT');
-  expect(screen.getByText('Klar. Dette kan ikke angres.')).toBeTruthy();
-  await fireEvent.press(screen.getByLabelText('Slett kontoen for godt'));
+  await fireEvent.press(screen.getByRole('checkbox', { name: 'Jeg forstår at kontoen ikke kan gjenopprettes.' }));
+  await fireEvent.press(screen.getAllByText('Slett konto').slice(-1)[0]);
 
-  expect(await screen.findByText('Kontoen din er slettet')).toBeTruthy();
+  expect(await screen.findByText('Kontoen er slettet')).toBeTruthy();
   expect(profileRepository.deletedReasons).toEqual(['Jeg har en annen konto']);
   expect(profileRepository.getProfile(profileRepository.currentUserId)?.displayName).toBe('Slettet bruker');
+});
+
+test('Slett konto: a failed delete says so and keeps the user on the last step', async () => {
+  jest.spyOn(apiClient, 'deleteMyAccount').mockRejectedValueOnce(new Error('nope'));
+  jest.spyOn(apiClient, 'listMyAgreements').mockResolvedValueOnce([]);
+  await renderWithProviders(<DeleteAccountScreen />);
+  await fireEvent.press(screen.getByText('Fortsett'));
+  await fireEvent.press(await screen.findByRole('checkbox', { name: 'Jeg forstår at kontoen ikke kan gjenopprettes.' }));
+  await fireEvent.press(screen.getAllByText('Slett konto').slice(-1)[0]);
+  expect(await screen.findByText('Kontoen kunne ikke slettes. Prøv igjen.')).toBeTruthy();
+  expect(screen.getByText('Fortell oss gjerne hvorfor')).toBeTruthy();
 });

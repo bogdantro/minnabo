@@ -22,6 +22,7 @@ const SEED_REPORTS: Report[] = [
 ];
 
 let blocked = new Set<string>();
+let blockedAt: Record<string, string> = {};
 let reports: Report[] = [...SEED_REPORTS];
 let resolved = new Set<string>();
 let version = 0;
@@ -34,9 +35,18 @@ const emit = () => {
 export const safetyStore = {
   isBlocked: (profileId: string) => blocked.has(profileId),
   listBlocked: () => [...blocked],
+  /** profile id → when I blocked them (Blokkerte «blokkert 14. des») */
+  blockedSince: () => ({ ...blockedAt }),
   toggleBlock: (profileId: string) => {
     const next = new Set(blocked);
-    next.has(profileId) ? next.delete(profileId) : next.add(profileId);
+    if (next.has(profileId)) {
+      next.delete(profileId);
+      const { [profileId]: _gone, ...rest } = blockedAt;
+      blockedAt = rest;
+    } else {
+      next.add(profileId);
+      blockedAt = { ...blockedAt, [profileId]: new Date().toISOString() };
+    }
     blocked = next;
     emit();
   },
@@ -66,6 +76,7 @@ export const safetyStore = {
   },
   _reset: () => {
     blocked = new Set();
+    blockedAt = {};
     reports = [...SEED_REPORTS];
     resolved = new Set();
     emit();

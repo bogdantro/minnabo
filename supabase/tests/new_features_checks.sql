@@ -2518,4 +2518,41 @@ begin
   perform as_admin();
 end $$;
 
+-- 0180: Personvern «Vis meg på Nabolag»: off leaves my face out of the member stack and «Nye naboer»
+do $$
+declare
+  a uuid := '00000000-0000-4000-8000-000000000180';  -- a fresh neighbour who turns it off
+  b uuid := '00000000-0000-4000-8000-000000001180';  -- a fresh neighbour who looks
+  n1 uuid; d json; ids uuid[];
+begin
+  perform as_admin();
+  insert into auth.users (id, email) values (a, 'nabo180a@test.invalid'), (b, 'nabo180b@test.invalid') on conflict do nothing;
+  update profiles set municipality = 'Lillehammer', place = 'Vingrom', display_name = 'Vera Vis', onboarded_at = now() where id = a;
+  update profiles set municipality = 'Lillehammer', place = 'Vingrom', display_name = 'Bo Ser', onboarded_at = now() where id = b;
+  insert into neighbourhoods (name, place, municipality) values ('Vingrom', 'Vingrom', 'Lillehammer') on conflict do nothing;
+  select id into n1 from neighbourhoods where municipality = 'Lillehammer' and place = 'Vingrom';
+  insert into neighbourhood_members (neighbourhood_id, profile_id, show_as_new) values (n1, a, true), (n1, b, true) on conflict do nothing;
+  assert (select show_on_nabolag from profiles where id = a), '0180a: on by default';
+
+  perform as_user(b);
+  select member_ids into ids from neighbourhood_info('Lillehammer', 'Vingrom');
+  assert a = any(ids), '0180b: shown in the member stack while on';
+  d := nabolag_details(n1);
+  assert (d->'newMembers')::text like '%' || a::text || '%', '0180c: shown under «Nye naboer» while on';
+
+  perform as_user(a);
+  update profiles set show_on_nabolag = false where id = a;
+  assert not (select show_on_nabolag from profiles where id = a), '0180d: I can turn it off myself';
+  select member_ids into ids from neighbourhood_info('Lillehammer', 'Vingrom');
+  assert a = any(ids), '0180e: I still see myself';
+
+  perform as_user(b);
+  select member_ids into ids from neighbourhood_info('Lillehammer', 'Vingrom');
+  assert not (a = any(ids)), '0180f: left out of the member stack when off';
+  assert (select member_count from neighbourhood_info('Lillehammer', 'Vingrom')) >= 2, '0180g: still counted as a member';
+  d := nabolag_details(n1);
+  assert (d->'newMembers')::text not like '%' || a::text || '%', '0180h: never listed under «Nye naboer» when off';
+  perform as_admin();
+end $$;
+
 \echo ALL CHECKS PASSED

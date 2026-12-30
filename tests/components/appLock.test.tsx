@@ -37,14 +37,15 @@ test('Face ID removed from the phone: the lock lets the owner in', async () => {
   await expect(unlock()).resolves.toBe(true);
 });
 
-test('turning the lock on in Sikkerhet needs one Face ID first', async () => {
+test('turning the lock on in Trygghetssenter needs one Face ID first', async () => {
   auth.mockResolvedValueOnce({ success: false });
   await renderWithProviders(<SikkerhetScreen />);
-  const toggle = await screen.findByLabelText('Lås appen med Face ID eller fingeravtrykk');
-  await fireEvent(toggle, 'valueChange', true);
+  const tile = await screen.findByTestId('lock-tile');
+  await fireEvent.press(tile);
   await waitFor(() => expect(auth).toHaveBeenCalled());
   expect(appLock.isEnabled()).toBe(false);
 
-  await fireEvent(toggle, 'valueChange', true);
+  await fireEvent.press(tile);
   await waitFor(() => expect(appLock.isEnabled()).toBe(true));
+  expect(await screen.findByText('Face ID er på')).toBeTruthy();
 });

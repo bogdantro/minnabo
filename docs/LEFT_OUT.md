@@ -509,3 +509,19 @@ What the final boards dropped or changed, and where it went. Decisions: `design/
 | 🟢 | Ung · reviews waiting for a moderator | Shown as «Til kontroll» without words or stars (the board shows the text); the words stay hidden until approved (0185 `my_pending_reviews`). |
 | 🟡 | Ungdom jeg følger, adult tab bar | The board draws it; the app keeps the sub-screen without a tab bar like the other Meg sub-pages. |
 | 🟢 | Ung · Meldinger | Kept the youth-only inbox inside /ung instead of the adult Meldinger board, so a youth never sees actions they can't take. |
+
+## 8. Final 2027 – Trygghet, Innstillinger og hjelp (group G13)
+
+| Prio | What | Where it is now / why |
+|------|------|-----------------------|
+| 🟡 | Rapporter, case number, timeline and «Blokker også» | The backend has no case number or event timeline for reports; blocking stays on the profile and in the chat. |
+| 🟢 | Rapporter, more than one screenshot | One image per report – that is what the reports table stores. |
+| 🟡 | Personvern «Vis meg på Nabolag» | Needs migration 0180 (`profiles.show_on_nabolag`) applied before the switch does anything on the hosted database. |
+| 🟢 | Verifisering «Profilen din» | 7 steps (Vipps + the 6 Meg uses) instead of the board's 6, so the counts agree everywhere. |
+| 🟢 | Innstillinger «Tekststørrelse» | The slider is a preview; the app follows the phone's text size and the sheet opens the phone's settings. |
+| 🟢 | Innstillinger «Feriemodus» and «Område» | Feriemodus is the switch in place (not a chevron to Meg-Ferie); Område opens the shared area sheet. |
+| 🟢 | Vilkår «Til toppen» | Dropped; the contents sheet jumps to any section. |
+| 🟡 | Vilkår on the website | The app says «Meg → Innstillinger → Slett konto»; the website's copy of the terms still says «Meny → …» and must be changed there. |
+| 🟢 | Slett konto, step 2 | Skipped when there are no active avtaler. |
+| 🟡 | For bedrifter, contact details | The board's form is the org.nr only, so phone, categories and the «Jeg bekrefter …» box are gone; the admin gets the account's name and e-mail. Add fields back if the admin needs a business phone. |
+| 🟢 | Tab bar on these sub-screens | Not shown – they are stack screens, like the rest of the app. |

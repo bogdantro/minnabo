@@ -117,8 +117,9 @@ test('reporting a tilbud shows the tilbud and files it as a tilbud', async () =>
   const submit = jest.spyOn(apiClient, 'submitReport');
   await renderWithProviders(<RapporterScreen proposalId={p.id} profileId={p.fromProfileId} />);
   expect(await screen.findByText(/^Tilbud på «/)).toBeTruthy();
+  await fireEvent.press(screen.getByText('Et tilbud'));
   await fireEvent.press(screen.getByText('Neste'));
-  await fireEvent.press(await screen.findByLabelText('Svindel eller krav om forhåndsbetaling'));
+  await fireEvent.press(await screen.findByLabelText('Svindel'));
   await fireEvent.press(screen.getByText('Neste'));
   await fireEvent.press(await screen.findByText('Send rapport'));
   await waitFor(() => expect(submit).toHaveBeenCalled());

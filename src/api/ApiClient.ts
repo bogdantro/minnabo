@@ -240,6 +240,8 @@ export type BusinessProfile = {
   createdAt: string;
   /** why MinNabo said no (shown with "Avvist") */
   rejectionReason?: string;
+  /** when the admin approved or rejected it («avvist 21. des») */
+  decidedAt?: string | null;
 };
 
 export type ConsentRecord = {
@@ -368,6 +370,8 @@ export type UpdateProfilePatch = {
   availableWeekdays?: number[];
   /** Personvern: show me in «Mest hjelpsomme denne måneden» on Nabolag */
   highlightOptIn?: boolean;
+  /** Personvern: «Vis meg på Nabolag» (0180) */
+  showOnNabolag?: boolean;
 };
 
 /** «Mest hjelpsomme denne måneden»: a helper who opted in and how many jobs they finished this month. */
@@ -740,6 +744,8 @@ export interface ApiClient extends OppdragApi {
   submitReport(input: SubmitReportInput): Promise<Report>;
   resolveReport(reportId: string): Promise<Report>;
   listBlockedProfileIds(): Promise<string[]>;
+  /** profile id → when I blocked them (Blokkerte «blokkert 14. des»); the ids themselves come from listBlockedProfileIds. */
+  listBlockedSince(): Promise<Record<string, string>>;
   toggleBlock(profileId: string): Promise<string[]>;
   submitBusinessProfile(input: {
     orgNr: string;

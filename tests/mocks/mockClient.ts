@@ -1422,6 +1422,11 @@ export class MockApiClient extends MockOppdrag implements ApiClient {
     return safetyStore.listBlocked();
   }
 
+  async listBlockedSince(): Promise<Record<string, string>> {
+    await delay(60);
+    return safetyStore.blockedSince();
+  }
+
   async toggleBlock(profileId: string): Promise<string[]> {
     await delay(60);
     safetyStore.toggleBlock(profileId);

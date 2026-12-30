@@ -86,6 +86,8 @@ export type PublicProfile = {
   availableWeekdays?: number[];
   /** Personvern «Vis meg blant de mest hjelpsomme» (0080) – off unless the person turns it on */
   highlightOptIn?: boolean;
+  /** Personvern «Vis meg på Nabolag» (0180): off = not in the member faces or «Nye naboer». Unset = on. */
+  showOnNabolag?: boolean;
   /** "about my home" — pets, stairs, parking; reused across the person's tasks */
   homeNotes?: string;
   /** neighbour endorsements of specific skills */

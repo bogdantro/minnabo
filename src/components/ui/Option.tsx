@@ -22,6 +22,8 @@ export type OptionRowProps = {
   danger?: boolean;
   /** The last row in a sheet has no divider. */
   last?: boolean;
+  /** Red icon tile with an ink title (Trygghetssenter «Nødnumre» 112 / 113). `danger` also turns the title red. */
+  iconDanger?: boolean;
   accessibilityLabel?: string;
   testID?: string;
 };
@@ -30,13 +32,13 @@ export type OptionRowProps = {
  * `.xopt` (final 2027) – a sheet option row: 40 px warm icon tile (radius 12), title 15.5/600, sub 13.5 mute,
  * line2 divider, radio or a control on the right. Tall enough (≥ 48 pt) to need no extra hit area.
  */
-export function OptionRow({ title, sub, icon, leading, onPress, selected, right, danger = false, last = false, accessibilityLabel, testID }: OptionRowProps) {
+export function OptionRow({ title, sub, icon, leading, onPress, selected, right, danger = false, last = false, iconDanger = false, accessibilityLabel, testID }: OptionRowProps) {
   const radio = selected != null;
   const content = (
     <>
       {leading ?? (icon ? (
-        <View style={[styles.ic, danger && styles.icDanger]}>
-          <Icon name={icon} size={20} color={danger ? colors.danger : colors.ink} />
+        <View style={[styles.ic, (danger || iconDanger) && styles.icDanger]}>
+          <Icon name={icon} size={20} color={danger || iconDanger ? colors.danger : colors.ink} />
         </View>
       ) : null)}
       <View style={styles.tx}>

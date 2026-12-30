@@ -7,23 +7,9 @@ import { haptics } from '@/lib/haptics';
 import { safePush } from '@/lib/nav';
 import { toast } from '@/lib/toast';
 import { useTrustedContacts, type TrustedContact } from '@/lib/trustedContacts';
-import { colors, fonts, radius, screenPadding, shadow, text } from '@/theme/theme';
-import {
-  Avatar,
-  Button,
-  Chip,
-  Dialog,
-  FadeUp,
-  Field,
-  Icon,
-  IconButton,
-  Input,
-  Note,
-  Screen,
-  Sheet,
-  SubHeader,
-  TextLink,
-} from '@/components/ui';
+import { openSms } from '@/components/TryggTurCard';
+import { colors, screenPadding, sizes, text } from '@/theme/theme';
+import { Avatar, Button, Chip, ConfirmSheet, EmptyState, ErrorText, Icon, IconButton, Input, Sheet, Screen, SubHeader } from '@/components/ui';
 
 const first = (name: string) => name.split(' ')[0] || name;
 const initials = (name: string) =>
@@ -34,69 +20,65 @@ const initials = (name: string) =>
     .map((p) => p[0])
     .join('')
     .toUpperCase();
-/** "12345678" → "123 45 678" */
+/** "92411380" → "924 11 380" */
 const fmtPhone = (digits: string) => digits.replace(/(\d{3})(\d{0,2})(\d{0,3})/, (_m, a, b, c) => [a, b, c].filter(Boolean).join(' '));
+/** A Norwegian mobile number: 8 digits starting with 4 or 9 (a +47 in front is fine). */
+const mobileDigits = (raw: string) => raw.replace(/\D/g, '').replace(/^(0047|47)(?=\d{8}$)/, '');
+const isMobile = (digits: string) => /^[49]\d{7}$/.test(digits);
 
-/** Trygge kontakter (design/screens/TryggeKontakter.dc.html). */
+/**
+ * Trygge kontakter (design/final-2027/source/Ny-TryggeKontakter.html). The one list of trusted contacts that
+ * Trygghetssenter › Trygg tur, Jobbdag and Avtale «Del trygt» all read (change log §3, `lib/trustedContacts`).
+ */
 export function TrustedContactsScreen() {
+  const t = nb.xTrygg.tk;
   const router = useRouter();
   const { contacts, add, remove, full } = useTrustedContacts();
   const [open, setOpen] = useState(false);
+  const [sheet, setSheet] = useState<'about' | null>(null);
   const [ask, setAsk] = useState<TrustedContact | null>(null);
 
   const back = () => (router.canGoBack() ? router.back() : router.replace('/sikkerhet'));
 
   return (
-    <Screen scroll spacer="none" header={<SubHeader title={nb.trustedContacts.title} onBack={back} />}>
-      <View style={[styles.px, styles.stack18, styles.pt8]}>
-        <FadeUp style={styles.hero}>
-          <View style={styles.c1} />
-          <View style={styles.c2} />
-          <View style={styles.heroBody}>
-            <View style={styles.heroIcon}>
-              <Icon name="shield" size={22} color={colors.ink} />
-            </View>
-            <Text style={styles.heroTitle} accessibilityRole="header">
-              {nb.trustedContacts.heroTitle}
-            </Text>
-            <Text style={styles.heroText}>{nb.trustedContacts.heroBody}</Text>
-          </View>
-        </FadeUp>
-
-        <View style={styles.between}>
-          <Text style={text.h4}>{nb.trustedContacts.yours(contacts.length)}</Text>
-          {!full ? <TextLink label={nb.trustedContacts.addLink} icon="plus" onPress={() => setOpen(true)} /> : null}
-        </View>
-
-        <View style={styles.stack10}>
-          {contacts.map((c) => (
-            <Animated.View key={c.id} exiting={FadeOutLeft.duration(350)} layout={LinearTransition.duration(300)}>
-              <FadeUp style={[styles.crow, shadow.card]}>
-                <Avatar initials={initials(c.name)} seed={c.id} size={48} ring={false} />
-                <View style={styles.flex}>
-                  <Text style={styles.cname}>{c.name}</Text>
-                  <Text style={text.meta}>{[c.relation, c.phone].filter(Boolean).join(' · ')}</Text>
-                </View>
-                <IconButton icon="trash" iconSize={18} accessibilityLabel={nb.trustedContacts.removeAria(c.name)} onPress={() => setAsk(c)} />
-              </FadeUp>
-            </Animated.View>
-          ))}
-          {contacts.length === 0 ? (
-            <FadeUp style={styles.empty}>
-              <View style={styles.emptyIcon}>
-                <Icon name="users" size={22} color={colors.limeDeep} />
-              </View>
-              <Text style={styles.emptyTitle}>{nb.trustedContacts.emptyTitle}</Text>
-              <Button label={nb.trustedContacts.emptyAdd} variant="ink" size="sm" block={false} align="center" onPress={() => setOpen(true)} />
-            </FadeUp>
-          ) : null}
-          {full ? <Text style={text.meta}>{nb.trustedContacts.full}</Text> : null}
-        </View>
-
-        <Note icon="lock">{nb.trustedContacts.note}</Note>
-        <Button label={nb.trustedContacts.about} variant="white" icon="nav" onPress={() => safePush('/sikkerhet')} />
-        <View style={styles.bottom} />
+    <Screen
+      scroll
+      spacer="none"
+      header={
+        <SubHeader
+          title={t.title}
+          onBack={back}
+          right={<IconButton icon="info" variant="flat" accessibilityLabel={t.about} onPress={() => setSheet('about')} />}
+        />
+      }
+    >
+      <Text style={[text.meta, styles.px]}>{t.lead}</Text>
+      <View style={styles.head}>
+        <Text style={text.groupHead}>{t.yours.toUpperCase()}</Text>
+        <Text style={text.tkCount}>{t.count(contacts.length)}</Text>
       </View>
+
+      {contacts.map((c) => (
+        <Animated.View key={c.id} exiting={FadeOutLeft.duration(300)} layout={LinearTransition.duration(250)} style={styles.row}>
+          <Avatar initials={initials(c.name)} size={sizes.avatar} ring={false} />
+          <View style={styles.flex}>
+            <Text style={text.tkName}>{c.name}</Text>
+            <Text style={[text.rowSub, styles.mt2]}>{t.sub(c.relation, c.phone)}</Text>
+          </View>
+          <IconButton icon="trash" variant="flat" accessibilityLabel={t.removeA11y(c.name)} onPress={() => setAsk(c)} />
+        </Animated.View>
+      ))}
+      {contacts.length === 0 ? <EmptyState icon="users" title={t.emptyTitle} body={t.emptyBody} /> : null}
+
+      <View style={styles.actions}>
+        <Button label={full ? t.full : t.add} icon={full ? undefined : 'plus'} disabled={full} onPress={() => setOpen(true)} />
+        <Button label={t.startTrip} variant="outline" onPress={() => safePush('/sikkerhet')} />
+      </View>
+      <View style={styles.private}>
+        <Icon name="lock" size={15} color={colors.mute} />
+        <Text style={[text.meta, styles.flex]}>{t.private}</Text>
+      </View>
+      <View style={styles.bottom} />
 
       <AddSheet
         visible={open}
@@ -105,46 +87,50 @@ export function TrustedContactsScreen() {
           add(name, phone, relation);
           setOpen(false);
           haptics.success();
-          toast.success(nb.trustedContacts.added(first(name)));
+          toast.success(t.added(first(name)));
+          // the copy promises an SMS: the phone's SMS app opens with a short note to the new contact
+          void openSms([{ id: 'new', name, phone }], t.sms);
         }}
       />
 
-      <Dialog
+      <Sheet visible={sheet === 'about'} onClose={() => setSheet(null)} title={t.about}>
+        <Text style={[text.meta, styles.sheetText]}>{t.aboutBody}</Text>
+      </Sheet>
+
+      <ConfirmSheet
         visible={!!ask}
         onClose={() => setAsk(null)}
-        icon="trash"
-        tone="danger"
-        title={ask ? nb.trustedContacts.removeTitle(first(ask.name)) : ''}
-        body={nb.trustedContacts.removeBody}
-        actions={
-          <View style={styles.row10}>
-            <Button label={nb.trustedContacts.cancel} variant="white" onPress={() => setAsk(null)} style={styles.flex} />
-            <Button
-              label={nb.trustedContacts.remove}
-              variant="danger"
-              onPress={() => {
-                if (ask) remove(ask.id);
-                setAsk(null);
-                toast.success(nb.trustedContacts.removed);
-              }}
-              style={styles.flex}
-            />
-          </View>
-        }
+        title={ask ? t.removeTitle(first(ask.name)) : ''}
+        body={t.removeBody}
+        cancelLabel={t.cancel}
+        confirmLabel={t.remove}
+        onConfirm={() => {
+          if (!ask) return;
+          remove(ask.id);
+          setAsk(null);
+          toast.success(t.removed);
+        }}
       />
     </Screen>
   );
 }
 
 function AddSheet({ visible, onClose, onAdd }: { visible: boolean; onClose: () => void; onAdd: (name: string, phone: string, relation: string) => void }) {
+  const t = nb.xTrygg.tk;
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
-  const [relation, setRelation] = useState<string>(nb.trustedContacts.relations[0]);
+  const [relation, setRelation] = useState<string>('Venn');
   const [tried, setTried] = useState(false);
-  const digits = phone.replace(/\D/g, '');
+  const digits = mobileDigits(phone);
   const nameOk = name.trim().length >= 2;
-  const phoneOk = digits.length === 8;
+  const phoneOk = isMobile(digits);
 
+  const reset = () => {
+    setName('');
+    setPhone('');
+    setRelation('Venn');
+    setTried(false);
+  };
   const save = () => {
     if (!nameOk || !phoneOk) {
       setTried(true);
@@ -152,46 +138,51 @@ function AddSheet({ visible, onClose, onAdd }: { visible: boolean; onClose: () =
       return;
     }
     onAdd(name.trim(), `+47 ${fmtPhone(digits)}`, relation);
-    setName('');
-    setPhone('');
-    setRelation(nb.trustedContacts.relations[0]);
-    setTried(false);
+    reset();
   };
 
   return (
-    <Sheet visible={visible} onClose={onClose} title={nb.trustedContacts.sheetTitle}>
-      <View style={styles.stack16}>
-        <Field label={nb.trustedContacts.name} error={tried && !nameOk ? nb.trustedContacts.nameErr : null}>
-          <Input
-            value={name}
-            onChangeText={setName}
-            placeholder={nb.trustedContacts.namePh}
-            error={tried && !nameOk}
-            autoComplete="name"
-            accessibilityLabel={nb.trustedContacts.name}
-          />
-        </Field>
-        <Field label={nb.trustedContacts.phone} error={tried && !phoneOk ? nb.trustedContacts.phoneErr : null}>
-          <Input
-            value={phone}
-            onChangeText={(t) => setPhone(fmtPhone(t.replace(/\D/g, '').slice(0, 8)))}
-            prefix="+47"
-            placeholder={nb.trustedContacts.phonePh}
-            keyboardType="number-pad"
-            inputMode="numeric"
-            error={tried && !phoneOk}
-            accessibilityLabel={nb.trustedContacts.phone}
-          />
-        </Field>
-        <Field label={nb.trustedContacts.relation}>
-          <View style={styles.rel}>
-            {nb.trustedContacts.relations.map((r) => (
-              <Chip key={r} label={r} size="sm" selected={relation === r} onPress={() => setRelation(r)} />
-            ))}
-          </View>
-        </Field>
-        <Button label={nb.trustedContacts.add} variant="lime" size="lg" onPress={save} />
+    <Sheet
+      visible={visible}
+      onClose={() => {
+        reset();
+        onClose();
+      }}
+      title={t.sheetTitle}
+      scroll
+      footer={<Button label={t.addBtn} onPress={save} />}
+    >
+      <Text style={[text.label, styles.lab]}>{t.name}</Text>
+      <Input
+        value={name}
+        onChangeText={setName}
+        placeholder={t.namePh}
+        error={tried && !nameOk}
+        autoComplete="name"
+        textContentType="name"
+        autoCapitalize="words"
+        accessibilityLabel={t.name}
+      />
+      <Text style={[text.label, styles.lab, styles.mt14]}>{t.phone}</Text>
+      <Input
+        value={phone}
+        onChangeText={setPhone}
+        placeholder={t.phonePh}
+        keyboardType="phone-pad"
+        inputMode="tel"
+        textContentType="telephoneNumber"
+        autoComplete="tel"
+        error={tried && !phoneOk}
+        accessibilityLabel={t.phone}
+      />
+      {tried && !phoneOk ? <ErrorText>{t.phoneErr}</ErrorText> : null}
+      <Text style={[text.label, styles.lab, styles.mt16]}>{t.who}</Text>
+      <View style={styles.rel}>
+        {t.relations.map((r) => (
+          <Chip key={r} label={r} selected={relation === r} onPress={() => setRelation(r)} />
+        ))}
       </View>
+      <Text style={[text.meta, styles.mt14]}>{t.smsNote}</Text>
     </Sheet>
   );
 }
@@ -199,33 +190,24 @@ function AddSheet({ visible, onClose, onAdd }: { visible: boolean; onClose: () =
 const styles = StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
   px: { paddingHorizontal: screenPadding },
-  pt8: { paddingTop: 8 },
-  stack10: { gap: 10 },
-  stack16: { gap: 16 },
-  stack18: { gap: 18 },
-  row10: { flexDirection: 'row', gap: 10 },
-  bottom: { height: 40 },
-  between: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  hero: { overflow: 'hidden', borderRadius: 28, backgroundColor: colors.ink, paddingVertical: 22, paddingHorizontal: 20 },
-  // small enough to stay above the heading: at 150 it ran into «… hvor du er» (2026-11-17)
-  c1: { position: 'absolute', right: -40, top: -52, width: 120, height: 120, borderRadius: 60, backgroundColor: colors.lime, opacity: 0.9 },
-  c2: { position: 'absolute', right: 60, bottom: -60, width: 110, height: 110, borderRadius: 55, backgroundColor: colors.cyan, opacity: 0.35 },
-  heroBody: { gap: 10, maxWidth: 250 },
-  heroIcon: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' },
-  heroTitle: { fontFamily: fonts.display, fontSize: 21, lineHeight: 24, letterSpacing: -0.42, color: colors.white },
-  heroText: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20.3, color: colors.onInk78 },
-  crow: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 14, paddingHorizontal: 16, borderRadius: 20, backgroundColor: colors.surface },
-  cname: { fontFamily: fonts.bodyBold, fontSize: 15.5, lineHeight: 19, color: colors.ink, marginBottom: 3 },
-  empty: {
-    padding: 24,
+  mt2: { marginTop: 2 },
+  mt14: { marginTop: 14 },
+  mt16: { marginTop: 16 },
+  head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 16, paddingBottom: 4, paddingHorizontal: screenPadding },
+  row: {
+    flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
-    borderWidth: 1.5,
-    borderStyle: 'dashed',
-    borderColor: colors.dashed,
-    borderRadius: radius.option,
+    gap: 12,
+    paddingVertical: 12,
+    paddingRight: 8,
+    paddingLeft: screenPadding,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.line2,
   },
-  emptyIcon: { width: 52, height: 52, borderRadius: 26, backgroundColor: colors.limeTint, alignItems: 'center', justifyContent: 'center' },
-  emptyTitle: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.ink },
+  actions: { gap: 8, paddingTop: 16, paddingHorizontal: screenPadding },
+  private: { flexDirection: 'row', gap: 8, marginTop: 12, marginHorizontal: screenPadding },
+  bottom: { height: 40 },
+  sheetText: { fontSize: 15, lineHeight: 21 },
+  lab: { marginBottom: 8 },
   rel: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
 });

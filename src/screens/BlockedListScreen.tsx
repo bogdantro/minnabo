@@ -1,117 +1,126 @@
+import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import Animated, { FadeOutLeft, LinearTransition } from 'react-native-reanimated';
 import nb from '@/i18n/nb';
-import { useBlockedProfileIds, useToggleBlock, useProfile } from '@/api/queries';
-import { confirm } from '@/lib/confirm';
+import { useBlockedProfileIds, useBlockedSince, useProfile, useToggleBlock } from '@/api/queries';
+import { dayMonth } from '@/lib/datetime';
+import { serverMessage } from '@/lib/errors';
 import { toast } from '@/lib/toast';
-import { colors, fonts, radius, screenPadding, shadow, text } from '@/theme/theme';
-import { Avatar, Button, ErrorState, FadeUp, Icon, RowSkeleton, Screen, SubHeader } from '@/components/ui';
+import { colors, screenPadding, sizes, text } from '@/theme/theme';
+import { Button, ConfirmSheet, EmptyState, ErrorState, RowSkeleton, Screen, SubHeader } from '@/components/ui';
+
+const first = (name: string) => name.split(' ')[0] || name;
 
 /**
- * Blokkerte brukere – the same rows and empty card as the list on Sikkerhet (redesigned 2026-11-17: this screen
- * still had the old look, with another background and heading colour).
+ * Blokkerte (design/final-2027/source/Ny-Blokkerte.html): everyone I have blocked, each with «Opphev».
+ * Unblocking asks first (the same sheet as Profil) and the toast offers «Angre», which blocks again.
  */
 export function BlockedListScreen() {
+  const t = nb.xTrygg.bl;
   const router = useRouter();
   const { data: ids, isLoading, isError, refetch, isFetching } = useBlockedProfileIds();
+  const { data: since = {} } = useBlockedSince();
   const toggle = useToggleBlock();
+  const [ask, setAsk] = useState<{ id: string; name: string } | null>(null);
 
-  const unblock = async (profileId: string) => {
-    const ok = await confirm({
-      title: nb.safety.unblockConfirmTitle,
-      message: nb.safety.unblockConfirmBody,
-      confirmLabel: nb.safety.unblock,
-    });
-    if (!ok) return;
-    toggle.mutate(profileId, {
-      onSuccess: () => toast.success(nb.safety.unblocked),
-      onError: () => toast.error(nb.toast.genericError),
+  const unblock = () => {
+    if (!ask) return;
+    const { id } = ask;
+    setAsk(null);
+    toggle.mutate(id, {
+      onSuccess: () =>
+        toast.success(t.unblocked, {
+          action: { label: t.undo, onPress: () => toggle.mutate(id, { onError: (e) => toast.error(serverMessage(e, nb.toast.genericError)) }) },
+        }),
+      onError: (e) => toast.error(serverMessage(e, nb.toast.genericError)),
     });
   };
 
   const list = ids ?? [];
   return (
-    <Screen scroll header={<SubHeader title="" onBack={() => (router.canGoBack() ? router.back() : router.replace('/sikkerhet'))} />}>
-      <FadeUp style={[styles.px, styles.pt8]}>
-        <Text style={text.h1} accessibilityRole="header">
-          {nb.safety.blockedListTitle}
-        </Text>
-        <Text style={[text.meta, styles.mt8]}>{nb.safety.blockedListBody}</Text>
-      </FadeUp>
-
-      <FadeUp delay={60} style={[styles.px, styles.mt18]}>
-        {isLoading ? (
-          <View style={styles.gap10}>
-            <RowSkeleton />
-            <RowSkeleton />
-          </View>
-        ) : isError ? (
-          <ErrorState onRetry={() => void refetch()} retrying={isFetching} />
-        ) : (
-          <View style={[styles.list, shadow.card]}>
-            {list.map((id, i) => (
-              <BlockedRow key={id} profileId={id} divider={i > 0} pending={toggle.isPending && toggle.variables === id} onUnblock={() => void unblock(id)} />
-            ))}
-            {list.length === 0 ? (
-              <View style={styles.none}>
-                <View style={styles.noneIcon}>
-                  <Icon name="check" size={22} color={colors.ok} />
-                </View>
-                <Text style={styles.noneTitle}>{nb.sikkerhet.noneTitle}</Text>
-                <Text style={[text.meta, styles.center]}>{nb.sikkerhet.noneBody}</Text>
-              </View>
-            ) : null}
-          </View>
-        )}
-      </FadeUp>
+    <Screen scroll header={<SubHeader title={t.title} onBack={() => (router.canGoBack() ? router.back() : router.replace('/sikkerhet'))} />}>
+      <Text style={[text.meta, styles.lead]}>{t.lead}</Text>
+      {isLoading ? (
+        <View style={styles.px}>
+          <RowSkeleton />
+          <RowSkeleton />
+        </View>
+      ) : isError ? (
+        <ErrorState onRetry={() => void refetch()} retrying={isFetching} />
+      ) : (
+        <>
+          {list.map((id) => (
+            <BlockedRow key={id} profileId={id} since={since[id]} pending={toggle.isPending && toggle.variables === id} onUnblock={(name) => setAsk({ id, name })} />
+          ))}
+          {list.length === 0 ? <EmptyState icon="ban" title={t.emptyTitle} body={t.emptyBody} /> : null}
+        </>
+      )}
+      <Text style={[text.meta, styles.quiet]}>{t.quiet}</Text>
       <View style={styles.bottom} />
+
+      <ConfirmSheet
+        visible={!!ask}
+        onClose={() => setAsk(null)}
+        title={ask ? t.confirmTitle(ask.name) : ''}
+        body={ask ? t.confirmBody(first(ask.name)) : ''}
+        cancelLabel={t.cancel}
+        confirmLabel={t.confirm}
+        confirmVariant="ink"
+        onConfirm={unblock}
+      />
     </Screen>
   );
 }
 
-function BlockedRow({ profileId, divider, pending, onUnblock }: { profileId: string; divider: boolean; pending: boolean; onUnblock: () => void }) {
+function BlockedRow({ profileId, since, pending, onUnblock }: { profileId: string; since?: string; pending: boolean; onUnblock: (name: string) => void }) {
+  const t = nb.xTrygg.bl;
   const { data: profile } = useProfile(profileId);
   const name = profile?.displayName ?? '…';
   return (
-    <Animated.View exiting={FadeOutLeft.duration(400)} layout={LinearTransition.duration(300)} style={[styles.row, divider && styles.divider]}>
-      <Avatar uri={profile?.avatarUrl} initials={profile?.initials ?? '?'} seed={profileId} size={40} ring={false} />
+    <Animated.View exiting={FadeOutLeft.duration(400)} layout={LinearTransition.duration(300)} style={styles.row}>
+      {/* `.bl-r .xav` – a muted grey face, never the photo of someone I blocked */}
+      <View style={styles.av}>
+        <Text style={text.blInitials} maxFontSizeMultiplier={1.2}>
+          {profile?.initials ?? '?'}
+        </Text>
+      </View>
       <View style={styles.flex}>
-        <Text style={styles.name} numberOfLines={1}>
+        <Text style={text.tkName} numberOfLines={1}>
           {name}
         </Text>
-        <Text style={[text.meta, styles.f125]} numberOfLines={1}>
-          {profile?.location.place ?? nb.sikkerhet.blocked}
+        <Text style={[text.rowSub, styles.mt2]} numberOfLines={1}>
+          {t.sub(profile?.location.place ?? '', since ? dayMonth(since) : '')}
         </Text>
       </View>
       <Button
-        label={nb.sikkerhet.unblock}
-        variant="white"
+        label={t.unblock}
+        variant="outline"
         size="sm"
         block={false}
         loading={pending}
-        accessibilityLabel={nb.sikkerhet.unblockAria(name)}
-        onPress={onUnblock}
+        accessibilityLabel={t.unblockA11y(name)}
+        onPress={() => onUnblock(name)}
       />
     </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
-  px: { paddingHorizontal: screenPadding },
-  pt8: { paddingTop: 8 },
-  mt8: { marginTop: 8 },
-  mt18: { marginTop: 18 },
-  gap10: { gap: 10 },
+  px: { paddingHorizontal: screenPadding, gap: 10 },
   flex: { flex: 1, minWidth: 0 },
-  f125: { fontSize: 12.5 },
-  bottom: { height: 60 },
-  list: { backgroundColor: colors.surface, borderRadius: radius.card, overflow: 'hidden' },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingRight: 14, paddingLeft: 16 },
-  divider: { borderTopWidth: 1, borderTopColor: colors.line2 },
-  name: { fontFamily: fonts.bodySemi, fontSize: 15.5, lineHeight: 20, color: colors.ink },
-  none: { padding: 22, alignItems: 'center', gap: 8 },
-  noneIcon: { width: 48, height: 48, borderRadius: 24, backgroundColor: colors.okTint, alignItems: 'center', justifyContent: 'center' },
-  noneTitle: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.ink },
-  center: { textAlign: 'center' },
+  mt2: { marginTop: 2 },
+  lead: { marginHorizontal: screenPadding, marginBottom: 8 },
+  quiet: { marginTop: 16, marginHorizontal: screenPadding },
+  bottom: { height: 40 },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingVertical: 12,
+    paddingHorizontal: screenPadding,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.line2,
+  },
+  av: { width: sizes.avatar, height: sizes.avatar, borderRadius: sizes.avatar / 2, backgroundColor: colors.line2, alignItems: 'center', justifyContent: 'center' },
 });

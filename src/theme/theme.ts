@@ -373,6 +373,10 @@ export const colors = {
   // ---- G9 Chat (Ny-Chat, Ny-MinNabo, Ny-ArrangementChat) ----
   chatOnline: '#2BB45C',              // .xch-hd .xav .on – the «Aktiv nå» dot on the face in the header
   chatSpeed: 'rgba(255,255,255,0.2)',  // .xm .vo .sp – the speed pill inside a talemelding
+  // ---- G13 Trygghet + Innstillinger og hjelp (values from each design/final-2027/source board) ----
+  skLive: 'rgba(184,238,60,0.14)',  // .sk-live – the «vet hvor du er» strip on the Trygg tur card
+  onInk85: 'rgba(255,255,255,0.85)', // .sk-who – «Ola og Nora får SMS»
+  rpBusy: 'rgba(255,255,255,0.92)', // Rapporter «Sender …» cover (`.lu-busy`)
 } as const;
 
 /**
@@ -853,6 +857,76 @@ export const text = {
   pbShareS: { fontFamily: fonts.body, fontSize: 13, lineHeight: 15.6, color: colors.ink2 }, // .pb-share small
   pbShr: { fontFamily: fonts.bodyMedium, fontSize: 12.5, lineHeight: 15, color: colors.ink, textAlign: 'center' }, // .xshare button
   pbCardS: { fontFamily: fonts.body, fontSize: 13, lineHeight: 16.9, color: colors.mute }, // .pb-card small
+  // ---- G13 Trygghet + Innstillinger og hjelp ----
+  skCardTitle: { fontFamily: fonts.display, fontSize: 19, lineHeight: 22.8, color: colors.white }, // .sk-tt b.t
+  skCardSub: { fontFamily: fonts.body, fontSize: 13.5, lineHeight: 18.2, color: colors.onInk75 }, // .sk-tt small
+  skLabel: { fontFamily: fonts.bodySemi, fontSize: 12.5, lineHeight: 12.5, color: colors.onInk70 }, // .sk-tt .lb
+  skTime: { fontFamily: fonts.bodySemi, fontSize: 14.5, lineHeight: 17, color: colors.white }, // .sk-tm button
+  skWho: { fontFamily: fonts.bodyMedium, fontSize: 13.5, lineHeight: 16.2, color: colors.onInk85 }, // .sk-who
+  skLive: { fontFamily: fonts.bodyMedium, fontSize: 14, lineHeight: 18.2, color: colors.white }, // .sk-live span
+  skTile: { fontFamily: fonts.bodySemi, fontSize: 14.5, lineHeight: 17.4, color: colors.ink }, // .sk-g a
+  skBadge: { fontFamily: fonts.bodyBold, fontSize: 12, lineHeight: 22, color: colors.ink }, // .sk-g .n
+  skTipTitle: { fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 18.75, color: colors.ink }, // .sk-tip b
+  skTipBody: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20.3, color: colors.ink2 }, // .sk-tp
+  skSos: { fontFamily: fonts.bodyBold, fontSize: 15.5, lineHeight: 18.6, color: colors.danger }, // .sk-112 b
+  wzHeadTitle: { fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 18, color: colors.ink }, // .wz-hd .c b
+  wzHeadStep: { fontFamily: fonts.bodyMedium, fontSize: 12, lineHeight: 14.4, color: colors.mute }, // .wz-hd .c small
+  rpCtxTitle: { fontFamily: fonts.bodySemi, fontSize: 14.5, lineHeight: 18.1, color: colors.ink }, // .rp-ctx b
+  rpCtxSub: { fontFamily: fonts.body, fontSize: 13, lineHeight: 16.9, color: colors.mute }, // .rp-ctx small
+  luOptSub: { fontFamily: fonts.body, fontSize: 13, lineHeight: 16.9, color: colors.mute }, // .lu-opt small
+  tkName: { fontFamily: fonts.bodySemi, fontSize: 15.5, lineHeight: 18.6, color: colors.ink }, // .tk-c b, .bl-r b
+  tkCount: { fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 13, color: colors.mute }, // .tk-h span
+  blInitials: { fontFamily: fonts.display, fontSize: 14, lineHeight: 17, color: colors.mute }, // .bl-r .xav
+  pvRowTitle: { fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 18.75, color: colors.ink }, // .pv-r b, .pv-t b
+  pvSee: { fontFamily: fonts.bodyMedium, fontSize: 14.5, lineHeight: 18.85, color: colors.ink }, // .pv-see > div
+  pvRetTitle: { fontFamily: fonts.bodySemi, fontSize: 14.5, lineHeight: 17.4, color: colors.ink }, // .pv-ret b
+  pvRetBody: { fontFamily: fonts.body, fontSize: 13, lineHeight: 17.55, color: colors.ink2 }, // .pv-ret small
+  hpTile: { fontFamily: fonts.bodySemi, fontSize: 14.5, lineHeight: 17.4, color: colors.ink }, // .hp-t b
+  hpTileSub: { fontFamily: fonts.body, fontSize: 12.5, lineHeight: 14, color: colors.mute }, // .hp-t small
+  hpQ: { fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 20.25, color: colors.ink }, // .hp-q > button
+  hpA: { fontFamily: fonts.body, fontSize: 14.5, lineHeight: 21.75, color: colors.ink2 }, // .hp-q p
+  hpContact: { fontFamily: fonts.bodySemi, fontSize: 16, lineHeight: 19.2, color: colors.white }, // .hp-c b
+  hpContactSub: { fontFamily: fonts.body, fontSize: 13, lineHeight: 16.9, color: colors.onInk75 }, // .hp-c small
+  vsCh: { fontFamily: fonts.bodySemi, fontSize: 13, lineHeight: 16, color: colors.ink2 }, // .vs-ch button (Varslinger channel)
+  bdHeroTitle: { fontFamily: fonts.display, fontSize: 22, lineHeight: 26.4, color: colors.white }, // .bd-h h2
+  bdHeroBody: { fontFamily: fonts.body, fontSize: 14.5, lineHeight: 21, color: colors.onInk80 }, // .bd-h p
+  bdFeature: { fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 18.75, color: colors.ink }, // .bd-f b
+  bdFeatureSub: { fontFamily: fonts.body, fontSize: 13, lineHeight: 16.9, color: colors.mute }, // .bd-f small
+  bdStatus: { fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 18, color: colors.ink }, // .bd-st b
+  bdStatusSub: { fontFamily: fonts.body, fontSize: 13, lineHeight: 17.55, color: colors.ink2 }, // .bd-st small
+  slDone: { fontFamily: fonts.display, fontSize: 26, lineHeight: 30, color: colors.ink, textAlign: 'center' }, // .sk2-done h1
+  slDay: { fontFamily: fonts.bodyBold, fontSize: 11, lineHeight: 12, color: colors.danger }, // .sk2-av .dt small
+  slDate: { fontFamily: fonts.display, fontSize: 18, lineHeight: 20, color: colors.ink }, // .sk2-av .dt b
+  slAvTitle: { fontFamily: fonts.bodySemi, fontSize: 14.5, lineHeight: 18.1, color: colors.ink }, // .sk2-av b.t
+  vkSumTitle: { fontFamily: fonts.display, fontSize: 16, lineHeight: 19.2, color: colors.ink, marginBottom: 8 }, // .vk-sum b
+  vkSum: { fontFamily: fonts.bodyMedium, fontSize: 14, lineHeight: 19.6, color: colors.ink }, // .vk-sum div
+  vkH2: { fontFamily: fonts.display, fontSize: 18, lineHeight: 22.5, color: colors.ink }, // .vk-s h2
+  vkH3: { fontFamily: fonts.display, fontSize: 16, lineHeight: 20, color: colors.ink }, // sub-heading inside a section
+  vkNum: { fontFamily: fonts.display, fontSize: 13, lineHeight: 15, color: colors.ink }, // .vk-s h2 .nm
+  vkNumSmall: { fontFamily: fonts.display, fontSize: 12.5, lineHeight: 15, color: colors.ink }, // .vk-toc .nm
+  vkP: { fontFamily: fonts.body, fontSize: 15, lineHeight: 23.25, color: colors.ink2 }, // .vk-s p
+  vkToc: { fontFamily: fonts.bodyMedium, fontSize: 15, lineHeight: 18, color: colors.ink }, // .vk-toc button
+  vsAll: { fontFamily: fonts.bodySemi, fontSize: 16, lineHeight: 19.2, color: colors.ink }, // .vs-all b
+  vsAllSub: { fontFamily: fonts.body, fontSize: 13, lineHeight: 16.9, color: colors.ink2 }, // .vs-all small
+  vsGroup: { fontFamily: fonts.bodySemi, fontSize: 15.5, lineHeight: 19.4, color: colors.ink }, // .vs-g > button b
+  vsSub: { fontFamily: fonts.bodyMedium, fontSize: 14.5, lineHeight: 18.1, color: colors.ink }, // .vs-sub b
+  vsSubSmall: { fontFamily: fonts.body, fontSize: 12.5, lineHeight: 16.25, color: colors.mute }, // .vs-sub small
+  inName: { fontFamily: fonts.bodySemi, fontSize: 16.5, lineHeight: 19.8, color: colors.ink }, // .in-me b
+  inVerified: { fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 15, color: colors.ok }, // .in-me small
+  inVersion: { fontFamily: fonts.bodyMedium, fontSize: 12.5, lineHeight: 15, color: colors.mute }, // .in-ver
+  inPreview: { fontFamily: fonts.bodySemi, fontSize: 16, lineHeight: 21.6, color: colors.ink }, // .in-prev p
+  inAaSmall: { fontFamily: fonts.body, fontSize: 13, lineHeight: 16, color: colors.ink }, // .in-ts small A
+  inAaBig: { fontFamily: fonts.body, fontSize: 22, lineHeight: 26, color: colors.ink }, // .in-ts big A
+  vfName: { fontFamily: fonts.display, fontSize: 22, lineHeight: 26.4, color: colors.ink }, // .vf-h h2
+  vfInitials: { fontFamily: fonts.display, fontSize: 26, lineHeight: 30, color: colors.ink }, // .vf-h .xav
+  vfScore: { fontFamily: fonts.display, fontSize: 30, lineHeight: 30, color: colors.ink }, // .vf-rv b.s
+  vfRateSub: { fontFamily: fonts.body, fontSize: 13, lineHeight: 16.9, color: colors.ink2 }, // .vf-rv small
+  vfCardTitle: { fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 18, color: colors.ink }, // .vf-tr .t
+  vfItem: { fontFamily: fonts.bodyMedium, fontSize: 14.5, lineHeight: 18.85, color: colors.ink }, // .vf-it
+  vfTodo: { fontFamily: fonts.bodySemi, fontSize: 13.5, lineHeight: 16, color: colors.ink, textDecorationLine: 'underline' }, // .vf-it a
+  vfSeeName: { fontFamily: fonts.bodySemi, fontSize: 16, lineHeight: 19.2, color: colors.ink }, // see-sheet name
+  vfRevHead: { fontFamily: fonts.bodySemi, fontSize: 14.5, lineHeight: 17.4, color: colors.ink }, // review sheet name · stars
+  vfRevBody: { fontFamily: fonts.body, fontSize: 14.5, lineHeight: 21, color: colors.ink }, // review sheet text
 } satisfies Record<string, TextStyle>;
 
 // ---------------------------------------------------------------- layout
@@ -898,6 +972,17 @@ export const radius = {
   // G11 Meg sub-screens: list photos and search tiles (`.xlr .ph`, `.lg-ss .ic` 14), Rediger profil groups and
   // portfolio cards (`.rp-seg`, `.rp-pf .it`, `.rp-ba` 14), the Husstand hero icon (`.hs-hero .ic` 16)
   lr: 14, rpGroup: 14, hsHeroIcon: 16,
+  // G13 Trygghet + Innstillinger: Trygg tur icon (`.sk-tt .ic` 14), its strip (`.sk-live` 14), tip tiles (`.sk-tip .ic` 10)
+  skIcon: 14, skLive: 14, skTip: 10,
+  rpShot: 14, // Rapporter «Legg ved skjermbilde» (`.rp-shot`)
+  hpTile: 20, hpContact: 20, // Hjelp topic tiles (`.hp-t button`), «Fant du ikke svaret?» card (`.hp-c`)
+  vsCh: 12, vsChItem: 9, // Varslinger channel track (`.vs-ch`) and its chips
+  bdHero: 24, bdHeroIcon: 14, bdTile: 12, bdStatus: 16, // For bedrifter hero (`.bd-h`), its lime icon, feature tiles (`.bd-f .ic`), status card (`.bd-st`)
+  slIcon: 10, slAv: 14, slDate: 12, // Slett konto: row icon (`.sk2-r .ic`), avtale card (`.sk2-av`), its date tile
+  vkSum: 20, vkNum: 8, // Vilkår «Kort fortalt» card (`.vk-sum`), section number tile (`.nm`)
+  vsAll: 20, // Varslinger «Alle varsler» card (`.vs-all`)
+  inMe: 20, inPrev: 14, // Innstillinger: profile card (`.in-me`), text-size preview (`.in-prev`)
+  vfCard: 20, vfSee: 16, vfBar: 3, // Verifisering: rating + «Profilen din» cards (`.vf-rv`, `.vf-tr` 20), «Slik ser naboene deg» card 16, progress bar 3
 } as const;
 
 export const sizes = {
@@ -935,6 +1020,16 @@ export const sizes = {
   lrPhoto: 64, lgHelperAv: 52, lgSearchIcon: 44, moAction: 36, rpAvatar: 96, rpCam: 34, rpSave: 40, rpPfPhoto: 90, rpPfAdd: 130, rpPick: 120,
   rpBio: 121, // Om meg: textarea rows="4" (4 × 23.2 line + 28 padding)
   hsAvatar: 48, hsHeroIcon: 52, hsCodeW: 44, hsCodeH: 56, hsDateW: 48, hsDateH: 52,
+  // G13 Trygghet + Innstillinger: Trygg tur icon 44 / time buttons 44 / faces 30, tool badge 22, tip tile 36, live dot 10
+  skIcon: 44, skTime: 44, skFace: 30, skBadge: 22, skTip: 36, skDot: 10,
+  rpDone: 76, rpDoneIcon: 34, rpShot: 52, // Rapporter: the lime «Rapport sendt» circle and its tick, the screenshot button
+  vsCh: 36, // Varslinger channel chip height (`.vs-ch button`)
+  bdHeroIcon: 48, bdTile: 40, bdStatusIcon: 40, // For bedrifter hero icon, feature tiles, status icon disc
+  slDateW: 44, slDateH: 48, slLogo: 64, // Slett konto date tile and the logo on «Kontoen er slettet»
+  vkNum: 26, vkProgress: 3, // Vilkår section number tile, reading-progress line
+  inAvatar: 52, // Innstillinger profile card face
+  inPreviewSizes: [14, 16, 18.5, 21], // Tekststørrelse preview: Liten / Standard / Stor / Størst
+  vfAvatar: 84, vfBadge: 30, vfIcon: 36, vfCheck: 22, vfBar: 6, // Verifisering: hero face, its green badge, check rows, checklist circles, progress bar
 } as const;
 
 export const avatarSizes = { 28: 28, 32: 32, 40: 40, 44: 44, 48: 48, 56: 56, 64: 64, 88: 88 } as const;
@@ -987,6 +1082,7 @@ export const shadow = {
   btnInk: sh('none'),
   btnVipps: sh('none'),
   segment: sh('none'), // .hj-seg: the selected segment is an ink fill, not a lifted white chip
+  vsCh: sh('0 1px 3px rgba(10,23,64,.12)'), // .vs-ch button.on – the picked channel
   knob: sh('0 1px 3px rgba(0,0,0,.18)'),
   thumb: sh('0 3px 10px rgba(10,23,64,.25)'),
   focus: sh('inset 0 0 0 1.5px #0A1740'),
@@ -1042,7 +1138,7 @@ export const shadow = {
   ringWarm: sh('inset 0 0 0 1px #F4EDE1'),   // .xcard.warm, .xchk
   ringSand: sh('inset 0 0 0 1.5px #F4EDE1'), // Ukas bilde «Velg bilde» box (.ub-up)
   ringInk: sh('inset 0 0 0 1px #0A1740'),    // .xbtn.ghost
-  ringInk2: sh('inset 0 0 0 2px #0A1740'),   // .xin:focus, .lu-opt.on
+  ringInk2: sh('inset 0 0 0 2px #0A1740'),  // .xin:focus, .lu-opt.on
   hairlineTop: sh('0 -1px 0 #EBEAE6'),       // action bar top line
   inputLine: sh('inset 0 0 0 1px #C3C6CF'),  // .xin
   headOn: sh('inset 0 0 0 2px #0A1740'),     // Sammenlign 2027 picked helper (.hd.on)

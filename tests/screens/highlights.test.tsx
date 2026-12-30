@@ -13,7 +13,7 @@ test('nobody is shown until they opt in – then no card at all', async () => {
 
 test('turning it on under Personvern puts you on Nabolag with this month’s jobs', async () => {
   const first = await renderWithProviders(<PersonvernScreen />);
-  await fireEvent(await screen.findByLabelText('Vis meg blant de mest hjelpsomme'), 'valueChange', true);
+  await fireEvent(await screen.findByLabelText('Blant de mest hjelpsomme'), 'valueChange', true);
   await waitFor(() => expect(profileRepository.getProfile(profileRepository.currentUserId)?.highlightOptIn).toBe(true));
   first.unmount();
 

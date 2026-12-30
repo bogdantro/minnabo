@@ -1161,6 +1161,7 @@ export class SupabaseApiClient extends SupabaseOppdrag implements ApiClient {
     if (patch.availabilityText !== undefined) row.availability_text = patch.availabilityText.trim() || null;
     if (patch.portfolio !== undefined) row.portfolio = patch.portfolio;
     if (patch.highlightOptIn !== undefined) row.highlight_opt_in = patch.highlightOptIn;
+    if (patch.showOnNabolag !== undefined) row.show_on_nabolag = patch.showOnNabolag;
     if (patch.availableWeekdays !== undefined) row.available_weekdays = patch.availableWeekdays.length ? patch.availableWeekdays : null;
 
     if (patch.homeNotes !== undefined) {
@@ -2261,6 +2262,13 @@ export class SupabaseApiClient extends SupabaseOppdrag implements ApiClient {
     return ids;
   }
 
+  async listBlockedSince(): Promise<Record<string, string>> {
+    const me = await myId();
+    const { data, error } = await supabase.from('blocks').select('blocked_profile_id, created_at').eq('by_profile_id', me);
+    if (error) fail(error);
+    return Object.fromEntries((data as { blocked_profile_id: string; created_at: string }[]).map((r) => [r.blocked_profile_id, r.created_at]));
+  }
+
   /** My block list for filtering lists: kept for a minute so every list doesn't fetch it again. */
   private blockedCache: { me: string; ids: string[]; at: number } | null = null;
   private async blockedIds(): Promise<string[]> {
@@ -2302,7 +2310,7 @@ export class SupabaseApiClient extends SupabaseOppdrag implements ApiClient {
     if (!data) return null;
     const r = data as {
       profile_id: string; org_nr: string; company_name: string; contact_person: string; email: string; phone: string;
-      category_slugs: string[] | null; status: BusinessProfile['status']; created_at: string; rejection_reason?: string | null;
+      category_slugs: string[] | null; status: BusinessProfile['status']; created_at: string; rejection_reason?: string | null; decided_at?: string | null;
     };
     return {
       profileId: r.profile_id,
@@ -2315,6 +2323,7 @@ export class SupabaseApiClient extends SupabaseOppdrag implements ApiClient {
       status: r.status,
       createdAt: r.created_at,
       rejectionReason: r.rejection_reason?.trim() || undefined,
+      decidedAt: r.decided_at ?? undefined,
     };
   }
 

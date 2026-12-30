@@ -13,8 +13,8 @@ Migrations: each group has its own number range (below) so files never clash. Th
 - ☑ 1. Read and plan (this file)
 - ☑ 2. Tokens and assets (`src/theme`, `theme.icons`, fonts) – group F
 - ☑ 3. Components (`src/components/ui/`, boards Ny-Komponenter + Ny-Tilstander) – group F
-- ☐ 4. Screens – groups G1–G14 below
-- ☐ 5. Backend changes the design needs (migrations listed under each group)
+- ☑ 4. Screens – groups G1–G14 below
+- ☑ 5. Backend changes the design needs (migrations listed under each group)
 - ☐ 6. Change-log pass (every ☐ in DESIGN_CHANGES_LOG.md → ☑)
 - ☐ 7. Accessibility and robustness pass
 - ☐ 8. Stress-test rounds 1 ☐ · 2 ☐ · 3 ☐ · 4 ☐ (STRESS_TESTS.md)
@@ -40,7 +40,7 @@ Migrations: each group has its own number range (below) so files never clash. Th
 | G13 Trygghet + Innstillinger | Ny-Sikkerhet, Ny-Rapporter, Ny-TryggeKontakter, Ny-Blokkerte, Ny-Personvern, Ny-Verifisering, Ny-Innstillinger, Ny-Varslinger, Ny-Vilkar, Ny-SlettKonto, Ny-Hjelp, Ny-Bedrift (+Venter, Godkjent, Avvist) | Sikkerhet, Rapporter, TrustedContacts, BlockedList, Personvern, Verifiseringssenter, Settings, NotificationPrefs, Vilkar, DeleteAccount, Help, BedriftRegistrering | nbXTrygg | 0180–0184 |
 | G14 Ungdom | Ny-Ungdomskonto, Ny-UngHjem, Ny-UngMineTilbud, Ny-UngProfil, Ny-Foresatt | YouthAccountScreen, youth/*, GuardianScreen | nbXUng | 0185–0189 |
 
-Running: G13 wt-d (branches grp-G1..G4).
+Running: – (all groups merged; next: step 6).
 
 ## Screen checklist (ticked when merged, typecheck + lint + tests green)
 
@@ -60,7 +60,7 @@ G9 ☑ Chat ☑ MinNabo ☑ ArrangementChat (merged; migration 0160)
 G10 ☑ LeggUtValg ☑ LeggUt (5) ☑ LeggUtTilbyr (2) ☑ Publisert (2) (merged; migrations 0165, 0166)
 G11 ☑ MineOppforinger ☑ Lagrede ☑ RedigerProfil ☑ Husstand (2) (merged; no migration)
 G12 ☑ Oppslagstavle ☑ Utlan ☑ FellesskapSok ☑ Nabolag ☑ NabolagInfo ☑ Foreninger ☑ Prosjekter ☑ UkasBilde ☑ Naboskap ☑ Sesongsjekk (merged; migrations 0175, 0176)
-G13 ☐ Sikkerhet ☐ Rapporter ☐ TryggeKontakter ☐ Blokkerte ☐ Personvern ☐ Verifisering ☐ Innstillinger ☐ Varslinger ☐ Vilkar ☐ SlettKonto ☐ Hjelp ☐ Bedrift (4)
+G13 ☑ Sikkerhet ☑ Rapporter ☑ TryggeKontakter ☑ Blokkerte ☑ Personvern ☑ Verifisering ☑ Innstillinger ☑ Varslinger ☑ Vilkar ☑ SlettKonto ☑ Hjelp ☑ Bedrift (4) (merged; migration 0180)
 G14 ☑ Ungdomskonto ☑ UngHjem ☑ UngMineTilbud ☑ UngProfil ☑ Foresatt (merged; migration 0185)
 
 ## Change-log items → group

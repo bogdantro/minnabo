@@ -164,14 +164,27 @@ describe('takkekort', () => {
 });
 
 describe('Hjelp', () => {
-  test('the search finds an answer, and says so when nothing fits', async () => {
+  test('the search finds an answer, hides «Søkeresultat» with no hits and says what was searched for', async () => {
     await renderWithProviders(<HelpScreen />);
-    await fireEvent.changeText(screen.getByPlaceholderText('Søk i hjelpen'), 'adressen');
+    expect(screen.getAllByRole('header')).toHaveLength(1);
+    // «Vanlige spørsmål» first; a topic tile filters
+    expect(screen.getByText('VANLIGE SPØRSMÅL')).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText('Konto og data, 3 spørsmål'));
+    expect(screen.getByText('Jeg har mistet telefonen. Hva gjør jeg?')).toBeTruthy();
+
+    await fireEvent.changeText(screen.getByPlaceholderText('Søk i hjelp'), 'adressen');
     expect(await screen.findByText('Hva ser andre av adressen min?')).toBeTruthy();
+    expect(screen.getByText('SØKERESULTAT')).toBeTruthy();
     expect(screen.queryByText('Koster det noe å bruke MinNabo?')).toBeNull();
-    await fireEvent.changeText(screen.getByPlaceholderText('Søk i hjelpen'), 'xyzzy');
-    expect(await screen.findByText('Fant ikke noe svar')).toBeTruthy();
+    await fireEvent.press(screen.getByText('Hva ser andre av adressen min?'));
+    expect(screen.getByText(/Bare et omtrentlig område/)).toBeTruthy();
+
+    await fireEvent.changeText(screen.getByPlaceholderText('Søk i hjelp'), 'xyzzy');
+    expect(await screen.findByText('Ingen treff på «xyzzy»')).toBeTruthy();
+    expect(screen.queryByText('SØKERESULTAT')).toBeNull();
     expect(screen.getByText('Kontakt oss')).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText('Tøm søket'));
+    expect(screen.queryByText('Ingen treff på «xyzzy»')).toBeNull();
   });
 });
 

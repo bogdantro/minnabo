@@ -206,7 +206,8 @@ test('Mine rapporter on Sikkerhet: a new report reads "Mottatt"', async () => {
   safetyStore._reset();
   safetyStore.submitReport({ targetType: 'USER', targetId: 'u-emma', reason: 'Trakassering', byProfileId: 'u-mb' });
   await renderWithProviders(<SikkerhetScreen />);
-  expect(await screen.findByText('Mine rapporter', {}, WAIT)).toBeTruthy();
+  await fireEvent.press(await screen.findByLabelText('Mine rapporter', {}, WAIT));
+  expect(await screen.findByText('Trakassering', {}, WAIT)).toBeTruthy();
   expect(screen.getAllByText('Mottatt').length).toBeGreaterThan(0);
   expect(screen.getByText('Trakassering')).toBeTruthy();
   expect(screen.queryByText('Under behandling')).toBeNull();
@@ -217,6 +218,7 @@ test('a report claimed on the website reads "Under behandling"', async () => {
   const r = safetyStore.submitReport({ targetType: 'USER', targetId: 'u-emma', reason: 'Trakassering', byProfileId: 'u-mb' });
   extras.claimedReports[r.id] = '2026-10-11T10:00:00Z';
   await renderWithProviders(<SikkerhetScreen />);
+  await fireEvent.press(await screen.findByLabelText('Mine rapporter', {}, WAIT));
   expect(await screen.findByText('Under behandling', {}, WAIT)).toBeTruthy();
   expect(screen.getByText('Trakassering')).toBeTruthy();
 });
@@ -253,7 +255,7 @@ test('opening an oppdrag that was closed shows "Oppdraget er avsluttet", not an 
   expect(screen.queryByText('Noe gikk galt')).toBeNull();
 });
 
-test('Bedrift: a rejection shows the reason and "Send inn på nytt"', async () => {
+test('Bedrift: a rejection shows when it was rejected and why', async () => {
   const { businessStore } = require('@mocks/data/businessStore');
   const { BedriftRegistreringScreen } = require('@/screens/BedriftRegistreringScreen');
   businessStore._reset();
@@ -261,7 +263,8 @@ test('Bedrift: a rejection shows the reason and "Send inn på nytt"', async () =
   businessStore.decide('u-mb', false, 'Organisasjonsnummeret tilhører et annet firma.');
   await renderWithProviders(<BedriftRegistreringScreen />);
   expect(await screen.findByText('Grunn: Organisasjonsnummeret tilhører et annet firma.', {}, WAIT)).toBeTruthy();
-  expect(screen.getByText('Send inn på nytt')).toBeTruthy();
+  expect(screen.getByText(/^Ikke godkjent · avvist \d+\. \w+$/)).toBeTruthy();
+  expect(screen.getByText('Sjekk opplysningene og send inn på nytt.')).toBeTruthy();
   businessStore._reset();
 });
 

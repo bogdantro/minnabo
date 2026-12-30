@@ -83,7 +83,7 @@ export const profileRepository = {
     editableProfile.paused = true;
   },
 
-  updateProfile(patch: Partial<Pick<PublicProfile, 'displayName' | 'presentation' | 'paused' | 'availableForJobs' | 'categorySlugs' | 'languages' | 'hasCar' | 'availabilityText' | 'homeNotes' | 'portfolio' | 'highlightOptIn' | 'availableWeekdays'>> & {
+  updateProfile(patch: Partial<Pick<PublicProfile, 'displayName' | 'presentation' | 'paused' | 'availableForJobs' | 'categorySlugs' | 'languages' | 'hasCar' | 'availabilityText' | 'homeNotes' | 'portfolio' | 'highlightOptIn' | 'showOnNabolag' | 'availableWeekdays'>> & {
     place?: string;
     municipality?: string;
     avatarPath?: string | null;
@@ -105,6 +105,7 @@ export const profileRepository = {
     if (patch.homeNotes !== undefined) editableProfile.homeNotes = patch.homeNotes || undefined;
     if (patch.portfolio !== undefined) editableProfile.portfolio = patch.portfolio;
     if (patch.highlightOptIn !== undefined) editableProfile.highlightOptIn = patch.highlightOptIn;
+    if (patch.showOnNabolag !== undefined) editableProfile.showOnNabolag = patch.showOnNabolag;
     if (patch.availableWeekdays !== undefined) editableProfile.availableWeekdays = patch.availableWeekdays.length ? patch.availableWeekdays : undefined;
     if (patch.place !== undefined) {
       editableProfile.location = { ...editableProfile.location, place: patch.place };
