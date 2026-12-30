@@ -164,6 +164,9 @@ export type EditProposalPatch = {
 
 export type AccountStatus = { suspended: boolean; deleted: boolean };
 
+/** A suspended account's open case (0120): when it started, and the token that lets the signed-out person write to us. */
+export type SuspensionCase = { since: string; appealToken: string };
+
 /** What Vipps confirmed about the signed-in person (profile_private, owner-only). */
 export type MyAccount = {
   /** logged in with Vipps (false for development logins) */
@@ -419,6 +422,10 @@ export interface ApiClient extends OppdragApi {
   /** Partner statistics for the website: an 'impression' or a 'click' (log_partner_event). */
   logPartnerEvent(partnerId: string, kind: 'impression' | 'click', kommune?: string): Promise<void>;
   getMyAccountStatus(): Promise<AccountStatus>;
+  /** The open case while the account is suspended (null otherwise). Call before signing out: it needs the session. */
+  getMySuspension(): Promise<SuspensionCase | null>;
+  /** «Tror du det er feil?» on Suspendert – works signed out, with the case's token. */
+  sendSuspensionAppeal(token: string, message: string): Promise<void>;
   getMyAccount(): Promise<MyAccount>;
   /** Tilbud I have sent (youth app "Mine tilbud"), newest first. */
   listSentProposals(): Promise<Proposal[]>;

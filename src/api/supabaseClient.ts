@@ -84,6 +84,7 @@ import type {
 
   MyAccount,
   AccountStatus,
+  SuspensionCase,
   EditProposalPatch,
   ListingEditData,
   ListingExtras,
@@ -450,6 +451,18 @@ export class SupabaseApiClient extends SupabaseOppdrag implements ApiClient {
     if (error) fail(error);
     const r = data as { suspended: boolean; deleted: boolean };
     return { suspended: !!r.suspended, deleted: !!r.deleted };
+  }
+
+  async getMySuspension(): Promise<SuspensionCase | null> {
+    const { data, error } = await supabase.rpc('my_suspension');
+    if (error) fail(error);
+    const r = data as { since?: string; appealToken?: string } | null;
+    return r?.since && r.appealToken ? { since: r.since, appealToken: r.appealToken } : null;
+  }
+
+  async sendSuspensionAppeal(token: string, message: string): Promise<void> {
+    const { error } = await supabase.rpc('send_suspension_appeal', { p_token: token, p_message: message });
+    if (error) fail(error);
   }
 
   async getMyAccount(): Promise<MyAccount> {

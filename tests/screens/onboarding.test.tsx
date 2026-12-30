@@ -19,7 +19,7 @@ afterEach(() => jest.restoreAllMocks());
 
 test('login is Vipps only: no other way in, and without a Vipps client it says so', async () => {
   await renderWithProviders(<LoginScreen />);
-  expect(screen.getByText('Logg inn')).toBeTruthy();
+  expect(screen.getByRole('header', { name: 'Logg inn' })).toBeTruthy();
   expect(screen.getByText('Vipps brukes kun til innlogging – aldri til betaling.')).toBeTruthy();
   expect(screen.queryByText(/uten Vipps/)).toBeNull();
   // Vipps opens by itself; with no Vipps client the calm error says why
@@ -39,7 +39,7 @@ test('Ungdomskonto unlocks only after all three boxes are ticked', async () => {
   expect(router.replace).toHaveBeenCalledWith('/ung');
 });
 
-// --- Oppsett 2027: samtykke → område → formål → interesser → varsler → ferdig -----------------
+// --- Oppsett, final 2027: samtykke → formål → kommune → interesser → profil → varsler → velkommen ------------
 
 const ADULT = { ...YOUTH, youth: false, age: 34, fullName: 'Ola Nordmann' };
 
@@ -58,100 +58,116 @@ function written(table: string, method: 'insert' | 'upsert' | 'update'): Record<
 async function openSetup() {
   jest.spyOn(apiClient, 'getMyAccount').mockResolvedValue(ADULT);
   await renderWithProviders(<SetupScreen />);
-  expect(await screen.findByText('Hvor bor du?')).toBeTruthy();
+  expect(await screen.findByText('Hva vil du bruke MinNabo til?')).toBeTruthy();
 }
 
-/** From step 2 to step 5: Hamar, «Begge deler», two interests. */
-async function toNotifications() {
+/** From step 2 to step 5: «Begge deler», Hamar, two interests. */
+async function toProfile(kommune = 'Hamar') {
   await openSetup();
-  await fireEvent.press(screen.getByText('Hamar'));
-  await fireEvent.press(screen.getByText('Neste'));
   await fireEvent.press(screen.getByText('Begge deler'));
-  expect(await screen.findByText('Hva interesserer deg?', {}, { timeout: 3000 })).toBeTruthy();
+  await fireEvent.press(screen.getByText('Neste'));
+  await fireEvent.press(screen.getByText(kommune));
+  await fireEvent.press(screen.getByText('Neste'));
+  expect(screen.getByText('Hva interesserer deg?')).toBeTruthy();
   await fireEvent.press(screen.getByText('Snømåking'));
   await fireEvent.press(screen.getByText('Hage'));
-  await fireEvent.press(screen.getByText('Neste · 2 valgt'));
-  expect(screen.getByText('Vil du ha varsler?')).toBeTruthy();
+  await fireEvent.press(screen.getByText('Neste'));
+  expect(screen.getByText('Slik ser naboene deg')).toBeTruthy();
 }
 
-test('/samtykker: «Godta og fortsett» stores terms, privacy and age (from Vipps) with the time, then asks where you live', async () => {
+/** «Ferdig» on step 5, then the answer to «Vil du få varsler?». */
+async function finish(push: 'Slå på varsler' | 'Ikke nå' = 'Ikke nå') {
+  await fireEvent.press(screen.getByText('Ferdig'));
+  expect(await screen.findByText('Vil du få varsler?')).toBeTruthy();
+  await fireEvent.press(screen.getByText(push));
+  expect(await screen.findByText('Velkommen, Ola!')).toBeTruthy();
+}
+
+test('/samtykker: «Godta og fortsett» stores terms, privacy and age (from Vipps) with the time, then asks what for', async () => {
   jest.spyOn(apiClient, 'getMyAccount').mockResolvedValue(ADULT);
   await renderWithProviders(<ConsentStart />);
   expect(await screen.findByText('Ola Nordmann')).toBeTruthy();
+  expect(screen.getByText('Bekreftet med Vipps · 18+')).toBeTruthy();
   expect(screen.getByText('Før vi starter')).toBeTruthy();
-  expect(screen.getByLabelText('Steg 1 av 5')).toBeTruthy();
+  expect(screen.getByText('Steg 1 av 5')).toBeTruthy();
+  // «Kom i gang» in the top bar is the screen's one header
+  expect(screen.getAllByRole('header').map((h) => h.props.children)).toEqual(['Kom i gang']);
   await fireEvent.press(screen.getByText('Godta og fortsett'));
   await waitFor(() => expect(written('consent_records', 'insert')).toMatchObject({ terms: true, privacy: true, age: true, tips: false }));
-  expect(await screen.findByText('Hvor bor du?')).toBeTruthy();
+  expect(await screen.findByText('Hva vil du bruke MinNabo til?')).toBeTruthy();
+  expect(screen.getByText('Steg 2 av 5')).toBeTruthy();
 });
 
-test('the short versions of vilkår and personvern open in a sheet, with the full text one tap away', async () => {
+test('the two rules link to the whole vilkår and personvernerklæring', async () => {
   jest.spyOn(apiClient, 'getMyAccount').mockResolvedValue(ADULT);
   await renderWithProviders(<ConsentStart />);
-  await fireEvent.press(await screen.findByText('Vilkår for bruk'));
-  expect(screen.getByText('Dere avtaler pris, tid og betaling direkte. MinNabo håndterer ikke betaling.')).toBeTruthy();
-  expect(screen.getByText('Les hele vilkårene')).toBeTruthy();
+  await fireEvent.press(await screen.findByText('Les hele vilkårene'));
+  expect(router.push).toHaveBeenCalledWith('/vilkar');
+  await fireEvent.press(screen.getByText('Les hele personvernerklæringen'));
+  expect(router.push).toHaveBeenCalledWith('/personvern');
 });
 
-test('no kommune, no next step: the button reads «Velg kommune» and pressing it says why', async () => {
+test('formål must be chosen: «Neste» says «Velg ett av dem.» until one is picked', async () => {
   await openSetup();
-  await fireEvent.press(screen.getByText('Velg kommune'));
-  expect(screen.getByText('Velg kommunen din.')).toBeTruthy();
+  await fireEvent.press(screen.getByText('Neste'));
+  expect(screen.getByText('Velg ett av dem.')).toBeTruthy();
+  expect(screen.getByText('Hva vil du bruke MinNabo til?')).toBeTruthy();
+  await fireEvent.press(screen.getByText('Tjene litt'));
+  expect(screen.queryByText('Velg ett av dem.')).toBeNull();
+  await fireEvent.press(screen.getByText('Neste'));
   expect(screen.getByText('Hvor bor du?')).toBeTruthy();
+});
+
+test('no kommune, no next step: «Neste» says «Velg kommunen din.»', async () => {
+  await openSetup();
+  await fireEvent.press(screen.getByText('Få hjelp'));
+  await fireEvent.press(screen.getByText('Neste'));
+  await fireEvent.press(screen.getByText('Neste'));
+  expect(screen.getByText('Velg kommunen din.')).toBeTruthy();
   await fireEvent.press(screen.getByText('Gjøvik'));
   expect(screen.queryByText('Velg kommunen din.')).toBeNull();
-  expect(screen.getByText('Vis oppdrag fra')).toBeTruthy();
 });
 
-test('«Bruk posisjonen min» finds the kommune and the town; the position itself is not kept', async () => {
+test('the kommune field autofills as a city and searches without æøå («oyer» finds Øyer); no match says so', async () => {
   await openSetup();
-  await fireEvent.press(screen.getByText('Bruk posisjonen min'));
-  expect(await screen.findByText('Posisjonen lagres ikke')).toBeTruthy();
-  expect(screen.getByText('Vis oppdrag fra')).toBeTruthy();
+  await fireEvent.press(screen.getByText('Få hjelp'));
+  await fireEvent.press(screen.getByText('Neste'));
+  const field = screen.getByLabelText('Kommune');
+  expect(field.props.textContentType).toBe('addressCity');
+  await fireEvent.changeText(field, 'oyer');
+  expect(screen.getByText('Øyer')).toBeTruthy();
+  expect(screen.queryByText('Hamar')).toBeNull();
+  await fireEvent.changeText(field, 'Drammen');
+  expect(screen.getByText('Fant ingen «Drammen». Prøv et annet navn.')).toBeTruthy();
 });
 
-test('when the position fails the kommune chips still work and the reason is shown', async () => {
+test('«Bruk posisjonen min» finds the kommune; the position itself is not kept', async () => {
+  await openSetup();
+  await fireEvent.press(screen.getByText('Få hjelp'));
+  await fireEvent.press(screen.getByText('Neste'));
+  expect(screen.getByText('Posisjonen lagres ikke')).toBeTruthy();
+  await fireEvent.press(screen.getByText('Bruk posisjonen min'));
+  expect(await screen.findByText(/^Fant deg: /)).toBeTruthy();
+  await fireEvent.press(screen.getByText('Neste'));
+  expect(screen.getByText('Hva trenger du ofte hjelp med?')).toBeTruthy();
+});
+
+test('when the position fails the reason is shown and the list still works', async () => {
   jest.mocked(Location.getForegroundPermissionsAsync).mockResolvedValueOnce({ granted: false, canAskAgain: true } as never);
   jest.mocked(Location.requestForegroundPermissionsAsync).mockResolvedValueOnce({ granted: false } as never);
   await openSetup();
+  await fireEvent.press(screen.getByText('Få hjelp'));
+  await fireEvent.press(screen.getByText('Neste'));
   await fireEvent.press(screen.getByText('Bruk posisjonen min'));
   expect(await screen.findByText(nb.location.permissionDenied)).toBeTruthy();
   await fireEvent.press(screen.getByText('Hamar'));
   expect(screen.queryByText(nb.location.permissionDenied)).toBeNull();
 });
 
-test('«Annen» searches without æøå («oyer» finds Øyer); a kommune we are not in yet offers the waitlist', async () => {
-  await openSetup();
-  await fireEvent.press(screen.getByText('Annen'));
-  await fireEvent.changeText(screen.getByLabelText('Søk etter kommune'), 'oyer');
-  await fireEvent.press(screen.getAllByText('Øyer').pop()!);
-  expect(screen.getByText('Vis oppdrag fra')).toBeTruthy();
-
-  await fireEvent.press(screen.getByText('Annen'));
-  await fireEvent.changeText(screen.getByLabelText('Søk etter kommune'), 'Drammen');
-  expect(screen.getByText('Fant ingen «Drammen»')).toBeTruthy();
-  await fireEvent.press(screen.getByText('Bor du et annet sted?'));
-  expect(screen.getByPlaceholderText('F.eks. Drammen').props.value).toBe('Drammen');
-  await fireEvent.press(screen.getAllByText('Si fra til meg').pop()!);
-  expect(await screen.findByText('Vi sier fra når MinNabo kommer til Drammen.')).toBeTruthy();
-});
-
-test('formål must be chosen; picking one moves on by itself', async () => {
-  await openSetup();
-  await fireEvent.press(screen.getByText('Hamar'));
-  await fireEvent.press(screen.getByText('Neste'));
-  await fireEvent.press(screen.getByText('Velg ett'));
-  expect(screen.getByText('Velg ett av dem.')).toBeTruthy();
-  await fireEvent.press(screen.getByText('Tjene litt'));
-  expect(await screen.findByText('Hva kan du hjelpe med?', {}, { timeout: 3000 })).toBeTruthy();
-  expect(screen.getAllByText('Hopp over').length).toBeGreaterThan(0);
-});
-
-test('«Ikke nå» saves the profile – kommune, formål, interests, onboarded – without asking for push', async () => {
+test('«Ikke nå» after «Ferdig» saves the profile – formål, kommune, interests, visningsnavn, onboarded – without push', async () => {
   const push = jest.spyOn(notifications, 'registerForPush');
-  await toNotifications();
-  await fireEvent.press(screen.getByText('Ikke nå'));
-  expect(await screen.findByText('Velkommen, Ola!')).toBeTruthy();
+  await toProfile();
+  await finish('Ikke nå');
   expect(written('profiles', 'upsert')).toMatchObject({
     display_name: 'Ola N.',
     municipality: 'Hamar',
@@ -161,38 +177,64 @@ test('«Ikke nå» saves the profile – kommune, formål, interests, onboarded 
   });
   expect(written('profiles', 'upsert')?.onboarded_at).toBeTruthy();
   expect(push).not.toHaveBeenCalled();
+  expect(screen.getByText('Legg ut det du trenger, så sender naboene tilbud.')).toBeTruthy();
 });
 
-test('«Slå på varsler» asks for push; «Tips om oppdrag» adds a tips row to the consent log', async () => {
+test('«Slå på varsler» asks for push and says so', async () => {
   const push = jest.spyOn(notifications, 'registerForPush').mockResolvedValue();
-  const tips = jest.spyOn(apiClient, 'setTipsConsent');
-  await toNotifications();
-  await fireEvent.press(screen.getByLabelText('Tips om oppdrag'));
-  await fireEvent.press(screen.getByText('Slå på varsler'));
-  expect(await screen.findByText('Velkommen, Ola!')).toBeTruthy();
+  await toProfile();
+  await finish('Slå på varsler');
   expect(push).toHaveBeenCalled();
-  expect(tips).toHaveBeenCalledWith(true);
 });
 
-test('the visningsnavn can only be the Vipps name or its short forms, and a new choice is saved at once', async () => {
-  await toNotifications();
-  await fireEvent.press(screen.getByText('Ikke nå'));
-  await fireEvent.press(await screen.findByText('Visningsnavn'));
-  expect(screen.getByRole('radio', { name: 'Ola Nordmann' })).toBeTruthy();
-  expect(screen.getByRole('radio', { name: 'Ola N.' })).toBeTruthy();
-  expect(screen.getByRole('radio', { name: 'Ola' })).toBeTruthy();
-  expect(screen.queryByPlaceholderText(nb.setup.namePlaceholder)).toBeNull();
-  await fireEvent.press(screen.getByRole('radio', { name: 'Ola' }));
-  await waitFor(() => expect(written('profiles', 'update')).toMatchObject({ display_name: 'Ola', initials: 'O' }));
+test('the visningsnavn can only be the Vipps name or its short forms; the choice is saved with the profile', async () => {
+  await toProfile();
+  expect(screen.getByRole('radio', { name: 'Ola Nordmann, Fullt navn' })).toBeTruthy();
+  expect(screen.getByRole('radio', { name: 'Ola N., Fornavn og forbokstav · vanligst' })).toBeTruthy();
+  await fireEvent.press(screen.getByRole('radio', { name: 'Ola, Bare fornavn' }));
+  expect(screen.getByText('Fødselsdatoen din vises ikke for andre.')).toBeTruthy();
+  await finish();
+  expect(written('profiles', 'upsert')).toMatchObject({ display_name: 'Ola', initials: 'O' });
 });
 
-test('«Utforsk oppdrag» goes home and «Legg ut ditt første oppdrag» opens the wizard', async () => {
-  await toNotifications();
-  await fireEvent.press(screen.getByText('Ikke nå'));
-  await fireEvent.press(await screen.findByText('Legg ut ditt første oppdrag'));
+test('a kommune we are not in yet: the note, Lillehammer meanwhile, and the waitlist', async () => {
+  const wait = jest.spyOn(apiClient, 'joinKommuneWaitlist');
+  await openSetup();
+  await fireEvent.press(screen.getByText('Begge deler'));
+  await fireEvent.press(screen.getByText('Neste'));
+  await fireEvent.changeText(screen.getByLabelText('Kommune'), 'elver');
+  expect(screen.getByText('Innlandet · kommer snart')).toBeTruthy();
+  await fireEvent.press(screen.getByText('Elverum'));
+  expect(screen.getByText('MinNabo er ikke i Elverum ennå. Vi sier fra når vi kommer dit.')).toBeTruthy();
+  await fireEvent.press(screen.getByText('Neste'));
+  await fireEvent.press(screen.getByText('Hopp over'));
+  await finish();
+  expect(written('profiles', 'upsert')).toMatchObject({ municipality: 'Lillehammer', place: 'Lillehammer' });
+  expect(wait).toHaveBeenCalledWith('Elverum');
+  expect(screen.getByText('MinNabo kommer snart til Elverum. Imens kan du se hva som skjer i Lillehammer.')).toBeTruthy();
+});
+
+test('«Legg ut et oppdrag» opens the wizard and «Se hva som skjer i nærheten» goes home', async () => {
+  await toProfile();
+  await finish();
+  await fireEvent.press(screen.getByText('Legg ut et oppdrag'));
   expect(router.replace).toHaveBeenCalledWith('/legg-ut');
-  await fireEvent.press(screen.getByText('Utforsk oppdrag'));
+  await fireEvent.press(screen.getByText('Se hva som skjer i nærheten'));
   expect(router.replace).toHaveBeenCalledWith('/');
+});
+
+test('«Tjene litt» ends with «Tilby hjelp», which opens the offer wizard', async () => {
+  await openSetup();
+  await fireEvent.press(screen.getByText('Tjene litt'));
+  await fireEvent.press(screen.getByText('Neste'));
+  await fireEvent.press(screen.getByText('Hamar'));
+  await fireEvent.press(screen.getByText('Neste'));
+  expect(screen.getByText('Hva kan du hjelpe med?')).toBeTruthy();
+  await fireEvent.press(screen.getByText('Hopp over'));
+  await finish();
+  expect(screen.getByText('Finn småjobber i nærheten, eller fortell hva du kan hjelpe med.')).toBeTruthy();
+  await fireEvent.press(screen.getByText('Tilby hjelp'));
+  expect(router.replace).toHaveBeenCalledWith('/legg-ut/tilbyr');
 });
 
 test('a youth account never sees the adult Oppsett: it goes to Ungdomskonto', async () => {
@@ -203,7 +245,7 @@ test('a youth account never sees the adult Oppsett: it goes to Ungdomskonto', as
 
 test('there is no hidden test login: holding the logo does nothing, Vipps is the only way in', async () => {
   await renderWithProviders(<LoginScreen />);
-  await fireEvent(screen.getByText('Logg inn'), 'longPress');
+  await fireEvent(screen.getByRole('header'), 'longPress');
   expect(screen.queryByText('Testinnlogging')).toBeNull();
   expect(screen.queryByLabelText('Passord')).toBeNull();
   expect(supabase.functions.invoke).not.toHaveBeenCalledWith('reviewer-login', expect.anything());
