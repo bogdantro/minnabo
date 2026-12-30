@@ -343,7 +343,7 @@ const styles = StyleSheet.create({
   codeFor: { fontFamily: fonts.body, fontSize: 13.5, lineHeight: 18.9, color: colors.mute },
   codeRow: { flexDirection: 'row', justifyContent: 'center', gap: 8, marginTop: 14 },
   // 42 wide as designed, shrinking on a narrow screen so the six boxes stay inside the card (300 pt check, round 4)
-  codeBox: { flexBasis: 42, flexShrink: 1, maxWidth: 42, minWidth: 0, height: 54, borderRadius: radius.s, backgroundColor: colors.warm, borderWidth: 1, borderColor: colors.sand, alignItems: 'center', justifyContent: 'center' },
+  codeBox: { flexBasis: 42, flexShrink: 1, maxWidth: 42, minWidth: 0, minHeight: 54, borderRadius: radius.s, backgroundColor: colors.warm, borderWidth: 1, borderColor: colors.sand, alignItems: 'center', justifyContent: 'center' },
   codeChar: { fontFamily: fonts.display, fontSize: 24, color: colors.ink },
   codeActs: { flexDirection: 'row', gap: 8, marginTop: 14, alignSelf: 'stretch' },
   // step 3: `.xchk`

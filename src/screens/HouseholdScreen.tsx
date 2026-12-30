@@ -456,7 +456,7 @@ const styles = StyleSheet.create({
   codeCard: { marginTop: 12, marginHorizontal: screenPadding, padding: 18, borderRadius: radius.card, backgroundColor: colors.white, ...shadow.card },
   cells: { flexDirection: 'row', justifyContent: 'center', gap: 8, marginTop: 6, marginBottom: 4 },
   // the design width, shrinking on a narrow screen so six boxes never run past the card (300 pt check, round 4)
-  cell: { flexBasis: sizes.hsCodeW, flexShrink: 1, maxWidth: sizes.hsCodeW, minWidth: 0, height: sizes.hsCodeH, borderRadius: radius.tile, backgroundColor: colors.warm, ...shadow.ringWarm, alignItems: 'center', justifyContent: 'center' },
+  cell: { flexBasis: sizes.hsCodeW, flexShrink: 1, maxWidth: sizes.hsCodeW, minWidth: 0, minHeight: sizes.hsCodeH, borderRadius: radius.tile, backgroundColor: colors.warm, ...shadow.ringWarm, alignItems: 'center', justifyContent: 'center' },
   codeHelp: { marginTop: 8, marginBottom: 14 },
   codeBtns: { flexDirection: 'row', gap: 8 },
   links: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 16, marginTop: 12 },
