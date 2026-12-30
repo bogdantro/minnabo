@@ -3,7 +3,7 @@
  * Ny-Nabolag, Ny-NabolagInfo, Ny-Foreninger, Ny-Prosjekter, Ny-UkasBilde, Ny-Naboskap, Ny-Sesongsjekk).
  * Included in nb.ts as `nb.xFelles2`. Text is exactly as on the boards.
  */
-const plural = (n: number, one: string, many: string) => (n === 1 ? `1 ${one}` : `${n} ${many}`);
+import { plural } from './plural';
 
 const xFelles2 = {
   // ---------------------------------------------------------------- Oppslagstavla (Ny-Oppslagstavle)

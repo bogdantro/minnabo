@@ -48,7 +48,7 @@ export function ChatSearchSheet({
     <Sheet visible={visible} onClose={close} title={nb.chatSearch.title} titleSize="h2" heightRatio={0.85}>
       <SearchField placeholder={nb.chatSearch.placeholder} value={q} onChangeText={setQ} autoFocus />
       <Text style={[text.meta, styles.count]} accessibilityLiveRegion="polite">
-        {q.trim().length < 2 ? nb.chatSearch.hint : nb.chatSearch.count(hits.length)}
+        {q.trim().length < 2 ? nb.chatSearch.hint : nb.chatSearch.count(hits.length, q.trim())}
       </Text>
       <ScrollView style={styles.list} keyboardShouldPersistTaps="handled">
         {hits.map((m) => {

@@ -3,7 +3,7 @@
  * Ny-TjenesteDetaljer), the Gi tilbud sheet and the new adult screen «Tilbud du har sendt» (Ny-MineTilbud).
  * Included in nb.ts as `nb.xo`.
  */
-const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
+import { pluralWord as plural } from './plural';
 
 const xo = {
   // ---- shared by both detail pages ----
@@ -35,7 +35,6 @@ const xo = {
     reasonsOffer: ['Ser ut som svindel', 'Ber om betaling på forhånd', 'Upassende innhold', 'Feil kategori', 'Annet'],
     reasonLabel: 'Grunn',
     moreLabel: 'Fortell mer (valgfritt)',
-    moreA11y: 'Fortell mer',
     morePh: 'Hva skjedde?',
     pick: 'Velg en grunn',
     send: 'Send rapport',

@@ -2,7 +2,7 @@
  * Copy for the final 2027 main tabs: Hjem (+ søk and filtre), Meldinger and Meg
  * (design/final-2027/source/Ny-Hjem.html, Ny-Meldinger.html, Ny-Meg.html).
  */
-const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+import { plural } from './plural';
 
 const nbXMain = {
   hjem: {
@@ -254,8 +254,8 @@ const nbXMain = {
     availOnToast: 'Du er tilgjengelig igjen',
     availOffToast: 'Du er skjult som hjelper',
     // tiles
-    listingsSub: (n: number) => (n ? `${n} aktive` : 'Ingen ennå'),
-    newOffers: (n: number) => `${n} nye`,
+    listingsSub: (n: number) => (n ? plural(n, 'aktiv', 'aktive') : 'Ingen ennå'),
+    newOffers: (n: number) => plural(n, 'ny', 'nye'),
     newOffersA11y: (n: number) => plural(n, 'nytt tilbud', 'nye tilbud'),
     agreementsNone: 'Ingen avtaler',
     savedSub: (n: number) => (n ? `${n} lagret` : 'Ingen lagret'),

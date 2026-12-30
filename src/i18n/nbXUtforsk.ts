@@ -3,7 +3,7 @@
  * Varsler (Ny-Varsler), Forslag til deg (Ny-ForMeg) and Enkel visning (Ny-Enkel). Included in nb.ts as
  * `nb.xUtforsk`. Text is exactly as on the boards; what the boards don't show is marked «not on the board».
  */
-const plural = (n: number, one: string, many: string) => (n === 1 ? `1 ${one}` : `${n} ${many}`);
+import { plural } from './plural';
 
 /** ['Øyer', 'Gausdal', 'Ringsaker'] -> 'Øyer, Gausdal og Ringsaker' */
 export const andList = (list: string[]) => (list.length > 1 ? `${list.slice(0, -1).join(', ')} og ${list[list.length - 1]}` : (list[0] ?? ''));
@@ -52,7 +52,7 @@ const xUtforsk = {
     saved: 'Lagret',
     seeSaved: 'Se lagrede',
     unsaved: 'Fjernet fra lagrede',
-    jobs: (r: string, n: number) => `${r} · ${n} jobber`,
+    jobs: (r: string, n: number) => `${r} · ${plural(n, 'jobb', 'jobber')}`,
     newHelper: 'Ny på MinNabo',
     emptyTitle: 'Ingen treff',
     emptyBody: 'Prøv færre filtre eller et større område.',

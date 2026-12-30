@@ -3,7 +3,7 @@
  * Mine avtaler, Avtalt sum i år and Året ditt (design/final-2027/source/Ny-Fullforing.html, Ny-Vurdering.html,
  * Ny-Uteblitt.html, Ny-MineAvtaler.html, Ny-AvtaltSum.html, Ny-AretDitt.html). Included in nb.ts as `nb.xEtter`.
  */
-const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+import { plural } from './plural';
 
 const nbXEtter = {
   /** lowercase mid-line day words (copy standards §4) */

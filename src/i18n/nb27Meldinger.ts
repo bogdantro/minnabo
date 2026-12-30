@@ -1,6 +1,8 @@
 import { midLine } from '@/lib/midLine';
 
 /** Copy for the 2027 Meldinger group (design/2027/screens/Meldinger, Chat, MinNabo, ArrangementChat). `nb.meld27`. */
+import { plural } from './plural';
+
 const meldinger = {
   title: 'Meldinger',
   newChat: 'Ny samtale',
@@ -17,7 +19,7 @@ const meldinger = {
   refineMonth: 'Siste måned',
   filterLabel: 'Filtrer samtaler',
   filters: { alle: 'Alle', uleste: 'Uleste', need: 'Oppdrag', offer: 'Tilbyr hjelp', group: 'Grupper' },
-  unreadA11y: (label: string, n: number) => `${label}, ${n} uleste`,
+  unreadA11y: (label: string, n: number) => `${label}, ${plural(n, 'ulest', 'uleste')}`,
   clearFolderA11y: (label: string) => `${label}. Fjern filteret`,
   archived: 'Arkivert',
   archivedA11y: (n: number) => `Arkivert, ${n} ${n === 1 ? 'samtale' : 'samtaler'}`,

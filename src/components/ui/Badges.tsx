@@ -2,6 +2,7 @@ import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } fro
 import nb from '@/i18n/nb';
 import { colors, text } from '@/theme/theme';
 import { Icon, VerifiedIcon } from './Icon';
+import { plural } from '@/i18n/plural';
 
 export { VerifiedIcon };
 
@@ -67,7 +68,7 @@ export function Stars({ rating, count, style }: { rating: number; count?: number
     <View
       style={[styles.stars, style]}
       accessible
-      accessibilityLabel={`${value} av 5 stjerner${count != null ? `, ${count} vurderinger` : ''}`}
+      accessibilityLabel={`${value} av 5 stjerner${count != null ? `, ${plural(count, 'vurdering', 'vurderinger')}` : ''}`}
     >
       <Icon name="star" size={14} color={colors.ink} />
       <Text style={text.stars}>

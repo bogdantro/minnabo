@@ -4,6 +4,8 @@
  * Ny-Varslinger, Ny-Vilkar, Ny-SlettKonto, Ny-Hjelp, Ny-Bedrift). Included in nb.ts as `nb.xTrygg`.
  * Text is copied exactly from the design files.
  */
+import { plural } from './plural';
+
 const first = (name: string) => name.trim().split(/\s+/)[0] || name;
 
 /** ['Ola', 'Nora'] -> 'Ola og Nora'; three or more -> 'Ola, Nora og Kari'. */
@@ -122,7 +124,7 @@ const xTrygg = {
     txtErr: 'Skriv minst 10 tegn, så vi vet hvem eller hva det gjelder.',
     shotAdd: 'Legg ved skjermbilde',
     shotBusy: 'Laster opp …',
-    shotDone: (n: number) => `${n} skjermbilde lagt ved`,
+    shotDone: (n: number) => `${plural(n, 'skjermbilde', 'skjermbilder')} lagt ved`,
     shotRemove: 'Fjern skjermbildet',
     sos: 'Er du i akutt fare, ring 112.',
     pickOne: 'Velg ett alternativ.',
@@ -219,7 +221,7 @@ const xTrygg = {
     exportToast: 'Eksporten er klar',
     log: 'Samtykkelogg',
     logSub: 'Det du har godtatt, og når',
-    logCountA11y: (n: number) => `Samtykkelogg, ${n} oppføringer`,
+    logCountA11y: (n: number) => `Samtykkelogg, ${plural(n, 'oppføring', 'oppføringer')}`,
     retention: 'Hvor lenge lagrer vi data?',
     terms: 'Vilkår for bruk',
     deleteAccount: 'Slett konto',

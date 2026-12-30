@@ -1,4 +1,4 @@
-import { forwardRef, useEffect, useState, type ReactNode } from 'react';
+import { createContext, forwardRef, useContext, useEffect, useState, type ReactNode } from 'react';
 import {
   Platform,
   Pressable,
@@ -49,19 +49,25 @@ export type FieldProps = {
   style?: StyleProp<ViewStyle>;
 };
 
+// The visible label of the Field around a control: an Input or SelectBox without its own accessibilityLabel
+// uses it, so a screen reader names every field exactly as it reads on screen (change log «All fields»).
+const FieldLabel = createContext<string | undefined>(undefined);
+
 /** `.field` – label row + control + help / error, gap 8. */
 export function Field({ label, hint, labelRight, help, error, shakeKey, children, style }: FieldProps) {
   return (
-    <View style={[styles.field, style]}>
-      {label ? (
-        <View style={styles.labelRow}>
-          <Text style={text.label}>{label}</Text>
-          {labelRight ?? (hint ? <Text style={text.hint}>{hint}</Text> : null)}
-        </View>
-      ) : null}
-      {children}
-      {error ? <ErrorText shakeKey={shakeKey}>{error}</ErrorText> : help ? <Text style={text.help}>{help}</Text> : null}
-    </View>
+    <FieldLabel.Provider value={label || undefined}>
+      <View style={[styles.field, style]}>
+        {label ? (
+          <View style={styles.labelRow}>
+            <Text style={text.label}>{label}</Text>
+            {labelRight ?? (hint ? <Text style={text.hint}>{hint}</Text> : null)}
+          </View>
+        ) : null}
+        {children}
+        {error ? <ErrorText shakeKey={shakeKey}>{error}</ErrorText> : help ? <Text style={text.help}>{help}</Text> : null}
+      </View>
+    </FieldLabel.Provider>
   );
 }
 
@@ -82,6 +88,7 @@ export const Input = forwardRef<TextInput, InputProps>(function Input(
   ref,
 ) {
   const [focused, setFocused] = useState(false);
+  const fieldLabel = useContext(FieldLabel);
   // Inside a bottom sheet the input must register with the sheet, or the keyboard covers it.
   // Not on web: there is no on-screen keyboard to dodge, and BottomSheetTextInput's focus
   // handler calls TextInput.State.currentlyFocusedInput(), which react-native-web lacks –
@@ -139,6 +146,7 @@ export const Input = forwardRef<TextInput, InputProps>(function Input(
           style,
         ]}
         {...rest}
+        accessibilityLabel={rest.accessibilityLabel ?? fieldLabel}
         placeholder={ownHint ? undefined : rest.placeholder}
       />
       {suffix ? (
@@ -200,10 +208,13 @@ export type SelectBoxProps = {
 
 /** `.selectbox` – looks like an input; value + chevron; opens a picker sheet. */
 export function SelectBox({ value, placeholder, icon, onPress, error, accessibilityLabel }: SelectBoxProps) {
+  const fieldLabel = useContext(FieldLabel);
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={accessibilityLabel ?? value ?? placeholder}
+      // named by its label, with the chosen value read as the value (like DateField)
+      accessibilityLabel={accessibilityLabel ?? fieldLabel ?? (value || placeholder)}
+      accessibilityValue={fieldLabel && !accessibilityLabel ? { text: value || placeholder } : undefined}
       onPress={onPress}
       style={[styles.input, styles.select, error ? [styles.error, styles.ringError] : null]}
     >

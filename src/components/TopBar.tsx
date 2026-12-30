@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useUnreadNotificationCount } from '@/api/queries';
+import { plural } from '@/i18n/plural';
 import { MainHeader, SubHeader } from './ui/Layout';
 import { IconButton } from './ui/IconButton';
 
@@ -77,7 +78,7 @@ export function DetailTopBar({
         <View style={styles.bell}>
           <IconButton
             icon="bell"
-            accessibilityLabel={count > 0 ? `Varsler, ${count} uleste` : 'Varsler'}
+            accessibilityLabel={count > 0 ? `Varsler, ${plural(count, 'ulest', 'uleste')}` : 'Varsler'}
             dot={count > 0}
             dotTestID={testID ? `${testID}-noti-dot` : 'noti-dot'}
             onPress={onNotificationsPress}

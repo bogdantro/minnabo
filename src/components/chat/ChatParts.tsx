@@ -275,7 +275,7 @@ export function ChatInput({
             maxLength={maxLength}
             placeholder={placeholder}
             placeholderTextColor={colors.mute}
-            accessibilityLabel={accessibilityLabel}
+            accessibilityLabel={accessibilityLabel ?? nb.xChat.inputLabel}
             style={styles.input}
             testID={testID}
           />

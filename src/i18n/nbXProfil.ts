@@ -3,7 +3,7 @@
  * Ny-StartSamtale, Ny-Profil, Ny-Partner, Ny-Partnere). Included in nb.ts as `nb.xProfil`.
  * Text is exactly as on the boards.
  */
-const plural = (n: number, one: string, many: string) => (n === 1 ? `1 ${one}` : `${n} ${many}`);
+import { plural } from './plural';
 
 /** ['a', 'b', 'c'] -> 'a, b og c' */
 const listAnd = (items: string[]) => (items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} og ${items[items.length - 1]}`);

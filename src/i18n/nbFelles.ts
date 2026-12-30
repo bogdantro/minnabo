@@ -2,6 +2,8 @@
  * Copy for the Fellesskap features of migration 0108 (docs/IDEAS.md part 2), plus the two open items
  * from the earlier lists (the second was already built in 0087). Included in nb.ts as `nb.felles`.
  */
+import { plural } from './plural';
+
 const felles = {
   // --- shared helper for one street ---
   shared: {
@@ -59,7 +61,7 @@ const felles = {
     metoo: 'Hos meg også',
     metooOn: 'Du har sagt fra',
     metooCount: (n: number) => (n === 1 ? '1 nabo har det samme' : `${n} naboer har det samme`),
-    metooA11y: (n: number) => `Hos meg også. ${n} naboer har sagt fra`,
+    metooA11y: (n: number) => `Hos meg også. ${plural(n, 'nabo', 'naboer')} har sagt fra`,
     seenIt: 'Sett den?',
     seenItPrefill: 'Jeg tror jeg så den ',
     petAlert: 'Hele nabolaget har fått beskjed',
