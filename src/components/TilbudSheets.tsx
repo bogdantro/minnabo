@@ -1,166 +1,143 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { StyleSheet, Text, View } from 'react-native';
 import nb from '@/i18n/nb';
-import { colors, radius, screenPadding, shadow, text } from '@/theme/theme';
-import {
-  Avatar,
-  Button,
-  Card,
-  Checkbox,
-  Chip,
-  DrawnCheck,
-  ErrorText,
-  FadeUp,
-  Field,
-  IconButton,
-  Input,
-  KeyValueRow,
-  PaymentNote,
-  ScaleIn,
-  Sheet,
-  Shake,
-} from '@/components/ui';
+import { colors, radius, shadow, text } from '@/theme/theme';
+import { PayTick } from '@/components/avtale/Xa';
+import { Avatar, Button, Chip, DrawnCheck, Field, Input, OptionRow, ScaleIn, Sheet } from '@/components/ui';
 
 /**
- * The sheets behind «Godta», «Avslå» and «Be om endring», and the «Avtalen er inngått» page
- * (design/2027/screens/TilbudDetaljer.dc.html; Sammenlign uses Godta and the success page too).
+ * The sheets behind «Godta tilbud», «Avslå» and «Be om endring» (design/final-2027/source/Ny-TilbudDetaljer.html;
+ * Ny-Sammenlign uses Godta too). Accepting ends inside the same sheet with «Avtalen er klar».
  */
-export type AgreementSummary = {
-  task: string;
-  helper: string;
-  price: string;
-  when?: string;
-  duration?: string;
-  place?: string;
-  caveats?: string;
+
+export type GodtaContext = {
+  /** «ca. 450 kr · søn 27. des kl. 09:00» */
+  line: string;
+  /** «Måke innkjørsel · Jonas Lie» */
+  sub: string;
+  helper: { id: string; initials: string; avatarUrl?: string };
 };
 
 // ------------------------------------------------------------------
-// Godta
+// Godta tilbudet
 // ------------------------------------------------------------------
 
 export function GodtaSheet({
   visible,
   onClose,
   first,
-  summary,
+  context,
   onConfirm,
-  title,
+  onChat,
+  onAgreement,
 }: {
   visible: boolean;
   onClose: () => void;
   first: string;
-  summary: AgreementSummary;
+  /** `.xctx` card with the price and time (Tilbud). Sammenlign has none and uses the shorter copy. */
+  context?: GodtaContext;
   onConfirm: () => Promise<boolean>;
-  /** Sammenlign names the helper: «Godta Jonas?» */
-  title?: string;
+  /** «Åpne chat» on the done step (Tilbud only) */
+  onChat?: () => void;
+  onAgreement: () => void;
 }) {
-  const t = nb.tb27.td;
+  const t = nb.xa.td;
   const [ack, setAck] = useState(false);
-  const [err, setErr] = useState(0);
+  const [tried, setTried] = useState(0);
   const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState(false);
 
-  // the agreement basis: Forbehold is not drawn, but it becomes part of the avtale, so it is shown when there is one
-  const rows: [string, string | undefined][] = [
-    [t.kvHelper, summary.helper],
-    [t.kvPrice, summary.price],
-    [t.kvWhen, summary.when],
-    [t.kvPlace, summary.place],
-    [t.kvCaveats, summary.caveats],
-  ];
-  const shown = rows.filter((r): r is [string, string] => !!r[1]);
-
-  const confirm = async () => {
+  const close = () => {
+    if (busy) return;
+    onClose();
+    // the next opening starts on the form again (`openAccept` resets chk/tried/accDone)
+    setAck(false);
+    setTried(0);
+    setDone(false);
+  };
+  const accept = async () => {
     if (busy) return;
     if (!ack) {
-      setErr((n) => n + 1);
+      setTried((n) => n + 1);
       return;
     }
     setBusy(true);
     const ok = await onConfirm();
     setBusy(false);
-    if (ok) setAck(false);
+    if (ok) setDone(true);
   };
 
+  if (done) {
+    return (
+      <Sheet visible={visible} onClose={close} kind="menu" testID="godta-done">
+        <View style={styles.ok}>
+          <ScaleIn>
+            <DrawnCheck size={72} bg={colors.lime} tickColor={colors.ink} ring={shadow.none} tickSize={34} />
+          </ScaleIn>
+          <Text style={[text.sectionTitle, styles.center]}>{t.doneTitle}</Text>
+          <Text style={[text.meta, styles.center]}>{context ? t.doneBody(first) : t.doneBodyShort(first)}</Text>
+          {onChat ? (
+            <View style={styles.okBtns}>
+              <Button label={nb.xa.openChat} variant="outline" block={false} onPress={onChat} style={styles.flex} />
+              <Button label={nb.xa.seeAgreement} block={false} onPress={onAgreement} style={styles.flex} />
+            </View>
+          ) : (
+            <Button label={nb.xa.seeAgreement} onPress={onAgreement} style={styles.okOne} />
+          )}
+        </View>
+      </Sheet>
+    );
+  }
+
   return (
-    <Sheet visible={visible} onClose={() => !busy && onClose()} title={title ?? t.godtaTitle} scroll dismissible={!busy}>
-      <Card tone="fill" style={styles.kvCard}>
-        {shown.map(([k, v], i) => (
-          <KeyValueRow key={k} label={k} value={v} last={i === shown.length - 1} />
-        ))}
-      </Card>
-      <Shake shakeKey={err} style={styles.mt14}>
-        <Pressable
-          accessibilityRole="checkbox"
-          accessibilityState={{ checked: ack }}
-          onPress={() => setAck((a) => !a)}
-          style={[styles.opt, ack && styles.optOn]}
-        >
-          <Checkbox checked={ack} />
-          <Text style={[text.optionName, styles.flex]}>{t.ack(first)}</Text>
-        </Pressable>
-      </Shake>
-      {err > 0 && !ack ? (
-        <View style={styles.mt8}>
-          <ErrorText>{t.ackErr}</ErrorText>
+    <Sheet visible={visible} onClose={close} title={t.godtaTitle(first)} dismissible={!busy} testID="godta-sheet">
+      {context ? (
+        <View style={styles.ctx}>
+          <Avatar initials={context.helper.initials} uri={context.helper.avatarUrl} seed={context.helper.id} size={52} />
+          <View style={styles.flex}>
+            <Text style={text.odCtxB}>{context.line}</Text>
+            <Text style={[text.odCtxSmall, styles.mt3]}>{context.sub}</Text>
+          </View>
         </View>
       ) : null}
-      <Text style={[text.cap, styles.cap]}>{t.othersTold}</Text>
-      <PaymentNote style={styles.mt10} />
-      <Button
-        label={t.confirm}
-        size="lg"
-        onPress={confirm}
-        loading={busy}
-        loadingLabel={t.confirming}
-        style={styles.mt16}
-        accessibilityLabel={t.confirm}
+      <Text style={[text.meta, context ? styles.mt12 : null]}>{context ? t.othersTold : t.othersToldShort}</Text>
+      <PayTick
+        checked={ack}
+        onToggle={() => setAck((a) => !a)}
+        label={nb.tb27.td.ack(first)}
+        error={tried > 0 && !ack ? t.ackErr : undefined}
+        shakeKey={tried}
       />
+      <Button label={t.accept} onPress={accept} loading={busy} loadingLabel={t.accepting} style={styles.mt16} testID="godta-confirm" />
     </Sheet>
   );
 }
 
 // ------------------------------------------------------------------
-// Avslå
+// Avslå tilbudet – a confirm sheet (no ✕); the reason is optional and only goes to the chat
 // ------------------------------------------------------------------
 
-export function AvslaSheet({
-  visible,
-  onClose,
-  first,
-  onConfirm,
-}: {
-  visible: boolean;
-  onClose: () => void;
-  first: string;
-  onConfirm: (reasons: string[]) => void;
-}) {
-  const t = nb.tb27.td;
-  const [picked, setPicked] = useState<string[]>([]);
-  const toggle = (r: string) => setPicked((p) => (p.includes(r) ? p.filter((x) => x !== r) : [...p, r]));
+export function AvslaSheet({ visible, onClose, first, onConfirm }: { visible: boolean; onClose: () => void; first: string; onConfirm: (reason: string | null) => void }) {
+  const t = nb.xa.td;
+  const [reason, setReason] = useState<string | null>(null);
   return (
-    <Sheet visible={visible} onClose={onClose} title={t.avslaTitle}>
-      <Text style={[text.body, styles.muted]}>{t.avslaSub(first)}</Text>
-      <Text style={[text.tLabel, styles.label]}>{t.reasonLabel}</Text>
-      <View style={styles.chips}>
-        {t.reasons.map((r) => (
-          <Chip key={r} label={r} selected={picked.includes(r)} onPress={() => toggle(r)} />
+    <Sheet visible={visible} onClose={onClose} title={t.avslaTitle} kind="menu" testID="avsla-sheet">
+      <Text style={[text.meta, styles.mb6]}>{t.avslaSub(first)}</Text>
+      <View accessibilityRole="radiogroup">
+        {t.reasons.map((r, i) => (
+          <OptionRow key={r} title={r} selected={reason === r} onPress={() => setReason(reason === r ? null : r)} last={i === t.reasons.length - 1} />
         ))}
       </View>
-      <View style={styles.actions}>
-        <Button label={t.cancel} variant="fill" block={false} onPress={onClose} style={styles.flex} />
-        <Button
-          label={t.decline}
-          variant="danger"
-          block={false}
-          onPress={() => {
-            onConfirm(picked);
-            setPicked([]);
-          }}
-          style={styles.flex}
-        />
-      </View>
+      <Button
+        label={t.decline}
+        variant="danger"
+        onPress={() => {
+          onConfirm(reason);
+          setReason(null);
+        }}
+        style={styles.mt14}
+        testID="avsla-confirm"
+      />
     </Sheet>
   );
 }
@@ -168,6 +145,9 @@ export function AvslaSheet({
 // ------------------------------------------------------------------
 // Be om endring
 // ------------------------------------------------------------------
+
+/** Under 3 characters a message alone is not a request (`chgDis` in the design). */
+const MIN_CHANGE_TEXT = 3;
 
 export function EndringSheet({
   visible,
@@ -182,145 +162,57 @@ export function EndringSheet({
   onSend: (concerns: string[], message: string) => void;
   sending: boolean;
 }) {
-  const t = nb.tb27.td;
+  const t = nb.xa.td;
   const [picked, setPicked] = useState<string[]>([]);
   const [msg, setMsg] = useState('');
-  const [err, setErr] = useState(0);
-  const toggle = (r: string) => {
-    setPicked((p) => (p.includes(r) ? p.filter((x) => x !== r) : [...p, r]));
-    setErr(0);
-  };
-  const send = () => {
-    if (!picked.length) {
-      setErr((n) => n + 1);
-      return;
-    }
-    onSend(picked, msg.trim());
-  };
+  const toggle = (c: string) => setPicked((p) => (p.includes(c) ? p.filter((x) => x !== c) : [...p, c]));
+  const disabled = !picked.length && msg.trim().length < MIN_CHANGE_TEXT;
   return (
-    <Sheet visible={visible} onClose={onClose} title={t.endringTitle} scroll>
-      <Text style={[text.tLabel, styles.labelFirst]}>{t.concerns}</Text>
-      <Shake shakeKey={err}>
-        <View style={styles.chips}>
-          {t.chips.map((c) => (
-            <Chip key={c} label={c} selected={picked.includes(c)} onPress={() => toggle(c)} />
-          ))}
-        </View>
-      </Shake>
-      {err > 0 ? (
-        <View style={styles.mt10}>
-          <ErrorText>{t.chipsErr}</ErrorText>
-        </View>
-      ) : null}
-      <Field label={t.changeMsg(first)} style={styles.mt20}>
+    <Sheet visible={visible} onClose={onClose} title={t.chgTitle} scroll testID="endring-sheet">
+      <Text style={[text.label, styles.lab]}>{t.chgWhat}</Text>
+      <View style={styles.chips}>
+        {t.chgChips.map((c) => (
+          <Chip key={c} label={c} selected={picked.includes(c)} onPress={() => toggle(c)} />
+        ))}
+      </View>
+      <Field label={t.chgMsg(first)} style={styles.mt16}>
         <Input
           value={msg}
           onChangeText={(v) => setMsg(v.slice(0, 300))}
           multiline
-          placeholder={t.changePh}
-          accessibilityLabel={t.changeMsg(first)}
-          style={styles.textarea}
+          placeholder={t.chgPh}
+          accessibilityLabel={t.chgMsg(first)}
         />
       </Field>
-      <Button label={t.send} variant="ink" size="lg" onPress={send} loading={sending} style={styles.mt18} />
+      <Button
+        label={t.chgSend}
+        onPress={() => {
+          onSend(picked, msg.trim());
+          setPicked([]);
+          setMsg('');
+        }}
+        disabled={disabled}
+        loading={sending}
+        style={styles.mt14}
+      />
     </Sheet>
-  );
-}
-
-// ------------------------------------------------------------------
-// Avtalen er inngått
-// ------------------------------------------------------------------
-
-export function AcceptedOverlay({
-  meInitials,
-  meAvatar,
-  them,
-  summary,
-  onClose,
-  onAgreement,
-  onChat,
-}: {
-  meInitials: string;
-  meAvatar?: string;
-  them: { initials: string; avatarUrl?: string; id: string };
-  summary: AgreementSummary;
-  onClose: () => void;
-  onAgreement: () => void;
-  onChat: () => void;
-}) {
-  const t = nb.tb27.td;
-  const insets = useSafeAreaInsets();
-  return (
-    <View style={[styles.success, { paddingTop: insets.top + 8, paddingBottom: Math.max(34, insets.bottom + 14) }]} accessibilityViewIsModal accessibilityLabel={t.successTitle}>
-      <View style={styles.successTop}>
-        <IconButton icon="x" variant="card" accessibilityLabel={t.close} onPress={onClose} />
-      </View>
-      <View style={styles.successBody}>
-        <ScaleIn>
-          <DrawnCheck size={72} bg={colors.lime} tickColor={colors.ink} ring={shadow.none} tickSize={34} />
-        </ScaleIn>
-        <FadeUp delay={100}>
-          <Text style={[text.h1, styles.center, styles.mt10]} accessibilityRole="header">
-            {t.successTitle}
-          </Text>
-        </FadeUp>
-        <FadeUp delay={150}>
-          <Text style={[text.body, styles.muted, styles.center]}>{t.successSub}</Text>
-        </FadeUp>
-        <FadeUp delay={200} style={styles.stretch}>
-          <Card pad style={styles.sumCard}>
-            <View style={styles.stack}>
-              <Avatar initials={meInitials} uri={meAvatar} me size={40} />
-              <Avatar initials={them.initials} uri={them.avatarUrl} seed={them.id} size={40} style={styles.overlap} />
-            </View>
-            <View style={styles.flex}>
-              <Text style={text.title} numberOfLines={1}>
-                {summary.task}
-              </Text>
-              <Text style={text.tSmall} numberOfLines={2}>
-                {[summary.when, summary.price].filter(Boolean).join(' · ')}
-              </Text>
-            </View>
-          </Card>
-        </FadeUp>
-        <FadeUp delay={250} style={styles.stretch}>
-          <PaymentNote style={styles.mt4} />
-        </FadeUp>
-      </View>
-      <View style={styles.successActions}>
-        <Button label={t.seeAgreement} size="lg" onPress={onAgreement} />
-        <Button label={t.openChat} icon="msg" variant="white" onPress={onChat} />
-      </View>
-    </View>
   );
 }
 
 const styles = StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
   center: { textAlign: 'center' },
-  stretch: { alignSelf: 'stretch' },
-  muted: { color: colors.mute },
-  mt4: { marginTop: 4 },
-  mt8: { marginTop: 8 },
-  mt10: { marginTop: 10 },
+  mt3: { marginTop: 3 },
+  mt12: { marginTop: 12 },
   mt14: { marginTop: 14 },
   mt16: { marginTop: 16 },
-  mt18: { marginTop: 18 },
-  mt20: { marginTop: 20 },
-  kvCard: { paddingVertical: 2, paddingHorizontal: 16 },
-  opt: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 16, paddingHorizontal: 18, borderRadius: radius.option, backgroundColor: colors.white, ...shadow.inputLine },
-  optOn: { ...shadow.focus },
-  cap: { marginTop: 14, marginHorizontal: 2 },
-  label: { marginTop: 20, marginBottom: 10, marginHorizontal: 2 },
-  labelFirst: { marginBottom: 10, marginHorizontal: 2 },
+  mb6: { marginBottom: 6 },
+  lab: { marginBottom: 8 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  actions: { flexDirection: 'row', gap: 10, marginTop: 26 },
-  textarea: { minHeight: 96, textAlignVertical: 'top' },
-  success: { ...StyleSheet.absoluteFill, zIndex: 70, backgroundColor: colors.bg, paddingHorizontal: screenPadding },
-  successTop: { flexDirection: 'row', justifyContent: 'flex-end' },
-  successBody: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12 },
-  sumCard: { flexDirection: 'row', alignItems: 'center', gap: 14, marginTop: 18 },
-  stack: { flexDirection: 'row' },
-  overlap: { marginLeft: -10 },
-  successActions: { gap: 10 },
+  // `.xctx`: gap 12, margin-top 8 (Tilbud), padding 12, radius 16, warm + sand ring
+  ctx: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 8, padding: 12, borderRadius: radius.m, backgroundColor: colors.warm, borderWidth: 1, borderColor: colors.sand },
+  // `.td-ok`: centred column, gap 10, padding-top 6
+  ok: { alignItems: 'center', gap: 10, paddingTop: 6 },
+  okBtns: { flexDirection: 'row', gap: 8, alignSelf: 'stretch', marginTop: 10 },
+  okOne: { alignSelf: 'stretch', marginTop: 8 },
 });

@@ -18,6 +18,7 @@ import ui from './nbXUi';
 import xFelles from './nbXFelles';
 import xStart from './nbXStart';
 import xo from './nbXOppdrag';
+import xa from './nbXAvtale';
 
 const nb = {
   app: {
@@ -3737,6 +3738,8 @@ const nb = {
   // Final 2027 Kom i gang (Start, Logg inn, Oppsett, Suspendert)
   xStart,
   xo,
+  // Final 2027 Tilbud og avtale (group G7)
+  xa,
 } as const;
 
 export default nb;
