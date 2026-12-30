@@ -1,5 +1,9 @@
 # MinNabo – screen-by-screen checklist
 
+> **Final 2027 design (2026-12-30):** every board and state is mapped to its route in `design/final-2027/SCREENS.md`,
+> and the build status per board is in `design/final-2027/PROGRESS.md` (all 107 boards ☑). The per-screen behaviour
+> notes below are older but still describe what each screen must do.
+
 ## Design file → existing route map
 
 Routes are expo-router files in `app/`; most are one-line wrappers around a component in `src/screens/`.

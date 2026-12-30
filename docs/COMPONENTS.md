@@ -1,5 +1,9 @@
 # MinNabo – component spec
 
+> **Final 2027 design (2026-12-30):** the current class → component map is [COMPONENTS-2027-FINAL.md](COMPONENTS-2027-FINAL.md),
+> built from `design/final-2027/source/mnx.css`. The spec below is for the older `design/screens/` set and is kept as
+> history; where the two disagree, COMPONENTS-2027-FINAL.md wins.
+
 Every visual element in `design/screens/*.dc.html` is built from classes in `design/screens/mn.css`.
 This file maps each class to one React Native component. Build these ONCE in `src/components/ui/`
 and use them everywhere. All values come from `src/theme/theme.ts`.
