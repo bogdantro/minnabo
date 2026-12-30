@@ -2,24 +2,29 @@ import { useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming, runOnJS } from 'react-native-reanimated';
-import type { NoticeboardPost } from '@/domain/types';
+import { inEventChat, type NoticeboardPost } from '@/domain/types';
 import nb from '@/i18n/nb';
-import { useProfile } from '@/api/queries';
-import { agoShort } from '@/lib/datetime';
+import { useEventRsvps, useProfile, useSetEventRsvp } from '@/api/queries';
+import { agoShort, formatTime, shortDate } from '@/lib/datetime';
+import { HEADING_2 } from '@/lib/a11yLevel';
+import { serverMessage } from '@/lib/errors';
 import { haptics } from '@/lib/haptics';
-import { colors, fonts, radius, shadow, text } from '@/theme/theme';
+import { safePush } from '@/lib/nav';
+import { toast } from '@/lib/toast';
+import { colors, fonts, radius, screenPadding, text } from '@/theme/theme';
 import { LendPanel } from '@/components/lend/LendPanel';
 import { eventTypeOf, noticeType } from '@/components/community/noticeKinds';
+import { DateTile, EVENT_CHAT_OPEN_AFTER, eventOver } from '@/components/community/FeedPost';
 import { EventExtras, TopicPanel } from '@/components/noticeboard/TopicPanels';
-import { ANSWER_PROMPT_AFTER, EventPanel, PollPanel, PostBox, QueuePanel, ReactionBar, isEvent } from '@/components/noticeboard/NoticePanels';
+import { ANSWER_PROMPT_AFTER, PollPanel, QueuePanel, ReactionBar, isEvent } from '@/components/noticeboard/NoticePanels';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
-import { Avatar, Button, Icon, IconButton, Note, StatusTag, type IconName } from '@/components/ui';
+import { Avatar, Button, Chip, Icon, IconButton, Note, StatusTag } from '@/components/ui';
 import { Image } from '@/components/ui/Image';
 
 /** Long text is folded after this many lines, with «Se mer» (like any feed). */
 const FOLD_LINES = 4;
-/** Photo height as a share of the card's width (5:4, a little lower than Instagram's 4:5 so text stays in view). */
-const PHOTO_RATIO = 0.8;
+/** `.fe-post .img`: the photo is 210 high inside the post's side padding. */
+const PHOTO_H = 210;
 /** A drag this far sideways (px) starts moving the photos; up-and-down first scrolls the feed instead. */
 const SWIPE_START = 12;
 /** Let go after a quarter of a photo, or with a quick flick (px/s), and it moves to the next. */
@@ -39,9 +44,11 @@ export function postKindLabel(post: NoticeboardPost): string {
 export const photosOf = (p: NoticeboardPost) => (p.imageUrls?.length ? p.imageUrls : p.imageUrl ? [p.imageUrl] : []);
 
 /**
- * One oppslag in a feed (2027 `.post`): avatar, name and «Type · sted · tid», the ⋯ menu, the title and text with
- * «Se mer», the photos (swipe; double tap = «Liker»), the grey box for an arrangement, a queue, a poll or a loan,
- * and the action row: Liker, Svar (or Kommenter on Fellesskap), Reager and Del. Lagre lives in the ⋯ menu.
+ * One oppslag on Oppslagstavla (final 2027, Ny-Oppslagstavle `.fe-post`): avatar, name and «Type · sted · tid», the ⋯
+ * menu, «Festet av nabolaget», the title (a level-2 heading) and text with «Se mer», the photos, then per kind: an
+ * arrangement (date tile, «Kommer» / «Kanskje» / «Detaljer»), a queue («Jeg vil ha den»), a strømbrudd («Hos meg
+ * også»), a loan («Spør om lån»), a poll, «Det er min» on mistet og funnet. Then ♡ and the comments with their counts.
+ * Lagre, Skjul, Del and Rapporter live in the ⋯ menu.
  */
 export function PostCard({
   post,
@@ -49,32 +56,30 @@ export function PostCard({
   fresh,
   mine,
   meId,
-  replyWord = 'reply',
   onLike,
   onReply,
-  onShare,
-  onMore,
   onPhoto,
   onKeep,
   onClose,
   onSeen,
+  onItsMine,
+  onMore,
 }: {
   post: NoticeboardPost;
   now: number;
   fresh: boolean;
   mine: boolean;
   meId: string;
-  /** «Svar» on Oppslagstavla, «Kommenter» in the Fellesskap feed (as drawn) */
-  replyWord?: 'reply' | 'comment';
   onLike: () => void;
   onReply: () => void;
-  onShare: () => void;
   onMore: () => void;
   onPhoto: (index: number) => void;
   onKeep: () => void;
   onClose: () => void;
   /** «Sett den?» on a savnet dyr: opens the answers with a start written (0108) */
   onSeen?: () => void;
+  /** «Det er min» on mistet og funnet: opens the answers with a start written */
+  onItsMine?: () => void;
 }) {
   const { data: author } = useProfile(post.authorProfileId);
   const { isYouth } = useCurrentUser();
@@ -88,11 +93,10 @@ export function PostCard({
   const liked = !!post.likedByMe;
   const [folded, setFolded] = useState(true);
   const [long, setLong] = useState(false);
-  const [reacting, setReacting] = useState(false);
   const t = nb.felles27.post;
+  const b = nb.xFelles2.board;
   const kind = postKindLabel(post);
   const meta = [
-    post.pinnedAt ? t.pinned : null,
     kind,
     // a nabolag-only oppslag says so («Bare Vingnes»): the reader should know who else can see it
     post.neighbourhoodId ? nb.noticeboard.onlyNabolag(post.place) : post.place,
@@ -102,12 +106,12 @@ export function PostCard({
   ]
     .filter(Boolean)
     .join(' · ');
-  const comment = replyWord === 'comment';
+  const lost = noticeType(post) === 'LOST_FOUND' && !post.doneAt && !mine;
 
   return (
-    <View style={[styles.card, shadow.card, fresh && styles.fresh]} testID={`notice-${post.id}`}>
+    <View style={[styles.post, fresh && styles.fresh]} testID={`notice-${post.id}`}>
       <View style={styles.head}>
-        <Avatar initials={author?.initials ?? '·'} uri={author?.avatarUrl} seed={post.authorProfileId} size={40} ring={false} />
+        <Avatar initials={author?.initials ?? '·'} uri={author?.avatarUrl} seed={post.authorProfileId} size={42} ring={false} />
         <View style={styles.flex}>
           <Text style={styles.who} numberOfLines={1}>
             {author?.displayName ?? ''}
@@ -116,31 +120,39 @@ export function PostCard({
             {meta}
           </Text>
         </View>
-        <IconButton icon="more" variant="ghost" iconColor={colors.mute} accessibilityLabel={nb.noticeboard.moreAria(post.title)} onPress={onMore} />
+        <IconButton icon="more" variant="flat" accessibilityLabel={b.menuA11y(post.title)} onPress={onMore} testID={`post-more-${post.id}`} />
       </View>
+      {post.pinnedAt ? (
+        <View style={styles.pin} testID={`post-pinned-${post.id}`}>
+          <Icon name="pinned" size={12} color={colors.ink} />
+          <Text style={styles.pinText} numberOfLines={1} maxFontSizeMultiplier={1.2}>
+            {b.pinned}
+          </Text>
+        </View>
+      ) : null}
 
-      <View style={styles.textBlock}>
-        <Text style={styles.title}>{post.title}</Text>
-        {post.body ? (
-          <>
-            <Text
-              style={styles.body}
-              numberOfLines={folded ? FOLD_LINES : undefined}
-              onTextLayout={(e) => {
-                if (!long && e.nativeEvent.lines.length > FOLD_LINES) setLong(true);
-              }}
-            >
-              {post.body}
-            </Text>
-            {long ? (
-              <Pressable accessibilityRole="button" onPress={() => setFolded((f) => !f)} hitSlop={4} style={styles.more}>
-                <Text style={styles.moreText}>{folded ? nb.noticeboard.seeMore : nb.noticeboard.seeLess}</Text>
-              </Pressable>
-            ) : null}
-          </>
-        ) : null}
-        {unanswered ? <StatusTag label={t.waiting} tone="warn" style={styles.waiting} /> : null}
-      </View>
+      <Text style={styles.title} {...HEADING_2}>
+        {post.title}
+      </Text>
+      {post.body ? (
+        <>
+          <Text
+            style={styles.body}
+            numberOfLines={folded ? FOLD_LINES : undefined}
+            onTextLayout={(e) => {
+              if (!long && e.nativeEvent.lines.length > FOLD_LINES) setLong(true);
+            }}
+          >
+            {post.body}
+          </Text>
+          {long ? (
+            <Pressable accessibilityRole="button" onPress={() => setFolded((f) => !f)} hitSlop={4} style={styles.more}>
+              <Text style={styles.moreText}>{folded ? nb.noticeboard.seeMore : nb.noticeboard.seeLess}</Text>
+            </Pressable>
+          ) : null}
+        </>
+      ) : null}
+      {unanswered ? <StatusTag label={t.waiting} tone="warn" style={styles.waiting} /> : null}
 
       {mine && post.stillAskedAt && !post.doneAt ? <StillCurrent onKeep={onKeep} onClose={onClose} /> : null}
       {mine && post.autoClosed && post.doneAt ? (
@@ -151,35 +163,92 @@ export function PostCard({
 
       <PhotoCarousel post={post} liked={liked} onLike={onLike} onOpen={onPhoto} />
 
-      {post.topic && !post.doneAt ? (
-        <PostBox>
-          <TopicPanel post={post} mine={mine} now={now} onSeen={onSeen ?? onReply} />
-        </PostBox>
-      ) : null}
       {isEvent(post) ? (
-        <EventPanel post={post} mine={mine} youth={isYouth} now={now}>
+        <>
+          <BoardEvent post={post} mine={mine} youth={isYouth} now={now} />
           <EventExtras post={post} mine={mine} meId={meId} youth={isYouth} now={now} />
-        </EventPanel>
+        </>
       ) : null}
+      {post.topic && !post.doneAt ? <TopicPanel post={post} mine={mine} now={now} onSeen={onSeen ?? onReply} /> : null}
       {post.kind === 'TOOL_LEND' ? <LendPanel post={post} meId={meId} mine={mine} /> : null}
       {queue ? <QueuePanel post={post} mine={mine} authorFirst={authorFirst} onReply={onReply} /> : null}
       {hasPoll ? <PollPanel post={post} now={now} /> : null}
+      {lost ? (
+        <View style={styles.acts}>
+          <Button label={b.itsMine} variant="fill" size="sm" block={false} onPress={onItsMine ?? onReply} testID={`post-itsmine-${post.id}`} />
+        </View>
+      ) : null}
 
-      <ReactionBar post={post} meId={meId} open={reacting} onPicked={() => setReacting(false)} />
+      <ReactionBar post={post} meId={meId} open={false} />
 
-      <View style={styles.actions}>
-        <LikeAction title={post.title} on={liked} count={likes} onPress={onLike} />
-        <Action
-          icon="comment"
-          label={replies ? String(replies) : comment ? t.comment : t.reply}
-          a11y={comment ? t.commentAria(replies) : t.replyAria(replies, post.title)}
+      <View style={styles.metaRow}>
+        <LikeAction on={liked} count={likes} onPress={onLike} testID={`post-like-${post.id}`} />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={b.comments(replies)}
           onPress={onReply}
-        />
-        <View style={styles.flex} />
-        <Action icon="smile" a11y={nb.reactions.pickA11y} on={reacting} onPress={() => setReacting((v) => !v)} />
-        <Action icon="share" a11y={t.shareAria(post.title)} onPress={onShare} />
+          hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
+          style={styles.metaBtn}
+          testID={`post-comments-${post.id}`}
+        >
+          <Icon name="comment" size={18} color={colors.mute} />
+          <Text style={styles.metaText}>{String(replies)}</Text>
+        </Pressable>
       </View>
     </View>
+  );
+}
+
+// ------------------------------------------------------------
+// The arrangement (`.fe-ev` + `.fe-acts`): «Kommer» / «Kanskje» toggle, «Detaljer» opens the event page
+// ------------------------------------------------------------
+function BoardEvent({ post, mine, youth, now }: { post: NoticeboardPost; mine: boolean; youth: boolean; now: number }) {
+  const rsvps = useEventRsvps(post.id).data;
+  const set = useSetEventRsvp(post.id);
+  const b = nb.xFelles2.board;
+  const answer = rsvps?.mine ?? null;
+  const going = rsvps?.going ?? 0;
+  const maybe = rsvps?.maybe ?? 0;
+  const over = eventOver(post, now);
+  // never for youth (rule 5); open a week after the arrangement (can_use_event_chat in 0101)
+  const chatOpen = !youth && (mine || inEventChat(answer)) && (!post.eventAt || Date.parse(post.eventAt) > now - EVENT_CHAT_OPEN_AFTER);
+  const line = [post.place, nb.xFelles.counts(going, maybe)].filter(Boolean).join(' · ');
+  const open = () => safePush(`/arrangement/${post.id}`);
+  const pick = (status: 'GOING' | 'MAYBE') => {
+    const next = answer === status ? null : status;
+    haptics.light();
+    set.mutate(next, {
+      onSuccess: () => toast.success(next === 'GOING' ? b.goingToast : next === 'MAYBE' ? b.maybeToast : b.leftToast, { icon: next ? 'check' : 'x', bottom: 100 }),
+      onError: (e) => toast.error(serverMessage(e, nb.toast.genericError), { bottom: 100 }),
+    });
+  };
+  return (
+    <>
+      <Pressable
+        accessibilityRole="link"
+        accessibilityLabel={`${post.eventAt ? b.evWhen(shortDate(post.eventAt), formatTime(post.eventAt)) : post.title}. ${line}`}
+        onPress={open}
+        style={({ pressed }) => [styles.ev, pressed && styles.pressed]}
+        testID={`post-event-${post.id}`}
+      >
+        {post.eventAt ? <DateTile iso={post.eventAt} /> : null}
+        <View style={styles.flex}>
+          {post.eventAt ? <Text style={styles.evWhen}>{b.evWhen(shortDate(post.eventAt), formatTime(post.eventAt))}</Text> : null}
+          <Text style={styles.evLine}>{line}</Text>
+        </View>
+        <Icon name="right" size={16} color={colors.mute} />
+      </Pressable>
+      <View style={styles.acts}>
+        {!over && !mine ? (
+          <View style={styles.acts0} accessibilityRole="radiogroup" accessibilityLabel={nb.felles27.post.rsvpGroup}>
+            <Chip label={b.going} icon="check" role="radio" selected={answer === 'GOING'} onPress={() => pick('GOING')} style={styles.chip} testID={`post-going-${post.id}`} />
+            <Chip label={b.maybe} role="radio" selected={answer === 'MAYBE'} onPress={() => pick('MAYBE')} style={styles.chip} testID={`post-maybe-${post.id}`} />
+          </View>
+        ) : null}
+        <Chip label={b.details} onPress={open} style={styles.chip} testID={`post-details-${post.id}`} />
+        {chatOpen ? <Chip label={b.groupChat} icon="msg" onPress={() => safePush(`/arrangement/${post.id}/chat`)} style={styles.chip} /> : null}
+      </View>
+    </>
   );
 }
 
@@ -201,7 +270,7 @@ function PhotoCarousel({ post, liked, onLike, onOpen }: { post: NoticeboardPost;
   if (!n) return null;
 
   const w = width || 340;
-  const height = Math.round(w * PHOTO_RATIO);
+  const height = PHOTO_H;
   const shown = Math.min(at, n - 1);
 
   const goTo = (i: number) => {
@@ -314,41 +383,30 @@ function PhotoCarousel({ post, liked, onLike, onOpen }: { post: NoticeboardPost;
   );
 }
 
-/** «Liker» with a small bounce when it turns on; the count replaces the word once someone likes it. */
-// the label names the oppslag («Lik …, 3 liker»): a screen reader lists many «Liker» buttons on one feed
-function LikeAction({ title, on, count, onPress }: { title: string; on: boolean; count: number; onPress: () => void }) {
+/** ♡ with the count (`.fe-meta`), a small bounce when it turns on. */
+function LikeAction({ on, count, onPress, testID }: { on: boolean; count: number; onPress: () => void; testID?: string }) {
   const s = useSharedValue(1);
   const pop = useAnimatedStyle(() => ({ transform: [{ scale: s.get() }] }));
+  const b = nb.xFelles2.board;
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityState={{ selected: on }}
-      accessibilityLabel={nb.noticeboard.likeAria(title, count)}
+      accessibilityLabel={on ? b.unlikeA11y : b.likeA11y}
       onPress={() => {
         if (!on) s.set(withSequence(withSpring(1.35, { damping: 6, stiffness: 400 }), withSpring(1)));
         onPress();
       }}
-      style={({ pressed }) => [styles.action, pressed && styles.actionPressed]}
+      hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
+      style={styles.metaBtn}
+      testID={testID}
     >
       <Animated.View style={pop}>
-        <Icon name={on ? 'heartf' : 'heart'} size={20} color={on ? colors.red : colors.mute} />
+        <Icon name="heart" filled={on} size={18} color={on ? colors.danger : colors.mute} />
       </Animated.View>
-      <Text style={[styles.actionText, on && styles.actionOn]} numberOfLines={1}>
-        {count ? String(count) : nb.felles27.post.like}
+      <Text style={[styles.metaText, on && styles.on]} numberOfLines={1}>
+        {String(count)}
       </Text>
-    </Pressable>
-  );
-}
-
-function Action({ icon, label, on = false, a11y, onPress }: { icon: IconName; label?: string; on?: boolean; a11y: string; onPress: () => void }) {
-  return (
-    <Pressable accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={a11y} onPress={onPress} style={({ pressed }) => [styles.action, pressed && styles.actionPressed]}>
-      <Icon name={icon} size={20} color={on ? colors.ink : colors.mute} />
-      {label ? (
-        <Text style={[styles.actionText, on && styles.actionOn]} numberOfLines={1}>
-          {label}
-        </Text>
-      ) : null}
     </Pressable>
   );
 }
@@ -374,43 +432,52 @@ function StillCurrent({ onKeep, onClose }: { onKeep: () => void; onClose: () => 
   );
 }
 
-const PAD = 16;
-
 const styles = StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
+  pressed: { opacity: 0.85 },
   f125: { fontSize: 12.5 },
-  card: { borderRadius: radius.card, backgroundColor: colors.surface, overflow: 'hidden' },
-  fresh: { borderWidth: 2, borderColor: colors.lime },
-  head: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingTop: 16, paddingBottom: 10, paddingLeft: PAD, paddingRight: 6 },
-  who: { fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 19, color: colors.ink },
-  meta: { fontFamily: fonts.body, fontSize: 13, lineHeight: 17, color: colors.mute },
-  textBlock: { paddingHorizontal: PAD, paddingBottom: 14, gap: 4 },
-  title: { fontFamily: fonts.bodySemi, fontSize: 16, lineHeight: 21.6, letterSpacing: -0.16, color: colors.ink },
-  body: { fontFamily: fonts.body, fontSize: 15.5, lineHeight: 23, color: colors.ink2 },
+  // `.fe-post`: flat on the page, an 8 pt line2 band between posts
+  post: { paddingVertical: 18, paddingHorizontal: screenPadding, borderBottomWidth: 8, borderBottomColor: colors.line2, backgroundColor: colors.white },
+  fresh: { backgroundColor: colors.limeTint },
+  head: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  who: { fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 18, color: colors.ink },
+  meta: { marginTop: 3, fontFamily: fonts.body, fontSize: 13, lineHeight: 15.6, color: colors.mute },
+  pin: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 5, height: 24, paddingHorizontal: 9, marginTop: 12, borderRadius: 12, backgroundColor: colors.limeTint },
+  pinText: { fontFamily: fonts.bodyBold, fontSize: 11.5, color: colors.ink },
+  title: { marginTop: 14, fontFamily: fonts.bodySemi, fontSize: 17, lineHeight: 22.1, letterSpacing: -0.17, color: colors.ink },
+  body: { marginTop: 6, fontFamily: fonts.body, fontSize: 15, lineHeight: 22.5, color: colors.ink2 },
   more: { alignSelf: 'flex-start', minHeight: 36, justifyContent: 'center' },
   moreText: { fontFamily: fonts.bodySemi, fontSize: 14, color: colors.ink },
   waiting: { marginTop: 10 },
-  autoNote: { marginHorizontal: PAD, marginBottom: 12 },
-  carousel: { position: 'relative', marginBottom: 14 },
+  autoNote: { marginTop: 12 },
+  carousel: { position: 'relative', marginTop: 14 },
   // userSelect: no text/image selection while dragging with a mouse
-  viewport: { overflow: 'hidden', userSelect: 'none' },
+  viewport: { overflow: 'hidden', userSelect: 'none', borderRadius: radius.m },
   photoRow: { flexDirection: 'row' },
   arrow: { position: 'absolute', width: 32, height: 32, borderRadius: 16, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center', opacity: 0.92 },
   arrowL: { left: 10 },
   arrowR: { right: 10 },
-  photoBg: { backgroundColor: colors.track },
+  photoBg: { backgroundColor: colors.sand },
   burst: { position: 'absolute', left: 0, right: 0, top: 0, alignItems: 'center', justifyContent: 'center' },
-  counter: { position: 'absolute', top: 12, right: 12, height: 26, paddingHorizontal: 10, borderRadius: radius.pill, backgroundColor: colors.photoCount, justifyContent: 'center' },
+  counter: { position: 'absolute', top: 10, right: 10, height: 24, paddingHorizontal: 9, borderRadius: radius.pill, backgroundColor: colors.fePhotoCount, justifyContent: 'center' },
   counterText: { fontFamily: fonts.bodySemi, fontSize: 12, color: colors.white },
   dots: { flexDirection: 'row', justifyContent: 'center', gap: 5, paddingTop: 10 },
   dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.dotIdle27 },
   dotOn: { backgroundColor: colors.ink },
-  actions: { flexDirection: 'row', alignItems: 'center', gap: 2, marginHorizontal: 8, paddingTop: 4, paddingBottom: 6, paddingHorizontal: 0, borderTopWidth: 1, borderTopColor: colors.line2 },
-  action: { minHeight: 44, minWidth: 44, paddingHorizontal: 10, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, borderRadius: radius.pill },
-  actionPressed: { backgroundColor: colors.bg },
-  actionText: { fontFamily: fonts.bodyMedium, fontSize: 14, color: colors.mute },
-  actionOn: { color: colors.ink },
-  still: { marginHorizontal: PAD, marginBottom: 14, padding: 14, gap: 12, borderRadius: radius.m, backgroundColor: colors.bg },
+  // `.fe-ev`
+  ev: { flexDirection: 'row', alignItems: 'center', gap: 14, marginTop: 14, padding: 14, borderRadius: radius.card, backgroundColor: colors.warm },
+  evWhen: { fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 19.5, color: colors.ink },
+  evLine: { fontFamily: fonts.body, fontSize: 13.5, lineHeight: 18.9, color: colors.ink2 },
+  // `.fe-acts`
+  acts: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 },
+  acts0: { flexDirection: 'row', gap: 8 },
+  chip: { minHeight: 40 },
+  // `.fe-meta`
+  metaRow: { flexDirection: 'row', alignItems: 'center', gap: 18, marginTop: 14 },
+  metaBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 40, minWidth: 40 },
+  metaText: { fontFamily: fonts.bodyMedium, fontSize: 13.5, color: colors.mute },
+  on: { color: colors.danger },
+  still: { marginTop: 14, padding: 14, gap: 12, borderRadius: radius.m, backgroundColor: colors.warm },
   stillTop: { flexDirection: 'row', gap: 12, alignItems: 'flex-start' },
   stillIcon: { width: 38, height: 38, borderRadius: 19, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' },
   stillTitle: { ...text.title, fontSize: 15.5, marginBottom: 2 },

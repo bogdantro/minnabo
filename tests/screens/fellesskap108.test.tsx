@@ -65,14 +65,14 @@ describe('the Fellesskap tab', () => {
     expect(screen.queryByText('Ditt år i Fellesskap')).toBeNull();
   });
 
-  test('Oppslagstavla keeps «Mer i nabolaget» behind ⋯: Utlån, Ukas bilde, lag and the rest', async () => {
+  test('Oppslagstavla (final 2027): the search opens Søk i Fellesskap, the map sits in «Vis oppslag fra»', async () => {
+    // Utlån, Ukas bilde, lag and the rest are on Fellesskap's shortcut rail (the old ⋯ «Mer i nabolaget» is gone)
     await renderWithProviders(<NoticeboardScreen />);
-    await fireEvent.press(await screen.findByTestId('tavle-more'));
-    expect(await screen.findByText('Ting naboene låner ut')).toBeTruthy();
-    expect(screen.getByText('Ukas bilde')).toBeTruthy();
-    expect(screen.getByText('Lag og foreninger')).toBeTruthy();
-    await fireEvent.press(screen.getByText('Ting naboene låner ut'));
-    expect(safePush).toHaveBeenCalledWith('/utlan');
+    await fireEvent.press(await screen.findByLabelText('Søk i Fellesskap'));
+    expect(safePush).toHaveBeenCalledWith('/fellesskap-sok');
+    await fireEvent.press(screen.getByTestId('tavle-scope'));
+    await fireEvent.press(await screen.findByText('Vis på kart'));
+    expect(safePush).toHaveBeenCalledWith('/kart?mode=notice');
   });
 
   test('a vote for a lag counts once, and moving it moves the one vote (on Lag og foreninger since 2027)', async () => {

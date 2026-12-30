@@ -14,23 +14,11 @@ beforeEach(() => noticeboardStore._reset());
 // ------------------------------------------------------------
 // Oppslagstavla
 // ------------------------------------------------------------
-test('«Søk i oppslagene» finds posts by their text, and says so when nothing matches', async () => {
-  await renderWithProviders(<NoticeboardScreen />);
-  await screen.findByText('Gis bort: barnesykkel 16"');
-  await fireEvent.changeText(screen.getByLabelText('Søk i oppslagstavla'), 'nøkler');
-  await waitFor(() => expect(screen.queryByText('Gis bort: barnesykkel 16"')).toBeNull());
-  expect(screen.getByText('Funnet: nøkkelknippe ved Søndre park')).toBeTruthy();
-  expect(screen.getByText('1 treff')).toBeTruthy();
-
-  await fireEvent.changeText(screen.getByLabelText('Søk i oppslagstavla'), 'trampoline');
-  expect(await screen.findByText('Ingen treff på «trampoline»')).toBeTruthy();
-});
-
 test('an answer to a svar goes under that svar, and an answer to the answer stays in the same thread', async () => {
   const first = noticeboardStore.addComment('n-seed-1', 'Er den fortsatt ledig?', 'u-jonas');
   noticeboardStore.addComment('n-seed-1', 'Ja!', 'u-emma', first.id);
   await renderWithProviders(<NoticeboardScreen />);
-  await fireEvent.press((await screen.findAllByLabelText(/Svar på Gis bort: barnesykkel/))[0]);
+  await fireEvent.press(await screen.findByTestId('post-comments-n-seed-1'));
   await screen.findByText('Er den fortsatt ledig?');
 
   await fireEvent.press(screen.getAllByLabelText(/^Svar til /)[1]); // under «Ja!»

@@ -49,7 +49,7 @@ test('«Hos meg også» on a strømbrudd is counted once per person', async () =
   await renderWithProviders(<NoticeboardScreen />);
   await fireEvent.press(await screen.findByLabelText('Hos meg også. 0 naboer har sagt fra'));
   await waitFor(() => expect(community.metoo[post.id]).toEqual(['u-mb']));
-  expect(await screen.findByText('1 nabo har det samme')).toBeTruthy();
+  expect(await screen.findByText(/^1 har det samme · avsluttes av seg selv etter \d+ timer$/)).toBeTruthy();
 });
 
 test('on «Anbefalinger» the most liked answer comes first', async () => {
@@ -71,7 +71,7 @@ test('only a vert can pin, and a pinned oppslag comes first', async () => {
   community.hosts['nb-sentrum'] = ['u-mb'];
   await apiClient.pinNotice(older.id, true);
   await renderWithProviders(<NoticeboardScreen />);
-  expect(await screen.findByText(/^Festet · /)).toBeTruthy();
+  expect(await screen.findByText('Festet av nabolaget')).toBeTruthy();
   const titles = screen.getAllByTestId(/^notice-n/).map((n) => n.props.testID);
   expect(titles[0]).toBe(`notice-${older.id}`);
 });

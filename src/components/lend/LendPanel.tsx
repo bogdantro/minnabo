@@ -7,15 +7,14 @@ import { busyToday, dateOf } from '@/domain/lend';
 import { shortDate } from '@/lib/datetime';
 import { haptics } from '@/lib/haptics';
 import { safePush } from '@/lib/nav';
-import { Button, StatusTag } from '@/components/ui';
-import { PostBox } from '@/components/noticeboard/NoticePanels';
+import { Button, Pill } from '@/components/ui';
 import { LendItemSheet } from './LendItemSheet';
 
 const label = (day: string) => shortDate(dateOf(day).toISOString());
 
 /**
  * A «Lån ut» oppslag is a thing on Utlån (0107), so the board shows the same loan in one row (2027 `.ot-box`):
- * «Ledig i dag · gratis» (or when it is back), and «Spør om lån» opening the very same popup as on Utlån.
+ * «Ledig i dag · gratis» (or when it is back) and «Spør om lån» (final 2027 `.fe-acts`), opening the very same popup as on Utlån.
  * My own request shows its state; the owner gets «Forespørsler».
  */
 export function LendPanel({ post, meId, mine }: { post: NoticeboardPost; meId: string; mine: boolean }) {
@@ -36,37 +35,40 @@ export function LendPanel({ post, meId, mine }: { post: NoticeboardPost; meId: s
   const asks = () => safePush('/utlan?fane=foresporsler');
 
   return (
-    <PostBox row testID="lend-panel">
-      <View style={styles.flex}>
+    <View testID="lend-panel">
+      <View style={styles.acts}>
         {mineOpen ? (
-          <StatusTag label={nb.lend.status[mineOpen.status]} tone={mineOpen.status === 'ACCEPTED' ? 'ok' : 'warn'} />
+          <Pill label={nb.lend.status[mineOpen.status]} tone={mineOpen.status === 'ACCEPTED' ? 'green' : 'warn'} />
         ) : mine && waiting ? (
-          <StatusTag label={nb.lend.wantCount(waiting)} tone="warn" />
+          <Pill label={nb.lend.wantCount(waiting)} tone="warn" />
         ) : out ? (
-          <StatusTag label={nb.lend.busyUntil(label(out.toDate))} tone="warn" />
+          <Pill label={nb.lend.busyUntil(label(out.toDate))} tone="warn" />
         ) : (
-          <StatusTag label={nb.felles27.lend.freeToday} tone="ok" />
+          <Pill label={nb.xFelles2.board.lendFree} icon="check" tone="green" />
         )}
       </View>
-      {mine || mineOpen ? (
-        <Button label={nb.lend.tabAsks} variant="white" size="sm" block={false} onPress={asks} />
-      ) : !closed ? (
-        <Button
-          label={nb.lend.ask}
-          variant="white"
-          size="sm"
-          block={false}
-          onPress={() => {
-            haptics.light();
-            setOpen(item);
-          }}
-        />
-      ) : null}
+      <View style={styles.acts}>
+        {mine || mineOpen ? (
+          <Button label={nb.lend.tabAsks} variant="outline" size="sm" block={false} onPress={asks} />
+        ) : !closed ? (
+          <Button
+            label={nb.xFelles2.board.lendAsk}
+            size="sm"
+            block={false}
+            onPress={() => {
+              haptics.light();
+              setOpen(item);
+            }}
+            testID="lend-ask"
+          />
+        ) : null}
+      </View>
       <LendItemSheet item={open} onClose={() => setOpen(null)} onOpenItem={setOpen} onSeeRequests={asks} />
-    </PostBox>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  flex: { flex: 1, minWidth: 0 },
+  // `.fe-acts`
+  acts: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 },
 });

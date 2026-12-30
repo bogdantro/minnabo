@@ -40,13 +40,13 @@ test('«Lagre oppslaget» in the ⋯ menu saves an oppslag, and "Svar" adds a pu
   await renderWithProviders(<NoticeboardScreen />);
   await waitFor(() => expect(screen.getByText('Gis bort: barnesykkel 16"')).toBeTruthy());
 
-  await fireEvent.press(screen.getByLabelText('Mer for Gis bort: barnesykkel 16"'));
-  await fireEvent.press(await screen.findByText('Lagre oppslaget'));
+  await fireEvent.press(screen.getByLabelText('Valg for Gis bort: barnesykkel 16"'));
+  await fireEvent.press(await screen.findByText('Lagre'));
   await waitFor(() => expect(noticeboardStore.savedIds()).toHaveLength(1));
-  await fireEvent.press(screen.getByLabelText('Mer for Gis bort: barnesykkel 16"'));
+  await fireEvent.press(screen.getByLabelText('Valg for Gis bort: barnesykkel 16"'));
   expect(await screen.findByText('Fjern fra lagrede')).toBeTruthy();
 
-  await fireEvent.press(screen.getByLabelText('0 svar. Svar på Gis bort: barnesykkel 16"'));
+  await fireEvent.press(screen.getByTestId('post-comments-n-seed-1'));
   expect(await screen.findByText('Bli den første som svarer.')).toBeTruthy();
   await fireEvent.changeText(screen.getByLabelText('Ditt svar'), 'Er den fortsatt ledig?');
   // the send button is the round arrow next to the field
@@ -54,7 +54,8 @@ test('«Lagre oppslaget» in the ⋯ menu saves an oppslag, and "Svar" adds a pu
   expect((await screen.findAllByText('Er den fortsatt ledig?')).length).toBeGreaterThan(0);
   await waitFor(() => expect(noticeboardStore.comments('n-seed-1')).toHaveLength(1));
   // the card now counts it
-  await waitFor(() => expect(screen.getByLabelText('1 svar. Svar på Gis bort: barnesykkel 16"')).toBeTruthy());
+  // «1 kommentar» / «{n} kommentarer» (change log: plurals)
+  await waitFor(() => expect(screen.getByTestId('post-comments-n-seed-1').props.accessibilityLabel).toBe('1 kommentar'));
 });
 
 test('the owner can edit an oppslag and mark it as done', async () => {
@@ -62,13 +63,13 @@ test('the owner can edit an oppslag and mark it as done', async () => {
   await renderWithProviders(<NoticeboardScreen />);
   await waitFor(() => expect(screen.getByText('Gis bort: bokhylle')).toBeTruthy());
 
-  await fireEvent.press(screen.getByLabelText('Mer for Gis bort: bokhylle'));
+  await fireEvent.press(screen.getByLabelText('Valg for Gis bort: bokhylle'));
   await fireEvent.press(await screen.findByText('Rediger'));
   await fireEvent.changeText(await screen.findByLabelText('Tittel'), 'Gis bort: hvit bokhylle');
   await fireEvent.press(screen.getByText('Lagre endringer'));
   await waitFor(() => expect(noticeboardStore.get(mine.id)?.title).toBe('Gis bort: hvit bokhylle'));
 
-  await fireEvent.press(await screen.findByLabelText('Mer for Gis bort: hvit bokhylle'));
+  await fireEvent.press(await screen.findByLabelText('Valg for Gis bort: hvit bokhylle'));
   await fireEvent.press(await screen.findByText('Marker som avsluttet'));
   await waitFor(() => expect(noticeboardStore.get(mine.id)?.doneAt).toBeTruthy());
   expect(await screen.findByText(/· avsluttet/)).toBeTruthy();
@@ -103,42 +104,95 @@ test('a poll needs two choices, and is stored with the oppslag', async () => {
 
 test('a heart counts at once and can be taken back', async () => {
   await renderWithProviders(<NoticeboardScreen />);
-  await fireEvent.press(await screen.findByLabelText('Lik Gis bort: barnesykkel 16", 0 liker'));
-  expect(await screen.findByLabelText('Lik Gis bort: barnesykkel 16", 1 liker')).toBeTruthy();
-  await fireEvent.press(screen.getByLabelText('Lik Gis bort: barnesykkel 16", 1 liker'));
-  expect(await screen.findByLabelText('Lik Gis bort: barnesykkel 16", 0 liker')).toBeTruthy();
+  const heart = await screen.findByTestId('post-like-n-seed-1');
+  expect(heart.props.accessibilityLabel).toBe('Liker');
+  await fireEvent.press(heart);
+  await waitFor(() => expect(screen.getByTestId('post-like-n-seed-1').props.accessibilityLabel).toBe('Fjern liker'));
+  await fireEvent.press(screen.getByTestId('post-like-n-seed-1'));
+  await waitFor(() => expect(screen.getByTestId('post-like-n-seed-1').props.accessibilityLabel).toBe('Liker'));
 });
 
-test('the board shows four oppslag, then «Vis N til» shows the rest', async () => {
+test('the board shows five oppslag, then «Vis N til» shows the rest and «Vis færre» folds them again', async () => {
   for (let i = 0; i < 6; i++) {
     noticeboardStore.create({ kind: 'GENERAL', title: `Oppslag nummer ${i}`, body: 'Bare et lite oppslag til naboene.', place: 'Lillehammer', municipality: 'Lillehammer' });
   }
   await renderWithProviders(<NoticeboardScreen />);
   await screen.findByText('Oppslag nummer 5');
-  expect(screen.getAllByTestId(/^notice-/)).toHaveLength(4);
+  expect(screen.getAllByTestId(/^notice-/)).toHaveLength(5);
   const more = screen.getByText(/^Vis \d+ til$/);
   await fireEvent.press(more);
   await waitFor(() => expect(screen.queryByText(/^Vis \d+ til$/)).toBeNull());
-  expect(screen.getAllByTestId(/^notice-/).length).toBeGreaterThan(4);
+  expect(screen.getAllByTestId(/^notice-/).length).toBeGreaterThan(5);
+  await fireEvent.press(screen.getByText('Vis færre'));
+  await waitFor(() => expect(screen.getAllByTestId(/^notice-/)).toHaveLength(5));
 });
 
 test('«Fjern oppslaget» asks first, and says the answers go too', async () => {
   const confirmSpy = jest.spyOn(jest.requireActual('@/lib/confirm'), 'confirm').mockResolvedValue(true);
   const mine = noticeboardStore.create({ kind: 'GIVEAWAY', title: 'Gis bort: stol', body: 'En stol, hentes i dag.', place: 'Lillehammer', municipality: 'Lillehammer' });
   await renderWithProviders(<NoticeboardScreen />);
-  await fireEvent.press(await screen.findByLabelText('Mer for Gis bort: stol'));
+  await fireEvent.press(await screen.findByLabelText('Valg for Gis bort: stol'));
   await fireEvent.press(await screen.findByText('Fjern oppslaget'));
   expect(confirmSpy).toHaveBeenCalledWith(expect.objectContaining({ title: 'Fjerne oppslaget?', message: 'Det forsvinner fra tavla, og svarene slettes.' }));
   await waitFor(() => expect(noticeboardStore.get(mine.id)).toBeFalsy());
   confirmSpy.mockRestore();
 });
 
-test('the ⋯ menu holds «Vis på kart», which opens the map of oppslag', async () => {
+test('«Vis oppslag fra» holds «Vis på kart», which opens the map of oppslag', async () => {
   const nav = jest.requireActual('@/lib/nav');
   const push = jest.spyOn(nav, 'safePush').mockImplementation(() => undefined);
   await renderWithProviders(<NoticeboardScreen />);
-  await fireEvent.press(await screen.findByLabelText('Mer i nabolaget og filter'));
+  await fireEvent.press(await screen.findByTestId('tavle-scope'));
   await fireEvent.press(await screen.findByText('Vis på kart'));
   expect(push).toHaveBeenCalledWith('/kart?mode=notice');
   push.mockRestore();
+});
+
+// ------------------------------------------------------------
+// Final 2027 (Ny-Oppslagstavle)
+// ------------------------------------------------------------
+test('⋯ «Lagre» says «Lagret» with «Se lagrede», and «Fjern fra lagrede» says «Fjernet fra lagrede»', async () => {
+  const { toast } = jest.requireActual('@/lib/toast');
+  const spy = jest.spyOn(toast, 'success');
+  await renderWithProviders(<NoticeboardScreen />);
+  await fireEvent.press(await screen.findByLabelText('Valg for Gis bort: barnesykkel 16"'));
+  await fireEvent.press(await screen.findByText('Lagre'));
+  await waitFor(() => expect(spy).toHaveBeenCalledWith('Lagret', expect.objectContaining({ action: expect.objectContaining({ label: 'Se lagrede' }) })));
+  await fireEvent.press(screen.getByLabelText('Valg for Gis bort: barnesykkel 16"'));
+  await fireEvent.press(await screen.findByText('Fjern fra lagrede'));
+  await waitFor(() => expect(spy).toHaveBeenCalledWith('Fjernet fra lagrede', expect.anything()));
+  spy.mockRestore();
+});
+
+test('«Skjul dette oppslaget» hides it at once, and «Angre» in the toast brings it back', async () => {
+  const { toast } = jest.requireActual('@/lib/toast');
+  const spy = jest.spyOn(toast, 'success');
+  await renderWithProviders(<NoticeboardScreen />);
+  await fireEvent.press(await screen.findByLabelText('Valg for Gis bort: barnesykkel 16"'));
+  await fireEvent.press(await screen.findByText('Skjul dette oppslaget'));
+  await waitFor(() => expect(screen.queryByText('Gis bort: barnesykkel 16"')).toBeNull());
+  const call = spy.mock.calls.find((c) => c[0] === 'Oppslaget er skjult') as [string, { action?: { label: string; onPress: () => void } }] | undefined;
+  expect(call?.[1]?.action?.label).toBe('Angre');
+  await waitFor(() => call?.[1]?.action?.onPress());
+  expect(await screen.findByText('Gis bort: barnesykkel 16"')).toBeTruthy();
+  spy.mockRestore();
+});
+
+test('the screen title is the only level-1 header; card titles are level-2 headings', async () => {
+  await renderWithProviders(<NoticeboardScreen />);
+  await screen.findByText('Gis bort: barnesykkel 16"');
+  const headers = screen.getAllByRole('header');
+  const level1 = headers.filter((h) => h.props['aria-level'] !== 2);
+  expect(level1).toHaveLength(1);
+  expect(level1[0].props.children).toBe('Oppslagstavla');
+  expect(screen.getByText('Gis bort: barnesykkel 16"').props['aria-level']).toBe(2);
+});
+
+test('an empty kind says «Ingen oppslag i {type} ennå» with «Nytt oppslag»', async () => {
+  noticeboardStore._reset();
+  await renderWithProviders(<NoticeboardScreen />);
+  await screen.findByText('Gis bort: barnesykkel 16"');
+  await fireEvent.press(screen.getByRole('radio', { name: 'Arrangement' }));
+  expect(await screen.findByText('Ingen oppslag i arrangement ennå')).toBeTruthy();
+  expect(screen.getByText('Bli den første som legger ut noe her.')).toBeTruthy();
 });

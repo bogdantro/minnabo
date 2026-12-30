@@ -868,6 +868,7 @@ export const shadow = {
   knob: sh('0 1px 3px rgba(0,0,0,.18)'),
   thumb: sh('0 3px 10px rgba(10,23,64,.25)'),
   focus: sh('inset 0 0 0 1.5px #0A1740'),
+  ringPoll: sh('inset 0 0 0 1.5px #DCDDE3'), // Oppslagstavla poll option before voting (`.ot-po`)
   error: sh('inset 0 0 0 1.5px #C8302A'),
   selected: sh('0 0 0 3px rgba(10,23,64,.08)'),
   offerAccepted: sh('0 0 0 4px rgba(43,143,78,.12), 0 2px 6px rgba(10,23,64,.05), 0 16px 36px -14px rgba(10,23,64,.22)'),

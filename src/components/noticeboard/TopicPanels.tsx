@@ -16,9 +16,9 @@ import { serverMessage } from '@/lib/errors';
 import { toast } from '@/lib/toast';
 import { haptics } from '@/lib/haptics';
 import { safePush } from '@/lib/nav';
-import { colors, fonts, radius, shadow, text } from '@/theme/theme';
+import { colors, fonts, radius, text } from '@/theme/theme';
 import { Image } from '@/components/ui/Image';
-import { Button, Icon, IconButton, Input, Note, PaymentNote, TextLink } from '@/components/ui';
+import { Button, Chip, Icon, IconButton, Input, Note, PaymentNote, TextLink } from '@/components/ui';
 
 const LABEL_MAX = 60;
 const NEED_MAX = 50;
@@ -29,6 +29,8 @@ const hoursLeft = (iso: string, now: number) => Math.max(1, Math.ceil((Date.pars
 export function TopicPanel({ post, mine, now, onSeen }: { post: NoticeboardPost; mine: boolean; now: number; onSeen: () => void }) {
   if (!post.topic || post.doneAt) return null;
   const t = nb.felles.topics;
+  // a strømbrudd has its own yellow line with the count and when it closes (final 2027 `.ot-alert`)
+  if (post.topic === 'OUTAGE') return <Metoo post={post} />;
   return (
     <View style={styles.box}>
       {post.expiresAt ? (
@@ -37,7 +39,6 @@ export function TopicPanel({ post, mine, now, onSeen }: { post: NoticeboardPost;
           <Text style={text.meta}>{t.expiresIn(hoursLeft(post.expiresAt, now))}</Text>
         </View>
       ) : null}
-      {post.topic === 'OUTAGE' ? <Metoo post={post} /> : null}
       {post.topic === 'PET' ? (
         mine ? (
           <View style={styles.row}>
@@ -54,28 +55,36 @@ export function TopicPanel({ post, mine, now, onSeen }: { post: NoticeboardPost;
   );
 }
 
+/** The whole life of a strømbrudd oppslag in hours («avsluttes av seg selv etter 24 timer»). */
+const lifeHours = (post: NoticeboardPost) => (post.expiresAt ? Math.max(1, Math.round((Date.parse(post.expiresAt) - Date.parse(post.createdAt)) / 3_600_000)) : 24);
+
 function Metoo({ post }: { post: NoticeboardPost }) {
   const state = useNoticeMetoo(post.id).data;
   const set = useSetMetoo(post.id);
   const on = !!state?.mine;
   const n = state?.count ?? 0;
+  const b = nb.xFelles2.board;
   return (
-    <View style={styles.row}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityState={{ selected: on }}
-        accessibilityLabel={nb.felles.topics.metooA11y(n)}
-        onPress={() => {
-          haptics.light();
-          set.mutate(!on, { onError: (e) => toast.error(serverMessage(e, nb.toast.genericError)) });
-        }}
-        style={[styles.metoo, on ? styles.metooOn : shadow.inputLine]}
-      >
-        <Icon name={on ? 'check' : 'zap'} size={18} color={on ? colors.white : colors.ink} />
-        <Text style={[styles.metooText, on && styles.white]}>{on ? nb.felles.topics.metooOn : nb.felles.topics.metoo}</Text>
-      </Pressable>
-      {n ? <Text style={[text.meta, styles.flex]}>{nb.felles.topics.metooCount(n)}</Text> : null}
-    </View>
+    <>
+      <View style={styles.alert}>
+        <Icon name="zap" size={16} color={colors.feAlertInk} />
+        <Text style={styles.alertText}>{b.alertLine(n, lifeHours(post))}</Text>
+      </View>
+      <View style={styles.acts}>
+        <Chip
+          label={b.alertMetoo}
+          icon="check"
+          selected={on}
+          accessibilityLabel={nb.felles.topics.metooA11y(n)}
+          onPress={() => {
+            haptics.light();
+            set.mutate(!on, { onError: (e) => toast.error(serverMessage(e, nb.toast.genericError)) });
+          }}
+          style={styles.chip}
+          testID={`metoo-${post.id}`}
+        />
+      </View>
+    </>
   );
 }
 
@@ -183,6 +192,8 @@ function BringList({ post, mine, meId }: { post: NoticeboardPost; mine: boolean;
         </View>
       ) : null}
 
+      {/* on the board only once someone has written something: «Legg til» is on the event page (final 2027) */}
+      {bring.length || adding ? (
       <View style={styles.list}>
         <View style={styles.titleRow}>
           <Text style={[styles.listTitle, styles.flex]}>{t.bringTitle}</Text>
@@ -219,6 +230,7 @@ function BringList({ post, mine, meId }: { post: NoticeboardPost; mine: boolean;
           </View>
         ) : null}
       </View>
+      ) : null}
     </>
   );
 }
@@ -289,13 +301,15 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   white: { color: colors.white },
   danger: { color: colors.danger },
-  box: { gap: 8 },
+  box: { gap: 8, marginTop: 12 },
+  // `.ot-alert`
+  alert: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 12, paddingVertical: 10, paddingHorizontal: 12, borderRadius: radius.m, backgroundColor: colors.feAlertBg },
+  alertText: { flex: 1, fontFamily: fonts.bodyMedium, fontSize: 13.5, lineHeight: 17.55, color: colors.feAlertInk },
+  acts: { flexDirection: 'row', gap: 8, marginTop: 12 },
+  chip: { minHeight: 40 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  metoo: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, paddingHorizontal: 16, borderRadius: radius.pill, backgroundColor: colors.white },
-  metooOn: { backgroundColor: colors.ink },
-  metooText: { ...text.buttonSm, color: colors.ink },
   extras: { gap: 10 },
-  list: { gap: 6, padding: 12, borderRadius: radius.tile, backgroundColor: colors.white },
+  list: { gap: 6, marginTop: 12, padding: 12, borderRadius: radius.tile, backgroundColor: colors.warm },
   listTitle: { fontFamily: fonts.bodyBold, fontSize: 14.5, color: colors.ink },
   item: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44 },
   itemLabel: { fontFamily: fonts.bodySemi, fontSize: 14, color: colors.ink },

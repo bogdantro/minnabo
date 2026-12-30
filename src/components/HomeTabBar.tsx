@@ -16,9 +16,10 @@ const ROUTES: Record<NavTarget, '/' | '/fellesskap' | '/innboks' | '/meg'> = {
 /**
  * The tab bar on screens opened from Hjem (Alle oppdrag, Kart, Varsler, Forslag til deg): the boards draw it with
  * Hjem active (`<!--@TAB:hjem-->`). These are stack screens, so a tab goes back down to the tabs instead of
- * stacking a second copy; toasts on these screens sit above the bar like on the tabs.
+ * stacking a second copy; toasts on these screens sit above the bar like on the tabs. The Fellesskap sub-pages
+ * (Oppslagstavla, Utlån, Nabolag …) use it with `active="fellesskap"` (`<!--@TAB:felles-->`).
  */
-export function HomeTabBar() {
+export function HomeTabBar({ active = 'oppdrag' }: { active?: NavTarget }) {
   useToastOffset(sizes.navHeight + ABOVE_TAB_BAR);
-  return <BottomNav active="oppdrag" tips={false} onLeggUt={() => router.push('/legg-ut')} onNavigate={(t) => router.dismissTo(ROUTES[t])} />;
+  return <BottomNav active={active} tips={false} onLeggUt={() => router.push('/legg-ut')} onNavigate={(t) => router.dismissTo(ROUTES[t])} />;
 }

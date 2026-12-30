@@ -14,6 +14,7 @@ import lu27 from './nb27LeggUt';
 import felles27 from './nb27Felles';
 import ui from './nbXUi';
 import xFelles from './nbXFelles';
+import xFelles2 from './nbXFelles2';
 import xStart from './nbXStart';
 import xo from './nbXOppdrag';
 import main from './nbXMain';
@@ -3686,6 +3687,7 @@ const nb = {
   ui,
   // Final 2027 Fellesskap tab and Arrangement (group G4)
   xFelles,
+  xFelles2,
   // Final 2027 Kom i gang (Start, Logg inn, Oppsett, Suspendert)
   xStart,
   xo,
