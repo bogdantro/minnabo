@@ -1,80 +1,97 @@
+/**
+ * Rediger profil → Portefølje (design/final-2027/source/Ny-RedigerProfil.html `.rp-pf`, `.rp-ba`): two cards a row,
+ * each a «Før» and «Etter» photo side by side with what was done under them, a ✕ to remove, and a warm «Legg til»
+ * tile that opens «Legg til i porteføljen». Saved right away (not with the page's «Lagre»), as before; removing
+ * acts at once with «Angre» in the toast.
+ */
 import { useState } from 'react';
-import { serverMessage } from '@/lib/errors';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Image } from '@/components/ui/Image';
 import nb from '@/i18n/nb';
+import type { PortfolioItem } from '@/domain/types';
 import { useAddPortfolioItem, usePortfolio, useRemovePortfolioItem } from '@/api/queries';
-import { confirm } from '@/lib/confirm';
+import { serverMessage } from '@/lib/errors';
 import { haptics } from '@/lib/haptics';
 import { toast } from '@/lib/toast';
 import { pickAndUpload } from '@/lib/uploads';
-import { colors, fonts, radius, text } from '@/theme/theme';
-import { Button, ErrorText, Field, Icon, Input, PressableScale, ScaleIn, Sheet, Spinner } from '@/components/ui';
+import { colors, hitSlopFor, radius, shadow, sizes, text } from '@/theme/theme';
+import { Button, Field, Icon, Input, PressableScale, ScaleIn, Sheet, Spinner } from '@/components/ui';
 
 export const PORTFOLIO_MAX = 9;
-const t = nb.editProfile;
+const t = nb.xMeg.edit;
+/** «Hva gjorde du?» – at least this many letters (design `pt.trim().length < 3`), at most 40. */
+const TITLE_MIN = 3;
+const TITLE_MAX = 40;
+const PLACE_MAX = 40;
+const CAPTION_MAX = 240;
+/** The ✕ on a card is 28 pt; it reaches 44 with an invisible hit area. */
+const REMOVE_SIZE = 28;
 
 type Shot = { path: string; uri: string };
 
-/**
- * Rediger profil → Portefølje (design/screens/RedigerProfil.dc.html): labelled tiles
- * + "Legg til". Each tile is one job with an "etter" photo and, when there is one,
- * a "før" photo – what Profil shows as before / after. Saved right away.
- */
-/** `showCount`: off when the host shows «4 av 9» itself (Rediger profil 2027 puts it in the sheet's title row). */
-export function PortfolioManager({ userId, showCount = true }: { userId: string; showCount?: boolean }) {
+export function PortfolioManager({ userId, toastBottom }: { userId: string; toastBottom?: number }) {
   const { data } = usePortfolio(userId || undefined);
   const add = useAddPortfolioItem();
   const remove = useRemovePortfolioItem();
   const items = data ?? [];
   const [open, setOpen] = useState(false);
 
-  const del = async (id: string, title: string) => {
-    const ok = await confirm({ title: t.portRemoveConfirm(title), destructive: true, confirmLabel: t.portRemove });
-    if (!ok) return;
+  const del = (item: PortfolioItem) => {
     haptics.light();
-    remove.mutate(id, {
-      onSuccess: () => toast.success(t.portRemoved, { icon: 'trash', bottom: 150 }),
-      onError: () => toast.error(nb.toast.genericError, { bottom: 150 }),
+    remove.mutate(item.id, {
+      onSuccess: () =>
+        toast.success(t.pfRemoved, {
+          icon: 'trash',
+          bottom: toastBottom,
+          // the photos are still stored, so «Angre» puts the same job back
+          action: {
+            label: nb.xMeg.mine.undo,
+            onPress: () => add.mutate({ title: item.title, afterPath: item.afterUrl, beforePath: item.beforeUrl, place: item.place, caption: item.caption }),
+          },
+        }),
+      onError: () => toast.error(nb.toast.genericError, { bottom: toastBottom }),
     });
   };
 
-  const tiles: ({ kind: 'item'; i: number } | { kind: 'add' })[] = [
-    ...items.map((_, i) => ({ kind: 'item' as const, i })),
-    ...(items.length < PORTFOLIO_MAX ? [{ kind: 'add' as const }] : []),
-  ];
-  const rows = Array.from({ length: Math.ceil(tiles.length / 3) }, (_, r) => tiles.slice(r * 3, r * 3 + 3));
+  // two cards a row (no CSS grid in RN): the add tile takes the next free cell
+  const cells: (PortfolioItem | 'add')[] = [...items, ...(items.length < PORTFOLIO_MAX ? ['add' as const] : [])];
+  const rows = Array.from({ length: Math.ceil(cells.length / 2) }, (_, r) => cells.slice(r * 2, r * 2 + 2));
 
   return (
     <>
-      {showCount ? <Text style={[text.meta, styles.count]}>{t.portCount(items.length, PORTFOLIO_MAX)}</Text> : null}
       <View style={styles.grid}>
         {rows.map((row, r) => (
-          <View key={r} style={styles.gridRow}>
-            {[0, 1, 2].map((c) => {
-              const tile = row[c];
-              if (!tile) return <View key={c} style={styles.cell} />;
-              if (tile.kind === 'add') {
+          <View key={r} style={styles.row}>
+            {[0, 1].map((c) => {
+              const cell = row[c];
+              if (!cell) return <View key={c} style={styles.flex} />;
+              if (cell === 'add') {
                 return (
-                  <PressableScale key="add" accessibilityRole="button" accessibilityLabel={t.portAddAria} onPress={() => setOpen(true)} style={[styles.cell, styles.add]}>
-                    <View style={styles.addIcon}>
-                      <Icon name="plus" size={18} color={colors.ink} />
-                    </View>
-                    <Text style={styles.addText}>{t.portAdd}</Text>
+                  <PressableScale key="add" accessibilityRole="button" accessibilityLabel={t.pfSheet} onPress={() => setOpen(true)} style={[styles.flex, styles.add]}>
+                    <Icon name="plus" size={22} color={colors.ink} />
+                    <Text style={text.rpPfTitle}>{t.pfAdd}</Text>
                   </PressableScale>
                 );
               }
-              const item = items[tile.i];
               return (
-                <ScaleIn key={item.id} style={styles.cell}>
-                  <View style={styles.ptl}>
-                    <Image source={{ uri: item.afterUrl }} style={StyleSheet.absoluteFill} resizeMode="cover" accessibilityIgnoresInvertColors />
-                    <Text style={styles.label} numberOfLines={1}>
-                      {item.title}
+                <ScaleIn key={cell.id} style={styles.flex}>
+                  <View style={[styles.card, shadow.ringIb]}>
+                    <View style={styles.ba}>
+                      {cell.beforeUrl ? <Half uri={cell.beforeUrl} tag={t.before} /> : null}
+                      <Half uri={cell.afterUrl} tag={t.after} />
+                    </View>
+                    <Text style={[text.rpPfTitle, styles.cardTitle]} numberOfLines={2}>
+                      {cell.title}
                     </Text>
                   </View>
-                  <Pressable accessibilityRole="button" accessibilityLabel={t.portRemoveTitle(item.title)} onPress={() => void del(item.id, item.title)} hitSlop={7} style={styles.rm}>
-                    <Icon name="x" size={14} color={colors.white} />
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={t.pfRemoveA11y(cell.title)}
+                    onPress={() => del(cell)}
+                    hitSlop={hitSlopFor(REMOVE_SIZE)}
+                    style={styles.x}
+                  >
+                    <Icon name="x" size={12} color={colors.ink} />
                   </Pressable>
                 </ScaleIn>
               );
@@ -82,7 +99,6 @@ export function PortfolioManager({ userId, showCount = true }: { userId: string;
           </View>
         ))}
       </View>
-      <Text style={text.help}>{t.portHelp}</Text>
 
       <AddSheet
         visible={open}
@@ -94,13 +110,23 @@ export function PortfolioManager({ userId, showCount = true }: { userId: string;
             onSuccess: () => {
               setOpen(false);
               haptics.success();
-              toast.success(t.portAdded, { icon: 'image', bottom: 150 });
+              toast.success(t.pfAdded, { icon: 'image', bottom: toastBottom });
             },
-            onError: (e) => toast.error(serverMessage(e, nb.toast.genericError)),
+            onError: (e) => toast.error(serverMessage(e, nb.toast.genericError), { bottom: toastBottom }),
           })
         }
       />
     </>
+  );
+}
+
+/** One half of a card: the photo with its «Før» / «Etter» tag. */
+function Half({ uri, tag }: { uri: string; tag: string }) {
+  return (
+    <View style={styles.half}>
+      <Image source={{ uri }} style={StyleSheet.absoluteFill} accessibilityLabel={tag} />
+      <Text style={[text.rpTag, styles.tag]}>{tag}</Text>
+    </View>
   );
 }
 
@@ -123,7 +149,6 @@ function AddSheet({
   const [before, setBefore] = useState<Shot | null>(null);
   const [after, setAfter] = useState<Shot | null>(null);
   const [busy, setBusy] = useState<'before' | 'after' | null>(null);
-  const [tried, setTried] = useState(0);
 
   const pick = async (which: 'before' | 'after') => {
     if (busy || !userId) return;
@@ -138,122 +163,101 @@ function AddSheet({
     }
   };
 
-  const titleOk = title.trim().length >= 3;
+  // the design asks for both photos and a short title before «Legg til» wakes up
+  const ready = !!before && !!after && title.trim().length >= TITLE_MIN;
   const save = () => {
-    if (!titleOk || !after) {
-      setTried((n) => n + 1);
-      haptics.warning();
-      return;
-    }
+    if (!ready || !after) return;
     onSave({ title: title.trim(), afterPath: after.path, beforePath: before?.path, place: place.trim() || undefined, caption: caption.trim() || undefined });
     setTitle('');
     setPlace('');
     setCaption('');
     setBefore(null);
     setAfter(null);
-    setTried(0);
   };
 
-  const slot = (which: 'before' | 'after', shot: Shot | null, label: string, hint: string) => (
+  const slot = (which: 'before' | 'after', shot: Shot | null) => (
     <PressableScale
       accessibilityRole="button"
-      accessibilityLabel={shot ? t.portChange(label) : t.portPick(label)}
+      accessibilityLabel={which === 'before' ? t.pfPickBefore : t.pfPickAfter}
       onPress={() => void pick(which)}
-      style={[styles.slot, tried > 0 && which === 'after' && !after && styles.slotErr]}
+      style={styles.pick}
     >
-      {shot ? <Image source={{ uri: shot.uri }} style={StyleSheet.absoluteFill} resizeMode="cover" accessibilityIgnoresInvertColors /> : null}
-      {busy === which ? <Spinner size={18} color={colors.ink} /> : !shot ? <Icon name="image" size={22} color={colors.ink2} /> : null}
-      <View style={[styles.slotLab, shot && styles.slotLabOn]}>
-        <Text style={[styles.slotLabText, shot && { color: colors.white }]}>{label}</Text>
-      </View>
-      {!shot ? <Text style={styles.slotHint}>{hint}</Text> : null}
+      {shot ? <Image source={{ uri: shot.uri }} style={StyleSheet.absoluteFill} /> : null}
+      {busy === which ? <Spinner size={18} color={colors.ink} /> : !shot ? <Icon name="camera" size={20} color={colors.ink} /> : null}
+      {shot ? (
+        <Text style={[text.rpTag, styles.pickTag]}>{which === 'before' ? t.before : t.after}</Text>
+      ) : (
+        <Text style={text.rpPfTitle}>{which === 'before' ? t.pfPickBefore : t.pfPickAfter}</Text>
+      )}
     </PressableScale>
   );
 
   return (
-    <Sheet visible={visible} onClose={onClose} title={t.portSheetTitle} titleSize="h2" scroll>
-      <View style={styles.slots}>
-        {slot('before', before, nb.profile.before, t.optional)}
-        {slot('after', after, nb.profile.after, t.portRequired)}
+    <Sheet visible={visible} onClose={onClose} title={t.pfSheet} scroll>
+      <View style={styles.picks}>
+        {slot('before', before)}
+        {slot('after', after)}
       </View>
-      {tried > 0 && !after ? <ErrorText shakeKey={tried}>{t.portAfterErr}</ErrorText> : null}
-      <Field label={t.portTitle} style={styles.mt16}>
-        <Input value={title} onChangeText={(v) => setTitle(v.slice(0, 40))} placeholder={t.portTitlePh} error={tried > 0 && !titleOk} accessibilityLabel={t.portTitle} />
-        {tried > 0 && !titleOk ? <ErrorText shakeKey={tried}>{t.portTitleErr}</ErrorText> : null}
+      <Field label={t.pfTitle} style={styles.mt16}>
+        <Input value={title} onChangeText={setTitle} maxLength={TITLE_MAX} placeholder={t.pfTitlePh} accessibilityLabel={t.pfTitle} />
       </Field>
-      <Field label={t.portPlace} hint={t.optional} style={styles.mt16}>
-        <Input value={place} onChangeText={(v) => setPlace(v.slice(0, 40))} placeholder={t.portPlacePh} accessibilityLabel={t.portPlace} />
+      {/* kept from before the final design: where and a few words, shown on Profil (docs/LEFT_OUT.md) */}
+      <Field label={t.pfPlace} hint={t.optional} style={styles.mt16}>
+        <Input value={place} onChangeText={setPlace} maxLength={PLACE_MAX} placeholder={t.pfPlacePh} accessibilityLabel={t.pfPlace} />
       </Field>
-      <Field label={t.portCaption} hint={t.optional} style={styles.mt16}>
-        <Input value={caption} onChangeText={(v) => setCaption(v.slice(0, 240))} placeholder={t.portCaptionPh} multiline style={styles.caption} accessibilityLabel={t.portCaption} />
+      <Field label={t.pfCaption} hint={t.optional} style={styles.mt16}>
+        <Input value={caption} onChangeText={setCaption} maxLength={CAPTION_MAX} placeholder={t.pfCaptionPh} multiline accessibilityLabel={t.pfCaption} />
       </Field>
-      <Button label={t.portSave} icon="plus" size="lg" loading={saving} disabled={!!busy} onPress={save} style={styles.mt18} />
+      <Button label={t.pfAdd} loading={saving} disabled={!ready || !!busy} onPress={save} style={styles.mt16} />
     </Sheet>
   );
 }
 
 const styles = StyleSheet.create({
-  count: { position: 'absolute', right: 0, top: 6 },
-  grid: { gap: 12 },
-  gridRow: { flexDirection: 'row', gap: 12 },
-  cell: { flex: 1, aspectRatio: 1 },
-  ptl: { flex: 1, borderRadius: radius.tile, overflow: 'hidden', backgroundColor: colors.track, justifyContent: 'flex-end' },
-  label: {
-    alignSelf: 'flex-start',
-    margin: 6,
-    paddingHorizontal: 7,
-    height: 20,
-    lineHeight: 20,
-    borderRadius: radius.pill,
-    overflow: 'hidden',
-    backgroundColor: colors.scrim,
-    color: colors.white,
-    fontFamily: fonts.bodyBold,
-    fontSize: 10,
-  },
-  rm: {
-    position: 'absolute',
-    top: -6,
-    right: -6,
-    width: 30,
-    height: 30,
-    borderRadius: 15,
-    backgroundColor: colors.ink,
-    borderWidth: 2,
-    borderColor: colors.white,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  add: {
-    borderRadius: radius.tile,
-    borderWidth: 1.5,
-    borderStyle: 'dashed',
-    borderColor: colors.dashed,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-  },
-  addIcon: { width: 34, height: 34, borderRadius: 17, backgroundColor: colors.limeTint, alignItems: 'center', justifyContent: 'center' },
-  addText: { fontFamily: fonts.bodySemi, fontSize: 12.5, color: colors.ink2 },
-  slots: { flexDirection: 'row', gap: 12 },
-  slot: {
-    flex: 1,
-    height: 132,
-    borderRadius: radius.tile,
-    borderWidth: 1.5,
-    borderStyle: 'dashed',
-    borderColor: colors.dashed,
-    overflow: 'hidden',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-  },
-  slotErr: { borderColor: colors.danger },
-  slotLab: { position: 'absolute', top: 8, left: 8, height: 20, paddingHorizontal: 8, borderRadius: radius.pill, backgroundColor: colors.neutralPill, justifyContent: 'center' },
-  slotLabOn: { backgroundColor: colors.ink },
-  slotLabText: { fontFamily: fonts.bodyHeavy, fontSize: 10.5, letterSpacing: 0.4, textTransform: 'uppercase', color: colors.ink2 },
-  slotHint: { fontFamily: fonts.bodySemi, fontSize: 12, color: colors.mute },
-  caption: { minHeight: 96 },
+  flex: { flex: 1, minWidth: 0 },
   mt16: { marginTop: 16 },
-  mt18: { marginTop: 18 },
+  grid: { gap: 10 },
+  row: { flexDirection: 'row', gap: 10 },
+  // `.rp-pf .it` – radius 14, 1 px #DCDDE3 ring
+  card: { borderRadius: radius.rpGroup, overflow: 'hidden', backgroundColor: colors.white },
+  ba: { flexDirection: 'row', height: sizes.rpPfPhoto },
+  half: { flex: 1, backgroundColor: colors.warm },
+  tag: { position: 'absolute', left: 5, bottom: 5, height: 18, paddingHorizontal: 6, borderRadius: radius.pill, overflow: 'hidden', backgroundColor: colors.galleryCap },
+  cardTitle: { paddingVertical: 8, paddingHorizontal: 10 },
+  x: {
+    position: 'absolute',
+    right: 6,
+    top: 6,
+    width: REMOVE_SIZE,
+    height: REMOVE_SIZE,
+    borderRadius: REMOVE_SIZE / 2,
+    backgroundColor: colors.onInk86,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  // `.rp-pf .add` – warm, 1.5 px sand ring
+  add: {
+    minHeight: sizes.rpPfAdd,
+    borderRadius: radius.rpGroup,
+    backgroundColor: colors.warm,
+    borderWidth: 1.5,
+    borderColor: colors.sand,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+  },
+  picks: { flexDirection: 'row', gap: 10 },
+  pick: {
+    flex: 1,
+    height: sizes.rpPick,
+    borderRadius: radius.rpGroup,
+    backgroundColor: colors.warm,
+    borderWidth: 1.5,
+    borderColor: colors.sand,
+    overflow: 'hidden',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+  },
+  pickTag: { position: 'absolute', left: 8, bottom: 8, height: 22, lineHeight: 22, paddingHorizontal: 8, borderRadius: radius.pill, overflow: 'hidden', backgroundColor: colors.galleryCap },
 });

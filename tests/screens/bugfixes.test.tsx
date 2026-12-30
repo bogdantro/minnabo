@@ -77,7 +77,7 @@ test('a saved search runs with all its filters', async () => {
     'NEWEST',
   );
   await renderWithProviders(<SavedScreen />);
-  await fireEvent.press(await screen.findByRole('tab', { name: 'Søk' }));
+  await fireEvent.press(await screen.findByRole('tab', { name: /^Søk/ }));
   await settle();
   await fireEvent.press(screen.getByLabelText('Kjør søket plen'));
   const url = (router.push as jest.Mock).mock.calls.at(-1)[0] as string;

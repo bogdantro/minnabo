@@ -34,13 +34,13 @@ import {
   useUpdateProfile,
 } from '@/api/queries';
 import { formatPrice } from '@/domain/price';
+import { activeListingCount, isNewOffer } from '@/domain/myListings';
 import { colors, fonts, meaningIcons, radius, sizes, text } from '@/theme/theme';
 import { Avatar, Button, Dialog, Icon, IconButton, LargeHeader, Pill, Screen, Sheet, Toggle, type IconName } from '@/components/ui';
 import { InviteSheet } from '@/components/oppdrag/HomeSheets';
 
 const t = nb.meg;
 const x = nb.main.meg;
-const ACTIVE = new Set(['PUBLISHED', 'RECEIVING_OFFERS']);
 
 /** «Året ditt» is the finished year from December until the end of January, as in the old Meny. */
 const recapSeason = (d: Date) => d.getMonth() === 11 || d.getMonth() === 0;
@@ -297,8 +297,9 @@ export function MegScreen() {
 
   const go = (route: string) => router.push(route as never);
   // one number per fact: «7 aktive» on the tile, the new tilbud only in the red pill (change log §3)
-  const activeListings = [...myTasks, ...myOffers].filter((l) => ACTIVE.has(l.status)).length;
-  const newOffers = received.filter((p) => p.status === 'SENT').length;
+  // the same selector as the «Aktive» tab and the «N nye tilbud» rows on Mine oppføringer
+  const activeListings = activeListingCount(me.isYouth ? myOffers : [...myTasks, ...myOffers]);
+  const newOffers = received.filter((p) => isNewOffer(p)).length;
   const waitingOffers = sent.filter((p) => p.status === 'SENT').length;
   const next = agreements.find((a) => !a.fullyCompleted && a.scheduledText);
   const savedTotal = savedListings.length + savedNotices.length + savedSearches.length + savedHelpers.length;
