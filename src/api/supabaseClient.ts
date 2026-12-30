@@ -2252,6 +2252,13 @@ export class SupabaseApiClient extends SupabaseOppdrag implements ApiClient {
     return ids;
   }
 
+  async listBlockedSince(): Promise<Record<string, string>> {
+    const me = await myId();
+    const { data, error } = await supabase.from('blocks').select('blocked_profile_id, created_at').eq('by_profile_id', me);
+    if (error) fail(error);
+    return Object.fromEntries((data as { blocked_profile_id: string; created_at: string }[]).map((r) => [r.blocked_profile_id, r.created_at]));
+  }
+
   /** My block list for filtering lists: kept for a minute so every list doesn't fetch it again. */
   private blockedCache: { me: string; ids: string[]; at: number } | null = null;
   private async blockedIds(): Promise<string[]> {

@@ -733,6 +733,8 @@ export interface ApiClient extends OppdragApi {
   submitReport(input: SubmitReportInput): Promise<Report>;
   resolveReport(reportId: string): Promise<Report>;
   listBlockedProfileIds(): Promise<string[]>;
+  /** profile id → when I blocked them (Blokkerte «blokkert 14. des»); the ids themselves come from listBlockedProfileIds. */
+  listBlockedSince(): Promise<Record<string, string>>;
   toggleBlock(profileId: string): Promise<string[]>;
   submitBusinessProfile(input: {
     orgNr: string;

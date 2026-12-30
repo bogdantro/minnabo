@@ -798,6 +798,9 @@ export const text = {
   rpCtxTitle: { fontFamily: fonts.bodySemi, fontSize: 14.5, lineHeight: 18.1, color: colors.ink }, // .rp-ctx b
   rpCtxSub: { fontFamily: fonts.body, fontSize: 13, lineHeight: 16.9, color: colors.mute }, // .rp-ctx small
   luOptSub: { fontFamily: fonts.body, fontSize: 13, lineHeight: 16.9, color: colors.mute }, // .lu-opt small
+  tkName: { fontFamily: fonts.bodySemi, fontSize: 15.5, lineHeight: 18.6, color: colors.ink }, // .tk-c b, .bl-r b
+  tkCount: { fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 13, color: colors.mute }, // .tk-h span
+  blInitials: { fontFamily: fonts.display, fontSize: 14, lineHeight: 17, color: colors.mute }, // .bl-r .xav
 } satisfies Record<string, TextStyle>;
 
 // ---------------------------------------------------------------- layout

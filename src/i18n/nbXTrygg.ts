@@ -136,6 +136,63 @@ const xTrygg = {
     blocked: (name: string) => `${name} er blokkert`,
     done: 'Ferdig',
   },
+
+  // --- Ny-TryggeKontakter ---
+  tk: {
+    title: 'Trygge kontakter',
+    about: 'Om trygge kontakter',
+    aboutBody:
+      'Når du starter Trygg tur, får kontaktene en SMS med hvem du møter og når du regner med å være ferdig. Trykker du ikke «Jeg er trygg» i tide, får de en ny SMS. De trenger ikke appen.',
+    lead: 'De får SMS når du starter Trygg tur.',
+    yours: 'Dine kontakter',
+    count: (n: number) => (n >= 5 ? 'Fullt (5)' : `${n} av inntil 5`),
+    // «Familie · +47 924 11 380»
+    sub: (relation: string | undefined, phone: string) => [relation, phone].filter(Boolean).join(' · '),
+    removeA11y: (name: string) => `Fjerne ${name}`,
+    emptyTitle: 'Ingen trygge kontakter',
+    emptyBody: 'Legg til noen du stoler på før du bruker Trygg tur.',
+    add: 'Legg til kontakt',
+    full: 'Fullt (5)',
+    startTrip: 'Start Trygg tur',
+    private: 'Bare du ser hvem kontaktene dine er.',
+    sheetTitle: 'Ny trygg kontakt',
+    name: 'Navn',
+    namePh: 'F.eks. Kari Holm',
+    phone: 'Mobilnummer',
+    phonePh: '8 siffer',
+    phoneErr: 'Skriv et norsk mobilnummer med 8 siffer.',
+    who: 'Hvem er det?',
+    relations: ['Familie', 'Partner', 'Venn', 'Kollega'],
+    smsNote: 'Vi sender en SMS så de vet at de er lagt til.',
+    sms: 'Hei! Jeg har lagt deg til som trygg kontakt i MinNabo. Du får en SMS når jeg starter «Trygg tur». Du trenger ikke appen.',
+    addBtn: 'Legg til',
+    added: (first: string) => `${first} er lagt til`,
+    removeTitle: (first: string) => `Fjerne ${first}?`,
+    removeBody: 'De får ikke lenger SMS når du starter Trygg tur.',
+    cancel: 'Avbryt',
+    remove: 'Fjern',
+    removed: 'Kontakten er fjernet',
+  },
+
+  // --- Ny-Blokkerte ---
+  bl: {
+    title: 'Blokkerte',
+    lead: 'De kan ikke se deg eller skrive til deg.',
+    // «Gjøvik · blokkert 14. des»
+    sub: (place: string, date: string) => [place, date ? `blokkert ${date}` : ''].filter(Boolean).join(' · '),
+    unblock: 'Opphev',
+    unblockA11y: (name: string) => `Opphev blokkering av ${name}`,
+    emptyTitle: 'Du har ikke blokkert noen',
+    emptyBody: 'Du kan blokkere fra en profil eller en chat.',
+    quiet: 'Vi sier ikke fra når du blokkerer eller opphever.',
+    confirmTitle: (name: string) => `Oppheve blokkering av ${name}?`,
+    // the same line as Profil › «Oppheve blokkeringen?» (G6)
+    confirmBody: (first: string) => `${first} kan se profilen din og skrive til deg igjen.`,
+    cancel: 'Avbryt',
+    confirm: 'Opphev',
+    unblocked: 'Blokkeringen er opphevet',
+    undo: 'Angre',
+  },
 } as const;
 
 export default xTrygg;

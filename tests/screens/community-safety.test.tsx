@@ -63,32 +63,45 @@ test('the blocked list shows blocked users and can unblock them', async () => {
   await renderWithProviders(<BlockedListScreen />);
 
   await waitFor(() => expect(screen.getByText('Emma Larsen')).toBeTruthy());
+  expect(await screen.findByText(/ · blokkert \d+\. /)).toBeTruthy();
   await fireEvent.press(screen.getByLabelText('Opphev blokkering av Emma Larsen'));
+  // asks first, like Profil
+  expect(await screen.findByText('Oppheve blokkering av Emma Larsen?')).toBeTruthy();
+  expect(screen.getByText('Emma kan se profilen din og skrive til deg igjen.')).toBeTruthy();
+  expect(safetyStore.isBlocked('u-emma')).toBe(true);
+  await fireEvent.press(screen.getByRole('button', { name: 'Opphev' }));
 
   await waitFor(() => expect(safetyStore.isBlocked('u-emma')).toBe(false));
   await waitFor(() => expect(screen.getByText('Du har ikke blokkert noen')).toBeTruthy());
 });
 
-test('a trusted contact needs a name and 8 digits, then is listed with its relation', async () => {
+test('a trusted contact needs a name and a Norwegian mobile number, then is listed with its relation', async () => {
   await renderWithProviders(<TrustedContactsScreen />);
-  expect(screen.getByText('Ingen trygge kontakter ennå')).toBeTruthy();
+  expect(screen.getByText('Ingen trygge kontakter')).toBeTruthy();
+  expect(screen.getByText('0 av inntil 5')).toBeTruthy();
 
   await fireEvent.press(screen.getByText('Legg til kontakt'));
-  await fireEvent.changeText(await screen.findByLabelText('Navn'), 'Ola Haugen');
-  await fireEvent.changeText(screen.getByLabelText('Mobilnummer'), '9241');
+  const name = await screen.findByLabelText('Navn');
+  // change log › text fields: name autofill + capitals, phone keypad
+  expect(name.props).toMatchObject({ textContentType: 'name', autoCapitalize: 'words' });
+  expect(screen.getByLabelText('Mobilnummer').props).toMatchObject({ keyboardType: 'phone-pad', textContentType: 'telephoneNumber' });
+  await fireEvent.changeText(name, 'Ola Haugen');
+  await fireEvent.changeText(screen.getByLabelText('Mobilnummer'), '12345678');
   await fireEvent.press(screen.getByRole('button', { name: 'Legg til' }));
-  expect(screen.getByText('Skriv inn 8 siffer')).toBeTruthy();
+  expect(screen.getByText('Skriv et norsk mobilnummer med 8 siffer.')).toBeTruthy();
 
-  await fireEvent.changeText(screen.getByLabelText('Mobilnummer'), '92411380');
-  await fireEvent.press(screen.getByText('Venn'));
+  await fireEvent.changeText(screen.getByLabelText('Mobilnummer'), '924 11 380');
+  await fireEvent.press(screen.getByText('Familie'));
   await fireEvent.press(screen.getByRole('button', { name: 'Legg til' }));
 
   await waitFor(() => expect(trustedContacts.list()).toHaveLength(1));
-  expect(trustedContacts.list()[0]).toMatchObject({ name: 'Ola Haugen', phone: '+47 924 11 380', relation: 'Venn' });
-  expect(await screen.findByText('Venn · +47 924 11 380')).toBeTruthy();
+  expect(trustedContacts.list()[0]).toMatchObject({ name: 'Ola Haugen', phone: '+47 924 11 380', relation: 'Familie' });
+  expect(await screen.findByText('Familie · +47 924 11 380')).toBeTruthy();
+  expect(screen.getByText('1 av inntil 5')).toBeTruthy();
 
-  await fireEvent.press(screen.getByLabelText('Fjern Ola Haugen'));
+  await fireEvent.press(screen.getByLabelText('Fjerne Ola Haugen'));
   expect(await screen.findByText('Fjerne Ola?')).toBeTruthy();
+  expect(screen.getByText('De får ikke lenger SMS når du starter Trygg tur.')).toBeTruthy();
   await fireEvent.press(screen.getByText('Fjern'));
   await waitFor(() => expect(trustedContacts.list()).toHaveLength(0));
 });

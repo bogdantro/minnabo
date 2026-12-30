@@ -1406,6 +1406,7 @@ export function useRemoveSavedSearch() {
 export const safetyKeys = {
   reports: ['reports'] as const,
   blocked: ['blocked'] as const,
+  blockedSince: ['blocked-since'] as const,
 };
 
 // --- reports ---------------------------------------------------------------
@@ -1449,11 +1450,19 @@ export function useBlockedProfileIds() {
   return useQuery({ queryKey: safetyKeys.blocked, queryFn: () => apiClient.listBlockedProfileIds() });
 }
 
+/** When each blocked profile was blocked – only for the date on Blokkerte; counts use useBlockedProfileIds. */
+export function useBlockedSince() {
+  return useQuery({ queryKey: safetyKeys.blockedSince, queryFn: () => apiClient.listBlockedSince() });
+}
+
 export function useToggleBlock() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (profileId: string) => apiClient.toggleBlock(profileId),
-    onSuccess: (ids) => qc.setQueryData(safetyKeys.blocked, ids),
+    onSuccess: (ids) => {
+      qc.setQueryData(safetyKeys.blocked, ids);
+      void qc.invalidateQueries({ queryKey: safetyKeys.blockedSince });
+    },
   });
 }
 
