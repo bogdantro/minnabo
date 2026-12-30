@@ -18,16 +18,16 @@ test('«Rekkevidde» really changes which kommuner the oppdrag come from', async
   await renderWithProviders(<OppdragScreen />);
   await waitFor(() => expect(askedFor(spy)).toEqual(['Lillehammer', 'Øyer', 'Gausdal']));
 
-  // open the location sheet, pick «Nabokommuner», «Vis oppdrag»
-  await fireEvent.press(await screen.findByLabelText(/Bare min kommune/));
-  await fireEvent.press(await screen.findByRole('radio', { name: 'Nabokommuner' }));
-  await fireEvent.press(screen.getByText('Vis oppdrag'));
+  // «Filtre» › Område: pick «Nabokommuner», «Vis N oppdrag»
+  await fireEvent.press(await screen.findByTestId('home-filter'));
+  await fireEvent.press(await screen.findByTestId('filter-reach-1'));
+  await fireEvent.press(screen.getByTestId('filter-apply'));
   await waitFor(() => expect(askedFor(spy)).toEqual(['Lillehammer', 'Øyer', 'Gausdal', 'Ringsaker', 'Gjøvik']));
   expect(locationScope.getReach()).toBe(1);
 
   // and «Innlandet» asks for every kommune in the county
-  await fireEvent.press(await screen.findByLabelText(/Nabokommuner/));
-  await fireEvent.press(await screen.findByRole('radio', { name: 'Innlandet' }));
-  await fireEvent.press(screen.getByText('Vis oppdrag'));
+  await fireEvent.press(await screen.findByTestId('home-filter'));
+  await fireEvent.press(await screen.findByTestId('filter-reach-2'));
+  await fireEvent.press(screen.getByTestId('filter-apply'));
   await waitFor(() => expect(askedFor(spy).length).toBeGreaterThan(20));
 });

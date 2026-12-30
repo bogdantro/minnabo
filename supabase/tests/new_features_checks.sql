@@ -2127,4 +2127,28 @@ begin
   perform as_admin();
 end $$;
 
+-- 0125: Feriemodus with an end date
+do $$
+declare a1 uuid := '00000000-0000-4000-8000-0000000000a1';
+begin
+  perform as_user(a1);
+  update profiles set paused = true, paused_until = now() + interval '14 days' where id = a1;
+  assert (select paused and paused_until is not null from profiles where id = a1), '0125a: I can set my own pause with an end date';
+  update profiles set paused = false where id = a1;
+  assert (select paused_until is null from profiles where id = a1), '0125b: switching the pause off clears the date';
+  begin
+    update profiles set paused = true, paused_until = now() - interval '1 day' where id = a1;
+    assert false, '0125c: an end date in the past is refused';
+  exception when invalid_parameter_value then null;
+  end;
+  assert not has_function_privilege('authenticated', 'lift_expired_holidays()', 'execute'), '0125d: app users can''t run the cron job';
+  perform as_admin();
+  -- a pause that has ended is lifted by the job (the trigger refuses a past date, so set it the way time would)
+  alter table profiles disable trigger profiles_holiday_consistent;
+  update profiles set paused = true, paused_until = now() - interval '1 minute' where id = a1;
+  alter table profiles enable trigger profiles_holiday_consistent;
+  perform lift_expired_holidays();
+  assert (select not paused and paused_until is null from profiles where id = a1), '0125e: the job lifts an ended pause';
+end $$;
+
 \echo ALL CHECKS PASSED

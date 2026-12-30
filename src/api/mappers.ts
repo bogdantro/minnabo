@@ -49,6 +49,7 @@ export type ProfileRow = {
   max_distance_km?: number | null;
   purpose?: string | null;
   paused?: boolean | null;
+  paused_until?: string | null;
   available_for_jobs?: boolean | null;
   highlight_opt_in?: boolean | null;
   available_weekdays?: number[] | null;
@@ -280,6 +281,7 @@ export function toProfile(row: ProfileRow): PublicProfile {
     maxDistanceKm: row.max_distance_km ?? undefined,
     purpose: (row.purpose as PublicProfile['purpose']) ?? undefined,
     paused: row.paused ?? undefined,
+    pausedUntil: row.paused ? (row.paused_until ?? undefined) : undefined,
     availableForJobs: row.available_for_jobs ?? undefined,
     highlightOptIn: row.highlight_opt_in ?? undefined,
     availableWeekdays: row.available_weekdays?.length ? row.available_weekdays : undefined,

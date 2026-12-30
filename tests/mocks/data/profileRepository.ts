@@ -88,12 +88,15 @@ export const profileRepository = {
     municipality?: string;
     avatarPath?: string | null;
     maxDistanceKm?: number;
+    pausedUntil?: string | null;
   }): PublicProfile {
     if (patch.displayName !== undefined) editableProfile.displayName = patch.displayName;
     if (patch.presentation !== undefined) editableProfile.presentation = patch.presentation;
     if (patch.avatarPath !== undefined) editableProfile.avatarUrl = patch.avatarPath ?? undefined;
     if (patch.maxDistanceKm !== undefined) editableProfile.maxDistanceKm = patch.maxDistanceKm;
     if (patch.paused !== undefined) editableProfile.paused = patch.paused;
+    // as the database (0125): no end date without a pause
+    if (patch.pausedUntil !== undefined || patch.paused === false) editableProfile.pausedUntil = patch.paused === false ? undefined : (patch.pausedUntil ?? undefined);
     if (patch.availableForJobs !== undefined) editableProfile.availableForJobs = patch.availableForJobs;
     if (patch.categorySlugs !== undefined) editableProfile.categorySlugs = patch.categorySlugs;
     if (patch.languages !== undefined) editableProfile.languages = patch.languages;

@@ -44,7 +44,7 @@ describe('Innboks', () => {
     await renderWithProviders(<InnboksScreen />);
     await waitFor(() => expect(screen.getByText('Martin Solberg')).toBeTruthy());
     await fireEvent(screen.getByLabelText(/^Martin Solberg, /), 'longPress');
-    await fireEvent.press(await screen.findByText('Fest øverst'));
+    await fireEvent.press(await screen.findByText('Fest'));
     await waitFor(() => expect(inbox.flags['c-martin']?.pinnedAt).toBeTruthy());
   });
 

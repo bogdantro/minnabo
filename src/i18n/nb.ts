@@ -18,6 +18,7 @@ import ui from './nbXUi';
 import xFelles from './nbXFelles';
 import xStart from './nbXStart';
 import xo from './nbXOppdrag';
+import main from './nbXMain';
 
 const nb = {
   app: {
@@ -3737,6 +3738,8 @@ const nb = {
   // Final 2027 Kom i gang (Start, Logg inn, Oppsett, Suspendert)
   xStart,
   xo,
+  // Final 2027 main tabs: Hjem, Meldinger, Meg
+  main,
 } as const;
 
 export default nb;

@@ -76,6 +76,8 @@ export type PublicProfile = {
   purpose?: Purpose;
   /** holiday mode: listings hidden from others, chat auto-replies you're away */
   paused?: boolean;
+  /** ISO – Feriemodus ends then (0125); unset = until the person switches it off */
+  pausedUntil?: string;
   /** set for youth accounts (under 18) – shown as "Ungdomskonto · 16 år" on their offers */
   youthAge?: number;
   /** Meny "Tilgjengelig for småjobber" – off = no match notifications */

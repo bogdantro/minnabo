@@ -7,7 +7,7 @@ import { haptics } from '@/lib/haptics';
 import { safePush } from '@/lib/nav';
 import { reportError } from '@/lib/reporting';
 import { toast } from '@/lib/toast';
-import { chatKeys, useUnreadConversationCount, useUnreadNotificationCount } from '@/api/queries';
+import { chatKeys, useMinNaboUnread, useUnreadConversationCount, useUnreadNotificationCount } from '@/api/queries';
 import { registerForPush } from '@/lib/notifications';
 import nb from '@/i18n/nb';
 
@@ -62,7 +62,9 @@ export function reviewRouteFor(route: string, action: string): string {
 
 /** Keeps the number on the app icon in step with what is unread (pushes set it while the app is closed). */
 function BadgeSync() {
-  const count = useUnreadConversationCount() + useUnreadNotificationCount();
+  // the app icon also counts MinNabo's own thread, which the tab badge leaves out
+  const minnabo = useMinNaboUnread() > 0 ? 1 : 0;
+  const count = useUnreadConversationCount() + minnabo + useUnreadNotificationCount();
   useEffect(() => {
     if (Platform.OS === 'web') return;
     // eslint-disable-next-line @typescript-eslint/no-require-imports
