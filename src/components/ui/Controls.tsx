@@ -30,7 +30,7 @@ export type ToggleProps = {
   testID?: string;
 };
 
-/** `.tgl` (design 2027) – 52×32 switch; knob springs 20 px, track fades grey → ink. */
+/** `.xtgl` (final 2027) – 50×30 switch; knob springs 20 px, track fades #8E93A2 → ink. */
 export function Toggle({ value, onValueChange, accessibilityLabel, disabled, size = 'md', tone = 'ok', decorative = false, testID }: ToggleProps) {
   const sm = size === 'sm';
   const onColor = tone === 'danger' ? colors.danger : colors.toggleOn;
@@ -84,7 +84,7 @@ export type CheckboxProps = {
   accessibilityLabel?: string;
 };
 
-/** `.chk` (design 2027) – 24 square, radius 8; checked = ink with a white tick that pops in. */
+/** `.xchk .b` (final 2027) – 24 square, radius 7, 2 px #8E93A2 ring; checked = ink with a white tick that pops in. */
 export function Checkbox({ checked, onChange, accessibilityLabel }: CheckboxProps) {
   const s = useSharedValue(checked ? 1 : 0);
   useEffect(() => {
@@ -117,7 +117,7 @@ export function Checkbox({ checked, onChange, accessibilityLabel }: CheckboxProp
   );
 }
 
-/** `.rad` – 24 circle; selected = 7 px ink border. Presentational (row owns the press). */
+/** `.xopt .rd` – 22 circle, 2 px #8E93A2 ring; selected = 7 px ink ring. Presentational (row owns the press). */
 export function Radio({ selected }: { selected: boolean }) {
   return <View style={[styles.rad, selected && styles.radOn]} />;
 }
@@ -133,7 +133,7 @@ export type OptionCardProps = {
   testID?: string;
 };
 
-/** `.opt` (design 2027) – selectable row card; selected = 1.5 px ink border. Press 98.5 %. */
+/** `.lu-opt` (final 2027) – selectable row card, radius 16, 1 px #DCDDE3 ring; selected = 2 px ink ring on warm. Press 98.5 %. */
 export function OptionCard({ selected, onPress, children, role = 'radio', accessibilityLabel, style, testID }: OptionCardProps) {
   return (
     <PressableScale
@@ -168,7 +168,7 @@ const styles = StyleSheet.create({
     width: sizes.checkbox,
     height: sizes.checkbox,
     borderRadius: radius.checkbox,
-    borderWidth: 1.5,
+    borderWidth: 2,
     borderColor: colors.control,
     backgroundColor: colors.white,
     alignItems: 'center',
@@ -179,7 +179,7 @@ const styles = StyleSheet.create({
     width: sizes.radio,
     height: sizes.radio,
     borderRadius: sizes.radio / 2,
-    borderWidth: 1.5,
+    borderWidth: 2,
     borderColor: colors.control,
     backgroundColor: colors.white,
   },
@@ -188,13 +188,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 14,
-    paddingVertical: 16,
-    paddingHorizontal: 18,
+    padding: 14,
     borderRadius: radius.option,
     backgroundColor: colors.white,
-    borderWidth: 1,
-    borderColor: colors.line,
+    // inset rings, so selecting never shifts the content
+    ...shadow.ringIb,
   },
-  // 1.5 px on, keeping the outer size by trimming the padding by the extra half pixel
-  optOn: { borderColor: colors.ink, borderWidth: 1.5, paddingVertical: 15.5, paddingHorizontal: 17.5 },
+  optOn: { backgroundColor: colors.warm, ...shadow.ringInk2 },
 });

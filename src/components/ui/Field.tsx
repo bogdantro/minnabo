@@ -28,7 +28,7 @@ export function ErrorText({ children, shakeKey }: { children: string; shakeKey?:
   const anim = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }));
   return (
     <Animated.View style={[styles.err, anim]} accessibilityLiveRegion="polite" accessibilityRole="alert">
-      <Icon name="alert" size={16} color={colors.danger} />
+      <Icon name="alert" size={14} color={colors.danger} />
       <Text style={text.error}>{children}</Text>
     </Animated.View>
   );
@@ -222,13 +222,14 @@ const styles = StyleSheet.create({
   labelRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'baseline', columnGap: 8, rowGap: 2 },
   err: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   inwrap: { position: 'relative', justifyContent: 'center' },
+  // `.xin`: 52 high, radius 12, 1 px #C3C6CF ring, padding 16, Figtree 16
   input: {
-    height: sizes.input,
+    minHeight: sizes.input,
     borderRadius: radius.input,
     backgroundColor: colors.white,
     borderWidth: 1,
-    borderColor: colors.line,
-    paddingHorizontal: 18,
+    borderColor: colors.ringInput,
+    paddingHorizontal: 16,
     fontFamily: fonts.body,
     fontSize: 16,
     color: colors.ink,
@@ -236,20 +237,20 @@ const styles = StyleSheet.create({
   multiline: {
     height: undefined,
     minHeight: sizes.multilineMin,
-    paddingTop: 16,
-    paddingBottom: 16,
-    lineHeight: 24,
+    paddingTop: 14,
+    paddingBottom: 14,
+    lineHeight: 23.2,
     textAlignVertical: 'top',
   },
-  // the border thickens by 0.5px; trimming the padding by the same keeps the text still
-  focus: { borderColor: colors.ink, borderWidth: 1.5, paddingHorizontal: 17.5 },
-  error: { borderColor: colors.danger, borderWidth: 1.5, paddingHorizontal: 17.5 },
+  // `.xin:focus` 2 px ink, `.xin.bad` 1.5 px danger; trimming the padding by the extra width keeps the text still
+  focus: { borderColor: colors.ink, borderWidth: 2, paddingHorizontal: 15 },
+  error: { borderColor: colors.danger, borderWidth: 1.5, paddingHorizontal: 15.5 },
   // the 2027 ring is the border itself (see focus/error); the wrapper keeps no shadow
   ringFocus: {},
   // above the field (it has a white background), like the icon; taps go through to the field
   ownHint: { position: 'absolute', zIndex: 1, fontFamily: fonts.body, fontSize: 16, color: colors.placeholder },
   ringError: {},
-  pre: { position: 'absolute', left: 18, zIndex: 1 },
+  pre: { position: 'absolute', left: 16, zIndex: 1 },
   prefix: { fontFamily: fonts.bodyBold, fontSize: 16, color: colors.mute },
   suffixWrap: { position: 'absolute', top: 0, bottom: 0, right: sizes.amountSuffixRight, justifyContent: 'center' },
   // `.inwrap .suf`

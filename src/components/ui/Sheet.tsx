@@ -11,9 +11,9 @@ import {
   type BottomSheetBackdropProps,
 } from '@gorhom/bottom-sheet';
 import { Easing } from 'react-native-reanimated';
-import { BlurView } from 'expo-blur';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, motion, radius, shadow, sizes, text } from '@/theme/theme';
+import { sheetState } from '@/lib/sheetState';
 import { IconButton } from './IconButton';
 import nb from '@/i18n/nb';
 
@@ -29,7 +29,14 @@ export type SheetProps = {
   scroll?: boolean;
   /** Extra element left of the close button (e.g. "Nullstill"). */
   headerAction?: ReactNode;
-  /** Hide the close button (e.g. a flow that must be finished). */
+  /**
+   * What the sheet is, which decides how it closes (change log › Sheets: how they close):
+   * `info` (default) – information / content sheets: ✕ in the header plus tap outside / drag down;
+   * `menu` – menus (⋯), pickers (Sorter, Kalender) and confirm sheets: no ✕; tap outside, drag down, «Avbryt» or
+   * picking an option closes them.
+   */
+  kind?: 'info' | 'menu';
+  /** Hide the close button (e.g. a flow that must be finished). Same as `kind="menu"` for the ✕. */
   hideClose?: boolean;
   /** Tap on scrim / swipe down closes (default true). */
   dismissible?: boolean;
@@ -46,9 +53,9 @@ export type SheetProps = {
 };
 
 /**
- * `.sheet` (2027) – floating sheet 8 px from the screen edges, radius 32 all round, grabber 36×5,
- * title row (Bricolage 22) with a fill close button, sh-3, 380 ms ease in, max 88 % of the screen.
- * Requires `<BottomSheetModalProvider>` at the app root.
+ * `.xsheet` (final 2027) – bottom sheet flush with the screen edges, radius 26 on the top corners, padding 10 20 34,
+ * grabber 38×5, title row (Bricolage 20) with a flat ✕ for information sheets, max 88 % of the screen,
+ * slides up in 320 ms on the design ease. Requires `<BottomSheetModalProvider>` at the app root.
  */
 export function Sheet({
   visible,
@@ -57,6 +64,7 @@ export function Sheet({
   subtitle,
   scroll = false,
   headerAction,
+  kind = 'info',
   hideClose = false,
   dismissible = true,
   heightRatio,
@@ -107,6 +115,12 @@ export function Sheet({
     }
   }, [visible]);
   useEffect(() => () => clearTimeout(graceTimer.current), []);
+  // tell the toast a sheet is open (it moves to the top while one is)
+  useEffect(() => {
+    if (!visible) return;
+    sheetState.opened();
+    return () => sheetState.closed();
+  }, [visible]);
   // the fresh modal opens if the sheet is wanted
   useEffect(() => {
     if (epoch && wanted.current) {
@@ -139,10 +153,7 @@ export function Sheet({
         opacity={1}
         pressBehavior={dismissible ? 'close' : 'none'}
         style={[props.style, styles.scrim]}
-      >
-        {/* .scrim has backdrop-filter: blur(2px) */}
-        <BlurView intensity={6} tint="dark" style={StyleSheet.absoluteFill} />
-      </BottomSheetBackdrop>
+      />
     ),
     [dismissible],
   );
@@ -151,10 +162,10 @@ export function Sheet({
   const renderFooter = useCallback(
     (props: BottomSheetFooterProps) => (
       <BottomSheetFooter {...props}>
-        <View style={[styles.footer, { paddingBottom: 18 }]}>{footer}</View>
+        <View style={[styles.footer, { paddingBottom: 18 + insets.bottom }]}>{footer}</View>
       </BottomSheetFooter>
     ),
-    [footer],
+    [footer, insets.bottom],
   );
 
   return (
@@ -169,16 +180,13 @@ export function Sheet({
       topInset={insets.top}
       snapPoints={heightRatio ? [Math.min(height * heightRatio, height - insets.top - 8)] : undefined}
       maxDynamicContentSize={Math.min(height * 0.88, height - insets.top - 8)}
-      // floats above the bottom edge (and the home indicator) like the design's `.sheet`
-      detached
-      bottomInset={SHEET_GAP + insets.bottom}
       enablePanDownToClose={dismissible}
       backdropComponent={renderBackdrop}
       footerComponent={footer ? renderFooter : undefined}
       animationConfigs={animationConfigs}
       handleComponent={Grabber}
       backgroundStyle={[styles.bg, tone === 'page' && styles.bgPage]}
-      style={[shadow.sheet, styles.float]}
+      style={shadow.sheet}
       keyboardBehavior="interactive"
       keyboardBlurBehavior="restore"
       android_keyboardInputMode="adjustResize"
@@ -189,26 +197,26 @@ export function Sheet({
         style={[styles.body, padding != null && { paddingHorizontal: padding }]}
         // with a pinned footer the last lines must scroll clear of it
         // the sheet already floats above the home indicator, so no safe-area padding here
-        contentContainerStyle={scroll ? { paddingBottom: footer ? FOOTER_SPACE : 26 } : undefined}
+        contentContainerStyle={scroll ? { paddingBottom: (footer ? FOOTER_SPACE : SHEET_BOTTOM) + insets.bottom } : undefined}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
         {title ? (
           <View style={styles.head}>
             <View style={styles.titles}>
-              <Text style={text.sheetTitle} accessibilityRole="header">
+              <Text style={text.sheetTitle} accessibilityRole="header" textBreakStrategy="balanced">
                 {title}
               </Text>
               {subtitle ? <Text style={[text.meta, styles.sub]}>{subtitle}</Text> : null}
             </View>
             {headerAction}
-            {!hideClose ? (
-              <IconButton icon="x" variant="fill" iconSize={20} accessibilityLabel={nb.common.close} onPress={() => ref.current?.dismiss()} />
+            {kind === 'info' && !hideClose ? (
+              <IconButton icon="x" variant="flat" accessibilityLabel={nb.common.close} onPress={() => ref.current?.dismiss()} testID="sheet-close" />
             ) : null}
           </View>
         ) : null}
         {children}
-        {!scroll ? <View style={{ height: footer ? FOOTER_SPACE : 26 }} /> : null}
+        {!scroll ? <View style={{ height: (footer ? FOOTER_SPACE : SHEET_BOTTOM) + insets.bottom }} /> : null}
       </Body>
     </BottomSheetModal>
   );
@@ -225,28 +233,26 @@ function Grabber() {
 /** Extra time after the slide-down before a close the library never reported is treated as done. */
 const CLOSE_GRACE_MS = 400;
 
-/** Gap between the floating sheet and the screen edges (`.sheet` left/right/bottom 8px). */
-const SHEET_GAP = 8;
+/** `.xsheet` bottom padding (34) above the home indicator area. */
+const SHEET_BOTTOM = 34;
 
 /** Room left under the content for a pinned footer (a 52 px field or button plus its padding). */
 const FOOTER_SPACE = 96;
 
 const styles = StyleSheet.create({
-  float: { marginHorizontal: SHEET_GAP },
   footer: {
     paddingHorizontal: 20,
     paddingTop: 10,
     backgroundColor: colors.surface,
     borderTopWidth: 1,
-    borderTopColor: colors.line2,
-    borderBottomLeftRadius: radius.sheet,
-    borderBottomRightRadius: radius.sheet,
+    borderTopColor: colors.line,
   },
   scrim: { backgroundColor: colors.scrim },
   bgPage: { backgroundColor: colors.bg },
-  bg: { backgroundColor: colors.surface, borderRadius: radius.sheet },
+  bg: { backgroundColor: colors.surface, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, borderBottomLeftRadius: 0, borderBottomRightRadius: 0 },
   body: { paddingHorizontal: 20 },
-  grabWrap: { paddingTop: 14, paddingBottom: 14, alignItems: 'center' },
+  // `.xsheet` padding-top 10 + `.gr` margin-bottom 14
+  grabWrap: { paddingTop: 10, paddingBottom: 14, alignItems: 'center' },
   grab: {
     width: sizes.grabberW,
     height: sizes.grabberH,
@@ -257,8 +263,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: 12,
-    marginBottom: 16,
+    gap: 10,
+    marginBottom: 6,
+    minHeight: sizes.iconButton,
   },
   titles: { flex: 1 },
   sub: { marginTop: 4 },

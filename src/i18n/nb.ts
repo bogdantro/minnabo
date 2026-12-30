@@ -14,6 +14,7 @@ import meld27 from './nb27Meldinger';
 import meg27 from './nb27Meg';
 import lu27 from './nb27LeggUt';
 import felles27 from './nb27Felles';
+import ui from './nbXUi';
 
 const nb = {
   app: {
@@ -3998,6 +3999,8 @@ const nb = {
   lu27,
   // Fellesskap 2027 (Fellesskap, Partnere, Oppslagstavle, Utlån, Søk i Fellesskap, Nabolaget)
   felles27,
+  // Final 2027 shared UI kit (Komponenter, Tilstander)
+  ui,
 } as const;
 
 export default nb;

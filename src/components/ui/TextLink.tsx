@@ -12,7 +12,7 @@ export type TextLinkProps = {
   style?: StyleProp<ViewStyle>;
 };
 
-/** `.link` – cyan-deep bold 14, min height 44, optional trailing arrow. */
+/** `.lnk` (final 2027) – ink, underlined, 600; min height 44; optional trailing arrow. */
 export function TextLink({ label, onPress, icon = 'arrow', accessibilityLabel, testID, style }: TextLinkProps) {
   return (
     <Pressable
@@ -23,10 +23,10 @@ export function TextLink({ label, onPress, icon = 'arrow', accessibilityLabel, t
       style={({ pressed }) => [styles.base, pressed && styles.pressed, style]}
     >
       {/* shrink so a long link wraps inside its container instead of running past the edge */}
-      <Text style={[text.link, styles.label]} maxFontSizeMultiplier={1.4}>
+      <Text style={[text.link, styles.label]}>
         {label}
       </Text>
-      {icon ? <Icon name={icon} size={16} color={colors.cyanDeep} /> : null}
+      {icon ? <Icon name={icon} size={16} color={colors.ink} /> : null}
     </Pressable>
   );
 }

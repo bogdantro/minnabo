@@ -1,28 +1,42 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import Animated, { runOnJS, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, runOnJS, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { usePathname } from 'expo-router';
-import { toast, type ToastItem } from '@/lib/toast';
-import { colors, motion, radius, shadow, text } from '@/theme/theme';
+import { toast, toastOffset, type ToastItem } from '@/lib/toast';
+import { sheetState } from '@/lib/sheetState';
+import { colors, motion, radius, shadow, sizes, text } from '@/theme/theme';
 import { Icon, type IconName } from './ui/Icon';
 
 const ICON: Record<ToastItem['kind'], IconName> = { success: 'check', error: 'alert', info: 'info' };
 
-/** Routes that show the floating tab bar – the toast sits above it there. */
+/** Routes that show the tab bar – the toast sits above it there. */
 const TAB_ROUTES = new Set(['/', '/fellesskap', '/innboks', '/meg']);
 
+/** `.xtoast` bottom 124 with an 86 pt tab bar → 38 pt above the bar. */
+const ABOVE_TAB_BAR = 38;
+/** Screens without a tab bar or fixed action bar. */
+const DEFAULT_BOTTOM = 30;
+/** While a sheet is open: 6 pt under the status bar (`.xp:has(.xsheet) .xtoast{top:6px}`). */
+const TOP_GAP = 6;
+
 /**
- * `.toast` (2027) – ink card, radius 18, bare lime 19 px icon (coral for errors), optional lime "Angre" action.
- * 108 px from the bottom above the tab bar, 30 px elsewhere. Auto-hides after 2.6 s.
+ * `.xtoast` (final 2027) – ink card, radius 14, 18 px lime icon, optional lime action («Angre», «Se lagrede»).
+ * Never covers a control: above the tab bar on tab screens, above a screen's fixed action bar when the screen
+ * registers one (`useToastOffset`), and at the top of the screen while a bottom sheet is open. Auto-hides after 2.5 s.
  * Mounted once at the app root.
  */
 export function ToastHost() {
   const insets = useSafeAreaInsets();
   const pathname = usePathname();
   const [item, setItem] = useState<ToastItem | null>(null);
+  const [sheetOpen, setSheetOpen] = useState(sheetState.count() > 0);
+  const [screenOffset, setScreenOffset] = useState<number | null>(toastOffset.current());
   const p = useSharedValue(0);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => sheetState.subscribe((n) => setSheetOpen(n > 0)), []);
+  useEffect(() => toastOffset.subscribe(setScreenOffset), []);
 
   const dismiss = useCallback(() => {
     if (timer.current) clearTimeout(timer.current);
@@ -38,7 +52,8 @@ export function ToastHost() {
       if (timer.current) clearTimeout(timer.current);
       setItem(next);
       p.set(0);
-      p.set(withSpring(1, motion.spring));
+      // `xUp .25s var(--ease)`: 10 px up while fading in
+      p.set(withTiming(1, { duration: motion.durations.toast, easing: Easing.bezier(...motion.ease) }));
       timer.current = setTimeout(dismiss, motion.durations.toastVisible);
     });
     return () => {
@@ -49,22 +64,20 @@ export function ToastHost() {
 
   const anim = useAnimatedStyle(() => ({
     opacity: Math.min(p.value, 1),
-    transform: [{ translateY: (1 - p.value) * 30 }, { scale: 0.95 + 0.05 * p.value }],
+    transform: [{ translateY: (1 - p.value) * (sheetOpen ? -10 : 10) }],
   }));
 
   if (!item) return null;
 
-  const bottom = (item.bottom ?? (TAB_ROUTES.has(pathname) ? 108 : 30)) + insets.bottom;
+  const fromBottom =
+    item.bottom ?? screenOffset ?? (TAB_ROUTES.has(pathname) ? sizes.navHeight + ABOVE_TAB_BAR : DEFAULT_BOTTOM);
+  const place = sheetOpen ? { top: insets.top + TOP_GAP } : { bottom: fromBottom + insets.bottom };
   const error = item.kind === 'error';
 
   return (
-    <Animated.View pointerEvents="box-none" style={[styles.wrap, { bottom }, shadow.sh3, anim]}>
-      <View
-        style={styles.toast}
-        accessibilityRole="alert"
-        accessibilityLiveRegion="polite"
-      >
-        <Icon name={item.icon ?? ICON[item.kind]} size={19} color={error ? colors.urgentOnInk : colors.lime} />
+    <Animated.View pointerEvents="box-none" style={[styles.wrap, place, shadow.shLg, anim]} testID="toast">
+      <View style={[styles.toast, sheetOpen && styles.toastTop]} accessibilityRole="alert" accessibilityLiveRegion="polite">
+        <Icon name={item.icon ?? ICON[item.kind]} size={18} color={error ? colors.urgentOnInk : colors.lime} />
         <Text style={[text.toast, styles.msg]}>{item.text}</Text>
         {item.action ? (
           <Pressable
@@ -77,7 +90,9 @@ export function ToastHost() {
             }}
             style={styles.ta}
           >
-            <Text style={text.toastAction}>{item.action.label}</Text>
+            <Text style={text.toastAction} numberOfLines={1}>
+              {item.action.label}
+            </Text>
           </Pressable>
         ) : null}
       </View>
@@ -86,17 +101,19 @@ export function ToastHost() {
 }
 
 const styles = StyleSheet.create({
-  wrap: { position: 'absolute', left: 20, right: 20, borderRadius: radius.toast, zIndex: 60 },
+  wrap: { position: 'absolute', left: 16, right: 16, borderRadius: radius.toast, zIndex: 60 },
+  // `.xtoast`: padding 13 14 13 16, gap 10
   toast: {
     backgroundColor: colors.ink,
     borderRadius: radius.toast,
-    paddingVertical: 12,
+    paddingVertical: 13,
     paddingLeft: 16,
-    paddingRight: 12,
+    paddingRight: 14,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: 10,
   },
+  toastTop: { paddingVertical: 11 },
   msg: { flex: 1 },
-  ta: { marginLeft: 'auto', minHeight: 36, paddingHorizontal: 6, justifyContent: 'center' },
+  ta: { marginLeft: 'auto', minHeight: 32, paddingVertical: 6, paddingHorizontal: 4, justifyContent: 'center' },
 });

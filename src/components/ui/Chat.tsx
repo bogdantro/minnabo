@@ -17,32 +17,54 @@ import { Pill } from './Pill';
 import nb from '@/i18n/nb';
 
 export const PAYMENT_NOTE = 'Pris og betaling avtales direkte mellom dere. MinNabo håndterer ikke betaling.';
-/** `.paynote` – quiet shield line. Must appear near every price / offer (product rule 4). */
-export function PaymentNote({ text: body, style }: { text?: string; style?: StyleProp<ViewStyle> }) {
+/** The short version for sheet footers (change log §4). */
+export const PAYMENT_NOTE_SHORT = 'Pris og betaling avtales direkte mellom dere.';
+
+/**
+ * The payment note (`.xnote` with the info icon). Must appear near every price / offer (product rule 4).
+ * `short` = the sheet-footer version; `divider` = the note at the end of a screen (line above, 24 pt gap).
+ */
+export function PaymentNote({
+  text: body,
+  short = false,
+  divider = false,
+  style,
+}: {
+  text?: string;
+  short?: boolean;
+  divider?: boolean;
+  style?: StyleProp<ViewStyle>;
+}) {
+  const line = body ?? (short ? PAYMENT_NOTE_SHORT : PAYMENT_NOTE);
   return (
     // read as one sentence, not «icon, text» (2026-11-14)
-    <Note icon="shield" style={style} accessibilityLabel={body ?? PAYMENT_NOTE}>
-      {body ?? PAYMENT_NOTE}
+    <Note icon="info" divider={divider} style={style} accessibilityLabel={line}>
+      {line}
     </Note>
   );
 }
 
-/** `.paynote` look – 13 px mute line with a 15 px icon. */
+/**
+ * `.xnote` – 13 px mute line (1.45) with a 16 px icon, gap 10. `divider`: the end-of-screen look
+ * (1 px line above, padding-top 14, margin-top 24, 20 pt side margins).
+ */
 export function Note({
   icon = 'info',
+  divider = false,
   children,
   style,
   accessibilityLabel,
 }: {
   icon?: IconName;
+  divider?: boolean;
   children: ReactNode;
   style?: StyleProp<ViewStyle>;
   accessibilityLabel?: string;
 }) {
   return (
-    <View style={[styles.note, style]} accessible={!!accessibilityLabel} accessibilityLabel={accessibilityLabel}>
+    <View style={[styles.note, divider && styles.noteDivider, style]} accessible={!!accessibilityLabel} accessibilityLabel={accessibilityLabel}>
       <View style={styles.noteIcon}>
-        <Icon name={icon} size={15} color={colors.mute} />
+        <Icon name={icon} size={16} color={colors.mute} />
       </View>
       <Text style={[styles.noteText, styles.flex]}>{children}</Text>
     </View>
@@ -315,9 +337,10 @@ export function OfferCard({
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   flex15: { flex: 1.5 },
-  note: { flexDirection: 'row', gap: 8, alignItems: 'flex-start' },
-  noteIcon: { marginTop: 2 },
-  noteText: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18.9, color: colors.mute },
+  note: { flexDirection: 'row', gap: 10, alignItems: 'flex-start' },
+  noteDivider: { marginTop: 24, marginHorizontal: 20, paddingTop: 14, borderTopWidth: 1, borderTopColor: colors.line },
+  noteIcon: { marginTop: 1 },
+  noteText: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18.85, color: colors.mute },
   noteBox: { flexDirection: 'row', gap: 12, alignItems: 'flex-start', paddingVertical: 14, paddingHorizontal: 16, borderRadius: radius.m },
   noteBoxIcon: { marginTop: 1 },
   noteBoxText: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20.3, color: colors.ink2 },

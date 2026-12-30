@@ -6,12 +6,17 @@ import { PressableScale } from './PressableScale';
 export type CardProps = {
   children: ReactNode;
   onPress?: () => void;
-  /** `.card.flat` – no shadow, 1px line border. */
+  /** @deprecated every white card is outlined now (`.xcard`); kept so old call sites compile. */
   flat?: boolean;
-  /** `.card.fill` (neutral, no shadow) or `.card.dark` (ink, white text – at most one per screen). */
-  tone?: 'white' | 'fill' | 'dark';
-  /** `.card.lift` – the stronger sh-2 shadow (floating cards). */
+  /**
+   * `white` = `.xcard` (white, 1 px #E3E3E7 ring) · `warm` = `.xcard.warm` (warm fill, sand ring) ·
+   * `fill` = line2, no ring · `dark` = ink, white text (at most one per screen).
+   */
+  tone?: 'white' | 'warm' | 'fill' | 'dark';
+  /** Floating card: the soft `--sh` shadow instead of the ring. */
   lift?: boolean;
+  /** `hero` = radius 24 (hero/feature cards); default 20. */
+  size?: 'default' | 'hero';
   /** `.card.pad` – 18 px padding. */
   pad?: boolean;
   /** @deprecated use `pad` */
@@ -21,11 +26,20 @@ export type CardProps = {
   style?: StyleProp<ViewStyle>;
 };
 
-/** `.card` (design 2027) – white, radius 22, sh-1. */
-export function Card({ children, onPress, flat = false, tone = 'white', lift = false, pad, padded, accessibilityLabel, testID, style }: CardProps) {
+/** `.xcard` (final 2027) – white, radius 20, a 1 px #E3E3E7 ring (no shadow on the white page). */
+export function Card({ children, onPress, tone = 'white', lift = false, size = 'default', pad, padded, accessibilityLabel, testID, style }: CardProps) {
   const padding = pad ?? padded ?? false;
-  const depth = tone !== 'white' ? null : flat ? styles.flat : lift ? shadow.sh2 : shadow.sh1;
-  const s = [styles.base, tone === 'fill' && styles.fill, tone === 'dark' && styles.dark, depth, padding ? styles.pad : null, style];
+  const depth = tone === 'white' ? (lift ? shadow.sh : shadow.ringCard) : tone === 'warm' ? shadow.ringWarm : null;
+  const s = [
+    styles.base,
+    size === 'hero' && styles.hero,
+    tone === 'warm' && styles.warm,
+    tone === 'fill' && styles.fill,
+    tone === 'dark' && styles.dark,
+    depth,
+    padding ? styles.pad : null,
+    style,
+  ];
   if (onPress) {
     return (
       <PressableScale
@@ -49,7 +63,8 @@ export function Card({ children, onPress, flat = false, tone = 'white', lift = f
 
 const styles = StyleSheet.create({
   base: { backgroundColor: colors.card, borderRadius: radius.card },
-  flat: { borderWidth: 1, borderColor: colors.line },
+  hero: { borderRadius: radius.hero },
+  warm: { backgroundColor: colors.warm },
   fill: { backgroundColor: colors.fill },
   dark: { backgroundColor: colors.ink },
   pad: { padding: 18 },

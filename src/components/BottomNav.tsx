@@ -1,14 +1,13 @@
 import { useState, type ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { BlurView } from 'expo-blur';
+import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import nb from '@/i18n/nb';
 import { useNewOfferCount, useUnreadConversationCount } from '@/api/queries';
-import { colors, fonts, motion, radius, shadow, sizes, text } from '@/theme/theme';
-import { CountBadge } from './ui/Badges';
+import { colors, fonts, motion, shadow, sizes, text } from '@/theme/theme';
 import { Icon, type IconName } from './ui/Icon';
-import { Avatar } from './ui/Avatar';
+import { Image } from './ui/Image';
 import { LeggUtChooser } from './LeggUtChooser';
 import { router } from 'expo-router';
 import { useOnceTip } from '@/lib/onceTips';
@@ -24,12 +23,18 @@ const LEFT: Slot[] = [
   { target: 'fellesskap', label: nb.tabs.fellesskap, icon: 'users' },
 ];
 
-/** Total height the floating bar covers, for screens that pad their scroll content. */
+/** Height of the bar above the home indicator, for screens that pad their scroll content (add the bottom inset). */
 export const NAV_OCCUPIED = sizes.navHeight + sizes.navBottom;
 
+/** Tab labels are fixed chrome: capped at 1.2× text size (change log round 12). */
+const LABEL_CAP = 1.2;
+/** `.xtab .me` – the «Meg» avatar circle. */
+const ME_SIZE = 26;
+
 /**
- * One tab in the `.tabbar`: 23 px icon (ink when active, grey otherwise) over an 11 px label.
- * `avatar` draws the «Meg» initials circle instead of an icon, ringed in ink when active.
+ * One tab in the `.xtab` bar: 24 px icon in a 56 × 30 box over an 11 px label (#5F6476; ink 700 when active).
+ * The active icon is the solid version (home-f, users-f, msg-f). `avatar` draws the «Meg» circle instead:
+ * outlined grey, ink with white initials when active.
  */
 export function NavItem({
   label,
@@ -55,21 +60,33 @@ export function NavItem({
     <Pressable
       accessibilityRole="tab"
       accessibilityState={{ selected: active }}
-      accessibilityLabel={`${badge > 0 ? `${label}, ${badge} ${badge === 1 ? 'ulest' : 'uleste'}` : label}${offers > 0 ? `, ${nb.innboks.tray.offers(offers)}` : ''}`}
+      accessibilityLabel={`${badge > 0 ? `${label}, ${nb.ui.unread(badge)}` : label}${offers > 0 ? `, ${nb.innboks.tray.offers(offers)}` : ''}`}
       style={styles.item}
       onPress={onPress}
     >
       <View style={styles.ti} testID="nav-icon">
         {avatar ? (
-          <View style={[styles.me, active && styles.meOn]} testID={active ? 'nav-me-active' : undefined}>
-            <Avatar initials={avatar.initials} uri={avatar.uri} me size={26} />
+          <View style={[styles.me, active ? styles.meOn : styles.meOff]} testID={active ? 'nav-me-active' : undefined}>
+            {avatar.uri ? (
+              <Image source={{ uri: avatar.uri }} style={styles.meImg} />
+            ) : (
+              <Text style={[styles.meText, { color: active ? colors.white : colors.tabLabel }]} maxFontSizeMultiplier={1}>
+                {avatar.initials.slice(0, 2).toUpperCase()}
+              </Text>
+            )}
           </View>
         ) : icon ? (
-          <Icon name={icon} size={sizes.navIcon} color={fg} />
+          <Icon name={icon} size={sizes.navIcon} color={fg} filled={active} />
         ) : null}
-        {badge > 0 ? <CountBadge count={badge} style={styles.count} /> : null}
+        {badge > 0 ? (
+          <View style={styles.bd} testID="nav-badge">
+            <Text style={text.count} maxFontSizeMultiplier={LABEL_CAP}>
+              {badge > 99 ? '99+' : badge}
+            </Text>
+          </View>
+        ) : null}
       </View>
-      <Text style={[text.tabLabel, active ? styles.labelOn : styles.label]} maxFontSizeMultiplier={1.2} numberOfLines={1}>
+      <Text style={[text.tabBarLabel, active ? styles.labelOn : styles.label]} maxFontSizeMultiplier={LABEL_CAP} numberOfLines={1}>
         {label}
       </Text>
     </Pressable>
@@ -77,8 +94,8 @@ export function NavItem({
 }
 
 /**
- * `.tabbar a .plus` – 48 px ink circle with a lime plus, no label (read out as «Legg ut», or «Tilby hjelp»
- * in the youth bar). Press: scale .9 + rotate 90°.
+ * `.xtab .plus` – 56 px ink circle with a lime plus, raised 29 pt into the bar's notch, no label (read out as
+ * «Legg ut»). Press: scale .9 + rotate 90°.
  */
 export function PostButton({
   onPress,
@@ -105,35 +122,53 @@ export function PostButton({
       onPressOut={() => p.set(withSpring(0, motion.spring))}
       onPress={onPress}
     >
-      {/* rotation lives on an inner view (COMPONENTS.md: never on the animated host) */}
-      <Animated.View style={[styles.plus, anim]} testID="nav-plus">
-        <Icon name={icon} size={sizes.fabIcon} color={colors.lime} strokeWidth={2} />
-      </Animated.View>
+      <View style={styles.plusLift}>
+        {/* rotation lives on an inner view (COMPONENTS.md: never on the animated host) */}
+        <Animated.View style={[styles.plus, shadow.tabPlus, anim]} testID="nav-plus">
+          <Icon name={icon} size={sizes.fabIcon} color={colors.lime} strokeWidth={2} />
+        </Animated.View>
+      </View>
     </Pressable>
   );
 }
 
-/** The floating, blurred `.nav` frame. Children are the tab items. */
-export function NavFrame({ children }: { children: ReactNode }) {
+/** `.xtab::before` – the white bar with a round notch behind the raised + (and a hairline along the top edge). */
+function NotchBackground({ width, height }: { width: number; height: number }) {
+  const c = width / 2;
+  // the design's 390-wide path, re-centred on the real width so the notch never stretches
+  const edge = `M0 0.5H${c - 46}C${c - 39.5} 0.5 ${c - 35.5} 2.5 ${c - 35.5} 6A35.5 35.5 0 0 0 ${c + 35.5} 6C${c + 35.5} 2.5 ${c + 39.5} 0.5 ${c + 46} 0.5H${width}`;
+  const fill = `M0 0H${c - 46}C${c - 39} 0 ${c - 35} 2 ${c - 35} 6A35 35 0 0 0 ${c + 35} 6C${c + 35} 2 ${c + 39} 0 ${c + 46} 0H${width}V${height}H0Z`;
+  return (
+    <Svg width={width} height={height} style={StyleSheet.absoluteFill} pointerEvents="none">
+      <Path d={fill} fill={colors.navBg} />
+      <Path d={edge} fill="none" stroke={colors.tabLine} strokeWidth={1} />
+    </Svg>
+  );
+}
+
+/**
+ * The `.xtab` frame: full width at the bottom, white, the bottom safe area included. `notch` (default) draws the
+ * curve round the raised + button; `notch={false}` is the four-tab youth bar (`.xtab.u4`: straight top line).
+ */
+export function NavFrame({ children, notch = true }: { children: ReactNode; notch?: boolean }) {
   const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
+  const height = sizes.navHeight + insets.bottom;
   return (
     <View
       accessibilityRole="tablist"
       accessibilityLabel={nb.a11y.mainMenu}
-      style={[styles.nav, shadow.nav, { bottom: sizes.navBottom + insets.bottom }]}
+      style={[styles.nav, { height, paddingBottom: insets.bottom }, !notch && styles.navPlain]}
     >
-      <View style={styles.bg} pointerEvents="none">
-        <BlurView intensity={40} tint="light" style={StyleSheet.absoluteFill} />
-        <View style={[StyleSheet.absoluteFill, styles.bgTint]} />
-      </View>
+      {notch ? <NotchBackground width={width} height={height} /> : null}
       {children}
     </View>
   );
 }
 
 /**
- * `.tabbar` – floating capsule: Hjem · Fellesskap · (+) · Meldinger · Meg. The + asks «Hva vil du legge ut?».
- * Rendered by the router-driven `TabBar`.
+ * `.xtab` – Hjem · Fellesskap · (+) · Meldinger · Meg. The + asks «Hva vil du legge ut?». The Meldinger badge is
+ * the number of unread conversations (one source: `useUnreadConversationCount`). Rendered by the router-driven `TabBar`.
  */
 export function BottomNav({
   active,
@@ -156,7 +191,7 @@ export function BottomNav({
   return (
     <>
       {leggUtTip.show ? (
-        <View style={[styles.tipWrap, { bottom: sizes.navBottom + insets.bottom + sizes.navHeight + 22 }]} pointerEvents="box-none">
+        <View style={[styles.tipWrap, { bottom: insets.bottom + sizes.navHeight + sizes.fabLift + 12 }]} pointerEvents="box-none">
           <CoachTip
             icon="plus"
             title={nb.tips.leggUtTitle}
@@ -208,29 +243,44 @@ export function BottomNav({
 
 const styles = StyleSheet.create({
   tipWrap: { position: 'absolute', left: 16, right: 16, zIndex: 40 },
+  // `.xtab`: five equal columns, padding 7 4 (the home indicator area comes from the safe area)
   nav: {
     position: 'absolute',
-    left: sizes.navSide,
-    right: sizes.navSide,
-    height: sizes.navHeight,
-    borderRadius: radius.nav,
+    left: 0,
+    right: 0,
+    bottom: 0,
     flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 6,
+    alignItems: 'stretch',
+    paddingTop: 7,
+    paddingHorizontal: 4,
     zIndex: 30,
   },
-  bg: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderRadius: radius.nav, overflow: 'hidden' },
-  bgTint: { backgroundColor: colors.navBg },
-  // five equal columns (`grid-template-columns: repeat(5, 1fr)`)
-  item: { flex: 1, minWidth: 0, height: sizes.navHeight, alignItems: 'center', justifyContent: 'center', gap: 4 },
-  ti: { width: 28, height: 26, alignItems: 'center', justifyContent: 'center' },
+  navPlain: { backgroundColor: colors.navBg, boxShadow: `0 -1px 0 ${colors.tabLine}` },
+  item: { flex: 1, minWidth: 0, alignItems: 'center', justifyContent: 'flex-end', gap: 4, paddingBottom: 6 },
+  ti: { width: 56, height: 30, alignItems: 'center', justifyContent: 'center' },
   label: { color: colors.tabLabel },
-  labelOn: { color: colors.ink, fontFamily: fonts.bodySemi },
-  // `.bd` – top -5, left 17, white 2px ring
-  count: { position: 'absolute', top: -5, left: 17, borderWidth: 2, borderColor: colors.white },
-  me: { width: 26, height: 26, borderRadius: 13 },
-  // `.tabbar a.on .me` – 2px white gap, then a 1.5px ink ring
-  meOn: { boxShadow: `0 0 0 2px ${colors.white}, 0 0 0 3.5px ${colors.ink}` },
+  labelOn: { color: colors.ink, fontFamily: fonts.bodyBold },
+  // `.xtab .bd` – top -3, left 31, 2 px white ring
+  bd: {
+    position: 'absolute',
+    top: -3,
+    left: 31,
+    minWidth: 18,
+    height: 18,
+    paddingHorizontal: 5,
+    borderRadius: 9,
+    backgroundColor: colors.danger,
+    alignItems: 'center',
+    justifyContent: 'center',
+    boxShadow: `0 0 0 2px ${colors.white}`,
+  },
+  me: { width: ME_SIZE, height: ME_SIZE, borderRadius: ME_SIZE / 2, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  meOff: { backgroundColor: colors.white, boxShadow: `inset 0 0 0 1.5px ${colors.tabLabel}` },
+  meOn: { backgroundColor: colors.ink },
+  meImg: { width: ME_SIZE, height: ME_SIZE },
+  meText: { fontFamily: fonts.display, fontSize: 10.5, lineHeight: 12 },
+  plusLift: { flex: 1, alignSelf: 'stretch', alignItems: 'center' },
+  // `.pc`: 56 round, translateY(-29)
   plus: {
     width: sizes.tabPlus,
     height: sizes.tabPlus,
@@ -238,5 +288,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.ink,
     alignItems: 'center',
     justifyContent: 'center',
+    marginTop: -(sizes.fabLift + 2),
   },
 });

@@ -85,9 +85,9 @@ test('"Del sted" is locked until a tilbud is accepted', async () => {
   const info = jest.spyOn(toast, 'info');
   const onPlace = jest.fn();
   await renderWithProviders(share(false, onPlace));
-  await fireEvent.press(await screen.findByLabelText('Del sted – låst til et tilbud er godtatt'));
+  await fireEvent.press(await screen.findByLabelText('Del sted – kan deles når et tilbud er godtatt'));
   expect(onPlace).not.toHaveBeenCalled();
-  expect(info).toHaveBeenCalledWith('Adressen kan deles når et tilbud er godtatt.', expect.anything());
+  expect(info).toHaveBeenCalledWith('Kan deles når et tilbud er godtatt', expect.anything());
   info.mockRestore();
 });
 

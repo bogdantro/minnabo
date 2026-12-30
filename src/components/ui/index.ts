@@ -1,4 +1,4 @@
-// Redesign component library (docs/COMPONENTS.md). Values come from src/theme/theme.ts.
+// Redesign component library (docs/COMPONENTS.md; final 2027 map in docs/COMPONENTS-2027-FINAL.md). Values come from src/theme/theme.ts.
 export { Icon } from './Icon';
 export type { IconName, IconKey, IconProps } from './Icon';
 export { PressableScale } from './PressableScale';
@@ -16,6 +16,8 @@ export { Button } from './Button';
 export type { ButtonProps, ButtonVariant, ButtonSize } from './Button';
 export { IconButton } from './IconButton';
 export type { IconButtonProps, IconButtonVariant } from './IconButton';
+export { VippsButton } from './VippsButton';
+export type { VippsButtonProps } from './VippsButton';
 export { TextLink } from './TextLink';
 export type { TextLinkProps } from './TextLink';
 
@@ -33,14 +35,16 @@ export type { CardProps } from './Card';
 export { ListingCard, SaveButton } from './ListingCard';
 export type { ListingCardProps } from './ListingCard';
 export { CategoryArt } from './CategoryArt';
-export { Tile, PhotoSlot, HeartButton, ListingRow, QuickTile, QuickGrid } from './Rows';
-export type { TileProps, TileSize, TileTone, PhotoSlotProps, HeartButtonProps, ListingRowProps, QuickTileProps } from './Rows';
+export { Tile, PhotoSlot, HeartButton, ListingRow, JobRow, QuickTile, QuickGrid } from './Rows';
+export type { TileProps, TileSize, TileTone, PhotoSlotProps, HeartButtonProps, ListingRowProps, JobRowProps, QuickTileProps } from './Rows';
 export { Avatar, avatarColorFor } from './Avatar';
 export type { AvatarProps } from './Avatar';
 
 // lists
 export { ListGroup, ListRow, KeyValueRow, StatTile } from './List';
 export type { ListRowProps } from './List';
+export { OptionRow } from './Option';
+export type { OptionRowProps } from './Option';
 
 // forms
 export { Field, Input, AmountInput, SelectBox, ErrorText, formatAmount } from './Field';
@@ -57,16 +61,16 @@ export type { DayChip } from './Wizard';
 // overlays
 export { Sheet } from './Sheet';
 export type { SheetProps } from './Sheet';
-export { Dialog } from './Dialog';
-export type { DialogProps } from './Dialog';
+export { Dialog, ConfirmSheet } from './Dialog';
+export type { DialogProps, ConfirmSheetProps } from './Dialog';
 
 // chat
-export { Bubble, SystemMessage, TypingIndicator, OfferCard, PaymentNote, Note, NoteBox, PAYMENT_NOTE } from './Chat';
+export { Bubble, SystemMessage, TypingIndicator, OfferCard, PaymentNote, Note, NoteBox, PAYMENT_NOTE, PAYMENT_NOTE_SHORT } from './Chat';
 export type { BubbleProps, OfferCardProps, OfferCardState, NoteTone } from './Chat';
 
 // states
-export { Skeleton, ListingCardSkeleton, ListingListSkeleton, RowSkeleton, RowGroupSkeleton } from './Skeleton';
-export { StateView, StateIllustration, EmptyState, ErrorState, NoAccess, SuccessState } from './States';
+export { Skeleton, ListingCardSkeleton, ListingListSkeleton, JobRowSkeleton, JobListSkeleton, RowSkeleton, RowGroupSkeleton } from './Skeleton';
+export { StateView, StateIllustration, EmptyState, ErrorState, NoAccess, SuccessState, ConfirmationCard, UpdatedLine } from './States';
 export { DrawnCheck, Confetti } from './Celebrate';
 export { FadeUp, FadeInView, ScaleIn, SlideIn, Shake } from './Motion';
 export { ScreenState } from './ScreenState';

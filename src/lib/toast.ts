@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import type { IconName } from '@/components/ui/Icon';
 import { haptics } from './haptics';
 
@@ -11,7 +12,7 @@ export type ToastItem = {
   icon?: IconName;
   /** Right-hand action, e.g. "Angre". */
   action?: ToastAction;
-  /** Distance from the bottom edge, for screens with a sticky footer (design: 150). */
+  /** Distance from the bottom edge (above the home indicator) for this one toast; wins over `useToastOffset`. */
   bottom?: number;
 };
 
@@ -42,3 +43,45 @@ export const toast = {
     };
   },
 };
+
+// ------------------------------------------------------------
+// Where the toast sits. Default: above the tab bar (tab screens) or near the bottom. A screen with a fixed action
+// bar or quick replies registers its own offset while it is mounted, so the toast never covers a control
+// (change log › Toasts: Chat 132, For meg 208, MinNabo above the input).
+// ------------------------------------------------------------
+type OffsetListener = (bottom: number | null) => void;
+const offsets: number[] = [];
+const offsetListeners = new Set<OffsetListener>();
+
+function emitOffset() {
+  const top = offsets.length ? offsets[offsets.length - 1] : null;
+  offsetListeners.forEach((l) => l(top));
+}
+
+export const toastOffset = {
+  /** The offset of the screen on top (the last one registered), or null for the default. */
+  current: (): number | null => (offsets.length ? offsets[offsets.length - 1] : null),
+  subscribe(fn: OffsetListener): () => void {
+    offsetListeners.add(fn);
+    return () => {
+      offsetListeners.delete(fn);
+    };
+  },
+};
+
+/**
+ * While the calling screen is mounted, toasts sit `bottom` pt above the bottom edge (plus the home indicator),
+ * i.e. above its fixed action bar. Pass null to use the default.
+ */
+export function useToastOffset(bottom: number | null) {
+  useEffect(() => {
+    if (bottom == null) return;
+    offsets.push(bottom);
+    emitOffset();
+    return () => {
+      const i = offsets.lastIndexOf(bottom);
+      if (i >= 0) offsets.splice(i, 1);
+      emitOffset();
+    };
+  }, [bottom]);
+}

@@ -1,14 +1,18 @@
 import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { BlurView } from 'expo-blur';
-import { colors, shadow, sizes, text } from '@/theme/theme';
+import { colors, hitSlopFor, shadow, sizes, text } from '@/theme/theme';
 import { Icon, type IconName } from './Icon';
 import { PressableScale } from './PressableScale';
 
 /**
- * `.ib` (design 2027): `default` = `.ib.card` (white circle, soft shadow), `ghost` = bare `.ib`,
- * `fill` = `.ib.fill`, `dark` = `.ib.dark`, `glass` = white over photos.
+ * `.xib` (final 2027): `default` = white circle with a 1 px #DCDDE3 ring, `flat`/`ghost` = `.xib.flat` (no ring,
+ * transparent – top-bar back and ⋯), `fill` = line2 circle, `dark` = ink, `glass` = white over photos.
+ * `card` is the earlier name of `default`.
  */
-export type IconButtonVariant = 'default' | 'card' | 'fill' | 'dark' | 'glass' | 'ghost';
+export type IconButtonVariant = 'default' | 'card' | 'flat' | 'fill' | 'dark' | 'glass' | 'ghost';
+
+/** 40 pt circle → 44 pt tap (2 pt invisible on every side). */
+const HIT = hitSlopFor(sizes.iconButton);
 
 export type IconButtonProps = {
   icon: IconName;
@@ -31,7 +35,7 @@ export type IconButtonProps = {
   style?: StyleProp<ViewStyle>;
 };
 
-/** `.ib` – 44 circle, icon centred. Press scales to 92 %. */
+/** `.xib` – 40 circle (44 pt tap), 20 px icon centred, optional red dot or count. Press scales to 92 %. */
 export function IconButton({
   icon,
   accessibilityLabel,
@@ -40,7 +44,7 @@ export function IconButton({
   dot = false,
   count = 0,
   dotTestID,
-  iconSize = 22,
+  iconSize = 20,
   iconColor,
   iconFilled,
   disabled,
@@ -56,6 +60,7 @@ export function IconButton({
       onPress={onPress}
       disabled={disabled}
       scaleTo={0.92}
+      hitSlop={HIT}
       style={[styles.base, styles[variant], style]}
     >
       {variant === 'glass' ? (
@@ -85,20 +90,22 @@ const styles = StyleSheet.create({
   },
   round: { borderRadius: sizes.iconButton / 2, overflow: 'hidden' },
   iconLayer: { position: 'relative', zIndex: 1 },
-  default: { backgroundColor: colors.white, ...shadow.sh1 },
-  card: { backgroundColor: colors.white, ...shadow.sh1 },
+  default: { backgroundColor: colors.white, ...shadow.ringIb },
+  card: { backgroundColor: colors.white, ...shadow.ringIb },
+  flat: { backgroundColor: 'transparent' },
   fill: { backgroundColor: colors.fill },
   dark: { backgroundColor: colors.ink },
   glass: { backgroundColor: colors.glassLight, overflow: 'hidden' },
   ghost: { backgroundColor: 'transparent' },
+  // `.xib .dot` – 9 px danger dot, 2 px white ring
   dot: {
     position: 'absolute',
-    top: 10,
-    right: 11,
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: colors.red,
+    top: 7,
+    right: 8,
+    width: 9,
+    height: 9,
+    borderRadius: 4.5,
+    backgroundColor: colors.danger,
     ...shadow.whiteRing2,
   },
   cnt: {

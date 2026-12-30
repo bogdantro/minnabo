@@ -1,22 +1,26 @@
 import { Children, isValidElement, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
-import { colors, radius, shadow, sizes, text } from '@/theme/theme';
+import { colors, fonts, radius, shadow, sizes, text } from '@/theme/theme';
 import { Icon, type IconName } from './Icon';
 
-/** `.group` (design 2027) – white radius-22 card, sh-1; rows are split by a full-width line2 hairline. */
+/**
+ * A group of rows. `white` (default) = an outlined `.xcard` (radius 20, #E3E3E7 ring); `flat` = `.xsetg`, the
+ * settings list: full width, a line2 hairline on top, no card; `page` = line2 fill (a group inside a sheet).
+ * Rows are split by a full-width line2 hairline.
+ */
 export function ListGroup({
   children,
   tone = 'white',
   style,
 }: {
   children: ReactNode;
-  /** `page`: the page grey without a shadow, radius 20 – a group inside a white sheet (Meldinger's `.ml-sl`). */
-  tone?: 'white' | 'page';
+  tone?: 'white' | 'flat' | 'page';
   style?: StyleProp<ViewStyle>;
 }) {
   const rows = Children.toArray(children).filter(isValidElement);
+  const look = tone === 'page' ? styles.groupPage : tone === 'flat' ? styles.groupFlat : shadow.ringCard;
   return (
-    <View style={[styles.group, tone === 'page' ? styles.groupPage : shadow.sh1, style]}>
+    <View style={[styles.group, look, style]}>
       {rows.map((row, i) => (
         <View key={row.key ?? i}>
           {i > 0 ? <View style={styles.divider} /> : null}
@@ -52,7 +56,7 @@ export type ListRowProps = {
   testID?: string;
 };
 
-/** `.r` (design 2027) – ≥ 56 px row: icon, title/subtitle, value or right slot, chevron. */
+/** `.xset` (final 2027) – ≥ 56 px row: 36 px warm icon tile (or a bare icon), title 15.5/500, sub 13, value, chevron 16. */
 export function ListRow({
   title,
   subtitle,
@@ -75,8 +79,8 @@ export function ListRow({
       {leading ??
         (icon ? (
           tile || iconBg ? (
-            <View style={styles.ri}>
-              <Icon name={icon} size={20} color={iconColor ?? (danger ? colors.danger : colors.ink)} />
+            <View style={[styles.ri, danger && styles.riDanger]}>
+              <Icon name={icon} size={18} color={iconColor ?? (danger ? colors.danger : colors.ink)} />
             </View>
           ) : (
             <Icon name={icon} size={21} color={iconColor ?? (danger ? colors.danger : colors.ink)} />
@@ -90,7 +94,7 @@ export function ListRow({
       </View>
       {value ? <Text style={styles.rv} numberOfLines={1}>{value}</Text> : null}
       {right}
-      {showChevron ? <Icon name="right" size={18} color={colors.soft} /> : null}
+      {showChevron ? <Icon name="right" size={16} color={colors.mute} /> : null}
     </>
   );
   if (!onPress) {
@@ -122,7 +126,8 @@ export function KeyValueRow({ label, value, last = false }: { label: string; val
   const stacked = typeof value === 'string' && value.length > KV_STACK_AT;
   return (
     <View style={[styles.kv, stacked && styles.kvStacked, last && styles.kvLast]}>
-      <Text style={text.kvLabel}>{label}</Text>
+      {/* the label never shrinks; a long value wraps right-aligned instead (change log round 12) */}
+      <Text style={[text.kvLabel, styles.kvLabel]}>{label}</Text>
       {stacked ? (
         <Text style={[text.body, styles.kvLong]}>{value}</Text>
       ) : typeof value === 'string' ? (
@@ -137,7 +142,7 @@ export function KeyValueRow({ label, value, last = false }: { label: string; val
 /** `.stat` – KPI tile: display value + small label. */
 export function StatTile({ value, label, style }: { value: string; label: string; style?: StyleProp<ViewStyle> }) {
   return (
-    <View style={[styles.stat, shadow.sh1, style]} accessible accessibilityLabel={`${label}: ${value}`}>
+    <View style={[styles.stat, shadow.ringCard, style]} accessible accessibilityLabel={`${label}: ${value}`}>
       <Text style={text.stat}>{value}</Text>
       <Text style={text.statLabel}>{label}</Text>
     </View>
@@ -145,29 +150,32 @@ export function StatTile({ value, label, style }: { value: string; label: string
 }
 
 const styles = StyleSheet.create({
-  group: { backgroundColor: colors.card, borderRadius: radius.l, overflow: 'hidden' },
-  groupPage: { backgroundColor: colors.bg, borderRadius: radius.sheetGroup },
+  group: { backgroundColor: colors.card, borderRadius: radius.card, overflow: 'hidden' },
+  groupPage: { backgroundColor: colors.line2, borderRadius: radius.sheetGroup },
+  groupFlat: { borderRadius: 0, borderTopWidth: 1, borderTopColor: colors.line2 },
   divider: { position: 'absolute', top: 0, left: 0, right: 0, height: 1, backgroundColor: colors.line2 },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 14,
-    paddingVertical: 12,
-    paddingHorizontal: 18,
+    gap: 12,
+    paddingVertical: 10,
+    paddingHorizontal: 20,
     minHeight: sizes.rowMin,
   },
-  pressed: { backgroundColor: colors.fill },
+  pressed: { backgroundColor: colors.pressTint },
+  // `.xset .ic` – 36, radius 10, warm
   ri: {
-    width: sizes.tileRow,
-    height: sizes.tileRow,
-    borderRadius: radius.tileRow,
-    backgroundColor: colors.fill,
+    width: sizes.setIcon,
+    height: sizes.setIcon,
+    borderRadius: 10,
+    backgroundColor: colors.warm,
     alignItems: 'center',
     justifyContent: 'center',
   },
   rt: { flex: 1, minWidth: 0 },
   sub: { marginTop: 2 },
-  rv: { fontFamily: text.body.fontFamily, fontSize: 14.5, color: colors.mute },
+  riDanger: { backgroundColor: colors.dangerT },
+  rv: { fontFamily: fonts.bodyMedium, fontSize: 14, color: colors.mute },
   kv: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -177,6 +185,7 @@ const styles = StyleSheet.create({
     borderBottomColor: colors.line2,
   },
   kvLast: { borderBottomWidth: 0 },
+  kvLabel: { flexShrink: 0 },
   kvValue: { textAlign: 'right', flexShrink: 1 },
   kvStacked: { flexDirection: 'column', justifyContent: 'flex-start', gap: 4 },
   kvLong: { fontSize: 15, lineHeight: 21 },

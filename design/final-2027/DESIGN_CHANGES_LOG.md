@@ -75,7 +75,7 @@ Status column: ☐ = not done in code yet. Tick it when it's built.
 ### Round 11 fixes
 | | Where | Change |
 |---|---|---|
-| ☐ | Buttons, pills, chips, tabs (all screens) | **Never wrap onto two lines.** On small phones (360 pt) side-by-side buttons such as «Send melding» / «Legg til fast» (Profil) and «Skriv oppslag» / «Medlem» (Nabolag) stay on one line. |
+| ☑ | Buttons, pills, chips, tabs (all screens) | **Never wrap onto two lines.** On small phones (360 pt) side-by-side buttons such as «Send melding» / «Legg til fast» (Profil) and «Skriv oppslag» / «Medlem» (Nabolag) stay on one line. ☑ (component) never wrap: `src/components/ui/Button.tsx`, `Pill.tsx`, `Chip.tsx`, `Segmented.tsx` (numberOfLines 1, adjustsFontSizeToFit on buttons); side-by-side screen buttons are the screen groups' |
 | ☐ | Meldinger list | The message preview is **one line with «…»** (`numberOfLines={1}`). |
 | ☐ | Fellesskap header «Nordre Ål nabolag · 142 naboer» | One line; on narrow phones it ends with «…» before the chevron (it wrapped into a centred two-line block). The same pin icon as Oppslagstavla's switcher (that one used a different pin). |
 | ☐ | Rediger profil → Område, Legg ut → Velg område | The list shows **all areas** at once (it was a small scroll box that cut off after 7, so Follebu and Segalstad bru were easy to miss). |
@@ -88,7 +88,7 @@ Status column: ☐ = not done in code yet. Tick it when it's built.
 | | Where | Change |
 |---|---|---|
 | ☐ | Everywhere | **Never draw or approximate a logo, mark, store badge or brand button.** The design shows dashed «official-asset slots»; the build uses the brand owner's own files, unchanged (list and sources in `design/final-2027/assets/official/README.md`). |
-| ☐ | Start, Logg inn, Komponenter | The Vipps button is Vipps MobilePay's **official** «Fortsett med Vipps» button (or «Logg inn med Vipps»), orange Vipps version for Norway, **44 pt high**, full width, unchanged (their rules forbid home-made buttons or changing font, colour, radius or padding). The old design drew an orange 56 pt button with a white «V» square — don't build that. |
+| ☑ | Start, Logg inn, Komponenter | The Vipps button is Vipps MobilePay's **official** «Fortsett med Vipps» button (or «Logg inn med Vipps»), orange Vipps version for Norway, **44 pt high**, full width, unchanged (their rules forbid home-made buttons or changing font, colour, radius or padding). The old design drew an orange 56 pt button with a white «V» square — don't build that. ☑ (component) `VippsButton` in `src/components/ui/VippsButton.tsx` (44 pt, radius 12, `VippsWordmark`); Start / Logg inn use it in their groups |
 | ☐ | Logg inn (waiting) | «Åpne Vipps igjen» is a **normal app button** (ink), not a Vipps button (not an approved Vipps button text). The waiting tile uses the **real Vipps icon** from the repo (`VippsIcon` / `VippsSmile` in `src/components/VippsLogo.tsx`), never a drawn «V». (The design shows a neutral phone icon as a stand-in.) |
 | ☐ | Logg inn – feil | The retry button is the official «Fortsett med Vipps» button (it restarts the Vipps flow). |
 | ☐ | Website download sections, hero, footer (`minnaboweb`) | The store slots use the site's existing `store_buttons.html` partial with the real Apple and Google Play logos from `static/img/stores/`. The old design drew its own logo shapes. The unused `.b-vipps` style is removed. |
@@ -133,19 +133,19 @@ Tested with all text at 130 %. The app must follow the phone's text size **and**
 
 | | Where | Rule / change |
 |---|---|---|
-| ☐ | All text containers | Use **min-height**, never a fixed height, for anything that holds text (fields, rows, buttons with two lines), so text grows instead of spilling out. Example fixed: Alle oppdrag area field («Lillehammer + nabokommuner / Øyer, Gausdal og Ringsaker»). |
-| ☐ | Lagrede tabs | When the four tabs don't fit (large text or a narrow phone), the tab row **scrolls sideways**; the cut-off tab at the edge shows there is more. |
-| ☐ | Hjem «Trenger hjelp / Tilbyr hjelp» toggle | Labels **never wrap**. Cap the label at `maxFontSizeMultiplier={1.2}` so both fit. |
-| ☐ | Caps for fixed UI chrome | `maxFontSizeMultiplier`: tab bar labels 1.2, segmented toggles 1.2, small badges/pills on photos 1.2, the big «Året ditt» numbers 1.2. Body text, titles, list rows and buttons are **not** capped. |
+| ☑ | All text containers | Use **min-height**, never a fixed height, for anything that holds text (fields, rows, buttons with two lines), so text grows instead of spilling out. Example fixed: Alle oppdrag area field («Lillehammer + nabokommuner / Øyer, Gausdal og Ringsaker»). ☑ (component) minHeight in `Button.tsx`, `Chip.tsx`, `Pill.tsx`, `Field.tsx`, `SearchField.tsx`, `Segmented.tsx`, `Layout.tsx` SubHeader, `List.tsx` |
+| ☑ | Lagrede tabs | When the four tabs don't fit (large text or a narrow phone), the tab row **scrolls sideways**; the cut-off tab at the edge shows there is more. ☑ (component) `Tabs scrollable` in `src/components/ui/Segmented.tsx` |
+| ☑ | Hjem «Trenger hjelp / Tilbyr hjelp» toggle | Labels **never wrap**. Cap the label at `maxFontSizeMultiplier={1.2}` so both fit. ☑ (component) `Segmented` caps labels at 1.2 in `src/components/ui/Segmented.tsx` |
+| ☑ | Caps for fixed UI chrome | `maxFontSizeMultiplier`: tab bar labels 1.2, segmented toggles 1.2, small badges/pills on photos 1.2, the big «Året ditt» numbers 1.2. Body text, titles, list rows and buttons are **not** capped. ☑ (component) tab bar `src/components/BottomNav.tsx`, `Segmented.tsx`, `Pill onPhoto` in `Pill.tsx`; «Året ditt» numbers are the Meg group's |
 | ☐ | Hjem «Månedens hjelper» badge on helper photos | Never wider than the card; ends in «…» if it ever must. |
-| ☐ | Value rows (Partner «Adresse», Tjenestedetaljer prices, Jobbdag) | The value on the right may wrap onto two lines (right-aligned) instead of running off the screen; the label on the left never shrinks. |
-| ☐ | Innstillinger → Tekststørrelse | The row icon is a **«T» text icon** (it was the pencil, which means «edit» everywhere else). |
+| ☑ | Value rows (Partner «Adresse», Tjenestedetaljer prices, Jobbdag) | The value on the right may wrap onto two lines (right-aligned) instead of running off the screen; the label on the left never shrinks. ☑ (component) `KeyValueRow` in `src/components/ui/List.tsx` (value wraps right-aligned, label never shrinks) |
+| ☑ | Innstillinger → Tekststørrelse | The row icon is a **«T» text icon** (it was the pencil, which means «edit» everywhere else). ☑ (component) `type` glyph + `theme.meaningIcons.textSize` in `src/theme/theme.ts`, `icons2027.ts`, `iconMap.ts` |
 
 ### Tap areas must not overlap
 | | Where | Rule |
 |---|---|---|
-| ☐ | Chips in a group (Vurdering «Hva var bra?», filters) | Chips sit 8 pt apart, so each chip's extra hit area (`hitSlop`) is at most **3 pt** per side; neighbours' tap areas never overlap (a tap just next to «Punktlig» selected «Grundig»). |
-| ☐ | Tall rows (≥ 48 pt, e.g. Uteblitt «Hva skjedde?» options) | No extra hit area; the row itself is the target. |
+| ☑ | Chips in a group (Vurdering «Hva var bra?», filters) | Chips sit 8 pt apart, so each chip's extra hit area (`hitSlop`) is at most **3 pt** per side; neighbours' tap areas never overlap (a tap just next to «Punktlig» selected «Grundig»). ☑ (component) `Chip` hitSlop `CHIP_HIT_SLOP` (3) in `src/components/ui/Chip.tsx`, `src/theme/theme.ts` |
+| ☑ | Tall rows (≥ 48 pt, e.g. Uteblitt «Hva skjedde?» options) | No extra hit area; the row itself is the target. ☑ (component) `OptionRow` / `ListRow` / `OptionCard` have no hitSlop: `Option.tsx`, `List.tsx`, `Controls.tsx` |
 
 ### Saved posts (new — the gap also exists in the live app)
 Posts can be saved from Fellesskap, Oppslagstavla and an event (⋯ → «Lagre»), but there was **no place to see them**.
@@ -163,15 +163,15 @@ In the code: `FellesskapScreen` / `NoticeboardScreen` save with `useToggleSavedN
 ### Sheets: how they close
 | | Kind of sheet | Close |
 |---|---|---|
-| ☐ | Menus (⋯ options), pickers (Sorter, Kalender) and confirm sheets | No ✕. Tapping outside, dragging down or «Avbryt» closes them; picking an option closes them. |
-| ☐ | Information and content sheets | **✕ in the header** (right side), plus tap outside / drag down. Added to: «Om tallene» (Avtalt sum), «Pålitelighet», «Merker og takk», «Bekreftet informasjon» (Profil), «Historikk» (Tilbud), «Slik fungerer tilbud» (Mottatte tilbud), «Slik teller det» (Uteblitt), «Trygt for begge» (Oppdrag and Tjenestedetaljer). |
+| ☑ | Menus (⋯ options), pickers (Sorter, Kalender) and confirm sheets | No ✕. Tapping outside, dragging down or «Avbryt» closes them; picking an option closes them. ☑ (component) `Sheet kind="menu"` (no ✕) in `src/components/ui/Sheet.tsx`; `ConfirmSheet` uses it (`Dialog.tsx`) |
+| ☑ | Information and content sheets | **✕ in the header** (right side), plus tap outside / drag down. Added to: «Om tallene» (Avtalt sum), «Pålitelighet», «Merker og takk», «Bekreftet informasjon» (Profil), «Historikk» (Tilbud), «Slik fungerer tilbud» (Mottatte tilbud), «Slik teller det» (Uteblitt), «Trygt for begge» (Oppdrag and Tjenestedetaljer). ☑ (component) `Sheet kind="info"` (default, ✕ right in the header) in `src/components/ui/Sheet.tsx` |
 
 ### Toasts: never cover a control
 | | Where | Rule |
 |---|---|---|
-| ☐ | Default | Above the tab bar (bottom 124 pt incl. home indicator). |
-| ☐ | Screens with a fixed action bar or quick replies | The toast sits **above** them: Chat (above the quick-reply chips, bottom 132), For meg (above «Hopp over» / «Se og gi tilbud», bottom 208), MinNabo (above the input). |
-| ☐ | While a sheet is open | The toast shows at the **top** of the screen, over the status bar, so it never covers the sheet's buttons. |
+| ☑ | Default | Above the tab bar (bottom 124 pt incl. home indicator). ☑ (component) `src/components/ToastHost.tsx` (tab routes: navHeight + 38 + home indicator) |
+| ☑ | Screens with a fixed action bar or quick replies | The toast sits **above** them: Chat (above the quick-reply chips, bottom 132), For meg (above «Hopp over» / «Se og gi tilbud», bottom 208), MinNabo (above the input). ☑ (component) `useToastOffset(bottom)` in `src/lib/toast.ts`, read by `ToastHost.tsx`; each screen passes its own offset |
+| ☑ | While a sheet is open | The toast shows at the **top** of the screen, over the status bar, so it never covers the sheet's buttons. ☑ (component) `src/lib/sheetState.ts` + `ToastHost.tsx` (top while a `Sheet` is open) |
 
 ### Destructive actions: always confirm or offer undo
 Rule: an action that removes a link, blocks someone or deletes something **asks first** (a sheet with «Avbryt» + a red
@@ -189,7 +189,7 @@ button), **or** carries out the action at once and shows a toast with **«Angre�
 ### Text fields: keyboard, label and limits
 | | Field (screen) | Attributes / behaviour |
 |---|---|---|
-| ☐ | Every search field (Hjem, Søk i Fellesskap, Hjelp, Meldinger, Legg ut «Søk etter kategori») | Search field with a **«Søk» key** on the keyboard (RN: `returnKeyType="search"`). |
+| ☑ | Every search field (Hjem, Søk i Fellesskap, Hjelp, Meldinger, Legg ut «Søk etter kategori») | Search field with a **«Søk» key** on the keyboard (RN: `returnKeyType="search"`). ☑ (component) `SearchField` sets `returnKeyType="search"` in `src/components/ui/SearchField.tsx` |
 | ☐ | Every chat/comment field (Chat, event chat, MinNabo, Ny samtale, question to a helper, comment on a post) | **«Send» key** (RN: `returnKeyType="send"`). |
 | ☐ | Jobbdag «Legg til noe på lista» | «Ferdig» key (`returnKeyType="done"`). |
 | ☐ | Trygge kontakter → Navn / Mobilnummer | Name: `textContentType="name"`, `autoCapitalize="words"`. Phone: **phone keypad** (`keyboardType="phone-pad"`, `textContentType="telephoneNumber"`). |
@@ -203,7 +203,7 @@ button), **or** carries out the action at once and shows a toast with **«Angre�
 ### Search fields: one pattern everywhere
 | | Where | Rule |
 |---|---|---|
-| ☐ | All search fields (Hjem, Søk i Fellesskap, Meldinger, Hjelp) | Grey filled field with full radius. While focused: 1.5 pt ink outline. **One** clear button: a thin ✕ (14 pt icon, 32 pt hit area, label «Tøm søket») that appears when there is text. **No system clear button**: RN `clearButtonMode="never"` on iOS; nothing extra on Android. (In the design, the browser added its own blue ✕ next to ours, so two ✕ showed.) |
+| ☑ | All search fields (Hjem, Søk i Fellesskap, Meldinger, Hjelp) | Grey filled field with full radius. While focused: 1.5 pt ink outline. **One** clear button: a thin ✕ (14 pt icon, 32 pt hit area, label «Tøm søket») that appears when there is text. **No system clear button**: RN `clearButtonMode="never"` on iOS; nothing extra on Android. (In the design, the browser added its own blue ✕ next to ours, so two ✕ showed.) ☑ (component) `src/components/ui/SearchField.tsx` (grey, full radius, 1.5 ink focus ring, one ✕ «Tøm søket» 14/32, `clearButtonMode="never"`) |
 | ☐ | Hjelp search | Now has the same «Tøm søket» ✕. The «Søkeresultat» label is hidden when there are no hits. |
 | ☐ | No results, all searches | Title **«Ingen treff på «{søk}»»** everywhere (Hjelp said «Fant ikke noe svar», Meldinger «Ingen treff»). Keep each screen's own help line and button. |
 | ☐ | Meldinger search | The line «0 treff for «…»» is not shown when there are no hits (it repeated the empty state). With hits: «{n} treff for «{søk}»». |
@@ -211,7 +211,7 @@ button), **or** carries out the action at once and shows a toast with **«Angre�
 ### Accessibility: one screen title per screen
 | | Where | Rule |
 |---|---|---|
-| ☐ | Every screen | Exactly **one** element has `accessibilityRole="header"` as the screen title. Where there is a top bar title, that is the header. Big titles in the content below it (Avtale «Jonas hjelper deg …», Jobbdag «Jonas er på vei», Tilbud «ca. 450 kr», Bekreft jobben, Gi vurdering) are secondary headings. |
+| ☑ | Every screen | Exactly **one** element has `accessibilityRole="header"` as the screen title. Where there is a top bar title, that is the header. Big titles in the content below it (Avtale «Jonas hjelper deg …», Jobbdag «Jonas er på vei», Tilbud «ca. 450 kr», Bekreft jobben, Gi vurdering) are secondary headings. ☑ (component) `SectionHeader` and `StateView` titles are no longer headers; `SubHeader titleIsHeader` (`SectionHeader.tsx`, `States.tsx`, `Layout.tsx`); per-screen checks are the screen groups' |
 | ☐ | Profil | The empty top bar title is not a header. The name («Jonas Lie») is the screen header. |
 | ☐ | Chat, event chat, MinNabo chat, Året ditt | The name in the header bar is the screen header. |
 | ☐ | Hjem, Kart, Søk i Fellesskap | These have no visible title, so give the screen a hidden header label: «Hjem», «Kart», «Søk i Fellesskap». |
@@ -243,8 +243,8 @@ These numbers didn't match between screens in the design. In code, each one must
 
 | | Rule | Text |
 |---|---|---|
-| ☐ | Payment note, long | «Pris og betaling avtales direkte mellom dere. MinNabo håndterer ikke betaling.» |
-| ☐ | Payment note, short (sheet footers) | «Pris og betaling avtales direkte mellom dere.» |
+| ☑ | Payment note, long | «Pris og betaling avtales direkte mellom dere. MinNabo håndterer ikke betaling.» ☑ (component) `PAYMENT_NOTE` / `PaymentNote` in `src/components/ui/Chat.tsx` |
+| ☑ | Payment note, short (sheet footers) | «Pris og betaling avtales direkte mellom dere.» ☑ (component) `PAYMENT_NOTE_SHORT` / `PaymentNote short` in `src/components/ui/Chat.tsx` |
 | ☐ | Payment consent checkbox | «Jeg forstår at pris og betaling avtales direkte med {navn}.» |
 | ☐ | Vipps identity | Always **«Bekreftet med Vipps»** (sentence case mid-line: «★ 4,9 · bekreftet med Vipps»). Never «Vipps-verifisert». |
 | ☐ | Text after «·» | Lowercase, except proper nouns. Examples: «Trenger hjelp · lør 9. jan · ca. 300 kr», «Lillehammer · bare min kommune», «Søre Ål · innen ons 30. des». |
@@ -259,16 +259,16 @@ These numbers didn't match between screens in the design. In code, each one must
 
 | | Rule |
 |---|---|
-| ☐ | **Colour tokens:** mute `#61667A`, lime-dark `#4A7406`, ok `#187A42`, danger `#C8302A`, warn `#8F5400`, tab-bar labels `#5F6476`. Lime is never used as text on white. |
-| ☐ | **Corner radius:** 12 buttons and inputs (the Vipps button too) · 16 small notes, alerts and inline panels · 20 cards and 2-column tiles · 24 hero/feature cards · full radius for pills, chips and search fields. |
-| ☐ | **Type scale (Bricolage):** 30 tab-root titles · 26 flow and detail titles · 24 hero-card titles · 21 section headings · 19 card titles. Body (Figtree): 15 body · 13.5 meta · 13 notes · 11–12 labels. |
-| ☐ | **Text wrapping:** no single word alone on the last line. Headings use balanced wrapping. Short descriptions and sub-lines use balanced wrapping. Paragraphs use «pretty» wrapping. In React Native, use `textBreakStrategy="balanced"` on Android and check iOS by eye. This only changes *where* lines break: it must never make a one-line element (button, pill, chip, tab, preview) wrap. |
-| ☐ | **Tap targets:** at least 44 × 44 pt for every tappable element. Small text links and icon buttons («Se alle», «Les mer», «Endre», «Logg ut», ⋯, heart, location switchers, voice-message speed) get an invisible hit area (`hitSlop`) and don't grow visually. |
+| ☑ | **Colour tokens:** mute `#61667A`, lime-dark `#4A7406`, ok `#187A42`, danger `#C8302A`, warn `#8F5400`, tab-bar labels `#5F6476`. Lime is never used as text on white. ☑ (component) `src/theme/theme.ts` colors (mute, limeDeep, ok/okText, danger, warn, tabLabel) |
+| ☑ | **Corner radius:** 12 buttons and inputs (the Vipps button too) · 16 small notes, alerts and inline panels · 20 cards and 2-column tiles · 24 hero/feature cards · full radius for pills, chips and search fields. ☑ (component) `src/theme/theme.ts` radius (button/input 12, note 16, card 20, hero 24, full) + `tokens.ts` |
+| ☑ | **Type scale (Bricolage):** 30 tab-root titles · 26 flow and detail titles · 24 hero-card titles · 21 section headings · 19 card titles. Body (Figtree): 15 body · 13.5 meta · 13 notes · 11–12 labels. ☑ (component) `src/theme/theme.ts` text roles pageTitle 30, flowTitle 26, heroTitle 24, sectionHead 21, cardHead 19, body 15, meta 13.5, note 13, labels 11–12 |
+| ☑ | **Text wrapping:** no single word alone on the last line. Headings use balanced wrapping. Short descriptions and sub-lines use balanced wrapping. Paragraphs use «pretty» wrapping. In React Native, use `textBreakStrategy="balanced"` on Android and check iOS by eye. This only changes *where* lines break: it must never make a one-line element (button, pill, chip, tab, preview) wrap. ☑ (component) `textBreakStrategy="balanced"` on StateView, SectionHeader and Sheet titles (`States.tsx`, `SectionHeader.tsx`, `Sheet.tsx`); screen text is the screen groups' |
+| ☑ | **Tap targets:** at least 44 × 44 pt for every tappable element. Small text links and icon buttons («Se alle», «Les mer», «Endre», «Logg ut», ⋯, heart, location switchers, voice-message speed) get an invisible hit area (`hitSlop`) and don't grow visually. ☑ (component) `hitSlopFor()` / `MIN_TOUCH` in `src/theme/theme.ts`, used by `Button` sm/text, `IconButton`, `SearchField` ✕, `SectionHeader`, `OfflineBanner` |
 | ☐ | **Section labels** (small caps labels like «TIL FELLESSKAP») line up with the left edge of the content below them. They must never add their own side margin inside an already padded block. |
 | ☐ | **Tiles** (Meg, Hjem «For deg», Legg ut categories): icon at the top, text at the bottom, the same top and bottom padding. |
 | ☐ | **Cards with a list inside:** the last row has no bottom padding, so the card's top and bottom margins are equal. |
 | ☐ | **Legg ut «Til Fellesskap»:** a 2 × 2 grid of row tiles (icon + label). Before, it was 4 small tiles, and «Arrangement» wrapped. |
-| ☐ | **One icon per meaning** (same icon for the same thing on adult and youth screens): saved listings = heart · saved posts = bookmark · Trygge kontakter = people (`users`, was a heart on Meg) · Utlån = two arrows (`repeat`, youth screens used a key) · «Merk alle som lest» = double tick (`checks`, Meldinger used a single tick) · «Velg samtaler» = checklist (`list`). |
+| ☑ | **One icon per meaning** (same icon for the same thing on adult and youth screens): saved listings = heart · saved posts = bookmark · Trygge kontakter = people (`users`, was a heart on Meg) · Utlån = two arrows (`repeat`, youth screens used a key) · «Merk alle som lest» = double tick (`checks`, Meldinger used a single tick) · «Velg samtaler» = checklist (`list`). ☑ (component) `theme.meaningIcons` in `src/theme/theme.ts` |
 
 ## 6. Website (`minnaboweb`, separate repo, listed for completeness)
 

@@ -1,28 +1,22 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { getNetworkStateAsync, useNetworkState } from 'expo-network';
 import { useQueryClient } from '@tanstack/react-query';
-import Animated, { FadeInUp, FadeOutUp } from 'react-native-reanimated';
+import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import nb from '@/i18n/nb';
-import { colors, fonts, radius, safeTopExtra, shadow, sizes } from '@/theme/theme';
+import { colors, fonts, hitSlopFor, MIN_TOUCH, sizes } from '@/theme/theme';
 import { Icon } from './ui/Icon';
-import { PressableScale } from './ui/PressableScale';
 
 const ONLINE_MS = 2600;
-// under the top bar, as in Tilstander.dc.html: on top of it the banner hid the back button (2026-11-18)
-const HEADER = safeTopExtra + sizes.iconButton + 10;
-const GAP = 6;
-const hhmm = (ms: number) => {
-  const d = new Date(ms);
-  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-};
+// a full-width strip directly under the top bar (`.ts-off` in Ny-Tilstander): on top of it the
+// banner hid the back button (2026-11-18)
+const HEADER = sizes.topBar;
 
 /**
- * «Uten nett» `.note` in design/2027/screens/Tilstander.dc.html, floating as an app-wide banner,
- * mounted once at the root. Offline: «Du er uten nett. Viser sist lagrede innhold.», the time of
- * the newest cached data and "Prøv igjen".
- * Back online: green "Tilkoblet igjen" for a moment, and every list refetches.
+ * «Uten nett» `.ts-off` in design/final-2027/source/Ny-Tilstander.html, mounted once at the root:
+ * an ink strip with a lime wifi-off icon, «Uten nett. Du ser det som var lagret.» and a lime
+ * «Prøv igjen». Back online: a green «Tilkoblet igjen» strip for a moment, and every list refetches.
  */
 export function OfflineBanner() {
   const insets = useSafeAreaInsets();
@@ -64,75 +58,57 @@ export function OfflineBanner() {
 
   if (!offline && !justOnline) return null;
 
-  const updated = queryClient
-    .getQueryCache()
-    .getAll()
-    .reduce((max, q) => Math.max(max, q.state.dataUpdatedAt), 0);
-
   return (
-    <View style={[styles.wrap, { top: insets.top + HEADER + GAP }]} pointerEvents="box-none">
+    <View style={[styles.wrap, { top: insets.top + HEADER }]} pointerEvents="box-none">
       {offline ? (
         <Animated.View
           key="offline"
-          entering={FadeInUp.duration(300)}
-          exiting={FadeOutUp.duration(200)}
-          style={[styles.banner, styles.offline, shadow.sh2]}
+          entering={FadeIn.duration(250)}
+          exiting={FadeOut.duration(200)}
+          style={[styles.strip, styles.offline]}
           accessibilityRole="alert"
+          testID="offline-banner"
         >
-          <Icon name="wifioff" size={19} color={colors.ink} />
-          <View style={styles.flex}>
-            <Text style={styles.label}>
-              <Text style={styles.lead}>{nb.state.offlineLead}</Text> {nb.state.offlineBanner}
-            </Text>
-            {updated ? <Text style={styles.sub}>{nb.state.lastUpdated(hhmm(updated))}</Text> : null}
-          </View>
-          <PressableScale
+          <Icon name="wifioff" size={16} color={colors.lime} />
+          <Text style={[styles.label, styles.flex]}>{nb.ui.offline}</Text>
+          <Pressable
             accessibilityRole="button"
-            accessibilityLabel={checking ? nb.state.reconnecting : nb.state.retry}
+            accessibilityLabel={checking ? nb.ui.retrying : nb.ui.retry}
             onPress={retry}
-            hitSlop={12}
+            hitSlop={hitSlopFor(MIN_TOUCH, RETRY_HEIGHT)}
             style={styles.retry}
+            testID="offline-retry"
           >
-            {checking ? (
-              <ActivityIndicator size="small" color={colors.ink} />
-            ) : (
-              <Icon name="refresh" size={20} color={colors.ink} />
-            )}
-          </PressableScale>
+            <Text style={styles.retryText}>{checking ? nb.ui.retrying : nb.ui.retry}</Text>
+          </Pressable>
         </Animated.View>
       ) : (
         <Animated.View
           key="online"
-          entering={FadeInUp.duration(300)}
-          exiting={FadeOutUp.duration(200)}
-          style={[styles.banner, styles.online, shadow.sh2]}
+          entering={FadeIn.duration(250)}
+          exiting={FadeOut.duration(200)}
+          style={[styles.strip, styles.online]}
           accessibilityRole="alert"
         >
-          <Icon name="check" size={19} color={colors.ok} />
-          <Text style={[styles.label, styles.flex, styles.lead]}>{nb.state.online}</Text>
+          <Icon name="check" size={16} color={colors.okText} />
+          <Text style={[styles.label, styles.flex, styles.onlineText]}>{nb.ui.backOnline}</Text>
         </Animated.View>
       )}
     </View>
   );
 }
 
+// `.ts-off button` padding 6 0 around a 13.5 line
+const RETRY_HEIGHT = 26;
+
 const styles = StyleSheet.create({
-  wrap: { position: 'absolute', left: 16, right: 16, zIndex: 100 },
-  banner: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    paddingVertical: 10,
-    paddingLeft: 16,
-    paddingRight: 6,
-    borderRadius: radius.m,
-  },
-  // white rather than the page-grey `.note` fill: floating over any screen it must stand out
-  offline: { backgroundColor: colors.white },
+  wrap: { position: 'absolute', left: 0, right: 0, zIndex: 100 },
+  strip: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, paddingHorizontal: 20 },
+  offline: { backgroundColor: colors.ink },
   online: { backgroundColor: colors.okT },
   flex: { flex: 1 },
-  label: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20.3, color: colors.ink2 },
-  lead: { fontFamily: fonts.bodySemi, color: colors.ink },
-  sub: { fontFamily: fonts.body, fontSize: 12.5, lineHeight: 16, color: colors.mute, marginTop: 1 },
-  retry: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  label: { fontFamily: fonts.bodyMedium, fontSize: 13.5, lineHeight: 17.55, color: colors.white },
+  onlineText: { color: colors.okText },
+  retry: { paddingVertical: 6 },
+  retryText: { fontFamily: fonts.bodyBold, fontSize: 13.5, lineHeight: 14, color: colors.lime },
 });

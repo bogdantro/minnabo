@@ -314,6 +314,10 @@ Legend: 🔴 blocks real use · 🟠 design element hidden until data exists · 
 | MinNabo (2027) | The «MinNabo ber deg aldri om passord…» note under the thread is now the «Trygt på MinNabo» card at the top with «Tips» → Sikkerhet | As drawn | – |
 | ArrangementChat (2027) | «Demp varsler» for a group chat is kept on this phone only, and «Om gruppen» lists the arrangør and those who answered «Kommer»; those who answered «Kanskje» show as a count | `event_rsvps` gives the app only the ids of those coming, and group chats have no mute column | A migration returning the «Kanskje» ids and a mute flag per person would complete it |
 | ArrangementChat (2027) | The «Kari festet arrangementet» line at the top of the thread is left out | Nothing is pinned by a person; the arrangement is always the card in the header | – |
+| Komponenter (final 2027) | The «Uten nett» strip no longer carries «Sist oppdatert kl. …»; screens show it under their list with `UpdatedLine` (`.ts-up`) | `.ts-off` in Ny-Tilstander has only the text and «Prøv igjen» | – |
+| Komponenter (final 2027) | The «Uten nett» strip is one overlay mounted at the root, 52 pt below the status bar. On screens with a top bar it sits right under it, as designed; on tab roots with a big title (Meg, Meldinger) it lies over the top of the content | `.ts-off` is drawn inside each screen's layout; a single root overlay keeps every screen covered without changing each one | A screen group can render the strip in its own layout if one tab root needs it in-flow |
+| Komponenter (final 2027) | The tab bar's centre notch is an SVG curve drawn for the screen width, so the curve can differ by a pixel from the CSS mask | RN has no CSS mask | – |
+| Komponenter (final 2027) | Confirm sheets (`Dialog`) no longer show an icon above the title; old `icon`/`tone` props are ignored | `.xconfirm` has no icon | – |
 ---
 
 ## 4. Screens not finished yet

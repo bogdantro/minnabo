@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { ZoomIn } from 'react-native-reanimated';
-import { colors, fonts, motion, shadow, text } from '@/theme/theme';
+import { colors, fonts, motion, shadow, sizes, text } from '@/theme/theme';
+import nb from '@/i18n/nb';
 import { Button } from './Button';
 import { DrawnCheck } from './Celebrate';
 import { Icon, type IconName } from './Icon';
@@ -17,16 +18,16 @@ const ILL_FG: Record<IllustrationTone, string> = {
   offer: colors.ink,
 };
 
-/** `.empty .ei` – 64 px white circle (sh-1) with a 26 px icon. Scales in. */
+/** `.xempty .ei` – 64 px warm circle with a 28 px icon (`.ts-err .ei`: danger tint with a red icon). Scales in. */
 export function StateIllustration({ icon, tone = 'need' }: { icon: IconName; tone?: IllustrationTone }) {
   return (
     <Animated.View
       entering={ZoomIn.springify().damping(motion.spring.damping).stiffness(motion.spring.stiffness)}
-      style={[styles.ei, shadow.sh1]}
+      style={[styles.ei, tone === 'error' && styles.eiError]}
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
     >
-      <Icon name={icon} size={26} color={ILL_FG[tone]} />
+      <Icon name={icon} size={28} color={ILL_FG[tone]} />
     </Animated.View>
   );
 }
@@ -40,6 +41,9 @@ export type StateViewProps = {
   actionIcon?: IconName;
   onAction?: () => void | Promise<void>;
   actionLoading?: boolean;
+  /** A second, outlined button left of the main one (Tilstander «Tom»: «Endre område» · «Legg ut»). */
+  secondaryLabel?: string;
+  onSecondary?: () => void;
   /** `.empty` inside a list (Meldinger): an 18 px title, small mute text and a small button, white unless `ink`. */
   compact?: boolean;
   /** with `compact`: an ink button instead of a white one («Finn oppdrag») */
@@ -52,7 +56,10 @@ export type StateViewProps = {
   style?: StyleProp<ViewStyle>;
 };
 
-/** `.empty` – centred circle icon, 22 px title, mute body, ink button and an optional text link. */
+/**
+ * `.xempty` (final 2027) – 64 px warm icon circle, 16/600 title, one mute help line, one small button
+ * (or an outlined + an ink one side by side), optional text link.
+ */
 export function StateView({
   icon,
   tone,
@@ -62,6 +69,8 @@ export function StateView({
   actionIcon,
   onAction,
   actionLoading,
+  secondaryLabel,
+  onSecondary,
   compact = false,
   ink = false,
   linkLabel,
@@ -72,21 +81,24 @@ export function StateView({
   return (
     <View style={[styles.center, style]} accessibilityLiveRegion="polite">
       <StateIllustration icon={icon} tone={tone} />
-      <Text style={[compact ? text.h3 : styles.title, styles.centerText]} accessibilityRole="header">
-        {title}
-      </Text>
-      {body ? <Text style={[compact ? styles.bodySm : styles.body, styles.centerText]}>{body}</Text> : null}
+      {/* not a header: the screen's top-bar title is its one header (change log › one screen title) */}
+      <Text style={[text.emptyTitle, styles.centerText]} textBreakStrategy="balanced">{title}</Text>
+      {body ? <Text style={[text.stateBody, styles.centerText]} textBreakStrategy="balanced">{body}</Text> : null}
       {actionLabel && onAction ? (
-        <Button
-          label={actionLabel}
-          icon={actionIcon}
-          variant={compact && !ink ? 'white' : 'ink'}
-          size={compact ? 'sm' : undefined}
-          block={false}
-          onPress={onAction}
-          loading={actionLoading}
-          style={compact ? styles.actionSm : styles.action}
-        />
+        <View style={styles.actionRow}>
+          {secondaryLabel && onSecondary ? (
+            <Button label={secondaryLabel} variant="outline" size="sm" block={false} onPress={onSecondary} />
+          ) : null}
+          <Button
+            label={actionLabel}
+            icon={actionIcon}
+            variant={compact && !ink && !secondaryLabel ? 'outline' : 'ink'}
+            size="sm"
+            block={false}
+            onPress={onAction}
+            loading={actionLoading}
+          />
+        </View>
       ) : null}
       {linkLabel && onLink ? <TextLink label={linkLabel} onPress={onLink} /> : null}
       {children}
@@ -99,12 +111,12 @@ export function EmptyState(props: Omit<StateViewProps, 'tone'> & { tone?: Illust
   return <StateView tone="need" {...props} />;
 }
 
-/** Feil – "Noe gikk galt" + "Prøv igjen" (spinner "Prøver …" while retrying). */
+/** Feil (`.ts-err`) – red icon circle, «Noe gikk galt», a calm line, small «Prøv igjen» («Prøver …» while retrying). */
 export function ErrorState({
   onRetry,
   retrying,
-  title = 'Noe gikk galt',
-  body = 'Vi fikk ikke kontakt med MinNabo. Prøv igjen om litt.',
+  title = nb.ui.errorTitle,
+  body = nb.ui.errorBody,
 }: {
   onRetry?: () => void | Promise<void>;
   retrying?: boolean;
@@ -117,11 +129,64 @@ export function ErrorState({
       tone="error"
       title={title}
       body={body}
-      actionLabel={retrying ? 'Prøver …' : 'Prøv igjen'}
-      actionIcon="refresh"
+      actionLabel={retrying ? nb.ui.retrying : nb.ui.retry}
       onAction={onRetry}
       actionLoading={retrying}
     />
+  );
+}
+
+/**
+ * Bekreftelse (`.ts-ok`, Tilstander) – a lime-tint card: 56 px lime circle with a check, title, one line and up to
+ * two small buttons («Til Hjem» outlined · «Åpne chatten» ink).
+ */
+export function ConfirmationCard({
+  title,
+  body,
+  primaryLabel,
+  onPrimary,
+  secondaryLabel,
+  onSecondary,
+  style,
+}: {
+  title: string;
+  body?: string;
+  primaryLabel?: string;
+  onPrimary?: () => void;
+  secondaryLabel?: string;
+  onSecondary?: () => void;
+  style?: StyleProp<ViewStyle>;
+}) {
+  return (
+    <View style={[styles.ok, style]} accessibilityRole="summary" accessibilityLiveRegion="polite">
+      <View style={styles.okCircle}>
+        <Icon name="check" size={26} color={colors.ink} />
+      </View>
+      <Text style={[text.emptyTitle, styles.centerText]} textBreakStrategy="balanced">{title}</Text>
+      {body ? <Text style={[text.stateBody, styles.centerText]} textBreakStrategy="balanced">{body}</Text> : null}
+      {primaryLabel && onPrimary ? (
+        <View style={[styles.actionRow, styles.okActions]}>
+          {secondaryLabel && onSecondary ? (
+            <Button label={secondaryLabel} variant="outline" size="sm" block={false} onPress={onSecondary} />
+          ) : null}
+          <Button label={primaryLabel} size="sm" block={false} onPress={onPrimary} />
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+/**
+ * `.ts-up` – the quiet line under a list: «Sist oppdatert kl. 09:12» (clock) while offline, «Oppdatert nå» (check)
+ * when the list is fresh.
+ */
+export function UpdatedLine({ time, offline }: { time?: string; offline: boolean }) {
+  const label = offline && time ? nb.ui.updatedAt(time) : nb.ui.updatedNow;
+  return (
+    <View style={styles.up} accessible accessibilityLabel={label}>
+      <Icon name={offline ? 'clock' : 'check'} size={13} color={colors.mute} />
+      <Text style={styles.upText}>{label}</Text>
+    </View>
   );
 }
 
@@ -165,15 +230,21 @@ export function SuccessState({
 }
 
 const styles = StyleSheet.create({
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 10, paddingHorizontal: 32, paddingVertical: 56 },
+  // `.xempty`: padding 36 30, gap 8
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 8, paddingHorizontal: 30, paddingVertical: 36 },
   centerText: { textAlign: 'center' },
-  // `.b` in `.empty` has margin-top 14 on top of the 10 px gap
-  action: { alignSelf: 'center', marginTop: 14 },
+  actionRow: { flexDirection: 'row', justifyContent: 'center', gap: 8, marginTop: 8 },
   successTitle: { marginTop: 10 },
-  ei: { width: 64, height: 64, borderRadius: 32, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center', marginBottom: 8 },
+  ei: { width: sizes.emptyIcon, height: sizes.emptyIcon, borderRadius: sizes.emptyIcon / 2, backgroundColor: colors.emptyIcon, alignItems: 'center', justifyContent: 'center', marginBottom: 6 },
+  eiError: { backgroundColor: colors.dangerT },
+  // `.ts-ok`
+  ok: { marginHorizontal: 20, marginTop: 16, padding: 22, borderRadius: 22, backgroundColor: colors.limeT, alignItems: 'center', gap: 8 },
+  okCircle: { width: 56, height: 56, borderRadius: 28, backgroundColor: colors.lime, alignItems: 'center', justifyContent: 'center' },
+  okActions: { marginTop: 6 },
+  // `.ts-up`
+  up: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, padding: 8 },
+  upText: { fontFamily: fonts.bodyMedium, fontSize: 12.5, lineHeight: 15, color: colors.mute },
   // `.ts-h`
   title: { fontFamily: fonts.bodySemi, fontSize: 22, lineHeight: 26.4, letterSpacing: -0.44, color: colors.ink },
   body: { ...text.body, color: colors.mute },
-  bodySm: { ...text.hint, fontSize: 14 },
-  actionSm: { alignSelf: 'center', marginTop: 6 },
 });

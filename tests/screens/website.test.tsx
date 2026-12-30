@@ -69,7 +69,7 @@ test('categories: the admin decides order, on/off and label; tiles stay neutral 
   expect(arts.indexOf('rengjoring')).toBeLessThan(arts.indexOf('flytting'));
   expect(categoryLabel('hage')).toBe('Hage og uteområde');
   // 2027 shows neutral grey tiles, whatever colour the website sets
-  expect(categoryArtColors('hage')).toEqual({ bg: '#F0F0EC', fg: '#0A1740' });
+  expect(categoryArtColors('hage')).toEqual({ bg: '#F2F1EE', fg: '#0A1740' });
   // an old oppdrag in a switched-off category still shows its label
   expect(categoryLabel('snomaking')).toBe('Snømåking');
   expect(categoryBySlug('snomaking').label).toBe('Snømåking');

@@ -273,10 +273,17 @@ export type SubHeaderProps = {
   onBack?: () => void;
   /** Use an X instead of the back arrow (modal flows). */
   close?: boolean;
-  /** Right slot (44 wide), e.g. an IconButton "Flere valg". */
+  /** Right slot (40 wide), e.g. an IconButton "Flere valg" (`variant="flat"`). */
   right?: ReactNode;
-  /** Width of both side slots (default 44; Jobbdag uses 96 for the live pill). */
+  /** Several actions on the right (`.xtop .acts`, gap 4); the left slot grows to the same width so the title stays centred. */
+  actions?: ReactNode;
+  /** Width of both side slots (default 40; Jobbdag uses 96 for the live pill). */
   sideWidth?: number;
+  /**
+   * The title is the screen's one `accessibilityRole="header"` (default). Pass false when the screen has its own
+   * header further down (Profil: the person's name), so there is exactly one per screen.
+   */
+  titleIsHeader?: boolean;
   /** `.navbar.line` – hairline under the bar. */
   line?: boolean;
   /** `.navbar.white` – white bar (on white pages such as Chat). */
@@ -285,20 +292,31 @@ export type SubHeaderProps = {
   style?: StyleProp<ViewStyle>;
 };
 
-/** `.navbar` (2027) – 44 / centred 16 px title / 44; bare back button labelled "Tilbake". */
-export function SubHeader({ title, subtitle, onBack, close = false, right, sideWidth, line = false, white = false, style }: SubHeaderProps) {
-  const side = sideWidth ? [styles.side, { width: sideWidth }] : styles.side;
+/**
+ * `.xtop` (final 2027) – 52 high, white: a flat 40 pt back chevron (44 pt tap) labelled «Tilbake», the centred
+ * 17/700 title (the screen's header), actions on the right. `line` = the hairline under the bar.
+ */
+export function SubHeader({ title, subtitle, onBack, close = false, right, actions, sideWidth, line = false, white = true, titleIsHeader = true, style }: SubHeaderProps) {
+  const [actsWidth, setActsWidth] = useState(0);
+  const w = sideWidth ?? Math.max(sizes.iconButton, actsWidth);
+  const side = [styles.side, { width: w }];
   const insets = useSafeAreaInsets();
   return (
-    <View style={[styles.subbar, { paddingTop: insets.top + safeTopExtra }, line && styles.navLine, white && styles.navWhite, style]}>
+    <View style={[styles.subbar, { paddingTop: insets.top, minHeight: sizes.topBar + insets.top }, line && styles.navLine, white && styles.navWhite, style]}>
       <View style={side}>
         {onBack ? (
-          <IconButton icon={close ? 'x' : 'back'} variant="ghost" accessibilityLabel={close ? nb.common.close : nb.a11y.back} onPress={onBack} />
+          <IconButton icon={close ? 'x' : 'left'} variant="flat" accessibilityLabel={close ? nb.common.close : nb.a11y.back} onPress={onBack} />
         ) : null}
       </View>
       <View style={styles.title}>
         {/* shrinks to fit before it cuts: with large text and two buttons on the right it read «Oppslagst…» (2026-11-18) */}
-        <Text style={[text.navTitle, styles.centerText]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} accessibilityRole="header">
+        <Text
+          style={[text.topTitle, styles.centerText]}
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.8}
+          accessibilityRole={titleIsHeader ? 'header' : undefined}
+        >
           {title}
         </Text>
         {subtitle ? (
@@ -307,7 +325,13 @@ export function SubHeader({ title, subtitle, onBack, close = false, right, sideW
           </Text>
         ) : null}
       </View>
-      <View style={[side, sideWidth ? styles.sideEnd : null]}>{right}</View>
+      {actions ? (
+        <View style={styles.topActs} onLayout={(e) => setActsWidth(Math.ceil(e.nativeEvent.layout.width))}>
+          {actions}
+        </View>
+      ) : (
+        <View style={[side, styles.sideEnd]}>{right}</View>
+      )}
     </View>
   );
 }
@@ -404,15 +428,15 @@ const styles = StyleSheet.create({
   logo: { width: 34, height: 34 },
   tbr: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   avbtn: { width: sizes.minTouch, height: sizes.minTouch, alignItems: 'center', justifyContent: 'center' },
+  // `.xtop`: 52 high, padding 0 8, gap 4
   subbar: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
-    paddingHorizontal: 12,
-    paddingBottom: 6,
+    gap: 4,
+    paddingHorizontal: 8,
     zIndex: 5,
   },
-  navLine: { borderBottomWidth: 1, borderBottomColor: colors.line },
+  navLine: { boxShadow: `0 1px 0 ${colors.line}` },
   navWhite: { backgroundColor: colors.white },
   navSub: { fontFamily: fonts.body, fontSize: 12.5, lineHeight: 16.25, color: colors.mute, marginTop: 2 },
   centerText: { textAlign: 'center' },
@@ -420,6 +444,7 @@ const styles = StyleSheet.create({
   acts: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   side: { width: sizes.iconButton, height: sizes.iconButton },
   sideEnd: { alignItems: 'flex-end', justifyContent: 'center' },
+  topActs: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   title: { flex: 1, minWidth: 0 },
   foot: {
     position: 'absolute',

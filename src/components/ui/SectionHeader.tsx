@@ -20,7 +20,10 @@ export type SectionHeaderProps = {
   style?: StyleProp<ViewStyle>;
 };
 
-/** `.sec` (2027) – 19 px Figtree title, optional subtitle, and a quiet «Se alle ›» link on the right. */
+/**
+ * `.xsec` (final 2027) – Bricolage 21 section title, optional 13.5 mute subtitle, and an underlined «Se alle» link
+ * (600 14, invisible 44 pt hit area). The title is a secondary heading, not the screen's header.
+ */
 export function SectionHeader({
   title,
   subtitle,
@@ -29,7 +32,7 @@ export function SectionHeader({
   iconColor = colors.ink,
   actionLabel,
   onAction,
-  actionChevron = true,
+  actionChevron = false,
   inset = true,
   style,
 }: SectionHeaderProps) {
@@ -42,16 +45,16 @@ export function SectionHeader({
           </View>
         ) : null}
         <View style={styles.titles}>
-          <Text style={text.sectionTitle} accessibilityRole="header" numberOfLines={2}>
+          <Text style={text.sectionTitle} numberOfLines={2} textBreakStrategy="balanced">
             {title}
           </Text>
           {subtitle ? <Text style={[text.meta, styles.sub]}>{subtitle}</Text> : null}
         </View>
       </View>
       {actionLabel && onAction ? (
-        <Pressable accessibilityRole={actionChevron ? 'link' : 'button'} accessibilityLabel={actionLabel} onPress={onAction} hitSlop={{ top: 0, bottom: 0, left: 8, right: 8 }} style={styles.link}>
+        <Pressable accessibilityRole={actionChevron ? 'link' : 'button'} accessibilityLabel={actionLabel} onPress={onAction} hitSlop={{ top: 0, bottom: 0, left: 6, right: 6 }} style={styles.link}>
           <Text style={styles.linkText}>{actionLabel}</Text>
-          {actionChevron ? <Icon name="right" size={16} color={colors.mute} /> : null}
+          {actionChevron ? <Icon name="right" size={16} color={colors.ink} /> : null}
         </Pressable>
       ) : null}
     </View>
@@ -64,8 +67,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 12,
-    marginTop: 28,
-    marginBottom: 12,
+    marginTop: 30,
+    marginBottom: 14,
   },
   inset: { paddingHorizontal: screenPadding },
   left: { flexDirection: 'row', alignItems: 'center', gap: 10, flexShrink: 1 },
@@ -77,8 +80,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   titles: { flexShrink: 1 },
-  sub: { marginTop: 4 },
+  sub: { marginTop: 3 },
   // 44 px tall target, pulled back so the row keeps the title's height (`.sec a{margin:-14px 0}`)
   link: { flexDirection: 'row', alignItems: 'center', gap: 2, minHeight: 44, marginVertical: -14 },
-  linkText: { fontFamily: fonts.bodyMedium, fontSize: 14, color: colors.mute },
+  linkText: { fontFamily: fonts.bodySemi, fontSize: 14, color: colors.ink, textDecorationLine: 'underline' },
 });

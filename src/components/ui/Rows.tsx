@@ -140,7 +140,7 @@ export function HeartButton({ saved, onPress, label, style }: HeartButtonProps) 
       style={[styles.save, style]}
     >
       <Animated.View style={anim}>
-        <Icon name="heart" size={20} color={saved ? colors.red : colors.soft} filled={saved} />
+        <Icon name="heart" size={20} color={saved ? colors.danger : colors.ink} filled={saved} />
       </Animated.View>
     </Pressable>
   );
@@ -261,6 +261,70 @@ export function ListingRow({
 }
 
 // ------------------------------------------------------------------
+// `.xjob` – the final 2027 job row (Hjem, Se alle, Tilstander)
+// ------------------------------------------------------------------
+
+/** `.xjob .ph` – 104 px photo tile. */
+const JOB_PHOTO = 104;
+
+export type JobRowProps = {
+  title: string;
+  /** Area · time («Nordre Ål · i morgen»). Never an exact address. */
+  meta?: string;
+  /** «ca. 400 kr» */
+  price?: string;
+  /** Category icon on the warm tile when there is no photo. */
+  icon: IconName;
+  photoUri?: string | null;
+  /** Pills under the price (`.xjob .tg`). */
+  tags?: ReactNode;
+  saved?: boolean;
+  onToggleSave?: () => void;
+  saveLabel?: string;
+  onPress?: () => void;
+  accessibilityLabel?: string;
+  testID?: string;
+};
+
+/**
+ * `.xjob` (final 2027) – 104 px photo (radius 16, warm with the category icon when there is none), title
+ * 15.5/600 on up to two lines, mute meta, bold price, optional pills; the heart is a sibling of the row's button.
+ */
+export function JobRow({ title, meta, price, icon, photoUri, tags, saved, onToggleSave, saveLabel, onPress, accessibilityLabel, testID }: JobRowProps) {
+  return (
+    <View style={styles.jobWrap} testID={testID}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={accessibilityLabel ?? [title, meta, price].filter(Boolean).join(', ')}
+        onPress={onPress}
+        style={({ pressed }) => [styles.job, onToggleSave && styles.jobRoom, pressed && styles.pressed]}
+      >
+        <View style={styles.jobPh}>
+          {photoUri ? (
+            <Image source={{ uri: photoUri }} style={StyleSheet.absoluteFill} />
+          ) : (
+            <Icon name={icon} size={30} color={colors.photoIcon} />
+          )}
+        </View>
+        <View style={styles.jobTx}>
+          <Text style={text.listTitle} numberOfLines={2}>
+            {title}
+          </Text>
+          {meta ? (
+            <Text style={[text.listMeta, styles.jobMeta]} numberOfLines={1}>
+              {meta}
+            </Text>
+          ) : null}
+          {price ? <Text style={styles.jobPrice}>{price}</Text> : null}
+          {tags ? <View style={styles.jobTags}>{tags}</View> : null}
+        </View>
+      </Pressable>
+      {onToggleSave ? <HeartButton saved={!!saved} onPress={onToggleSave} label={saveLabel} style={styles.jobHeart} /> : null}
+    </View>
+  );
+}
+
+// ------------------------------------------------------------------
 // `.qt` / `.quick` – shortcut tiles, two per row
 // ------------------------------------------------------------------
 
@@ -282,7 +346,7 @@ export function QuickTile({ icon, label, sub, count, onPress, testID }: QuickTil
       accessibilityRole="button"
       accessibilityLabel={sub ? `${label}, ${sub}` : label}
       onPress={onPress}
-      style={({ pressed }) => [styles.qt, shadow.sh1, pressed && styles.pressed]}
+      style={({ pressed }) => [styles.qt, shadow.ringCard, pressed && styles.pressed]}
     >
       <Tile icon={icon} size={40} />
       <View style={styles.qtText}>
@@ -322,6 +386,23 @@ export function QuickGrid({ children, style }: { children: ReactNode[]; style?: 
 }
 
 const styles = StyleSheet.create({
+  jobWrap: { position: 'relative' },
+  job: { flexDirection: 'row', alignItems: 'flex-start', gap: 14, paddingVertical: 14, paddingHorizontal: 20 },
+  jobRoom: { paddingRight: 52 },
+  jobPh: {
+    width: JOB_PHOTO,
+    height: JOB_PHOTO,
+    borderRadius: radius.thumb,
+    backgroundColor: colors.warm,
+    alignItems: 'center',
+    justifyContent: 'center',
+    overflow: 'hidden',
+  },
+  jobTx: { flex: 1, minWidth: 0, paddingTop: 2 },
+  jobMeta: { marginTop: 4 },
+  jobPrice: { fontFamily: fonts.bodyBold, fontSize: 14.5, lineHeight: 17.4, color: colors.ink, marginTop: 6 },
+  jobTags: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 8 },
+  jobHeart: { position: 'absolute', top: 10, right: 8 },
   tile: { alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
   tileLine: { borderWidth: 1, borderColor: colors.line },
   slot: { backgroundColor: colors.fill, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', flexShrink: 0 },
@@ -353,7 +434,7 @@ const styles = StyleSheet.create({
   liRoomRight: { paddingRight: 64 },
   liLarge: { alignItems: 'center', paddingVertical: 14 },
   divider: { borderTopWidth: 1, borderTopColor: colors.line2 },
-  pressed: { backgroundColor: colors.fill },
+  pressed: { backgroundColor: colors.pressTint },
   lb: { flex: 1, minWidth: 0, gap: 4 },
   lt: { fontFamily: fonts.bodySemi, fontSize: 16, lineHeight: 20.8, letterSpacing: -0.16, color: colors.ink },
   lm: { fontFamily: fonts.body, fontSize: 14, lineHeight: 18.9, color: colors.mute },

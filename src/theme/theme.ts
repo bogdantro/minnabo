@@ -1,28 +1,32 @@
 /**
- * MinNabo design tokens – design 2027 «Stille».
- * Source of truth: design/2027/screens/mn27.css (RN copy: design/2027/code/theme-2027.ts).
- * The export shape is the one the app grew up with, so every screen keeps compiling; the values are 2027.
- * Old keys that 2027 has no use for keep their 2026 value until the last screen using them is re-skinned.
+ * MinNabo design tokens – design 2027, final («ny retning», design/final-2027).
+ * Source of truth: design/final-2027/DESIGN_SYSTEM.md + source/mnx.css (the `:root` block and the `.x*` components).
+ * The export shape is the one the app grew up with, so every screen keeps compiling; shared keys carry the final
+ * values (white page, ink, warm/sand, lime accent). Board-specific keys further down keep their earlier value until
+ * the screen that uses them is rebuilt by its group.
  * Rule: NO gradients anywhere in the app. Flat colours only.
  */
-import { Platform, type TextStyle, type ViewStyle } from 'react-native';
+import type { TextStyle, ViewStyle } from 'react-native';
 
 // ---------------------------------------------------------------- colours
 export const colors = {
   ink: '#0A1740',        // primary text, dark buttons, active chips
-  ink2: '#2E3448',       // secondary text, body copy on cards
-  mute: '#63687A',       // meta text (passes 4.5:1 on white)
+  ink2: '#3A4262',       // --ink2: secondary text
+  mute: '#61667A',       // --mute: meta text, captions (never lighter for text)
   faint: '#9095A3',      // icons in meta rows, chevrons (not for text)
-  line: '#E9E9E6',       // borders, dividers
-  line2: '#F0F0EE',      // inner row dividers
-  bg: '#F6F6F3',         // screen background
+  line: '#EBEAE6',       // --line: borders, dividers
+  line2: '#F2F1EE',      // --line2: inner row dividers, filled fields, soft buttons
+  bg: '#FFFFFF',         // --bg: screen background (final 2027: white pages)
   surface: '#FFFFFF',    // cards, sheets, nav
-  surface2: '#F0F0EC',   // quiet info boxes
+  surface2: '#F2F1EE',   // quiet info boxes (line2)
+  warm: '#FBF7F0',       // --warm: icon tiles, soft cards, empty-state circles
+  sand: '#F4EDE1',       // --sand: avatars without photo, pills, warm card rings
+  sand2: '#EADFCC',      // --sand2: deeper sand (rings on sand)
 
   lime: '#B8EE3C',       // primary action (btn-lime, FAB, progress), navy text on top
   lime2: '#9BDD2C',
-  limeDeep: '#3B7300',   // lime text/icons on light bg, active tab label
-  limeTint: '#EEF6DF',   // "Trenger hjelp" pill bg, active tab bubble
+  limeDeep: '#4A7406',   // --lime-d: lime as text/icon on white
+  limeTint: '#F1FAD9',   // --lime-t: lime tint backgrounds
   limeDot: '#66A80F',    // dot inside need-pill
 
   cyan: '#19B8EE',       // avatar ring, accent dots
@@ -31,29 +35,29 @@ export const colors = {
   cyanTint: '#E6F1F8',
 
   star: '#0A1740',       // 2027: stars are ink
-  danger: '#B42318', dangerTint: '#FBEDEB',
-  warn: '#8A5300', warnTint: '#FBF1DE',
-  ok: '#1F7A44', okText: '#1F7A44', okTint: '#E5F2E9',
-  toggleOn: '#0A1740', toggleOff: '#D9D9D4',
-  notifDot: '#D92D20',   // unread badge / bell dot
+  danger: '#C8302A', dangerTint: '#FCECEA', // --danger / --danger-t
+  warn: '#8F5400', warnTint: '#FFF3DC', // --warn / --warn-t
+  ok: '#187A42', okText: '#187A42', okTint: '#E6F4EC', // --ok / --ok-t
+  toggleOn: '#0A1740', toggleOff: '#8E93A2', // .xtgl off / on
+  notifDot: '#C8302A',   // unread badge / bell dot (danger)
   online: '#2FBF62',
-  scrim: 'rgba(10,23,64,0.36)',
+  scrim: 'rgba(10,23,64,0.42)', // .xscrim
   viewerBg: 'rgba(5,10,28,0.97)', // fullscreen photo
   viewerSolid: '#050A1C',  // fullscreen photo viewer: solid, so the screen behind never shows through
   vipps: '#FF5B24',      // ONLY the login button
 
   // component colours (also from mn.css)
-  softBg: '#F0F0EC',       // btn-soft, "+4" avatar stack
+  softBg: '#F2F1EE',       // .xbtn.soft (line2), "+4" avatar stack
   dangerBorder: '#F1CFCB', // btn-dangerghost border
-  neutralPill: '#F0F0EC',  // pill-neutral
-  savedBg: '#FDECEC',      // .save.on
-  heart: '#D92D20',        // .save.on heart
-  control: '#C4C6CC',      // checkbox / radio border
-  track: '#E8E8E3',        // segmented bg, skeleton, bars
+  neutralPill: '#F4EDE1',  // .xpill.sand
+  savedBg: '#FCECEA',      // .save.on
+  heart: '#C8302A',        // .xheart.on (danger)
+  control: '#8E93A2',      // .xchk .b / .xopt .rd ring (2 px)
+  track: '#F2F1EE',        // bars, tracks (line2)
   progressTrack: '#E8E8E3',// wizard progress / steps
   rangeTrack: '#E8E8E3',
-  grabber: '#DADAD5',
-  headBg: '#F6F6F3', // StartSamtale / Chat blurred header
+  grabber: '#EBEAE6',      // .xsheet .gr (line)
+  headBg: '#FFFFFF', // StartSamtale / Chat header (white pages)
   // Kart 2027: an approximate area is a faint ink disc with a thin ring (.kt-area / .hl / .on)
   mapArea: 'rgba(10,23,64,0.035)', mapAreaRing: 'rgba(10,23,64,0.13)',
   mapAreaHl: 'rgba(10,23,64,0.08)', mapAreaHlRing: 'rgba(10,23,64,0.4)',
@@ -138,7 +142,7 @@ export const colors = {
   skillBg: 'rgba(255,255,255,0.8)',  // ForMeg skill chips
   stackBorder: 'rgba(10,23,64,0.05)', // ForMeg card border
   dashed: '#C9CFD9',       // photo-add / dash-card border, dots
-  placeholder: '#8D92A0',
+  placeholder: '#8D92A0',  // input placeholder
   verified: '#0A1740',
   typingDot: '#9095A3',
   offerBorder: '#CDEB93',  // inline offer card in chat
@@ -152,12 +156,12 @@ export const colors = {
   glassBorder: 'rgba(255,255,255,0.6)',
   // nav + chat header. Android has no blur behind it, so 93 % white left the content under the bar readable
   // through it (2026-11-18): solid there.
-  navBg: Platform.OS === 'android' ? '#FFFFFF' : 'rgba(255,255,255,0.97)', // `.tabbar` rgba(255,255,255,.97)
+  navBg: '#FFFFFF', // `.xtab` – solid white bar with a notch round the raised + button
   footBg: '#FFFFFF',          // solid: content scrolling under a bar must not show through (asked 2026-11-17)
   onDark16: 'rgba(255,255,255,0.16)', // selected chip icon circle
   spinnerTrackDark: 'rgba(10,23,64,0.2)',
   spinnerTrackLight: 'rgba(255,255,255,0.3)',
-  focusRing: 'rgba(25,184,238,0.16)',
+  focusRing: 'rgba(10,23,64,0.08)',
   inkRing08: 'rgba(10,23,64,0.08)', // Husstand 2027: the code cell where the next letter goes (`.hs-cell.cur`)
   errorRing: 'rgba(194,48,41,0.1)',
   selectRing: 'rgba(10,23,64,0.08)',
@@ -203,7 +207,7 @@ export const colors = {
   onInk82: 'rgba(255,255,255,0.82)',
   infoBorder: '#B6DFF2',
   // Legg ut wizard (LeggUt.dc.html)
-  wizardHeaderBg: '#F6F6F3', // solid like footBg (2026-11-17)
+  wizardHeaderBg: '#FFFFFF', // solid like footBg (2026-11-17); white pages in the final design
   suggestBorder: '#BFD6A0',
   photoClose: 'rgba(10,23,64,0.72)',
   mapGreen: '#E8F2E1',
@@ -224,8 +228,8 @@ export const colors = {
 
   // ---- design 2027 «Stille» (design/2027/screens/mn27.css) ----
   card: '#FFFFFF',       // cards, groups, sheets, inputs
-  fill: '#F0F0EC',       // neutral tiles (.th), secondary buttons, search fields in sheets
-  fill2: '#E8E8E3',      // disabled main button, progress tracks
+  fill: '#F2F1EE',       // --line2: soft buttons, search fields, neutral tiles
+  fill2: '#EBEAE6',      // progress tracks (line)
   soft: '#9095A3',       // decoration only (dots, inactive tab icons) – never body text
   stagePaper: '#ECEDE7', // paper stage panel (LoggInn, Oppsett, Suspendert)
   // Logg inn stage (design/2027/screens/LoggInn.dc.html)
@@ -259,9 +263,9 @@ export const colors = {
   zoneLime: 'rgba(184,238,60,0.32)',
   zoneRing: 'rgba(10,23,64,0.28)',
   zonePulse: 'rgba(10,23,64,0.14)',
-  limeD: '#3B7300', limeT: '#EEF6DF',
-  blue: '#0A74B4', blueD: '#065C8F', blueT: '#E6F1F8', // «Tilbyr hjelp»
-  red: '#D92D20',        // unread badges, «Haster» dot, filled heart
+  limeD: '#4A7406', limeT: '#F1FAD9', // --lime-d / --lime-t
+  blue: '#1F5FA8', blueD: '#18467E', blueT: '#E8F0FA', // --blue / --blue-t: official MinNabo account, proposals
+  red: '#C8302A',        // unread badges, «Haster» dot, filled heart (danger)
   // Legg ut 2027 (LeggUt.dc.html)
   urgentT: '#FCEDE9',     // «Det haster» card when on (.lu-urg.on)
   urgentSub: '#6B4A44',   // its sub line when on
@@ -272,10 +276,11 @@ export const colors = {
   zoneOfferFill: 'rgba(10,116,180,0.15)', // .lt-zone – a «Tilbyr hjelp» reach circle, in the offer blue
   zoneOfferLine: 'rgba(6,92,143,0.5)',
   blueRing: '#8CC8EE',  // .lt-hero.on – the chosen hero tile's ring in «Tilbyr hjelp»
-  dangerT: '#FBEDEB', warnT: '#FBF1DE', okT: '#E5F2E9',
+  dangerT: '#FCECEA', warnT: '#FFF3DC', okT: '#E6F4EC',
   tagNeed: '#66A80F', tagWarn: '#D08700',
-  tabIcon: '#7D8291', tabLabel: '#6E7383', // inactive tab bar icon / label
-  skeleton: '#EAEAE6',
+  tabIcon: '#5F6476', tabLabel: '#5F6476', // .xtab inactive icon + label
+  skeleton: '#F2F1EE',    // .xsk (line2)
+  skeletonHi: '#F8F8F6',  // .xsk highlight band (a flat pulse in RN – no gradients)
   dotIdle27: '#CFCFC9',  // page dots
   online27: '#2FBF62',
   urgentOnInk: '#FF6B5E', // «Haster» dot on an ink card
@@ -285,6 +290,20 @@ export const colors = {
   searchMark: '#F4E9B8',            // the matched word in a search hit (Meldinger `.ml-mark`)
   chatBg: '#F2F1EC',                // the thread and composer behind the bubbles (Chat `.ch-sc`, `.ch-comp`)
   chatQuoteMine: 'rgba(255,255,255,0.12)', // a quoted message inside my ink bubble (`.bub.me .ch-q`)
+
+  // ---- design 2027 final (source/mnx.css) – component rings and chrome ----
+  ringIb: '#DCDDE3',     // .xib ring, .lu-opt ring, .hj-seg ring
+  ringChip: '#CFD1D8',   // .xchip ring
+  ringInput: '#C3C6CF',  // .xin ring, .xlink ring
+  ringCard: '#E3E3E7',   // .xcard ring
+  ringControl: '#8E93A2', // radio / checkbox ring, toggle off
+  tabLine: '#E3E2DE',    // .xtab top line round the notch
+  tabHome: '#0A1740',    // .xtab::after – the home-indicator bar drawn in the design (iOS draws its own)
+  mapLabel: '#46647A',   // map water and place labels
+  photoGlass: 'rgba(255,255,255,0.92)', // .xheart on photos
+  offlineBar: '#0A1740', // .ts-off offline banner (ink)
+  emptyIcon: '#FBF7F0',  // .xempty .ei circle (warm)
+  photoIcon: '#B9A98E',  // .xjob .ph – the category icon on a warm tile when there is no photo
 } as const;
 
 /** Category tiles (stand-in for listing photos). Design 2027: every tile is neutral – fill bg, ink icon (.th). */
@@ -334,12 +353,14 @@ export const categoryLabels: Record<CategoryId, string> = {
   barnevakt: 'Barnevakt',
 };
 
-/** Avatar fallback colours (initials). Pick by hash of user id. 'me' = current user. */
+/**
+ * Avatar fallback colours (initials). Final 2027 (`.xav`): every avatar without a photo is ink2 initials on sand,
+ * so the keys only stay for call sites that still pass one.
+ */
+const SAND_AVATAR = { bg: '#F4EDE1', fg: '#3A4262' } as const;
 export const avatarColors = {
-  a: { bg: '#E3EAD9', fg: '#33461F' }, b: { bg: '#DCE6EE', fg: '#1F3C55' },
-  c: { bg: '#EEE3DA', fg: '#5A3A24' }, d: { bg: '#E3E1EC', fg: '#37325A' },
-  e: { bg: '#EDE7D6', fg: '#4F4320' }, f: { bg: '#DBE8E4', fg: '#1E463D' },
-  g: { bg: '#EDDFE3', fg: '#5A2B39' }, me: { bg: '#0A1740', fg: '#B8EE3C' },
+  a: SAND_AVATAR, b: SAND_AVATAR, c: SAND_AVATAR, d: SAND_AVATAR,
+  e: SAND_AVATAR, f: SAND_AVATAR, g: SAND_AVATAR, me: SAND_AVATAR,
 } as const;
 
 // ---------------------------------------------------------------- type
@@ -359,23 +380,23 @@ export const fonts = {
 // letterSpacing in CSS was em; converted to px at that size.
 export const text = {
   display42: { fontFamily: fonts.display, fontSize: 42, lineHeight: 43, letterSpacing: -1.47, color: colors.ink },
-  h1: { fontFamily: fonts.display, fontSize: 32, lineHeight: 34, letterSpacing: -1.12, color: colors.ink },
+  h1: { fontFamily: fonts.display, fontSize: 30, lineHeight: 32.4, letterSpacing: -1.05, color: colors.ink }, // .xh1 tab-root page title
   h2:   { fontFamily: fonts.display, fontSize: 24, lineHeight: 27, letterSpacing: -0.6, color: colors.ink },
-  h3: { fontFamily: fonts.bodySemi, fontSize: 18, lineHeight: 22.5, letterSpacing: -0.27, color: colors.ink },
-  sectionTitle: { fontFamily: fonts.bodySemi, fontSize: 19, lineHeight: 23, letterSpacing: -0.38, color: colors.ink },
+  h3: { fontFamily: fonts.bodySemi, fontSize: 16, lineHeight: 20, letterSpacing: -0.16, color: colors.ink }, // .xh3
+  sectionTitle: { fontFamily: fonts.display, fontSize: 21, lineHeight: 24.15, letterSpacing: -0.525, color: colors.ink }, // .xh2 section heading
   h4: { fontFamily: fonts.bodySemi, fontSize: 16.5, lineHeight: 21, color: colors.ink },
-  cardTitle: { fontFamily: fonts.bodySemi, fontSize: 16, lineHeight: 21, letterSpacing: -0.16, color: colors.ink },
-  body: { fontFamily: fonts.body, fontSize: 15.5, lineHeight: 23, letterSpacing: -0.08, color: colors.ink },
+  cardTitle: { fontFamily: fonts.bodySemi, fontSize: 15.5, lineHeight: 19.4, letterSpacing: -0.155, color: colors.ink }, // list/card row title (15.5/600)
+  body: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22.5, color: colors.ink }, // body 15/1.5
   bodySemi: { fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 20, color: colors.ink },
-  meta: { fontFamily: fonts.body, fontSize: 13.5, lineHeight: 18, color: colors.mute },
-  eyebrow: { fontFamily: fonts.bodyBold, fontSize: 12, lineHeight: 12, letterSpacing: 0.96, textTransform: 'uppercase', color: colors.mute },
+  meta: { fontFamily: fonts.body, fontSize: 13.5, lineHeight: 18.9, color: colors.mute }, // .xsm
+  eyebrow: { fontFamily: fonts.bodyBold, fontSize: 13, lineHeight: 13, letterSpacing: 0.78, textTransform: 'uppercase', color: colors.mute }, // .xseth
   price: { fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 18, color: colors.ink },
   button: { fontFamily: fonts.bodySemi, fontSize: 16, lineHeight: 16, letterSpacing: -0.16 },
   buttonSm: { fontFamily: fonts.bodySemi, fontSize: 14.5, lineHeight: 14.5 },
-  pill: { fontFamily: fonts.bodySemi, fontSize: 12.5, lineHeight: 12.5 },
+  pill: { fontFamily: fonts.bodySemi, fontSize: 12, lineHeight: 12 }, // .xpill
   chip: { fontFamily: fonts.bodyMedium, fontSize: 14, lineHeight: 14 },
   tabLabel: { fontFamily: fonts.bodyMedium, fontSize: 11, lineHeight: 11 },
-  label: { fontFamily: fonts.bodySemi, fontSize: 14.5, lineHeight: 17.4, color: colors.ink },
+  label: { fontFamily: fonts.bodySemi, fontSize: 14, lineHeight: 16.8, color: colors.ink }, // .xlab
   input: { fontFamily: fonts.body, fontSize: 16, color: colors.ink },
   amount: { fontFamily: fonts.display, fontSize: 34, letterSpacing: -0.68, color: colors.ink },
   display34: { fontFamily: fonts.display, fontSize: 34, lineHeight: 35, letterSpacing: -1.19, color: colors.ink },
@@ -383,40 +404,40 @@ export const text = {
   brand: { fontFamily: fonts.display, fontSize: 20, lineHeight: 20, letterSpacing: -0.6, color: colors.ink },
   buttonLg: { fontFamily: fonts.bodySemi, fontSize: 16.5, lineHeight: 16.5 },
   link: { fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 15, color: colors.ink, textDecorationLine: 'underline' },
-  note: { fontFamily: fonts.bodyMedium, fontSize: 12.5, lineHeight: 17, color: colors.mute },
-  subbarTitle: { fontFamily: fonts.bodySemi, fontSize: 16, lineHeight: 19.2, color: colors.ink },
-  rowTitle: { fontFamily: fonts.bodyMedium, fontSize: 15.5, lineHeight: 20, color: colors.ink },
+  note: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18.85, color: colors.mute }, // .xnote
+  subbarTitle: { fontFamily: fonts.bodyBold, fontSize: 17, lineHeight: 20.4, letterSpacing: -0.17, color: colors.ink }, // .xtop h1
+  rowTitle: { fontFamily: fonts.bodyMedium, fontSize: 15.5, lineHeight: 19.4, color: colors.ink }, // .xset .tx b
   // Kart 2027: the count in an area (.kt-mk), its name (.kt-nm), the card rail (.kt-card) and the pills (.kt-pill)
   mapCount: { fontFamily: fonts.bodySemi, fontSize: 13.5, lineHeight: 16, color: colors.ink },
   mapName: { fontFamily: fonts.bodyMedium, fontSize: 12.5, lineHeight: 15, color: colors.ink2 },
   mapCardTitle: { fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 19.5, letterSpacing: -0.15, color: colors.ink },
   mapPill: { fontFamily: fonts.bodySemi, fontSize: 14, lineHeight: 17, color: colors.ink },
   pillTag: { fontFamily: fonts.bodySemi, fontSize: 12.5, lineHeight: 15, color: colors.ink2 },
-  rowSub: { fontFamily: fonts.body, fontSize: 13.5, lineHeight: 18, color: colors.mute },
+  rowSub: { fontFamily: fonts.body, fontSize: 13, lineHeight: 16.9, color: colors.mute }, // .xset .tx small
   metaBold: { fontFamily: fonts.bodyBold, fontSize: 13, lineHeight: 17.5, color: colors.ink },
   hint: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.mute },
   help: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18.2, color: colors.mute },
   error: { fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 18, color: colors.danger },
   chipSm: { fontFamily: fonts.bodyMedium, fontSize: 13.5, lineHeight: 13.5 },
   segment: { fontFamily: fonts.bodyMedium, fontSize: 14.5, lineHeight: 14.5 },
-  tab: { fontFamily: fonts.bodyMedium, fontSize: 15, lineHeight: 15 },
+  tab: { fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 15 }, // .xtabs button
   day: { fontFamily: fonts.bodyBold, fontSize: 13, lineHeight: 13 },
   kvLabel: { fontFamily: fonts.body, fontSize: 15, lineHeight: 20, color: colors.mute },
   kvValue: { fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 20, color: colors.ink },
   bubble: { fontFamily: fonts.body, fontSize: 15.5, lineHeight: 22 },
   time: { fontFamily: fonts.bodyMedium, fontSize: 12, lineHeight: 14, color: colors.mute },
   system: { fontFamily: fonts.bodySemi, fontSize: 13, lineHeight: 16, color: colors.ink2 },
-  toast: { fontFamily: fonts.bodyMedium, fontSize: 14.5, lineHeight: 19.6, color: colors.white },
-  toastAction: { fontFamily: fonts.bodySemi, fontSize: 14.5, lineHeight: 14.5, color: colors.lime },
-  count: { fontFamily: fonts.bodyBold, fontSize: 10.5, lineHeight: 18, color: colors.white },
+  toast: { fontFamily: fonts.bodyMedium, fontSize: 14.5, lineHeight: 18.85, color: colors.white }, // .xtoast
+  toastAction: { fontFamily: fonts.bodyBold, fontSize: 14, lineHeight: 14, color: colors.lime }, // .xtoast button
+  count: { fontFamily: fonts.bodyBold, fontSize: 11, lineHeight: 18, color: colors.white }, // .xtab .bd
   pillLg: { fontFamily: fonts.bodySemi, fontSize: 13, lineHeight: 13 },
   verified: { fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 13 },
   tag: { fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 13, color: colors.mute },
   stars: { fontFamily: fonts.bodySemi, fontSize: 14, lineHeight: 14, color: colors.ink },
   statLabel: { fontFamily: fonts.body, fontSize: 13, lineHeight: 17, color: colors.mute },
-  avatar: { fontFamily: fonts.bodySemi, letterSpacing: 0.14 },
-  dialogTitle: { fontFamily: fonts.display, fontSize: 22, lineHeight: 25.3, letterSpacing: -0.66, color: colors.ink },
-  stateBody: { fontFamily: fonts.body, fontSize: 14.5, lineHeight: 20, color: colors.mute },
+  avatar: { fontFamily: fonts.display, letterSpacing: 0 }, // .xav initials: Bricolage 700
+  dialogTitle: { fontFamily: fonts.display, fontSize: 20, lineHeight: 24, letterSpacing: -0.4, color: colors.ink }, // confirm sheets use the sheet title
+  stateBody: { fontFamily: fonts.body, fontSize: 13.5, lineHeight: 18.9, color: colors.mute }, // .xempty .xsm
   offerTitle: { fontFamily: fonts.display, fontSize: 16, lineHeight: 17.6, letterSpacing: -0.16, color: colors.ink },
   offerPrice: { fontFamily: fonts.display, fontSize: 38, lineHeight: 38, letterSpacing: -1.33, color: colors.ink },
   fact: { fontFamily: fonts.bodyBold, fontSize: 13, lineHeight: 13 },
@@ -442,16 +463,31 @@ export const text = {
   tipBox: { fontFamily: fonts.bodySemi, fontSize: 13.5, lineHeight: 19.6, color: colors.limeDeep },
   celebrate: { fontFamily: fonts.display, fontSize: 38, lineHeight: 39, letterSpacing: -1.33, color: colors.ink },
   priceLabel: { fontFamily: fonts.bodySemi, fontSize: 12, lineHeight: 12, color: colors.mute },
-  // ---- design 2027 type scale (DESIGN_SYSTEM §2) ----
+  // ---- design 2027 final type scale (design/final-2027/DESIGN_SYSTEM.md › Type) ----
+  pageTitle: { fontFamily: fonts.display, fontSize: 30, lineHeight: 32.4, letterSpacing: -1.05, color: colors.ink }, // tab-root titles (Hjem, Fellesskap, Meldinger, Meg)
+  flowTitle: { fontFamily: fonts.display, fontSize: 26, lineHeight: 29.9, letterSpacing: -0.78, color: colors.ink }, // flow and detail titles
+  heroTitle: { fontFamily: fonts.display, fontSize: 24, lineHeight: 27.6, letterSpacing: -0.6, color: colors.ink }, // hero card titles
+  sectionHead: { fontFamily: fonts.display, fontSize: 21, lineHeight: 24.15, letterSpacing: -0.525, color: colors.ink }, // .xh2 section headings
+  cardHead: { fontFamily: fonts.display, fontSize: 19, lineHeight: 22.8, letterSpacing: -0.38, color: colors.ink }, // card titles (Bricolage 19)
+  topTitle: { fontFamily: fonts.bodyBold, fontSize: 17, lineHeight: 20.4, letterSpacing: -0.17, color: colors.ink }, // .xtop h1
+  bodyLg: { fontFamily: fonts.body, fontSize: 16, lineHeight: 24, color: colors.ink }, // body 16 (long reading text)
+  noteSm: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18.85, color: colors.mute }, // notes 13
+  labelSm: { fontFamily: fonts.bodySemi, fontSize: 11.5, lineHeight: 13.8, color: colors.mute }, // labels 11–12
+  tabBarLabel: { fontFamily: fonts.bodyMedium, fontSize: 11, lineHeight: 13 }, // .xtab label (700 when active)
+  optTitle: { fontFamily: fonts.bodySemi, fontSize: 15.5, lineHeight: 19.4, color: colors.ink }, // .xopt b
+  optSub: { fontFamily: fonts.body, fontSize: 13.5, lineHeight: 18.2, color: colors.mute }, // .xopt small
+  emptyTitle: { fontFamily: fonts.bodySemi, fontSize: 16, lineHeight: 20, letterSpacing: -0.16, color: colors.ink }, // .xempty title
+  tabCount: { fontFamily: fonts.bodyBold, fontSize: 11.5, lineHeight: 20, color: colors.ink2 }, // .xtabs .n
+  // ---- design 2027 type scale (earlier round; kept for screens not rebuilt yet) ----
   hero: { fontFamily: fonts.display, fontSize: 35, lineHeight: 36, letterSpacing: -1.4, color: colors.ink },
   heroLg: { fontFamily: fonts.display, fontSize: 40, lineHeight: 41, letterSpacing: -1.6, color: colors.ink },
   title: { fontFamily: fonts.bodySemi, fontSize: 16, lineHeight: 21, letterSpacing: -0.16, color: colors.ink },
   tSmall: { fontFamily: fonts.body, fontSize: 14, lineHeight: 19.6, color: colors.mute },
   cap: { fontFamily: fonts.bodyMedium, fontSize: 12.5, lineHeight: 17, color: colors.mute },
   tLabel: { fontFamily: fonts.bodySemi, fontSize: 13, lineHeight: 13, color: colors.mute },
-  sheetTitle: { fontFamily: fonts.display, fontSize: 22, lineHeight: 25.3, letterSpacing: -0.66, color: colors.ink },
-  listTitle: { fontFamily: fonts.bodySemi, fontSize: 16, lineHeight: 20.8, letterSpacing: -0.16, color: colors.ink },
-  listMeta: { fontFamily: fonts.body, fontSize: 14, lineHeight: 18.9, color: colors.mute },
+  sheetTitle: { fontFamily: fonts.display, fontSize: 20, lineHeight: 24, letterSpacing: -0.4, color: colors.ink }, // .xsheet .hd h2
+  listTitle: { fontFamily: fonts.bodySemi, fontSize: 15.5, lineHeight: 19.4, letterSpacing: -0.155, color: colors.ink }, // list titles 15.5/1.25
+  listMeta: { fontFamily: fonts.body, fontSize: 13.5, lineHeight: 17.55, color: colors.mute }, // .xjob small
   stat: { fontFamily: fonts.display, fontSize: 28, lineHeight: 28, letterSpacing: -1.12, color: colors.ink },
   // `.td-stats b` – the helper's three numbers on TjenesteDetaljer
   statSm: { fontFamily: fonts.display, fontSize: 22, lineHeight: 22, letterSpacing: -0.66, color: colors.ink },
@@ -459,8 +495,8 @@ export const text = {
   statMd: { fontFamily: fonts.display, fontSize: 24, lineHeight: 24, letterSpacing: -0.84, color: colors.ink },
   // `.t-num` at 44px – the average in the Vurderinger sheet
   numXl: { fontFamily: fonts.display, fontSize: 44, lineHeight: 44, letterSpacing: -1.54, color: colors.ink },
-  navTitle: { fontFamily: fonts.bodySemi, fontSize: 16, lineHeight: 19.2, color: colors.ink },
-  payNote: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18.9, color: colors.mute },
+  navTitle: { fontFamily: fonts.bodyBold, fontSize: 17, lineHeight: 20.4, letterSpacing: -0.17, color: colors.ink }, // .xtop h1 – top-bar title
+  payNote: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18.85, color: colors.mute }, // .xnote
   noteText: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20.3, color: colors.ink2 },
   glabel: { fontFamily: fonts.bodySemi, fontSize: 13, lineHeight: 13, color: colors.mute },
   // Legg ut 2027 «Hva vil du legge ut?» (.lv-t, .lv-m, .lv-st, .lv-n)
@@ -527,13 +563,15 @@ export const space = { xs: 4, s: 8, m: 12, l: 16, xl: 20, xxl: 28, xxxl: 40 } as
 export const screenPadding = 20;           // horizontal gutter on every screen
 export const safeTopExtra = 10;            // add to safe-area top inset under headers
 
-// Design 2027: 12 (r-s) · 16 (r, inputs) · 22 (r-l, cards/groups) · 28 (r-xl, dialogs) · 32 (sheets, stages) · 999 (pills)
+// Final 2027: 12 buttons + inputs (Vipps too) · 16 notes, alerts, inline panels · 20 cards + 2-column tiles ·
+// 24 hero/feature cards · 26 bottom sheets (top corners) · 999 pills, chips, search fields, segmented toggles
 export const radius = {
-  s: 12, m: 16, card: 22, listingCard: 22, sheet: 32, dialog: 28,
-  input: 16, thumb: 16, tile: 14, pill: 999,
-  checkbox: 24, sectionIcon: 40, rowIcon: 12, day: 14, toast: 18, option: 18, nav: 35,
+  s: 12, m: 16, card: 20, listingCard: 20, sheet: 26, dialog: 26,
+  button: 12, buttonSm: 10, note: 16, hero: 24, full: 999,
+  input: 12, thumb: 16, tile: 12, pill: 999,
+  checkbox: 7, sectionIcon: 40, rowIcon: 12, day: 14, toast: 14, option: 16, nav: 35,
   stateTile: 64, bubble: 22, bubbleTail: 8,
-  l: 22, xl: 28, stage: 32, tileRow: 12, tile56: 16, tile64: 18, quick: 18, fact: 18, chip: 40,
+  l: 20, xl: 24, stage: 32, tileRow: 12, tile56: 16, tile64: 18, quick: 20, fact: 20, chip: 19,
   recapCard: 26, // Året ditt: the white share card
   // 2027 detail pages: the big gallery photo (`.od-gal`) and the «Del oppdraget» preview (`.od-prev`)
   photo: 20,
@@ -545,22 +583,41 @@ export const radius = {
 } as const;
 
 export const sizes = {
-  button: 52, buttonSm: 44, buttonLg: 56,
-  iconButton: 44, input: 56, amountInput: 76, chip: 42, chipSm: 36, pill: 26,
-  search: 52, locationRow: 56, toggleW: 52, toggleH: 32, checkbox: 26, radio: 24,
-  navHeight: 70, navBottom: 24, navSide: 14, fab: 48, fabLift: 30,
+  // final 2027 (.xbtn 50 / .sm 40, .xib 40, .xchip 38, .xpill 24, .xin 52, search 48): the smaller controls
+  // reach 44 pt with an invisible hitSlop (see `hitSlopFor`)
+  button: 50, buttonSm: 40, buttonLg: 56,
+  iconButton: 40, input: 52, amountInput: 76, chip: 38, chipSm: 32, pill: 24,
+  search: 48, locationRow: 56, toggleW: 50, toggleH: 30, checkbox: 24, radio: 22,
+  // .xtab: 86 high in the design incl. 25 px for the home indicator → 61 + the bottom safe area in the app
+  navHeight: 61, navBottom: 0, navSide: 0, fab: 56, fabLift: 29,
   listingThumbW: 96, listingThumbMinH: 118, listingPhotoAspect: 1.85, listingOwnerFace: 32,
   minTouch: 44,
   buttonText: 44, saveButton: 44, rowIcon: 40, sectionIcon: 34, chipIcon: 30, count: 18, dot: 10,
-  navItemCircle: 40, navIcon: 23, fabIcon: 24, toggleKnob: 26, rangeThumb: 28, rangeTrack: 6,
-  day: 46, segment: 40, tab: 46, progress: 3, grabberW: 36, grabberH: 5, toastIcon: 28,
+  navItemCircle: 40, navIcon: 24, fabIcon: 24, toggleKnob: 24, rangeThumb: 28, rangeTrack: 6,
+  day: 46, segment: 36, segmentMin: 44, tab: 46, progress: 3, grabberW: 38, grabberH: 5, toastIcon: 18,
   stateIllW: 170, stateIllH: 150, stateTile: 80, rowMin: 56, amountSuffixRight: 18,
-  multilineMin: 120, spacerNav: 132, spacerFoot: 128, headerTop: 10,
+  multilineMin: 96, spacerNav: 132, spacerFoot: 128, headerTop: 10,
   choiceChip: 34, // the drifting chips in «Hva vil du legge ut?» (.lv-ch)
-  tile: 48, tileRow: 40, avatar: 40, verifiedBadge: 18, tabPlus: 48, storyBar: 3, stageH: 400, thumb: 72, cardPhotoH: 132,
+  tile: 48, tileRow: 40, avatar: 44, verifiedBadge: 18, tabPlus: 56,
+  emptyIcon: 64, optIcon: 40, setIcon: 36, clearHit: 32, topBar: 52, storyBar: 3, stageH: 400, thumb: 72, cardPhotoH: 132,
 } as const;
 
-export const avatarSizes = { 28: 28, 32: 32, 40: 40, 48: 48, 56: 56, 64: 64, 88: 88 } as const;
+export const avatarSizes = { 28: 28, 32: 32, 40: 40, 44: 44, 48: 48, 56: 56, 64: 64, 88: 88 } as const;
+
+/** 44 pt minimum touch target (CLAUDE.md rule 10). */
+export const MIN_TOUCH = 44;
+/** Chips sit 8 pt apart: their extra hit area stays inside the gap so neighbours never overlap (change log, tap areas). */
+export const CHIP_HIT_SLOP = 3;
+
+/**
+ * Invisible extra hit area that lifts a control of `width` × `height` to 44 × 44 without growing it,
+ * e.g. a 40 pt icon button gets 2 pt on each side. Use for small text links and icon buttons.
+ */
+export function hitSlopFor(width: number, height: number = width) {
+  const x = Math.max(0, Math.ceil((MIN_TOUCH - width) / 2));
+  const y = Math.max(0, Math.ceil((MIN_TOUCH - height) / 2));
+  return { top: y, bottom: y, left: x, right: x };
+}
 
 // ---------------------------------------------------------------- depth
 // CSS box-shadow strings copied 1:1 from mn.css. React Native 0.76+ (new
@@ -573,23 +630,24 @@ export const shadow = {
   storyNavy: sh('0 18px 40px -16px rgba(0,0,0,.5)'),
   storyLime: sh('0 18px 40px -18px rgba(10,23,64,.45)'),
   storyPaper: sh('0 18px 40px -16px rgba(10,23,64,.35)'),
-  card: sh('0 1px 2px rgba(10,23,64,.05)'),                                             // --sh-1
-  medium: sh('0 1px 2px rgba(10,23,64,.04), 0 8px 24px -6px rgba(10,23,64,.10)'),     // --sh-2
+  // final 2027 cards on the white page are outlined, not lifted (`.xcard`: inset 1 px #E3E3E7)
+  card: sh('inset 0 0 0 1px #E3E3E7'),
+  medium: sh('0 1px 2px rgba(10,23,64,.05), 0 6px 20px rgba(10,23,64,.07)'),          // --sh
   stackFront: sh('0 2px 6px rgba(10,23,64,.05), 0 30px 60px -24px rgba(10,23,64,.35)'), // ForMeg .fcard
-  large: sh('0 2px 6px rgba(10,23,64,.06), 0 24px 48px -12px rgba(10,23,64,.22)'),    // --sh-3 (sheet, dialog, toast)
+  large: sh('0 10px 40px rgba(10,23,64,.16)'),                                          // --sh2 (toast, floating)
   nav: sh('0 0 0 1px rgba(10,23,64,.04), 0 12px 32px -8px rgba(10,23,64,.20)'),       // floating tab bar
   fab: sh('none'),
   fabBlue: sh('none'),
-  sheet: sh('0 2px 6px rgba(10,23,64,.06), 0 24px 48px -12px rgba(10,23,64,.22)'),
+  sheet: sh('none'), // .xsheet sits on the scrim, flush with the bottom edge – no shadow
   btnLime: sh('none'),
   btnCyan: sh('none'),
   btnInk: sh('none'),
   btnVipps: sh('none'),
-  segment: sh('0 1px 2px rgba(10,23,64,.08), 0 2px 8px rgba(10,23,64,.06)'),
+  segment: sh('none'), // .hj-seg: the selected segment is an ink fill, not a lifted white chip
   knob: sh('0 1px 3px rgba(0,0,0,.18)'),
   thumb: sh('0 3px 10px rgba(10,23,64,.25)'),
   focus: sh('inset 0 0 0 1.5px #0A1740'),
-  error: sh('inset 0 0 0 1.5px #B42318'),
+  error: sh('inset 0 0 0 1.5px #C8302A'),
   selected: sh('0 0 0 3px rgba(10,23,64,.08)'),
   offerAccepted: sh('0 0 0 4px rgba(43,143,78,.12), 0 2px 6px rgba(10,23,64,.05), 0 16px 36px -14px rgba(10,23,64,.22)'),
   avatarRing: sh('0 0 0 2px #fff'),
@@ -626,12 +684,22 @@ export const shadow = {
   youthAvatar: sh('0 0 0 3px #0A1740, 0 0 0 5px #B8EE3C'),
   limeRing10: sh('0 0 0 10px #EDF8D6'),
   logoTile: sh('0 30px 60px -20px rgba(10,23,64,.35)'),
-  // design 2027 names
-  sh1: sh('0 1px 2px rgba(10,23,64,.05)'),
-  sh2: sh('0 1px 2px rgba(10,23,64,.04), 0 8px 24px -6px rgba(10,23,64,.10)'),
-  sh3: sh('0 2px 6px rgba(10,23,64,.06), 0 24px 48px -12px rgba(10,23,64,.22)'),
-  hairlineTop: sh('0 -1px 0 #E9E9E6'),       // action bar top line
-  inputLine: sh('inset 0 0 0 1px #E9E9E6'),  // .inp, .chip, .b-white
+  // final 2027 names (`--sh`, `--sh2`); sh1/sh2/sh3 are the earlier names, now mapped onto them
+  sh: sh('0 1px 2px rgba(10,23,64,.05), 0 6px 20px rgba(10,23,64,.07)'),
+  shLg: sh('0 10px 40px rgba(10,23,64,.16)'),
+  sh1: sh('0 1px 2px rgba(10,23,64,.05), 0 6px 20px rgba(10,23,64,.07)'),
+  sh2: sh('0 1px 2px rgba(10,23,64,.05), 0 6px 20px rgba(10,23,64,.07)'),
+  sh3: sh('0 10px 40px rgba(10,23,64,.16)'),
+  tabPlus: sh('0 6px 14px rgba(10,23,64,.22)'), // .xtab .plus .pc
+  ringIb: sh('inset 0 0 0 1px #DCDDE3'),     // .xib
+  ringChip: sh('inset 0 0 0 1px #CFD1D8'),   // .xchip
+  ringInput: sh('inset 0 0 0 1px #C3C6CF'),  // .xin
+  ringCard: sh('inset 0 0 0 1px #E3E3E7'),   // .xcard
+  ringWarm: sh('inset 0 0 0 1px #F4EDE1'),   // .xcard.warm, .xchk
+  ringInk: sh('inset 0 0 0 1px #0A1740'),    // .xbtn.ghost
+  ringInk2: sh('inset 0 0 0 2px #0A1740'),   // .xin:focus, .lu-opt.on
+  hairlineTop: sh('0 -1px 0 #EBEAE6'),       // action bar top line
+  inputLine: sh('inset 0 0 0 1px #C3C6CF'),  // .xin
   headOn: sh('inset 0 0 0 2px #0A1740'),     // Sammenlign 2027 picked helper (.hd.on)
   none: { boxShadow: 'none' } as ViewStyle,
 } as const;
@@ -648,8 +716,8 @@ export const motion = {
     fade: 250,        // scrim fade, colour transitions
     fadeUp: 550,      // entering: FadeInDown.duration(550).easing(Easing.bezier(...ease))
     stagger: 50,      // .d1..d10 = 50ms steps (d9=500, d10=600)
-    sheet: 380,
-    toast: 350,
+    sheet: 320, // xSheet .32s
+    toast: 250, // xUp .25s
     toastVisible: 2500,
     dialog: 300,
     tabIndicator: 300,
@@ -681,7 +749,7 @@ export const icons = {
   userX: 'UserX', msgOff: 'MessageCircleOff',
   eye: 'Eye', sun: 'Sun', zap: 'Zap', repeat: 'Repeat', smile: 'Smile', thumb: 'ThumbsUp',
   pinned: 'Pin', gift: 'Gift', map: 'Map', logout: 'LogOut', chart: 'BarChart3', archive: 'Archive',
-  list: 'ListChecks', eyeoff: 'EyeOff', award: 'Award', hand: 'Handshake', swipe: 'ArrowLeftRight', key: 'Key', globe: 'Globe', mic: 'Mic',
+  list: 'ListChecks', type: 'Type', eyeoff: 'EyeOff', award: 'Award', hand: 'Handshake', swipe: 'ArrowLeftRight', key: 'Key', globe: 'Globe', mic: 'Mic',
   rain: 'CloudRain', wind: 'Wind',
   undo: 'Undo2', moon: 'Moon', sparkle: 'Sparkle', copy: 'Copy', reply: 'Reply', hourglass: 'Hourglass',
   // categories
@@ -691,5 +759,19 @@ export const icons = {
   snekring: 'Hammer', vinduspuss: 'AppWindow', bilpleie: 'Car', handling: 'ShoppingCart', leksehjelp: 'BookOpen', husvakt: 'Sprout', ved: 'Axe', bortkjoring: 'Recycle', sykkel: 'Bike', matlaging: 'ChefHat', selskap: 'HeartHandshake', barnevakt: 'Baby',
 } as const;
 
-export const theme = { colors, categoryColors, avatarColors, fonts, text, space, radius, sizes, shadow, motion, icons };
+/**
+ * One icon per meaning (change log §5): the same thing gets the same icon on adult and youth screens.
+ * Use `meaningIcons.savedPost` instead of picking a glyph per screen.
+ */
+export const meaningIcons = {
+  savedListing: 'heart',   // a saved oppdrag / tjeneste
+  savedPost: 'bookmark',   // a saved Fellesskap post / event / loan
+  trustedContacts: 'users', // Trygge kontakter (was a heart on Meg)
+  lend: 'repeat',          // Utlån (youth screens used a key)
+  markAllRead: 'checks',   // «Merk alle som lest» (double tick)
+  selectThreads: 'list',   // «Velg samtaler» (checklist)
+  textSize: 'type',        // Innstillinger › Tekststørrelse (was the pencil, which means «edit»)
+} as const;
+
+export const theme = { colors, categoryColors, avatarColors, fonts, text, space, radius, sizes, shadow, motion, icons, meaningIcons };
 export default theme;

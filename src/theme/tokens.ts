@@ -43,12 +43,13 @@ const space = {
   xxxl: 40,
 } as const;
 
+// final 2027 radius scale (theme.ts › radius): 12 buttons/inputs · 16 notes · 20 cards · 24 hero · full pills
 const radius = {
   sm: 8,
   md: 12,
   tile: 16,
-  card: 18,
-  hero: 28,
+  card: 20,
+  hero: 24,
   pill: 999,
 } as const;
 
@@ -66,19 +67,20 @@ const text = {
   meta: { fontSize: 13, lineHeight: 18, fontFamily: font.regular },
 } as const;
 
+// `--sh` / `--sh2` from mnx.css as native shadow props (Android: elevation)
 const shadow = {
   card: {
     shadowColor: colors.ink,
-    shadowOpacity: 0.06,
+    shadowOpacity: 0.07,
     shadowRadius: 10,
-    shadowOffset: { width: 0, height: 2 },
+    shadowOffset: { width: 0, height: 6 },
     elevation: 2,
   },
   fab: {
     shadowColor: colors.ink,
-    shadowOpacity: 0.18,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.16,
+    shadowRadius: 20,
+    shadowOffset: { width: 0, height: 10 },
     elevation: 8,
   },
 } as const;

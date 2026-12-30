@@ -3,14 +3,22 @@ import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-na
 import { colors, shadow, sizes, text } from '@/theme/theme';
 import { Icon, type IconName } from './Icon';
 
-/** mn27.css `.pill.*`. `neutral` = fill, `line` = white with sh-1, `dark` = ink, `accent` = lime. */
-export type PillTone = 'need' | 'offer' | 'neutral' | 'line' | 'dark' | 'warn' | 'ok' | 'danger' | 'accent';
+/**
+ * `.xpill` colour variants (final 2027): `lime`, `green`, `warn`, `red`, `sand`, `ink`, `blue`, `white`.
+ * Earlier names still work: accent = lime, ok = green, danger = red, neutral = sand, dark = ink, line = white;
+ * `need` = lime tint, `offer` = blue tint.
+ */
+export type PillTone =
+  | 'lime' | 'green' | 'warn' | 'red' | 'sand' | 'ink' | 'blue' | 'white'
+  | 'need' | 'offer' | 'neutral' | 'line' | 'dark' | 'ok' | 'danger' | 'accent';
 
 export type PillProps = {
   label: string;
   tone?: PillTone;
-  /** sm = 20 px (collage / dense cards), md = 26, lg = 32. */
+  /** sm = 20 px (collage / dense cards), md = 24 (`.xpill`), lg = 32. */
   size?: 'sm' | 'md' | 'lg';
+  /** A badge on a photo: capped at 1.2× text size so it never outgrows the photo (change log round 12). */
+  onPhoto?: boolean;
   /** Leading status dot (need/offer tones get a white ring). */
   dot?: boolean;
   /** Override the dot colour (e.g. lime dot on the dark "Nytt tilbud" pill). */
@@ -22,20 +30,35 @@ export type PillProps = {
   testID?: string;
 };
 
-const TONES: Record<PillTone, { bg: string; fg: string; shadow?: boolean; dot: string }> = {
-  need: { bg: colors.limeT, fg: colors.limeD, dot: colors.tagNeed },
-  offer: { bg: colors.blueT, fg: colors.blueD, dot: colors.blue },
-  neutral: { bg: colors.fill, fg: colors.ink2, dot: colors.soft },
-  line: { bg: colors.white, fg: colors.ink, shadow: true, dot: colors.soft },
-  dark: { bg: colors.ink, fg: colors.white, dot: colors.lime },
-  warn: { bg: colors.warnT, fg: colors.warn, dot: colors.tagWarn },
-  ok: { bg: colors.okT, fg: colors.ok, dot: colors.ok },
-  danger: { bg: colors.dangerT, fg: colors.danger, dot: colors.red },
-  accent: { bg: colors.lime, fg: colors.ink, dot: colors.ink },
+type Look = { bg: string; fg: string; shadow?: boolean; dot: string };
+const LIME: Look = { bg: colors.lime, fg: colors.ink, dot: colors.ink };
+const GREEN: Look = { bg: colors.okT, fg: colors.ok, dot: colors.ok };
+const RED: Look = { bg: colors.dangerT, fg: colors.danger, dot: colors.danger };
+const SAND: Look = { bg: colors.sand, fg: colors.ink2, dot: colors.ink2 };
+const INK: Look = { bg: colors.ink, fg: colors.white, dot: colors.lime };
+const WHITE: Look = { bg: colors.white, fg: colors.ink, dot: colors.ink2 };
+
+const TONES: Record<PillTone, Look> = {
+  lime: LIME,
+  green: GREEN,
+  warn: { bg: colors.warnT, fg: colors.warn, dot: colors.warn },
+  red: RED,
+  sand: SAND,
+  ink: INK,
+  blue: { bg: colors.blueT, fg: colors.blue, dot: colors.blue },
+  white: WHITE,
+  need: { bg: colors.limeT, fg: colors.limeD, dot: colors.limeD },
+  offer: { bg: colors.blueT, fg: colors.blue, dot: colors.blue },
+  neutral: SAND,
+  line: WHITE,
+  dark: INK,
+  ok: GREEN,
+  danger: RED,
+  accent: LIME,
 };
 
-/** `.pill` (design 2027) – 26 px, radius 13, 12.5/600; at most one per card. See docs/COMPONENTS.md › Pills. */
-export function Pill({ label, tone = 'neutral', size = 'md', dot, dotColor, icon, leading, style, testID }: PillProps) {
+/** `.xpill` (final 2027) – 24 high, radius 12, Figtree 600 12, icon 13; never wraps. */
+export function Pill({ label, tone = 'neutral', size = 'md', onPhoto, dot, dotColor, icon, leading, style, testID }: PillProps) {
   const t = TONES[tone];
   const lg = size === 'lg';
   const sm = size === 'sm';
@@ -44,7 +67,7 @@ export function Pill({ label, tone = 'neutral', size = 'md', dot, dotColor, icon
       testID={testID}
       style={[
         styles.base,
-        { backgroundColor: t.bg, height: lg ? 32 : sm ? 20 : sizes.pill, paddingHorizontal: lg ? 13 : sm ? 8 : 10 },
+        { backgroundColor: t.bg, minHeight: lg ? 32 : sm ? 20 : sizes.pill, paddingHorizontal: lg ? 13 : sm ? 8 : 9, borderRadius: lg ? 16 : sm ? 10 : 12 },
         t.shadow ? shadow.sh1 : null,
         style,
       ]}
@@ -58,8 +81,8 @@ export function Pill({ label, tone = 'neutral', size = 'md', dot, dotColor, icon
         />
       ) : null}
       {leading}
-      {icon ? <Icon name={icon} size={14} color={t.fg} /> : null}
-      <Text numberOfLines={1} maxFontSizeMultiplier={1.3} style={[lg ? text.pillLg : text.pill, sm && styles.smText, { color: t.fg }]}>
+      {icon ? <Icon name={icon} size={13} color={t.fg} /> : null}
+      <Text numberOfLines={1} maxFontSizeMultiplier={onPhoto ? 1.2 : undefined} style={[lg ? text.pillLg : text.pill, sm && styles.smText, { color: t.fg }]}>
         {label}
       </Text>
     </View>
@@ -71,7 +94,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    borderRadius: 13,
     alignSelf: 'flex-start',
     flexShrink: 0,
   },

@@ -38,11 +38,11 @@ function fontFor(size: number): number {
   return table[size] ?? Math.round(size * 0.33);
 }
 
-/** `.av` (design 2027) – initials on a muted tone, optional photo, online dot and verified badge. */
+/** `.xav` (final 2027) – photo, or ink2 initials (Bricolage 700) on sand; 44 by default; online dot, verified badge. */
 export function Avatar({
   initials,
   uri,
-  size = 40,
+  size = 44,
   ring = false,
   online = false,
   verified = false,

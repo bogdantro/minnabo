@@ -47,17 +47,27 @@ function resolveColor(color: string): string {
 function glyphName(name: string, filled: boolean | undefined): string {
   if (name === 'verified') return name;
   if (filled && `${name}f` in icons2027) return `${name}f`;
+  // the final set names some solid versions with a dash (home-f, msg-f, users-f: active tab icons)
+  if (filled && `${name}-f` in icons2027) return `${name}-f`;
   if (filled === false && `${name}o` in icons2027) return `${name}o`;
   return name;
 }
 
 export function Glyph27({ icon, size, color, strokeWidth }: { icon: Icon27; size: number; color: string; strokeWidth?: number }) {
-  const paint = icon.f
-    ? { fill: color }
-    : { fill: 'none', stroke: color, strokeWidth: strokeWidth ?? icon.w ?? 1.7, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
+  // A glyph can be filled, stroked or both (heartf, bookmarkf); an element's own `fill` wins (home-f, users-f).
+  const stroke =
+    icon.w != null
+      ? { stroke: color, strokeWidth: strokeWidth ?? icon.w, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const }
+      : null;
+  const glyphFill = icon.f ? color : 'none';
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24">
       {icon.e.map(([tag, a], i) => {
+        const paint = {
+          ...stroke,
+          fill: a.fill === 'none' ? 'none' : a.fill ? color : glyphFill,
+          fillRule: a.fillRule as 'evenodd' | 'nonzero' | undefined,
+        };
         if (tag === 'circle') return <Circle key={i} {...paint} cx={a.cx} cy={a.cy} r={a.r} />;
         if (tag === 'rect') return <Rect key={i} {...paint} x={a.x} y={a.y} width={a.width} height={a.height} rx={a.rx} ry={a.ry} />;
         return <Path key={i} {...paint} d={a.d} />;

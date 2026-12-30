@@ -11,7 +11,7 @@ import Animated, {
 import { colors, motion, radius, screenPadding, shadow, sizes } from '@/theme/theme';
 import nb from '@/i18n/nb';
 
-/** Opacity pulse 1 → .5 → 1 over 1.3 s, like `.sk` in the design. No shimmer gradient. */
+/** Opacity pulse 1 → .5 → 1 over 1.3 s – the flat stand-in for `.xsk`'s shimmer (no gradients in the app). */
 function usePulse() {
   const o = useSharedValue(1);
   useEffect(() => {
@@ -32,8 +32,8 @@ export type SkeletonProps = {
   style?: StyleProp<ViewStyle>;
 };
 
-/** `.sk` – grey block that pulses. */
-export function Skeleton({ width = '100%', height = 14, radius: r = radius.s, style }: SkeletonProps) {
+/** `.xsk` – line2 block (radius 8) that pulses. */
+export function Skeleton({ width = '100%', height = 14, radius: r = SK_RADIUS, style }: SkeletonProps) {
   const pulse = usePulse();
   return (
     <Animated.View
@@ -62,6 +62,31 @@ function SkeletonList({ count, children }: { count: number; children: () => Reac
     <View style={styles.list} accessibilityRole="progressbar" accessibilityLabel={nb.state.loading}>
       {Array.from({ length: count }).map((_, i) => (
         <View key={i}>{children()}</View>
+      ))}
+    </View>
+  );
+}
+
+/** `.ts-sk` (Tilstander «Laster») – one job row: 104 px photo tile and three lines (90 %, 60 %, 35 %). */
+export function JobRowSkeleton() {
+  return (
+    <View style={styles.job}>
+      <Skeleton width={JOB_PHOTO} height={JOB_PHOTO} radius={radius.thumb} />
+      <View style={styles.jobLines}>
+        <Skeleton width="90%" height={14} />
+        <Skeleton width="60%" height={14} />
+        <Skeleton width="35%" height={14} />
+      </View>
+    </View>
+  );
+}
+
+/** Three (or `count`) `.ts-sk` rows, read out as «Laster». */
+export function JobListSkeleton({ count = 3 }: { count?: number }) {
+  return (
+    <View accessibilityRole="progressbar" accessibilityLabel={nb.ui.loading} aria-busy>
+      {Array.from({ length: count }).map((_, i) => (
+        <JobRowSkeleton key={i} />
       ))}
     </View>
   );
@@ -96,7 +121,14 @@ export function RowGroupSkeleton({ count = 4 }: { count?: number }) {
   );
 }
 
+/** `.xsk` corner radius. */
+const SK_RADIUS = 8;
+/** `.xjob .ph` / `.ts-sk .a` – the job row photo. */
+const JOB_PHOTO = 104;
+
 const styles = StyleSheet.create({
+  job: { flexDirection: 'row', gap: 14, paddingVertical: 14, paddingHorizontal: screenPadding },
+  jobLines: { flex: 1, gap: 8, paddingTop: 4 },
   list: { gap: 12, paddingHorizontal: screenPadding },
   // the photo across the top, like every oppdrag card (2026-11-17)
   card: {

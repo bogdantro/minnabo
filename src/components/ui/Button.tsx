@@ -1,18 +1,20 @@
 import { useCallback, useRef, useState, type ReactNode } from 'react';
 import { StyleSheet, Text, type StyleProp, type ViewStyle } from 'react-native';
-import { colors, radius, sizes, text } from '@/theme/theme';
+import { colors, hitSlopFor, MIN_TOUCH, radius, shadow, sizes, text } from '@/theme/theme';
 import { Icon, type IconName } from './Icon';
 import { PressableScale } from './PressableScale';
 import { Spinner } from './Spinner';
 
 export type ButtonVariant =
-  /** `.b-ink` – the main action (2027 default) */
+  /** `.xbtn` – the main action: ink, white text (default) */
   | 'ink'
-  /** `.b-white` – white with a 1 px line border */
+  /** `.xbtn.ghost` («Kontur») – white with a 1 px ink ring. Same look as `white`. */
+  | 'outline'
+  /** `.xbtn.ghost` («Kontur») – white with a 1 px ink ring */
   | 'white'
-  /** `.b-fill` – neutral secondary */
+  /** `.xbtn.soft` («Myk») – line2 fill, ink text */
   | 'fill'
-  /** `.b-ghost` – transparent */
+  /** transparent, ink text, no ring (quiet «Avbryt» under another button). NB: the design's `.ghost` is `outline`. */
   | 'ghost'
   /** `.b-ghost` with white text, on a navy page (Året ditt «Se igjen») */
   | 'ghostDark'
@@ -69,18 +71,20 @@ export type ButtonProps = {
   style?: StyleProp<ViewStyle>;
 };
 
-type Look = { bg: string; fg: string; border?: string };
+type Look = { bg: string; fg: string; ring?: ViewStyle };
 
 const INK: Look = { bg: colors.ink, fg: colors.white };
-const WHITE: Look = { bg: colors.white, fg: colors.ink, border: colors.line };
+// `.xbtn.ghost`: an inset ring, so the button keeps its size (a border would make it 2 px wider)
+const OUTLINE: Look = { bg: colors.white, fg: colors.ink, ring: shadow.ringInk };
 const FILL: Look = { bg: colors.fill, fg: colors.ink };
 const BLUE: Look = { bg: colors.blue, fg: colors.white };
-const DLINE: Look = { bg: colors.white, fg: colors.danger, border: colors.dangerBorder };
+const DLINE: Look = { bg: colors.white, fg: colors.danger, ring: { boxShadow: `inset 0 0 0 1px ${colors.danger}` } };
 
-// design/2027/screens/mn27.css `.b-*` – flat pills, no shadows
+// design/final-2027/source/mnx.css `.xbtn` – radius 12, flat, no shadows
 const LOOKS: Record<Exclude<ButtonVariant, 'primary' | 'secondary'>, Look> = {
   ink: INK,
-  white: WHITE,
+  outline: OUTLINE,
+  white: OUTLINE,
   fill: FILL,
   ghost: { bg: 'transparent', fg: colors.ink },
   ghostDark: { bg: 'transparent', fg: colors.white },
@@ -95,16 +99,23 @@ const LOOKS: Record<Exclude<ButtonVariant, 'primary' | 'secondary'>, Look> = {
   dangerGhost: DLINE,
 };
 
-/** Disabled main button in 2027: fill2 background, mute text (`inactive`). */
-const INACTIVE: Look = { bg: colors.fill2, fg: colors.mute };
+/** `.xbtn:disabled` – the button's own look at 40 % (also used for `inactive`, which stays tappable). */
+const DISABLED_OPACITY = 0.4;
 
+// `.xbtn` 50 / radius 12 / padding 22 / 16 px; `.xbtn.sm` 40 / radius 10 / padding 16 / 14.5 px; icon 18
 const SIZE = {
-  sm: { height: sizes.buttonSm, padding: 18, font: text.buttonSm, icon: 18 },
-  md: { height: sizes.button, padding: 24, font: text.button, icon: 20 },
-  lg: { height: sizes.buttonLg, padding: 24, font: text.buttonLg, icon: 20 },
+  sm: { height: sizes.buttonSm, padding: 16, font: text.buttonSm, icon: 18, radius: radius.buttonSm },
+  md: { height: sizes.button, padding: 22, font: text.button, icon: 18, radius: radius.button },
+  lg: { height: sizes.buttonLg, padding: 22, font: text.buttonLg, icon: 18, radius: radius.button },
 } as const;
 
-/** `.b` – pill button (design 2027), press scales to 97 %. See docs/COMPONENTS.md › Buttons. */
+/** The 40 pt small button still takes a 44 pt tap (invisible 2 pt above and below). */
+const SM_HIT = hitSlopFor(MIN_TOUCH, sizes.buttonSm);
+
+/**
+ * `.xbtn` (final 2027) – radius 12, ink by default; never wraps (one line, shrinks a little at huge text sizes).
+ * Press scales to 97 %. See docs/COMPONENTS-2027-FINAL.md › Buttons.
+ */
 export function Button({
   label,
   onPress,
@@ -145,7 +156,7 @@ export function Button({
   }, [disabled, loading, onPress]);
 
   const v = variant === 'primary' ? 'ink' : variant === 'secondary' ? 'white' : variant;
-  const look = inactive ? INACTIVE : LOOKS[v];
+  const look = LOOKS[v];
   const isText = v === 'text';
   const s = SIZE[size];
   const lead = icon ?? iconLeft;
@@ -160,16 +171,19 @@ export function Button({
       disabled={blocked}
       onPress={handlePress}
       scaleTo={0.97}
+      hitSlop={size === 'sm' || isText ? SM_HIT : undefined}
       style={[
         styles.base,
         {
-          height: isText ? sizes.buttonText : s.height,
+          // min-height, not height: a label at a large text size grows the button instead of spilling out
+          minHeight: isText ? sizes.buttonText : s.height,
           paddingHorizontal: isText ? 6 : s.padding,
+          borderRadius: s.radius,
           backgroundColor: look.bg,
         },
-        look.border ? { borderWidth: 1, borderColor: look.border } : null,
+        look.ring,
         block ? styles.block : align === 'center' ? styles.inlineCenter : styles.inline,
-        disabled ? styles.disabled : null,
+        disabled || inactive ? styles.disabled : null,
         style,
       ]}
     >
@@ -184,13 +198,14 @@ export function Button({
       ) : lead ? (
         <Icon name={lead} size={s.icon} color={look.fg} />
       ) : null}
-      {/* large system text on a small phone: shrink a little rather than cut the label (2026-11-18) */}
+      {/* never wraps (change log round 11); large text on a small phone shrinks a little rather than cut the label.
+          Buttons follow the system text size (no cap, change log round 12). */}
       <Text
         numberOfLines={1}
         adjustsFontSizeToFit
         minimumFontScale={0.7}
-        maxFontSizeMultiplier={1.4}
         style={[
+          styles.label,
           s.font,
           { color: look.fg },
           isText ? styles.textVariant : null,
@@ -205,7 +220,6 @@ export function Button({
 
 const styles = StyleSheet.create({
   base: {
-    borderRadius: radius.pill,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -214,7 +228,8 @@ const styles = StyleSheet.create({
   block: { alignSelf: 'stretch' },
   inline: { alignSelf: 'flex-start' },
   inlineCenter: { alignSelf: 'center' },
-  disabled: { opacity: 0.35 },
+  disabled: { opacity: DISABLED_OPACITY },
+  label: { flexShrink: 1 },
   textVariant: {
     textDecorationLine: 'underline',
     fontFamily: text.bodySemi.fontFamily,

@@ -18,8 +18,8 @@ test('no gradient colours are left in the old tokens (rule 7)', () => {
 });
 
 test('radius scale carries hero + card', () => {
-  expect(tokens.radius.card).toBe(18);
-  expect(tokens.radius.hero).toBe(28);
+  expect(tokens.radius.card).toBe(20);
+  expect(tokens.radius.hero).toBe(24);
 });
 
 test('text scale entries carry fontFamily + lineHeight', () => {
