@@ -60,7 +60,7 @@ Status column: ☐ = not done in code yet. Tick it when it's built.
 |---|---|---|
 | ☐ | Verifisering (`Verifiseringssenter`) → «Profilen din» checklist | A step that isn't done is an **empty circle**. Only done steps show a tick. The card title is «Profilen din» (it was «Bygg tillit», the same as the section heading). Stars are ink, not yellow. The verified badge is green. |
 | ☐ | Lag og foreninger (`felles/Organisations`), Partner/club detail | «Følg» = **primary** (filled navy). «Følger» = **secondary** (soft grey). Before, it was the other way round. |
-| ☐ | Events everywhere: feed card, Oppslagstavla, event detail, event chat, search, composer | Reply options are **«Kommer» / «Kanskje» / «Kan ikke»**, replacing «Skal» / «Interessert». Counts read «{n} kommer · {n} kanskje». Composer help text: «Dugnad, fest eller tur – naboer svarer «Kommer»». The group chat is created for people who answer «Kommer» or «Kanskje». |
+| ☑ | Events everywhere: feed card, Oppslagstavla, event detail, event chat, search, composer | Reply options are **«Kommer» / «Kanskje» / «Kan ikke»**, replacing «Skal» / «Interessert». Counts read «{n} kommer · {n} kanskje». Composer help text: «Dugnad, fest eller tur – naboer svarer «Kommer»». The group chat is created for people who answer «Kommer» or «Kanskje». ☑ (G4) Fellesskap feed card `src/components/community/FeedPost.tsx`, event page `src/screens/EventScreen.tsx` (Kommer / Kanskje / Kan ikke + party size), composer help text `src/components/community/FeedComposer.tsx`, «Kan ikke» sent as NOT_GOING in `src/screens/EventChatScreen.tsx`, stored in `supabase/migrations/0135_event_replies.sql`; counts «{n} kommer · {n} kanskje» from `nb.xFelles.counts`; chat for GOING+MAYBE (`inEventChat` in `src/domain/types.ts`). Oppslagstavla and search use the same API (their groups) |
 | ☐ | Innstillinger (`Settings`) | The «Enkel visning» switch **opens the Enkel visning home** (`SeniorHome`). |
 | ☐ | Profil (`Profile`) | «Se alle {n}» next to Vurderinger opens a **sheet with all reviews** (tabs «Som hjelper» / «Som oppdragsgiver»). |
 | ☐ | Ungdom → profile photo sheet (`youth/YouthPhoto`) | Two options, like adults: **«Ta bilde»** and **«Velg fra bilder»**. |
@@ -77,12 +77,12 @@ Status column: ☐ = not done in code yet. Tick it when it's built.
 |---|---|---|
 | ☑ | Buttons, pills, chips, tabs (all screens) | **Never wrap onto two lines.** On small phones (360 pt) side-by-side buttons such as «Send melding» / «Legg til fast» (Profil) and «Skriv oppslag» / «Medlem» (Nabolag) stay on one line. ☑ (component) never wrap: `src/components/ui/Button.tsx`, `Pill.tsx`, `Chip.tsx`, `Segmented.tsx` (numberOfLines 1, adjustsFontSizeToFit on buttons); side-by-side screen buttons are the screen groups' |
 | ☐ | Meldinger list | The message preview is **one line with «…»** (`numberOfLines={1}`). |
-| ☐ | Fellesskap header «Nordre Ål nabolag · 142 naboer» | One line; on narrow phones it ends with «…» before the chevron (it wrapped into a centred two-line block). The same pin icon as Oppslagstavla's switcher (that one used a different pin). |
+| ☑ | Fellesskap header «Nordre Ål nabolag · 142 naboer» | One line; on narrow phones it ends with «…» before the chevron (it wrapped into a centred two-line block). The same pin icon as Oppslagstavla's switcher (that one used a different pin). ☑ (G4) one line, numberOfLines 1 + «…» before the chevron, `mappin` 14 pt: `src/screens/FellesskapScreen.tsx` |
 | ☐ | Rediger profil → Område, Legg ut → Velg område | The list shows **all areas** at once (it was a small scroll box that cut off after 7, so Follebu and Segalstad bru were easy to miss). |
 | ☐ | Rediger profil, «Lagret» state of the save button | Text colour = mute `#61667A` (was too pale to read). |
 | ☐ | Kart, water/place labels | Colour `#46647A` (was below 4.5 : 1 contrast). |
 | ☐ | Meg for a new user (no completed jobs) | «Året ditt» is a **neutral, locked tile** (not the dark highlight, not tappable) with «Klar etter første jobb». It opens once the first job is completed. |
-| ☐ | Plurals | «1 kommentar» / «{n} kommentarer» (Fellesskap, Oppslagstavla). Avtalt sum: «1 fullført jobb» / «{n} fullførte jobber», «1 oppdragsgiver» / «{n} oppdragsgivere». |
+| ☐ | Plurals | «1 kommentar» / «{n} kommentarer» (Fellesskap, Oppslagstavla). Avtalt sum: «1 fullført jobb» / «{n} fullførte jobber», «1 oppdragsgiver» / «{n} oppdragsgivere». (G4: Fellesskap «1 kommentar / {n} kommentarer» done in `nb.xFelles.comments`, `src/components/community/FeedComments.tsx`) |
 
 ### Official logos, badges and the Vipps button — round 14
 | | Where | Change |
@@ -158,7 +158,7 @@ In the code: `FellesskapScreen` / `NoticeboardScreen` save with `useToggleSavedN
 | ☐ | Lagrede, tab row | With four tabs, each tab is as wide as its label (not equal widths), 14.5 px text. All four fit at 375 pt with normal text; when they don't (large text, narrow phone) the row scrolls sideways (round 12). |
 | ☐ | Lagrede, «Innlegg» empty state | Bookmark icon · «Ingen lagrede innlegg» · «Trykk ⋯ på et innlegg i Fellesskap og velg «Lagre innlegget».» · button **«Gå til Fellesskap»**. |
 | ☐ | Lagrede, all tabs | The one-line intro above a list («Vi sier fra når …», «Du får beskjed når …») is **hidden when the list is empty** (the empty state explains it). The «Pris og betaling …» note shows **only on «Oppføringer»**. Empty-state button: Oppføringer/Søk → «Utforsk» (Se alle), Hjelpere → «Utforsk» (Hjem). |
-| ☐ | Fellesskap, Oppslagstavla, Arrangement → ⋯ → Lagre | One behaviour everywhere: the option toggles **«Lagre innlegget» / «Fjern fra lagrede»** (Oppslagstavla and Arrangement: «Lagre» / «Fjern fra lagrede»). Saving shows the toast **«Lagret»** with the link **«Se lagrede»** (opens Lagrede). Removing shows «Fjernet fra lagrede». Before, Fellesskap said «Innlegget er lagret» and could not be undone. |
+| ☑ | Fellesskap, Oppslagstavla, Arrangement → ⋯ → Lagre | One behaviour everywhere: the option toggles **«Lagre innlegget» / «Fjern fra lagrede»** (Oppslagstavla and Arrangement: «Lagre» / «Fjern fra lagrede»). Saving shows the toast **«Lagret»** with the link **«Se lagrede»** (opens Lagrede). Removing shows «Fjernet fra lagrede». Before, Fellesskap said «Innlegget er lagret» and could not be undone. ☑ (G4) Fellesskap ⋯ «Lagre innlegget» / «Fjern fra lagrede» `src/components/community/FeedPostMenu.tsx`, Arrangement ⋯ «Lagre» / «Fjern fra lagrede» `src/screens/EventScreen.tsx`; toast «Lagret» with action «Se lagrede» → /lagrede, «Fjernet fra lagrede» (`FellesskapScreen.tsx`, `EventScreen.tsx`). Oppslagstavla is its group's |
 
 ### Sheets: how they close
 | | Kind of sheet | Close |
@@ -190,7 +190,7 @@ button), **or** carries out the action at once and shows a toast with **«Angre�
 | | Field (screen) | Attributes / behaviour |
 |---|---|---|
 | ☑ | Every search field (Hjem, Søk i Fellesskap, Hjelp, Meldinger, Legg ut «Søk etter kategori») | Search field with a **«Søk» key** on the keyboard (RN: `returnKeyType="search"`). ☑ (component) `SearchField` sets `returnKeyType="search"` in `src/components/ui/SearchField.tsx` |
-| ☐ | Every chat/comment field (Chat, event chat, MinNabo, Ny samtale, question to a helper, comment on a post) | **«Send» key** (RN: `returnKeyType="send"`). |
+| ☐ | Every chat/comment field (Chat, event chat, MinNabo, Ny samtale, question to a helper, comment on a post) | **«Send» key** (RN: `returnKeyType="send"`). (G4: Fellesskap comment field `returnKeyType="send"` in `src/components/community/FeedComments.tsx`) |
 | ☐ | Jobbdag «Legg til noe på lista» | «Ferdig» key (`returnKeyType="done"`). |
 | ☐ | Trygge kontakter → Navn / Mobilnummer | Name: `textContentType="name"`, `autoCapitalize="words"`. Phone: **phone keypad** (`keyboardType="phone-pad"`, `textContentType="telephoneNumber"`). |
 | ☐ | Husstand code, Foresatt code | **All caps** (`autoCapitalize="characters"`), no autocorrect or spellcheck. |
@@ -234,7 +234,7 @@ These numbers didn't match between screens in the design. In code, each one must
 | ☐ | My listings | Meg «Mine oppføringer» tile | The sub-line = number of **active** listings («7 aktive»). The red «{n} nye» pill = **new offers**. Don't show the same number twice. |
 | ☐ | Unread notifications | Enkel visning «Varsler» badge, Varsler «Uleste · n», bell dot | The same unread count everywhere. |
 | ☐ | Unread conversations | Meldinger tab badge, «Uleste» chip, Enkel visning «Meldinger» | The same count (threads, not messages). The design's tab badge was a fixed «3», also for a new user with 1 unread. |
-| ☐ | Members of a neighbourhood | Fellesskap header, Nabolag, Nabolagsinfo, «Bytt nabolag» sheet | The same count. |
+| ☑ | Members of a neighbourhood | Fellesskap header, Nabolag, Nabolagsinfo, «Bytt nabolag» sheet | The same count. ☑ (G4) Fellesskap header and «Vis innlegg fra» sheet both read `NabolagSummary.memberCount` of the same row: `src/screens/FellesskapScreen.tsx`; Nabolag / Nabolagsinfo are their groups' |
 | ☐ | A user's rating, review count, job count | Profile, offer cards, Sammenlign, chat header, Hjem helper cards | The same values everywhere. «Vurderinger» = number of reviews. «jobber» = completed jobs. |
 | ☐ | «Medlem siden» | Meg, Profil | = account creation year. It must not be later than the Vipps verification date. |
 | ☐ | Trusted contacts | Trygghetssenter, Trygg tur, Avtale «Del trygt» | One list. |
@@ -253,7 +253,7 @@ These numbers didn't match between screens in the design. In code, each one must
 | ☐ | Prices | «ca. 450 kr», «fra 300 kr», «etter avtale». Thousands use a space: «1 200 kr». |
 | ☐ | Language lists | «Norsk, engelsk» (only the first word capitalised). |
 | ☐ | Delete-account path (Vilkår) | «Meg → Innstillinger → Slett konto». |
-| ☐ | Event replies | «Kommer», «Kanskje», «Kan ikke» (see section 2). |
+| ☑ | Event replies | «Kommer», «Kanskje», «Kan ikke» (see section 2). ☑ (G4) see section 2 row: `FeedPost.tsx`, `EventScreen.tsx`, `nbXFelles.ts` |
 
 ## 5. Design-system rules for the theme (`src/theme`)
 

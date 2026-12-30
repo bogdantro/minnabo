@@ -318,6 +318,10 @@ Legend: 🔴 blocks real use · 🟠 design element hidden until data exists · 
 | Komponenter (final 2027) | The «Uten nett» strip is one overlay mounted at the root, 52 pt below the status bar. On screens with a top bar it sits right under it, as designed; on tab roots with a big title (Meg, Meldinger) it lies over the top of the content | `.ts-off` is drawn inside each screen's layout; a single root overlay keeps every screen covered without changing each one | A screen group can render the strip in its own layout if one tab root needs it in-flow |
 | Komponenter (final 2027) | The tab bar's centre notch is an SVG curve drawn for the screen width, so the curve can differ by a pixel from the CSS mask | RN has no CSS mask | – |
 | Komponenter (final 2027) | Confirm sheets (`Dialog`) no longer show an icon above the title; old `icon`/`tone` props are ignored | `.xconfirm` has no icon | – |
+| Fellesskap (final 2027) | The «Støtte til lag» sheet (donations list and stories) and the «Denne uka» sheet are gone from Fellesskap; the two «Denne uka i {kommune}» cards open Året ditt and Lag og foreninger instead | Ny-Fellesskap has two stat cards that link on, no sheets | Donations and stories are still on /foreninger |
+| Fellesskap (final 2027) | No «Prosjekter, 1 ny» badge in the shortcut rail; only «Oppslag» counts new posts | No API for new projects since last visit | Add a «new projects» count to the API |
+| Arrangement (final 2027) | No end time («11:00–14:00»), no distance («1,2 km fra deg») and no free-text «Barn er velkomne» line | Oppslag have a start time only; distance would need an exact address (rule 6) | Add `event_ends_at` / an audience note to noticeboard_posts if wanted |
+| Fellesskap (final 2027) | «Rapporter innlegget» is filed against the author (target USER) with the post named in the details | Reports have no NOTICE target type | Add a NOTICE target type to reports |
 ---
 
 ## 4. Screens not finished yet

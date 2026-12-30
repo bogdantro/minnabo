@@ -155,6 +155,8 @@ export const extras = {
   photoDrafts: [] as string[],
   queues: {} as Record<string, NoticeReservation[]>,
   rsvp: {} as Record<string, Record<string, RsvpStatus>>,
+  /** «Hvor mange kommer dere?» per arrangement and person (0135) */
+  party: {} as Record<string, Record<string, number>>,
   votes: {} as Record<string, Record<string, number>>,
   reactions: {} as Record<string, NoticeReaction[]>,
   eventMessages: [] as EventMessage[],
@@ -170,6 +172,7 @@ export const extras = {
     this.photoDrafts = [];
     this.queues = {};
     this.rsvp = {};
+    this.party = {};
     this.votes = {};
     this.reactions = {};
     this.eventMessages = [];
@@ -1453,9 +1456,11 @@ export class MockApiClient extends MockOppdrag implements ApiClient {
     if (status) all[me] = status;
     else delete all[me];
     extras.rsvp[noticeId] = all;
-    // a dugnad keeps its old list of who comes
+    // «Kanskje» is one person; the party size belongs to a «Kommer» (0135)
+    if (status !== 'GOING') delete (extras.party[noticeId] ?? {})[me];
+    // a dugnad keeps its old list of who comes; «Kan ikke» is not on it
     const rest = (extras.signups[noticeId] ?? []).filter((p) => p !== me);
-    extras.signups[noticeId] = status ? [...rest, me] : rest;
+    extras.signups[noticeId] = status === 'GOING' || status === 'MAYBE' ? [...rest, me] : rest;
   }
 
   async eventRsvps(noticeId: string): Promise<EventRsvps> {
@@ -1464,13 +1469,29 @@ export class MockApiClient extends MockOppdrag implements ApiClient {
     const statuses: Record<string, RsvpStatus> = {};
     for (const id of extras.signups[noticeId] ?? []) statuses[id] = 'GOING';
     Object.assign(statuses, extras.rsvp[noticeId] ?? {});
-    const entries = Object.entries(statuses);
+    const party = extras.party[noticeId] ?? {};
+    const answers = Object.entries(statuses)
+      .filter(([, s]) => s !== 'NOT_GOING')
+      .map(([id, s]) => ({ profileId: id, status: s as 'GOING' | 'MAYBE', party: s === 'GOING' ? (party[id] ?? 1) : 1 }));
+    const going = answers.filter((a) => a.status === 'GOING');
     return {
-      going: entries.filter(([, s]) => s === 'GOING').length,
-      maybe: entries.filter(([, s]) => s === 'MAYBE').length,
+      going: going.length,
+      maybe: answers.filter((a) => a.status === 'MAYBE').length,
       mine: statuses[me] ?? null,
-      goingIds: entries.filter(([, s]) => s === 'GOING').map(([id]) => id),
+      goingIds: going.map((a) => a.profileId),
+      people: going.reduce((sum, a) => sum + a.party, 0),
+      myParty: statuses[me] === 'GOING' ? (party[me] ?? 1) : 1,
+      answers,
     };
+  }
+
+  async setEventParty(noticeId: string, size: number): Promise<number> {
+    await delay(20);
+    const me = profileRepository.currentUserId;
+    if (size < 1 || size > 8) throw new UserError('Velg mellom 1 og 8.');
+    if ((extras.rsvp[noticeId] ?? {})[me] !== 'GOING' && !(extras.signups[noticeId] ?? []).includes(me)) throw new UserError('Svar «Kommer» først.');
+    extras.party[noticeId] = { ...(extras.party[noticeId] ?? {}), [me]: size };
+    return (await this.eventRsvps(noticeId)).people;
   }
 
   async voteNoticePoll(noticeId: string, option: number | null): Promise<void> {
@@ -1512,7 +1533,8 @@ export class MockApiClient extends MockOppdrag implements ApiClient {
     if (!post || extras.guardian.youth) return false;
     if (post.eventAt && Date.parse(post.eventAt) < Date.now() - 7 * 86_400_000) return false;
     const rsvp = await this.eventRsvps(noticeId);
-    return post.authorProfileId === me || rsvp.mine !== null;
+    // «Kommer» and «Kanskje» only: «Kan ikke» is not in the chat (0135)
+    return post.authorProfileId === me || rsvp.mine === 'GOING' || rsvp.mine === 'MAYBE';
   }
 
   async listEventMessages(noticeId: string): Promise<EventMessage[]> {

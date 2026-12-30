@@ -1,5 +1,5 @@
 /** Fellesskap (0108): the new parts of the tab, the new pages and the rules they follow. */
-import { fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react-native';
 import { community } from '@mocks/mockCommunity';
 import { noticeboardStore } from '@mocks/data/noticeboardStore';
 import { FellesskapScreen } from '@/screens/FellesskapScreen';
@@ -7,6 +7,8 @@ import { NoticeboardScreen } from '@/screens/NoticeboardScreen';
 import { moreRows } from '@/components/community/FellesTop';
 import { safePush } from '@/lib/nav';
 import { apiClient } from '@/api/client';
+import { OrganisationsScreen } from '@/screens/felles/OrganisationsScreen';
+import nb from '@/i18n/nb';
 import { renderWithProviders } from '../testUtils';
 
 jest.mock('@/lib/nav', () => ({ safePush: jest.fn() }));
@@ -20,13 +22,22 @@ beforeEach(() => {
 afterEach(() => jest.restoreAllMocks());
 
 describe('the Fellesskap tab', () => {
-  test('«Denne uka» opens this week in the kommune: the big number and three counts', async () => {
+  test('«Denne uka i Lillehammer»: the help count opens Året ditt and the kr card opens the lag (final 2027)', async () => {
     await renderWithProviders(<FellesskapScreen />);
-    await fireEvent.press(await screen.findByTestId('felles-week'));
     expect(await screen.findByText('Denne uka i Lillehammer')).toBeTruthy();
-    expect(screen.getAllByText('jobber gjort').length).toBeGreaterThan(0);
-    expect(screen.getByText('nye oppslag')).toBeTruthy();
-    expect(screen.getByText('arrangementer')).toBeTruthy();
+    await fireEvent.press(await screen.findByTestId('felles-week'));
+    expect(safePush).toHaveBeenCalledWith('/aret-ditt');
+    expect(screen.getByText('ganger hjalp naboer hverandre')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('felles-given'));
+    expect(safePush).toHaveBeenCalledWith('/foreninger');
+  });
+
+  test('a week without help shows «Ingen hjelp registrert ennå denne uka» with «Legg ut»', async () => {
+    community.summary = { ...community.summary, weekJobs: 0 };
+    await renderWithProviders(<FellesskapScreen />);
+    expect(await screen.findByText('Ingen hjelp registrert ennå denne uka')).toBeTruthy();
+    await fireEvent.press(screen.getByText('Legg ut'));
+    expect(safePush).toHaveBeenCalledWith('/legg-ut');
   });
 
   test('«Ukas bilde» and Utlån are shortcuts on Fellesskap (2027), with the rest of the neighbourhood', async () => {
@@ -64,21 +75,19 @@ describe('the Fellesskap tab', () => {
     expect(safePush).toHaveBeenCalledWith('/utlan');
   });
 
+  test('a vote for a lag counts once, and moving it moves the one vote (on Lag og foreninger since 2027)', async () => {
+    await renderWithProviders(<OrganisationsScreen />);
+    await fireEvent.press(within(await screen.findByTestId('org-org-lil-il')).getByText(nb.felles.support.vote));
+    await waitFor(() => expect(within(screen.getByTestId('org-org-lil-il')).getByText('13 stemmer')).toBeTruthy());
+    await fireEvent.press(within(screen.getByTestId('org-org-lil-korps')).getByText(nb.felles.support.vote));
+    await waitFor(() => expect(within(screen.getByTestId('org-org-lil-korps')).getByText('10 stemmer')).toBeTruthy());
+    expect(within(screen.getByTestId('org-org-lil-il')).getByText('12 stemmer')).toBeTruthy();
+  });
+
   test('the menu rows: a youth gets no sesongsjekk', () => {
     expect(moreRows(false).map((r) => r.path)).toEqual(['/foreninger', '/prosjekter', '/naboskap', '/sesongsjekk']);
     expect(moreRows(true).map((r) => r.path)).toEqual(['/foreninger', '/prosjekter', '/naboskap']);
   });
 
-  test('a vote for a lag counts once, and moving it moves the one vote', async () => {
-    await renderWithProviders(<FellesskapScreen />);
-    // «Støtte til lag» is a row on Fellesskap that opens the vote in a sheet
-    await fireEvent.press(await screen.findByTestId('felles-support'));
-    expect(await screen.findByTestId('support-card')).toBeTruthy();
-    await fireEvent.press(screen.getByLabelText('Stem: Lillehammer IL'));
-    await waitFor(() => expect(screen.getByText('13 stemmer')).toBeTruthy());
-    await fireEvent.press(screen.getByLabelText('Stem: Nordre Ål skolekorps'));
-    await waitFor(() => expect(screen.getByText('12 stemmer')).toBeTruthy());
-    expect(screen.getByText('10 stemmer')).toBeTruthy();
-  });
 });
 

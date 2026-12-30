@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
-import type { NoticeboardPost, NoticeReactionEmoji } from '@/domain/types';
+import { inEventChat, type NoticeboardPost, type NoticeReactionEmoji } from '@/domain/types';
 import nb from '@/i18n/nb';
 import {
   useEventRsvps,
@@ -84,7 +84,7 @@ export function EventPanel({
   const myAnswer = data?.mine ?? null;
   const over = !!post.doneAt || (!!post.eventAt && Date.parse(post.eventAt) < now);
   // never for youth (rule 5)
-  const chatOpen = !youth && (mine || !!myAnswer) && (!post.eventAt || Date.parse(post.eventAt) > now - CHAT_OPEN_AFTER);
+  const chatOpen = !youth && (mine || inEventChat(myAnswer)) && (!post.eventAt || Date.parse(post.eventAt) > now - CHAT_OPEN_AFTER);
   const t = nb.events;
   const answers = going || maybe ? [t.goingCount(going), maybe ? t.maybeCount(maybe) : null].filter(Boolean).join(' · ') : t.nobodyYet;
 
@@ -147,7 +147,7 @@ export function EventPanel({
           accessibilityLabel={`${t.chat}, ${t.chatSub(going)}`}
           onPress={() => {
             onLeave?.();
-            safePush(`/arrangement/${post.id}`);
+            safePush(`/arrangement/${post.id}/chat`);
           }}
           style={({ pressed }) => [styles.rowLink, pressed && styles.pressed]}
         >

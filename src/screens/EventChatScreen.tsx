@@ -82,14 +82,16 @@ export function EventChatScreen({ noticeId }: { noticeId: string }) {
   const messages = data ?? [];
   const blocked = open.isFetched && !allowed;
   const lockKind = me.isYouth ? 'youth' : post?.eventAt && Date.parse(post.eventAt) + OPEN_AFTER < openedAt ? 'closed' : 'notJoined';
-  const answer: Answer = rsvps?.mine ?? 'NO';
+  // «Kan ikke» (NOT_GOING, 0135) reads as no answer here: the chat is for «Kommer» and «Kanskje»
+  const answer: Answer = rsvps?.mine === 'GOING' || rsvps?.mine === 'MAYBE' ? rsvps.mine : 'NO';
 
   // the header names: the host first, then those who come
   const goingIds = (rsvps?.goingIds ?? []).filter((id) => id !== post?.authorProfileId);
   const memberIds = [post?.authorProfileId, ...goingIds].filter((x): x is string => !!x);
 
-  const back = () => (router.canGoBack() ? router.back() : router.replace(`/oppslagstavle?oppslag=${noticeId}`));
-  const seeEvent = () => safePush(`/oppslagstavle?oppslag=${noticeId}`);
+  // the event page (Ny-Arrangement) lives at /arrangement/<id>; the chat is /arrangement/<id>/chat
+  const back = () => (router.canGoBack() ? router.back() : router.replace(`/arrangement/${noticeId}`));
+  const seeEvent = () => safePush(`/arrangement/${noticeId}`);
   const send = () => {
     const body = draft.trim();
     if (!body || postMsg.isPending) return;
@@ -103,7 +105,8 @@ export function EventChatScreen({ noticeId }: { noticeId: string }) {
   };
   const answerWith = (a: Answer, joining = false) => {
     if (a === answer) return;
-    const status: RsvpStatus | null = a === 'NO' ? null : a;
+    // «Kan ikke» is remembered since 0135, so the event page shows it too
+    const status: RsvpStatus | null = a === 'NO' ? 'NOT_GOING' : a;
     setRsvp.mutate(status, {
       onSuccess: () => {
         haptics.light();

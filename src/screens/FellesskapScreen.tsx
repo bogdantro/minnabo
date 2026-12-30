@@ -1,22 +1,27 @@
+/**
+ * Fellesskap (final 2027, Ny-Fellesskap): «Fellesskap» with «{nabolag} nabolag · {n} naboer ⌄» under it (opens «Vis
+ * innlegg fra»), search and varsler; a farevarsel from MET; the shortcut rail; Lokale partnere (hovedpartnere,
+ * lokale helter, støttespillere); «Del noe med naboene»; «Nytt i nabolaget» as a feed; «Denne uka i {kommune}».
+ * Youth get the same page under /fellesskap-ung with a back header (rule 5: they may see Fellesskap).
+ */
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import nb from '@/i18n/nb';
-import type { Donation, NoticeboardPost } from '@/domain/types';
+import type { NoticeboardPost } from '@/domain/types';
 import { formatPrice, nok } from '@/domain/price';
-import { quarterLabel } from '@/lib/datetime';
-import { isEnabled } from '@/config/featureFlags';
 import { upcomingEvents } from '@/components/community/EventsCalendar';
-import { NeighbourOffers, SupportCard, WeatherAlertCard, YouthCorner } from '@/components/community/FellesTop';
-import { HovedpartnerCard } from '@/components/community/PartnerCards';
-import { PartnerTile } from '@/components/community/PartnerTile';
+import { YouthCorner } from '@/components/community/FellesTop';
+import { FellesPartners } from '@/components/community/FellesPartners';
+import { FeedPost } from '@/components/community/FeedPost';
+import { FeedComments } from '@/components/community/FeedComments';
+import { FeedComposer } from '@/components/community/FeedComposer';
+import { FeedPostMenu } from '@/components/community/FeedPostMenu';
 import { usePartnerImpressions } from '@/components/community/usePartnerImpressions';
-import { PostCard, photosOf } from '@/components/noticeboard/PostCard';
-import { CommentsSheet, ComposeSheet, type Compose } from '@/components/noticeboard/NoticeSheets';
-import { PostMenuSheet } from '@/screens/NoticeboardScreen';
-import { LendItemForm, LendItemFormById } from '@/components/lend/LendItemForm';
+import { photosOf } from '@/components/noticeboard/PostCard';
+import { ComposeSheet } from '@/components/noticeboard/NoticeSheets';
+import { LendItemFormById } from '@/components/lend/LendItemForm';
 import { ImageViewer } from '@/components/ImageViewer';
-import { ShareEventSheet } from '@/components/ShareCards';
 import {
   useAppSettings,
   useDeleteNoticeboardPost,
@@ -27,86 +32,78 @@ import {
   useSavedNoticeIds,
   useToggleNoticeLike,
   useToggleSavedNotice,
+  useUnreadNotificationCount,
   useUpdateNoticeboardPost,
 } from '@/api/queries';
 import { useCommunitySummary } from '@/api/communityQueries';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { useLocationScope } from '@/lib/locationScope';
+import { useLocalSet } from '@/lib/localSet';
+import { useMetAlert } from '@/lib/metAlerts';
 import { confirm } from '@/lib/confirm';
 import { haptics } from '@/lib/haptics';
 import { safePush } from '@/lib/nav';
 import { shareNotice } from '@/lib/share';
 import { toast } from '@/lib/toast';
 import { useTabReselect } from '@/lib/tabReselect';
-import { colors, fonts, radius, screenPadding, shadow, text } from '@/theme/theme';
+import { colors, fonts, radius, screenPadding, text } from '@/theme/theme';
 import {
   Avatar,
   Button,
-  EmptyState,
   ErrorState,
-  FadeUp,
   Icon,
   IconButton,
-  ListGroup,
-  ListRow,
-  OptionCard,
+  OptionRow,
   RowSkeleton,
   Screen,
   SectionHeader,
   Sheet,
   SubHeader,
-  TextLink,
   pullRefreshControl,
   usePullRefresh,
   type IconName,
 } from '@/components/ui';
 
+const t = nb.xFelles;
 /** «Oppslag, 4 nye»: oppslag from the last week count as new. */
 const NEW_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
-/** The feed shows four posts, then «Vis flere» shows this many before «Åpne oppslagstavla». */
-const FEED_FIRST = 4;
-const FEED_MORE = 10;
-/** The rail card is narrower than the screen, so the next one peeks in (`.pt-hc` 300 px). */
-const RAIL_CARD = 300;
-/** «Helter og støttespillere»: this many logos in the stack and names in the line. */
-const STACK = 3;
-const NAMED = 2;
+/** The feed shows this many; the rest are on Oppslagstavla («Åpne oppslagstavla»). */
+const FEED_MAX = 10;
 
-type Shortcut = { key: string; label: string; icon: IconName; path: string; badge?: number };
+type Shortcut = { key: keyof typeof t.sc; icon: IconName; path: string; badge?: number };
+/** null = the first of my nabolag (or the whole kommune when I'm in none) */
+type Scope = string | 'all' | null;
 
-/**
- * Fellesskap (2027): the area button («Lillehammer ⌄» – Hele kommunen or one of my nabolag), search and varsler,
- * a rail of shortcuts, «Del noe med naboene», a farevarsel, Lokale partnere, the newest oppslag as a feed, and
- * «Støtte til lag» / «Denne uka». Youth get the same page under /fellesskap-ung, with their own header.
- */
 export function FellesskapScreen() {
   const pull = usePullRefresh();
-  // tap «Fellesskap» again: back to the top
   const scrollRef = useRef<ScrollView>(null);
   useTabReselect('fellesskap', () => scrollRef.current?.scrollTo({ y: 0, animated: true }));
   const router = useRouter();
   const me = useCurrentUser();
   const { municipality, municipalities, ready } = useLocationScope();
   const kommune = me.municipality || municipality || '';
-  const t = nb.felles27.home;
+  const posts = useNoticeboard();
+  const myNabolag = useMyNabolag(!!me.id);
+  const nabolagList = useMemo(() => myNabolag.data ?? [], [myNabolag.data]);
+  const unread = useUnreadNotificationCount();
+  const summary = useCommunitySummary(kommune).data;
+  const donations = useDonations().data ?? [];
+  const [openedAt] = useState(() => Date.now());
+
+  // ---------------------------------------------------------------- «Vis innlegg fra»
+  const [scope, setScope] = useState<Scope>(null);
+  const [scopePick, setScopePick] = useState<Scope>(null);
+  const [areaOpen, setAreaOpen] = useState(false);
+  const current = scope === 'all' ? null : (nabolagList.find((n) => n.id === scope) ?? nabolagList[0] ?? null);
+  // the header and the sheet read the members count from the same nabolag row (change log §3)
+  const areaLabel = current ? t.areaLine(current.place, current.memberCount) : t.areaAll(kommune);
+  const pickedId = scopePick === 'all' ? 'all' : ((nabolagList.find((n) => n.id === scopePick) ?? nabolagList[0])?.id ?? 'all');
+
+  // ---------------------------------------------------------------- partners
   const partnersQuery = usePartners();
   const partners = useMemo(() => partnersQuery.data ?? [], [partnersQuery.data]);
   const settings = useAppSettings();
-  const donations = useDonations().data ?? [];
-  const posts = useNoticeboard();
-  const summary = useCommunitySummary(kommune).data;
-  const myNabolag = useMyNabolag(!!me.id).data ?? [];
-  const [openedAt] = useState(() => Date.now());
-
-  // one of my nabolag only (0108), chosen in «Vis innlegg fra»
-  const [onlyNabolag, setOnlyNabolag] = useState<string | null>(null);
-  const only = myNabolag.find((n) => n.id === onlyNabolag);
-  const areaName = only ? only.place : kommune;
-  const [sheet, setSheet] = useState<'area' | 'support' | 'week' | null>(null);
-  const [story, setStory] = useState<Donation | null>(null);
-
-  // Partners are managed on the website: fresh every time the tab is opened (and live through
-  // PlatformRealtime while it is open).
+  // Partners are managed on the website: fresh every time the tab is opened.
   const refetchPartners = partnersQuery.refetch;
   useFocusEffect(
     useCallback(() => {
@@ -116,402 +113,371 @@ export function FellesskapScreen() {
   const main = partners.filter((p) => p.featured).slice(0, settings.maxHovedpartnere);
   // lokale helter and støttespillere in my kommune (no kommune = «Hele Innlandet»); wait for the profile
   const local = ready ? partners.filter((p) => !p.featured && (!municipalities.length || !p.municipality || municipalities.includes(p.municipality))) : [];
-  const heroesFirst = [...local.filter((p) => p.localHero), ...local.filter((p) => !p.localHero)];
   const { cardRef, check } = usePartnerImpressions(kommune, `${partners.length}|${ready}`);
-  const given = donations.reduce((sum, d) => sum + d.amountKr, 0);
 
-  // ---------------------------------------------------------------- feed
-  const scoped = useMemo(
-    () =>
-      (posts.data ?? []).filter(
-        (p) => (!municipalities.length || municipalities.includes(p.municipality)) && (!onlyNabolag || p.neighbourhoodId === onlyNabolag),
-      ),
-    [posts.data, municipalities, onlyNabolag],
-  );
-  // «Skjul fra feeden» only hides it here, for this visit; it stays on Oppslagstavla
+  // ---------------------------------------------------------------- the farevarsel
+  const alert = useMetAlert(kommune || undefined).data;
+  const alertKey = alert ? `${alert.title}|${alert.until ?? ''}` : '';
+  const [hiddenAlerts, hideAlert] = useLocalSet('minnabo.hiddenMetAlerts.v1', 20);
+  const showAlert = !!alert && !hiddenAlerts.includes(alertKey);
+  const [alertOpen, setAlertOpen] = useState(false);
+  const level = alert ? nb.felles27.home.levels[alert.level] : '';
+  const snow = !!alert && /snø/i.test(alert.title);
+
+  // ---------------------------------------------------------------- the feed
   const [hidden, setHidden] = useState<string[]>([]);
-  const byNewest = useMemo(
-    () => scoped.filter((p) => !hidden.includes(p.id)).sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt)),
-    [scoped, hidden],
+  const inKommune = useMemo(
+    () => (posts.data ?? []).filter((p) => !municipalities.length || municipalities.includes(p.municipality)),
+    [posts.data, municipalities],
   );
-  const newPosts = scoped.filter((p) => Date.parse(p.createdAt) >= openedAt - NEW_WINDOW_MS).length;
-  const [more, setMore] = useState(false);
-  const feed = byNewest.slice(0, more ? FEED_MORE : FEED_FIRST);
+  const currentId = current?.id ?? null;
+  const feedAll = useMemo(
+    () =>
+      inKommune
+        .filter((p) => !hidden.includes(p.id) && (!currentId || !p.neighbourhoodId || p.neighbourhoodId === currentId))
+        .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt)),
+    [inKommune, hidden, currentId],
+  );
+  const feed = feedAll.slice(0, FEED_MAX);
+  const newPosts = inKommune.filter((p) => Date.parse(p.createdAt) >= openedAt - NEW_WINDOW_MS).length;
+  const audienceOf = (p: NoticeboardPost) => {
+    const n = p.neighbourhoodId ? nabolagList.find((x) => x.id === p.neighbourhoodId) : undefined;
+    return n ? t.areaNabolag(n.place) : p.neighbourhoodId ? t.areaNabolag(p.place) : t.wholeKommune;
+  };
 
   const savedIds = useSavedNoticeIds().data ?? [];
   const toggleSaved = useToggleSavedNotice();
   const toggleLike = useToggleNoticeLike();
   const update = useUpdateNoticeboardPost();
   const del = useDeleteNoticeboardPost();
+  const [composeOpen, setComposeOpen] = useState(false);
+  const [composeKey, setComposeKey] = useState(0);
   const [commentsFor, setCommentsFor] = useState<string | null>(null);
   const [menuFor, setMenuFor] = useState<NoticeboardPost | null>(null);
   const [editing, setEditing] = useState<NoticeboardPost | null>(null);
-  const [compose, setCompose] = useState<Compose | null>(null);
-  const [composeKey, setComposeKey] = useState(0);
-  const [lendForm, setLendForm] = useState<{ title?: string } | null>(null);
   const [lendEditId, setLendEditId] = useState<string | null>(null);
   const [viewer, setViewer] = useState<{ post: NoticeboardPost; index: number } | null>(null);
-  const [shareEvent, setShareEvent] = useState<NoticeboardPost | null>(null);
   const author = { id: me.id, name: me.displayName, initials: me.initials, avatarUrl: me.avatarUrl };
-  const openCompose = () => {
+  const openComposer = () => {
     setComposeKey((n) => n + 1);
-    setCompose({});
+    setComposeOpen(true);
   };
-  const closeMenu = (then: () => void) => {
-    setMenuFor(null);
-    then();
+
+  const save = (p: NoticeboardPost) => {
+    const was = savedIds.includes(p.id);
+    toggleSaved.mutate(p.id, {
+      onSuccess: () =>
+        was
+          ? toast.success(t.unsaved, { icon: 'x' })
+          : toast.success(t.saved, { icon: 'bookmark', action: { label: t.seeSaved, onPress: () => safePush('/lagrede') } }),
+      onError: () => toast.error(nb.toast.genericError),
+    });
   };
-  const toggleDone = (post: NoticeboardPost) =>
+  const hide = (p: NoticeboardPost) => {
+    setHidden((h) => [...h, p.id]);
+    toast.success(t.hidden, { icon: 'eye', action: { label: t.undo, onPress: () => setHidden((h) => h.filter((id) => id !== p.id)) } });
+  };
+  const toggleDone = (p: NoticeboardPost) =>
     update.mutate(
-      { id: post.id, patch: { done: !post.doneAt } },
+      { id: p.id, patch: { done: !p.doneAt } },
       {
-        onSuccess: () => toast.success(post.doneAt ? nb.noticeboard.reopened : nb.noticeboard.markedDone, { icon: post.doneAt ? 'undo' : 'check', bottom: 100 }),
-        onError: () => toast.error(nb.toast.genericError, { bottom: 100 }),
+        onSuccess: () => toast.success(p.doneAt ? nb.noticeboard.reopened : nb.noticeboard.markedDone, { icon: p.doneAt ? 'undo' : 'check' }),
+        onError: () => toast.error(nb.toast.genericError),
       },
     );
-  const remove = async (id: string) => {
+  const remove = async (p: NoticeboardPost) => {
     const b = nb.felles27.board;
     const ok = await confirm({ title: b.removeTitle, message: b.removeBody, destructive: true, confirmLabel: b.removeOk });
-    if (ok) del.mutate(id, { onSuccess: () => toast.success(nb.noticeboard.deleted, { bottom: 100 }) });
-  };
-  const save = (id: string) => {
-    const was = savedIds.includes(id);
-    toggleSaved.mutate(id, {
-      onSuccess: () => toast.success(was ? nb.noticeboard.unsaved : nb.noticeboard.saved, { icon: was ? 'x' : 'bookmark', bottom: 100 }),
-      onError: () => toast.error(nb.toast.genericError, { bottom: 100 }),
-    });
+    if (ok) del.mutate(p.id, { onSuccess: () => toast.success(nb.noticeboard.deleted) });
   };
 
   const shortcuts: Shortcut[] = [
-    { key: 'notice', label: t.sc.notice, icon: 'pinned', path: '/oppslagstavle', badge: newPosts },
-    { key: 'partners', label: t.sc.partners, icon: 'building', path: '/partnere' },
-    { key: 'lend', label: t.sc.lend, icon: 'package', path: '/utlan' },
-    { key: 'nabolag', label: t.sc.nabolag, icon: 'home', path: '/nabolag' },
-    { key: 'orgs', label: t.sc.orgs, icon: 'award', path: '/foreninger' },
-    { key: 'projects', label: t.sc.projects, icon: 'hand', path: '/prosjekter' },
-    { key: 'photo', label: t.sc.photo, icon: 'camera', path: '/ukas-bilde' },
+    { key: 'notice', icon: 'pinned', path: '/oppslagstavle', badge: newPosts },
+    { key: 'partners', icon: 'building', path: '/partnere' },
+    { key: 'lend', icon: 'repeat', path: '/utlan' },
+    { key: 'nabolag', icon: 'pin', path: '/nabolag' },
+    { key: 'orgs', icon: 'users', path: '/foreninger' },
+    { key: 'projects', icon: 'heart', path: '/prosjekter' },
+    { key: 'photo', icon: 'camera', path: '/ukas-bilde' },
     // Sesongsjekk is a home-owner thing: not for youth
-    ...(me.isYouth ? [] : [{ key: 'season', label: t.sc.season, icon: 'leaf' as IconName, path: '/sesongsjekk' }]),
-    { key: 'buddies', label: t.sc.buddies, icon: 'smile', path: '/naboskap' },
+    ...(me.isYouth ? [] : [{ key: 'season' as const, icon: 'sun' as IconName, path: '/sesongsjekk' }]),
+    { key: 'buddies', icon: 'hand', path: '/naboskap' },
   ];
+  const given = donations.reduce((sum, d) => sum + d.amountKr, 0);
+  const weekJobs = summary?.weekJobs ?? 0;
 
   return (
     <Screen
+      white
       scroll
       spacer="nav"
       scrollRef={scrollRef}
       scrollProps={{ onScroll: check, scrollEventThrottle: 200, refreshControl: pullRefreshControl(pull) }}
-      header={
-        me.isYouth ? <SubHeader title={nb.youth.community} onBack={() => (router.canGoBack() ? router.back() : router.replace('/ung'))} /> : undefined
-      }
+      header={me.isYouth ? <SubHeader title={nb.youth.community} onBack={() => (router.canGoBack() ? router.back() : router.replace('/ung'))} /> : undefined}
+      testID="fellesskap"
     >
-      <View style={[styles.top, me.isYouth && styles.topYouth]}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t.areaA11y(areaName)}
-          onPress={() => setSheet('area')}
-          hitSlop={6}
-          style={({ pressed }) => [styles.area, pressed && styles.pressed]}
-          testID="felles-area"
-        >
-          <Icon name="mappin" size={18} color={colors.ink} />
-          <Text style={styles.areaText} numberOfLines={1}>
-            {areaName}
-          </Text>
-          <Icon name="down" size={18} color={colors.ink} />
-        </Pressable>
+      {/* ---------------------------------------------------------------- the top */}
+      <View style={styles.top}>
+        <View style={styles.tl}>
+          {!me.isYouth ? (
+            <Text style={text.h1} accessibilityRole="header">
+              {t.title}
+            </Text>
+          ) : null}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t.areaA11y(current ? t.areaNabolag(current.place) : t.wholeKommune.toLowerCase())}
+            onPress={() => {
+              setScopePick(scope);
+              setAreaOpen(true);
+            }}
+            hitSlop={{ top: 10, bottom: 10 }}
+            style={styles.area}
+            testID="felles-area"
+          >
+            <Icon name="mappin" size={14} color={colors.mute} />
+            <Text style={styles.areaText} numberOfLines={1}>
+              {areaLabel}
+            </Text>
+            <Icon name="down" size={14} color={colors.mute} />
+          </Pressable>
+        </View>
         <View style={styles.topBtns}>
           <IconButton icon="search" accessibilityLabel={t.searchA11y} onPress={() => safePush('/fellesskap-sok')} />
-          {!me.isYouth ? <IconButton icon="bell" accessibilityLabel={nb.a11y.notifications} onPress={() => safePush('/varsler')} /> : null}
+          {!me.isYouth ? <IconButton icon="bell" dot={unread > 0} accessibilityLabel={t.bellA11y} onPress={() => safePush('/varsler')} /> : null}
         </View>
       </View>
-      <Text style={[text.h1, styles.h1]} accessibilityRole="header">
-        {t.title}
-      </Text>
 
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        style={styles.railRow}
-        contentContainerStyle={styles.rail}
-        accessibilityLabel={t.shortcuts}
-      >
+      {showAlert && alert ? (
+        <Pressable accessibilityRole="button" onPress={() => setAlertOpen(true)} style={({ pressed }) => [styles.alert, pressed && styles.pressed]} testID="met-alert">
+          <View style={styles.alertIc}>
+            <Icon name={snow ? 'snomaking' : 'alert'} size={18} color={colors.feAlertInk} />
+          </View>
+          <View style={styles.flex}>
+            <Text style={styles.alertT} numberOfLines={2}>
+              {t.alertTitle(level, alert.title.toLowerCase())}
+            </Text>
+            {!me.isYouth ? <Text style={styles.alertS}>{t.alertHelp}</Text> : null}
+          </View>
+          <Icon name="right" size={16} color={colors.feAlertSub} />
+        </Pressable>
+      ) : null}
+
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.scRow} contentContainerStyle={styles.sc} accessibilityLabel={t.shortcuts}>
         {shortcuts.map((s) => (
           <Pressable
             key={s.key}
             accessibilityRole="link"
-            accessibilityLabel={s.badge ? t.scNew(s.label, s.badge) : s.label}
+            accessibilityLabel={s.badge ? t.scNew(t.sc[s.key], s.badge) : t.sc[s.key]}
             onPress={() => safePush(s.path)}
-            style={({ pressed }) => [styles.sc, pressed && styles.pressed]}
+            style={({ pressed }) => [styles.scItem, pressed && styles.pressed]}
             testID={`felles-sc-${s.key}`}
           >
-            <View style={[styles.scCircle, shadow.card]}>
-              <Icon name={s.icon} size={22} color={colors.ink} />
+            <View style={styles.scIc}>
+              <Icon name={s.icon} size={24} color={colors.ink} />
             </View>
-            <Text style={styles.scLabel} numberOfLines={1}>
-              {s.label}
+            <Text style={styles.scLabel} numberOfLines={2}>
+              {t.sc[s.key]}
             </Text>
             {s.badge ? (
-              <View style={styles.scBadge}>
-                <Text style={styles.scBadgeText}>{s.badge}</Text>
+              <View style={styles.nw}>
+                <Text style={styles.nwText} maxFontSizeMultiplier={1.2}>
+                  {s.badge}
+                </Text>
               </View>
             ) : null}
           </Pressable>
         ))}
       </ScrollView>
 
-      <View style={styles.compose}>
-        <View style={[styles.composer, shadow.card]}>
-          <Avatar initials={me.initials} uri={me.avatarUrl} seed={me.id} size={40} ring={false} />
-          <Pressable accessibilityRole="button" onPress={openCompose} style={({ pressed }) => [styles.composerBtn, pressed && styles.pressed]}>
-            <Text style={styles.composerText} numberOfLines={1}>
-              {t.composer}
-            </Text>
-          </Pressable>
+      {me.isYouth ? <YouthCorner events={upcomingEvents(inKommune, openedAt)} /> : null}
+
+      <FellesPartners
+        main={main}
+        heroes={local.filter((p) => p.localHero)}
+        supporters={local.filter((p) => !p.localHero)}
+        place={kommune}
+        kommune={kommune}
+        cardRef={cardRef}
+        onSeen={check}
+      />
+
+      {/* ---------------------------------------------------------------- the feed */}
+      <Pressable accessibilityRole="button" accessibilityLabel={t.composerA11y} onPress={openComposer} style={({ pressed }) => [styles.comp, pressed && styles.pressed]} testID="felles-composer">
+        <Avatar initials={me.initials} uri={me.avatarUrl} seed={me.id} size={36} ring={false} me />
+        <Text style={styles.compText} numberOfLines={1}>
+          {t.composer}
+        </Text>
+        <View style={styles.compPh}>
+          <Icon name="image" size={18} color={colors.ink} />
         </View>
-        <WeatherAlertCard kommune={kommune} youth={me.isYouth} />
-      </View>
+      </Pressable>
 
-      {me.isYouth ? <YouthCorner events={upcomingEvents(scoped, openedAt)} /> : null}
-
-      {/* ---------------------------------------------------------------- partners */}
-      <View style={styles.partners}>
-        <SectionHeader title={nb.felles27.partners.title} actionLabel={t.seeAll} onAction={() => safePush('/partnere')} />
-        <Text style={styles.partnersSub}>{t.partnersSub}</Text>
-        {main.length ? (
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.cards}
-            onScroll={check}
-            scrollEventThrottle={200}
-          >
-            {main.map((p) => (
-              <HovedpartnerCard key={p.id} ref={cardRef(p.id)} partner={p} width={RAIL_CARD} onLayout={check} />
-            ))}
-          </ScrollView>
-        ) : null}
-        {heroesFirst.length ? (
-          <Pressable
-            accessibilityRole="link"
-            accessibilityLabel={`${t.heroesRow}. ${t.heroesSub(heroesFirst.slice(0, NAMED).map((p) => p.name), Math.max(0, heroesFirst.length - NAMED))}`}
-            onPress={() => safePush('/partnere')}
-            style={({ pressed }) => [styles.heroes, shadow.card, pressed && styles.pressed]}
-            testID="felles-heroes"
-          >
-            <View style={styles.stack}>
-              {heroesFirst.slice(0, STACK).map((p, i) => (
-                <PartnerTile key={p.id} partner={p} size={40} style={[styles.stackTile, i > 0 && styles.stackOver]} />
-              ))}
-            </View>
-            <View style={styles.flex}>
-              <Text style={styles.heroesTitle}>{t.heroesRow}</Text>
-              <Text style={styles.heroesSub} numberOfLines={1}>
-                {t.heroesSub(
-                  heroesFirst.slice(0, NAMED).map((p) => p.name),
-                  Math.max(0, heroesFirst.length - NAMED),
-                )}
-              </Text>
-            </View>
-            <Icon name="right" size={18} color={colors.mute} />
-          </Pressable>
-        ) : null}
-      </View>
-
-      {isEnabled('neighbourOffers') ? <NeighbourOffers partners={[...main, ...local]} /> : null}
-
-      {/* ---------------------------------------------------------------- feed */}
-      <View style={styles.feedSec}>
-        <SectionHeader title={t.feedTitle} actionLabel={t.seeAll} onAction={() => safePush('/oppslagstavle')} />
-        <View style={styles.feed}>
-          {posts.isLoading ? (
-            <>
-              <RowSkeleton />
-              <RowSkeleton />
-            </>
-          ) : posts.isError ? (
-            <ErrorState onRetry={() => void posts.refetch()} />
-          ) : feed.length ? (
-            feed.map((p) => (
-              <FadeUp key={p.id}>
-                <PostCard
-                  post={p}
-                  now={openedAt}
-                  fresh={false}
-                  mine={p.authorProfileId === me.id}
-                  meId={me.id}
-                  replyWord="comment"
-                  onLike={() => {
-                    haptics.light();
-                    toggleLike.mutate(p, { onError: () => toast.error(nb.toast.genericError, { bottom: 100 }) });
-                  }}
-                  onReply={() => setCommentsFor(p.id)}
-                  onShare={() => (p.eventType ? setShareEvent(p) : void shareNotice(p.id, nb.noticeboard.shareText(p.title)))}
-                  onMore={() => setMenuFor(p)}
-                  onPhoto={(index) => setViewer({ post: p, index })}
-                  onKeep={() => safePush(`/oppslagstavle?oppslag=${p.id}`)}
-                  onClose={() => toggleDone(p)}
-                />
-              </FadeUp>
-            ))
-          ) : (
-            <EmptyState icon="pinned" title={t.quietTitle(areaName)} body={t.quietSub} actionLabel={t.quietCta} onAction={openCompose} style={styles.empty} />
-          )}
-          {!more && byNewest.length > FEED_FIRST ? <Button label={t.showMore} variant="white" onPress={() => setMore(true)} /> : null}
-          {more && feed.length ? <Button label={t.openBoard} iconRight="arrow" variant="white" onPress={() => safePush('/oppslagstavle')} /> : null}
+      <SectionHeader
+        title={t.feedTitle}
+        subtitle={current ? t.feedSubNabolag(kommune) : t.feedSubAll(kommune)}
+        actionLabel={t.seeAll}
+        onAction={() => safePush('/oppslagstavle')}
+        style={styles.sec}
+      />
+      {posts.isLoading ? (
+        <View style={styles.pad}>
+          <RowSkeleton />
+          <RowSkeleton />
+          <RowSkeleton />
         </View>
-      </View>
-
-      {/* ---------------------------------------------------------------- support and the week */}
-      <View style={styles.moreSec}>
-        <ListGroup>
-          <ListRow
-            icon="gift"
-            title={t.supportRow}
-            subtitle={given ? t.supportSub(formatPrice(nok(given))) : undefined}
-            onPress={() => setSheet('support')}
-            testID="felles-support"
-          />
-          <ListRow
-            icon="chart"
-            title={t.weekRow}
-            subtitle={summary ? `${summary.weekJobs} ${nb.felles.week.heroTitle(summary.weekJobs)}` : undefined}
-            onPress={() => setSheet('week')}
-            testID="felles-week"
-          />
-        </ListGroup>
-      </View>
-
-      {/* ---------------------------------------------------------------- sheets */}
-      <Sheet visible={sheet === 'area'} onClose={() => setSheet(null)} title={t.areaTitle} titleSize="h2">
-        {myNabolag.length ? (
-          <>
-            <View style={styles.opts} accessibilityRole="radiogroup" accessibilityLabel={t.areaTitle}>
-              {[{ id: null as string | null, label: t.areaAll(kommune), sub: t.areaAllSub }, ...myNabolag.map((n) => ({ id: n.id as string | null, label: t.areaNabolag(n.place), sub: t.members(n.memberCount) }))].map(
-                (o) => (
-                  <OptionCard key={o.id ?? 'all'} selected={onlyNabolag === o.id} onPress={() => setOnlyNabolag(o.id)} accessibilityLabel={`${o.label}, ${o.sub}`}>
-                    {/* OptionCard lays children in a row; the name sits above its count as drawn */}
-                    <View style={styles.optText}>
-                      <Text style={text.rowTitle}>{o.label}</Text>
-                      <Text style={[text.rowSub, styles.mute]}>{o.sub}</Text>
-                    </View>
-                  </OptionCard>
-                ),
-              )}
-            </View>
-            <TextLink
-              label={t.changeNabolag}
-              onPress={() => {
-                setSheet(null);
-                safePush('/nabolag');
-              }}
-              style={styles.mt6}
-            />
-          </>
-        ) : (
-          <ListGroup>
-            <ListRow
-              icon="home"
-              title={t.joinNabolag}
-              subtitle={t.joinNabolagSub}
-              onPress={() => {
-                setSheet(null);
-                safePush('/nabolag');
-              }}
-            />
-          </ListGroup>
-        )}
-        <Text style={styles.privacy}>{t.areaPrivacy}</Text>
-        <Button label={t.areaShow} variant="ink" onPress={() => setSheet(null)} />
-      </Sheet>
-
-      <Sheet visible={sheet === 'support'} onClose={() => setSheet(null)} title={t.supportRow} titleSize="h2" scroll>
-        <SupportCard kommune={kommune} bare />
-        {donations.length ? (
-          <>
-            <Text style={styles.lbl}>{t.given}</Text>
-            {donations.map((d) => (
-              <ListRow
-                key={d.id}
-                title={d.recipient}
-                subtitle={d.storyTitle ? `${quarterLabel(d.period)} · ${nb.felles.support.story}` : quarterLabel(d.period)}
-                value={formatPrice(nok(d.amountKr))}
-                chevron={false}
-                onPress={
-                  d.storyTitle
-                    ? () => {
-                        setSheet(null);
-                        setStory(d);
-                      }
-                    : undefined
-                }
+      ) : posts.isError ? (
+        <View style={styles.pad}>
+          <ErrorState onRetry={() => void posts.refetch()} />
+        </View>
+      ) : feed.length ? (
+        <>
+          <View style={styles.feed}>
+            {feed.map((p) => (
+              <FeedPost
+                key={p.id}
+                post={p}
+                now={openedAt}
+                meId={me.id}
+                youth={me.isYouth}
+                audience={audienceOf(p)}
+                onMore={() => setMenuFor(p)}
+                onLike={() => {
+                  haptics.light();
+                  toggleLike.mutate(p, { onError: () => toast.error(nb.toast.genericError) });
+                }}
+                onComments={() => setCommentsFor(p.id)}
+                onPhoto={(index) => setViewer({ post: p, index })}
               />
             ))}
-          </>
-        ) : null}
-        <TextLink
-          label={t.seeOrgs}
+          </View>
+          <View style={styles.boardBtn}>
+            <Button label={t.openBoard} variant="outline" onPress={() => safePush('/oppslagstavle')} testID="felles-open-board" />
+          </View>
+        </>
+      ) : (
+        <View style={styles.empty} testID="felles-empty">
+          <View style={styles.emptyIc}>
+            <Icon name="pinned" size={26} color={colors.ink2} />
+          </View>
+          <Text style={styles.emptyT}>{t.quietTitle(current?.place ?? kommune)}</Text>
+          <Text style={styles.emptyS}>{t.quietSub}</Text>
+          <View style={styles.mt8}>
+            <Button label={t.quietCta} size="sm" block={false} align="center" onPress={openComposer} />
+          </View>
+        </View>
+      )}
+
+      {/* ---------------------------------------------------------------- the week */}
+      <SectionHeader title={t.weekTitle(kommune)} style={styles.sec} />
+      {weekJobs ? (
+        <View style={styles.stats}>
+          <Pressable accessibilityRole="link" accessibilityLabel={`${weekJobs} ${t.weekHelped}`} onPress={() => safePush('/aret-ditt')} style={[styles.stat, styles.statDk]} testID="felles-week">
+            <Text style={[styles.statN, styles.statNDk]}>{weekJobs}</Text>
+            <Text style={[styles.statS, styles.statSDk]}>{t.weekHelped}</Text>
+          </Pressable>
+          <Pressable accessibilityRole="link" accessibilityLabel={`${formatPrice(nok(given))} ${t.weekGiven}`} onPress={() => safePush('/foreninger')} style={styles.stat} testID="felles-given">
+            <Text style={styles.statN} numberOfLines={1} adjustsFontSizeToFit>
+              {formatPrice(nok(given))}
+            </Text>
+            <Text style={styles.statS}>{t.weekGiven}</Text>
+          </Pressable>
+        </View>
+      ) : (
+        <View style={styles.zero} testID="felles-week-zero">
+          <Text style={styles.zeroT}>{t.weekZeroTitle}</Text>
+          <Text style={styles.zeroS}>{t.weekZeroBody}</Text>
+          <View style={styles.mt4}>
+            <Button label={t.weekZeroCta} size="sm" block={false} onPress={() => safePush('/legg-ut')} />
+          </View>
+        </View>
+      )}
+      <View style={styles.end} />
+
+      {/* ---------------------------------------------------------------- sheets */}
+      <Sheet visible={areaOpen} onClose={() => setAreaOpen(false)} title={t.areaTitle} testID="felles-area-sheet">
+        <View accessibilityRole="radiogroup" accessibilityLabel={t.areaTitle}>
+          {nabolagList.map((n) => (
+            <OptionRow
+              key={n.id}
+              icon="pin"
+              title={t.areaNabolag(n.place)}
+              sub={t.areaNabSub(n.memberCount)}
+              selected={pickedId === n.id}
+              onPress={() => setScopePick(n.id)}
+              testID={`felles-scope-${n.id}`}
+            />
+          ))}
+          <OptionRow icon="map" title={t.areaAll(kommune)} sub={t.areaAllSub} selected={pickedId === 'all'} onPress={() => setScopePick('all')} testID="felles-scope-all" />
+        </View>
+        <OptionRow
+          icon="pin"
+          title={nabolagList.length ? t.changeNabolag : t.joinNabolag}
+          sub={nabolagList.length ? t.changeNabolagSub : t.joinNabolagSub}
+          last
           onPress={() => {
-            setSheet(null);
-            safePush('/foreninger');
+            setAreaOpen(false);
+            safePush('/nabolag');
           }}
-          style={styles.mt6}
+        />
+        <View style={styles.privacy}>
+          <Icon name="lock" size={15} color={colors.mute} />
+          <Text style={styles.privacyText}>{t.areaPrivacy}</Text>
+        </View>
+        <Button
+          label={t.areaShow}
+          onPress={() => {
+            setScope(scopePick === null ? null : pickedId);
+            setAreaOpen(false);
+          }}
+          testID="felles-area-apply"
         />
       </Sheet>
 
-      <Sheet visible={!!story} onClose={() => setStory(null)} hideClose>
-        {story ? (
+      <Sheet visible={alertOpen && !!alert} onClose={() => setAlertOpen(false)} kind="menu" testID="met-alert-sheet">
+        {alert ? (
           <>
-            <Text style={[text.cap, styles.mute]}>{`${story.recipient} · ${formatPrice(nok(story.amountKr))}`}</Text>
-            <Text style={[text.h2, styles.mt6]}>{story.storyTitle}</Text>
-            {story.storyBody ? <Text style={[text.body, styles.ink2, styles.mt10]}>{story.storyBody}</Text> : null}
-            <Button
-              label={t.storyBack}
-              variant="fill"
-              onPress={() => {
-                setStory(null);
-                setSheet('support');
-              }}
-              style={styles.mt20}
-            />
+            <View style={styles.alertPill}>
+              <Text style={styles.alertPillText}>{level}</Text>
+            </View>
+            <Text style={styles.alertH} accessibilityRole="header">
+              {alert.title}
+            </Text>
+            {alert.description ? <Text style={styles.alertD}>{alert.description}</Text> : null}
+            <Text style={styles.alertSrc}>{t.alertSource}</Text>
+            {!me.isYouth ? (
+              <Button
+                label={t.alertPost}
+                onPress={() => {
+                  setAlertOpen(false);
+                  safePush(snow ? '/legg-ut?kategori=snomaking' : '/legg-ut');
+                }}
+              />
+            ) : null}
+            <View style={styles.mt8}>
+              <Button
+                label={t.alertHide}
+                variant="fill"
+                onPress={() => {
+                  setAlertOpen(false);
+                  hideAlert(alertKey);
+                  toast.success(t.alertHidden, { icon: 'eye' });
+                }}
+                testID="met-alert-hide"
+              />
+            </View>
           </>
         ) : null}
       </Sheet>
 
-      <Sheet visible={sheet === 'week'} onClose={() => setSheet(null)} hideClose>
-        <Text style={[text.cap, styles.mute]}>{t.weekTitle(kommune)}</Text>
-        <View style={styles.weekBig}>
-          <Text style={styles.weekNum}>{summary?.weekJobs ?? 0}</Text>
-          <Text style={[text.title, styles.flex]}>{nb.felles.week.heroTitle(summary?.weekJobs ?? 0)}</Text>
-        </View>
-        <View style={styles.stats}>
-          {[
-            [summary?.weekJobs ?? 0, nb.felles.week.jobs],
-            [summary?.weekNotices ?? 0, nb.felles.week.notices],
-            [summary?.weekEvents ?? 0, nb.felles.week.events],
-          ].map(([n, label]) => (
-            <View key={String(label)} style={styles.stat}>
-              <Text style={styles.statNum}>{n}</Text>
-              <Text style={styles.statLabel}>{label}</Text>
-            </View>
-          ))}
-        </View>
-        <Button label={t.weekOk} variant="ink" onPress={() => setSheet(null)} style={styles.mt22} />
-      </Sheet>
-
-      <ComposeSheet
+      <FeedComposer
         key={composeKey}
-        visible={!!compose}
+        visible={composeOpen}
+        me={author}
         kommune={kommune}
         place={me.place || kommune}
-        me={author}
-        startAudience={onlyNabolag ?? undefined}
-        onClose={() => setCompose(null)}
-        onLend={(title) => {
-          setCompose(null);
-          setLendForm({ title });
-        }}
-        onPublished={() => setCompose(null)}
+        nabolag={current ? { id: current.id, place: current.place } : null}
+        onClose={() => setComposeOpen(false)}
       />
       <ComposeSheet
         key={editing?.id ?? 'edit'}
@@ -523,27 +489,21 @@ export function FellesskapScreen() {
         onClose={() => setEditing(null)}
         onPublished={() => setEditing(null)}
       />
-      {lendForm ? <LendItemForm userId={me.id} kommune={kommune} startTitle={lendForm.title} onClose={() => setLendForm(null)} /> : null}
       {lendEditId ? <LendItemFormById id={lendEditId} userId={me.id} onClose={() => setLendEditId(null)} /> : null}
-      <CommentsSheet post={(posts.data ?? []).find((p) => p.id === commentsFor) ?? null} me={author} onClose={() => setCommentsFor(null)} />
-      <PostMenuSheet
+      <FeedComments post={(posts.data ?? []).find((p) => p.id === commentsFor) ?? null} me={author} onClose={() => setCommentsFor(null)} />
+      <FeedPostMenu
         post={menuFor}
         mine={menuFor?.authorProfileId === me.id}
         saved={!!menuFor && savedIds.includes(menuFor.id)}
         onClose={() => setMenuFor(null)}
-        onEdit={(p) => closeMenu(() => (p.kind === 'TOOL_LEND' && p.lendItemId ? setLendEditId(p.lendItemId) : setEditing(p)))}
-        onDone={(p) => closeMenu(() => toggleDone(p))}
-        onRemove={(p) => closeMenu(() => void remove(p.id))}
-        onSave={(p) => closeMenu(() => save(p.id))}
-        onHide={(p) =>
-          closeMenu(() => {
-            setHidden((h) => [...h, p.id]);
-            toast.success(nb.felles27.feed.hidden, { icon: 'eyeoff', bottom: 100 });
-          })
-        }
-        onReport={(p) => closeMenu(() => safePush(`/rapporter?profil=${p.authorProfileId}`))}
+        onSave={save}
+        onShare={(p) => void shareNotice(p.id, nb.noticeboard.shareText(p.title))}
+        onHide={hide}
+        onEdit={(p) => (p.kind === 'TOOL_LEND' && p.lendItemId ? setLendEditId(p.lendItemId) : setEditing(p))}
+        onDone={toggleDone}
+        onRemove={(p) => void remove(p)}
+        onReported={(p) => setHidden((h) => [...h, p.id])}
       />
-      {shareEvent ? <ShareEventSheet post={shareEvent} visible onClose={() => setShareEvent(null)} /> : null}
       <ImageViewer images={viewer ? photosOf(viewer.post) : []} index={viewer?.index ?? 0} caption={viewer?.post.title} onClose={() => setViewer(null)} />
     </Screen>
   );
@@ -552,64 +512,51 @@ export function FellesskapScreen() {
 const styles = StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
   pressed: { opacity: 0.85 },
-  mute: { color: colors.mute },
-  ink2: { color: colors.ink2 },
-  mt6: { marginTop: 6 },
-  mt10: { marginTop: 10 },
-  mt20: { marginTop: 20 },
-  mt22: { marginTop: 22 },
-  top: { paddingTop: 12, paddingHorizontal: screenPadding, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
-  topYouth: { paddingTop: 0 },
-  area: { flexShrink: 1, minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 6 },
-  areaText: { flexShrink: 1, fontFamily: fonts.bodySemi, fontSize: 15, color: colors.ink },
+  mt4: { marginTop: 4 },
+  mt8: { marginTop: 8 },
+  pad: { paddingHorizontal: screenPadding },
+  top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 6, paddingHorizontal: screenPadding },
+  tl: { flex: 1, minWidth: 0, marginRight: 12 },
+  area: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 6, paddingVertical: 4, alignSelf: 'flex-start', maxWidth: '100%' },
+  areaText: { flexShrink: 1, minWidth: 0, fontFamily: fonts.bodyMedium, fontSize: 14, color: colors.mute },
   topBtns: { flexDirection: 'row', gap: 8 },
-  h1: { paddingHorizontal: screenPadding, marginTop: 14 },
-  railRow: { marginTop: 20, flexGrow: 0 },
-  rail: { gap: 6, paddingHorizontal: screenPadding, paddingVertical: 4 },
-  sc: { width: 66, alignItems: 'center', gap: 8 },
-  scCircle: { width: 56, height: 56, borderRadius: 28, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
+  alert: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 18, marginHorizontal: screenPadding, paddingVertical: 12, paddingHorizontal: 14, borderRadius: radius.card, backgroundColor: colors.feAlertBg },
+  alertIc: { width: 36, height: 36, borderRadius: 10, backgroundColor: colors.feAlertTile, alignItems: 'center', justifyContent: 'center' },
+  alertT: { fontFamily: fonts.bodySemi, fontSize: 14.5, lineHeight: 18.1, color: colors.feAlertInk },
+  alertS: { marginTop: 2, fontFamily: fonts.body, fontSize: 13, lineHeight: 16.9, color: colors.feAlertSub },
+  alertPill: { alignSelf: 'flex-start', height: 24, paddingHorizontal: 10, borderRadius: 12, justifyContent: 'center', backgroundColor: colors.feAlertTile },
+  alertPillText: { ...text.pill, color: colors.feAlertInk },
+  alertH: { marginTop: 12, fontFamily: fonts.display, fontSize: 22, lineHeight: 26, color: colors.ink },
+  alertD: { marginTop: 8, fontFamily: fonts.body, fontSize: 15, lineHeight: 21, color: colors.ink2 },
+  alertSrc: { marginTop: 8, marginBottom: 18, fontFamily: fonts.body, fontSize: 13, lineHeight: 17, color: colors.mute },
+  scRow: { flexGrow: 0 },
+  sc: { gap: 4, paddingTop: 20, paddingLeft: 14, paddingRight: 34 },
+  scItem: { width: 76, alignItems: 'center', gap: 8 },
+  scIc: { width: 58, height: 58, borderRadius: 18, backgroundColor: colors.warm, borderWidth: 1, borderColor: colors.sand, alignItems: 'center', justifyContent: 'center' },
   scLabel: { fontFamily: fonts.bodyMedium, fontSize: 12.5, lineHeight: 15, color: colors.ink, textAlign: 'center' },
-  scBadge: {
-    position: 'absolute',
-    top: -2,
-    left: 42,
-    minWidth: 18,
-    height: 18,
-    paddingHorizontal: 5,
-    borderRadius: 9,
-    backgroundColor: colors.red,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 2,
-    borderColor: colors.bg,
-  },
-  scBadgeText: { fontFamily: fonts.bodyBold, fontSize: 10.5, color: colors.white },
-  compose: { paddingHorizontal: screenPadding, marginTop: 22, gap: 10 },
-  composer: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: radius.l, backgroundColor: colors.card },
-  composerBtn: { flex: 1, minWidth: 0, height: 44, borderRadius: 22, backgroundColor: colors.fill, justifyContent: 'center', paddingHorizontal: 18 },
-  composerText: { fontFamily: fonts.body, fontSize: 15, color: colors.mute },
-  partners: { marginTop: 30 },
-  partnersSub: { paddingHorizontal: screenPadding, marginBottom: 14, fontFamily: fonts.body, fontSize: 14, lineHeight: 19, color: colors.mute },
-  optText: { flex: 1, minWidth: 0, gap: 2 },
-  // each card keeps its own height: a card without an offer would otherwise stretch with an empty bottom half
-  cards: { alignItems: 'flex-start', gap: 12, paddingHorizontal: screenPadding, paddingTop: 2, paddingBottom: 4 },
-  heroes: { flexDirection: 'row', alignItems: 'center', gap: 14, marginTop: 12, marginHorizontal: screenPadding, paddingVertical: 14, paddingHorizontal: 16, borderRadius: radius.card, backgroundColor: colors.card },
-  stack: { flexDirection: 'row' },
-  stackTile: { borderWidth: 2, borderColor: colors.card },
-  stackOver: { marginLeft: -8 },
-  heroesTitle: { fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 18, color: colors.ink },
-  heroesSub: { marginTop: 3, fontFamily: fonts.body, fontSize: 13, lineHeight: 17, color: colors.mute },
-  feedSec: { marginTop: 30 },
-  feed: { paddingHorizontal: screenPadding, gap: 12 },
-  empty: { paddingVertical: 32, paddingHorizontal: 4 },
-  moreSec: { paddingHorizontal: screenPadding, marginTop: 30 },
-  opts: { gap: 8 },
-  privacy: { ...text.cap, color: colors.mute, marginTop: 10, marginBottom: 18, marginHorizontal: 2 },
-  lbl: { ...text.label, marginTop: 20, marginBottom: 4 },
-  weekBig: { flexDirection: 'row', alignItems: 'baseline', gap: 12, marginTop: 8 },
-  weekNum: { fontFamily: fonts.display, fontSize: 56, lineHeight: 58, letterSpacing: -1.7, color: colors.ink },
-  stats: { flexDirection: 'row', gap: 10, marginTop: 22, paddingTop: 18, borderTopWidth: 1, borderTopColor: colors.line2 },
-  stat: { flex: 1, minWidth: 0, gap: 4 },
-  statNum: { fontFamily: fonts.display, fontSize: 24, lineHeight: 26, color: colors.ink },
-  statLabel: { fontFamily: fonts.body, fontSize: 13, lineHeight: 17, color: colors.mute },
+  nw: { position: 'absolute', top: -2, right: 8, minWidth: 20, height: 20, paddingHorizontal: 6, borderRadius: 10, backgroundColor: colors.danger, alignItems: 'center', justifyContent: 'center' },
+  nwText: { fontFamily: fonts.bodyBold, fontSize: 11, color: colors.white },
+  comp: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 22, marginHorizontal: screenPadding, paddingVertical: 10, paddingLeft: 12, paddingRight: 10, borderRadius: 30, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.white },
+  compText: { flex: 1, minWidth: 0, fontFamily: fonts.body, fontSize: 15, color: colors.mute },
+  compPh: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.line2, alignItems: 'center', justifyContent: 'center' },
+  sec: { marginTop: 30 },
+  feed: { borderTopWidth: 1, borderTopColor: colors.line },
+  boardBtn: { paddingTop: 18, paddingHorizontal: screenPadding },
+  empty: { alignItems: 'center', gap: 6, paddingVertical: 32, paddingHorizontal: screenPadding },
+  emptyIc: { width: 64, height: 64, borderRadius: 32, backgroundColor: colors.warm, alignItems: 'center', justifyContent: 'center', marginBottom: 8 },
+  emptyT: { fontFamily: fonts.bodySemi, fontSize: 17, lineHeight: 22, color: colors.ink, textAlign: 'center' },
+  emptyS: { fontFamily: fonts.body, fontSize: 13.5, lineHeight: 18.9, color: colors.mute, textAlign: 'center' },
+  stats: { flexDirection: 'row', gap: 10, paddingHorizontal: screenPadding },
+  stat: { flex: 1, minWidth: 0, gap: 6, padding: 18, borderRadius: radius.card, backgroundColor: colors.warm, borderWidth: 1, borderColor: colors.sand },
+  statDk: { backgroundColor: colors.ink, borderColor: colors.ink },
+  statN: { fontFamily: fonts.display, fontSize: 30, lineHeight: 32, letterSpacing: -0.9, color: colors.ink },
+  statNDk: { color: colors.lime },
+  statS: { fontFamily: fonts.body, fontSize: 13.5, lineHeight: 18.2, color: colors.ink2 },
+  statSDk: { color: colors.onInk75 },
+  zero: { marginHorizontal: screenPadding, padding: 20, gap: 8, borderRadius: radius.card, backgroundColor: colors.warm, borderWidth: 1, borderColor: colors.sand, alignItems: 'flex-start' },
+  zeroT: { fontFamily: fonts.display, fontSize: 18, lineHeight: 21.6, color: colors.ink },
+  zeroS: { fontFamily: fonts.body, fontSize: 14, lineHeight: 19.6, color: colors.ink2 },
+  privacy: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 12, marginBottom: 16 },
+  privacyText: { flex: 1, minWidth: 0, fontFamily: fonts.body, fontSize: 13, lineHeight: 17, color: colors.mute },
+  end: { height: 12 },
 });
