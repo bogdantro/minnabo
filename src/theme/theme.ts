@@ -805,6 +805,10 @@ export const text = {
   pvSee: { fontFamily: fonts.bodyMedium, fontSize: 14.5, lineHeight: 18.85, color: colors.ink }, // .pv-see > div
   pvRetTitle: { fontFamily: fonts.bodySemi, fontSize: 14.5, lineHeight: 17.4, color: colors.ink }, // .pv-ret b
   pvRetBody: { fontFamily: fonts.body, fontSize: 13, lineHeight: 17.55, color: colors.ink2 }, // .pv-ret small
+  slDone: { fontFamily: fonts.display, fontSize: 26, lineHeight: 30, color: colors.ink, textAlign: 'center' }, // .sk2-done h1
+  slDay: { fontFamily: fonts.bodyBold, fontSize: 11, lineHeight: 12, color: colors.danger }, // .sk2-av .dt small
+  slDate: { fontFamily: fonts.display, fontSize: 18, lineHeight: 20, color: colors.ink }, // .sk2-av .dt b
+  slAvTitle: { fontFamily: fonts.bodySemi, fontSize: 14.5, lineHeight: 18.1, color: colors.ink }, // .sk2-av b.t
   vkSumTitle: { fontFamily: fonts.display, fontSize: 16, lineHeight: 19.2, color: colors.ink, marginBottom: 8 }, // .vk-sum b
   vkSum: { fontFamily: fonts.bodyMedium, fontSize: 14, lineHeight: 19.6, color: colors.ink }, // .vk-sum div
   vkH2: { fontFamily: fonts.display, fontSize: 18, lineHeight: 22.5, color: colors.ink }, // .vk-s h2
@@ -879,6 +883,7 @@ export const radius = {
   // G13 Trygghet + Innstillinger: Trygg tur icon (`.sk-tt .ic` 14), its strip (`.sk-live` 14), tip tiles (`.sk-tip .ic` 10)
   skIcon: 14, skLive: 14, skTip: 10,
   rpShot: 14, // Rapporter «Legg ved skjermbilde» (`.rp-shot`)
+  slIcon: 10, slAv: 14, slDate: 12, // Slett konto: row icon (`.sk2-r .ic`), avtale card (`.sk2-av`), its date tile
   vkSum: 20, vkNum: 8, // Vilkår «Kort fortalt» card (`.vk-sum`), section number tile (`.nm`)
   vsAll: 20, // Varslinger «Alle varsler» card (`.vs-all`)
   inMe: 20, inPrev: 14, // Innstillinger: profile card (`.in-me`), text-size preview (`.in-prev`)
@@ -919,6 +924,7 @@ export const sizes = {
   // G13 Trygghet + Innstillinger: Trygg tur icon 44 / time buttons 44 / faces 30, tool badge 22, tip tile 36, live dot 10
   skIcon: 44, skTime: 44, skFace: 30, skBadge: 22, skTip: 36, skDot: 10,
   rpDone: 76, rpDoneIcon: 34, rpShot: 52, // Rapporter: the lime «Rapport sendt» circle and its tick, the screenshot button
+  slDateW: 44, slDateH: 48, slLogo: 64, // Slett konto date tile and the logo on «Kontoen er slettet»
   vkNum: 26, vkProgress: 3, // Vilkår section number tile, reading-progress line
   inAvatar: 52, // Innstillinger profile card face
   inPreviewSizes: [14, 16, 18.5, 21], // Tekststørrelse preview: Liten / Standard / Stor / Størst
