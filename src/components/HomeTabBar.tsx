@@ -20,5 +20,5 @@ const ROUTES: Record<NavTarget, '/' | '/fellesskap' | '/innboks' | '/meg'> = {
  */
 export function HomeTabBar() {
   useToastOffset(sizes.navHeight + ABOVE_TAB_BAR);
-  return <BottomNav active="oppdrag" tips={false} onLeggUt={() => router.push('/legg-ut')} onNavigate={(t) => router.dismissTo(ROUTES[t])} />;
+  return <BottomNav active="oppdrag" tips={false} onLeggUt={() => router.push('/legg-ut/velg')} onNavigate={(t) => router.dismissTo(ROUTES[t])} />;
 }

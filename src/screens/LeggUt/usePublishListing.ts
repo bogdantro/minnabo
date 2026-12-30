@@ -28,7 +28,7 @@ export function usePublishListing() {
       try {
         await update.mutateAsync({ id: meta.editId, listing, extras: meta.extras ?? { offerAudience: 'ALL' } });
         haptics.success();
-        toast.success(nb.lu27.wiz.savedEdit, { icon: 'check', bottom: 130 });
+        toast.success(nb.xLeggUt.wz.savedEdit, { icon: 'check', bottom: 130 });
         setBusy(false);
         return 'saved';
       } catch (e) {

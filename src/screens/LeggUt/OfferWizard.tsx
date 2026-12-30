@@ -1,13 +1,14 @@
 /**
- * «Tilbyr hjelp» (design/2027/screens/LeggUtTilbyr.dc.html): a nabo posts what they can do (0076).
- * /legg-ut/tilbyr[?rediger=<id>][?kategori=<id>]. Five steps – Hva, Om hjelpen, Pris, Når og hvor, Se over –
- * with a live preview on steps 1–4, in the offer colour (blue).
+ * «Tilbyr hjelp» in the final 2027 design (design/final-2027/source/Ny-LeggUt.html, mode 'offer'; boards
+ * Ny-LeggUtTilbyr and Ny-LeggUtTilbyr-Oversikt): a nabo posts what they can do (0076).
+ * /legg-ut/tilbyr[?rediger=<id>][?kategori=<id>][?utkast=1]. Six steps – Kategori, Om hjelpen, Når, Område, Pris,
+ * Se over. «Lagre» keeps one draft on the phone.
  *
  * Youth accounts may post an offer in every category (changed 2026-11-07); the backend enforces it.
  * A new offer ends on Publisert; a saved edit shows «Til tilbudet».
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Platform, ScrollView, StyleSheet, View, type TextInput } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useQueryClient } from '@tanstack/react-query';
@@ -17,42 +18,46 @@ import { listingKeys, profileKeys, useListing } from '@/api/queries';
 import { useActiveCategories } from '@/hooks/useCategories';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { useSession } from '@/auth/session';
-import { categoryLabel } from '@/domain/categories';
+import { displayNameOptions } from '@/domain/displayName';
 import { seasonalCategories } from '@/domain/seasonal';
 import type { PublicProfile } from '@/domain/types';
 import { serverMessage } from '@/lib/errors';
 import { haptics } from '@/lib/haptics';
 import { leaveFlow } from '@/lib/nav';
-import { ERROR_SCROLL_MARGIN, scrollIntoView } from '@/lib/scrollIntoView';
 import { toast } from '@/lib/toast';
 import { pickAndUpload, pickAndUploadMany } from '@/lib/uploads';
-import { colors, safeTopExtra, screenPadding, text, type CategoryId } from '@/theme/theme';
-import { Avatar, Button, FadeUp, Icon, IconButton, Screen, Sheet, Skeleton, StatusTag, StickyFooter } from '@/components/ui';
-import { MiniPreview } from './MiniPreview';
-import { MAX_PHOTOS } from './PhotoParts';
-import { StepCategory } from './WizardSteps';
-import { OfferAbout, OfferPrice, OfferReview, OfferWhenWhere, type OfferCtx } from './OfferSteps';
+import { screenPadding, sizes, type CategoryId } from '@/theme/theme';
+import { Button, ErrorState, Screen, Sheet, Skeleton } from '@/components/ui';
+import { StepCat, StepReview } from './NeedSteps';
+import { OfferAbout, OfferPrice, OfferWhen, OfferWhere, type OfferCtx } from './OfferSteps';
+import { useAreaChoices } from './AreaSheet';
+import { priceHint } from './needText';
 import {
   OFFER_STEPS,
-  daysLabel,
   emptyOffer,
   firstOfferError,
-  offerError,
+  offerCardMeta,
+  offerDraft,
+  offerDraftHasContent,
+  offerErrors,
   offerFromListing,
   offerListing,
   offerPriceCfg,
-  offerPriceKnown,
-  offerPriceShow,
-  type Err,
+  offerPriceText,
+  offerRows,
   type Form,
+  type OfferField,
   type Price,
 } from './offerModel';
+import { BusyOverlay, CloseSheet, MAX_PHOTOS, PhotoSheet, PreviewSheet, WzFooter, WzHeader, WzTitle } from './wzKit';
 
 export { offerError, offerListing } from './offerModel';
 
-const t = nb.lu27.tilbyr;
-/** A tapped category shows its tick for a moment before step 2 slides in (`pickCat` in the design). */
-const AUTO_ADVANCE_MS = 460;
+const t = nb.xLeggUt.wz;
+/** A failed «Neste» scrolls the field this far below the top bar, so its label shows too. */
+const ERROR_SCROLL_GAP = 96;
+const TOAST_BOTTOM = 110;
+type SheetName = 'close' | 'prev' | 'photo' | 'add' | null;
 
 export function OfferWizard() {
   const router = useRouter();
@@ -60,9 +65,10 @@ export function OfferWizard() {
   const qc = useQueryClient();
   const me = useCurrentUser();
   const { userId } = useSession();
-  const params = useLocalSearchParams<{ rediger?: string; kategori?: string }>();
+  const params = useLocalSearchParams<{ rediger?: string; kategori?: string; utkast?: string }>();
   const editId = typeof params.rediger === 'string' && params.rediger ? params.rediger : undefined;
   const editing = !!editId;
+  const resuming = !editId && !!params.utkast;
   const editListing = useListing(editId ?? '');
   const active = useActiveCategories();
   // «Dette trenger naboene hjelp med» on Oppdrag opens /legg-ut/tilbyr?kategori=snomaking with it chosen
@@ -72,107 +78,103 @@ export function OfferWizard() {
     return !editId && k && active.includes(k) ? { ...start, cat: k } : start;
   });
   const [seeded, setSeeded] = useState(false);
-  const [step, setStep] = useState(editing ? OFFER_STEPS : 1);
-  // true after «Endre» on Se over: «Neste» says «Ferdig» and goes straight back to step 5
-  const [ret, setRet] = useState(editing);
-  const [err, setErr] = useState<Err>(null);
-  const [errN, setErrN] = useState(0);
-  const [sheet, setSheet] = useState<string | null>(null);
-  const [closeOpen, setCloseOpen] = useState(false);
+  const [step, setStep] = useState(1);
+  // true after «Endre» / «Fyll inn» on Se over: «Neste» says «Tilbake til oversikten»
+  const [ret, setRet] = useState(false);
+  const [tried, setTried] = useState<Record<number, boolean>>({});
+  const [q, setQ] = useState('');
+  const [allOpen, setAllOpen] = useState(false);
+  const [sheet, setSheet] = useState<SheetName>(null);
+  const [photoI, setPhotoI] = useState<number | null>(null);
   const [uploading, setUploading] = useState(0);
   const [busy, setBusy] = useState(false);
   const [saved, setSaved] = useState(false);
   const [today] = useState(() => new Date());
-  // what was typed for each price type, so switching back and forth keeps it (`memo` in the design)
+  // what was typed for each price type, so switching back and forth keeps it
   const memo = useRef<Partial<Record<Price, string>>>({});
 
   if (editId && !seeded && editListing.data) {
     setSeeded(true);
     setF(offerFromListing(editListing.data));
+    setStep(OFFER_STEPS);
   }
   // the kommune on the profile fills an empty Kommune, also when it arrives after the first render
   if (!f.kommune && me.municipality && (!editId || seeded)) setF((p) => (p.kommune ? p : { ...p, kommune: me.municipality ?? '' }));
 
-  // every step starts at its top; an error is scrolled into view (each field has a marker above it)
+  // «Fortsett utkastet» on «Hva vil du legge ut?»
+  useEffect(() => {
+    if (!resuming) return;
+    let alive = true;
+    void offerDraft.load().then((d) => {
+      if (alive && d) {
+        setF(d.form);
+        setStep(Math.min(Math.max(d.step, 1), OFFER_STEPS));
+      }
+    });
+    return () => {
+      alive = false;
+    };
+  }, [resuming]);
+
   const scrollRef = useRef<ScrollView>(null);
-  const contentRef = useRef<View>(null);
-  const [targets] = useState(() => new Map<string, View | null>());
-  const target = (key: string) => (el: View | null) => {
-    targets.set(key, el);
+  const titleRef = useRef<TextInput>(null);
+  const descRef = useRef<TextInput>(null);
+  const amountRef = useRef<TextInput>(null);
+  const [ys] = useState(() => new Map<string, number>());
+  const onY = (key: string) => (y: number) => {
+    ys.set(key, y);
   };
-  useEffect(() => {
-    scrollRef.current?.scrollTo({ y: 0, animated: false });
-  }, [step]);
-  useEffect(() => {
-    if (!err) return;
-    const tm = setTimeout(() => scrollIntoView(targets.get(err.field), contentRef.current, scrollRef.current, ERROR_SCROLL_MARGIN * 2), 80);
-    return () => clearTimeout(tm);
-  }, [err, errN, targets]);
+  const scrollTo = (key: string) => {
+    const y = ys.get(key);
+    if (y != null) scrollRef.current?.scrollTo({ y: Math.max(0, y - ERROR_SCROLL_GAP), animated: true });
+  };
 
   const set = (patch: Partial<Form>) => {
     setSaved(false);
     setF((p) => ({ ...p, ...patch }));
-    setErr(null);
   };
   const go = (n: number, returning = false) => {
-    setErr(null);
     setSheet(null);
     setRet(returning);
-    // Pris opens with a usual amount filled in, so «Neste» works straight away
-    if (n === 3 && f.price !== 'BY_AGREEMENT' && !(Number(f.amount) > 0)) setF((p) => ({ ...p, amount: String(offerPriceCfg(p.price).def) }));
     setStep(n);
+    scrollRef.current?.scrollTo({ y: 0, animated: false });
   };
-  const fail = (e: NonNullable<Err>, n?: number) => {
-    if (n) {
-      setStep(n);
-      setRet(true);
-      setSheet(null);
-    }
-    setErr(e);
-    setErrN((x) => x + 1);
-    haptics.error();
-  };
+  const err = (field: OfferField) => (tried[step] ? (offerErrors(step, f).find((e) => e.field === field)?.message ?? null) : null);
+  const ctx: OfferCtx = { f, set, err, onY };
+
   const next = () => {
-    const v = offerError(step, f);
-    if (v) return fail(v);
-    if (ret) return go(OFFER_STEPS);
-    if (step < OFFER_STEPS) go(step + 1);
-  };
-  const back = () => {
-    if (ret) go(OFFER_STEPS);
-    else if (step > 1) go(step - 1);
+    if (step < OFFER_STEPS) {
+      const errs = offerErrors(step, f);
+      if (errs.length) {
+        setTried((p) => ({ ...p, [step]: true }));
+        haptics.error();
+        const field = errs[0].field;
+        setTimeout(() => {
+          scrollTo(field);
+          (field === 'title' ? titleRef : field === 'desc' ? descRef : field === 'amount' ? amountRef : null)?.current?.focus();
+        }, 60);
+        return;
+      }
+      go(ret ? OFFER_STEPS : step + 1);
+      return;
+    }
+    void publish();
   };
 
-  const advance = useRef<ReturnType<typeof setTimeout> | null>(null);
-  useEffect(
-    () => () => {
-      if (advance.current) clearTimeout(advance.current);
-    },
-    [],
-  );
-  const stepRef = useRef(step);
-  useEffect(() => {
-    stepRef.current = step;
-  }, [step]);
   const pickCat = (c: CategoryId) => {
     haptics.select();
-    set({ cat: c });
-    setSheet(null);
-    if (advance.current) clearTimeout(advance.current);
-    advance.current = setTimeout(() => {
-      if (stepRef.current === 1) go(ret ? OFFER_STEPS : 2);
-    }, AUTO_ADVANCE_MS);
+    if (c !== f.cat) set({ cat: c, services: [] });
+    setQ('');
+    setTimeout(() => scrollTo('sug'), 80);
   };
 
   const setPrice = (p: Price) => {
     if (p === f.price) return;
-    memo.current[f.price] = f.amount;
-    // between hourly and the rest the old amount means something else, so the usual one comes in
-    const hourlySwitch = (p === 'HOURLY') !== (f.price === 'HOURLY');
-    const amount = p === 'BY_AGREEMENT' ? '' : memo.current[p] || (hourlySwitch || !f.amount ? String(offerPriceCfg(p).def) : f.amount);
-    set({ price: p, amount });
+    if (f.price) memo.current[f.price] = f.amount;
+    set({ price: p, amount: p === 'BY_AGREEMENT' ? '' : (memo.current[p] ?? f.amount) });
   };
 
+  const name = displayNameOptions(me.displayName || nb.preview.you)[1] ?? me.displayName;
   const owner: PublicProfile = useMemo(
     () => ({
       id: me.id || 'me',
@@ -180,16 +182,21 @@ export function OfferWizard() {
       initials: me.initials,
       avatarUrl: me.avatarUrl,
       memberSince: '',
-      location: { municipality: f.kommune, place: f.area || f.kommune },
+      location: { municipality: f.kommune, place: f.areas[0] || f.kommune },
       isBusiness: false,
       verifications: [],
     }),
-    [me.id, me.displayName, me.initials, me.avatarUrl, f.kommune, f.area],
+    [me.id, me.displayName, me.initials, me.avatarUrl, f.kommune, f.areas],
   );
 
   const publish = async () => {
     const bad = firstOfferError(f);
-    if (bad) return fail(bad.error, bad.step);
+    if (bad) {
+      setTried((p) => ({ ...p, [bad.step]: true }));
+      haptics.error();
+      go(bad.step, true);
+      return;
+    }
     setBusy(true);
     try {
       const listing = offerListing(f, owner);
@@ -200,112 +207,89 @@ export function OfferWizard() {
       void qc.invalidateQueries({ queryKey: ['listing'] });
       if (editId) {
         setSaved(true);
-        toast.success(t.saved, { icon: 'check', bottom: 130 });
+        toast.success(t.savedEdit, { icon: 'check', bottom: TOAST_BOTTOM });
       } else {
+        await offerDraft.clear();
         // a new post leaves the wizard behind for good
         leaveFlow(`/legg-ut/publisert?id=${result.id}`);
       }
     } catch (e) {
-      toast.error(serverMessage(e, nb.toast.genericError), { bottom: 130 });
+      toast.error(serverMessage(e, nb.toast.genericError), { bottom: TOAST_BOTTOM });
     } finally {
       setBusy(false);
     }
   };
 
+  // ------------------------------------------------------------
+  // Photos
+  // ------------------------------------------------------------
+  const added = (urls: string[]) => {
+    if (!urls.length) return;
+    setF((p) => ({ ...p, photos: [...p.photos, ...urls].slice(0, MAX_PHOTOS) }));
+    toast.success(t.photoAdded, { icon: 'check', bottom: TOAST_BOTTOM });
+  };
   const takePhoto = async () => {
+    setSheet(null);
     if (f.photos.length >= MAX_PHOTOS || !userId) return;
     try {
       setUploading(1);
       const r = await pickAndUpload({ bucket: 'listing-images', folder: userId, source: 'camera' });
       setUploading(0);
-      if (r) setF((p) => ({ ...p, photos: [...p.photos, r.publicUrl].slice(0, MAX_PHOTOS) }));
+      if (r) added([r.publicUrl]);
     } catch (e) {
       setUploading(0);
-      toast.error(serverMessage(e, nb.wizard.photoFailed), { bottom: 130 });
+      toast.error(serverMessage(e, t.photoFailed), { bottom: TOAST_BOTTOM });
     }
   };
-  const addPhotos = async () => {
+  const choosePhotos = async () => {
+    setSheet(null);
     const room = MAX_PHOTOS - f.photos.length;
     if (room <= 0 || !userId) return;
     try {
-      const urls = (await pickAndUploadMany({ bucket: 'listing-images', folder: userId, max: room, onStart: setUploading })).map((r) => r.publicUrl);
+      const picked = await pickAndUploadMany({ bucket: 'listing-images', folder: userId, max: room, onStart: setUploading });
       setUploading(0);
-      if (urls.length) setF((p) => ({ ...p, photos: [...p.photos, ...urls].slice(0, MAX_PHOTOS) }));
+      added(picked.map((r) => r.publicUrl));
     } catch (e) {
       setUploading(0);
-      toast.error(serverMessage(e, nb.wizard.photoFailed), { bottom: 130 });
+      toast.error(serverMessage(e, t.photoFailed), { bottom: TOAST_BOTTOM });
     }
   };
+  const removePhoto = (i: number) => {
+    const before = f.photos;
+    set({ photos: before.filter((_, j) => j !== i) });
+    setSheet(null);
+    toast.success(t.photoRemoved, { icon: 'trash', bottom: TOAST_BOTTOM, action: { label: nb.xLeggUt.valg.undo, onPress: () => set({ photos: before }) } });
+  };
 
+  const saveDraft = async () => {
+    await offerDraft.save(f, step);
+    toast.success(t.draftSaved, { icon: 'bookmark', bottom: TOAST_BOTTOM });
+  };
   const leave = () => {
     if (router.canGoBack()) router.back();
     else router.replace((editId ? `/oppdrag/${editId}` : '/') as never);
   };
 
-  // the most asked-for category this month leads (the hero tile), then the website's order, «Annet» last
+  // the most asked-for categories this month lead, then the website's order, «Litt av hvert» last
   const cats = useMemo<CategoryId[]>(() => {
     const season = seasonalCategories(today).filter((c) => active.includes(c));
     const rest = active.filter((c) => c !== 'annet' && !season.includes(c));
     return [...season, ...rest, ...active.filter((c) => c === 'annet')];
   }, [active, today]);
+  const areas = useAreaChoices(f.kommune, '');
 
   // ------------------------------------------------------------
   // Render
   // ------------------------------------------------------------
-  const ctx: OfferCtx = { f, set, err, errN, sheet, setSheet, target };
-  const v = offerError(step, f);
-  const showPv = step < OFFER_STEPS;
-  const nextLabel = v ? v.button : ret ? t.done : step === 4 ? t.review : t.next(t.nextNames[step - 1]);
-  const dl = daysLabel(f.days);
-  const place = f.area.trim() ? (f.area === f.kommune ? f.kommune : f.area) : '';
-
+  const names = t.namesOffer;
   const header = (
-    <View style={[styles.head, { paddingTop: insets.top + safeTopExtra }]}>
-      <View style={styles.top}>
-        <IconButton icon="x" variant="ghost" accessibilityLabel={nb.common.close} onPress={() => setCloseOpen(true)} />
-        <FadeUp key={`${step}${editing}`} style={styles.cheer}>
-          <Icon name={editing ? 'edit' : 'sparkle'} size={13} color={colors.blueD} />
-          <Text style={text.luCheer} accessibilityLiveRegion="polite">
-            {editing ? t.editCheer : t.cheers[step - 1]}
-          </Text>
-        </FadeUp>
-        <View style={styles.gap44} />
-      </View>
-      <View style={styles.seg} accessibilityRole="progressbar" accessibilityLabel={t.stepOf(step)} accessibilityValue={{ min: 1, max: OFFER_STEPS, now: step }}>
-        {Array.from({ length: OFFER_STEPS }, (_, i) => (
-          <View key={i} style={styles.segTrack}>
-            {i < step ? <FadeUp style={styles.segFill} /> : null}
-          </View>
-        ))}
-      </View>
-    </View>
-  );
-
-  const footer = (
-    <StickyFooter>
-      <View style={styles.foot}>
-        {step > 1 ? (
-          <Pressable accessibilityRole="button" accessibilityLabel={nb.lu27.wiz.back} onPress={back} style={({ pressed }) => [styles.backb, pressed && styles.backPressed]}>
-            <Icon name="back" size={22} color={colors.ink} />
-          </Pressable>
-        ) : null}
-        {step < OFFER_STEPS ? (
-          <Button label={nextLabel} variant="ink" size="lg" inactive={!!v} iconRight={v ? undefined : 'arrow'} onPress={next} style={styles.flex} />
-        ) : saved ? (
-          <Button label={t.toOffer} variant="ink" size="lg" iconRight="arrow" onPress={leave} style={styles.flex} />
-        ) : (
-          <Button
-            label={busy ? (editing ? t.saving : t.publishing) : editing ? t.saveChanges : t.publish}
-            icon={busy ? undefined : editing ? 'check' : 'send'}
-            variant={busy ? 'ink' : 'lime'}
-            size="lg"
-            loading={busy}
-            onPress={publish}
-            style={styles.flex}
-          />
-        )}
-      </View>
-    </StickyFooter>
+    <WzHeader
+      title={editing ? t.hdEditOffer : t.hdOffer}
+      sub={editing ? t.editSub : t.stepTxt(step, names[step - 1])}
+      step={step}
+      onClose={() => setSheet('close')}
+      onSave={editing ? undefined : saveDraft}
+    />
   );
 
   // ?rediger= before the offer has arrived: a skeleton, or a way to try again
@@ -314,15 +298,13 @@ export function OfferWizard() {
       <Screen header={header}>
         <View style={styles.body}>
           {editListing.isError ? (
-            <View style={styles.loadErr}>
-              <Text style={[text.body, styles.centerTx]}>{t.loadFailed}</Text>
-              <Button label={nb.lu27.pub.retry} variant="ink" block={false} onPress={() => void editListing.refetch()} />
-            </View>
+            <ErrorState title={t.loadFailed} onRetry={() => void editListing.refetch()} />
           ) : (
             <View style={styles.loading} accessibilityLabel={t.loading} accessibilityState={{ busy: true }}>
-              <Skeleton width="60%" height={30} radius={8} />
-              <Skeleton width="100%" height={220} radius={24} />
-              <Skeleton width="100%" height={260} radius={20} />
+              <Skeleton width="70%" height={30} radius={8} />
+              <Skeleton width="50%" height={18} radius={6} />
+              <Skeleton width="100%" height={84} radius={14} />
+              <Skeleton width="100%" height={260} radius={14} />
             </View>
           )}
         </View>
@@ -330,86 +312,136 @@ export function OfferWizard() {
     );
   }
 
+  const rows = offerRows(f);
+  const missing = rows.filter((r) => !r.value).length;
+  const ready = missing
+    ? { ok: false, title: missing === 1 ? t.almost : t.missing(missing), sub: t.missingSub }
+    : { ok: true, title: editing ? t.readyEdit : t.ready, sub: editing ? t.editOfferSub : t.reachOffer };
+  const card = {
+    photo: f.photos[0],
+    icon: f.cat ?? 'annet',
+    title: f.title.trim() || t.untitled,
+    meta: offerCardMeta(f, name),
+    price: offerPriceText(f) || t.priceMissing,
+  };
+  const cfg = offerPriceCfg(f.price);
+  const hint = priceHint(Number(f.amount) || 0, cfg, f.price === 'HOURLY', '', t.basedOffer);
+  const nextLabel =
+    step === OFFER_STEPS ? (editing ? (saved ? t.toOffer : t.saveChanges) : t.publish) : ret ? t.toReview : step === 5 ? t.review : t.next(names[step]);
+  const footer = (
+    <WzFooter onBack={step > 1 && !ret ? () => go(step - 1) : undefined} label={nextLabel} onNext={saved && step === OFFER_STEPS ? leave : next} />
+  );
+
   return (
     <Screen header={header} footer={footer}>
       <ScrollView
         ref={scrollRef}
-        stickyHeaderIndices={showPv ? [0] : undefined}
         keyboardShouldPersistTaps="handled"
         automaticallyAdjustKeyboardInsets
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={[styles.body, { paddingBottom: 140 + insets.bottom }]}
+        contentContainerStyle={[styles.scroll, { paddingBottom: sizes.spacerFoot + insets.bottom }]}
       >
-        {showPv ? (
-          <View style={styles.pvWrap}>
-            <MiniPreview
-              cat={f.cat}
-              catName={f.cat ? categoryLabel(f.cat) : ''}
-              title={f.title.trim()}
-              when={dl}
-              area={place}
-              price={offerPriceKnown(f) ? offerPriceShow(f) : null}
-              urgent={false}
-              lead={<Avatar initials={me.initials} uri={me.avatarUrl} size={48} me verified />}
-              tag={<StatusTag label={t.offerTag} tone="offer" />}
+        <View style={styles.body}>
+          <WzTitle h1={step === OFFER_STEPS && editing ? t.hdEditOffer : t.h1Offer[step - 1]} sub={t.subOffer[step - 1]} />
+          {step === 1 ? (
+            <StepCat
+              value={f.cat}
+              error={err('cat')}
+              onY={onY}
+              cats={cats}
+              q={q}
+              onQ={setQ}
+              allOpen={allOpen}
+              onAll={() => setAllOpen((v) => !v)}
+              onPick={pickCat}
+              sugTitle={t.sugOffer}
+              sugSmall={t.sugOfferSmall}
+              sugs={f.cat ? nb.xLeggUt.services[f.cat] : []}
+              sugOn={(x) => f.services.includes(x)}
+              onSug={(x) => set({ services: f.services.includes(x) ? f.services.filter((y) => y !== x) : [...f.services, x] })}
+              sugError={err('sug')}
             />
-          </View>
-        ) : null}
-        <View ref={contentRef} collapsable={false}>
-          <FadeUp key={step}>
-            {step === 1 ? (
-              <StepCategory ctx={{ s: { cat: f.cat }, err, errN, sheet, setSheet, target }} cats={cats} onPick={pickCat} tone="offer" title={t.s1.title} group={t.s1.group} />
-            ) : null}
-            {step === 2 ? <OfferAbout ctx={ctx} uploading={uploading} onTakePhoto={takePhoto} onChoosePhotos={addPhotos} /> : null}
-            {step === 3 ? <OfferPrice ctx={ctx} onPrice={setPrice} /> : null}
-            {step === 4 ? <OfferWhenWhere ctx={ctx} /> : null}
-            {step === 5 ? (
-              <OfferReview ctx={ctx} me={{ displayName: me.displayName || nb.preview.you, initials: me.initials, avatarUrl: me.avatarUrl }} onEdit={(n) => go(n, true)} />
-            ) : null}
-          </FadeUp>
+          ) : null}
+          {step === 2 ? (
+            <OfferAbout
+              ctx={ctx}
+              titleRef={titleRef}
+              descRef={descRef}
+              uploading={uploading > 0}
+              onAddPhoto={() => (Platform.OS === 'web' ? void choosePhotos() : setSheet('add'))}
+              onOpenPhoto={(i) => {
+                setPhotoI(i);
+                setSheet('photo');
+              }}
+            />
+          ) : null}
+          {step === 3 ? <OfferWhen ctx={ctx} /> : null}
+          {step === 4 ? <OfferWhere ctx={ctx} areas={areas} /> : null}
+          {step === 5 ? <OfferPrice ctx={ctx} amountRef={amountRef} onPrice={setPrice} max={cfg.max} step={cfg.step} hint={hint} /> : null}
+          {step === 6 ? <StepReview ready={ready} card={card} onPreview={() => setSheet('prev')} rows={rows.map((r) => ({ label: r.label, value: r.value, onPress: () => go(r.step, true) }))} /> : null}
         </View>
       </ScrollView>
 
-      <Sheet visible={closeOpen} onClose={() => setCloseOpen(false)} hideClose>
-        <View style={styles.closeHead}>
-          <Text style={[text.h2, styles.centerTx]}>{editing ? t.close.editTitle : t.close.title}</Text>
-          <Text style={[text.body, styles.closeBody]}>{editing ? t.close.editBody : t.close.body}</Text>
-        </View>
-        <View style={styles.closeBtns}>
-          <Button label={t.close.keep} variant="ink" onPress={() => setCloseOpen(false)} />
-          <Button
-            label={editing ? t.close.editCta : t.close.cta}
-            variant="dangerGhost"
-            onPress={() => {
-              setCloseOpen(false);
-              leave();
-            }}
-          />
+      <PhotoSheet
+        photos={f.photos}
+        index={sheet === 'photo' ? photoI : null}
+        onClose={() => setSheet(null)}
+        onCover={(i) => {
+          set({ photos: [f.photos[i], ...f.photos.filter((_, j) => j !== i)] });
+          setSheet(null);
+          toast.success(t.coverChanged, { icon: 'check', bottom: TOAST_BOTTOM });
+        }}
+        onBlur={null}
+        onRemove={removePhoto}
+      />
+      <Sheet visible={sheet === 'add'} onClose={() => setSheet(null)} kind="menu" title={t.addPhotoH}>
+        <View style={styles.addBtns}>
+          <Button label={t.takePhoto} icon="camera" variant="ink" onPress={takePhoto} />
+          <Button label={t.choosePhotos} icon="image" variant="outline" onPress={choosePhotos} />
         </View>
       </Sheet>
+      <PreviewSheet
+        visible={sheet === 'prev'}
+        onClose={() => setSheet(null)}
+        photo={card.photo}
+        icon={card.icon}
+        title={card.title}
+        meta={card.meta}
+        desc={f.about.trim() || t.noDesc}
+        tags={[...f.services, ...f.exp].slice(0, 4)}
+        priceLabel={t.pvPrice}
+        price={card.price}
+      />
+      <CloseSheet
+        visible={sheet === 'close'}
+        onClose={() => setSheet(null)}
+        title={editing ? t.closeEditTitle : t.closeTitle}
+        body={editing ? t.closeEditOffer : t.closeBody}
+        onSave={
+          editing
+            ? undefined
+            : async () => {
+                if (offerDraftHasContent(f)) await offerDraft.save(f, step);
+                setSheet(null);
+                toast.success(t.draftSaved, { icon: 'bookmark' });
+                leave();
+              }
+        }
+        discardLabel={editing ? t.discardEdit : t.discard}
+        onDiscard={async () => {
+          setSheet(null);
+          if (!editing && resuming) await offerDraft.clear();
+          leave();
+        }}
+      />
+      {busy ? <BusyOverlay label={editing ? t.saving : t.publishing} /> : null}
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  flex: { flex: 1, minWidth: 0 },
-  centerTx: { textAlign: 'center' },
-  // `.lt-head` – page grey, X · cheer, then the five segments in the offer blue
-  head: { backgroundColor: colors.bg, paddingBottom: 10 },
-  top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 12 },
-  cheer: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  gap44: { width: 44 },
-  seg: { flexDirection: 'row', gap: 5, marginTop: 6, marginHorizontal: screenPadding },
-  segTrack: { flex: 1, height: 5, borderRadius: 3, backgroundColor: colors.fill2, overflow: 'hidden' },
-  segFill: { flex: 1, borderRadius: 3, backgroundColor: colors.blue },
-  body: { paddingHorizontal: screenPadding },
-  pvWrap: { backgroundColor: colors.bg, marginHorizontal: -screenPadding, paddingHorizontal: screenPadding },
-  foot: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  backb: { width: 56, height: 56, borderRadius: 28, backgroundColor: colors.white, borderWidth: 1, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' },
-  backPressed: { transform: [{ scale: 0.92 }] },
-  loading: { gap: 16, marginTop: 16 },
-  loadErr: { gap: 16, marginTop: 40, alignItems: 'center' },
-  closeHead: { alignItems: 'center', paddingTop: 8, paddingHorizontal: 8 },
-  closeBody: { marginTop: 8, textAlign: 'center', color: colors.mute },
-  closeBtns: { gap: 8, marginTop: 24 },
+  scroll: { flexGrow: 1 },
+  body: { paddingHorizontal: screenPadding, paddingTop: 4 },
+  loading: { gap: 14, marginTop: 20 },
+  addBtns: { gap: 8 },
 });

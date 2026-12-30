@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
@@ -8,8 +8,6 @@ import { useNewOfferCount, useUnreadConversationCount } from '@/api/queries';
 import { colors, fonts, motion, shadow, sizes, text } from '@/theme/theme';
 import { Icon, type IconName } from './ui/Icon';
 import { Image } from './ui/Image';
-import { LeggUtChooser } from './LeggUtChooser';
-import { router } from 'expo-router';
 import { useOnceTip } from '@/lib/onceTips';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { CoachTip } from './ui/CoachTip';
@@ -178,6 +176,7 @@ export function BottomNav({
 }: {
   active: NavTarget | 'leggUt' | null;
   onNavigate: (target: NavTarget) => void;
+  /** the raised «+»: opens «Hva vil du legge ut?» (/legg-ut/velg, product rule 2) */
   onLeggUt: () => void;
   /** false on screens opened from Hjem (Alle oppdrag, Kart …): the «Legg ut» tip belongs to Hjem itself */
   tips?: boolean;
@@ -186,8 +185,6 @@ export function BottomNav({
   const me = useCurrentUser();
   // the first time on Hjem: show where to post (once per phone)
   const leggUtTip = useOnceTip('leggUt', tips && active === 'oppdrag' && !!me.onboardedAt);
-  // «Hva vil du legge ut?» – an oppdrag, or what you can help with (0076)
-  const [chooseOpen, setChooseOpen] = useState(false);
   const unreadInbox = useUnreadConversationCount();
   const newOffers = useNewOfferCount();
 
@@ -212,7 +209,7 @@ export function BottomNav({
         <PostButton
           onPress={() => {
             leggUtTip.done();
-            setChooseOpen(true);
+            onLeggUt();
           }}
         />
         <NavItem
@@ -230,16 +227,6 @@ export function BottomNav({
           onPress={() => onNavigate('meg')}
         />
       </NavFrame>
-
-      <LeggUtChooser
-        visible={chooseOpen}
-        onClose={() => setChooseOpen(false)}
-        onPick={(k) => {
-          setChooseOpen(false);
-          if (k === 'need') onLeggUt();
-          else router.push('/legg-ut/tilbyr');
-        }}
-      />
     </>
   );
 }

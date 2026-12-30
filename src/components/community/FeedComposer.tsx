@@ -57,6 +57,7 @@ export function FeedComposer({
   place,
   nabolag,
   onClose,
+  initialType,
 }: {
   visible: boolean;
   me: Me;
@@ -66,10 +67,12 @@ export function FeedComposer({
   /** the nabolag the feed shows now; the post goes there unless «Hele kommunen» is picked */
   nabolag: { id: string; place: string } | null;
   onClose: () => void;
+  /** «Til Fellesskap» on «Hva vil du legge ut?» opens straight on the form for this type */
+  initialType?: ComposeType;
 }) {
   const create = useCreateNoticeboardPost();
-  const [step, setStep] = useState<'pick' | 'form'>('pick');
-  const [type, setType] = useState<ComposeType>('post');
+  const [step, setStep] = useState<'pick' | 'form'>(initialType ? 'form' : 'pick');
+  const [type, setType] = useState<ComposeType>(initialType ?? 'post');
   const [toAll, setToAll] = useState(!nabolag);
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');

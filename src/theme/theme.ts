@@ -336,6 +336,16 @@ export const colors = {
   emptyIcon: '#FBF7F0',  // .xempty .ei circle (warm)
   photoIcon: '#B9A98E',  // .xjob .ph – the category icon on a warm tile when there is no photo
 
+  // ---- G10 Legg ut (Ny-LeggUt `.wz-*`, Ny-LeggUtValg `.lv-*`, Ny-Publisert `.pb-*`) ----
+  wzMapLand: '#E8EDE4',               // .wz-map – the drawn approximate-area map
+  wzMapLake: '#CFE0EA',               // .wz-map .lake
+  wzMapZone: 'rgba(10,23,64,0.10)',   // .wz-map .z – the approximate circle
+  wzMapZoneRing: 'rgba(10,23,64,0.3)', // its 2 px ring
+  wzBlurPatch: 'rgba(255,255,255,0.15)', // .wz-ph .im .bl – a hidden part of a photo (thumb)
+  wzBlurRing: 'rgba(255,255,255,0.8)',  // .lu-pv .bl ring in the photo sheet
+  wzBlurHint: 'rgba(10,23,64,0.8)',     // .lu-pv .hint «Trykk der du vil skjule noe»
+  wzBusyBg: 'rgba(255,255,255,0.92)',   // .lu-busy – «Publiserer …» over the wizard
+
   // ---- G7 Tilbud og avtale (Ny-MottatteTilbud, Ny-TilbudDetaljer, Ny-Sammenlign, Ny-Avtale, Ny-Jobbdag) ----
   xaStepDot: '#2A355A',               // .jd-tl .s .d – a Jobbdag step not reached yet (on the ink hero)
   xaStepLine: 'rgba(255,255,255,0.2)', // .jd-tl:before – the line between the steps
@@ -697,6 +707,62 @@ export const text = {
   xaTimer: { fontFamily: fonts.display, fontSize: 28, lineHeight: 30, letterSpacing: -0.56, color: colors.ink }, // .jd-tm b
   xaPriceL: { fontFamily: fonts.body, fontSize: 15, lineHeight: 19.5, color: colors.ink }, // .xd-price span
   xaPriceB: { fontFamily: fonts.bodyBold, fontSize: 15, lineHeight: 19.5, color: colors.ink, textAlign: 'right' }, // .xd-price b
+  // ---- G10 Legg ut (values from design/final-2027/source/Ny-LeggUt*.html, Ny-Publisert.html, mnx.css) ----
+  wzHdT: { fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 18, color: colors.ink, textAlign: 'center' }, // .wz-hd .c b
+  wzHdS: { fontFamily: fonts.bodyMedium, fontSize: 12, lineHeight: 14.4, color: colors.mute, textAlign: 'center' }, // .wz-hd .c small
+  wzLink: { fontFamily: fonts.bodySemi, fontSize: 14, lineHeight: 16.8, color: colors.ink, textDecorationLine: 'underline' }, // .wz-hd .sv, .wz-row button
+  wzH1: { fontFamily: fonts.display, fontSize: 26, lineHeight: 29.9, letterSpacing: -0.52, color: colors.ink }, // .wz-b > h1, .lv-hd h1, .pb-hero h1
+  wzSub: { fontFamily: fonts.body, fontSize: 15, lineHeight: 21, color: colors.mute }, // .wz-b > .sub
+  wzLabSmall: { fontFamily: fonts.bodyMedium, fontSize: 12.5, lineHeight: 15, color: colors.mute }, // .wz-sec > .xlab small
+  wzErr: { fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 16.9, color: colors.danger }, // .xerr
+  wzCat: { fontFamily: fonts.bodySemi, fontSize: 14.5, lineHeight: 17.4, color: colors.ink }, // .wz-cat button
+  wzAll: { fontFamily: fonts.bodyMedium, fontSize: 15, lineHeight: 18, color: colors.ink }, // .lu-all button
+  wzAllOn: { fontFamily: fonts.bodyBold, fontSize: 15, lineHeight: 18, color: colors.ink }, // .lu-all button.on
+  wzMore: { fontFamily: fonts.bodySemi, fontSize: 14.5, lineHeight: 17.4, color: colors.ink }, // .lu-more
+  wzTip: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18.2, color: colors.mute }, // .lu-tip
+  wzOptB: { fontFamily: fonts.bodySemi, fontSize: 15.5, lineHeight: 18.6, color: colors.ink }, // .lu-opt b, .xopt b
+  wzOptS: { fontFamily: fonts.body, fontSize: 13, lineHeight: 16.9, color: colors.mute }, // .lu-opt small
+  wzDayW: { fontFamily: fonts.bodySemi, fontSize: 11.5, lineHeight: 11.5, color: colors.mute, textTransform: 'uppercase' }, // .wz-days small
+  wzDayN: { fontFamily: fonts.display, fontSize: 20, lineHeight: 20, color: colors.ink }, // .wz-days b
+  wzStepV: { fontFamily: fonts.bodySemi, fontSize: 16, lineHeight: 16, color: colors.ink, textAlign: 'center' }, // .wz-step b
+  wzSeg: { fontFamily: fonts.bodySemi, fontSize: 14, lineHeight: 16, color: colors.ink2 }, // .wz-seg button
+  wzAmt: { fontFamily: fonts.display, fontSize: 28, color: colors.ink }, // .wz-amt .xin
+  wzAmtU: { fontFamily: fonts.bodySemi, fontSize: 16, lineHeight: 16, color: colors.mute }, // .wz-amt > span
+  wzHintB: { fontFamily: fonts.bodySemi, fontSize: 14, lineHeight: 16.8, color: colors.ink }, // .wz-hint b
+  wzHintS: { fontFamily: fonts.body, fontSize: 13, lineHeight: 16.9, color: colors.mute }, // .wz-hint small, .lu-tg small
+  wzTgB: { fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 18, color: colors.ink }, // .lu-tg b, .wz-ready b
+  wzRowL: { fontFamily: fonts.bodyMedium, fontSize: 12.5, lineHeight: 15, color: colors.mute }, // .wz-row .tx small
+  wzRowV: { fontFamily: fonts.bodyMedium, fontSize: 15, lineHeight: 20.25, color: colors.ink }, // .wz-row .tx b
+  wzRowMiss: { fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 20.25, color: colors.danger }, // .wz-row .tx b.miss
+  wzReadyS: { fontFamily: fonts.body, fontSize: 13, lineHeight: 16.9, color: colors.ink2 }, // .wz-ready small
+  wzPrevB: { fontFamily: fonts.bodySemi, fontSize: 16, lineHeight: 20, color: colors.ink }, // .wz-prev b
+  wzPrevS: { fontFamily: fonts.body, fontSize: 13, lineHeight: 16.9, color: colors.mute }, // .wz-prev small, .pb-card small
+  wzPrevP: { fontFamily: fonts.bodyBold, fontSize: 16, lineHeight: 19.2, color: colors.ink }, // .wz-prev .pr
+  wzMapNm: { fontFamily: fonts.bodySemi, fontSize: 13.5, lineHeight: 16, color: colors.white }, // .wz-map .nm
+  wzCov: { fontFamily: fonts.bodyBold, fontSize: 10.5, lineHeight: 12, color: colors.white }, // .wz-ph .im .cv
+  wzPhAdd: { fontFamily: fonts.bodySemi, fontSize: 12.5, lineHeight: 12.5, color: colors.ink }, // .wz-ph .add
+  wzPvHint: { fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 16.9, color: colors.white, textAlign: 'center' }, // .lu-pv .hint
+  wzBusy: { fontFamily: fonts.bodySemi, fontSize: 16, lineHeight: 16, color: colors.ink }, // .lu-busy
+  wzDpH: { fontFamily: fonts.display, fontSize: 22, lineHeight: 26.4, letterSpacing: -0.22, color: colors.ink }, // .lu-dp h3
+  wzDpM: { fontFamily: fonts.body, fontSize: 14, lineHeight: 19.6, color: colors.mute }, // .lu-dp .m
+  wzDpP: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22.5, color: colors.ink }, // .lu-dp p
+  wzDpPr: { fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 15, color: colors.ink }, // .lu-dp .pr
+  wzDpPrB: { fontFamily: fonts.display, fontSize: 20, lineHeight: 20, color: colors.ink }, // .lu-dp .pr b
+  lvBigB: { fontFamily: fonts.display, fontSize: 19, lineHeight: 22.8, color: colors.ink }, // .lv-big b
+  lvBigS: { fontFamily: fonts.body, fontSize: 14, lineHeight: 18.2, color: colors.ink }, // .lv-big small (opacity .75)
+  lvQ: { fontFamily: fonts.bodyMedium, fontSize: 13.5, lineHeight: 16, color: colors.ink }, // .lv-qs span
+  lvSm: { fontFamily: fonts.bodySemi, fontSize: 14.5, lineHeight: 17.4, color: colors.ink }, // .lv-sm a
+  lvDraftB: { fontFamily: fonts.bodySemi, fontSize: 14.5, lineHeight: 17.4, color: colors.ink }, // .lv-draft b
+  lvDraftS: { fontFamily: fonts.body, fontSize: 12.5, lineHeight: 15, color: colors.ink2 }, // .lv-draft small
+  lvStB: { fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 18.75, color: colors.ink }, // .lv-st b, .pb-st b
+  lvStS: { fontFamily: fonts.body, fontSize: 13.5, lineHeight: 18.2, color: colors.mute }, // .lv-st small, .pb-st small
+  lvStN: { fontFamily: fonts.display, fontSize: 14, lineHeight: 14, color: colors.ink }, // .lv-st .n, .pb-st .n
+  pbReach: { fontFamily: fonts.bodyMedium, fontSize: 14, lineHeight: 18.2, color: colors.ink2 }, // .pb-reach
+  pbCardB: { fontFamily: fonts.bodySemi, fontSize: 15.5, lineHeight: 19.4, color: colors.ink }, // .pb-card b
+  pbShareB: { fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 18, color: colors.ink }, // .pb-share b
+  pbShareS: { fontFamily: fonts.body, fontSize: 13, lineHeight: 15.6, color: colors.ink2 }, // .pb-share small
+  pbShr: { fontFamily: fonts.bodyMedium, fontSize: 12.5, lineHeight: 15, color: colors.ink, textAlign: 'center' }, // .xshare button
+  pbCardS: { fontFamily: fonts.body, fontSize: 13, lineHeight: 16.9, color: colors.mute }, // .pb-card small
 } satisfies Record<string, TextStyle>;
 
 // ---------------------------------------------------------------- layout

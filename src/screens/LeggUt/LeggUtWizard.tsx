@@ -1,22 +1,23 @@
 /**
- * Legg ut oppdrag (design/2027/screens/LeggUt.dc.html): six steps – Kategori, Beskriv, Når, Hvor, Pris,
- * Se over – with a live preview of the card on steps 1–5 and «Publiser» on the last step.
+ * «Trenger hjelp» – Legg ut oppdrag in the final 2027 design (design/final-2027/source/Ny-LeggUt.html, mode 'need';
+ * variants Beskriv, Mangler, Oversikt and Rediger): six steps – Kategori, Beskriv, Når, Hvor, Pris, Se over.
+ * «Neste» with a mistake marks the step and scrolls to (and focuses) the first field that is wrong.
  *
- * Kept from the 8-step wizard: drafts that save themselves, several drafts, «Legg ut igjen» (?kopier=),
- * editing a published oppdrag (?rediger=), ?kategori= and ?tittel= from Sesongsjekk, «Skriv oppdraget
- * fra bildet» (0101), blurring parts of a photo, «Det haster» one at a time (0071), faste hjelpere først
- * (0086), «Del hjelperen med gata», senior mode on the card (0110), max distance from the website.
+ * Kept from the earlier wizards: drafts that save themselves, several drafts (?utkast=), «Legg ut igjen»
+ * (?kopier=), editing a published oppdrag (?rediger=), ?kategori= and ?tittel= from Sesongsjekk, «Skriv oppdraget
+ * fra bildet» (0101), blurring parts of a photo, «Haster» one at a time (0071), faste hjelpere først (0086),
+ * «Del hjelperen med naboene» (0108), senior mode on the card (0110), the category questions («Flere detaljer»).
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AppState, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { AppState, Platform, ScrollView, StyleSheet, Text, View, type TextInput } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import nb from '@/i18n/nb';
 import { useSession } from '@/auth/session';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { useActiveCategories } from '@/hooks/useCategories';
-import { useAppSettings, useDraftFromPhoto, useFollowedProfileIds, useListing, useListingEditData, useMyListings, usePriceGuidance } from '@/api/queries';
-import { categoryArtId, categoryLabel, slugForArtId } from '@/domain/categories';
+import { useAppSettings, useDraftFromPhoto, useFollowedProfileIds, useListing, useListingEditData, useMyListings, usePostReach, usePriceGuidance } from '@/api/queries';
+import { categoryArtId, slugForArtId } from '@/domain/categories';
 import { SHARED_STREET_CATEGORIES } from '@/domain/community';
 import { isOpenListing } from '@/domain/editing';
 import { seasonalCategories } from '@/domain/seasonal';
@@ -25,18 +26,17 @@ import { PhotoBlurEditor, canBlurPhotos } from '@/components/PhotoBlurEditor';
 import { serverMessage } from '@/lib/errors';
 import { detectKommune, locationErrorText } from '@/lib/geo';
 import { haptics } from '@/lib/haptics';
-import { ERROR_SCROLL_MARGIN, scrollIntoView } from '@/lib/scrollIntoView';
 import { seniorMode } from '@/lib/seniorMode';
 import { toast } from '@/lib/toast';
 import { pickAndUpload, pickAndUploadMany } from '@/lib/uploads';
-import { colors, safeTopExtra, screenPadding, shadow, text, type CategoryId } from '@/theme/theme';
-import { Button, FadeUp, Icon, IconButton, Screen, Sheet, StickyFooter } from '@/components/ui';
-import { MiniPreview } from './MiniPreview';
+import { colors, screenPadding, shadow, sizes, text, type CategoryId } from '@/theme/theme';
+import { Button, ErrorState, FadeUp, Icon, Screen, Sheet, Skeleton } from '@/components/ui';
 import { usePublishListing } from './usePublishListing';
 import { FORMS } from './wizardConfig';
 import {
   WIZARD_STEPS,
   applyCategory,
+  applyUrgency,
   buildListing,
   draftHasContent,
   draftStep,
@@ -45,26 +45,27 @@ import {
   firstInvalid,
   isWizardState,
   newDraftId,
+  stepErrors,
   upcomingDays,
-  validateStep,
+  withDefaults,
   wizardDraft,
   wizardFromListing,
   type PriceMode,
-  type SavedDraft,
-  type WizardError,
+  type WizardField,
   type WizardState,
 } from './wizardModel';
-import { WHEN_DAYS, priceCfg, priceKnown, priceShow, whenParts } from './wizard27';
-import { StepCategory, StepDescribe, StepWhen } from './WizardSteps';
-import { StepPrice, StepReview, StepWhere } from './WizardSteps2';
-import type { StepCtx } from './wizardParts';
+import { PRAC_KEYS, STRIP_DAYS, areaName, needCardMeta, needPriceText, needRows, pracLabel, priceCfg, priceHint, type WhenChoice } from './needText';
+import { MoreDetailsSheet, StepCat, StepDescribe, StepPrice, StepReview, StepWhen, StepWhere, type NeedCtx } from './NeedSteps';
+import { AreaSheet, useAreaChoices } from './AreaSheet';
+import { BusyOverlay, CloseSheet, MAX_PHOTOS, PhotoSheet, PreviewSheet, ToggleRow, WzFooter, WzHeader, WzTitle } from './wzKit';
 
-const t = nb.lu27.wiz;
-const MAX_PHOTOS = 6;
+const t = nb.xLeggUt.wz;
 /** Autosave the draft this long after the last change. */
 const AUTOSAVE_MS = 600;
-/** A tapped category shows its tick for a moment before step 2 slides in (`pickCat` in the design). */
-const AUTO_ADVANCE_MS = 460;
+/** A failed «Neste» scrolls the field this far below the top bar, so its label shows too. */
+const ERROR_SCROLL_GAP = 96;
+const TOAST_BOTTOM = 110;
+type SheetName = 'close' | 'area' | 'prev' | 'more' | 'photo' | 'add' | null;
 
 export function LeggUtWizard() {
   const router = useRouter();
@@ -73,10 +74,9 @@ export function LeggUtWizard() {
   const me = useCurrentUser();
   const active = useActiveCategories();
   const params = useLocalSearchParams<{ rediger?: string; tilbake?: string; kopier?: string; kategori?: string; utkast?: string; tittel?: string }>();
-  // which saved draft this is: the one opened from «Fortsett», or a new one
+  // which saved draft this is: the one opened from «Fortsett utkastet», or a new one
   const [draftId] = useState(() => (typeof params.utkast === 'string' && params.utkast ? params.utkast : newDraftId()));
   const resuming = typeof params.utkast === 'string' && !!params.utkast;
-  const [otherDrafts, setOtherDrafts] = useState<SavedDraft[]>([]);
   const editId = typeof params.rediger === 'string' && params.rediger ? params.rediger : undefined;
   const editing = !!editId;
   // «Legg ut igjen»: /legg-ut?kopier=<id> – a NEW oppdrag with an older one filled in
@@ -84,7 +84,7 @@ export function LeggUtWizard() {
   const sourceId = editId ?? copyId;
   const editListing = useListing(sourceId ?? '');
   const editData = useListingEditData(sourceId);
-  const [editSeeded, setEditSeeded] = useState(false);
+  const [seeded, setSeeded] = useState(false);
   // max distance starts on the website's default (platform.default_radius_km), within 1–30 km
   const { defaultRadiusKm, aiEnabled } = useAppSettings();
   // «Skriv oppdraget fra bildet» (0101): the storage path of the first photo added here, and whether it was used
@@ -103,79 +103,75 @@ export function LeggUtWizard() {
     return startTitle ? { ...withCat, title: startTitle } : withCat;
   });
   const [step, setStep] = useState(1);
-  // true after «Endre» on Se over: «Neste» says «Ferdig» and goes straight back to step 6
+  // true after «Endre» / «Fyll inn» on Se over: «Neste» says «Tilbake til oversikten» and there is no back button
   const [ret, setRet] = useState(false);
-  const [err, setErr] = useState<WizardError | null>(null);
-  const [errN, setErrN] = useState(0);
-  const [sheet, setSheet] = useState<string | null>(null);
-  const [closeOpen, setCloseOpen] = useState(false);
+  // steps where «Neste» was tried: their errors show from then on (design `tried`)
+  const [tried, setTried] = useState<Record<number, boolean>>({});
+  const [q, setQ] = useState('');
+  const [allOpen, setAllOpen] = useState(false);
+  const [sheet, setSheet] = useState<SheetName>(null);
+  const [photoI, setPhotoI] = useState<number | null>(null);
   const [blurFor, setBlurFor] = useState<string | null>(null);
   const [locating, setLocating] = useState(false);
   const [uploading, setUploading] = useState(0);
-  const [touchedQ, setTouchedQ] = useState<Record<string, boolean>>({});
   const [saved, setSaved] = useState(false);
   const [today] = useState(() => new Date());
-  const days = useMemo(() => upcomingDays(today, WHEN_DAYS), [today]);
+  const days = useMemo(() => upcomingDays(today, STRIP_DAYS), [today]);
   const followed = useFollowedProfileIds().data ?? [];
   const { publish, busy } = usePublishListing();
-  // what was typed for each price mode, so switching back and forth keeps it (`memo` in the design)
+  // what was typed for each price type, so switching back and forth keeps it
   const memo = useRef<Partial<Record<PriceMode, string>>>({});
 
-  // every step starts at its top; an error is scrolled into view (each field has a marker above it)
+  // ------------------------------------------------------------
+  // Scrolling: each step starts at its top; a failed «Neste» scrolls to the first wrong field and focuses it
+  // ------------------------------------------------------------
   const scrollRef = useRef<ScrollView>(null);
-  const contentRef = useRef<View>(null);
-  const [targets] = useState(() => new Map<string, View | null>());
-  const target = (key: string) => (el: View | null) => {
-    targets.set(key, el);
+  const titleRef = useRef<TextInput>(null);
+  const descRef = useRef<TextInput>(null);
+  const amountRef = useRef<TextInput>(null);
+  const [ys] = useState(() => new Map<string, number>());
+  const onY = (key: string) => (y: number) => {
+    ys.set(key, y);
   };
-  useEffect(() => {
-    scrollRef.current?.scrollTo({ y: 0, animated: false });
-  }, [step]);
-  useEffect(() => {
-    if (!err) return;
-    const tm = setTimeout(() => scrollIntoView(targets.get(err.field), contentRef.current, scrollRef.current, ERROR_SCROLL_MARGIN * 2), 80);
-    return () => clearTimeout(tm);
-  }, [err, errN, targets]);
+  const scrollTo = (key: string) => {
+    const y = ys.get(key);
+    if (y != null) scrollRef.current?.scrollTo({ y: Math.max(0, y - ERROR_SCROLL_GAP), animated: true });
+  };
 
   // Edit: fill the form from the saved form (or rebuild it from the oppdrag) and open Se over.
-  if (editing && !editSeeded && editListing.data && editData.data) {
-    setEditSeeded(true);
+  if (editing && !seeded && editListing.data && editData.data) {
+    setSeeded(true);
     const w = editData.data.wizard;
     setS(
       isWizardState(w)
-        ? // the saved form may still say «Det haster» after the deadline has passed
-          { ...emptyWizard(), ...w, urgent: isUrgent(editListing.data), photos: editListing.data.images.map((im) => im.url) }
+        ? // the saved form may still say «Haster» after the deadline has passed
+          { ...withDefaults(w), urgent: isUrgent(editListing.data), photos: editListing.data.images.map((im) => im.url) }
         : wizardFromListing(editListing.data, editData.data.privateEstimateMinor),
     );
     setStep(WIZARD_STEPS);
   }
   // Copy: everything as before, but a new time (the old one has passed) and no haste – opens on «Når».
-  if (copyId && !editSeeded && editListing.data && editData.data) {
-    setEditSeeded(true);
+  if (copyId && !seeded && editListing.data && editData.data) {
+    setSeeded(true);
     const w = editData.data.wizard;
     const base = isWizardState(w)
-      ? { ...emptyWizard(), ...w, photos: editListing.data.images.map((im) => im.url) }
+      ? { ...withDefaults(w), photos: editListing.data.images.map((im) => im.url) }
       : wizardFromListing(editListing.data, editData.data.privateEstimateMinor);
-    setS({ ...base, days: [], keepWhen: undefined, urgent: false, urgency: undefined, repeat: base.repeat });
+    setS({ ...base, days: [], keepWhen: undefined, urgent: false, urgency: undefined, whenUnset: true });
     setStep(3);
-    toast.info(nb.wizard.copied, { icon: 'repeat', bottom: 130 });
+    toast.info(nb.wizard.copied, { icon: 'repeat', bottom: TOAST_BOTTOM });
   }
 
   // Continue a saved draft – not when editing, and not over «Legg ut igjen».
   useEffect(() => {
-    if (editing || copyId) return;
+    if (editing || copyId || !resuming) return;
     let alive = true;
-    if (resuming) {
-      wizardDraft.load(draftId).then((d) => {
-        if (alive && d) {
-          setS(d.state);
-          setStep(draftStep(d));
-        }
-      });
-    } else {
-      // a new oppdrag: the half-written ones stay, and step 1 offers them
-      wizardDraft.list().then((all) => alive && setOtherDrafts(all.filter(draftHasContent)));
-    }
+    wizardDraft.load(draftId).then((d) => {
+      if (alive && d) {
+        setS(d.state);
+        setStep(draftStep(d));
+      }
+    });
     return () => {
       alive = false;
     };
@@ -188,7 +184,7 @@ export function LeggUtWizard() {
   // Autosave – the phone can close the app at any time (a call, low memory), so the draft is kept
   // without a tap on «Lagre»: shortly after each change, and straight away when the app goes to the
   // background. Only after something was changed (opening Legg ut leaves no draft), never when
-  // editing a published oppdrag, and never again after «Forkast utkastet» or publishing.
+  // editing a published oppdrag, and never again after «Forkast» or publishing.
   // ------------------------------------------------------------
   const touched = useRef(false);
   const discarded = useRef(false);
@@ -215,80 +211,80 @@ export function LeggUtWizard() {
     return () => sub.remove();
   }, [flush]);
 
-  const { data: guidance } = usePriceGuidance(s.cat ? slugForArtId(s.cat) : undefined);
-  const cfgFor = (m: PriceMode, cat: CategoryId | null) => priceCfg(m, cat, m === 'budget' && guidance ? guidance : null);
+  const slug = s.cat ? slugForArtId(s.cat) : undefined;
+  const { data: guidance } = usePriceGuidance(slug);
+  const reach = usePostReach('TASK_REQUEST', slug).data;
 
   const edit = (patch: Partial<WizardState>) => {
     touched.current = true;
     setSaved(false);
     setS((p) => ({ ...p, ...patch }));
-    setErr(null);
   };
   const go = (n: number, returning = false) => {
     touched.current = true;
-    setErr(null);
     setSheet(null);
     setRet(returning);
-    // Pris opens with the usual amount filled in, so «Neste» works straight away
-    if (n === 5 && s.priceMode !== 'offer' && !(Number(s.amount) > 0)) setS((p) => ({ ...p, amount: String(cfgFor(p.priceMode, p.cat).def) }));
     setStep(n);
+    scrollRef.current?.scrollTo({ y: 0, animated: false });
   };
-  const fail = (e: WizardError, n?: number) => {
-    if (n) {
-      setStep(n);
-      setRet(true);
-      setSheet(null);
-    }
-    setErr(e);
-    setErrN((x) => x + 1);
-    haptics.error();
-  };
+  // the error under a field, once «Neste» has been tried on this step
+  const err = (f: WizardField) => (tried[step] ? (stepErrors(step, s).find((e) => e.field === f)?.message ?? null) : null);
+  const ctx: NeedCtx = { s, edit, err, onY, days };
+
   const next = () => {
-    const v = validateStep(step, s);
-    if (v) return fail(v);
-    if (ret) return go(WIZARD_STEPS);
-    if (step < WIZARD_STEPS) go(step + 1);
+    if (step < WIZARD_STEPS) {
+      const errs = stepErrors(step, s);
+      if (errs.length) {
+        setTried((p) => ({ ...p, [step]: true }));
+        haptics.error();
+        const f = errs[0].field;
+        // after the error lines have rendered, so the positions include them
+        setTimeout(() => {
+          scrollTo(f);
+          (f === 'title' ? titleRef : f === 'desc' ? descRef : f === 'amount' ? amountRef : null)?.current?.focus();
+        }, 60);
+        return;
+      }
+      go(ret ? WIZARD_STEPS : step + 1);
+      return;
+    }
+    void doPublish();
   };
   const back = () => {
-    if (ret) go(WIZARD_STEPS);
-    else if (step > 1) go(step - 1);
+    if (step > 1) go(step - 1);
   };
 
-  // pick a category: its questions, hours and helpers come with it; step 2 follows once the tick shows
-  const advance = useRef<ReturnType<typeof setTimeout> | null>(null);
-  useEffect(
-    () => () => {
-      if (advance.current) clearTimeout(advance.current);
-    },
-    [],
-  );
-  const stepRef = useRef(step);
-  useEffect(() => {
-    stepRef.current = step;
-  }, [step]);
+  // pick a category: its questions and hours come with it; the title suggestions scroll into view
   const pickCat = (c: CategoryId) => {
     haptics.select();
-    if (s.cat !== c) {
-      edit({ ...applyCategory(s, c), ...(s.priceMode === 'budget' && !ret ? { amount: '' } : {}) });
-      setTouchedQ({});
+    if (s.cat !== c) edit(applyCategory(s, c));
+    setQ('');
+    setTimeout(() => scrollTo('sug'), 80);
+  };
+
+  const pickWhen = (c: WhenChoice) => {
+    haptics.select();
+    if (c === 'urgent') {
+      if (otherUrgent) return;
+      // «Innen 24 timer»: the haste deadline is the end of tomorrow (0071)
+      edit({ ...applyUrgency('tomorrow', days), whenUnset: false });
+      return;
     }
-    setSheet(null);
-    if (advance.current) clearTimeout(advance.current);
-    advance.current = setTimeout(() => {
-      if (stepRef.current === 1) go(ret ? WIZARD_STEPS : 2);
-    }, AUTO_ADVANCE_MS);
+    const mode = c === 'by' ? 'innen' : c === 'fixed' ? 'fast' : 'flex';
+    const hadDay = !s.urgent && (s.whenMode === 'innen' || s.whenMode === 'fast');
+    edit({ urgent: false, urgency: undefined, keepWhen: undefined, whenMode: mode, days: c !== 'flex' && hadDay ? s.days.slice(-1) : [], whenUnset: false });
   };
 
   const setMode = (m: PriceMode) => {
-    if (m === s.priceMode) return;
+    if (!s.priceUnset && m === s.priceMode) return;
     memo.current[s.priceMode] = s.amount;
-    const amount = m === 'offer' ? (memo.current.offer ?? '') : memo.current[m] || String(cfgFor(m, s.cat).def);
-    edit({ priceMode: m, amount });
+    // «Ønsker tilbud» has no amount: one left over would be saved as a private estimate
+    edit({ priceMode: m, priceUnset: false, amount: m === 'offer' ? '' : (memo.current[m] ?? s.amount) });
   };
 
   const saveDraft = async () => {
     await wizardDraft.save(s, step, draftId);
-    toast.success(t.saved, { icon: 'bookmark', bottom: 130 });
+    toast.success(t.draftSaved, { icon: 'bookmark', bottom: TOAST_BOTTOM });
   };
 
   const leave = (fallback: string) => {
@@ -296,55 +292,81 @@ export function LeggUtWizard() {
     else router.replace(fallback as never);
   };
 
-  // «Det haster» is one oppdrag at a time (0071) – say so here instead of failing on publish
+  // «Haster» is one oppdrag at a time (0071) – say so here instead of failing on publish
   const mine = useMyListings('TASK_REQUEST');
   const otherUrgent = (mine.data ?? []).find((l) => l.id !== editId && isOpenListing(l.status) && isUrgent(l));
 
+  const areas = useAreaChoices(s.kommune, s.area);
   const locate = async () => {
     if (locating) return;
     setLocating(true);
     const res = await detectKommune();
     setLocating(false);
     if ('municipality' in res) {
-      const area = res.place && res.place !== res.municipality ? res.place : s.area;
+      const area = res.place && res.place !== res.municipality ? res.place : res.municipality;
       edit({ kommune: res.municipality, area });
-      toast.success(t.s4.found(area || res.municipality), { icon: 'pin', bottom: 130 });
+      setSheet(null);
+      toast.success(t.found(area), { icon: 'pin', bottom: TOAST_BOTTOM });
     } else {
-      toast.error(locationErrorText(res.error), { bottom: 130 });
+      toast.error(locationErrorText(res.error), { bottom: TOAST_BOTTOM });
     }
   };
 
+  // ------------------------------------------------------------
+  // Photos – «Legg til» picks from the library (on a phone: camera or library), the first one is «Forside»
+  // ------------------------------------------------------------
+  const addedPhotos = (urls: string[], firstPath?: string) => {
+    if (firstPath) setAiPhotoPath((cur) => cur ?? firstPath);
+    if (!urls.length) return;
+    touched.current = true;
+    setS((p) => ({ ...p, photos: [...p.photos, ...urls].slice(0, MAX_PHOTOS) }));
+    toast.success(t.photoAdded, { icon: 'check', bottom: TOAST_BOTTOM });
+  };
   const takePhoto = async () => {
+    setSheet(null);
     if (s.photos.length >= MAX_PHOTOS || !userId) return;
     try {
       setUploading(1);
       const r = await pickAndUpload({ bucket: 'listing-images', folder: userId, source: 'camera' });
       setUploading(0);
-      if (!r) return;
-      touched.current = true;
-      setAiPhotoPath((cur) => cur ?? r.path);
-      setS((p) => ({ ...p, photos: [...p.photos, r.publicUrl].slice(0, MAX_PHOTOS) }));
+      if (r) addedPhotos([r.publicUrl], r.path);
     } catch (e) {
       setUploading(0);
-      toast.error(serverMessage(e, nb.wizard.photoFailed), { bottom: 130 });
+      toast.error(serverMessage(e, t.photoFailed), { bottom: TOAST_BOTTOM });
     }
   };
-  const addPhotos = async () => {
+  const choosePhotos = async () => {
+    setSheet(null);
     const room = MAX_PHOTOS - s.photos.length;
     if (room <= 0) return;
     try {
-      if (!userId) throw new Error(nb.wizard.photoFailed);
+      if (!userId) throw new Error(t.photoFailed);
       const picked = await pickAndUploadMany({ bucket: 'listing-images', folder: userId, max: room, onStart: setUploading });
       setUploading(0);
-      if (picked[0]) setAiPhotoPath((cur) => cur ?? picked[0].path);
-      const urls = picked.map((r) => r.publicUrl);
-      if (!urls.length) return;
-      touched.current = true;
-      setS((p) => ({ ...p, photos: [...p.photos, ...urls].slice(0, MAX_PHOTOS) }));
+      addedPhotos(
+        picked.map((r) => r.publicUrl),
+        picked[0]?.path,
+      );
     } catch (e) {
       setUploading(0);
-      toast.error(serverMessage(e, nb.wizard.photoFailed), { bottom: 130 });
+      toast.error(serverMessage(e, t.photoFailed), { bottom: TOAST_BOTTOM });
     }
+  };
+  const addPhoto = () => (Platform.OS === 'web' ? void choosePhotos() : setSheet('add'));
+  const openPhoto = (i: number) => {
+    setPhotoI(i);
+    setSheet('photo');
+  };
+  const makeCover = (i: number) => {
+    edit({ photos: [s.photos[i], ...s.photos.filter((_, j) => j !== i)] });
+    setSheet(null);
+    toast.success(t.coverChanged, { icon: 'check', bottom: TOAST_BOTTOM });
+  };
+  const removePhoto = (i: number) => {
+    const before = s.photos;
+    edit({ photos: before.filter((_, j) => j !== i) });
+    setSheet(null);
+    toast.success(t.photoRemoved, { icon: 'trash', bottom: TOAST_BOTTOM, action: { label: nb.xLeggUt.valg.undo, onPress: () => edit({ photos: before }) } });
   };
 
   // the suggestion fills the fields; nothing is posted until the person has seen it all
@@ -356,15 +378,20 @@ export function LeggUtWizard() {
         setAiUsed(true);
         const cat = categoryArtId(d.categorySlug);
         edit({ ...applyCategory(s, cat), title: d.title.slice(0, 60), desc: d.description });
-        toast.success(nb.wizard.s1.aiDone, { icon: 'sparkle', bottom: 130 });
+        toast.success(nb.wizard.s1.aiDone, { icon: 'sparkle', bottom: TOAST_BOTTOM });
       },
-      onError: (e) => toast.error(serverMessage(e, nb.toast.genericError), { bottom: 130 }),
+      onError: (e) => toast.error(serverMessage(e, nb.toast.genericError), { bottom: TOAST_BOTTOM }),
     });
   };
 
   const doPublish = async () => {
     const bad = firstInvalid(s);
-    if (bad) return fail(bad.error, bad.step);
+    if (bad) {
+      setTried((p) => ({ ...p, [bad.step]: true }));
+      haptics.error();
+      go(bad.step, true);
+      return;
+    }
     // a new oppdrag: the draft must not come back once it is out
     if (!editing) discarded.current = true;
     const result = await publish(buildListing(s, days), {
@@ -378,7 +405,7 @@ export function LeggUtWizard() {
   };
   const backAfterEdit = typeof params.tilbake === 'string' && params.tilbake ? params.tilbake : `/oppdrag/${editId}`;
 
-  // the most asked-for category this month leads (the hero tile), then the website's order, «Annet» last
+  // the most asked-for categories this month lead, then the website's order, «Litt av hvert» last
   const cats = useMemo<CategoryId[]>(() => {
     const season = seasonalCategories(today).filter((c) => active.includes(c));
     const restCats = active.filter((c) => c !== 'annet' && !season.includes(c));
@@ -388,12 +415,70 @@ export function LeggUtWizard() {
   // ------------------------------------------------------------
   // Render
   // ------------------------------------------------------------
-  const ctx: StepCtx = { s, edit, err, errN, days, editing, sheet, setSheet, target };
-  const v = validateStep(step, s);
-  const W = whenParts(s, days);
-  const catName = s.cat ? categoryLabel(s.cat) : '';
-  const showPv = step < WIZARD_STEPS;
-  const nextLabel = v ? v.button : ret ? t.done : step === 5 ? t.review : t.next(t.nextNames[step - 1]);
+  const names = t.namesNeed;
+  const header = (
+    <WzHeader
+      title={editing ? t.hdEditNeed : t.hdNeed}
+      sub={editing ? t.editSub : t.stepTxt(step, names[step - 1])}
+      step={step}
+      onClose={() => setSheet('close')}
+      onSave={editing ? undefined : saveDraft}
+    />
+  );
+
+  // ?rediger= / ?kopier= before the oppdrag has arrived: a skeleton, or a way to try again
+  if (sourceId && !seeded) {
+    const failed = editListing.isError || editData.isError;
+    return (
+      <Screen header={header}>
+        <View style={styles.body}>
+          {failed ? (
+            <ErrorState
+              title={t.loadFailed}
+              onRetry={() => {
+                void editListing.refetch();
+                void editData.refetch();
+              }}
+            />
+          ) : (
+            <View style={styles.loading} accessibilityLabel={t.loading} accessibilityState={{ busy: true }}>
+              <Skeleton width="70%" height={30} radius={8} />
+              <Skeleton width="50%" height={18} radius={6} />
+              <Skeleton width="100%" height={84} radius={14} />
+              <Skeleton width="100%" height={260} radius={14} />
+            </View>
+          )}
+        </View>
+      </Screen>
+    );
+  }
+
+  const rows = needRows(s, days);
+  const missing = rows.filter((r) => !r.value).length;
+  const ready = missing
+    ? { ok: false, title: missing === 1 ? t.almost : t.missing(missing), sub: t.missingSub }
+    : { ok: true, title: editing ? t.readyEdit : t.ready, sub: editing ? t.editNeedSub : t.reachNeed(reach?.count ?? 0) };
+  const card = {
+    photo: s.photos[0],
+    icon: s.cat ?? 'annet',
+    title: s.title.trim() || t.untitled,
+    meta: needCardMeta(s, days),
+    price: needPriceText(s) || t.priceMissing,
+  };
+  const qa = typeof s.answers.qa === 'string' ? s.answers.qa : '';
+  const tags = [qa, ...PRAC_KEYS.filter((k) => s.eq[k]).map(pracLabel)].filter(Boolean).slice(0, 4);
+  const cfg = priceCfg(s.priceMode, s.cat, s.priceMode === 'budget' && guidance ? guidance : null);
+  const hint = priceHint(Number(s.amount) || 0, cfg, s.priceMode === 'hourly', s.area.trim() ? areaName(s) : '', t.basedNeed);
+  const sharedStreet = !!s.cat && SHARED_STREET_CATEGORIES.includes(s.cat);
+  const reviewExtras =
+    !editing && (followed.length > 0 || sharedStreet) ? (
+      <View style={styles.extras}>
+        {followed.length > 0 && !s.urgent ? (
+          <ToggleRow title={t.first} sub={t.firstSub(followed.length)} value={!!s.firstToFollowed} onChange={(v) => edit({ firstToFollowed: v })} a11y={t.first} />
+        ) : null}
+        {sharedStreet ? <ToggleRow title={t.shared} sub={t.sharedSub} value={!!s.sharedStreet} onChange={(v) => edit({ sharedStreet: v })} a11y={t.shared} /> : null}
+      </View>
+    ) : null;
 
   const aiCard =
     aiEnabled && aiPhotoPath && !aiUsed && !s.title.trim() ? (
@@ -419,117 +504,136 @@ export function LeggUtWizard() {
       </FadeUp>
     ) : null;
 
-  const header = (
-    <View style={[styles.head, { paddingTop: insets.top + safeTopExtra }]}>
-      <View style={styles.top}>
-        <IconButton icon="x" variant="ghost" accessibilityLabel={nb.common.close} onPress={() => setCloseOpen(true)} />
-        <FadeUp key={`${step}${editing}`} style={styles.cheer}>
-          <Icon name={editing ? 'edit' : 'sparkle'} size={13} color={colors.limeD} />
-          <Text style={text.luCheer} accessibilityLiveRegion="polite">
-            {editing ? t.editCheer : t.cheers[step - 1]}
-          </Text>
-        </FadeUp>
-        {!editing ? (
-          <Pressable accessibilityRole="button" onPress={saveDraft} style={({ pressed }) => [styles.save, pressed && styles.pressed]}>
-            <Text style={text.luSave}>{t.save}</Text>
-          </Pressable>
-        ) : (
-          <View style={styles.saveGap} />
-        )}
-      </View>
-      <View style={styles.seg} accessibilityRole="progressbar" accessibilityLabel={t.stepOf(step)} accessibilityValue={{ min: 1, max: WIZARD_STEPS, now: step }}>
-        {Array.from({ length: WIZARD_STEPS }, (_, i) => (
-          <View key={i} style={styles.segTrack}>
-            {i < step ? <FadeUp style={styles.segFill} /> : null}
-          </View>
-        ))}
-      </View>
-    </View>
-  );
-
+  const nextLabel =
+    step === WIZARD_STEPS ? (editing ? (saved ? t.toListing : t.saveChanges) : t.publish) : ret ? t.toReview : step === 5 ? t.review : t.next(names[step]);
   const footer = (
-    <StickyFooter>
-      <View style={styles.foot}>
-        {step > 1 || ret ? (
-          <Pressable accessibilityRole="button" accessibilityLabel={t.back} onPress={back} style={({ pressed }) => [styles.backb, pressed && styles.backPressed]}>
-            <Icon name="back" size={22} color={colors.ink} />
-          </Pressable>
-        ) : null}
-        {step < WIZARD_STEPS ? (
-          <Button label={nextLabel} variant="ink" size="lg" inactive={!!v} iconRight={v ? undefined : 'arrow'} onPress={next} style={styles.flex} />
-        ) : saved ? (
-          <Button label={t.toListing} variant="ink" size="lg" iconRight="arrow" onPress={() => router.dismissTo(backAfterEdit as never)} style={styles.flex} />
-        ) : (
-          <Button
-            label={busy ? (editing ? t.saving : t.publishing) : editing ? t.saveChanges : t.publish}
-            icon={busy ? undefined : editing ? 'check' : 'send'}
-            variant={busy ? 'ink' : 'lime'}
-            size="lg"
-            loading={busy}
-            onPress={doPublish}
-            style={styles.flex}
-          />
-        )}
-      </View>
-    </StickyFooter>
+    <WzFooter
+      onBack={step > 1 && !ret ? back : undefined}
+      label={nextLabel}
+      onNext={saved && step === WIZARD_STEPS ? () => router.dismissTo(backAfterEdit as never) : next}
+    />
   );
 
+  const h1 = step === WIZARD_STEPS && editing ? t.hdEditNeed : t.h1Need[step - 1];
   return (
     <Screen header={header} footer={footer}>
       <ScrollView
         ref={scrollRef}
-        stickyHeaderIndices={showPv ? [0] : undefined}
         keyboardShouldPersistTaps="handled"
         automaticallyAdjustKeyboardInsets
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={[styles.body, { paddingBottom: 140 + insets.bottom }]}
+        contentContainerStyle={[styles.scroll, { paddingBottom: sizes.spacerFoot + insets.bottom }]}
       >
-        {showPv ? (
-          <View style={styles.pvWrap}>
-            <MiniPreview
-              cat={s.cat}
-              catName={catName}
-              photo={s.photos[0]}
-              title={s.title.trim()}
-              when={W.short}
-              area={s.area ? s.area.trim() || s.kommune : ''}
-              price={priceKnown(s) ? priceShow(s) : null}
-              urgent={s.urgent}
+        <View style={styles.body}>
+          <WzTitle h1={h1} sub={t.subNeed[step - 1]} />
+          {step === 1 ? (
+            <StepCat
+              value={s.cat}
+              error={err('cat')}
+              onY={onY}
+              cats={cats}
+              q={q}
+              onQ={setQ}
+              allOpen={allOpen}
+              onAll={() => setAllOpen((v) => !v)}
+              onPick={pickCat}
+              sugTitle={t.sugNeed}
+              sugSmall={t.optional}
+              sugs={s.cat ? nb.xLeggUt.titles[s.cat] : []}
+              sugOn={(x) => s.title === x}
+              onSug={(x) => edit({ title: s.title === x ? '' : x })}
             />
-          </View>
-        ) : null}
-        <View ref={contentRef} collapsable={false}>
-          <FadeUp key={step}>
-            {step === 1 ? <StepCategory ctx={ctx} cats={cats} onPick={pickCat} drafts={otherDrafts} onDraft={(id) => router.replace(`/legg-ut?utkast=${id}`)} /> : null}
-            {step === 2 ? (
-              <StepDescribe
-                ctx={ctx}
-                touched={touchedQ}
-                onTouch={(k) => setTouchedQ((p) => ({ ...p, [k]: true }))}
-                uploading={uploading}
-                onTakePhoto={takePhoto}
-                onChoosePhotos={addPhotos}
-                onBlur={canBlurPhotos && userId ? setBlurFor : null}
-                aiCard={aiCard}
-              />
-            ) : null}
-            {step === 3 ? <StepWhen ctx={ctx} urgentTaken={otherUrgent?.title} /> : null}
-            {step === 4 ? <StepWhere ctx={ctx} locating={locating} onLocate={locate} /> : null}
-            {step === 5 ? <StepPrice ctx={ctx} cfg={cfgFor(s.priceMode, s.cat)} onMode={setMode} /> : null}
-            {step === 6 ? (
-              <StepReview
-                ctx={ctx}
-                me={{ displayName: me.displayName || nb.preview.you, initials: me.initials, avatarUrl: me.avatarUrl }}
-                catName={catName || categoryLabel('annet')}
-                photo={s.photos[0]}
-                firstCount={followed.length}
-                sharedStreet={!!s.cat && SHARED_STREET_CATEGORIES.includes(s.cat)}
-                onEdit={(n) => go(n, true)}
-              />
-            ) : null}
-          </FadeUp>
+          ) : null}
+          {step === 2 ? (
+            <StepDescribe
+              ctx={ctx}
+              titleRef={titleRef}
+              descRef={descRef}
+              uploading={uploading > 0}
+              onAddPhoto={addPhoto}
+              onOpenPhoto={openPhoto}
+              onMore={() => setSheet('more')}
+              aiCard={aiCard}
+            />
+          ) : null}
+          {step === 3 ? <StepWhen ctx={ctx} urgentTaken={otherUrgent?.title} onWhen={pickWhen} /> : null}
+          {step === 4 ? <StepWhere ctx={ctx} onOpenArea={() => setSheet('area')} /> : null}
+          {step === 5 ? <StepPrice ctx={ctx} amountRef={amountRef} onMode={setMode} max={cfg.max} step={cfg.step} hint={hint} /> : null}
+          {step === 6 ? (
+            <StepReview ready={ready} card={card} onPreview={() => setSheet('prev')} rows={rows.map((r) => ({ label: r.label, value: r.value, onPress: () => go(r.step, true) }))} extras={reviewExtras} />
+          ) : null}
         </View>
       </ScrollView>
+
+      <MoreDetailsSheet visible={sheet === 'more'} onClose={() => setSheet(null)} s={s} edit={edit} />
+      <AreaSheet
+        visible={sheet === 'area'}
+        onClose={() => setSheet(null)}
+        kommune={s.kommune}
+        area={s.area}
+        areas={areas}
+        onKommune={(k) => edit({ kommune: k, area: '' })}
+        onArea={(a) => edit({ area: a })}
+        onLocate={locate}
+        locating={locating}
+      />
+      <PhotoSheet
+        photos={s.photos}
+        index={sheet === 'photo' ? photoI : null}
+        onClose={() => setSheet(null)}
+        onCover={makeCover}
+        onBlur={
+          canBlurPhotos && userId
+            ? (i) => {
+                setSheet(null);
+                setBlurFor(s.photos[i]);
+              }
+            : null
+        }
+        onRemove={removePhoto}
+      />
+      <Sheet visible={sheet === 'add'} onClose={() => setSheet(null)} kind="menu" title={t.addPhotoH}>
+        <View style={styles.addBtns}>
+          <Button label={t.takePhoto} icon="camera" variant="ink" onPress={takePhoto} />
+          <Button label={t.choosePhotos} icon="image" variant="outline" onPress={choosePhotos} />
+        </View>
+      </Sheet>
+      <PreviewSheet
+        visible={sheet === 'prev'}
+        onClose={() => setSheet(null)}
+        photo={card.photo}
+        icon={card.icon}
+        title={card.title}
+        meta={card.meta}
+        desc={s.desc.trim() || t.noDesc}
+        tags={tags}
+        priceLabel={s.priceMode === 'offer' ? t.pvPrice : t.pvBudget}
+        price={card.price}
+      />
+      <CloseSheet
+        visible={sheet === 'close'}
+        onClose={() => setSheet(null)}
+        title={editing ? t.closeEditTitle : t.closeTitle}
+        body={editing ? t.closeEditNeed : t.closeBody}
+        onSave={
+          editing
+            ? undefined
+            : async () => {
+                if (draftHasContent({ state: s })) await wizardDraft.save(s, step, draftId);
+                setSheet(null);
+                toast.success(t.draftSaved, { icon: 'bookmark' });
+                leave('/');
+              }
+        }
+        discardLabel={editing ? t.discardEdit : t.discard}
+        onDiscard={async () => {
+          setSheet(null);
+          if (editing) return leave('/mine');
+          discarded.current = true;
+          await wizardDraft.clear(draftId);
+          leave('/');
+        }}
+      />
 
       {userId ? (
         <PhotoBlurEditor
@@ -540,81 +644,24 @@ export function LeggUtWizard() {
           onSaved={(url) => {
             edit({ photos: s.photos.map((p) => (p === blurFor ? url : p)) });
             setBlurFor(null);
-            toast.success(nb.blur.saved, { icon: 'check', bottom: 130 });
+            toast.success(t.blurSaved, { icon: 'check', bottom: TOAST_BOTTOM });
           }}
         />
       ) : null}
-
-      <Sheet visible={closeOpen} onClose={() => setCloseOpen(false)} hideClose>
-        <View style={styles.closeHead}>
-          <Text style={[text.h2, styles.centerTx]}>{editing ? t.close.editTitle : t.close.title}</Text>
-          <Text style={[text.body, styles.closeBody]}>{editing ? t.close.editBody : t.close.body}</Text>
-        </View>
-        <View style={styles.closeBtns}>
-          {editing ? (
-            <>
-              <Button label={t.close.keep} variant="ink" onPress={() => setCloseOpen(false)} />
-              <Button
-                label={t.close.discardEdit}
-                variant="dangerGhost"
-                onPress={() => {
-                  setCloseOpen(false);
-                  leave('/mine');
-                }}
-              />
-            </>
-          ) : (
-            <>
-              <Button
-                label={t.close.saveClose}
-                variant="ink"
-                onPress={async () => {
-                  if (draftHasContent({ state: s })) await wizardDraft.save(s, step, draftId);
-                  setCloseOpen(false);
-                  leave('/');
-                }}
-              />
-              <Button label={t.close.keep} variant="fill" onPress={() => setCloseOpen(false)} />
-              <Button
-                label={t.close.discard}
-                variant="dangerGhost"
-                onPress={async () => {
-                  discarded.current = true;
-                  await wizardDraft.clear(draftId);
-                  setCloseOpen(false);
-                  leave('/');
-                }}
-              />
-            </>
-          )}
-        </View>
-      </Sheet>
+      {busy ? <BusyOverlay label={editing ? t.saving : t.publishing} /> : null}
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
-  pressed: { opacity: 0.6 },
-  centerTx: { textAlign: 'center' },
-  // `.lu-head` – page grey, X · cheer · Lagre, then the six segments
-  head: { backgroundColor: colors.bg, paddingBottom: 10 },
-  top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 12 },
-  cheer: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  save: { minWidth: 44, minHeight: 44, paddingHorizontal: 10, alignItems: 'center', justifyContent: 'center' },
-  saveGap: { width: 44 },
-  seg: { flexDirection: 'row', gap: 5, marginTop: 6, marginHorizontal: screenPadding },
-  segTrack: { flex: 1, height: 5, borderRadius: 3, backgroundColor: colors.fill2, overflow: 'hidden' },
-  segFill: { flex: 1, borderRadius: 3, backgroundColor: colors.ink },
-  body: { paddingHorizontal: screenPadding },
-  pvWrap: { backgroundColor: colors.bg, marginHorizontal: -screenPadding, paddingHorizontal: screenPadding },
-  foot: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  backb: { width: 56, height: 56, borderRadius: 28, backgroundColor: colors.white, borderWidth: 1, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' },
-  backPressed: { transform: [{ scale: 0.92 }] },
-  aiCard: { marginTop: 14, padding: 16, borderRadius: 20, backgroundColor: colors.white, gap: 12 },
+  scroll: { flexGrow: 1 },
+  // `.wz-b` – padding 4 20 0
+  body: { paddingHorizontal: screenPadding, paddingTop: 4 },
+  loading: { gap: 14, marginTop: 20 },
+  extras: { gap: 4 },
+  addBtns: { gap: 8 },
+  aiCard: { marginTop: 20, padding: 16, borderRadius: 20, backgroundColor: colors.white, gap: 12 },
   aiRow: { flexDirection: 'row', gap: 12, alignItems: 'flex-start' },
   aiIc: { width: 40, height: 40, borderRadius: 12, backgroundColor: colors.limeT, alignItems: 'center', justifyContent: 'center' },
-  closeHead: { alignItems: 'center', paddingTop: 8, paddingHorizontal: 8 },
-  closeBody: { marginTop: 8, textAlign: 'center', color: colors.mute },
-  closeBtns: { gap: 8, marginTop: 24 },
 });

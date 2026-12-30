@@ -440,3 +440,7 @@ What the final boards dropped from these tabs, and where it went. Nothing was de
 | 🟡 | Meldinger row menu: Demp varsler, Minn meg på, Sammenlign tilbud, Slett samtalen | The final row sheet (Ny-Meldinger-Valg) has four quick actions + report/block; these four are one step in, under «Flere valg». |
 | 🟡 | Meldinger «Forlat gruppen» (group chats) | Shown in the design's row sheet, but there is no «leave an event chat» call yet (you leave by answering «Kan ikke» on the arrangement). Hidden until the backend has it. |
 | 🟠 | Feriemodus end date | Needs **migration 0125** (`profiles.paused_until` + a 10-minute pg_cron job that lifts ended pauses). Until it is applied, saving a pause with an end date fails on the live backend; «Til jeg slår av» still works. |
+| 🟡 | Legg ut: «Etter hvert snøfall» in «Gjentakende» | Drawn in the final oppdrag wizard, but recurring oppdrag only know weekly / every other week / monthly. Needs a backend frequency first. |
+| 🟡 | Legg ut: km slider and private price estimate for «Ønsker tilbud» | Not on the final 2027 wizard; the distance comes from the profile default. Older oppdrag keep their saved values. |
+| 🟠 | Legg ut: reach number and faces on Se over / Publisert | Needs **migration 0165** (`post_reach`). Until it is applied the line reads «Naboer i nærheten får beskjed» without a number. |
+| 🟠 | «Tilbyr hjelp»: editing with a 10–19 character description | Needs **migration 0166** (`update_offer` 10 characters). Until it is applied, saving such an edit is refused with «minst 20 tegn». |

@@ -21,6 +21,7 @@ import main from './nbXMain';
 import xa from './nbXAvtale';
 import xProfil from './nbXProfil';
 import xUtforsk from './nbXUtforsk';
+import xLeggUt from './nbXLeggUt';
 
 const nb = {
   app: {
@@ -1526,9 +1527,8 @@ const nb = {
     thanked: (name: string) => `Takken er sendt til ${name}`,
   },
   wizard: {
-    // the rest of the oppdrag wizard's text is in nb27LeggUt.ts (lu27.wiz)
+    // the rest of the Legg ut wizards' text is in nbXLeggUt.ts (xLeggUt.wz)
     copied: 'Alt er fylt ut – velg en ny dato.',
-    photoFailed: 'Kunne ikke legge til bildet. Prøv igjen.',
     s1: {
       aiTitle: 'Skriv oppdraget fra bildet',
       aiSub: 'Vi foreslår kategori, tittel og beskrivelse ut fra bildet. Du ser over og endrer før du legger ut.',
@@ -1536,9 +1536,6 @@ const nb = {
       aiWorking: 'Ser på bildet …',
       aiDone: 'Forslaget er fylt inn. Se over og endre det du vil.',
       aiPrivacy: 'Bildet sendes til Claude (Anthropic) for å lage forslaget. Det lagres ikke der.',
-    },
-    s5: {
-      urgentTaken: (title: string) => `Du har allerede et hasteoppdrag ute: «${title}». Du kan ha ett om gangen.`,
     },
   },
   preview: {
@@ -3700,6 +3697,8 @@ const nb = {
   xProfil,
   // Final 2027 Hjem og utforsk: Alle oppdrag, Kart, Varsler, Forslag til deg, Enkel visning (group G5)
   xUtforsk,
+  // Final 2027 Legg ut: «Hva vil du legge ut?», both wizards and Publisert (group G10)
+  xLeggUt,
 } as const;
 
 export default nb;
