@@ -207,3 +207,14 @@ test('Trygg tur with no saved contacts offers «Legg til trygg kontakt»', async
   await fireEvent.press(await screen.findByText('Legg til trygg kontakt'));
   expect(router.push).toHaveBeenCalledWith('/trygge-kontakter');
 });
+
+test('the person row may wrap, so on a narrow screen the buttons go under the name instead of cutting it', async () => {
+  await renderWithProviders(<JobbdagScreen proposalId={ID} />);
+  const row = await screen.findByTestId('jd-who');
+  const flat = (s: unknown) => Object.assign({}, ...[s].flat(Infinity).filter(Boolean));
+  expect(flat(row.props.style)).toMatchObject({ flexWrap: 'wrap' });
+  // the name block (first child) keeps a real width before anything shrinks it
+  const nameBlock = row.children[0] as unknown as { props: { style: unknown } };
+  const style = typeof nameBlock.props.style === 'function' ? (nameBlock.props.style as (s: object) => unknown)({ pressed: false }) : nameBlock.props.style;
+  expect(flat(style).flexBasis).toBeGreaterThanOrEqual(150);
+});

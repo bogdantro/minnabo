@@ -649,6 +649,9 @@ function JobbdagSkeleton() {
   );
 }
 
+// Avatar 48 + gap + room for «Oppdragsgiver · Follebu»: on a 390 or 360 pt screen the buttons still fit beside it.
+const WHO_MIN = 150;
+
 const styles = StyleSheet.create({
   wrap: { flex: 1, backgroundColor: colors.white },
   flex: { flex: 1, minWidth: 0 },
@@ -682,8 +685,11 @@ const styles = StyleSheet.create({
   dotNow: { backgroundColor: colors.white },
   warn: { marginTop: 14, marginHorizontal: screenPadding, borderRadius: radius.note, backgroundColor: colors.warnT, padding: 16, gap: 10 },
   // `.jd-who`: gap 12, margin 16 20 0
-  who: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 16, marginHorizontal: screenPadding },
-  whoMain: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 12 },
+  // wraps so a narrow screen or large text puts the call and Chat buttons under the name, instead of
+  // cutting the name to «And…» and breaking «Oppdragsgiver» mid-word (300 pt check, stress round 4)
+  who: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 12, marginTop: 16, marginHorizontal: screenPadding },
+  // the name block takes the row; at least WHO_MIN wide before the buttons have to go to the next line
+  whoMain: { flexGrow: 1, flexShrink: 1, flexBasis: WHO_MIN, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 12 },
   // `.jd-qr`: gap 8, padding 12 20 0
   qr: { gap: 8, paddingTop: 12, paddingHorizontal: screenPadding },
   wx: { marginTop: 16, marginHorizontal: screenPadding },
