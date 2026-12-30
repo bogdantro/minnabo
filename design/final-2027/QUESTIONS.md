@@ -372,3 +372,44 @@ The build run adds one numbered entry per open question here (question · what w
 318. Foresatt ⋯ sheet title is 18 px on the board · Kit menu sheet title size kept · `GuardianScreen.tsx`
 319. Photo sheet · «Ta bilde», «Velg fra bilder» (change log) plus a red «Fjern bildet» when a photo is set, so a photo can be removed · `src/screens/youth/YouthPhoto.tsx`
 320. Mine tilbud «Tilbud sendt» lists only tilbud on oppdrag · On the youth's own «Tilbyr hjelp» the tilbud is given from the chat (rule 1), so those are not counted · `src/screens/youth/YouthOffers.tsx`
+
+## Step 6 fixer A (plurals, field names, no results, language lists)
+
+321. **No results in pickers inside a form** · The change log says «Ingen treff på «{søk}»» everywhere, but the boards for the
+   Legg ut category picker (Ny-LeggUt, Ny-LeggUtTilbyr and their variants: «Fant ikke «{q}»» + «Velg «Litt av hvert» …»)
+   and the Oppsett kommune picker (Ny-Oppsett: «Fant ingen «{q}». Prøv et annet navn.») still show their own line. ·
+   Chose: the `.dc.html` wins (CLAUDE.md), so those two pickers keep the board copy; every search screen and list search
+   uses «Ingen treff på «{søk}»». · `src/i18n/nbXLeggUt.ts` `notFound`, `src/i18n/nbXStart.ts` `komNone`.
+322. **Fields with no visible label, and names the boards make longer** · Search fields, chat inputs and a few add-rows
+   (Arrangement «Legg til en oppgave», Jobbdag «Ny oppgave») have only a placeholder; the boards give each its own aria
+   name («Søk i meldinger», «Melding», «Ny oppgave»). Bekreft jobben's «Avtalt sum» and Gi tilbud's price use the boards'
+   «Avtalt sum i kroner» / «Pris i kroner», and Gi vurdering's «Kommentar · valgfritt» uses «Kommentar» like the board. ·
+   Chose: keep the board's name for those; every field with a visible label (`Field`, `text.label` lines) is named
+   exactly by it, so the report sheet's textarea is now «Fortell mer (valgfritt)» (the board's aria said «Fortell mer»,
+   the change-log rule wins there because the label is one text, like «Kort grunn (valgfritt)»). ·
+   `src/components/ui/Field.tsx`, `src/components/listing/Detail27.tsx`, `src/screens/CompletionScreen.tsx`,
+   `src/components/GiTilbudSheet.tsx`, `src/screens/ReviewScreen.tsx`.
+
+## Step 6 fixer B (headers, section headings, confirms, labels, card lists)
+
+323. **Which headings are «level 2»?** The change-log row names a few examples; the design marks every section, card title,
+   success title and sheet title as `<h2>`. · Chosen: every design `h2` is a level-2 heading in the app (`HEADING_2` =
+   `accessibilityRole="header"` + `aria-level` 2), including sheet titles (`Sheet` component) and the big hero titles that the
+   one-header row calls «secondary headings» (Avtale, Jobbdag, Tilbud «ca. 450 kr», Fullføring, Vurdering). The screen title
+   stays the only level-1 header. Native iOS/Android have no heading levels, so there they are read as plain headers; the
+   level only shows on the web build. · Where: `src/lib/a11yLevel.ts`, `src/components/ui/SectionHeader.tsx`,
+   `src/components/ui/Sheet.tsx` and the files listed in DESIGN_CHANGES_LOG.md › Section headings.
+324. **Tests that check «exactly one header».** They now count only level-1 headers. · Chosen: a shared helper
+   `levelOneHeaders()` in `tests/testUtils.tsx` (leaves out `aria-level` 2), used by every one-header test. · Where:
+   `tests/testUtils.tsx`, `tests/screens/*.test.tsx`.
+325. **Section labels and cards with a list inside.** Audited every uppercase label and every design `:last-child` rule against
+   the app; all already matched, so no code change. · Chosen: tick the two rows with the files checked. · Where:
+   DESIGN_CHANGES_LOG.md › Section labels, Cards with a list inside.
+
+## Step 6 fixer C (Vipps identity, casing, one source, logos)
+
+326. **Lagrede søk sample lines keep capitals after «·»** («Trenger hjelp · Nabokommuner · Nyeste først») while the copy rule says «Lillehammer · bare min kommune». · Chosen: the change-log rule. Our own filter words (Nabokommuner, Innen N km, Kun verifiserte, Nyeste først, Lavest pris, Nærmest) are lower case when they follow «·»; category and kommune names stay as they are. · `src/screens/SavedScreen.tsx` (`filtersOf`)
+327. **Design words with a capital after «·»** («Nordre Ål · Vis profilen», «09:14 · Lest», «16 år · Ungdomskonto», «112 · Politi», «Lokal helt · Bakeri»). · Chosen: kept as the design writes them (the `.dc.html` wins). Only app-made words (dates, prices, states, filters) are lower-cased with `midLine`. · `src/lib/midLine.ts`
+328. **Business «Verifisert»** («Verifisert bedrift · Hage», «Verifisert · Bygg og rehab») is not a Vipps identity label. · Chosen: kept, as in the design; only person labels read «Bekreftet med Vipps». · `src/i18n/nbXProfil.ts`, `src/i18n/nbXFelles.ts`
+329. **«Tilbyr hjelp» page job count** read the offer's own `completedJobs` field before the owner's profile. · Chosen: the job count on the offer page comes only from the owner's profile record (`completedTasks`), like Profil, Hjem, Lagrede and the chat header; the stored `service_offer_details.completed_jobs` column is kept in the data layer but no longer shown. · `src/screens/OfferDetailScreen.tsx`
+330. **Logo row «Real logo files already in the repos» covers the app and the website.** · Chosen: the app part is checked and noted; the row stays ☐ because the website half (`templates/partials/store_buttons.html`, `static/img/stores/`) lives in the separate `minnaboweb` repo, like the other website rows (QUESTIONS #2). · `design/final-2027/DESIGN_CHANGES_LOG.md` (logos, round 14)
