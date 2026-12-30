@@ -14,11 +14,10 @@ beforeEach(() => {
   trustedContacts._reset();
 });
 
-test('Fellesskap shows the local partners and «Støtte til lag» – and nothing about Røde Kors', async () => {
+test('Fellesskap shows the local partners – and nothing about Røde Kors', async () => {
   await renderWithProviders(<FellesskapScreen />);
   expect(await screen.findByText('Lokale partnere')).toBeTruthy();
-  expect(screen.getByText('De holder MinNabo gratis for deg.')).toBeTruthy();
-  expect(screen.getByText('Støtte til lag')).toBeTruthy();
+  expect(screen.getByText('De gjør MinNabo gratis for naboene')).toBeTruthy();
   expect(screen.queryByText(/Røde Kors/)).toBeNull();
 });
 

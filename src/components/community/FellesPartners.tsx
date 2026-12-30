@@ -258,7 +258,7 @@ export function FellesPartners({
         showsHorizontalScrollIndicator={false}
         snapToInterval={MAIN_STEP}
         decelerationRate="fast"
-        contentContainerStyle={styles.rail}
+        contentContainerStyle={[styles.rail, styles.railMain]}
         onScroll={onRail}
         scrollEventThrottle={64}
       >
@@ -363,6 +363,8 @@ const styles = StyleSheet.create({
   tierText: { fontFamily: fonts.bodyBold, fontSize: 12.5, letterSpacing: 0.12 },
   tierSide: { flexShrink: 1, fontFamily: fonts.bodyMedium, fontSize: 12.5, color: colors.mute },
   rail: { gap: 12, paddingHorizontal: screenPadding, paddingTop: 2, paddingBottom: 6, alignItems: 'stretch' },
+  // each hovedpartner card keeps its own height: one without text or offer would otherwise end in a white gap
+  railMain: { alignItems: 'flex-start' },
   main: { width: MAIN_CARD, borderRadius: radius.card, backgroundColor: colors.surface, overflow: 'hidden', borderWidth: 1, borderColor: colors.ringCard },
   mainPhoto: { height: 164, backgroundColor: colors.sand },
   mainBadge: { position: 'absolute', left: 12, top: 12 },

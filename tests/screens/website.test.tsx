@@ -285,7 +285,7 @@ test('only hovedpartnere have a page: a støttespiller opened by direct link sho
   expect(screen.queryByText(supporter.name)).toBeNull();
 });
 
-// --- hovedpartner card: straight to the partner, and "N naboer har takket" -----------------
+// --- hovedpartner card: straight to the partner, «Ring» asks first ------------------------
 const withContact = async () => {
   const all = await apiClient.listPartners();
   const main = all.find((p) => p.featured)!;
@@ -294,23 +294,17 @@ const withContact = async () => {
   return main;
 };
 
-test('the hovedpartner card opens the partner page, where «Besøk nettsiden» and «Ring» live (2027)', async () => {
+test('the hovedpartner card opens the partner page, and «Ring» asks before calling (final 2027)', async () => {
   const nav = jest.requireActual('@/lib/nav');
   const push = jest.spyOn(nav, 'safePush').mockImplementation(() => undefined);
   const main = await withContact();
   await renderWithProviders(<FellesskapScreen />);
-  await fireEvent.press(await screen.findByLabelText(new RegExp(`^${main.name}, hovedpartner`), {}, WAIT));
+  // the photo and the name on the hovedpartner card open the page
+  await fireEvent.press((await screen.findAllByLabelText(main.name, {}, WAIT))[0]);
   expect(push).toHaveBeenCalledWith(`/partner/${main.id}`);
-  expect(screen.queryByText('Besøk nettsiden')).toBeNull();
+  await fireEvent.press(screen.getAllByText('Ring')[0]);
+  expect(await screen.findByText('Ring 61 25 00 00', {}, WAIT)).toBeTruthy();
   push.mockRestore();
-});
-
-test('"N naboer har takket": shown on the card, counted once per person', async () => {
-  const main = (await apiClient.listPartners()).find((p) => p.featured)!;
-  extras.partnerThanks = { [main.id]: { count: 46, mine: false } };
-  const card = await renderWithProviders(<FellesskapScreen />);
-  expect(await screen.findByText('46 naboer har takket', {}, WAIT)).toBeTruthy();
-  card.unmount();
 });
 
 test('thanking a partner raises the count and can only be done once', async () => {

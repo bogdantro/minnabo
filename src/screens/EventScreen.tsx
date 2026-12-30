@@ -155,7 +155,7 @@ function EventBody({ post, onBack }: { post: NoticeboardPost; onBack: () => void
   const chatOpen = !me.isYouth && (mine || inEventChat(answer)) && (!post.eventAt || Date.parse(post.eventAt) > now - EVENT_CHAT_OPEN_AFTER);
   const showBar = !mine && !over;
   // the toast sits above the bar, which grows with «Hvor mange kommer dere?»
-  useToastOffset(showBar ? (answer === 'GOING' ? 200 : 150) : null);
+  useToastOffset(showBar ? (answer === 'GOING' ? 230 : 160) : null);
 
   const pick = (next: Answer) => {
     if (next === answer) return;
