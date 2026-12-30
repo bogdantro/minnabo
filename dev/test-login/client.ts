@@ -168,7 +168,7 @@ const lopp = noticeboardStore.create({
   eventType: 'LOPPEMARKED',
   eventAt: hours(4 * 24 + 3),
 });
-Object.assign(lopp, { authorProfileId: 'u-emma', imageUrl: 'https://images.unsplash.com/photo-1532635241-17e820acc59f?w=900', imageUrls: ['https://images.unsplash.com/photo-1532635241-17e820acc59f?w=900'] });
+Object.assign(lopp, { id: 'n-loppis', authorProfileId: 'u-emma', imageUrl: 'https://images.unsplash.com/photo-1532635241-17e820acc59f?w=900', imageUrls: ['https://images.unsplash.com/photo-1532635241-17e820acc59f?w=900'] });
 extras.rsvp[lopp.id] = { 'u-martin': 'GOING', 'u-andreas': 'GOING', 'u-jonas': 'MAYBE', [TEST_USER_ID]: 'GOING' };
 extras.eventMessages = [
   { id: 'em-1', noticeId: lopp.id, authorProfileId: 'u-emma', body: 'Hei alle! Jeg har med to bord ekstra hvis noen trenger.', createdAt: hours(-20) },

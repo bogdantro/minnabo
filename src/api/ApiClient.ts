@@ -88,6 +88,8 @@ export type NotificationPrefs = {
   quiet: { on: boolean; from: string; to: string };
   /** «Én oppsummering om dagen» (0110): one push a day instead of one per new oppdrag */
   matchDaily?: boolean;
+  /** MinNabo › ⋯ › «Demp nyheter og tips» (0160): false = no varsel for MinNabo's news and polls; account messages still come */
+  minnaboNews?: boolean;
 };
 
 export const DEFAULT_NOTIFICATION_PREFS: NotificationPrefs = {
@@ -113,6 +115,7 @@ export function withDefaultPrefs(p: Partial<NotificationPrefs> | null | undefine
     email: { ...d.email, ...(p?.email ?? {}) },
     quiet: { ...d.quiet, ...(p?.quiet ?? {}) },
     matchDaily: p?.matchDaily ?? false,
+    minnaboNews: p?.minnaboNews ?? true,
   };
 }
 

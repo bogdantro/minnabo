@@ -2263,4 +2263,31 @@ begin
   perform as_admin();
 end $$;
 
+-- 0160: «Demp nyheter og tips» – no varsel for MinNabo's news and polls, plain messages still notify
+do $$
+declare
+  o uuid := '00000000-0000-4000-8000-0000000000a1'; h uuid := '00000000-0000-4000-8000-0000000000a2';
+  v uuid;
+begin
+  perform as_admin();
+  update profiles set deleted_at = null where id in (o, h);
+  insert into profile_settings (profile_id, notification_prefs) values (o, '{"minnaboNews": false}')
+    on conflict (profile_id) do update set notification_prefs = profile_settings.notification_prefs || '{"minnaboNews": false}';
+  insert into profile_settings (profile_id, notification_prefs) values (h, '{}') on conflict (profile_id) do nothing;
+  update profile_settings set notification_prefs = notification_prefs - 'minnaboNews' where profile_id = h;
+
+  v := minnabo_send_broadcast('NEWS', 'Nytt 0160', 'Dempet nyhet', null, '{}'::jsonb, 'Test');
+  assert exists (select 1 from minnabo_messages where broadcast_id = v and profile_id = o), '0160a: a muted person still gets the news in the thread';
+  assert not exists (select 1 from notifications where profile_id = o and title = 'Nytt 0160'), '0160b: but no varsel';
+  assert exists (select 1 from notifications where profile_id = h and title = 'Nytt 0160'), '0160c: someone who did not mute gets the varsel';
+
+  v := minnabo_send_broadcast('POLL', null, 'Dempet spørsmål 0160', array['Ja', 'Nei'], '{}'::jsonb, 'Test');
+  assert not exists (select 1 from notifications n where n.profile_id = o and n.body = 'Dempet spørsmål 0160'), '0160d: polls are quiet too';
+
+  v := minnabo_send_broadcast('MESSAGE', null, 'Viktig beskjed 0160', null, '{}'::jsonb, 'Test');
+  assert exists (select 1 from notifications n where n.profile_id = o and n.body = 'Viktig beskjed 0160'), '0160e: a plain message always notifies';
+
+  update profile_settings set notification_prefs = notification_prefs - 'minnaboNews' where profile_id = o;
+end $$;
+
 \echo ALL CHECKS PASSED
