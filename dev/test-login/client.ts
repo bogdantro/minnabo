@@ -82,6 +82,15 @@ extras.questions = [
   { id: 'q1', listingId: 'l-tilbyr-gressklipping', authorId: 'u-emma', body: 'Hvor stor er plenen omtrent?', answer: 'Rundt 300 m². Klipperen står i garasjen.', answeredAt: hours(-3), createdAt: hours(-5) },
   { id: 'q2', listingId: 'l-tilbyr-gressklipping', authorId: 'u-martin', body: 'Må gresset samles opp?', createdAt: hours(-1) },
 ];
+// The job count now comes only from the helper's profile (change log › one source). The seed kept the demo helpers'
+// counts on their offers, so lift them onto the profiles; otherwise the preview shows «12 vurderinger · 0 jobber».
+for (const l of repositories.listings.list({ type: 'SERVICE_OFFER' })) {
+  const jobs = l.offer?.completedJobs ?? 0;
+  if (!jobs || (l.owner.completedTasks ?? 0) >= jobs) continue;
+  repositories.listings.replace({ ...l, owner: { ...l.owner, completedTasks: jobs } });
+  const profile = profileRepository.getProfile(l.owner.id);
+  if (profile && (profile.completedTasks ?? 0) < jobs) Object.assign(profile, { completedTasks: jobs });
+}
 const moving = repositories.listings.get('l-flytting');
 if (moving) moving.helpersNeeded = 2;
 extras.slots['l-flytting'] = { needed: 2, taken: 1 };
