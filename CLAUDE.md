@@ -8,13 +8,16 @@ Keep the existing data layer, API calls, auth plumbing and navigation structure 
 This is a visual + interaction redesign, plus two product changes (see "Product rules").
 
 ## Source of truth (read before touching any screen)
-- `design/screens/<Screen>.dc.html` – one file per screen. It is HTML/CSS + a small JS class.
-  - Layout, copy and exact values are in the markup (`style="…"`) and in `design/screens/mn.css`.
-  - Behaviour is in the `<script type="text/x-dc">` block: `state`, handlers and `renderVals()`
-    show every interaction, validation rule, animation trigger and state the screen has.
+- `design/final-2027/` is the **only** design source (final 2027 design, 107 boards). Start with its `README.md`.
+  Older folders (`design/screens/`, `design/screenshots/`, `design/2027/screens/`, `design/2027/screenshots/`) are superseded – don't use them.
+  - `SCREENS.md` – every board and state → route/file. `DESIGN_SYSTEM.md` – tokens and components.
+  - `DESIGN_CHANGES_LOG.md` – every rule/flow/state/count/copy change (☐/☑).
+  - `source/<board>.html` – markup + inline styles = exact values and copy; the `<script>` = state, handlers, validation,
+    states. `source/built/<board>.dc.html` = every rendered board incl. variants. Shared styles: `source/mnx.css`, `source/mnx-icons.css`.
   - `{{name}}` holes are values computed in `renderVals()`. `<sc-if>` = conditional, `<sc-for>` = list.
   - `setTimeout` "loading" in prototypes = a real async call in the app.
-- `design/screenshots/` – PNG of each screen (if present). Compare side by side.
+- `design/final-2027/screens/<board>.png` (390×844 @2×) and `.full.jpg` (whole screen) – compare side by side.
+- Official logos and buttons: `design/final-2027/assets/official/README.md` – never redraw a logo.
 - `src/theme/theme.ts` – all tokens. **Never hard-code a colour, size, radius, font or shadow in a screen.**
 - `docs/COMPONENTS.md` – CSS class → RN component spec. Build/modify components in `src/components/ui/`.
 - `docs/SCREENS.md` – per-screen checklist of what must work. Tick items as they are done.
