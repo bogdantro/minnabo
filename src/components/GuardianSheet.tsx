@@ -3,30 +3,50 @@ import { serverMessage } from '@/lib/errors';
 import { StyleSheet, Text, View } from 'react-native';
 import nb from '@/i18n/nb';
 import { useGuardianActions, useGuardianLinks } from '@/api/queries';
+import { safePush } from '@/lib/nav';
 import { toast } from '@/lib/toast';
 import { colors, fonts, radius, text } from '@/theme/theme';
-import { Button, Field, Icon, Input, Note, Sheet, Spinner, TextLink } from '@/components/ui';
+import { Avatar, Button, ConfirmSheet, Field, Input, Note, Sheet, Spinner } from '@/components/ui';
 
-const errorText = (e: unknown) => (serverMessage(e, nb.toast.genericError));
+const errorText = (e: unknown) => serverMessage(e, nb.toast.genericError);
+const firstName = (name: string) => name.split(' ')[0] || name;
+const initialsOf = (name: string) =>
+  name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0]?.toUpperCase())
+    .join('');
 
 /**
  * Foresatt ↔ ungdomskonto. A youth account makes a code and gives it to a
  * parent; the parent types it in here. The parent is then told when the youth
  * gets an avtale (who with and when) – nothing else is shared. The backend
  * decides who is a youth account (0038) and sends the messages (0053).
+ * «Fjern kobling» always asks first (change log › destructive actions).
  */
 export function GuardianSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
   const { data, isLoading } = useGuardianLinks(visible);
   const { createCode, link, unlink } = useGuardianActions();
   const [code, setCode] = useState('');
+  const [confirm, setConfirm] = useState<{ id: string; name: string } | null>(null);
   const t = nb.guardian;
+  const g = nb.xTrygg.gd;
   const youth = !!data?.youth;
 
-  const remove = (id: string) =>
-    unlink.mutate(id, {
-      onSuccess: () => toast.info(t.removed, { icon: 'x' }),
-      onError: (e) => toast.error(errorText(e)),
+  const remove = () => {
+    if (!confirm) return;
+    unlink.mutate(confirm.id, {
+      onSuccess: () => {
+        setConfirm(null);
+        toast.success(t.removed, { icon: 'check' });
+      },
+      onError: (e) => {
+        setConfirm(null);
+        toast.error(errorText(e));
+      },
     });
+  };
 
   const connect = () => {
     const c = code.replace(/\s/g, '').toUpperCase();
@@ -41,86 +61,126 @@ export function GuardianSheet({ visible, onClose }: { visible: boolean; onClose:
   };
 
   return (
-    <Sheet visible={visible} onClose={onClose} title={t.title} titleSize="h2" subtitle={youth ? t.subYouth : t.subAdult} scroll>
-      {isLoading || !data ? (
-        <View style={styles.loading}>
-          <Spinner size={22} color={colors.cyanDeep} />
-        </View>
-      ) : youth ? (
-        <View style={styles.gap14}>
-          {data.guardians.map((g) => (
-            <Row key={g.id} name={g.name} sub={t.guardianSub} onRemove={() => remove(g.id)} />
-          ))}
-          {data.code ? (
-            <View style={styles.codeBox} accessible accessibilityLabel={t.codeA11y(data.code.code.split('').join(' '))}>
-              <Text style={[text.meta, { color: colors.cyanDeep }]}>{t.codeLabel}</Text>
-              <Text style={styles.code}>{`${data.code.code.slice(0, 3)} ${data.code.code.slice(3)}`}</Text>
-              <Text style={[text.meta, styles.center]}>{t.codeHelp}</Text>
-            </View>
-          ) : null}
-          <Button
-            label={data.code ? t.newCode : t.makeCode}
-            icon="key"
-            variant={data.code ? 'ghost' : 'ink'}
-            loading={createCode.isPending}
-            onPress={() => createCode.mutate(undefined, { onError: (e) => toast.error(errorText(e)) })}
-          />
-          <Note icon="shield">{t.noteYouth}</Note>
-        </View>
-      ) : (
-        <View style={styles.gap14}>
-          {data.youths.map((y) => (
-            <Row key={y.id} name={y.name} sub={y.age ? t.youthSub(y.age) : t.youthSubNoAge} onRemove={() => remove(y.id)} />
-          ))}
-          <Field label={t.enterCode} help={t.enterCodeHelp}>
-            <Input
-              value={code}
-              onChangeText={(v) => setCode(v.toUpperCase().replace(/[^A-Z0-9 ]/g, '').slice(0, 7))}
-              placeholder="ABC 234"
-              autoCapitalize="characters"
-              autoCorrect={false}
-              accessibilityLabel={t.enterCode}
-              style={styles.codeInput}
+    <>
+      <Sheet visible={visible && !confirm} onClose={onClose} title={t.title} scroll>
+        {isLoading || !data ? (
+          <View style={styles.loading}>
+            <Spinner size={22} color={colors.ink} />
+          </View>
+        ) : youth ? (
+          <View style={styles.gap14}>
+            <Text style={text.meta}>{t.subYouth}</Text>
+            {data.guardians.map((p) => (
+              <View key={p.id} style={styles.gap8}>
+                <Person name={p.name} sub={t.guardianSub} />
+                <Button
+                  label={g.unlink}
+                  variant="outline"
+                  accessibilityLabel={g.unlinkA11y(p.name)}
+                  onPress={() => setConfirm(p)}
+                />
+              </View>
+            ))}
+            {data.code ? (
+              <View style={styles.codeBox} accessible accessibilityLabel={t.codeA11y(data.code.code.split('').join(' '))}>
+                <Text style={text.meta}>{t.codeLabel}</Text>
+                <Text style={styles.code}>{`${data.code.code.slice(0, 3)} ${data.code.code.slice(3)}`}</Text>
+                <Text style={[text.meta, styles.center]}>{t.codeHelp}</Text>
+              </View>
+            ) : null}
+            <Button
+              label={data.code ? t.newCode : t.makeCode}
+              icon="key"
+              variant={data.code ? 'outline' : 'ink'}
+              loading={createCode.isPending}
+              onPress={() => createCode.mutate(undefined, { onError: (e) => toast.error(errorText(e)) })}
             />
-          </Field>
-          <Button
-            label={t.connect}
-            icon="check"
-            variant="cyan"
-            disabled={code.replace(/\s/g, '').length < 6}
-            loading={link.isPending}
-            onPress={connect}
-          />
-          <Note icon="shield">{t.noteAdult}</Note>
-        </View>
-      )}
-    </Sheet>
+            <Note icon="shield">{t.noteYouth}</Note>
+          </View>
+        ) : (
+          <View style={styles.gap14}>
+            {data.youths.length ? (
+              data.youths.map((y) => (
+                <View key={y.id}>
+                  <Person name={y.name} sub={y.age ? t.youthSub(y.age) : t.youthSubNoAge} />
+                  <Text style={[text.meta, styles.note]}>{g.youthNote(firstName(y.name))}</Text>
+                  <View style={styles.btns}>
+                    <Button
+                      label={g.seeOverview}
+                      variant="fill"
+                      onPress={() => {
+                        onClose();
+                        safePush('/foresatt');
+                      }}
+                      style={styles.flex}
+                    />
+                    <Button
+                      label={g.unlink}
+                      variant="outline"
+                      accessibilityLabel={g.unlinkA11y(y.name)}
+                      onPress={() => setConfirm(y)}
+                      style={styles.flex}
+                    />
+                  </View>
+                </View>
+              ))
+            ) : (
+              <Text style={text.meta}>{g.notLinked}</Text>
+            )}
+            <Field label={t.enterCode} help={t.enterCodeHelp}>
+              <Input
+                value={code}
+                onChangeText={(v) => setCode(v.toUpperCase().replace(/[^A-Z0-9 ]/g, '').slice(0, 7))}
+                placeholder="ABC 234"
+                autoCapitalize="characters"
+                autoCorrect={false}
+                autoComplete="off"
+                accessibilityLabel={t.enterCode}
+                style={styles.codeInput}
+              />
+            </Field>
+            <Button label={t.connect} variant="ink" disabled={code.replace(/\s/g, '').length < 6} loading={link.isPending} onPress={connect} />
+            <Note icon="shield">{t.noteAdult}</Note>
+          </View>
+        )}
+      </Sheet>
+      <ConfirmSheet
+        visible={!!confirm}
+        onClose={() => setConfirm(null)}
+        title={confirm ? g.removeTitle(firstName(confirm.name)) : ''}
+        body={confirm ? (youth ? g.removeBodyYouth(firstName(confirm.name)) : g.removeBody(firstName(confirm.name))) : ''}
+        confirmLabel={g.remove}
+        loading={unlink.isPending}
+        onConfirm={remove}
+      />
+    </>
   );
 }
 
-function Row({ name, sub, onRemove }: { name: string; sub: string; onRemove: () => void }) {
+/** `.xopt` person row: round initials, name, sub. */
+function Person({ name, sub }: { name: string; sub: string }) {
   return (
-    <View style={styles.row}>
-      <View style={styles.rowIc}>
-        <Icon name="users" size={18} color={colors.cyanDeep} />
-      </View>
+    <View style={styles.person}>
+      <Avatar initials={initialsOf(name)} size={40} seed={name} />
       <View style={styles.flex}>
-        <Text style={text.label}>{name}</Text>
-        <Text style={text.meta}>{sub}</Text>
+        <Text style={text.optTitle}>{name}</Text>
+        <Text style={[text.optSub, styles.mt2]}>{sub}</Text>
       </View>
-      <TextLink label={nb.guardian.remove} onPress={onRemove} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
+  mt2: { marginTop: 2 },
+  gap8: { gap: 8 },
   gap14: { gap: 14 },
   center: { textAlign: 'center' },
-  loading: { height: 120, alignItems: 'center', justifyContent: 'center' },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: radius.m, backgroundColor: colors.surface2 },
-  rowIc: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.cyanTint, alignItems: 'center', justifyContent: 'center' },
-  codeBox: { alignItems: 'center', gap: 6, padding: 18, borderRadius: radius.card, backgroundColor: colors.cyanTint },
+  loading: { minHeight: 120, alignItems: 'center', justifyContent: 'center' },
+  person: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 12 },
+  note: { marginTop: 8, marginBottom: 14 },
+  btns: { flexDirection: 'row', gap: 8 },
+  codeBox: { alignItems: 'center', gap: 6, padding: 18, borderRadius: radius.card, backgroundColor: colors.warm },
   code: { fontFamily: fonts.display, fontSize: 34, lineHeight: 40, letterSpacing: 4, color: colors.ink },
   codeInput: { fontFamily: fonts.display, fontSize: 20, letterSpacing: 2 },
 });

@@ -805,6 +805,12 @@ export const text = {
   pvSee: { fontFamily: fonts.bodyMedium, fontSize: 14.5, lineHeight: 18.85, color: colors.ink }, // .pv-see > div
   pvRetTitle: { fontFamily: fonts.bodySemi, fontSize: 14.5, lineHeight: 17.4, color: colors.ink }, // .pv-ret b
   pvRetBody: { fontFamily: fonts.body, fontSize: 13, lineHeight: 17.55, color: colors.ink2 }, // .pv-ret small
+  inName: { fontFamily: fonts.bodySemi, fontSize: 16.5, lineHeight: 19.8, color: colors.ink }, // .in-me b
+  inVerified: { fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 15, color: colors.ok }, // .in-me small
+  inVersion: { fontFamily: fonts.bodyMedium, fontSize: 12.5, lineHeight: 15, color: colors.mute }, // .in-ver
+  inPreview: { fontFamily: fonts.bodySemi, fontSize: 16, lineHeight: 21.6, color: colors.ink }, // .in-prev p
+  inAaSmall: { fontFamily: fonts.body, fontSize: 13, lineHeight: 16, color: colors.ink }, // .in-ts small A
+  inAaBig: { fontFamily: fonts.body, fontSize: 22, lineHeight: 26, color: colors.ink }, // .in-ts big A
   vfName: { fontFamily: fonts.display, fontSize: 22, lineHeight: 26.4, color: colors.ink }, // .vf-h h2
   vfInitials: { fontFamily: fonts.display, fontSize: 26, lineHeight: 30, color: colors.ink }, // .vf-h .xav
   vfScore: { fontFamily: fonts.display, fontSize: 30, lineHeight: 30, color: colors.ink }, // .vf-rv b.s
@@ -860,6 +866,7 @@ export const radius = {
   // G13 Trygghet + Innstillinger: Trygg tur icon (`.sk-tt .ic` 14), its strip (`.sk-live` 14), tip tiles (`.sk-tip .ic` 10)
   skIcon: 14, skLive: 14, skTip: 10,
   rpShot: 14, // Rapporter «Legg ved skjermbilde» (`.rp-shot`)
+  inMe: 20, inPrev: 14, // Innstillinger: profile card (`.in-me`), text-size preview (`.in-prev`)
   vfCard: 20, vfSee: 16, vfBar: 3, // Verifisering: rating + «Profilen din» cards (`.vf-rv`, `.vf-tr` 20), «Slik ser naboene deg» card 16, progress bar 3
 } as const;
 
@@ -897,6 +904,8 @@ export const sizes = {
   // G13 Trygghet + Innstillinger: Trygg tur icon 44 / time buttons 44 / faces 30, tool badge 22, tip tile 36, live dot 10
   skIcon: 44, skTime: 44, skFace: 30, skBadge: 22, skTip: 36, skDot: 10,
   rpDone: 76, rpDoneIcon: 34, rpShot: 52, // Rapporter: the lime «Rapport sendt» circle and its tick, the screenshot button
+  inAvatar: 52, // Innstillinger profile card face
+  inPreviewSizes: [14, 16, 18.5, 21], // Tekststørrelse preview: Liten / Standard / Stor / Størst
   vfAvatar: 84, vfBadge: 30, vfIcon: 36, vfCheck: 22, vfBar: 6, // Verifisering: hero face, its green badge, check rows, checklist circles, progress bar
 } as const;
 

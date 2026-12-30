@@ -41,6 +41,11 @@ test('foresatt: an adult links with the code from the youth and can remove the l
   await waitFor(() => expect(extras.guardian.youths).toHaveLength(1));
   expect(await screen.findByText('Ola N.')).toBeTruthy();
   expect(screen.getByText('Ungdomskonto · 16 år')).toBeTruthy();
+  // «Fjern kobling» asks first (change log › destructive actions)
+  await fireEvent.press(screen.getByLabelText('Fjern kobling til Ola N.'));
+  expect(await screen.findByText('Fjerne koblingen til Ola?')).toBeTruthy();
+  expect(screen.getByText('Du får ikke lenger beskjed når Ola får en avtale. Ola får vite at koblingen er fjernet.')).toBeTruthy();
+  expect(extras.guardian.youths).toHaveLength(1);
   await fireEvent.press(screen.getByText('Fjern'));
   await waitFor(() => expect(extras.guardian.youths).toHaveLength(0));
 });

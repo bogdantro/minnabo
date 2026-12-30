@@ -1,12 +1,11 @@
-import { useState, type ReactNode } from 'react';
-import { Linking, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
+import { Linking, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useRouter } from 'expo-router';
 import Constants from 'expo-constants';
 import type { NotificationPrefs } from '@/api/ApiClient';
 import { useSeniorMode } from '@/lib/seniorMode';
-import { townLabel } from '@/lib/places';
 import nb from '@/i18n/nb';
-import { useMyListings, useMySettings, useProfile, useUpdateNotificationPrefs, useUpdateProfile } from '@/api/queries';
+import { useGuardianLinks, useMyListings, useMySettings, useProfile, useUpdateNotificationPrefs, useUpdateProfile } from '@/api/queries';
 import { signOut } from '@/auth/session';
 import { apiClient } from '@/api/client';
 import { useFeatureFlags } from '@/config/featureFlags';
@@ -17,27 +16,28 @@ import { useLocationScope, type Reach } from '@/lib/locationScope';
 import { safePush } from '@/lib/nav';
 import { useShakeSetting } from '@/lib/shake';
 import { toast } from '@/lib/toast';
-import { colors, fonts, radius, screenPadding, shadow, text } from '@/theme/theme';
+import { colors, meaningIcons, radius, screenPadding, sizes, text } from '@/theme/theme';
 import { GuardianSheet } from '@/components/GuardianSheet';
 import { LocationSheet } from '@/components/LocationSheet';
-import {
-  Avatar,
-  Button,
-  Dialog,
-  FadeUp,
-  Icon,
-  ListGroup,
-  ListRow,
-  Pill,
-  Screen,
-  Segmented,
-  SubHeader,
-  Toggle,
-  VerifiedIcon,
-} from '@/components/ui';
+import { Avatar, Button, ConfirmSheet, Icon, ListGroup, ListRow, RangeSlider, Screen, Sheet, SubHeader, Toggle } from '@/components/ui';
 
-/** Innstillinger (design/screens/Innstillinger.dc.html). */
+const ENDED = ['PAUSED', 'ARCHIVED', 'REMOVED', 'COMPLETED', 'REVIEWED', 'CANCELLED', 'EXPIRED'];
+const PREVIEW_SIZES = sizes.inPreviewSizes;
+
+/** The phone's text size as one of the four steps (1 = Standard). */
+function stepFor(fontScale: number): number {
+  if (fontScale < 0.95) return 0;
+  if (fontScale < 1.12) return 1;
+  if (fontScale < 1.3) return 2;
+  return 3;
+}
+
+/**
+ * Innstillinger (design/final-2027/source/Ny-Innstillinger.html): the profile card, then flat `.xsetg` groups –
+ * Konto, Varsler, Visning, Mer, Personvern og hjelp – and Logg ut / Logg ut på alle enheter / Slett konto.
+ */
 export function SettingsScreen() {
+  const t = nb.xTrygg.in;
   const router = useRouter();
   const me = useCurrentUser();
   const { data: profile } = useProfile(me.id);
@@ -46,30 +46,32 @@ export function SettingsScreen() {
   const savePrefs = useUpdateNotificationPrefs();
   const update = useUpdateProfile();
   const { data: myListings } = useMyListings('TASK_REQUEST');
-  const { municipality, reach, setKommune, setReach, town } = useLocationScope();
+  const guardians = useGuardianLinks(!!me.id).data;
+  const { municipality, reach, setKommune, setReach } = useLocationScope();
   const flags = useFeatureFlags();
+  const { fontScale } = useWindowDimensions();
 
-  const [locOpen, setLocOpen] = useState(false);
-  const [logout, setLogout] = useState(false);
-  const [logoutAll, setLogoutAll] = useState(false);
-  const [guardian, setGuardian] = useState(false);
-  const [big, setBig] = useState(false);
+  const [sheet, setSheet] = useState<'area' | 'ts' | 'guardian' | 'out' | 'outAll' | null>(null);
+  const [tsPreview, setTsPreview] = useState<number | null>(null);
 
   const version = Constants.expoConfig?.version ?? '';
   const shake = useShakeSetting();
   const [senior, setSenior] = useSeniorMode();
   const paused = !!profile?.paused;
-  const hidden = (myListings ?? []).filter((l) => !['PAUSED', 'ARCHIVED', 'REMOVED', 'COMPLETED', 'REVIEWED', 'CANCELLED', 'EXPIRED'].includes(l.status)).length;
-  const verified = (k: 'PHONE' | 'EMAIL') => !!profile?.verifications.some((v) => v.kind === k && v.verified);
+  const hidden = (myListings ?? []).filter((l) => !ENDED.includes(l.status)).length;
+  const tsStep = stepFor(fontScale);
+  const close = () => setSheet(null);
+  const back = () => (router.canGoBack() ? router.back() : router.replace('/meg'));
 
-  const back = () => (router.canGoBack() ? router.back() : router.replace('/'));
+  const linked = guardians ? (guardians.youth ? guardians.guardians : guardians.youths).map((p) => p.name.split(' ')[0]) : [];
+  const guardianSub = !linked.length ? t.guardianNone : guardians?.youth ? t.guardianYouth(linked.join(', ')) : t.guardianFor(linked.join(', '));
 
   const setChannel = (key: 'push' | 'email', on: boolean) => {
     if (!settings) return;
     const prefs: NotificationPrefs = { ...settings.notificationPrefs, channels: { ...settings.notificationPrefs.channels, [key]: on } };
-    const label = key === 'push' ? nb.innstillinger.push : nb.innstillinger.mail;
+    const label = key === 'push' ? t.push : t.mail;
     savePrefs.mutate(prefs, {
-      onSuccess: () => toast.success(on ? nb.innstillinger.on(label) : nb.innstillinger.off(label), { icon: on ? 'bell' : 'x' }),
+      onSuccess: () => toast.success(on ? t.on(label) : t.off(label), { icon: 'check' }),
       onError: () => toast.error(nb.toast.genericError),
     });
   };
@@ -80,27 +82,34 @@ export function SettingsScreen() {
       {
         onSuccess: () => {
           haptics.light();
-          toast.success(on ? nb.innstillinger.ferieOnToast : nb.innstillinger.ferieOffToast, { icon: on ? 'sun' : 'check' });
+          toast.success(on ? t.ferieOnToast : t.ferieOffToast, { icon: on ? 'umbrella' : 'check' });
         },
         onError: () => toast.error(nb.toast.genericError),
       },
     );
 
+  // Enkel visning is the simple start page itself, so turning it on goes there (change log: switch opens SeniorHome)
+  const setSimple = (on: boolean) => {
+    setSenior(on);
+    toast.success(on ? nb.senior.on : nb.senior.off, { icon: 'check' });
+    if (on) router.replace('/');
+  };
+
   const applyLocation = (k: string, r: Reach, place?: string) => {
-    setLocOpen(false);
+    close();
     setKommune(k, place);
     setReach(r);
-    toast.success(nb.oppdrag.showing(nb.oppdrag.reach[r].name, k), { icon: 'pin' });
+    toast.success(nb.oppdrag.showing(nb.oppdrag.reach[r].name, k), { icon: 'check' });
   };
 
   const doLogout = async () => {
-    setLogout(false);
+    close();
     await signOut();
     router.replace('/velkommen');
   };
   // every phone with this account has to log in with Vipps again, this one included
   const doLogoutAll = async () => {
-    setLogoutAll(false);
+    close();
     try {
       await apiClient.signOutEverywhere();
     } catch {
@@ -111,289 +120,215 @@ export function SettingsScreen() {
     router.replace('/velkommen');
   };
 
+  const preview = tsPreview ?? tsStep;
 
   return (
-    <Screen scroll spacer="none" header={<SubHeader title={nb.innstillinger.title} onBack={back} />}>
-      {/* profile */}
-      <FadeUp style={[styles.px, styles.mt8]}>
-        <Pressable
-          accessibilityRole="link"
-          accessibilityLabel={`${me.displayName}, ${nb.innstillinger.verified}`}
-          onPress={() => safePush('/profil')}
-          style={[styles.card, styles.profile, shadow.card]}
-        >
-          <Avatar initials={me.initials} uri={me.avatarUrl} size={56} me />
-          <View style={styles.flex}>
-            <Text style={styles.pname}>{me.displayName}</Text>
-            <View style={styles.vbadge}>
-              <VerifiedIcon size={16} />
-              <Text style={[text.verified, { color: colors.verified }]}>{nb.innstillinger.verified}</Text>
-            </View>
+    <Screen scroll spacer="none" header={<SubHeader title={t.title} onBack={back} />}>
+      <Pressable
+        accessibilityRole="link"
+        accessibilityLabel={t.meA11y(me.displayName)}
+        onPress={() => safePush('/profil/rediger')}
+        style={({ pressed }) => [styles.me, pressed && styles.pressed]}
+      >
+        <Avatar initials={me.initials} uri={me.avatarUrl} size={sizes.inAvatar} style={styles.face} />
+        <View style={styles.flex}>
+          <Text style={text.inName} numberOfLines={2}>
+            {me.displayName}
+          </Text>
+          <View style={styles.ver}>
+            <Icon name="verified" size={14} color={colors.ok} />
+            <Text style={text.inVerified}>{t.verified}</Text>
           </View>
-          <Icon name="right" size={20} color={colors.faint} />
-        </Pressable>
-      </FadeUp>
+        </View>
+        <Icon name="right" size={16} color={colors.mute} />
+      </Pressable>
 
-      <Sec>{nb.innstillinger.secAccount}</Sec>
-      <Group>
-        <ListRow
-          icon="user"
-          title={me.displayName}
-          subtitle={nb.innstillinger.accountSub(profile?.memberSince ?? '')}
-          chevron
-          onPress={() => safePush('/profil/rediger')}
-        />
-        <ListRow
-          icon="phone"
-          title={nb.innstillinger.phone}
-          subtitle={account?.phoneMasked ?? nb.innstillinger.notSet}
-          right={verified('PHONE') && account?.phoneMasked ? <Pill label={nb.innstillinger.confirmed} tone="ok" icon="check" size="sm" /> : undefined}
-          onPress={() => safePush('/verifisering')}
-        />
-        <ListRow
-          icon="mail"
-          title={nb.innstillinger.email}
-          subtitle={settings?.email ?? nb.innstillinger.notSet}
-          right={verified('EMAIL') && settings?.email ? <Pill label={nb.innstillinger.confirmed} tone="ok" icon="check" size="sm" /> : undefined}
-          onPress={() => safePush('/verifisering')}
-        />
-      </Group>
+      <Head>{t.account}</Head>
+      <ListGroup tone="flat" style={styles.group}>
+        <ListRow tile icon="phone" title={t.phone} subtitle={t.fromVipps} value={account?.phoneMasked ?? t.notSet} />
+        <ListRow tile icon="mail" title={t.email} subtitle={settings?.email ?? t.notSet} />
+        <ListRow tile icon="mappin" title={t.area} subtitle={t.areaSub} value={municipality ?? t.pickArea} onPress={() => setSheet('area')} />
+      </ListGroup>
 
-      <Sec>{nb.innstillinger.secPlace}</Sec>
-      <Group>
+      <Head>{t.notifs}</Head>
+      <ListGroup tone="flat" style={styles.group}>
         <ListRow
-          icon="pin"
-          iconBg={colors.limeTint}
-          iconColor={colors.limeDeep}
-          title={municipality ? townLabel(town, municipality) : nb.innstillinger.pickKommune}
-          subtitle={nb.oppdrag.reach[reach].name}
-          right={<Text style={text.meta}>{nb.innstillinger.change}</Text>}
-          chevron
-          onPress={() => setLocOpen(true)}
-        />
-      </Group>
-
-      <Sec>{nb.innstillinger.secNotif}</Sec>
-      <Group>
-        <ListRow
+          tile
           icon="bell"
-          title={nb.innstillinger.push}
-          subtitle={nb.innstillinger.pushSub}
+          title={t.push}
           right={
             <Toggle
               value={!!settings?.notificationPrefs.channels.push}
               onValueChange={(v) => setChannel('push', v)}
               disabled={!settings}
-              accessibilityLabel={nb.innstillinger.push}
+              accessibilityLabel={t.push}
             />
           }
         />
         <ListRow
+          tile
           icon="mail"
-          title={nb.innstillinger.mail}
-          subtitle={nb.innstillinger.mailSub}
+          title={t.mail}
           right={
             <Toggle
               value={!!settings?.notificationPrefs.channels.email}
               onValueChange={(v) => setChannel('email', v)}
               disabled={!settings}
-              accessibilityLabel={`${nb.innstillinger.mail}-varsler`}
+              accessibilityLabel={t.mail}
             />
           }
         />
-        <ListRow icon="sliders" title={nb.innstillinger.more} subtitle={nb.innstillinger.moreSub} chevron onPress={() => safePush('/varslinger')} />
-      </Group>
+        <ListRow tile icon="sliders" title={t.tune} onPress={() => safePush('/varslinger')} />
+      </ListGroup>
 
-      <Sec>{nb.innstillinger.secFerie}</Sec>
-      <Group>
+      <Head>{t.view}</Head>
+      <ListGroup tone="flat" style={styles.group}>
+        <ListRow tile icon={meaningIcons.textSize} title={t.textSize} value={t.sizes[tsStep]} onPress={() => setSheet('ts')} />
+        {/* «Enkel visning» (0101) is for adults; a youth account keeps the normal start */}
+        {!me.isYouth ? (
+          <ListRow
+            tile
+            icon="grid"
+            title={t.simple}
+            subtitle={t.simpleSub}
+            right={<Toggle value={senior} onValueChange={setSimple} accessibilityLabel={t.simple} />}
+          />
+        ) : null}
+        <ListRow tile icon="globe" title={t.language} value={t.bokmal} />
+      </ListGroup>
+
+      <Head>{t.more}</Head>
+      <ListGroup tone="flat" style={styles.group}>
         <ListRow
-          icon="sun"
-          iconBg={colors.warnTint}
-          iconColor={colors.warn}
-          title={nb.innstillinger.ferie}
-          subtitle={nb.innstillinger.ferieSub}
-          right={<Toggle value={paused} onValueChange={setFerie} disabled={update.isPending || !profile} accessibilityLabel={nb.innstillinger.ferie} />}
+          tile
+          icon="umbrella"
+          title={t.ferie}
+          subtitle={paused ? t.ferieActive(hidden) : t.ferieSub}
+          right={<Toggle value={paused} onValueChange={setFerie} disabled={update.isPending || !profile} accessibilityLabel={t.ferie} />}
         />
-      </Group>
-      <View style={styles.px}>
-        <Text style={styles.xp}>{nb.innstillinger.ferieInfo}</Text>
-        {paused ? (
-          <FadeUp style={styles.ferie}>
-            <Icon name="eye" size={18} color={colors.warn} />
-            <Text style={styles.ferieText}>{nb.innstillinger.ferieActive(hidden)}</Text>
-          </FadeUp>
-        ) : null}
-      </View>
-
-      {Platform.OS !== 'web' ? (
-        <>
-          <Sec>{nb.innstillinger.secFeedback}</Sec>
-          <Group>
-            <ListRow
-              icon="phone"
-              title={nb.shakeReport.setting}
-              subtitle={nb.shakeReport.settingSub}
-              right={<Toggle value={shake.on} onValueChange={shake.set} accessibilityLabel={nb.shakeReport.setting} />}
-            />
-          </Group>
-        </>
-      ) : null}
-
-      <Sec>{nb.innstillinger.secText}</Sec>
-      <View style={styles.px}>
-        <View style={[styles.card, styles.pad, styles.gap14, shadow.card]}>
-          <Segmented
-            accessibilityLabel={nb.innstillinger.secText}
-            value={big ? 'big' : 'std'}
-            onChange={(v) => setBig(v === 'big')}
-            options={[
-              { value: 'std', label: nb.innstillinger.textStd },
-              { value: 'big', label: nb.innstillinger.textBig },
-            ]}
-          />
-          <View style={styles.row12}>
-            <View style={styles.aa}>
-              <Text style={styles.aaText}>Aa</Text>
-            </View>
-            <Text style={[styles.demo, big && styles.demoBig]}>{nb.innstillinger.textDemo}</Text>
-          </View>
-          {big ? (
-            <FadeUp style={styles.gap8}>
-              <Text style={text.meta}>{nb.innstillinger.textBigNote}</Text>
-              {Platform.OS !== 'web' ? (
-                <Button
-                  label={nb.innstillinger.textOpenSettings}
-                  variant="white"
-                  size="sm"
-                  icon="gear"
-                  block={false}
-                  onPress={() => Linking.openSettings().catch(() => undefined)}
-                />
-              ) : null}
-            </FadeUp>
-          ) : null}
-        </View>
-      </View>
-
-      {/* «Enkel visning» (0101): a simple start with big buttons, on this phone */}
-      {!me.isYouth ? (
-        <View style={styles.seniorGap}>
-        <Group>
+        {/* shaking only exists on a phone */}
+        {Platform.OS !== 'web' ? (
           <ListRow
-            icon="home"
-            title={nb.senior.settingTitle}
-            subtitle={nb.senior.settingSub}
-            right={
-              <Toggle
-                value={senior}
-                onValueChange={(v) => {
-                  setSenior(v);
-                  toast.info(v ? nb.senior.on : nb.senior.off, { icon: 'home' });
-                }}
-                accessibilityLabel={nb.senior.settingTitle}
-              />
-            }
-          />
-        </Group>
-        </View>
-      ) : null}
-
-      <Sec>{nb.innstillinger.secPrivacy}</Sec>
-      <Group>
-        <ListRow icon="lock" title={nb.innstillinger.privacy} subtitle={nb.innstillinger.privacySub} chevron onPress={() => safePush('/personvern')} />
-        <ListRow icon="file" title={nb.innstillinger.terms} subtitle={nb.innstillinger.termsSub} chevron onPress={() => safePush('/vilkar')} />
-        <ListRow icon="users" title={nb.guardian.rowAdult} subtitle={nb.guardian.rowAdultSub} chevron onPress={() => setGuardian(true)} />
-        {flags.businessRegistration ? (
-          <ListRow
-            icon="building"
-            iconBg={colors.cyanTint}
-            iconColor={colors.cyanDeep}
-            title={nb.innstillinger.business}
-            subtitle={nb.innstillinger.businessSub}
-            chevron
-            onPress={() => safePush('/bedrift')}
+            tile
+            icon="phone"
+            title={t.shake}
+            subtitle={t.shakeSub}
+            right={<Toggle value={shake.on} onValueChange={shake.set} accessibilityLabel={t.shake} />}
           />
         ) : null}
-      </Group>
+        <ListRow tile icon={meaningIcons.trustedContacts} title={t.guardian} subtitle={guardianSub} onPress={() => setSheet('guardian')} />
+        <ListRow tile icon="home" title={t.household} onPress={() => safePush('/husstand')} />
+        {flags.businessRegistration && !me.isYouth ? <ListRow tile icon="brief" title={t.business} onPress={() => safePush('/bedrift')} /> : null}
+      </ListGroup>
 
-      <View style={[styles.px, styles.actions]}>
-        <Button label={nb.innstillinger.logout} variant="white" icon="logout" onPress={() => setLogout(true)} />
-        <Button label={nb.innstillinger.logoutAll} variant="white" icon="lock" onPress={() => setLogoutAll(true)} />
-        <Button label={nb.innstillinger.deleteAccount} variant="dangerGhost" icon="trash" onPress={() => safePush('/slett-konto')} />
-        <Text style={[text.meta, styles.version]}>{nb.innstillinger.version(version)}</Text>
-      </View>
+      <Head>{t.privacyHelp}</Head>
+      <ListGroup tone="flat" style={styles.group}>
+        <ListRow tile icon="lock" title={t.privacy} onPress={() => safePush('/personvern')} />
+        <ListRow tile icon="shield" title={t.safety} onPress={() => safePush('/sikkerhet')} />
+        <ListRow tile icon="info" title={t.help} onPress={() => safePush('/hjelp')} />
+        <ListRow tile icon="file" title={t.terms} onPress={() => safePush('/vilkar')} />
+      </ListGroup>
+
+      <ListGroup tone="flat" style={styles.groupEnd}>
+        <ListRow tile icon="logout" title={t.logout} chevron={false} onPress={() => setSheet('out')} />
+        <ListRow tile icon="logout" title={t.logoutAll} chevron={false} onPress={() => setSheet('outAll')} />
+        <ListRow tile danger icon="trash" title={t.deleteAccount} onPress={() => safePush('/slett-konto')} />
+      </ListGroup>
+      <Text style={[text.inVersion, styles.version]}>{t.version(version)}</Text>
       <View style={styles.bottom} />
 
-      <GuardianSheet visible={guardian} onClose={() => setGuardian(false)} />
-      <LocationSheet visible={locOpen} onClose={() => setLocOpen(false)} kommune={municipality} reach={reach} onApply={applyLocation} />
-      <Dialog
-        visible={logoutAll}
-        onClose={() => setLogoutAll(false)}
-        icon="lock"
-        tone="neutral"
-        title={nb.innstillinger.logoutAllTitle}
-        body={nb.innstillinger.logoutAllBody}
-        actions={
-          <View style={styles.gap10}>
-            <Button label={nb.innstillinger.logoutAll} variant="ink" onPress={doLogoutAll} />
-            <Button label={nb.innstillinger.cancel} variant="white" onPress={() => setLogoutAll(false)} />
-          </View>
-        }
-      />
-      <Dialog
-        visible={logout}
-        onClose={() => setLogout(false)}
-        icon="logout"
-        tone="neutral"
-        title={nb.innstillinger.logoutTitle}
-        body={nb.innstillinger.logoutBody}
-        actions={
-          <View style={styles.gap10}>
-            <Button label={nb.innstillinger.logout} variant="ink" onPress={doLogout} />
-            <Button label={nb.innstillinger.cancel} variant="white" onPress={() => setLogout(false)} />
-          </View>
-        }
+      <GuardianSheet visible={sheet === 'guardian'} onClose={close} />
+      <LocationSheet visible={sheet === 'area'} onClose={close} kommune={municipality} reach={reach} onApply={applyLocation} />
+
+      <Sheet
+        visible={sheet === 'ts'}
+        onClose={() => {
+          close();
+          setTsPreview(null);
+        }}
+        title={t.textSize}
+      >
+        <View style={styles.prev}>
+          <Text style={[text.inPreview, { fontSize: PREVIEW_SIZES[preview], lineHeight: PREVIEW_SIZES[preview] * 1.35 }]}>
+            {t.preview}
+            {'\n'}
+            <Text style={styles.mute}>{t.previewMeta}</Text>
+          </Text>
+        </View>
+        <View style={styles.aa} importantForAccessibility="no-hide-descendants">
+          <Text style={text.inAaSmall}>A</Text>
+          <Text style={text.inAaBig}>A</Text>
+        </View>
+        <RangeSlider
+          value={preview}
+          min={0}
+          max={3}
+          step={1}
+          onChange={setTsPreview}
+          accessibilityLabel={t.textSize}
+          formatValue={(v) => t.sizes[v]}
+        />
+        <Text style={[text.meta, styles.mt14]}>{t.textNote}</Text>
+        {Platform.OS !== 'web' ? (
+          <Button
+            label={t.openPhone}
+            variant="outline"
+            onPress={() => Linking.openSettings().catch(() => undefined)}
+            style={styles.mt12}
+          />
+        ) : null}
+        <Button
+          label={t.done}
+          onPress={() => {
+            close();
+            setTsPreview(null);
+          }}
+          style={styles.mt16}
+        />
+      </Sheet>
+
+      <ConfirmSheet
+        visible={sheet === 'out' || sheet === 'outAll'}
+        onClose={close}
+        title={sheet === 'outAll' ? t.logoutAllTitle : t.logoutTitle}
+        body={sheet === 'outAll' ? t.logoutAllBody : t.logoutBody}
+        confirmLabel={t.logout}
+        confirmVariant="ink"
+        onConfirm={sheet === 'outAll' ? doLogoutAll : doLogout}
       />
     </Screen>
   );
 }
 
-function Sec({ children }: { children: string }) {
-  return <Text style={[text.eyebrow, styles.sec]}>{children}</Text>;
-}
-
-function Group({ children }: { children: ReactNode }) {
-  return (
-    <View style={styles.px}>
-      <ListGroup style={shadow.card}>{children}</ListGroup>
-    </View>
-  );
+/** `.xseth` – the uppercase group label. */
+function Head({ children }: { children: string }) {
+  return <Text style={[text.groupHead, styles.head]}>{children.toUpperCase()}</Text>;
 }
 
 const styles = StyleSheet.create({
-  seniorGap: { marginTop: 12 },
   flex: { flex: 1, minWidth: 0 },
-  px: { paddingHorizontal: screenPadding },
-  mt8: { marginTop: 8 },
-  mt10: { marginTop: 10 },
-  gap8: { gap: 8 },
-  gap10: { gap: 10 },
-  gap14: { gap: 14 },
-  row12: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  bottom: { height: 60 },
-  sec: { paddingHorizontal: screenPadding, marginTop: 26, marginBottom: 10 },
-  card: { backgroundColor: colors.surface, borderRadius: radius.card },
-  pad: { padding: 18 },
-  profile: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16 },
-  pname: { fontFamily: fonts.display, fontSize: 20, lineHeight: 22, letterSpacing: -0.4, color: colors.ink },
-  vbadge: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 5 },
-  xp: { marginTop: 10, marginHorizontal: 4, fontFamily: fonts.body, fontSize: 13.5, lineHeight: 20, color: colors.mute },
-  ferie: { marginTop: 10, flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 12, paddingHorizontal: 14, borderRadius: radius.m, backgroundColor: colors.warnTint },
-  ferieText: { flex: 1, fontFamily: fonts.bodySemi, fontSize: 13.5, lineHeight: 19, color: colors.warn },
-  aa: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center' },
-  aaText: { fontFamily: fonts.display, fontSize: 18, color: colors.ink },
-  demo: { flex: 1, fontFamily: fonts.body, fontSize: 15, lineHeight: 21, color: colors.ink2 },
-  demoBig: { fontSize: 19, lineHeight: 26 },
-  actions: { gap: 10, marginTop: 30 },
-  version: { textAlign: 'center', marginTop: 10 },
+  mt12: { marginTop: 12 },
+  mt14: { marginTop: 14 },
+  mt16: { marginTop: 16 },
+  bottom: { height: 40 },
+  pressed: { opacity: 0.85 },
+  me: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+    marginTop: 4,
+    marginHorizontal: screenPadding,
+    padding: 14,
+    borderRadius: radius.inMe,
+    backgroundColor: colors.warm,
+  },
+  face: { backgroundColor: colors.limeT },
+  ver: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 3 },
+  head: { marginTop: 22, marginHorizontal: screenPadding },
+  group: { marginTop: 8 },
+  groupEnd: { marginTop: 22 },
+  version: { textAlign: 'center', marginTop: 20 },
+  prev: { padding: 14, borderRadius: radius.inPrev, backgroundColor: colors.line2, marginBottom: 12 },
+  mute: { color: colors.mute },
+  aa: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', marginTop: 6, marginBottom: 14, paddingHorizontal: 6 },
 });

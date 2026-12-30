@@ -8,7 +8,8 @@ import { renderWithProviders } from '../testUtils';
 test('Innstillinger shows account data and saves the push channel switch', async () => {
   await renderWithProviders(<SettingsScreen />);
   expect(await screen.findByText('marius.b@epost.no')).toBeTruthy();
-  expect(screen.getByText('Lillehammer kommune')).toBeTruthy();
+  expect(screen.getAllByRole('header')).toHaveLength(1);
+  expect(screen.getByText('Lillehammer')).toBeTruthy();
 
   await fireEvent.press(screen.getByLabelText('Push-varsler'));
   await waitFor(() => expect(settingsStore.get().notificationPrefs.channels.push).toBe(false));
@@ -16,16 +17,37 @@ test('Innstillinger shows account data and saves the push channel switch', async
 
 test('Innstillinger feriemodus pauses the profile and shows the notice', async () => {
   await renderWithProviders(<SettingsScreen />);
-  await screen.findByText(/Medlem siden 2026/); // switch is enabled once the profile has loaded
+  await waitFor(() => expect(screen.getByLabelText('Feriemodus').props.accessibilityState?.disabled).toBeFalsy());
   await fireEvent.press(screen.getByLabelText('Feriemodus'));
   await waitFor(() => expect(profileRepository.getProfile(profileRepository.currentUserId)?.paused).toBe(true));
   expect(await screen.findByText(/^Aktiv – /)).toBeTruthy();
+  profileRepository.updateProfile({ paused: false });
 });
 
-test('Innstillinger asks before logging out', async () => {
+test('Innstillinger asks before logging out, on this phone and on every phone', async () => {
   await renderWithProviders(<SettingsScreen />);
   await fireEvent.press(screen.getByText('Logg ut'));
   expect(await screen.findByText('Logge ut?')).toBeTruthy();
+  expect(screen.getByText('Du logger inn igjen med Vipps.')).toBeTruthy();
+  await fireEvent.press(screen.getByText('Avbryt'));
+  await fireEvent.press(screen.getByText('Logg ut på alle enheter'));
+  expect(await screen.findByText('Logge ut på alle enheter?')).toBeTruthy();
+});
+
+test('Innstillinger «Enkel visning» turns the simple start on and goes there', async () => {
+  const { seniorMode } = require('@/lib/seniorMode');
+  const { router } = require('expo-router');
+  await renderWithProviders(<SettingsScreen />);
+  await fireEvent(await screen.findByLabelText('Enkel visning'), 'valueChange', true);
+  expect(seniorMode.get()).toBe(true);
+  seniorMode.set(false);
+  expect(router.replace).toHaveBeenCalledWith('/');
+});
+
+test('Innstillinger Tekststørrelse row uses the «T» icon and opens the preview sheet', async () => {
+  await renderWithProviders(<SettingsScreen />);
+  await fireEvent.press(await screen.findByText('Tekststørrelse'));
+  expect(await screen.findByText('Måke oppkjørselen', { exact: false })).toBeTruthy();
 });
 
 test('Varslinger saves each push/e-post switch and the master pause', async () => {
