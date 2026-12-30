@@ -4,29 +4,40 @@ import nb from '@/i18n/nb';
 import type { MessageDelivery } from '@/domain/types';
 import { Image } from '@/components/ui/Image';
 import { colors, fonts, radius, shadow, sizes } from '@/theme/theme';
-import { Avatar, Icon, PhotoSlot, StatusTag, Tile, VerifiedIcon, type IconName, type StatusTagTone } from '@/components/ui';
+import { Avatar, Icon, Pill, type IconName } from '@/components/ui';
 import type { SwipeAction } from '@/components/SwipeRow';
 
 const t = nb.meld27.meldinger;
+const tx = nb.main.meld;
 const logo = require('../../../assets/logo-icon.png');
 
-export type MessageRowThumb =
-  | { kind: 'photo'; uri?: string; icon: IconName }
-  | { kind: 'tile'; icon: IconName }
-  | { kind: 'official' };
+/** `.st-ok/.st-new/.st-wait/.st-mute/.st-bad/.st-blue` – the colour of the status line under the message */
+export type MessageTone = 'ok' | 'new' | 'wait' | 'mute' | 'bad' | 'blue';
+const TONE: Record<MessageTone, string> = {
+  ok: colors.ok,
+  new: colors.limeD,
+  wait: colors.warn,
+  mute: colors.mute,
+  bad: colors.danger,
+  blue: colors.blue,
+};
+
+/** The round picture on the left: the other person, or a group's photo / icon (a deleted user gets an icon too). */
+export type MessageRowAvatar = { kind: 'person'; initials: string; uri?: string; seed: string } | { kind: 'icon'; icon: IconName; uri?: string };
 
 export type MessageRowProps = {
-  thumb: MessageRowThumb;
-  /** the other person's face in the thumb's corner (`.ml-face`) */
-  face?: { initials: string; uri?: string; seed: string };
+  avatar: MessageRowAvatar;
+  /** the oppdrag's photo in the avatar's corner (`.th`) */
+  corner?: string;
   name: string;
-  verified?: boolean;
   time: string;
   unread: boolean;
   /** the number in the ink badge; 1 when unknown */
   unreadCount?: number;
-  /** the last line: plain text, «skriver …», or «Utkast: …» */
+  /** the last line: plain text, «skriver …», or «Utkast: …»; empty → «Ingen meldinger ennå» in italics */
   preview: string;
+  /** the last message was a photo: an image icon before the text */
+  image?: boolean;
   typing?: boolean;
   draft?: string;
   /** my last message: one tick sendt, two levert, two in blue lest */
@@ -35,14 +46,18 @@ export type MessageRowProps = {
   warn?: boolean;
   muted?: boolean;
   pinned?: boolean;
-  /** third line: a status tag with a dot, or a quiet line (`.ml-st`) */
-  status?: { label: string; tone?: StatusTagTone; plain?: boolean };
+  /** a deleted user: the name in grey */
+  gone?: boolean;
+  /** the coloured line with a dot (`.st`) */
+  status?: { label: string; tone: MessageTone };
+  /** the search word, marked in the preview (`.ms-hit`) */
+  needle?: string;
   selecting?: boolean;
   selected?: boolean;
   accessibilityLabel: string;
   onPress: () => void;
   onLongPress?: () => void;
-  /** `.ml-opt` – the «…» that appears on hover (web); the same menu as a long press */
+  /** the «…» that appears on hover (web); the same menu as a long press */
   onMore?: () => void;
   moreLabel?: string;
   /** the swipe actions again, as accessibility actions for people who can't swipe */
@@ -50,11 +65,26 @@ export type MessageRowProps = {
   testID?: string;
 };
 
-/** `.ml-row` (Meldinger 2027) – 56 px thumb with a face, name and time, last message, status line. */
+/** «… snø …» with the word on a lime tint; a preview without the word is left as it is. */
+function marked(textValue: string, needle?: string): ReactNode {
+  if (!needle) return textValue;
+  const i = textValue.toLowerCase().indexOf(needle.toLowerCase());
+  if (i < 0) return textValue;
+  return (
+    <>
+      {textValue.slice(0, i)}
+      <Text style={styles.mark}>{textValue.slice(i, i + needle.length)}</Text>
+      {textValue.slice(i + needle.length)}
+    </>
+  );
+}
+
+/** `.ms-row` (Ny-Meldinger) – face with the oppdrag's photo in the corner, name and time, one-line message, status line. */
 export function MessageRow(props: MessageRowProps) {
-  const { thumb, face, name, verified, time, unread, unreadCount, preview, typing, draft, delivery, warn, muted, pinned, status } = props;
+  const { avatar, corner, name, time, unread, unreadCount, preview, image, typing, draft, delivery, warn, muted, pinned, status, gone } = props;
   const [hover, setHover] = useState(false);
   const n = Math.max(unreadCount ?? 1, 1);
+  const empty = !preview && !typing && !draft;
   return (
     <View style={styles.wrap} testID={props.testID}>
       <Pressable
@@ -68,75 +98,77 @@ export function MessageRow(props: MessageRowProps) {
         delayLongPress={500}
         onHoverIn={() => setHover(true)}
         onHoverOut={() => setHover(false)}
-        style={({ pressed }) => [styles.cv, pressed && styles.pressed]}
+        style={({ pressed }) => [styles.row, (pressed || hover) && styles.pressed]}
       >
         {props.selecting ? (
-          <View style={[styles.sel, props.selected && styles.selOn]}>
-            {props.selected ? <Icon name="check" size={14} color={colors.white} strokeWidth={3} /> : null}
-          </View>
+          <View style={[styles.ck, props.selected && styles.ckOn]}>{props.selected ? <Icon name="check" size={14} color={colors.white} strokeWidth={3} /> : null}</View>
         ) : null}
-        <View style={styles.th}>
-          {thumb.kind === 'official' ? (
-            <View style={styles.logoBox}>
-              <Image source={logo} style={styles.logo} accessibilityIgnoresInvertColors />
-            </View>
-          ) : thumb.kind === 'photo' && thumb.uri ? (
-            <PhotoSlot uri={thumb.uri} icon={thumb.icon} width={56} height={56} rounded={radius.tile56} />
+        <View style={styles.av}>
+          {avatar.kind === 'person' ? (
+            <Avatar initials={avatar.initials} uri={avatar.uri} seed={avatar.seed} size={sizes.msgFace} />
+          ) : avatar.uri ? (
+            <Image source={{ uri: avatar.uri }} style={styles.round} accessibilityIgnoresInvertColors />
           ) : (
-            <Tile icon={thumb.icon} size={56} tone="white" />
-          )}
-          {face ? (
-            <View style={styles.face}>
-              <Avatar initials={face.initials} uri={face.uri} seed={face.seed} size={24} />
+            <View style={[styles.round, styles.iconAv]}>
+              <Icon name={avatar.icon} size={24} color={colors.mute} />
             </View>
-          ) : null}
+          )}
+          {corner ? <Image source={{ uri: corner }} style={styles.th} accessibilityIgnoresInvertColors /> : null}
         </View>
-        <View style={styles.body}>
-          <View style={styles.l1}>
-            <Text style={[styles.name, unread && styles.nameUnread]} numberOfLines={1}>
+        <View style={[styles.tx, unread && styles.txUnread]}>
+          <View style={styles.r1}>
+            <Text style={[styles.name, unread && styles.nameUnread, gone && styles.nameGone]} numberOfLines={1}>
               {name}
             </Text>
-            {verified ? <VerifiedIcon size={16} /> : null}
-            <Text style={[styles.time, unread && styles.timeUnread]}>{time}</Text>
+            <View style={styles.timeBox}>
+              {muted ? <Icon name="belloff" size={13} color={colors.mute} /> : null}
+              {pinned ? (
+                <View accessible accessibilityLabel={nb.innboks.filters.pinned}>
+                  <Icon name="pinned" size={13} color={colors.mute} />
+                </View>
+              ) : null}
+              <Text style={styles.time}>{time}</Text>
+            </View>
           </View>
-          <View style={styles.l2}>
+          <View style={styles.lmRow}>
             {delivery ? (
               <View accessible accessibilityLabel={nb.inbox.receipt[delivery]}>
-                <Icon name={delivery === 'SENT' ? 'check' : 'checks'} size={16} color={delivery === 'READ' ? colors.blue : colors.mute} />
+                <Icon name={delivery === 'SENT' ? 'check' : 'checks'} size={15} color={delivery === 'READ' ? colors.blue : colors.mute} />
               </View>
             ) : null}
-            {warn ? <Icon name="alert" size={16} color={colors.danger} /> : null}
+            {warn ? <Icon name="alert" size={15} color={colors.danger} /> : null}
+            {image && !typing && !draft ? <Icon name="image" size={15} color={unread ? colors.ink : colors.mute} /> : null}
+            {/* one line, always (change log round 11): a long message ends in «…» */}
             {typing ? (
-              <Text style={[styles.pv, styles.typing]} numberOfLines={1}>
+              <Text style={[styles.lm, styles.lmUnread]} numberOfLines={1}>
                 {t.typing}
               </Text>
             ) : draft ? (
-              <Text style={styles.pv} numberOfLines={1}>
+              <Text style={styles.lm} numberOfLines={1}>
                 <Text style={styles.draft}>{t.draft}</Text> {draft}
               </Text>
             ) : (
-              <Text style={[styles.pv, unread && styles.pvUnread]} numberOfLines={1}>
-                {preview}
+              <Text style={[styles.lm, unread && styles.lmUnread, empty && styles.lmNone]} numberOfLines={1}>
+                {empty ? tx.noMessages : marked(preview, props.needle)}
               </Text>
             )}
-            {muted ? <Icon name="belloff" size={16} color={colors.mute} /> : null}
-            {pinned ? <Icon name="pinned" size={16} color={colors.mute} /> : null}
-            {unread ? (
-              <View style={styles.badge}>
-                <Text style={styles.badgeText}>{n > 99 ? '99+' : n}</Text>
-              </View>
-            ) : null}
           </View>
           {status ? (
-            status.plain ? (
-              <Text style={styles.st} numberOfLines={1}>
+            <View style={styles.st}>
+              <View style={[styles.dot, { backgroundColor: TONE[status.tone] }]} />
+              <Text style={[styles.stText, { color: TONE[status.tone] }]} numberOfLines={1}>
                 {status.label}
               </Text>
-            ) : (
-              <StatusTag label={status.label} tone={status.tone} style={styles.tag} />
-            )
+            </View>
           ) : null}
         </View>
+        {unread ? (
+          <View style={styles.ud}>
+            <Text style={styles.udText} maxFontSizeMultiplier={1.2}>
+              {n > 99 ? '99+' : n}
+            </Text>
+          </View>
+        ) : null}
       </Pressable>
       {props.onMore && !props.selecting && Platform.OS === 'web' && hover ? (
         <Pressable
@@ -153,7 +185,52 @@ export function MessageRow(props: MessageRowProps) {
   );
 }
 
-/** One row of the search hits (`.ml-hit`): face, name and time, the message with the word marked. */
+/** `.ms-off` – MinNabo's own thread: warm row, the logo on ink, «Offisiell konto». */
+export function OfficialRow({
+  time,
+  preview,
+  unread,
+  accessibilityLabel,
+  onPress,
+  onLongPress,
+}: {
+  time: string;
+  preview: string;
+  unread: boolean;
+  accessibilityLabel: string;
+  onPress: () => void;
+  onLongPress?: () => void;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="link"
+      accessibilityLabel={accessibilityLabel}
+      onPress={onPress}
+      onLongPress={onLongPress}
+      delayLongPress={500}
+      style={({ pressed }) => [styles.off, pressed && styles.offPressed]}
+      testID="official-row"
+    >
+      <View style={styles.logoBox}>
+        <Image source={logo} style={styles.logo} accessibilityIgnoresInvertColors />
+      </View>
+      <View style={styles.offTx}>
+        <View style={styles.r1}>
+          <Text style={[styles.name, styles.nameUnread]} numberOfLines={1}>
+            {nb.minnabo.name}
+          </Text>
+          <Text style={styles.time}>{time}</Text>
+        </View>
+        <Text style={[styles.offLine, unread && styles.lmUnread]} numberOfLines={1}>
+          {preview}
+        </Text>
+        <Pill label={tx.official} tone="ink" style={styles.offPill} />
+      </View>
+    </Pressable>
+  );
+}
+
+/** One row of the search hits inside messages (`.ml-hit`): face, name and time, the message with the word marked. */
 export function HitRow({
   initials,
   uri,
@@ -176,26 +253,18 @@ export function HitRow({
   const i = text.toLowerCase().indexOf(needle.toLowerCase());
   // start a little before the word, so it shows in a long message
   const from = Math.max(0, i - 24);
-  let line: ReactNode = text;
-  if (i >= 0)
-    line = (
-      <>
-        {(from ? '…' : '') + text.slice(from, i)}
-        <Text style={styles.mark}>{text.slice(i, i + needle.length)}</Text>
-        {text.slice(i + needle.length)}
-      </>
-    );
+  const line = i >= 0 ? marked((from ? '…' : '') + text.slice(from), needle) : text;
   return (
     <Pressable accessibilityRole="link" accessibilityLabel={`${name}: ${text}`} onPress={onPress} style={({ pressed }) => [styles.hit, pressed && styles.pressed]}>
       <Avatar initials={initials} uri={uri} seed={seed} size={44} />
-      <View style={styles.body}>
-        <View style={styles.l1}>
-          <Text style={[styles.name, styles.hitName]} numberOfLines={1}>
+      <View style={styles.hitBody}>
+        <View style={styles.r1}>
+          <Text style={[styles.name, styles.nameUnread]} numberOfLines={1}>
             {name}
           </Text>
           <Text style={styles.time}>{when}</Text>
         </View>
-        <Text style={styles.pv} numberOfLines={1}>
+        <Text style={styles.lm} numberOfLines={1}>
           {line}
         </Text>
       </View>
@@ -205,30 +274,57 @@ export function HitRow({
 
 const styles = StyleSheet.create({
   wrap: { position: 'relative' },
-  cv: { flexDirection: 'row', alignItems: 'center', gap: 16, paddingVertical: 10, paddingHorizontal: 20, minHeight: 86 },
-  pressed: { backgroundColor: colors.pressTint },
-  th: { width: 56, height: 56 },
-  logoBox: { width: 56, height: 56, borderRadius: radius.tile56, backgroundColor: colors.white, borderWidth: 1, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' },
-  logo: { width: '60%', height: '60%' },
-  face: { position: 'absolute', right: -7, bottom: -7, borderRadius: 14, borderWidth: 2.5, borderColor: colors.bg },
-  body: { flex: 1, minWidth: 0, gap: 3 },
-  l1: { flexDirection: 'row', alignItems: 'center', gap: 6, minWidth: 0 },
-  name: { flexShrink: 1, minWidth: 0, fontFamily: fonts.bodyMedium, fontSize: 16, lineHeight: 20, letterSpacing: -0.16, color: colors.ink },
-  nameUnread: { fontFamily: fonts.bodySemi },
-  hitName: { flex: 1, fontFamily: fonts.bodySemi, fontSize: 15.5 },
-  time: { marginLeft: 'auto', paddingLeft: 8, fontFamily: fonts.body, fontSize: 13, lineHeight: 16, color: colors.mute },
-  timeUnread: { fontFamily: fonts.bodySemi, color: colors.ink },
-  l2: { flexDirection: 'row', alignItems: 'center', gap: 6, minWidth: 0, minHeight: 20 },
-  pv: { flex: 1, minWidth: 0, fontFamily: fonts.body, fontSize: 14.5, lineHeight: 19, color: colors.mute },
-  pvUnread: { fontFamily: fonts.bodyMedium, color: colors.ink },
-  typing: { fontFamily: fonts.bodyMedium, color: colors.ok },
+  // `.ms-row`: padding 14 20, gap 14, top-aligned
+  row: { flexDirection: 'row', alignItems: 'flex-start', gap: 14, paddingVertical: 14, paddingHorizontal: 20 },
+  pressed: { backgroundColor: colors.warm },
+  ck: { width: 24, height: 24, borderRadius: 12, marginTop: 16, borderWidth: 2, borderColor: colors.control, alignItems: 'center', justifyContent: 'center' },
+  ckOn: { backgroundColor: colors.ink, borderColor: colors.ink },
+  av: { width: sizes.msgFace, height: sizes.msgFace },
+  round: { width: sizes.msgFace, height: sizes.msgFace, borderRadius: sizes.msgFace / 2, backgroundColor: colors.sand },
+  iconAv: { alignItems: 'center', justifyContent: 'center' },
+  th: {
+    position: 'absolute',
+    right: -4,
+    bottom: -4,
+    width: sizes.msgThumb,
+    height: sizes.msgThumb,
+    borderRadius: radius.msgThumb,
+    borderWidth: 2.5,
+    borderColor: colors.white,
+    backgroundColor: colors.line,
+  },
+  // the divider runs under the text only, and reaches to the row's bottom edge
+  tx: { flex: 1, minWidth: 0, borderBottomWidth: 1, borderBottomColor: colors.line2, paddingBottom: 14, marginBottom: -14 },
+  txUnread: { paddingRight: 28 },
+  r1: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: 10, minWidth: 0 },
+  name: { flexShrink: 1, minWidth: 0, fontFamily: fonts.bodyMedium, fontSize: 15.5, lineHeight: 19.4, color: colors.ink },
+  nameUnread: { fontFamily: fonts.bodyBold },
+  nameGone: { color: colors.mute },
+  timeBox: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  time: { fontFamily: fonts.body, fontSize: 13, lineHeight: 16, color: colors.mute },
+  lmRow: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 4, minWidth: 0 },
+  lm: { flex: 1, minWidth: 0, fontFamily: fonts.body, fontSize: 14.5, lineHeight: 19.6, color: colors.mute },
+  lmUnread: { fontFamily: fonts.bodyMedium, color: colors.ink },
+  lmNone: { fontStyle: 'italic' },
   draft: { fontFamily: fonts.bodyMedium, color: colors.danger },
-  badge: { minWidth: 20, height: 20, paddingHorizontal: 6, borderRadius: 10, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center', marginLeft: 2 },
-  badgeText: { fontFamily: fonts.bodySemi, fontSize: 11.5, lineHeight: 20, color: colors.white },
-  st: { fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 17, color: colors.mute },
-  tag: { alignSelf: 'flex-start' },
-  sel: { width: 24, height: 24, borderRadius: 12, borderWidth: 1.5, borderColor: colors.control, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' },
-  selOn: { backgroundColor: colors.ink, borderColor: colors.ink },
+  mark: { fontFamily: fonts.bodyBold, color: colors.ink, backgroundColor: colors.limeT },
+  st: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 6 },
+  dot: { width: 7, height: 7, borderRadius: 3.5 },
+  stText: { flexShrink: 1, fontFamily: fonts.bodySemi, fontSize: 12.5, lineHeight: 15 },
+  // `.ud`: the ink count, right side, level with the message line
+  ud: {
+    position: 'absolute',
+    right: 20,
+    top: 42,
+    minWidth: sizes.msgBadge,
+    height: sizes.msgBadge,
+    paddingHorizontal: 6,
+    borderRadius: sizes.msgBadge / 2,
+    backgroundColor: colors.ink,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  udText: { fontFamily: fonts.bodyBold, fontSize: 11.5, lineHeight: 14, color: colors.white },
   opt: {
     position: 'absolute',
     right: 12,
@@ -241,6 +337,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  // `.ms-off`
+  off: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, paddingHorizontal: 20, backgroundColor: colors.warm, borderBottomWidth: 1, borderBottomColor: colors.sand },
+  offPressed: { backgroundColor: colors.sand },
+  logoBox: { width: sizes.msgFace, height: sizes.msgFace, borderRadius: sizes.msgFace / 2, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
+  logo: { width: 30, height: 30 },
+  offTx: { flex: 1, minWidth: 0 },
+  offLine: { marginTop: 3, fontFamily: fonts.bodyMedium, fontSize: 14.5, lineHeight: 19.6, color: colors.ink },
+  offPill: { alignSelf: 'flex-start', marginTop: 6 },
   hit: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 10, paddingHorizontal: 20, minHeight: 68 },
-  mark: { backgroundColor: colors.searchMark, color: colors.ink },
+  hitBody: { flex: 1, minWidth: 0, gap: 3 },
 });

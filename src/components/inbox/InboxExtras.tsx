@@ -8,14 +8,19 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import nb from '@/i18n/nb';
 import { useChatSettings, useSetChatSettings } from '@/api/inboxQueries';
+import { useSubmitReport } from '@/api/queries';
 import { serverMessage } from '@/lib/errors';
 import { toast } from '@/lib/toast';
 import { colors, fonts, radius, shadow, sizes, text } from '@/theme/theme';
-import { Avatar, Button, Field, Icon, IconButton, Input, ListGroup, ListRow, Radio, Sheet, Tile, Toggle, type IconName } from '@/components/ui';
+import { Avatar, Button, ErrorText, Field, Icon, IconButton, Input, ListGroup, ListRow, OptionRow, Radio, Sheet, Toggle, type IconName } from '@/components/ui';
+import type { MessageTone } from '@/components/inbox/MessageRow';
 import { DateField } from '@/components/ui/DateField';
 import { Image } from '@/components/ui/Image';
 
 const t = nb.meld27.meldinger;
+const x = nb.main.meld;
+/** the status line's colour, as on the row (`.st-*`) */
+const TONE_COLOR: Record<MessageTone, string> = { ok: colors.ok, new: colors.limeD, wait: colors.warn, mute: colors.mute, bad: colors.danger, blue: colors.blue };
 const logo = require('../../../assets/logo-icon.png');
 const HOUR = 3_600_000;
 const tomorrowAt = (h: number) => {
@@ -41,18 +46,20 @@ function SheetHead({ title, onBack, children }: { title?: string; onBack?: () =>
 }
 
 // ------------------------------------------------------------
-// The row menu (long press, swipe or «…»)
+// The row's sheet (Ny-Meldinger-Valg: long press, swipe or «…»)
 // ------------------------------------------------------------
 export type RowMenu = {
   key: string;
   name: string;
-  /** the oppdrag, the arrangement's day, or «Offisiell konto» */
-  sub: string;
-  head: { kind: 'person'; initials: string; uri?: string; seed: string } | { kind: 'group'; icon: IconName } | { kind: 'official' };
+  /** the coloured status line under the name (`.ms-mh small`) */
+  status: { label: string; tone: MessageTone };
+  head: { kind: 'person'; initials: string; uri?: string; seed: string } | { kind: 'icon'; icon: IconName; uri?: string } | { kind: 'official' };
   unread: boolean;
-  /** pin, snooze, archive, report, block and delete: conversations only */
+  /** pin, archive, mute, snooze and delete: conversations only */
   full: boolean;
   canReply: boolean;
+  /** report and block: a real person (not a group, MinNabo or a deleted user) */
+  canBlock: boolean;
   pinned?: boolean;
   archived?: boolean;
   muted?: boolean;
@@ -74,74 +81,214 @@ export type RowMenuActions = {
   onDelete: () => void;
 };
 
+const firstName = (name: string) => name.split(' ')[0];
+
+/** `.ms-qa` – one of the four warm tiles: a white disc with the icon, the label under it (never wraps). */
+function QuickAction({ icon, label, onPress, testID }: { icon: IconName; label: string; onPress: () => void; testID?: string }) {
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} testID={testID} style={({ pressed }) => [styles.qa, pressed && styles.qaPressed]}>
+      <View style={styles.qaC}>
+        <Icon name={icon} size={20} color={colors.ink} />
+      </View>
+      <Text style={styles.qaT} numberOfLines={1} maxFontSizeMultiplier={1.2}>
+        {label}
+      </Text>
+    </Pressable>
+  );
+}
+
 export function RowMenuSheet({ menu, onClose, ...a }: { menu: RowMenu | null; onClose: () => void } & RowMenuActions) {
-  const [page, setPage] = useState<'menu' | 'mute' | 'snooze'>('menu');
+  const [page, setPage] = useState<'menu' | 'more' | 'mute' | 'snooze'>('menu');
   const close = () => {
     setPage('menu');
     onClose();
   };
   const m = menu;
+  const chevron = <Icon name="right" size={16} color={colors.mute} />;
+  const back = (p: 'menu' | 'more') => () => setPage(p);
   return (
-    <Sheet visible={!!m} onClose={close} scroll testID="row-menu">
+    <Sheet visible={!!m} onClose={close} kind="menu" scroll testID="row-menu">
       {!m ? null : page === 'menu' ? (
-        <View>
-          <SheetHead>
+        <View accessibilityLabel={x.menuA11y(m.name)}>
+          <View style={styles.mh}>
             {m.head.kind === 'official' ? (
               <View style={styles.logoBox}>
                 <Image source={logo} style={styles.logo} accessibilityIgnoresInvertColors />
               </View>
-            ) : m.head.kind === 'group' ? (
-              <Tile icon={m.head.icon} size={48} />
+            ) : m.head.kind === 'icon' ? (
+              m.head.uri ? (
+                <Image source={{ uri: m.head.uri }} style={styles.mhAv} accessibilityIgnoresInvertColors />
+              ) : (
+                <View style={[styles.mhAv, styles.mhIc]}>
+                  <Icon name={m.head.icon} size={22} color={colors.mute} />
+                </View>
+              )
             ) : (
               <Avatar initials={m.head.initials} uri={m.head.uri} seed={m.head.seed} size={48} />
             )}
             <View style={styles.flex}>
-              <Text style={styles.menuName} numberOfLines={1} accessibilityRole="header">
+              <Text style={styles.mhName} numberOfLines={1} accessibilityRole="header">
                 {m.name}
               </Text>
-              <Text style={text.meta} numberOfLines={1}>
-                {m.sub}
-              </Text>
+              <View style={styles.mhSt}>
+                <View style={[styles.dot, { backgroundColor: TONE_COLOR[m.status.tone] }]} />
+                <Text style={[styles.mhStText, { color: TONE_COLOR[m.status.tone] }]} numberOfLines={1}>
+                  {m.status.label}
+                </Text>
+              </View>
             </View>
-          </SheetHead>
-          <ListGroup tone="page">
-            {m.canReply ? <ListRow icon="reply" title={t.menu.reply} chevron={false} onPress={a.onReply} /> : null}
-            <ListRow icon={m.unread ? 'checks' : 'mail'} title={m.unread ? t.menu.read : t.menu.unread} chevron={false} onPress={a.onRead} />
-            {m.full ? <ListRow icon="pinned" title={m.pinned ? t.menu.unpin : t.menu.pin} chevron={false} onPress={a.onPin} /> : null}
-            {m.full ? <ListRow icon="belloff" title={m.muted ? t.menu.muted : t.menu.mute} onPress={() => setPage('mute')} /> : null}
-            {m.full ? <ListRow icon="clock" title={t.menu.snooze} onPress={() => setPage('snooze')} /> : null}
-            {m.compare && m.compare > 1 ? <ListRow icon="list" title={t.menu.compare} value={String(m.compare)} onPress={a.onCompare} /> : null}
-            {m.full ? <ListRow icon="archive" title={m.archived ? t.menu.unarchive : t.menu.archive} chevron={false} onPress={a.onArchive} /> : null}
-          </ListGroup>
+            <IconButton icon="x" variant="ghost" accessibilityLabel={x.close} onPress={close} testID="row-menu-close" />
+          </View>
+          <View style={styles.qaRow}>
+            {m.canReply ? <QuickAction icon="reply" label={x.reply} onPress={a.onReply} testID="qa-reply" /> : null}
+            <QuickAction icon={m.unread ? 'checks' : 'msg'} label={m.unread ? x.read : x.unread} onPress={a.onRead} testID="qa-read" />
+            {m.full ? <QuickAction icon="pinned" label={m.pinned ? x.unpin : x.pin} onPress={a.onPin} testID="qa-pin" /> : null}
+            {m.full ? <QuickAction icon="archive" label={m.archived ? x.unarchive : x.archive} onPress={a.onArchive} testID="qa-archive" /> : null}
+          </View>
           {m.full ? (
-            <ListGroup tone="page" style={styles.mt12}>
-              <ListRow icon="flag" title={t.menu.report} onPress={a.onReport} />
-              {m.head.kind === 'person' ? <ListRow icon="ban" title={t.menu.block} danger chevron={false} onPress={a.onBlock} /> : null}
-              <ListRow icon="trash" title={t.menu.delete} subtitle={t.menu.deleteSub} danger chevron={false} onPress={a.onDelete} />
-            </ListGroup>
+            // kept from the 2027 menu: dempe, minn meg på, sammenlign tilbud and slett live one step further in
+            <View style={styles.dz}>
+              <OptionRow icon="more" title={x.more} sub={x.moreSub} right={chevron} onPress={() => setPage('more')} last={!m.canBlock} testID="row-more" />
+            </View>
           ) : null}
+          {m.canBlock ? (
+            <View style={m.full ? null : styles.dz}>
+              <OptionRow icon="flag" title={x.report} sub={x.reportSub} right={chevron} onPress={a.onReport} testID="row-report" />
+              <OptionRow icon="ban" title={x.block(firstName(m.name))} sub={x.blockSub(firstName(m.name))} danger right={chevron} onPress={a.onBlock} last testID="row-block" />
+            </View>
+          ) : null}
+        </View>
+      ) : page === 'more' ? (
+        <View>
+          <SheetHead title={x.more} onBack={back('menu')} />
+          <OptionRow icon="belloff" title={m.muted ? t.menu.muted : t.menu.mute} right={chevron} onPress={() => setPage('mute')} />
+          <OptionRow icon="clock" title={t.menu.snooze} right={chevron} onPress={() => setPage('snooze')} />
+          {m.compare && m.compare > 1 ? <OptionRow icon="list" title={t.menu.compare} sub={String(m.compare)} onPress={a.onCompare} /> : null}
+          <OptionRow icon="trash" title={t.menu.delete} sub={t.menu.deleteSub} danger last onPress={a.onDelete} testID="row-delete" />
         </View>
       ) : (
         <View>
-          <SheetHead title={page === 'mute' ? t.menu.mute : t.menu.snooze} onBack={() => setPage('menu')} />
-          <ListGroup tone="page">
-            {page === 'mute'
-              ? m.muted
-                ? [<ListRow key="off" icon="bell" title={t.menu.unmute} chevron={false} onPress={() => (setPage('menu'), a.onMute('off'))} />]
-                : [
-                    <ListRow key="h" icon="clock" title={t.menu.muteOptions.hour} chevron={false} onPress={() => (setPage('menu'), a.onMute(new Date(Date.now() + HOUR).toISOString()))} />,
-                    <ListRow key="t" icon="sun" title={t.menu.muteOptions.tomorrow} chevron={false} onPress={() => (setPage('menu'), a.onMute(tomorrowAt(8)))} />,
-                    <ListRow key="a" icon="moon" title={t.menu.muteOptions.always} chevron={false} onPress={() => (setPage('menu'), a.onMute('always'))} />,
-                  ]
-              : m.snoozed
-                ? [<ListRow key="off" icon="undo" title={t.menu.unsnooze} chevron={false} onPress={() => (setPage('menu'), a.onSnooze(null))} />]
-                : [
-                    <ListRow key="h" icon="clock" title={t.menu.snoozeOptions.hour} chevron={false} onPress={() => (setPage('menu'), a.onSnooze(new Date(Date.now() + HOUR).toISOString()))} />,
-                    <ListRow key="t" icon="sun" title={t.menu.snoozeOptions.tomorrow} chevron={false} onPress={() => (setPage('menu'), a.onSnooze(tomorrowAt(8)))} />,
-                    <ListRow key="w" icon="cal" title={t.menu.snoozeOptions.week} chevron={false} onPress={() => (setPage('menu'), a.onSnooze(new Date(Date.now() + 7 * 24 * HOUR).toISOString()))} />,
-                  ]}
-          </ListGroup>
+          <SheetHead title={page === 'mute' ? t.menu.mute : t.menu.snooze} onBack={back('more')} />
+          {page === 'mute'
+            ? m.muted
+              ? [<OptionRow key="off" icon="bell" title={t.menu.unmute} last onPress={() => (setPage('menu'), a.onMute('off'))} />]
+              : [
+                  <OptionRow key="h" icon="clock" title={t.menu.muteOptions.hour} onPress={() => (setPage('menu'), a.onMute(new Date(Date.now() + HOUR).toISOString()))} />,
+                  <OptionRow key="t" icon="sun" title={t.menu.muteOptions.tomorrow} onPress={() => (setPage('menu'), a.onMute(tomorrowAt(8)))} />,
+                  <OptionRow key="a" icon="moon" title={t.menu.muteOptions.always} last onPress={() => (setPage('menu'), a.onMute('always'))} />,
+                ]
+            : m.snoozed
+              ? [<OptionRow key="off" icon="undo" title={t.menu.unsnooze} last onPress={() => (setPage('menu'), a.onSnooze(null))} />]
+              : [
+                  <OptionRow key="h" icon="clock" title={t.menu.snoozeOptions.hour} onPress={() => (setPage('menu'), a.onSnooze(new Date(Date.now() + HOUR).toISOString()))} />,
+                  <OptionRow key="t" icon="sun" title={t.menu.snoozeOptions.tomorrow} onPress={() => (setPage('menu'), a.onSnooze(tomorrowAt(8)))} />,
+                  <OptionRow key="w" icon="cal" title={t.menu.snoozeOptions.week} last onPress={() => (setPage('menu'), a.onSnooze(new Date(Date.now() + 7 * 24 * HOUR).toISOString()))} />,
+                ]}
         </View>
+      )}
+    </Sheet>
+  );
+}
+
+// ------------------------------------------------------------
+// «Blokkere …?» – the confirm sheet, with «Rapporter også»
+// ------------------------------------------------------------
+export function BlockSheet({ name, onClose, onBlock }: { name: string | null; onClose: () => void; onBlock: (reportToo: boolean) => void }) {
+  const [reportToo, setReportToo] = useState(false);
+  const [forName, setForName] = useState(name);
+  if (name !== forName) {
+    setForName(name);
+    setReportToo(false);
+  }
+  const first = name ? firstName(name) : '';
+  return (
+    <Sheet visible={!!name} onClose={onClose} kind="menu" title={x.blockTitle(first)} testID="block-sheet">
+      <Text style={styles.blockBody}>{x.blockBody(first)}</Text>
+      <Pressable
+        accessibilityRole="checkbox"
+        accessibilityState={{ checked: reportToo }}
+        accessibilityLabel={`${x.reportToo}, ${x.reportTooSub}`}
+        onPress={() => setReportToo((v) => !v)}
+        style={({ pressed }) => [styles.ckRow, pressed && styles.pressed]}
+        testID="block-report-too"
+      >
+        <View style={styles.flex}>
+          <Text style={text.optTitle}>{x.reportToo}</Text>
+          <Text style={[text.optSub, styles.ckSub]}>{x.reportTooSub}</Text>
+        </View>
+        <View style={[styles.ckb, reportToo && styles.ckbOn]}>{reportToo ? <Icon name="check" size={14} color={colors.white} strokeWidth={3} /> : null}</View>
+      </Pressable>
+      <View style={styles.btnRow}>
+        <Button label={x.cancel} variant="outline" onPress={onClose} style={styles.flex} />
+        <Button label={x.blockBtn} variant="danger" onPress={() => onBlock(reportToo)} style={styles.flex} testID="block-confirm" />
+      </View>
+    </Sheet>
+  );
+}
+
+// ------------------------------------------------------------
+// «Hva skjedde?» – report the conversation
+// ------------------------------------------------------------
+export function ReportChatSheet({
+  target,
+  onClose,
+}: {
+  /** the other person in the conversation, and the conversation */
+  target: { profileId: string; name: string; conversationId: string } | null;
+  onClose: () => void;
+}) {
+  const [reason, setReason] = useState('');
+  const [tried, setTried] = useState(false);
+  const [done, setDone] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [forKey, setForKey] = useState<string | null>(null);
+  const submit = useSubmitReport();
+  // a new conversation starts the form from the top
+  const key = target?.conversationId ?? null;
+  if (key !== forKey) {
+    setForKey(key);
+    setReason('');
+    setTried(false);
+    setDone(false);
+    setFailed(false);
+  }
+  const send = () => {
+    if (!target) return;
+    if (!reason) {
+      setTried(true);
+      return;
+    }
+    setFailed(false);
+    // reported as the person; the conversation id tells the moderator which messages to read
+    submit.mutate(
+      { targetType: 'USER', targetId: target.profileId, reason, details: `Samtale ${target.conversationId}` },
+      { onSuccess: () => setDone(true), onError: () => setFailed(true) },
+    );
+  };
+  const first = target ? firstName(target.name) : '';
+  return (
+    <Sheet visible={!!target} onClose={onClose} title={done ? undefined : x.reportTitle} testID="report-chat-sheet">
+      {done ? (
+        <View style={styles.ok}>
+          <View style={styles.okC}>
+            <Icon name="check" size={30} color={colors.ok} />
+          </View>
+          <Text style={styles.okTitle}>{x.reportDoneTitle}</Text>
+          <Text style={styles.okBody}>{x.reportDoneBody}</Text>
+          <Button label={x.reportDone} onPress={onClose} style={styles.okBtn} />
+        </View>
+      ) : (
+        <>
+          <Text style={styles.repIntro}>{x.reportIntro(first)}</Text>
+          <View accessibilityRole="radiogroup" accessibilityLabel={x.reportReasonLabel}>
+            {x.reportReasons.map((r, i) => (
+              <OptionRow key={r} title={r} selected={reason === r} onPress={() => setReason(r)} last={i === x.reportReasons.length - 1} />
+            ))}
+          </View>
+          {tried && !reason ? <ErrorText>{x.reportPick}</ErrorText> : null}
+          {failed ? <ErrorText>{x.reportFailed}</ErrorText> : null}
+          <Button label={x.reportSend} variant="danger" loading={submit.isPending} onPress={send} style={styles.mt16} testID="report-chat-send" />
+        </>
       )}
     </Sheet>
   );
@@ -221,6 +368,9 @@ export function MoreSheet({
   onFolder,
   archivedCount,
   onArchive,
+  onBlocked,
+  onNotifications,
+  onNewChat,
 }: {
   page: 'more' | 'folders' | 'settings' | null;
   onPage: (p: 'more' | 'folders' | 'settings') => void;
@@ -233,19 +383,23 @@ export function MoreSheet({
   onFolder: (f: FolderKey) => void;
   archivedCount: number;
   onArchive: () => void;
+  onBlocked: () => void;
+  onNotifications: () => void;
+  onNewChat: () => void;
 }) {
   return (
-    <Sheet visible={!!page} onClose={onClose} scroll testID="more-sheet">
+    <Sheet visible={!!page} onClose={onClose} kind="menu" scroll testID="more-sheet">
       {page === 'more' ? (
+        // Ny-Meldinger «Flere valg»: the design's five rows first, then what the 2027 inbox had (ny samtale, mapper, innstillinger)
         <View>
-          <SheetHead title={t.title} />
-          <ListGroup tone="page">
-            <ListRow icon="list" title={t.moreSheet.select} chevron={false} onPress={onSelect} />
-            {canMarkAll ? <ListRow icon="checks" title={t.moreSheet.markAll} chevron={false} onPress={onMarkAll} /> : null}
-            <ListRow icon="filter" title={t.moreSheet.folders} value={folder ? t.folders[folder] : undefined} onPress={() => onPage('folders')} />
-            <ListRow icon="archive" title={t.moreSheet.archived} value={String(archivedCount)} onPress={onArchive} />
-            <ListRow icon="gear" title={t.moreSheet.settings} onPress={() => onPage('settings')} />
-          </ListGroup>
+          <OptionRow icon="list" title={t.moreSheet.select} sub={x.selectSub} onPress={onSelect} testID="more-select" />
+          {canMarkAll ? <OptionRow icon="checks" title={t.moreSheet.markAll} onPress={onMarkAll} testID="more-mark-all" /> : null}
+          <OptionRow icon="archive" title={t.moreSheet.archived} sub={x.archivedSub(archivedCount)} onPress={onArchive} testID="more-archived" />
+          <OptionRow icon="ban" title={x.blocked} onPress={onBlocked} />
+          <OptionRow icon="bell" title={x.notifications} onPress={onNotifications} />
+          <OptionRow icon="edit" title={t.newChat} onPress={onNewChat} testID="more-new-chat" />
+          <OptionRow icon="filter" title={t.moreSheet.folders} sub={folder ? t.folders[folder] : undefined} onPress={() => onPage('folders')} />
+          <OptionRow icon="gear" title={t.moreSheet.settings} onPress={() => onPage('settings')} last />
         </View>
       ) : page === 'folders' ? (
         <View>
@@ -427,9 +581,47 @@ const styles = StyleSheet.create({
   dim: { opacity: 0.4 },
   head: { flexDirection: 'row', alignItems: 'center', gap: 14, marginBottom: 16, minHeight: 44 },
   backBtn: { marginLeft: -12, marginRight: -10 },
-  logoBox: { width: 48, height: 48, borderRadius: radius.tile, backgroundColor: colors.white, borderWidth: 1, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' },
-  logo: { width: '60%', height: '60%' },
-  menuName: { ...text.h3 },
+  logoBox: { width: 48, height: 48, borderRadius: 24, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
+  logo: { width: 26, height: 26 },
+  // `.ms-mh`: face 48, name 17/700, coloured status, flat ✕
+  mh: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 16 },
+  mhAv: { width: 48, height: 48, borderRadius: 24, backgroundColor: colors.sand },
+  mhIc: { alignItems: 'center', justifyContent: 'center' },
+  mhName: { fontFamily: fonts.bodyBold, fontSize: 17, lineHeight: 20.4, color: colors.ink },
+  mhSt: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 4 },
+  mhStText: { flexShrink: 1, fontFamily: fonts.bodySemi, fontSize: 12.5, lineHeight: 15 },
+  dot: { width: 7, height: 7, borderRadius: 3.5 },
+  // `.ms-qa`: four equal warm tiles
+  qaRow: { flexDirection: 'row', gap: 8 },
+  qa: {
+    flex: 1,
+    minWidth: 0,
+    alignItems: 'center',
+    gap: 8,
+    paddingVertical: 12,
+    paddingHorizontal: 2,
+    borderRadius: radius.m,
+    backgroundColor: colors.warm,
+    borderWidth: 1,
+    borderColor: colors.sand,
+  },
+  qaPressed: { backgroundColor: colors.sand },
+  qaC: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' },
+  qaT: { fontFamily: fonts.bodySemi, fontSize: 12, lineHeight: 14.4, color: colors.ink, textAlign: 'center' },
+  // `.ms-dz`: the line above report / block
+  dz: { marginTop: 14, paddingTop: 6, borderTopWidth: 1, borderTopColor: colors.line },
+  blockBody: { marginBottom: 12, fontFamily: fonts.body, fontSize: 15, lineHeight: 21, color: colors.ink2 },
+  ckRow: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 15, paddingHorizontal: 2, minHeight: sizes.minTouch },
+  ckSub: { marginTop: 3 },
+  ckb: { width: 24, height: 24, borderRadius: radius.checkbox, borderWidth: 2, borderColor: colors.control, alignItems: 'center', justifyContent: 'center' },
+  ckbOn: { backgroundColor: colors.ink, borderColor: colors.ink },
+  btnRow: { flexDirection: 'row', gap: 8, marginTop: 16 },
+  repIntro: { marginBottom: 6, fontFamily: fonts.body, fontSize: 14, lineHeight: 19.6, color: colors.mute },
+  ok: { alignItems: 'center', gap: 8, paddingVertical: 10 },
+  okC: { width: 64, height: 64, borderRadius: 32, backgroundColor: colors.okTint, alignItems: 'center', justifyContent: 'center' },
+  okTitle: { ...text.h2, textAlign: 'center' },
+  okBody: { fontFamily: fonts.body, fontSize: 14, lineHeight: 19.6, color: colors.mute, textAlign: 'center' },
+  okBtn: { alignSelf: 'stretch', marginTop: 10 },
   quickHead: { gap: 4, marginBottom: 16 },
   quickInput: { minHeight: 104 },
   r: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: sizes.rowMin, paddingVertical: 12, paddingHorizontal: 18 },

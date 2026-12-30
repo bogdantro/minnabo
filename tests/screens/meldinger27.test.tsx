@@ -41,7 +41,7 @@ test('«Merk som ulest» brings the unread badge back until the chat is opened',
   await waitFor(() => expect(screen.getByText('Martin Solberg')).toBeTruthy());
   expect(row('Martin Solberg').props.accessibilityLabel).not.toMatch(/ulest/);
   await fireEvent(row('Martin Solberg'), 'longPress');
-  await fireEvent.press(await screen.findByText('Merk som ulest'));
+  await fireEvent.press(await screen.findByText('Merk ulest'));
   await waitFor(() => expect(row('Martin Solberg').props.accessibilityLabel).toMatch(/1 ulest/));
   await fireEvent.press(row('Martin Solberg'));
   expect(safePush).toHaveBeenCalledWith('/chat/c-martin');
@@ -55,6 +55,8 @@ test('«Slett samtalen» hides it only for me, and Angre brings it back', async 
     await renderWithProviders(<InnboksScreen />);
     await waitFor(() => expect(screen.getAllByText('Andreas').length).toBeGreaterThan(0));
     await fireEvent(row('Andreas'), 'longPress');
+    // Ny-Meldinger-Valg: «Slett samtalen» is one step in, under «Flere valg»
+    await fireEvent.press(await screen.findByTestId('row-more'));
     await fireEvent.press(await screen.findByText('Slett samtalen'));
     await waitFor(() => expect(screen.queryAllByText('Andreas')).toHaveLength(0));
     // nothing is deleted on the server

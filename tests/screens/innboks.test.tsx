@@ -5,14 +5,14 @@ import { renderWithProviders } from '../testUtils';
 
 beforeEach(() => chatRepository._reset());
 
-test('search filters live on name, oppdrag and message; empty search shows "Ingen treff"', async () => {
+test('search filters live on name, oppdrag and message; empty search shows «Ingen treff på «…»»', async () => {
   await renderWithProviders(<InnboksScreen />);
   await waitFor(() => expect(screen.getByText('Emma Larsen')).toBeTruthy());
   await fireEvent.changeText(screen.getByLabelText('Søk i meldinger'), 'verktøy');
   expect(screen.getByText('Andreas')).toBeTruthy();
   expect(screen.queryByText('Emma Larsen')).toBeNull();
   await fireEvent.changeText(screen.getByLabelText('Søk i meldinger'), 'xyzzy');
-  expect(screen.getByText('Ingen treff')).toBeTruthy();
+  expect(screen.getByText('Ingen treff på «xyzzy»')).toBeTruthy();
 });
 
 test('"Merk alle som lest" clears unread, is held for Angre and then sent', async () => {

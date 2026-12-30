@@ -25,6 +25,7 @@ import type {
 } from '@/domain/types';
 import type { Actor, ProposalEvent } from '@/domain/proposalMachine';
 import { urgentFirst } from '@/domain/urgent';
+import { isSnoozed } from '@/domain/inboxModel';
 import { DEFAULT_APP_SETTINGS } from './ApiClient';
 import type { AppSettings, PartnerThanks, ConsentRecord, MinNaboMessage, MySettings, NabolagSummary, NeighbourhoodInfo, NotificationPrefs } from './ApiClient';
 import { apiClient } from './client';
@@ -186,14 +187,18 @@ export function useMarkConversationsRead() {
 
 /** Count of conversations with unread messages — drives the Innboks tab badge. */
 export function useUnreadConversationCount(): number {
+  // Threads with something unread – the tab badge and Meldinger's «Uleste» chip count the same (change log §3):
+  // MinNabo's own row is not a conversation there, and archived or snoozed ones are out of sight.
   const { data } = useQuery({
     queryKey: chatKeys.conversations(false, ''),
     queryFn: () => apiClient.listConversations({}),
     staleTime: 15_000,
+    select: (rows) => {
+      const now = Date.now();
+      return rows.filter((c) => c.unread && !c.archived && !isSnoozed(c, now)).length;
+    },
   });
-  // the thread with «MinNabo» counts as one conversation
-  const minnabo = useMinNaboUnread() > 0 ? 1 : 0;
-  return (data ?? []).filter((c) => c.unread && !c.archived).length + minnabo;
+  return data ?? 0;
 }
 
 /** Unread conversations with a new tilbud (0109): a lime dot of its own on the Innboks tab. */
