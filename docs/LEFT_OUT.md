@@ -485,7 +485,6 @@ Mine oppføringer, Lagrede, Rediger profil and Husstand. What differs from the b
 | 🟢 | Verifisering «Profilen din» | 7 steps (Vipps + the 6 Meg uses) instead of the board's 6, so the counts agree everywhere. |
 | 🟢 | Innstillinger «Tekststørrelse» | The slider is a preview; the app follows the phone's text size and the sheet opens the phone's settings. |
 | 🟢 | Innstillinger «Feriemodus» and «Område» | Feriemodus is the switch in place (not a chevron to Meg-Ferie); Område opens the shared area sheet. |
-| 🟢 | Varslinger, selected channel | Ink segment (the shared Segmented control) instead of the board's white pill. |
 | 🟢 | Vilkår «Til toppen» | Dropped; the contents sheet jumps to any section. |
 | 🟡 | Vilkår on the website | The app says «Meg → Innstillinger → Slett konto»; the website's copy of the terms still says «Meny → …» and must be changed there. |
 | 🟢 | Slett konto, step 2 | Skipped when there are no active avtaler. |
