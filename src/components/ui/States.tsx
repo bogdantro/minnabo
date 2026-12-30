@@ -44,6 +44,8 @@ export type StateViewProps = {
   /** A second, outlined button left of the main one (Tilstander «Tom»: «Endre område» · «Legg ut»). */
   secondaryLabel?: string;
   onSecondary?: () => void;
+  /** the second button's look: outlined (default) or soft grey (`.xbtn.soft`, Hjem «Alle kategorier») */
+  secondaryVariant?: 'outline' | 'fill';
   /** `.empty` inside a list (Meldinger): an 18 px title, small mute text and a small button, white unless `ink`. */
   compact?: boolean;
   /** with `compact`: an ink button instead of a white one («Finn oppdrag») */
@@ -71,6 +73,7 @@ export function StateView({
   actionLoading,
   secondaryLabel,
   onSecondary,
+  secondaryVariant = 'outline',
   compact = false,
   ink = false,
   linkLabel,
@@ -87,7 +90,7 @@ export function StateView({
       {actionLabel && onAction ? (
         <View style={styles.actionRow}>
           {secondaryLabel && onSecondary ? (
-            <Button label={secondaryLabel} variant="outline" size="sm" block={false} onPress={onSecondary} />
+            <Button label={secondaryLabel} variant={secondaryVariant} size="sm" block={false} onPress={onSecondary} />
           ) : null}
           <Button
             label={actionLabel}

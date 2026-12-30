@@ -15,6 +15,7 @@ import meg27 from './nb27Meg';
 import lu27 from './nb27LeggUt';
 import felles27 from './nb27Felles';
 import ui from './nbXUi';
+import main from './nbXMain';
 
 const nb = {
   app: {
@@ -4001,6 +4002,8 @@ const nb = {
   felles27,
   // Final 2027 shared UI kit (Komponenter, Tilstander)
   ui,
+  // Final 2027 main tabs: Hjem, Meldinger, Meg
+  main,
 } as const;
 
 export default nb;

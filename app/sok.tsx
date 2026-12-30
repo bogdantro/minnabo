@@ -1,6 +1,7 @@
 import { Redirect, useLocalSearchParams } from 'expo-router';
 import { specFromParams } from '@/domain/search';
 import { SearchScreen } from '@/screens/SearchScreen';
+import { HomeSearchScreen } from '@/screens/HomeSearchScreen';
 
 /** Parameters that describe hits rather than a search being built: those links belong in Se alle (2027). */
 const RESULT_PARAMS = ['cats', 'km', 'sort', 'kommuner', 'kommune', 'reach', 'when', 'kveld', 'min', 'urgent'];
@@ -21,5 +22,7 @@ export default function SearchRoute() {
     return <Redirect href={`/oppdrag-liste?${qs}`} />;
   }
   // a new search from Se alle's pill (router.dismissTo) remounts the builder with it
-  return <SearchScreen key={JSON.stringify(p)} start={specFromParams(p)} />;
+  if (p.edit === '1') return <SearchScreen key={JSON.stringify(p)} start={specFromParams(p)} />;
+  // from Hjem: the final 2027 search (recent, popular, categories, live hits)
+  return <HomeSearchScreen key={JSON.stringify(p)} start={specFromParams(p)} />;
 }

@@ -56,9 +56,14 @@ ${url}`, url });
   }
 }
 
+/** The referral link that opens the app's welcome with the invite (Hjem «Inviter en nabo»). */
+export function inviteUrl(referrerId: string): string {
+  return Linking.createURL('/velkommen', { queryParams: { ref: referrerId } });
+}
+
 /** Invite a neighbour to MinNabo with a referral link. */
 export async function shareInvite(referrerId: string): Promise<void> {
-  const url = Linking.createURL('/velkommen', { queryParams: { ref: referrerId } });
+  const url = inviteUrl(referrerId);
   try {
     await Share.share({
       // the website link works for someone without the app; the second opens the app with the invite

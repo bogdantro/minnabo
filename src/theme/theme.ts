@@ -264,6 +264,7 @@ export const colors = {
   zoneRing: 'rgba(10,23,64,0.28)',
   zonePulse: 'rgba(10,23,64,0.14)',
   limeD: '#4A7406', limeT: '#F1FAD9', // --lime-d / --lime-t
+  limeInk: '#3D5A0A', // dark olive text on lime-t (Meg › Feriemodus «Du blir synlig igjen …», .mg-feb)
   blue: '#1F5FA8', blueD: '#18467E', blueT: '#E8F0FA', // --blue / --blue-t: official MinNabo account, proposals
   red: '#C8302A',        // unread badges, «Haster» dot, filled heart (danger)
   // Legg ut 2027 (LeggUt.dc.html)
@@ -580,6 +581,9 @@ export const radius = {
   luTile: 20, luSlot: 20, luPhoto: 16, luUrg: 22, luBox: 24, pvThumb: 14, pvCard: 20, luOpt: 18, // Legg ut 2027 wizards
   // 2027 Fellesskap: partner cards, «gitt videre» and «Driver du en bedrift?» (`.pt-hc`, `.pt-give`, `.pt-join`)
   partner: 24,
+  homePhoto: 18, // Hjem rail and «Nye i nærheten» photos (.hj-card .ph)
+  homeMini: 14, // Hjem «Fint vær» mini photos and search result thumbs
+  msgThumb: 8, // Meldinger: the oppdrag photo in a face's corner (.ms-row .th)
 } as const;
 
 export const sizes = {
@@ -600,6 +604,14 @@ export const sizes = {
   choiceChip: 34, // the drifting chips in «Hva vil du legge ut?» (.lv-ch)
   tile: 48, tileRow: 40, avatar: 44, verifiedBadge: 18, tabPlus: 56,
   emptyIcon: 64, optIcon: 40, setIcon: 36, clearHit: 32, topBar: 52, storyBar: 3, stageH: 400, thumb: 72, cardPhotoH: 132,
+  // final 2027 Hjem (Ny-Hjem.html): search pill, rail cards, «Nye i nærheten» cards, helper cards, mini cards, tiles
+  homeSearch: 58, homeFilter: 42, homeCatMin: 68, homeCardW: 272, homeCardPhoto: 190, homeNearPhoto: 230,
+  homeHelperW: 164, homeHelperPhoto: 184, homeMiniW: 156, homeMiniPhoto: 116, homeTileMin: 138, homeNextPhoto: 48,
+  homeHeart: 34, homeResThumb: 64, homeHelperRowAv: 60,
+  // Meldinger (final 2027): row face 56 with a 26 listing thumb in its corner, faces row 60 with a 14 online dot
+  msgFace: 56, msgThumb: 26, msgFaceRow: 60, msgOnline: 14, msgBadge: 20,
+  // Meg (final 2027): the four tiles' least height (.mg-card min-height)
+  megTile: 118,
 } as const;
 
 export const avatarSizes = { 28: 28, 32: 32, 40: 40, 44: 44, 48: 48, 56: 56, 64: 64, 88: 88 } as const;

@@ -12,7 +12,8 @@ const USER_AGENT = 'MinNabo/1.3 https://minnaboapp.no';
 const STALE_MS = 60 * 60 * 1000;
 
 export type Sky = 'sun' | 'rain' | 'snow' | 'cloud';
-export type DayWeather = { today: Sky | null; weekendSun: boolean };
+/** `weekendSunDay`: the first sunny weekend day (Hjem «Sol lørdag · gode utejobber»). */
+export type DayWeather = { today: Sky | null; weekendSun: boolean; weekendSunDay?: 'sat' | 'sun' };
 
 /** Jobs done outdoors: first on a sunny day. */
 export const OUTDOOR_SLUGS = ['hage', 'snomaking', 'maling', 'vinduspuss', 'bortkjoring', 'ved', 'flytting', 'transport'];
@@ -43,7 +44,9 @@ export function weatherFromSteps(steps: Step[], now = new Date()): DayWeather {
   sat.setDate(now.getDate() + ((6 - now.getDay() + 7) % 7));
   const sun = new Date(sat);
   sun.setDate(sat.getDate() + 1);
-  return { today: middaySky(steps, now), weekendSun: middaySky(steps, sat) === 'sun' || middaySky(steps, sun) === 'sun' };
+  const satSun = middaySky(steps, sat) === 'sun';
+  const sunSun = middaySky(steps, sun) === 'sun';
+  return { today: middaySky(steps, now), weekendSun: satSun || sunSun, weekendSunDay: satSun ? 'sat' : sunSun ? 'sun' : undefined };
 }
 
 export async function fetchDayWeather(municipality: string): Promise<DayWeather | null> {

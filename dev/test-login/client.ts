@@ -14,6 +14,7 @@ import { community } from '../../tests/mocks/mockCommunity';
 import { inbox } from '../../tests/mocks/mockInbox';
 import { chatDrafts } from '../../src/lib/chatDrafts';
 import { neighbourhoodStore } from '../../tests/mocks/data/neighbourhoodStore';
+import { minnaboStore } from '../../tests/mocks/data/minnaboStore';
 import { testPerson, TEST_USER_ID } from './store';
 
 const HOUR = 60 * 60 * 1000;
@@ -256,6 +257,13 @@ profileRepository.addNotifications([
   { id: 'n-y1', kind: 'COMPLETION_REQUESTED', title: 'Bekreft at jobben er gjort', body: 'Martin Solberg ba deg bekrefte «Hjelp med flytting».', createdAt: hours(-26), read: false, route: '/avtaler' },
   { id: 'n-y2', kind: 'MODERATION', title: 'Oppføringen din er godkjent', body: '', createdAt: hours(-30), read: true, route: '/mine' },
 ]);
+
+// --- Final 2027 Hjem and Meldinger: «Haster nå» on Hjem, MinNabo's own row on top of Meldinger ---
+const urgentJob = repositories.listings
+  .list({ type: 'TASK_REQUEST' }, 'NEWEST')
+  .find((l: { owner: { id: string } }) => l.owner.id !== TEST_USER_ID);
+if (urgentJob) repositories.listings.replace({ ...urgentJob, urgentUntil: hours(20) });
+minnaboStore.adminSends({ title: 'Slik får du svar raskere på oppdraget ditt', body: 'Et bilde og en pris gjør at naboene svarer før. Prøv på ditt neste oppdrag!' });
 
 export const apiClient = new TestClient();
 export type { ApiClient } from '../../src/api/ApiClient';
