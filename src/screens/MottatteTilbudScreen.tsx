@@ -105,7 +105,7 @@ export function MottatteTilbudScreen({ listingId }: { listingId?: string }) {
     void mine.refetch();
   };
 
-  const open = group?.open ?? [];
+  const open = useMemo(() => group?.open ?? [], [group]);
   const closed = (group?.offers ?? []).filter((p) => !open.includes(p));
   const rating = (p: Proposal) => profiles[p.fromProfileId]?.rating?.average ?? 0;
   const priceKr = (p: Proposal) => p.price.amountMinor / 100;
@@ -194,10 +194,10 @@ export function MottatteTilbudScreen({ listingId }: { listingId?: string }) {
       >
         {loading ? (
           <View style={styles.skel} accessibilityLabel={t.loading}>
-            <Skeleton height={76} radius={radius.xl} />
+            <Skeleton height={76} radius={radius.l} />
             <Skeleton height={20} width="40%" />
-            <Skeleton height={150} radius={radius.xl} />
-            <Skeleton height={150} radius={radius.xl} />
+            <Skeleton height={150} radius={radius.l} />
+            <Skeleton height={150} radius={radius.l} />
           </View>
         ) : failed ? (
           <ErrorState onRetry={retry} retrying={retrying} />
@@ -520,7 +520,7 @@ const styles = StyleSheet.create({
     marginTop: 4,
     marginHorizontal: 20,
     padding: 12,
-    borderRadius: radius.xl,
+    borderRadius: radius.l,
     borderWidth: 1,
     borderColor: colors.ringIb,
   },
@@ -535,7 +535,7 @@ const styles = StyleSheet.create({
     marginTop: 10,
     marginHorizontal: 20,
     padding: 16,
-    borderRadius: radius.xl,
+    borderRadius: radius.l,
     borderWidth: 1,
     borderColor: colors.ringCard,
     backgroundColor: colors.white,

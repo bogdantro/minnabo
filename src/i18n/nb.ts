@@ -2125,19 +2125,8 @@ const nb = {
     optInOff: 'Du vises ikke lenger på Nabolag',
   },
   safetyTip: {
-    eyebrow: 'Trygghetstips',
     title: (first: string) => `Første gang med ${first}?`,
-    helper: [
-      'Fortell noen hjemme hvor du skal, og når du regner med å være ferdig.',
-      'Del avtalen med en trygg kontakt – da vet noen hvor du er.',
-      'Føles noe feil når du kommer fram, kan du alltid gå. Si fra til MinNabo etterpå.',
-    ],
-    client: [
-      'Avtal pris og hva som skal gjøres i chatten, så har dere alt samlet.',
-      'Si gjerne fra til en nabo eller venn at du får besøk.',
-      'Du bestemmer hvem som kommer inn. Det er helt greit å møtes ute først.',
-    ],
-    trusted: 'Del med en trygg kontakt',
+    body: 'Det er greit å møtes ute først. Del gjerne avtalen med en trygg kontakt.',
     hide: 'Skjul tipset',
   },
   reliability: {
@@ -3058,12 +3047,6 @@ const nb = {
       WIND: (day: string) => `Det er meldt mye vind ${day}`,
       SNOW: (day: string) => `Det er meldt snø ${day}`,
     },
-    advice: {
-      RAIN: 'Ta med regntøy, eller avtal en annen dag i chatten.',
-      WIND: 'Vær forsiktig med stiger og tak, eller avtal en roligere dag.',
-      SNOW: 'Kle deg godt, og regn med at det tar litt lenger tid.',
-    },
-    credit: 'Værvarsel fra Meteorologisk institutt',
   },
   photoOrder: {
     makeCover: 'Gjør til forsidebilde',

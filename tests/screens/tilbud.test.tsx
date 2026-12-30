@@ -2,7 +2,6 @@ import { screen, waitFor, fireEvent } from '@testing-library/react-native';
 import { MottatteTilbudScreen } from '@/screens/MottatteTilbudScreen';
 import { SammenlignTilbudScreen } from '@/screens/SammenlignTilbudScreen';
 import { TilbudDetaljScreen } from '@/screens/TilbudDetaljScreen';
-import { AvtaleSammendragScreen } from '@/screens/AvtaleSammendragScreen';
 import { chatRepository } from '@mocks/data/chatRepository';
 import { CURRENT_USER_ID } from '@mocks/data/seedChat';
 import { repositories } from '@mocks/data/repositories';

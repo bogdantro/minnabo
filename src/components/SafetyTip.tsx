@@ -5,9 +5,8 @@ import { useMyAgreements } from '@/api/queries';
 import type { AgendaItem } from '@/domain/types';
 import nb from '@/i18n/nb';
 import { haptics } from '@/lib/haptics';
-import { safePush } from '@/lib/nav';
 import { colors, radius, text } from '@/theme/theme';
-import { FadeUp, Icon, TextLink } from './ui';
+import { FadeUp, Icon } from './ui';
 
 const KEY = (proposalId: string) => `minnabo.safetyTip.hidden.${proposalId}`;
 
@@ -16,19 +15,11 @@ export function firstJobWith(items: AgendaItem[] | undefined, counterpartId: str
   return !(items ?? []).some((a) => a.counterpartId === counterpartId && a.proposalId !== proposalId && a.fullyCompleted && !a.cancelled);
 }
 
-/** The same avtale always shows the same tip (no flicker between visits): a tiny hash of its id. */
-export function tipFor(proposalId: string, iAmHelper: boolean): string {
-  const tips = iAmHelper ? nb.safetyTip.helper : nb.safetyTip.client;
-  let h = 0;
-  for (const ch of proposalId) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-  return tips[h % tips.length];
-}
-
 /**
- * «Første gang med Ola?» – one short safety tip on the avtale before the first job with
- * someone new. Hidden for good on this avtale with the X.
+ * `.xd-safe` (final 2027 Avtale): «Første gang med Jonas?» – one calm line before the first job with someone
+ * new. The small ✕ hides it for good on this avtale (kept from before 2027).
  */
-export function SafetyTip({ proposalId, counterpartId, first, iAmHelper }: { proposalId: string; counterpartId: string; first: string; iAmHelper: boolean }) {
+export function SafetyTip({ proposalId, counterpartId, first }: { proposalId: string; counterpartId: string; first: string }) {
   const { data } = useMyAgreements();
   // unknown until storage has answered, so a hidden tip never flashes on screen
   const [hidden, setHidden] = useState<boolean | null>(null);
@@ -52,14 +43,10 @@ export function SafetyTip({ proposalId, counterpartId, first, iAmHelper }: { pro
 
   return (
     <FadeUp style={styles.card} testID="safety-tip">
-      <View style={styles.ic}>
-        <Icon name="shield" size={20} color={colors.cyanDeep} />
-      </View>
+      <Icon name="users" size={22} color={colors.ink} />
       <View style={styles.body}>
-        <Text style={styles.eyebrow}>{nb.safetyTip.eyebrow}</Text>
-        <Text style={[text.label, styles.title]}>{nb.safetyTip.title(first)}</Text>
-        <Text style={[text.body, styles.tip]}>{tipFor(proposalId, iAmHelper)}</Text>
-        <TextLink label={nb.safetyTip.trusted} icon="right" onPress={() => safePush('/trygge-kontakter')} style={styles.link} />
+        <Text style={text.odSafeB}>{nb.safetyTip.title(first)}</Text>
+        <Text style={[text.odSafeSmall, styles.mt3]}>{nb.safetyTip.body}</Text>
       </View>
       <Pressable accessibilityRole="button" accessibilityLabel={nb.safetyTip.hide} onPress={hide} hitSlop={12} style={styles.close}>
         <Icon name="x" size={16} color={colors.mute} />
@@ -69,12 +56,9 @@ export function SafetyTip({ proposalId, counterpartId, first, iAmHelper }: { pro
 }
 
 const styles = StyleSheet.create({
-  card: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, padding: 16, borderRadius: radius.card, backgroundColor: colors.cyanTint },
-  ic: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.white },
-  body: { flex: 1, minWidth: 0, gap: 3 },
-  eyebrow: { ...text.eyebrow, color: colors.cyanDeep },
-  title: { fontSize: 15.5 },
-  tip: { fontSize: 14.5, lineHeight: 20, color: colors.ink2 },
-  link: { alignSelf: 'flex-start', marginTop: 4 },
-  close: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', marginTop: -4, marginRight: -4 },
+  // `.xd-safe`: gap 14, padding 16, radius 20, warm + sand ring
+  card: { flexDirection: 'row', alignItems: 'flex-start', gap: 14, padding: 16, borderRadius: radius.l, backgroundColor: colors.warm, borderWidth: 1, borderColor: colors.sand },
+  body: { flex: 1, minWidth: 0 },
+  mt3: { marginTop: 3 },
+  close: { width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', marginTop: -4, marginRight: -6 },
 });

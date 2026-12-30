@@ -23,18 +23,19 @@ const tomorrowAt = (h: number) => {
 const pending = (proposedBy: string, h: number, scheduledText: string) =>
   extras.time.push({ id: 't1', proposalId: ID, proposedBy, scheduledAt: tomorrowAt(h).toISOString(), scheduledText, status: 'PENDING' });
 
-test('Foreslå nytt tidspunkt sends a proposal that waits for the other person', async () => {
+test('«Ny tid» sends a proposal that waits for the other person', async () => {
   await renderWithProviders(<AvtaleSammendragScreen proposalId={ID} />);
   await screen.findByText('Avtalen er klar');
   const before = chatRepository.getAgreement(ID)?.scheduledText;
 
-  await fireEvent.press(screen.getAllByLabelText('Flere valg')[0]);
-  await fireEvent.press(await screen.findByText('Foreslå nytt tidspunkt'));
+  await fireEvent.press(screen.getByLabelText('Ny tid'));
+  expect(await screen.findByText('Foreslå nytt tidspunkt')).toBeTruthy();
+  expect(screen.getByText('Martin må godta før det endres. Avtalen står som før til da.')).toBeTruthy();
   // the first day in the sheet is tomorrow
   const day = (await screen.findAllByLabelText(/^(man|tir|ons|tor|fre|lør|søn)\S* \d/i))[0];
   await fireEvent.press(day);
-  await fireEvent.press(screen.getByText('kl. 10:00'));
-  await fireEvent.press(screen.getByText('Send forslag'));
+  await fireEvent.press(screen.getByText('10:00'));
+  await fireEvent.press(screen.getByText('Send forslag til Martin'));
 
   await waitFor(() => expect(extras.time).toHaveLength(1));
   expect(extras.time[0].status).toBe('PENDING');
@@ -42,7 +43,8 @@ test('Foreslå nytt tidspunkt sends a proposal that waits for the other person',
   expect(extras.time[0].scheduledText).toMatch(/kl\. 10:00$/);
   // nothing changes until the other person answers
   expect(chatRepository.getAgreement(ID)?.scheduledText).toBe(before);
-  expect(await screen.findByText(/^Du foreslo /)).toBeTruthy();
+  expect(await screen.findByText(/^Du foreslo .*Venter på svar fra Martin\.$/)).toBeTruthy();
+  expect(screen.getByText('Nytt tidspunkt foreslått')).toBeTruthy();
   expect(screen.getByText('Trekk forslaget')).toBeTruthy();
 });
 
