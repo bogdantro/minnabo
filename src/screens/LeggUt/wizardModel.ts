@@ -190,7 +190,7 @@ export function whenLabel(s: WizardState, days: DayItem[]): string {
   if (week.length === 7 && sel.length === 7 && sel.every((x) => week.includes(x))) {
     return `Uke ${isoWeek(parseDay(a))} · fleksibel`;
   }
-  if (sel.length === 1) return `Fleksibel · ${dayLabel(a)}`;
+  if (sel.length === 1) return `Fleksibel · ${dayLabel(a).toLowerCase()}`;
   const da = parseDay(a);
   const db = parseDay(b);
   return `Fleksibel · ${sel.length} dager, ${da.getDate()}.–${db.getDate()}. ${MONTHS[db.getMonth()]}`;

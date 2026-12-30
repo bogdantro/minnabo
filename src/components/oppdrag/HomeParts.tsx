@@ -14,6 +14,7 @@ import { categoryArtId, categoryLabel } from '@/domain/categories';
 import { attendanceOf } from '@/domain/noShow';
 import { isUrgent } from '@/domain/urgent';
 import { formatTime } from '@/lib/datetime';
+import { midLine } from '@/lib/midLine';
 import { safePush } from '@/lib/nav';
 import { toast } from '@/lib/toast';
 import { colors, fonts, shadow } from '@/theme/theme';
@@ -40,7 +41,7 @@ export function homeMeta(l: Listing): string {
   const place = l.location.place || l.location.municipality;
   // when only – the duration («Omtrent 2 timer») is on the detail page
   const when = isOffer(l) ? listingSchedule(l) : l.task?.scheduledText;
-  return when ? `${place} · ${when}` : listingPlace(l);
+  return when ? `${place} · ${midLine(when)}` : listingPlace(l);
 }
 
 /** Heart with the «Lagret» toast and its «Se lagrede» link (Hjem). */

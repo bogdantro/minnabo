@@ -15,6 +15,7 @@ import { locationErrorText, myCoords } from '@/lib/geo';
 import { haptics } from '@/lib/haptics';
 import { safePush } from '@/lib/nav';
 import { toast } from '@/lib/toast';
+import { midLine } from '@/lib/midLine';
 import { useOnceTip } from '@/lib/onceTips';
 import { CoachTip } from '@/components/ui/CoachTip';
 import { colors, fonts, radius, shadow, sizes, text } from '@/theme/theme';
@@ -439,7 +440,7 @@ function MapCard({ item }: { item: MapItem }) {
     icon = categoryArtId(item.category.slug) as IconName;
     photo = item.images[0]?.url;
     const by = item.type === 'SERVICE_OFFER' ? item.owner.displayName : where;
-    line = [by, homePrice(item)].filter(Boolean).join(' · ');
+    line = [by, midLine(homePrice(item))].filter(Boolean).join(' · ');
     href = `/oppdrag/${item.id}`;
   }
   return (

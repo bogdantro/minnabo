@@ -1,3 +1,5 @@
+import { midLine } from '@/lib/midLine';
+
 /** Copy for the 2027 Meldinger group (design/2027/screens/Meldinger, Chat, MinNabo, ArrangementChat). `nb.meld27`. */
 const meldinger = {
   title: 'Meldinger',
@@ -183,11 +185,11 @@ const chat = {
   status: { active: 'Aktiv nå', typing: 'skriver …', blocked: 'Blokkert' },
   statusA11y: { active: 'aktiv nå', blocked: 'blokkert' },
   ctx: {
-    agreed: (when?: string) => (when ? `Avtalt · ${when}` : 'Avtalt'),
+    agreed: (when?: string) => (when ? `Avtalt · ${midLine(when)}` : 'Avtalt'),
     newOffer: (price: string) => `Nytt tilbud · ca. ${price}`,
     sentOffer: (price: string) => `Tilbud sendt · ${price}`,
     declined: (others: number) => (others > 0 ? `Tilbud avslått · ${others} ${others === 1 ? 'annet tilbud' : 'andre tilbud'}` : 'Tilbud avslått'),
-    offerPost: (price?: string) => (price ? `Tilbyr hjelp · ${price}` : 'Tilbyr hjelp'),
+    offerPost: (price?: string) => (price ? `Tilbyr hjelp · ${midLine(price)}` : 'Tilbyr hjelp'),
     notice: 'Oppslag',
     a11y: (kind: string, title: string, line: string) => `${kind}: ${title}. ${line}. Se ${kind === 'Oppdrag' ? 'oppdraget' : 'innlegget'}`,
     kindNeed: 'Oppdrag',

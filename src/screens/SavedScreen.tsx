@@ -35,6 +35,7 @@ import { isOpenListing, isTakenListing } from '@/domain/editing';
 import { isOffer } from '@/domain/offer';
 import nb from '@/i18n/nb';
 import { shortDate } from '@/lib/datetime';
+import { midLine } from '@/lib/midLine';
 import { haptics } from '@/lib/haptics';
 import { safePush } from '@/lib/nav';
 import { toast } from '@/lib/toast';
@@ -298,7 +299,7 @@ function SavedPostRow({ post: p }: { post: NoticeboardPost }) {
   const author = useProfile(p.authorProfileId).data?.displayName ?? '';
   const look = postLook(p);
   const place = p.place || p.municipality;
-  const last = eventTypeOf(p) && p.eventAt ? shortDate(p.eventAt) : p.kind !== 'TOOL_LEND' && p.replies ? t.replies(p.replies) : place;
+  const last = eventTypeOf(p) && p.eventAt ? shortDate(p.eventAt).toLocaleLowerCase('nb-NO') : p.kind !== 'TOOL_LEND' && p.replies ? t.replies(p.replies) : place;
   const sub = [look.type, author, last].filter(Boolean).join(' · ');
   const remove = () => {
     haptics.light();
@@ -372,17 +373,19 @@ const queryOf = (s: SavedSearchRecord) => s.filter.query?.trim() || s.name;
 function filtersOf(s: SavedSearchRecord): string {
   const f = s.filter;
   const out: string[] = [];
+  // our own filter words are lower case after a «·» («Lillehammer · bare min kommune»); category names stay as they are
+  const word = (s: string) => (out.length ? midLine(s) : s);
   if (f.type) out.push(f.type === 'SERVICE_OFFER' ? t.kinds.offer : t.kinds.need);
   const slugs = f.categorySlugs?.length ? f.categorySlugs : f.categorySlug && f.categorySlug !== 'alle' ? [f.categorySlug] : [];
   for (const slug of slugs) out.push(categoryBySlug(slug).label);
   const m = f.municipalities ?? [];
   if (m.length === 1) out.push(m[0]);
-  else if (m.length > 1) out.push(t.neighbours);
-  if (typeof f.maxDistanceKm === 'number') out.push(t.distance(f.maxDistanceKm));
-  if (f.verifiedOnly) out.push(t.verifiedOnly);
-  if (s.sort === 'NEWEST') out.push(t.newest);
-  if (s.sort === 'PRICE') out.push(t.cheapest);
-  if (s.sort === 'DISTANCE') out.push(t.nearest);
+  else if (m.length > 1) out.push(word(t.neighbours));
+  if (typeof f.maxDistanceKm === 'number') out.push(word(t.distance(f.maxDistanceKm)));
+  if (f.verifiedOnly) out.push(word(t.verifiedOnly));
+  if (s.sort === 'NEWEST') out.push(word(t.newest));
+  if (s.sort === 'PRICE') out.push(word(t.cheapest));
+  if (s.sort === 'DISTANCE') out.push(word(t.nearest));
   return out.join(' · ');
 }
 

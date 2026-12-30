@@ -7,10 +7,10 @@ import { renderWithProviders } from '../testUtils';
 
 beforeEach(() => chatRepository._reset());
 
-test('the chat on a «Tilbyr hjelp» post says «Tilbyr hjelp», not «Trenger hjelp», with its «Fra» price', async () => {
+test('the chat on a «Tilbyr hjelp» post says «Tilbyr hjelp», not «Trenger hjelp», with its «fra» price', async () => {
   const conv = chatRepository.findOrCreateConversationForListing('l-tilbyr-gressklipping');
   await renderWithProviders(<ChatScreen conversation={conv} onBack={() => {}} />);
-  expect(await screen.findByText('Tilbyr hjelp · Fra 500 kr')).toBeTruthy();
+  expect(await screen.findByText('Tilbyr hjelp · fra 500 kr')).toBeTruthy();
   expect(screen.queryByText(/Trenger hjelp/)).toBeNull();
 });
 

@@ -3,6 +3,8 @@
  * Included in nb.ts as `nb.xChat`. Text is exactly as on the boards.
  */
 
+import { midLine } from '@/lib/midLine';
+
 const xChat = {
   // ---------------------------------------------------------------- shared by the three chats
   back: 'Tilbake',
@@ -40,7 +42,7 @@ const xChat = {
     ctx: {
       newOffer: (price: string) => `Nytt tilbud · ${price}`,
       sentOffer: (price: string) => `Tilbud sendt · ${price}`,
-      agreed: (when?: string) => (when ? `Avtalt · ${when}` : 'Avtalt'),
+      agreed: (when?: string) => (when ? `Avtalt · ${midLine(when)}` : 'Avtalt'),
       declined: 'Tilbudet er avslått',
       seeOffer: 'Se tilbud',
       agreement: 'Avtale',
@@ -125,7 +127,7 @@ const xChat = {
       body: (summary: string) => `${summary}. Dette lagres i avtalen. De andre får beskjed.`,
       check: (first: string) => `Jeg forstår at pris og betaling avtales direkte med ${first}.`,
       confirm: 'Godta',
-      done: (when?: string) => (when ? `Avtalt · ${when}` : 'Avtalt'),
+      done: (when?: string) => (when ? `Avtalt · ${midLine(when)}` : 'Avtalt'),
     },
     decline: {
       title: 'Avslå tilbudet?',

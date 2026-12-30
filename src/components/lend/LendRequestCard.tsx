@@ -111,7 +111,7 @@ function AnswerSheet({ r, status, otherFirst, onClose }: { r: LendRequest; statu
       <View style={styles.answer}>
         <View style={styles.period}>
           <Icon name="cal" size={15} color={colors.limeDeep} />
-          <Text style={styles.periodText}>{`${r.itemTitle} · ${t.period(day(r.fromDate), day(r.toDate))}`}</Text>
+          <Text style={styles.periodText}>{`${r.itemTitle} · ${t.period(day(r.fromDate), day(r.toDate)).toLocaleLowerCase('nb-NO')}`}</Text>
         </View>
         <Field label={yes ? t.replyLabel : nb.xFelles2.lend.reason} hint={`${reply.length}/${REPLY_MAX}`}>
           <Input

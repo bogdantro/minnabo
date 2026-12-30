@@ -1,5 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 import nb from '@/i18n/nb';
+import { midLine } from '@/lib/midLine';
 import type { Attendance } from '@/domain/noShow';
 import { colors, radius, shadow, text } from '@/theme/theme';
 import { Button, FadeUp, Icon } from '@/components/ui';
@@ -37,7 +38,7 @@ export function NoShowEntryCard({
       <View style={styles.status}>
         <Icon name="clock" size={14} color={colors.ink2} />
         <Text style={styles.statusText} numberOfLines={1}>
-          {[timeText ? nb.rescue.entryAgreed(timeText) : null, status].filter(Boolean).join(' · ')}
+          {[timeText ? nb.rescue.entryAgreed(timeText) : null, timeText ? midLine(status) : status].filter(Boolean).join(' · ')}
         </Text>
       </View>
       <View style={styles.btns}>

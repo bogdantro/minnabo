@@ -274,6 +274,14 @@ describe('the offer page', () => {
     expect(router.push).toHaveBeenCalledWith(`/chat/start?listing=${o.id}`);
   });
 
+  test('the job count comes from the helper’s profile record, not a number stored on the offer', async () => {
+    const base = anOffer();
+    const o: Listing = { ...base, owner: { ...base.owner, completedTasks: 23 }, offer: { ...base.offer!, completedJobs: 38 } };
+    await renderWithProviders(<OfferDetailScreen listing={o} onBack={() => undefined} />);
+    expect(screen.getByLabelText(/^23 /)).toBeTruthy();
+    expect(screen.queryByLabelText(/^38 /)).toBeNull();
+  });
+
   test('a youth account sees «Kun for voksne» instead of «Spør om hjelp»', async () => {
     jest.spyOn(apiClient, 'getMyAccount').mockResolvedValue({ vipps: true, youth: true, age: 16, birthYear: 2010, fullName: 'Emil Nygård', phoneMasked: '' } as never);
     await renderWithProviders(<OfferDetailScreen listing={anOffer()} onBack={() => undefined} />);

@@ -25,6 +25,7 @@ import {
 } from '@/api/queries';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { dayMonth, dayMonthYear, formatTime, longDate, monthYear, weekdayLong } from '@/lib/datetime';
+import { midLine } from '@/lib/midLine';
 import { addAgreementToCalendar, daysUntil, agreedDate, parseDurationHours, removeCalendarEvent } from '@/lib/deviceCalendar';
 import { haptics } from '@/lib/haptics';
 import { safePush } from '@/lib/nav';
@@ -350,7 +351,7 @@ export function AvtaleSammendragScreen({ proposalId, answerYes, afterJob }: { pr
     try {
       const repeatText =
         agreement?.repeatEveryDays && !agreement.repeatEndedAt
-          ? [nb.fast.activeTitle(nb.fast.everyShort[agreement.repeatEveryDays]), agreement.repeatUntil ? nb.fast.until(dayMonthYear(`${agreement.repeatUntil}T12:00:00`)) : null]
+          ? [nb.fast.activeTitle(nb.fast.everyShort[agreement.repeatEveryDays]), agreement.repeatUntil ? midLine(nb.fast.until(dayMonthYear(`${agreement.repeatUntil}T12:00:00`))) : null]
               .filter(Boolean)
               .join(' · ')
           : undefined;

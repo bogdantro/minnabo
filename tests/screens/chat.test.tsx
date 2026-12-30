@@ -68,7 +68,7 @@ test('the oppdrag card in the header says «Avtalt» with the time once an offer
   await acceptInSheet();
 
   const facts = await screen.findByTestId('chat-job-facts');
-  expect(within(facts).getByText('Avtalt · I morgen kl. 17:00')).toBeTruthy();
+  expect(within(facts).getByText('Avtalt · i morgen kl. 17:00')).toBeTruthy();
   expect(within(facts).getByText('Avtale')).toBeTruthy();
 });
 

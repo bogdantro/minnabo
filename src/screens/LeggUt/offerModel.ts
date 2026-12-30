@@ -114,14 +114,14 @@ export const DAY_GROUPS: [string, number[]][] = [
   [t.dayGroups[2], ALL_DAYS],
 ];
 
-/** [1..5] -> 'Hverdager', [6,0] -> 'Helg', all -> 'Alle dager', else 'Man, Ons'. '' when none. */
+/** [1..5] -> 'Hverdager', [6,0] -> 'Helg', all -> 'Alle dager', else 'Man, ons' (a weekday is capital only at the start). '' when none. */
 export function daysLabel(days: number[]): string {
   const d = [...new Set(days)];
   if (!d.length) return '';
   if (d.length === 7) return t.allDays;
   if (same(d, WORKDAYS)) return t.workdays;
   if (same(d, WEEKEND)) return t.weekend;
-  return WEEKDAYS.filter((w) => d.includes(w.i)).map((w) => w.short).join(', ');
+  return WEEKDAYS.filter((w) => d.includes(w.i)).map((w, k) => (k === 0 ? w.short : w.short.toLowerCase())).join(', ');
 }
 
 /** 'Hverdager · før kl. 8 · kort varsel' – text after «·» lower case. */
