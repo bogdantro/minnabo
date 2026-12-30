@@ -279,7 +279,7 @@ const styles = StyleSheet.create({
   title: { marginTop: 14, fontFamily: fonts.bodySemi, fontSize: 17, lineHeight: 22.1, letterSpacing: -0.17, color: colors.ink },
   body: { marginTop: 6, fontFamily: fonts.body, fontSize: 15, lineHeight: 22.5, color: colors.ink2 },
   photos: { height: PHOTO_H, marginTop: 14, borderRadius: radius.note, overflow: 'hidden', backgroundColor: colors.sand },
-  cnt: { position: 'absolute', right: 10, top: 10, height: 24, paddingHorizontal: 9, borderRadius: 12, backgroundColor: colors.fePhotoCount, justifyContent: 'center' },
+  cnt: { position: 'absolute', right: 10, top: 10, minHeight: 24, paddingHorizontal: 9, borderRadius: 12, backgroundColor: colors.fePhotoCount, justifyContent: 'center' },
   cntText: { fontFamily: fonts.bodySemi, fontSize: 12, color: colors.white },
   pdots: { position: 'absolute', left: 0, right: 0, bottom: 10, flexDirection: 'row', justifyContent: 'center', gap: 5 },
   pdot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.onInk55 },

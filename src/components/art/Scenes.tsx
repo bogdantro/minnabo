@@ -279,7 +279,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    height: 34,
+    minHeight: 34,
     paddingHorizontal: 12,
     borderRadius: radius.pill,
     backgroundColor: colors.white,

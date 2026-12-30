@@ -317,7 +317,7 @@ const styles = StyleSheet.create({
     right: 20,
     top: 42,
     minWidth: sizes.msgBadge,
-    height: sizes.msgBadge,
+    minHeight: sizes.msgBadge,
     paddingHorizontal: 6,
     borderRadius: sizes.msgBadge / 2,
     backgroundColor: colors.ink,

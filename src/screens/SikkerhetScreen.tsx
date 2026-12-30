@@ -225,7 +225,7 @@ const styles = StyleSheet.create({
     right: 12,
     top: 12,
     minWidth: sizes.skBadge,
-    height: sizes.skBadge,
+    minHeight: sizes.skBadge,
     paddingHorizontal: 7,
     borderRadius: sizes.skBadge / 2,
     backgroundColor: colors.white,

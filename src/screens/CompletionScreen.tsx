@@ -376,7 +376,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    height: 48,
+    minHeight: 48,
     paddingHorizontal: 14,
     borderRadius: radius.input,
     backgroundColor: colors.white,

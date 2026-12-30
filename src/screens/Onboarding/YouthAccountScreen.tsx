@@ -302,7 +302,7 @@ const styles = StyleSheet.create({
   mute: { color: colors.mute },
   mt16: { marginTop: 16 },
   // `.wz-hd`
-  head: { flexDirection: 'row', alignItems: 'center', gap: 4, height: 56, paddingHorizontal: 8 },
+  head: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 56, paddingHorizontal: 8 },
   headMid: { flex: 1, minWidth: 0, alignItems: 'center' },
   headSide: { width: 48 },
   headTitle: { fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 18, color: colors.ink },

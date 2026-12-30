@@ -525,3 +525,11 @@ What the final boards dropped or changed, and where it went. Decisions: `design/
 | 🟢 | Slett konto, step 2 | Skipped when there are no active avtaler. |
 | 🟡 | For bedrifter, contact details | The board's form is the org.nr only, so phone, categories and the «Jeg bekrefter …» box are gone; the admin gets the account's name and e-mail. Add fields back if the admin needs a business phone. |
 | 🟢 | Tab bar on these sub-screens | Not shown – they are stack screens, like the rest of the app. |
+
+## Final 2027 – accessibility pass (step 7, fix-a11y)
+
+| | What | Note |
+|---|---|---|
+| 🟢 | Small chips (`Chip size="sm"`, 32 pt) | With their 3 pt hit area they are 38 pt, not 44: a bigger hit area would overlap the chip next to them (change log › tap areas). Making them 38 pt (the normal chip) would fix it, but changes the boards. |
+| 🟡 | Chat attachments at 360 pt | Files, shared listings, videos and voice messages now shrink to the bubble (`maxWidth: '100%'`); not yet looked at in a browser on a 360 pt phone. |
+| 🟢 | Vipps button height | Stays exactly 44 pt also with large text (Vipps' rules); its one line still fits at 130 %. |

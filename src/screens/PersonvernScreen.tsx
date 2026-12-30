@@ -283,7 +283,7 @@ const styles = StyleSheet.create({
   ic: { width: sizes.optIcon, height: sizes.optIcon, borderRadius: radius.rowIcon, backgroundColor: colors.warm, alignItems: 'center', justifyContent: 'center' },
   icDanger: { backgroundColor: colors.dangerT },
   danger: { color: colors.danger },
-  count: { minWidth: sizes.skBadge, height: sizes.skBadge, paddingHorizontal: 7, borderRadius: sizes.skBadge / 2, backgroundColor: colors.line2, alignItems: 'center' },
+  count: { minWidth: sizes.skBadge, minHeight: sizes.skBadge, paddingHorizontal: 7, borderRadius: sizes.skBadge / 2, backgroundColor: colors.line2, alignItems: 'center' },
   sw: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -161,7 +161,7 @@ const styles = StyleSheet.create({
   spot: { position: 'absolute', overflow: 'hidden', borderWidth: 2, borderColor: colors.white },
   hint: { ...text.meta, color: colors.onInk78, textAlign: 'center' },
   sizes: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, flexWrap: 'wrap' },
-  undo: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 36, paddingHorizontal: 12, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.onInk14 },
+  undo: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 36, paddingHorizontal: 12, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.onInk14 },
   undoText: { fontFamily: text.label.fontFamily, fontSize: 13.5, color: colors.white },
   dim: { opacity: 0.4 },
   saveBtn: { marginTop: 2 },

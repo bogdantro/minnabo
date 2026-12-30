@@ -370,7 +370,7 @@ const styles = StyleSheet.create({
   dateDay: { fontFamily: fonts.display, fontSize: 20, lineHeight: 22, letterSpacing: -0.6, color: colors.ink },
   when: { ...text.title, fontSize: 15 },
   two: { flexDirection: 'row', gap: 8 },
-  choice: { flex: 1, height: 44, borderRadius: radius.pill, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: colors.white },
+  choice: { flex: 1, minHeight: 44, borderRadius: radius.pill, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: colors.white },
   choiceOn: { backgroundColor: colors.ink },
   choiceText: { ...text.buttonSm, color: colors.ink },
   rowLink: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 48, paddingHorizontal: 2, paddingVertical: 4 },

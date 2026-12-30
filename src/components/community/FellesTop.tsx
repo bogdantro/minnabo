@@ -341,7 +341,7 @@ const styles = StyleSheet.create({
   weekRing: { position: 'absolute', right: 16, top: 12, width: 44, height: 44, borderRadius: 32, borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.limeDeep, opacity: 0.55 },
   weekDot: { position: 'absolute', right: 64, top: 18, width: 8, height: 8, borderRadius: 4, backgroundColor: colors.cyan },
   weekHead: { flexDirection: 'row' },
-  weekBadge: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 28, paddingHorizontal: 10, borderRadius: radius.pill, backgroundColor: colors.lime },
+  weekBadge: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 28, paddingHorizontal: 10, borderRadius: radius.pill, backgroundColor: colors.lime },
   weekBadgeText: { fontFamily: fonts.bodyBold, fontSize: 11.5, letterSpacing: 0.5, textTransform: 'uppercase', color: colors.ink },
   weekHero: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   weekBig: { fontFamily: fonts.displayHeavy, fontSize: 58, lineHeight: 62, letterSpacing: -2, color: colors.ink },
@@ -356,7 +356,7 @@ const styles = StyleSheet.create({
   yearLinkText: { fontFamily: fonts.bodyBold, fontSize: 14, color: colors.ink },
 
   photoCard: { height: 190, borderRadius: radius.card, overflow: 'hidden', backgroundColor: colors.surface2, justifyContent: 'space-between' },
-  photoPill: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', margin: 12, paddingHorizontal: 10, height: 28, borderRadius: radius.pill, backgroundColor: colors.lime },
+  photoPill: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', margin: 12, paddingHorizontal: 10, minHeight: 28, borderRadius: radius.pill, backgroundColor: colors.lime },
   photoPillText: { fontFamily: fonts.bodyBold, fontSize: 12.5, color: colors.ink },
   photoFoot: { flexDirection: 'row', alignItems: 'flex-end', gap: 10, margin: 10, padding: 10, borderRadius: radius.tile, backgroundColor: colors.surface },
   photoCaption: { fontFamily: fonts.bodyBold, fontSize: 14.5, color: colors.ink },
@@ -365,11 +365,11 @@ const styles = StyleSheet.create({
   photoLikesText: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.ink },
   photoEmpty: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, minHeight: 56, borderRadius: radius.card, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line2 },
 
-  search: { flexDirection: 'row', alignItems: 'center', gap: 10, height: 52, paddingHorizontal: 16, borderRadius: radius.pill, backgroundColor: colors.surface },
+  search: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 52, paddingHorizontal: 16, borderRadius: radius.pill, backgroundColor: colors.surface },
   searchText: { flex: 1, fontFamily: fonts.body, fontSize: 15, color: colors.mute },
 
   filterRow: { paddingHorizontal: screenPadding, gap: 8 },
-  fchip: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 40, paddingHorizontal: 14, borderRadius: radius.pill, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line2 },
+  fchip: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 40, paddingHorizontal: 14, borderRadius: radius.pill, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line2 },
   fchipOn: { backgroundColor: colors.ink, borderColor: colors.ink },
   fchipText: { fontFamily: fonts.bodySemi, fontSize: 14, color: colors.ink },
   fchipTextOn: { color: colors.white },

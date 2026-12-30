@@ -225,7 +225,7 @@ const styles = StyleSheet.create({
   combineText: { flex: 1, fontFamily: fonts.bodySemi, fontSize: 13.5, color: colors.ink2 },
   hero: { width: 82, alignItems: 'center', gap: 4, paddingVertical: 4 },
   heroName: { fontFamily: fonts.bodySemi, fontSize: 13, color: colors.ink },
-  heroJobs: { flexDirection: 'row', alignItems: 'center', gap: 3, height: 20, paddingHorizontal: 7, borderRadius: 10, backgroundColor: colors.lime },
+  heroJobs: { flexDirection: 'row', alignItems: 'center', gap: 3, minHeight: 20, paddingHorizontal: 7, borderRadius: 10, backgroundColor: colors.lime },
   heroJobsText: { fontFamily: fonts.bodyBold, fontSize: 11.5, color: colors.ink },
   rehire: { flexDirection: 'row', gap: 12, padding: 16, borderRadius: radius.card, backgroundColor: colors.surface },
   invite: { padding: 18, borderRadius: radius.card, backgroundColor: colors.ink, overflow: 'hidden', gap: 8, alignItems: 'flex-start' },

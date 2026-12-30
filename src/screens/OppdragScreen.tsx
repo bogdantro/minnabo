@@ -45,7 +45,7 @@ import { categoryLabels, colors, fonts, radius, screenPadding, type CategoryId }
 import { LocationSheet } from '@/components/LocationSheet';
 import { DraftCard } from '@/components/DraftCard';
 import { useNewOppdragWidget } from '@/lib/widgetSync';
-import { Button, EmptyState, ErrorState, Icon, IconButton, ListingListSkeleton, PaymentNote, SectionHeader, Segmented, Screen } from '@/components/ui';
+import { Button, EmptyState, ErrorState, Icon, IconButton, ListingListSkeleton, PaymentNote, ScreenReaderTitle, SectionHeader, Segmented, Screen } from '@/components/ui';
 
 const t = nb.main.hjem;
 
@@ -339,9 +339,7 @@ export function OppdragScreen({ category }: { category?: string } = {}) {
       <Screen scroll spacer="nav" scrollRef={scrollRef} scrollProps={{ refreshControl: pullRefreshControl(pull), stickyHeaderIndices: [1] }}>
         <View style={styles.r1}>
           {/* no visible title on Hjem: screen readers still get one (change log › a11y headers) */}
-          <Text style={styles.vh} accessibilityRole="header">
-            {t.header}
-          </Text>
+          <ScreenReaderTitle>{t.header}</ScreenReaderTitle>
           <Segmented
             accessibilityLabel={t.kindLabel}
             value={kind}
@@ -476,7 +474,6 @@ const styles = StyleSheet.create({
   px: { paddingHorizontal: screenPadding },
   mt16: { marginTop: 16 },
   mt20: { marginTop: 20 },
-  vh: { position: 'absolute', width: 1, height: 1, overflow: 'hidden', opacity: 0 },
   r1: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingTop: 4, paddingHorizontal: screenPadding, backgroundColor: colors.white },
   seg: { flex: 1, minWidth: 0 },
   hd: { paddingTop: 14, backgroundColor: colors.white, borderBottomWidth: 1, borderBottomColor: colors.line },

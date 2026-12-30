@@ -284,7 +284,7 @@ const TAG_TONE = {
 
 const styles = StyleSheet.create({
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 2 },
-  tag: { flexDirection: 'row', alignItems: 'center', gap: 4, height: 24, paddingHorizontal: 8, borderRadius: 12, backgroundColor: colors.surface2, maxWidth: '100%' },
+  tag: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 24, paddingHorizontal: 8, borderRadius: 12, backgroundColor: colors.surface2, maxWidth: '100%' },
   // flexShrink lets a long tag end in «…» instead of being cut off at the card's edge
   tagText: { fontFamily: text.metaBold.fontFamily, fontSize: 12, color: colors.ink2, flexShrink: 1, minWidth: 0 },
   card: {

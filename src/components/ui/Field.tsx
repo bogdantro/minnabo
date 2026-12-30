@@ -271,7 +271,7 @@ const styles = StyleSheet.create({
     color: colors.mute,
   },
   amount: {
-    height: sizes.amountInput,
+    minHeight: sizes.amountInput,
     // Android adds font padding above/below big text, which clipped and pushed the 34 px number down.
     paddingVertical: 0,
     includeFontPadding: false,

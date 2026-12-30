@@ -19,7 +19,7 @@ import { midLine } from '@/lib/midLine';
 import { useOnceTip } from '@/lib/onceTips';
 import { CoachTip } from '@/components/ui/CoachTip';
 import { colors, fonts, radius, shadow, sizes, text } from '@/theme/theme';
-import { Button, Chip, Icon, IconButton, PaymentNote, PhotoSlot, Skeleton, type IconName } from '@/components/ui';
+import { Button, Chip, Icon, IconButton, PaymentNote, PhotoSlot, ScreenReaderTitle, Skeleton, type IconName } from '@/components/ui';
 import { Image } from '@/components/ui/Image';
 
 const t = nb.xUtforsk.kart;
@@ -113,9 +113,7 @@ export function ListingsMap({
       onLayout={(e) => setBox({ width: e.nativeEvent.layout.width, height: e.nativeEvent.layout.height })}
     >
       {/* the board has no visible title: a hidden one for screen readers (change log › one screen title) */}
-      <Text accessibilityRole="header" style={styles.hiddenTitle}>
-        {t.title}
-      </Text>
+      <ScreenReaderTitle>{t.title}</ScreenReaderTitle>
       {box.width > 0 ? (
         <MapBody
           // a new mode, or the posts arriving, frames the map again
@@ -555,7 +553,6 @@ function Area({
 
 const styles = StyleSheet.create({
   root: { ...StyleSheet.absoluteFill, backgroundColor: colors.kmBase, overflow: 'hidden' },
-  hiddenTitle: { position: 'absolute', width: 1, height: 1, opacity: 0, overflow: 'hidden' },
   canvas: { ...StyleSheet.absoluteFill, overflow: 'hidden' },
   layer: { position: 'absolute', left: 0, top: 0, width: 0, height: 0 },
   tile: { position: 'absolute', width: TILE + 0.5, height: TILE + 0.5 },
@@ -569,7 +566,7 @@ const styles = StyleSheet.create({
   discOn: { backgroundColor: colors.kmDiscOn, borderWidth: 2, borderColor: colors.limeDeep },
   // the stack's middle sits DISC_LIFT under the disc's middle
   stack: { position: 'absolute', top: DISC / 2 + DISC_LIFT - STACK_H / 2, alignItems: 'center', gap: 4 },
-  count: { minWidth: 40, height: 32, paddingHorizontal: 10, borderRadius: 16, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' },
+  count: { minWidth: 40, minHeight: 32, paddingHorizontal: 10, borderRadius: 16, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' },
   countOn: { backgroundColor: colors.ink },
   countText: { fontFamily: fonts.bodyBold, fontSize: 14, lineHeight: 17, color: colors.ink },
   countTextOn: { color: colors.white },

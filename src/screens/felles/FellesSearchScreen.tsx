@@ -17,7 +17,7 @@ import { postKindLabel } from '@/components/noticeboard/PostCard';
 import { HomeTabBar } from '@/components/HomeTabBar';
 import type { NoticeboardPost } from '@/domain/types';
 import { colors, fonts, radius, screenPadding, text } from '@/theme/theme';
-import { Button, Chip, EmptyState, ErrorState, Icon, IconButton, RowGroupSkeleton, Screen, SearchField, type IconName } from '@/components/ui';
+import { Button, Chip, EmptyState, ErrorState, Icon, IconButton, RowGroupSkeleton, Screen, ScreenReaderTitle, SearchField, type IconName } from '@/components/ui';
 
 type Scope = keyof typeof nb.felles27.search.scopes;
 type Hit = { key: string; title: string; sub: string; icon: IconName; to: string };
@@ -149,9 +149,7 @@ export function FellesSearchScreen() {
       header={
         <View style={[styles.bar, { paddingTop: insets.top + 6 }]}>
           {/* the board has no visible title; screen readers still get one */}
-          <Text accessibilityRole="header" style={styles.vh}>
-            {x.title}
-          </Text>
+          <ScreenReaderTitle>{x.title}</ScreenReaderTitle>
           <IconButton icon="left" variant="flat" accessibilityLabel={nb.common.back} onPress={back} testID="felles-search-back" />
           <SearchField
             value={q}
@@ -272,7 +270,6 @@ export function FellesSearchScreen() {
 const styles = StyleSheet.create({
   // `.fs-bar`: back button and the field in one row
   bar: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingLeft: 8, paddingRight: 12, backgroundColor: colors.white },
-  vh: { position: 'absolute', width: 1, height: 1, overflow: 'hidden', opacity: 0 },
   field: { flex: 1, minWidth: 0 },
   chipsRow: { flexGrow: 0 },
   chips: { gap: 8, paddingTop: 14, paddingBottom: 4, paddingHorizontal: screenPadding },

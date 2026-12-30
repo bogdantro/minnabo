@@ -189,7 +189,7 @@ const styles = StyleSheet.create({
   marq: { flexDirection: 'row', marginTop: 18, marginHorizontal: -20, overflow: 'hidden' },
   track: { flexDirection: 'row', flexShrink: 0, gap: 8, paddingHorizontal: 20 },
   chip: {
-    height: sizes.choiceChip,
+    minHeight: sizes.choiceChip,
     paddingHorizontal: 13,
     borderRadius: sizes.choiceChip / 2,
     flexDirection: 'row',

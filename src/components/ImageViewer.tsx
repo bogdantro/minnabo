@@ -394,7 +394,7 @@ const styles = StyleSheet.create({
   bg: { backgroundColor: colors.viewerSolid },
   top: { position: 'absolute', left: 0, right: 0, top: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16 },
   side: { width: 44 },
-  counter: { height: 34, paddingHorizontal: 14, borderRadius: radius.pill, backgroundColor: colors.onInk16b, justifyContent: 'center' },
+  counter: { minHeight: 34, paddingHorizontal: 14, borderRadius: radius.pill, backgroundColor: colors.onInk16b, justifyContent: 'center' },
   counterText: { fontFamily: text.label.fontFamily, fontSize: 14, color: colors.white },
   arrow: { position: 'absolute', top: '50%', marginTop: -22 },
   arrowLeft: { left: 12 },

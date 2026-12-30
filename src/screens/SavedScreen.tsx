@@ -576,7 +576,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  newPill: { alignSelf: 'flex-start', marginTop: 5, height: 22, paddingHorizontal: 9, borderRadius: radius.pill, backgroundColor: colors.lime, justifyContent: 'center' },
+  newPill: { alignSelf: 'flex-start', marginTop: 5, minHeight: 22, paddingHorizontal: 9, borderRadius: radius.pill, backgroundColor: colors.lime, justifyContent: 'center' },
   // `.lg-h{padding:12px 8px 12px 20px;gap:12px}` – the «Følger» button sits right, 20 from the edge
   h: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingRight: screenPadding },
   hMain: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingLeft: screenPadding },

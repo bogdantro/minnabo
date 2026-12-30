@@ -159,7 +159,7 @@ const styles = StyleSheet.create({
   mt18: { marginTop: 18 },
   mt14: { marginTop: 14 },
   caption: { ...text.body, marginTop: 14, color: colors.ink2 },
-  plab: { position: 'absolute', top: 14, height: 26, paddingHorizontal: 12, borderRadius: radius.pill, justifyContent: 'center' },
+  plab: { position: 'absolute', top: 14, minHeight: 26, paddingHorizontal: 12, borderRadius: radius.pill, justifyContent: 'center' },
   plabB: { left: 14, backgroundColor: colors.onInk90 },
   plabA: { right: 14, backgroundColor: colors.ink },
   plabText: { fontFamily: fonts.bodyHeavy, fontSize: 12, letterSpacing: 0.5, textTransform: 'uppercase' },

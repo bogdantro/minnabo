@@ -187,7 +187,7 @@ const styles = StyleSheet.create({
   text: { fontFamily: fonts.body, fontSize: 14, lineHeight: 19, color: colors.onInk72 },
   bottom: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   keys: { flex: 1, flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  key: { flexDirection: 'row', alignItems: 'center', gap: 4, height: 30, paddingHorizontal: 10, borderRadius: radius.pill, backgroundColor: colors.onInk10 },
+  key: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 30, paddingHorizontal: 10, borderRadius: radius.pill, backgroundColor: colors.onInk10 },
   keyOn: { backgroundColor: colors.limeTint },
   keyText: { fontFamily: fonts.bodySemi, fontSize: 12.5, color: colors.onInk86 },
   keyTextOn: { color: colors.ink },

@@ -644,7 +644,7 @@ const styles = StyleSheet.create({
   },
   bulkCount: { flex: 1, fontFamily: fonts.bodySemi, fontSize: 15, color: colors.white },
   bulkBtn: { width: sizes.minTouch, height: sizes.minTouch, borderRadius: sizes.minTouch / 2, alignItems: 'center', justifyContent: 'center' },
-  bulkDone: { height: sizes.buttonSm, paddingHorizontal: 18, marginLeft: 4, borderRadius: radius.pill, backgroundColor: colors.lime, justifyContent: 'center' },
+  bulkDone: { minHeight: sizes.buttonSm, paddingHorizontal: 18, marginLeft: 4, borderRadius: radius.pill, backgroundColor: colors.lime, justifyContent: 'center' },
   bulkDoneText: { ...text.buttonSm, color: colors.ink },
 });
 

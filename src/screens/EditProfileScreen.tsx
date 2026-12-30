@@ -657,7 +657,7 @@ const styles = StyleSheet.create({
   pressed: { opacity: 0.7 },
   // `.rp-b{padding:8px 20px 40px}`
   body: { paddingTop: 8, paddingHorizontal: screenPadding, paddingBottom: 40 },
-  save: { height: sizes.rpSave, paddingHorizontal: 14, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', alignSelf: 'flex-end' },
+  save: { minHeight: sizes.rpSave, paddingHorizontal: 14, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', alignSelf: 'flex-end' },
   saveOn: { backgroundColor: colors.ink },
   saveOff: { backgroundColor: colors.line2 },
   av: { alignItems: 'center', paddingTop: 6, paddingBottom: 4 },
@@ -682,7 +682,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    height: 30,
+    minHeight: 30,
     paddingHorizontal: 11,
     borderRadius: radius.pill,
     backgroundColor: colors.white,
