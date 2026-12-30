@@ -811,6 +811,7 @@ export const text = {
   hpA: { fontFamily: fonts.body, fontSize: 14.5, lineHeight: 21.75, color: colors.ink2 }, // .hp-q p
   hpContact: { fontFamily: fonts.bodySemi, fontSize: 16, lineHeight: 19.2, color: colors.white }, // .hp-c b
   hpContactSub: { fontFamily: fonts.body, fontSize: 13, lineHeight: 16.9, color: colors.onInk75 }, // .hp-c small
+  vsCh: { fontFamily: fonts.bodySemi, fontSize: 13, lineHeight: 16, color: colors.ink2 }, // .vs-ch button (Varslinger channel)
   bdHeroTitle: { fontFamily: fonts.display, fontSize: 22, lineHeight: 26.4, color: colors.white }, // .bd-h h2
   bdHeroBody: { fontFamily: fonts.body, fontSize: 14.5, lineHeight: 21, color: colors.onInk80 }, // .bd-h p
   bdFeature: { fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 18.75, color: colors.ink }, // .bd-f b
@@ -896,6 +897,7 @@ export const radius = {
   skIcon: 14, skLive: 14, skTip: 10,
   rpShot: 14, // Rapporter «Legg ved skjermbilde» (`.rp-shot`)
   hpTile: 20, hpContact: 20, // Hjelp topic tiles (`.hp-t button`), «Fant du ikke svaret?» card (`.hp-c`)
+  vsCh: 12, vsChItem: 9, // Varslinger channel track (`.vs-ch`) and its chips
   bdHero: 24, bdHeroIcon: 14, bdTile: 12, bdStatus: 16, // For bedrifter hero (`.bd-h`), its lime icon, feature tiles (`.bd-f .ic`), status card (`.bd-st`)
   slIcon: 10, slAv: 14, slDate: 12, // Slett konto: row icon (`.sk2-r .ic`), avtale card (`.sk2-av`), its date tile
   vkSum: 20, vkNum: 8, // Vilkår «Kort fortalt» card (`.vk-sum`), section number tile (`.nm`)
@@ -938,6 +940,7 @@ export const sizes = {
   // G13 Trygghet + Innstillinger: Trygg tur icon 44 / time buttons 44 / faces 30, tool badge 22, tip tile 36, live dot 10
   skIcon: 44, skTime: 44, skFace: 30, skBadge: 22, skTip: 36, skDot: 10,
   rpDone: 76, rpDoneIcon: 34, rpShot: 52, // Rapporter: the lime «Rapport sendt» circle and its tick, the screenshot button
+  vsCh: 36, // Varslinger channel chip height (`.vs-ch button`)
   bdHeroIcon: 48, bdTile: 40, bdStatusIcon: 40, // For bedrifter hero icon, feature tiles, status icon disc
   slDateW: 44, slDateH: 48, slLogo: 64, // Slett konto date tile and the logo on «Kontoen er slettet»
   vkNum: 26, vkProgress: 3, // Vilkår section number tile, reading-progress line
@@ -996,6 +999,7 @@ export const shadow = {
   btnInk: sh('none'),
   btnVipps: sh('none'),
   segment: sh('none'), // .hj-seg: the selected segment is an ink fill, not a lifted white chip
+  vsCh: sh('0 1px 3px rgba(10,23,64,.12)'), // .vs-ch button.on – the picked channel
   knob: sh('0 1px 3px rgba(0,0,0,.18)'),
   thumb: sh('0 3px 10px rgba(10,23,64,.25)'),
   focus: sh('inset 0 0 0 1.5px #0A1740'),

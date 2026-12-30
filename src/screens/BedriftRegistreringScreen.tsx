@@ -60,7 +60,7 @@ export function BedriftRegistreringScreen() {
         {t.features.map((f) => (
           <View key={f.title} style={styles.feature}>
             <View style={styles.featureIcon}>
-              <Icon name={f.icon as IconName} size={19} color={colors.ink} />
+              <Icon name={f.icon as IconName} size={19} color={colors.ink} filled={f.icon === 'verified' ? false : undefined} />
             </View>
             <View style={styles.flex}>
               <Text style={text.bdFeature}>{f.title}</Text>

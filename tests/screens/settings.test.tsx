@@ -56,7 +56,7 @@ test('Varslinger: a group channel and each type switch save the push/e-post pair
   expect(await screen.findByText('4 av 4 typer er på')).toBeTruthy();
 
   // «Samtaler og tilbud» is open: «Begge» sends nye meldinger by e-post too
-  await fireEvent.press(screen.getByRole('tab', { name: 'Begge' }));
+  await fireEvent.press(screen.getByRole('radio', { name: 'Begge' }));
   await waitFor(() => expect(settingsStore.get().notificationPrefs.email.msg).toBe(true));
   await fireEvent(screen.getByLabelText('Nye meldinger'), 'valueChange', false);
   await waitFor(() => expect(settingsStore.get().notificationPrefs.push.msg).toBe(false));

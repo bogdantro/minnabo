@@ -8,9 +8,9 @@ import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { haptics } from '@/lib/haptics';
 import { sendTestNotification } from '@/lib/notifications';
 import { toast } from '@/lib/toast';
-import { colors, radius, screenPadding, text } from '@/theme/theme';
+import { colors, radius, screenPadding, shadow, sizes, text } from '@/theme/theme';
 import { TimeField } from '@/components/ui/TimeField';
-import { Button, Icon, ListGroup, ListRow, Note, Screen, Segmented, Sheet, SubHeader, Toggle } from '@/components/ui';
+import { Button, Icon, ListGroup, ListRow, Note, Screen, Sheet, SubHeader, Toggle } from '@/components/ui';
 
 type Channel = 'both' | 'push' | 'mail';
 type Group = (typeof nb.xTrygg.vs.groups)[number];
@@ -126,13 +126,7 @@ export function NotificationPrefsScreen() {
                 </Pressable>
                 {expanded ? (
                   <View style={styles.body}>
-                    <Segmented
-                      tone="fill"
-                      accessibilityLabel={t.channel}
-                      value={ch}
-                      onChange={(v) => pickChannel(g, v as Channel)}
-                      options={(['both', 'push', 'mail'] as const).map((k) => ({ value: k, label: t.chips[k] }))}
-                    />
+                    <ChannelPicker label={t.channel} value={ch} onChange={(v) => pickChannel(g, v)} />
                     <View style={styles.mt8}>
                       {g.rows.map((r, i) => {
                         const k = r.key as NotifKey;
@@ -211,7 +205,39 @@ export function NotificationPrefsScreen() {
   );
 }
 
+/** `.vs-ch` – Begge / Push / E-post as a radio group: line2 track, the picked one a white chip. */
+function ChannelPicker({ label, value, onChange }: { label: string; value: Channel; onChange: (v: Channel) => void }) {
+  const t = nb.xTrygg.vs;
+  return (
+    <View style={styles.ch} accessibilityRole="radiogroup" accessibilityLabel={label}>
+      {(['both', 'push', 'mail'] as const).map((k) => {
+        const on = value === k;
+        return (
+          <Pressable
+            key={k}
+            accessibilityRole="radio"
+            accessibilityState={{ checked: on }}
+            accessibilityLabel={t.chips[k]}
+            onPress={() => onChange(k)}
+            // 36 pt chip + the track's 4 pt padding = a 44 pt target
+            hitSlop={{ top: 4, bottom: 4 }}
+            style={[styles.chItem, on && styles.chOn]}
+          >
+            <Text style={[text.vsCh, on && styles.chOnText]} numberOfLines={1}>
+              {t.chips[k]}
+            </Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  ch: { flexDirection: 'row', gap: 4, padding: 4, borderRadius: radius.vsCh, backgroundColor: colors.line2 },
+  chItem: { flex: 1, minWidth: 0, minHeight: sizes.vsCh, borderRadius: radius.vsChItem, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
+  chOn: { backgroundColor: colors.white, ...shadow.vsCh },
+  chOnText: { color: colors.ink },
   flex: { flex: 1, minWidth: 0 },
   px: { paddingHorizontal: screenPadding },
   mt2: { marginTop: 2 },
