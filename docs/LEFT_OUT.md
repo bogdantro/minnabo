@@ -455,3 +455,20 @@ What the final boards dropped or changed, and where it went.
 | 🟡 | Avtalt sum: the dark hero and the «Skjønner» button in «Om tallene» | Warm hero and three rows as drawn; the «Sjekk reglene hos Skatteetaten» link is kept under the rows. |
 | 🟡 | Året ditt: the white share card with a 2×2 grid and «Bare du ser dette til du deler det» | The final last page is «Takk for {år}, {navn}» with four rows on navy; «Del kortet» shares an image of those rows (text only in the web preview). |
 | 🟡 | Bottom tab bar on Mine avtaler and Avtalt sum | Not drawn here: stack pages opened from Meg, like G3's «Tilbud du har sendt». |
+
+## Final 2027 – Fellesskap undersider (group G12)
+
+What the final boards dropped or changed, and where it went. Decisions: `design/final-2027/questions/G12.md`.
+
+| Prio | What | Where it is now / why |
+|------|------|-----------------------|
+| 🟠 | «Følg» on Lag og foreninger | Needs **migration 0175** (`organisation_followers` + `follow_organisation`). Until it is applied, tapping «Følg» shows an error toast and nothing is followed. |
+| 🟠 | Ukas bilde: one photo a week | Needs **migration 0176** (one per rolling 7 days instead of two). Until it is applied the server still accepts a second photo; the app already shows «Du har sendt inn denne uka». |
+| 🟠 | Nabolag hero photo, member «Ble med i {år}», Nabolaget «Vert siden {år}» | No data for these; flat ink hero and only «Vert» shown. |
+| 🟠 | Lag og foreninger: «{n} medlemmer» and «Neste utbetaling · {dato}» | No member counts or payout date in the data. |
+| 🟠 | Prosjekter: supporter avatar stack | Supporters are private; only the count is shown. |
+| 🟡 | Oppslagstavla in-board search, «Mer i nabolaget» menu | Not on the final board; search via «Søk i Fellesskap», «Vis på kart» in the scope sheet. |
+| 🟡 | Utlån search and the free-text note on Naboskap | Not on the final boards. |
+| 🟡 | Søk i Fellesskap popular words and «Vis alle» | Not on the final board. |
+| 🟡 | Nabolaget «Presenter deg» max 160 | Database limit is 140; the app counts to 140. |
+
