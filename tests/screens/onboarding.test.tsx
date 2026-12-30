@@ -31,12 +31,36 @@ test('login is Vipps only: no other way in, and without a Vipps client it says s
 test('Ungdomskonto unlocks only after all three boxes are ticked', async () => {
   jest.spyOn(apiClient, 'getMyAccount').mockResolvedValue(YOUTH);
   await renderWithProviders(<YouthAccountScreen />);
-  expect(await screen.findByText('Hei, Emil!')).toBeTruthy();
-  await fireEvent.press(screen.getByText('Opprett ungdomskonto'));
-  expect(router.replace).not.toHaveBeenCalledWith('/ung');
-  for (const l of nb.youth.checks) await fireEvent.press(screen.getByLabelText(l));
-  await fireEvent.press(screen.getByText('Opprett ungdomskonto'));
+  expect(await screen.findByText('Hei, Emil')).toBeTruthy();
+  expect(screen.getAllByRole('header')).toHaveLength(1);
+  expect(screen.getByText('Steg 1 av 3')).toBeTruthy();
+  await fireEvent.press(screen.getByText('Neste'));
+  // step 2 is optional: without a code the button reads «Hopp over»
+  expect(screen.getByText('Vil du koble til en forelder?')).toBeTruthy();
+  await fireEvent.press(screen.getByText('Hopp over'));
+  await fireEvent.press(screen.getByText('Opprett konto'));
+  expect(screen.getByText('Kryss av alle tre.')).toBeTruthy();
+  expect(screen.queryByText('Velkommen, Emil!')).toBeNull();
+  for (const l of nb.xUng.account.checks) await fireEvent.press(screen.getByLabelText(l));
+  expect(screen.queryByText('Kryss av alle tre.')).toBeNull();
+  await fireEvent.press(screen.getByText('Opprett konto'));
+  expect(await screen.findByText('Velkommen, Emil!')).toBeTruthy();
+  await fireEvent.press(screen.getByText('Finn oppdrag'));
   expect(router.replace).toHaveBeenCalledWith('/ung');
+});
+
+test('Ungdomskonto: a parent code is made on step 2 and can be copied', async () => {
+  jest.spyOn(apiClient, 'getMyAccount').mockResolvedValue(YOUTH);
+  const make = jest.spyOn(apiClient, 'createGuardianCode');
+  await renderWithProviders(<YouthAccountScreen />);
+  await screen.findByText('Hei, Emil');
+  await fireEvent.press(screen.getByText('Neste'));
+  await fireEvent.press(screen.getByText('Lag kode'));
+  await waitFor(() => expect(make).toHaveBeenCalled());
+  expect(await screen.findByText('Kopier')).toBeTruthy();
+  expect(screen.getByText('Lag ny kode')).toBeTruthy();
+  // with a code the footer moves on with «Neste», not «Hopp over»
+  expect(screen.queryByText('Hopp over')).toBeNull();
 });
 
 // --- Oppsett, final 2027: samtykke → formål → kommune → interesser → profil → varsler → velkommen ------------

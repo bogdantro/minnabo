@@ -1535,7 +1535,11 @@ export function useGuardianLinks(enabled = true) {
 
 export function useGuardianActions() {
   const qc = useQueryClient();
-  const onSuccess = () => qc.invalidateQueries({ queryKey: ['guardian-links'] });
+  // «Ungdom jeg følger» reads the overview, the sheets read the links: both change together
+  const onSuccess = () => {
+    void qc.invalidateQueries({ queryKey: ['guardian-links'] });
+    return qc.invalidateQueries({ queryKey: expansionKeys.guardianOverview });
+  };
   return {
     createCode: useMutation({ mutationFn: () => apiClient.createGuardianCode(), onSuccess }),
     link: useMutation({ mutationFn: (code: string) => apiClient.linkGuardian(code), onSuccess }),
@@ -2007,4 +2011,9 @@ export function usePartnerHelperCode(partnerId: string, enabled = true) {
 // --- foresatt ---
 export function useGuardianOverview(enabled = true) {
   return useQuery({ queryKey: expansionKeys.guardianOverview, queryFn: () => apiClient.guardianOverview(), enabled, refetchInterval: 60_000 });
+}
+
+/** Reviews I was given that wait for a moderator (0185): «1 til kontroll» on the youth profile. */
+export function useMyPendingReviews(enabled = true) {
+  return useQuery({ queryKey: ['my-pending-reviews'] as const, queryFn: () => apiClient.listMyPendingReviews(), enabled });
 }

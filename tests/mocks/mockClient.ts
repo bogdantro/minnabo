@@ -41,6 +41,7 @@ import type {
   EventRsvps,
   EventType,
   GuardianYouth,
+  ReviewAwaitingCheck,
   Household,
   LendCategory,
   LendItem,
@@ -173,6 +174,7 @@ export const extras = {
   household: { inHousehold: false, listings: [], agreements: [] } as Household,
   partnerCodes: {} as Record<string, string>,
   guardianYouths: [] as GuardianYouth[],
+  pendingReviews: [] as ReviewAwaitingCheck[],
   reset() {
     this.visits = {};
     this.photoDrafts = [];
@@ -189,6 +191,7 @@ export const extras = {
     this.household = { inHousehold: false, listings: [], agreements: [] };
     this.partnerCodes = {};
     this.guardianYouths = [];
+    this.pendingReviews = [];
     this.views = {};
     this.problemReports = [];
     this.deletedMessages = [];
@@ -810,14 +813,18 @@ export class MockApiClient extends MockOppdrag implements ApiClient {
 
   async createGuardianCode(): Promise<string> {
     await delay(20);
-    extras.guardian.code = { code: 'ABC234', expiresAt: new Date(Date.now() + 7 * 86400000).toISOString() };
+    // the code lasts 24 hours (0185)
+    extras.guardian.code = { code: 'ABC234', expiresAt: new Date(Date.now() + 24 * 3600000).toISOString() };
     return 'ABC234';
   }
 
   async linkGuardian(code: string): Promise<string> {
     await delay(20);
     if (code.replace(/\s/g, '').toUpperCase() !== 'ABC234') throw new UserError('Koden er feil eller har utløpt. Be om en ny kode.');
-    extras.guardian.youths.push({ id: `link-${extras.guardian.youths.length + 1}`, name: 'Ola N.', age: 16 });
+    const linkId = `link-${extras.guardian.youths.length + 1}`;
+    extras.guardian.youths.push({ id: linkId, name: 'Ola N.', age: 16 });
+    // the same youth on «Ungdom jeg følger»
+    extras.guardianYouths.push({ id: `u-${linkId}`, linkId, name: 'Ola N.', age: 16, agreements: [] });
     return 'Ola N.';
   }
 
@@ -825,6 +832,7 @@ export class MockApiClient extends MockOppdrag implements ApiClient {
     await delay(20);
     extras.guardian.youths = extras.guardian.youths.filter((y) => y.id !== linkId);
     extras.guardian.guardians = extras.guardian.guardians.filter((g) => g.id !== linkId);
+    extras.guardianYouths = extras.guardianYouths.filter((y) => y.linkId !== linkId);
   }
 
   async joinKommuneWaitlist(kommune: string): Promise<void> {
@@ -1781,6 +1789,11 @@ export class MockApiClient extends MockOppdrag implements ApiClient {
   async guardianOverview(): Promise<GuardianYouth[]> {
     await delay(20);
     return extras.guardianYouths.map((y) => ({ ...y, agreements: [...y.agreements] }));
+  }
+
+  async listMyPendingReviews(): Promise<ReviewAwaitingCheck[]> {
+    await delay(20);
+    return [...extras.pendingReviews];
   }
 }
 

@@ -1,7 +1,8 @@
-import { screen, waitFor, fireEvent } from '@testing-library/react-native';
+import { screen, waitFor, fireEvent, within } from '@testing-library/react-native';
 import { YouthAppScreen } from '@/screens/youth/YouthAppScreen';
 import { TaskDetailScreen } from '@/screens/TaskDetailScreen';
 import { repositories } from '@mocks/data/repositories';
+import { extras } from '@mocks/mockClient';
 import { apiClient } from '@/api/client';
 import nb from '@/i18n/nb';
 import { renderWithProviders } from '../testUtils';
@@ -13,22 +14,29 @@ beforeEach(() => {
 });
 afterEach(() => jest.restoreAllMocks());
 
-test('youth bar (2027): Oppdrag · Fellesskap · [+ Tilby hjelp] · Meldinger · Meg, and no Legg ut', async () => {
+/** Meg in the youth bar (the bar is drawn last, so its label is the last match). */
+async function openMeg() {
+  await fireEvent.press(screen.getAllByText('Meg').at(-1)!);
+  await screen.findByText('Mitt');
+}
+
+test('youth bar (final 2027): Oppdrag · Fellesskap · Meldinger · Meg – no raised «+», no Legg ut', async () => {
   await renderWithProviders(<YouthAppScreen />);
   for (const t of ['Oppdrag', 'Fellesskap', 'Meldinger', 'Meg']) {
     expect(screen.getAllByText(t).length).toBeGreaterThan(0);
   }
-  expect(screen.getAllByLabelText('Tilby hjelp').length).toBeGreaterThan(0);
   expect(screen.queryByText('Legg ut')).toBeNull();
   expect(screen.queryByLabelText('Legg ut')).toBeNull();
   expect(screen.getAllByText('Ungdomskonto').length).toBeGreaterThan(0);
+  // the greeting is the one header on Hjem
+  expect(screen.getAllByRole('header')).toHaveLength(1);
 });
 
 test('tapping an oppdrag opens its own page, not a popup', async () => {
   const { router } = require('expo-router');
   const push = jest.spyOn(router, 'push');
   await renderWithProviders(<YouthAppScreen />);
-  await fireEvent.press(await screen.findByText('Klippe plen'));
+  await fireEvent.press(await screen.findByTestId('youth-job-l-klippe-plen'));
   expect(push).toHaveBeenCalledWith('/oppdrag/l-klippe-plen');
   push.mockRestore();
 });
@@ -47,59 +55,67 @@ async function sentOffer() {
   await apiClient.sendProposal({ conversationId: conv.id, listingId: 'l-klippe-plen', priceAmountMinor: 35000, message: 'Jeg har klipt plen mange ganger før.', scheduledText: 'Fleksibelt', scheduledAt: null });
 }
 
-test('a sent tilbud shows under Mine tilbud and is withdrawn in two steps', async () => {
+test('Hjem marks an oppdrag with a sent tilbud and counts it under «Mine tilbud»', async () => {
   await sentOffer();
   await renderWithProviders(<YouthAppScreen />);
-  // «Mine tilbud» moved from the tab bar into Meg (2027)
-  await fireEvent.press(screen.getAllByText('Meg')[0]);
+  const row = await screen.findByTestId('youth-job-l-klippe-plen');
+  await waitFor(() => expect(within(row).getByText('Tilbud sendt')).toBeTruthy());
+  expect(screen.getByText('1 venter')).toBeTruthy();
+});
+
+test('a sent tilbud shows under Mine tilbud and is withdrawn after one confirm', async () => {
+  await sentOffer();
+  await renderWithProviders(<YouthAppScreen />);
+  await openMeg();
   await fireEvent.press(screen.getAllByText('Mine tilbud').at(-1)!);
   expect(await screen.findByText('Klippe plen')).toBeTruthy();
+  expect(screen.getAllByRole('header')).toHaveLength(1);
   const withdraw = jest.spyOn(apiClient, 'respondToProposal');
-  await fireEvent.press(await screen.findByText('Trekk'));
-  await fireEvent.press(await screen.findByText('Ja, trekk tilbudet'));
+  const id = (await apiClient.listSentProposals())[0].id;
+  await fireEvent.press(screen.getByTestId(`youth-withdraw-${id}`));
+  expect(await screen.findByText('Trekke tilbudet?')).toBeTruthy();
   expect(withdraw).not.toHaveBeenCalled();
-  await fireEvent.press(await screen.findByText('Trekk tilbudet nå'));
+  await fireEvent.press(screen.getByText('Trekk tilbudet nå'));
   await waitFor(() => expect(withdraw).toHaveBeenCalled());
 });
 
-test('«Behold tilbudet» leaves the offer alone', async () => {
+test('«Avbryt» on the withdraw question leaves the tilbud alone', async () => {
   await sentOffer();
   await renderWithProviders(<YouthAppScreen />);
-  // «Mine tilbud» moved from the tab bar into Meg (2027)
-  await fireEvent.press(screen.getAllByText('Meg')[0]);
+  await openMeg();
   await fireEvent.press(screen.getAllByText('Mine tilbud').at(-1)!);
-  await fireEvent.press(await screen.findByText('Trekk'));
+  await screen.findByText('Klippe plen');
+  const id = (await apiClient.listSentProposals())[0].id;
+  await fireEvent.press(screen.getByTestId(`youth-withdraw-${id}`));
   const withdraw = jest.spyOn(apiClient, 'respondToProposal');
-  await fireEvent.press(await screen.findByText('Behold tilbudet'));
+  await fireEvent.press(await screen.findByText('Avbryt'));
   expect(withdraw).not.toHaveBeenCalled();
 });
 
-test('the youth tab bar has a blue «Tilby hjelp» that opens the offer wizard', async () => {
+test('«Tilby hjelp» in «Ditt» opens the offer wizard', async () => {
   const { router } = require('expo-router');
   const push = jest.spyOn(router, 'push');
   await renderWithProviders(<YouthAppScreen />);
-  // the last one is the tab bar: the card on the page comes first
-  const buttons = await screen.findAllByRole('button', { name: 'Tilby hjelp' });
-  await fireEvent.press(buttons[buttons.length - 1]);
+  await fireEvent.press(await screen.findByText('Tilby hjelp'));
   expect(push).toHaveBeenCalledWith('/legg-ut/tilbyr');
   push.mockRestore();
 });
 
-test('Oppslagstavle and Lagrede søk are open, only the real locks stay', async () => {
+test('«Låst til 18» opens one sheet listing what opens at 18', async () => {
   await renderWithProviders(<YouthAppScreen />);
-  await fireEvent.press(screen.getAllByText('Meg')[0]);
-  expect(screen.queryByText('Vurdere andre')).toBeNull();
-  expect(screen.getByText('Oppslagstavle')).toBeTruthy();
-  expect(screen.getByText('Lagrede søk')).toBeTruthy();
-  await fireEvent.press(screen.getByText('Oppslagstavle'));
-  expect(screen.queryByText('Oppslagstavle er ikke tilgjengelig')).toBeNull();
+  await fireEvent.press((await screen.findAllByText('Låst til 18'))[0]);
+  const sheet = await screen.findByTestId('youth-lock-sheet');
+  for (const r of nb.xUng.lock.rows) expect(within(sheet).getByText(r)).toBeTruthy();
 });
 
-test('locked features open the "ikke tilgjengelig" sheet', async () => {
+test('the area switcher offers own kommune, neighbours and the whole fylke', async () => {
   await renderWithProviders(<YouthAppScreen />);
-  await fireEvent.press(screen.getAllByText('Meg')[0]);
-  await fireEvent.press(screen.getByText('Legg ut oppdrag'));
-  expect(screen.getByText('Legg ut oppdrag er ikke tilgjengelig')).toBeTruthy();
+  await fireEvent.press(await screen.findByLabelText(/Endre område/));
+  const sheet = await screen.findByTestId('youth-area-sheet');
+  expect(within(sheet).getByText('Bare min kommune')).toBeTruthy();
+  expect(within(sheet).getByText('Alle kommuner i fylket')).toBeTruthy();
+  await fireEvent.press(screen.getByTestId('youth-reach-2'));
+  expect(await screen.findByText('Hele Innlandet')).toBeTruthy();
 });
 
 /** The signed-in profile as it is for a youth account: no kommune, since Oppsett is skipped. */
@@ -121,19 +137,92 @@ test('a youth account without a kommune is asked for one straight away, not show
 });
 
 // ------------------------------------------------------------
-// «Tilbyr hjelp» for youth accounts (asked 2026-11-03, migration 0084)
+// Ung · Meg (Ny-UngProfil)
 // ------------------------------------------------------------
-test('a youth can start «Tilby hjelp» from the oppdrag list and find what they offer under Profil', async () => {
+test('Meg: the name is the one header; Mitt and Trygghet hold the rows; Lagrede søk and Utlån open', async () => {
   const { router } = jest.requireMock('expo-router');
   await renderWithProviders(<YouthAppScreen />);
-  await fireEvent.press((await screen.findAllByText('Tilby hjelp'))[0]);
-  expect(router.push).toHaveBeenCalledWith('/legg-ut/tilbyr');
-  await fireEvent.press(screen.getAllByText('Meg')[0]);
-  await fireEvent.press(screen.getByText('Det jeg tilbyr'));
-  expect(router.push).toHaveBeenCalledWith('/mine');
+  await openMeg();
+  expect(screen.getAllByRole('header')).toHaveLength(1);
+  for (const r of ['Mine tilbud', 'Det jeg tilbyr', 'Vurderinger', 'Lagrede søk', 'Utlån', 'Foresatt', 'Personvern', 'Logg ut']) {
+    expect(screen.getAllByText(r).length).toBeGreaterThan(0);
+  }
+  await fireEvent.press(screen.getByText('Lagrede søk'));
+  expect(router.push).toHaveBeenCalledWith('/lagrede');
+  await fireEvent.press(screen.getByText('Utlån'));
+  expect(router.push).toHaveBeenCalledWith('/utlan');
 });
 
-test('a chat a nabo started on the youth’s own offer shows in Innboks', async () => {
+test('Meg › «Det jeg tilbyr» opens the offers tab inside the youth app', async () => {
+  await renderWithProviders(<YouthAppScreen />);
+  await openMeg();
+  await fireEvent.press(screen.getByText('Det jeg tilbyr'));
+  expect(await screen.findByText('Tilby noe nytt')).toBeTruthy();
+});
+
+test('Logg ut asks first', async () => {
+  const signOut = jest.spyOn(require('@/auth/session'), 'signOut');
+  await renderWithProviders(<YouthAppScreen />);
+  await openMeg();
+  await fireEvent.press(screen.getByText('Logg ut'));
+  expect(await screen.findByText(nb.xUng.meg.logoutTitle)).toBeTruthy();
+  expect(signOut).not.toHaveBeenCalled();
+});
+
+test('a review waiting for a moderator shows «Til kontroll» without its words', async () => {
+  extras.pendingReviews = [{ id: 'r-wait', fromProfileId: 'u-kari', listingId: 'l-klippe-plen', createdAt: new Date().toISOString() }];
+  await renderWithProviders(<YouthAppScreen />);
+  await openMeg();
+  expect(await screen.findByText('1 til kontroll')).toBeTruthy();
+  await fireEvent.press(screen.getByText('Vurderinger'));
+  const sheet = await screen.findByTestId('youth-reviews-sheet');
+  expect(within(sheet).getByText('Til kontroll')).toBeTruthy();
+  expect(within(sheet).getByText(nb.xUng.meg.checkingBody)).toBeTruthy();
+});
+
+test('Foresatt › «Fjern koblingen» asks first, says «Hen» and only then unlinks', async () => {
+  extras.guardian = { youth: true, guardians: [{ id: 'link-g', name: 'Frida Foresatt' }], youths: [] };
+  const unlink = jest.spyOn(apiClient, 'unlinkGuardian');
+  await renderWithProviders(<YouthAppScreen />);
+  await openMeg();
+  expect(await screen.findByText('Frida Foresatt får beskjed')).toBeTruthy();
+  await fireEvent.press(screen.getByTestId('youth-guardian-row'));
+  await fireEvent.press(await screen.findByTestId('youth-unlink-link-g'));
+  expect(await screen.findByText('Fjerne koblingen til foresatt?')).toBeTruthy();
+  expect(screen.getByText(nb.xUng.meg.rmBody('Frida Foresatt'))).toBeTruthy();
+  expect(nb.xUng.meg.rmBody('Frida Foresatt')).toContain('Hen får vite');
+  expect(unlink).not.toHaveBeenCalled();
+  await fireEvent.press(screen.getByText('Fjern'));
+  await waitFor(() => expect(unlink).toHaveBeenCalledWith('link-g'));
+});
+
+test('Foresatt without a link: a code for a parent is made in the sheet', async () => {
+  const make = jest.spyOn(apiClient, 'createGuardianCode');
+  await renderWithProviders(<YouthAppScreen />);
+  await openMeg();
+  await fireEvent.press(screen.getByTestId('youth-guardian-row'));
+  await fireEvent.press(await screen.findByText('Lag kode til en forelder'));
+  await waitFor(() => expect(make).toHaveBeenCalled());
+  expect(await screen.findByText('ABC 234')).toBeTruthy();
+});
+
+test('the profile picture sheet has «Ta bilde» and «Velg fra bilder», and a picked photo is saved at once', async () => {
+  const uploads = require('@/lib/uploads');
+  jest.spyOn(uploads, 'pickAndUpload').mockResolvedValue({ path: 'u-mb/meg.jpg', publicUrl: 'https://example.invalid/meg.jpg' });
+  const update = jest.spyOn(apiClient, 'updateProfile');
+  await renderWithProviders(<YouthAppScreen />);
+  await openMeg();
+  await fireEvent.press(await screen.findByLabelText('Endre profilbilde'));
+  const sheet = await screen.findByTestId('youth-photo-sheet');
+  expect(within(sheet).getByText('Ta bilde')).toBeTruthy();
+  await fireEvent.press(within(sheet).getByText('Velg fra bilder'));
+  await waitFor(() => expect(update).toHaveBeenCalledWith({ avatarPath: 'u-mb/meg.jpg' }));
+});
+
+// ------------------------------------------------------------
+// Meldinger
+// ------------------------------------------------------------
+test('a chat a nabo started on the youth’s own offer shows in Meldinger', async () => {
   const real = apiClient.listConversations.bind(apiClient);
   jest.spyOn(apiClient, 'listConversations').mockImplementation(async (opts) => {
     const list = await real(opts);
@@ -152,19 +241,8 @@ test('a chat a nabo started on the youth’s own offer shows in Innboks', async 
     ];
   });
   await renderWithProviders(<YouthAppScreen />);
-  await fireEvent.press(screen.getAllByText('Meldinger')[0]);
+  await fireEvent.press(screen.getAllByText('Meldinger').at(-1)!);
   await waitFor(() => expect(screen.getByText('Jeg lufter hunder')).toBeTruthy());
   expect(screen.getByText('Kan du lufte Bamse på lørdag?')).toBeTruthy();
   expect(screen.getByText('Spør deg om hjelp')).toBeTruthy();
-});
-
-test('a youth account can add a profile picture from Profil, and it is saved at once', async () => {
-  const uploads = require('@/lib/uploads');
-  jest.spyOn(uploads, 'pickAndUpload').mockResolvedValue({ path: 'u-mb/meg.jpg', publicUrl: 'https://example.invalid/meg.jpg' });
-  const update = jest.spyOn(apiClient, 'updateProfile');
-  await renderWithProviders(<YouthAppScreen />);
-  await fireEvent.press(screen.getAllByText('Meg')[0]);
-  await fireEvent.press(await screen.findByLabelText('Endre profilbilde'));
-  await fireEvent.press(await screen.findByText('Velg fra album'));
-  await waitFor(() => expect(update).toHaveBeenCalledWith({ avatarPath: 'u-mb/meg.jpg' }));
 });

@@ -649,6 +649,9 @@ export type Review = {
   imageUrls?: string[];
 };
 
+/** A review I was given that waits for a moderator (0094, 0185): who, which job and when – never the words. */
+export type ReviewAwaitingCheck = { id: string; fromProfileId: string; listingId: string; createdAt: string };
+
 export type ReportTargetType =
   | 'USER'
   | 'LISTING'
@@ -856,6 +859,8 @@ export type Household = {
 };
 export type GuardianYouth = {
   id: string;
+  /** the guardian_links row (0185): what «Slutte å følge» removes */
+  linkId?: string;
   name: string;
   age?: number;
   agreements: { title: string; with: string; scheduledAt?: string; scheduledText?: string; place?: string }[];

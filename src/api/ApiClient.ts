@@ -7,6 +7,7 @@ import type {
   EventType,
   EventRsvps,
   GuardianYouth,
+  ReviewAwaitingCheck,
   Household,
   LendCategory,
   LendItem,
@@ -804,4 +805,6 @@ export interface ApiClient extends OppdragApi {
   partnerHelperCode(partnerId: string): Promise<string | null>;
   /** For a foresatt: the youths I follow, their coming avtaler and «Trygg tur». */
   guardianOverview(): Promise<GuardianYouth[]>;
+  /** Reviews I was given that still wait for a moderator (0185). */
+  listMyPendingReviews(): Promise<ReviewAwaitingCheck[]>;
 }

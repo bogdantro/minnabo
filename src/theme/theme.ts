@@ -335,6 +335,11 @@ export const colors = {
   photoGlass: 'rgba(255,255,255,0.92)', // .xheart on photos
   ubHeart: 'rgba(255,255,255,0.95)',  // Ukas bilde: the heart button on a photo (.ub-ht)
   ubShade: 'rgba(10,23,64,0.38)',     // Ukas bilde: flat shade over the leading photo so the white title reads (the design's gradient, made flat)
+  // G14 Ungdom: the white veil while a code or the account is being made (Ny-Ungdomskonto busy state), the ring
+  // of the youth home search field (`.uh-s`), and the soft halo round the «På Trygg tur» dot (`.fs-tt .d`)
+  busyVeil: 'rgba(255,255,255,0.92)',
+  youthSearchRing: '#D4D6DD',
+  tripDotHalo: 'rgba(43,180,92,0.2)',
   offlineBar: '#0A1740', // .ts-off offline banner (ink)
   emptyIcon: '#FBF7F0',  // .xempty .ei circle (warm)
   photoIcon: '#B9A98E',  // .xjob .ph – the category icon on a warm tile when there is no photo

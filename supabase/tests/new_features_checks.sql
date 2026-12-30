@@ -2432,4 +2432,90 @@ begin
   perform as_admin();
 end $$;
 
+-- 0185: Ungdom and Foresatt (final 2027) – 24-hour code, unlink tells the other side, linkId, pending reviews
+do $$
+declare
+  y uuid := '00000000-0000-4000-8000-0000000000b1';
+  g uuid := '00000000-0000-4000-8000-000000000185';
+  s uuid := '00000000-0000-4000-8000-0000000000a4';
+  v_code text; j json; v_link uuid; v_prop uuid; v_listing uuid; v_review uuid;
+begin
+  perform as_admin();
+  insert into auth.users (id, email) values (g, 'foresatt0185@test.invalid') on conflict (id) do nothing;
+  update profiles set municipality = 'Lillehammer', display_name = 'Frida Foresatt', onboarded_at = now(), deleted_at = null where id = g;
+  update profiles set deleted_at = null where id = y;
+  delete from guardian_links where youth_id = y or guardian_id = g;
+
+  -- the code lasts 24 hours
+  perform as_user(y);
+  v_code := guardian_invite_code();
+  perform as_admin();
+  assert (select code_expires_at between now() + interval '23 hours' and now() + interval '25 hours'
+            from guardian_links where code = v_code), '0185a: the foresatt code lasts 24 hours';
+
+  -- linkId: the foresatt can remove the exact link it sees
+  perform as_user(g);
+  perform guardian_link(v_code);
+  j := guardian_overview();
+  perform as_admin();
+  select id into v_link from guardian_links where youth_id = y and guardian_id = g;
+  assert (j->0->>'linkId')::uuid = v_link, '0185b: guardian_overview carries the link id';
+
+  -- a stranger cannot remove someone else's link
+  perform as_user(s);
+  perform guardian_unlink(v_link);
+  perform as_admin();
+  assert exists (select 1 from guardian_links where id = v_link), '0185c: a stranger cannot remove the link';
+
+  -- «Slutte å følge»: the youth is told
+  perform as_user(g);
+  perform guardian_unlink(v_link);
+  perform as_admin();
+  assert not exists (select 1 from guardian_links where id = v_link), '0185d: the foresatt removed the link';
+  assert exists (select 1 from notifications where profile_id = y and title = 'Koblingen er fjernet' and body like 'Frida Foresatt%'),
+    '0185e: the youth hears that the foresatt stopped following';
+
+  -- the youth removes it: the foresatt is told
+  perform as_user(y);
+  v_code := guardian_invite_code();
+  perform as_user(g);
+  perform guardian_link(v_code);
+  perform as_admin();
+  select id into v_link from guardian_links where youth_id = y and guardian_id = g;
+  perform as_user(y);
+  perform guardian_unlink(v_link);
+  perform as_admin();
+  assert exists (select 1 from notifications where profile_id = g and title = 'Koblingen er fjernet' and route = '/foresatt'),
+    '0185f: the foresatt hears that the youth removed the link';
+
+  -- an open code is removed without a message
+  perform as_user(y);
+  v_code := guardian_invite_code();
+  perform as_admin();
+  select id into v_link from guardian_links where code = v_code;
+  delete from notifications where profile_id in (y, g) and title = 'Koblingen er fjernet';
+  perform as_user(y);
+  perform guardian_unlink(v_link);
+  perform as_admin();
+  assert not exists (select 1 from notifications where profile_id in (y, g) and title = 'Koblingen er fjernet'), '0185g: an open code goes quietly';
+
+  -- my_reviews_awaiting_check: who and when, never the words, and only my own
+  select s2.proposal_id, p.listing_id into v_prop, v_listing
+    from agreement_snapshots s2 join proposals p on p.id = s2.proposal_id limit 1;
+  if v_prop is not null then
+    insert into reviews (agreement_proposal_id, listing_id, from_profile_id, to_profile_id, rating, comment)
+      values (v_prop, v_listing, g, y, 2, 'Skjult til den er sjekket') returning id into v_review;
+    assert (select approval from reviews where id = v_review) = 'PENDING', '0185h: a review a youth gets waits for a moderator';
+    perform as_user(y);
+    j := my_reviews_awaiting_check();
+    assert exists (select 1 from json_array_elements(j) e where (e->>'id')::uuid = v_review and e->>'comment' is null and e->>'rating' is null),
+      '0185i: the youth sees that a review waits, without its words or stars';
+    perform as_user(s);
+    assert not exists (select 1 from json_array_elements(my_reviews_awaiting_check()) e where (e->>'id')::uuid = v_review), '0185j: nobody else sees it';
+    perform as_admin();
+    delete from reviews where id = v_review;
+  end if;
+  perform as_admin();
+end $$;
+
 \echo ALL CHECKS PASSED
