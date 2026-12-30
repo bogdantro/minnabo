@@ -362,6 +362,68 @@ const xTrygg = {
     removeBodyYouth: (first: string) => `${first} får ikke lenger beskjed når du får en avtale. ${first} får vite at koblingen er fjernet.`,
     remove: 'Fjern',
   },
+  /** Varslinger (Ny-Varslinger). Groups map onto the stored per-type push/e-post switches. */
+  vs: {
+    title: 'Varslinger',
+    all: 'Alle varsler',
+    allSub: (on: number, all: number) => `${on} av ${all} typer er på`,
+    paused: 'Satt på pause',
+    pausedNote: 'Du får fortsatt beskjed om sikkerhet og moderering.',
+    allOn: 'Varsler er på igjen',
+    allOff: 'Varsler er satt på pause',
+    what: 'Hva vil du høre om?',
+    channel: 'Kanal',
+    channels: { both: 'Push og e-post', push: 'Bare push', mail: 'Bare e-post' },
+    chips: { both: 'Begge', push: 'Push', mail: 'E-post' },
+    off: 'Av',
+    groups: [
+      {
+        key: 'chat',
+        title: 'Samtaler og tilbud',
+        rows: [
+          { key: 'msg', t: 'Nye meldinger', d: 'Når noen skriver til deg' },
+          { key: 'offer', t: 'Nye tilbud', d: 'På oppdragene dine' },
+          { key: 'decided', t: 'Svar på tilbud', d: 'Godtatt eller avslått' },
+          { key: 'changed', t: 'Endrede tilbud', d: 'Ny pris, tid eller trukket' },
+        ],
+      },
+      {
+        key: 'avt',
+        title: 'Avtaler',
+        rows: [
+          { key: 'time', t: 'Påminnelser', d: 'Kvelden før og en time før' },
+          { key: 'done', t: 'Fullføring', d: 'Når en jobb er ferdig' },
+          { key: 'review', t: 'Vurderinger', d: 'Når du får eller kan gi en' },
+        ],
+      },
+      {
+        key: 'nab',
+        title: 'Nabolaget',
+        rows: [
+          { key: 'board', t: 'Oppslag i nabolaget', d: 'Nye oppslag der du bor' },
+          { key: 'match', t: 'Nye oppdrag og «Tilbyr hjelp»', d: 'I kommunen din' },
+        ],
+      },
+      { key: 'kto', title: 'Konto', rows: [{ key: 'mod', t: 'Moderering', d: 'Om rapporter og innholdet ditt' }] },
+    ],
+    boardSub: (place: string) => `Nye oppslag i ${place}`,
+    when: 'Når',
+    quiet: 'Stille timer',
+    quietOff: 'Stille timer er av',
+    quietRange: (from: string, to: string) => `${from}–${to}`,
+    quietSub: 'Ingen lyd eller push i dette tidsrommet',
+    quietFrom: 'Stille fra',
+    quietTo: 'Stille til',
+    quietNote: 'Varsler samles og kommer når stille timer er over. Sikkerhetsvarsler kommer alltid fram.',
+    quietSaved: (from: string, to: string) => `Lagret · stille ${from}–${to}`,
+    done: 'Ferdig',
+    saved: 'Lagret',
+    test: 'Send testvarsel',
+    testTitle: 'MinNabo',
+    testBody: 'Dette er et testvarsel. Slik ser varslene fra MinNabo ut.',
+    testSent: 'Testvarsel sendt til telefonen din',
+    testUnavailable: 'Testvarsel virker bare i appen på telefonen, med varsler slått på.',
+  },
 } as const;
 
 export default xTrygg;

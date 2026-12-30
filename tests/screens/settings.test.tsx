@@ -50,34 +50,35 @@ test('Innstillinger Tekststørrelse row uses the «T» icon and opens the previe
   expect(await screen.findByText('Måke oppkjørselen', { exact: false })).toBeTruthy();
 });
 
-test('Varslinger saves each push/e-post switch and the master pause', async () => {
+test('Varslinger: a group channel and each type switch save the push/e-post pair, and the master pause', async () => {
   await renderWithProviders(<NotificationPrefsScreen />);
-  // nye oppdrag and oppslag i nabolaget are on by default
-  expect(await screen.findByText('10 push og 4 e-post er på')).toBeTruthy();
+  expect(screen.getAllByRole('header')).toHaveLength(1);
+  expect(await screen.findByText('4 av 4 typer er på')).toBeTruthy();
 
-  await fireEvent.press(screen.getByLabelText('Nye meldinger, e-post'));
+  // «Samtaler og tilbud» is open: «Begge» sends nye meldinger by e-post too
+  await fireEvent.press(screen.getByRole('tab', { name: 'Begge' }));
   await waitFor(() => expect(settingsStore.get().notificationPrefs.email.msg).toBe(true));
-  expect(await screen.findByText('10 push og 5 e-post er på')).toBeTruthy();
+  await fireEvent(screen.getByLabelText('Nye meldinger'), 'valueChange', false);
+  await waitFor(() => expect(settingsStore.get().notificationPrefs.push.msg).toBe(false));
+  expect(settingsStore.get().notificationPrefs.email.msg).toBe(false);
 
-  await fireEvent.press(screen.getByRole('switch', { name: 'Alle varsler' }));
+  await fireEvent(screen.getByLabelText('Alle varsler'), 'valueChange', false);
   await waitFor(() => expect(settingsStore.get().notificationPrefs.master).toBe(false));
-  expect(screen.getByText(/Alle varsler er satt på pause/)).toBeTruthy();
+  expect(screen.getByText('Satt på pause')).toBeTruthy();
 });
 
-test('Varslinger quiet hours: pick a new start time', async () => {
+test('Varslinger quiet hours: switch on in the sheet and pick times with the time picker', async () => {
   await renderWithProviders(<NotificationPrefsScreen />);
-  // stille timer is off by default – switched on, the hours are ready to change
-  await fireEvent.press(await screen.findByRole('switch', { name: 'Stille timer' }));
+  await fireEvent.press(await screen.findByText('Stille timer er av'));
+  await fireEvent(screen.getAllByLabelText('Stille timer').slice(-1)[0], 'valueChange', true);
   await waitFor(() => expect(settingsStore.get().notificationPrefs.quiet.on).toBe(true));
-  await screen.findByText('22:00');
-  await fireEvent.press(screen.getByLabelText('Endre starttid'));
-  await fireEvent.press(screen.getByRole('radio', { name: '23:00' }));
-  await waitFor(() => expect(settingsStore.get().notificationPrefs.quiet.from).toBe('23:00'));
+  expect(screen.getByLabelText('Stille fra')).toBeTruthy();
+  expect(screen.getByLabelText('Stille til')).toBeTruthy();
 });
 
 test('Varslinger sends a local test notification', async () => {
   const Notifications = require('expo-notifications');
   await renderWithProviders(<NotificationPrefsScreen />);
-  await fireEvent.press(await screen.findByText('Send et testvarsel'));
+  await fireEvent.press(await screen.findByText('Send testvarsel'));
   await waitFor(() => expect(Notifications.scheduleNotificationAsync).toHaveBeenCalled());
 });

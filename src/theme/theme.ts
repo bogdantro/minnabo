@@ -805,6 +805,11 @@ export const text = {
   pvSee: { fontFamily: fonts.bodyMedium, fontSize: 14.5, lineHeight: 18.85, color: colors.ink }, // .pv-see > div
   pvRetTitle: { fontFamily: fonts.bodySemi, fontSize: 14.5, lineHeight: 17.4, color: colors.ink }, // .pv-ret b
   pvRetBody: { fontFamily: fonts.body, fontSize: 13, lineHeight: 17.55, color: colors.ink2 }, // .pv-ret small
+  vsAll: { fontFamily: fonts.bodySemi, fontSize: 16, lineHeight: 19.2, color: colors.ink }, // .vs-all b
+  vsAllSub: { fontFamily: fonts.body, fontSize: 13, lineHeight: 16.9, color: colors.ink2 }, // .vs-all small
+  vsGroup: { fontFamily: fonts.bodySemi, fontSize: 15.5, lineHeight: 19.4, color: colors.ink }, // .vs-g > button b
+  vsSub: { fontFamily: fonts.bodyMedium, fontSize: 14.5, lineHeight: 18.1, color: colors.ink }, // .vs-sub b
+  vsSubSmall: { fontFamily: fonts.body, fontSize: 12.5, lineHeight: 16.25, color: colors.mute }, // .vs-sub small
   inName: { fontFamily: fonts.bodySemi, fontSize: 16.5, lineHeight: 19.8, color: colors.ink }, // .in-me b
   inVerified: { fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 15, color: colors.ok }, // .in-me small
   inVersion: { fontFamily: fonts.bodyMedium, fontSize: 12.5, lineHeight: 15, color: colors.mute }, // .in-ver
@@ -866,6 +871,7 @@ export const radius = {
   // G13 Trygghet + Innstillinger: Trygg tur icon (`.sk-tt .ic` 14), its strip (`.sk-live` 14), tip tiles (`.sk-tip .ic` 10)
   skIcon: 14, skLive: 14, skTip: 10,
   rpShot: 14, // Rapporter «Legg ved skjermbilde» (`.rp-shot`)
+  vsAll: 20, // Varslinger «Alle varsler» card (`.vs-all`)
   inMe: 20, inPrev: 14, // Innstillinger: profile card (`.in-me`), text-size preview (`.in-prev`)
   vfCard: 20, vfSee: 16, vfBar: 3, // Verifisering: rating + «Profilen din» cards (`.vf-rv`, `.vf-tr` 20), «Slik ser naboene deg» card 16, progress bar 3
 } as const;
