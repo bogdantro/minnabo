@@ -77,7 +77,7 @@ export { ScreenState } from './ScreenState';
 export type { ScreenStateProps, ScreenStatus } from './ScreenState';
 
 // legacy (pre-redesign) – remove as screens are rebuilt
-export { AppText } from './Text';
+export { AppText, ScreenReaderTitle } from './Text';
 export type { AppTextProps } from './Text';
 export { StatusPill } from './StatusPill';
 export type { StatusPillProps } from './StatusPill';

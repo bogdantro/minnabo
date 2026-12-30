@@ -215,7 +215,7 @@ const styles = StyleSheet.create({
   thx: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16, borderRadius: 20, backgroundColor: colors.warm, borderWidth: 1, borderColor: colors.sand },
   thxB: { fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 19.5, color: colors.ink },
   thxSmall: { marginTop: 2, fontFamily: fonts.body, fontSize: 13, lineHeight: 16.9, color: colors.ink2 },
-  thxBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 34, paddingHorizontal: 14, borderRadius: 17, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.sand2 },
+  thxBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 34, paddingHorizontal: 14, borderRadius: 17, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.sand2 },
   thxOn: { backgroundColor: colors.feHeroBg, borderColor: colors.feHeroBg },
   thxBtnText: { fontFamily: fonts.bodySemi, fontSize: 13, color: colors.ink },
   thxOnText: { color: colors.feHeroInk },

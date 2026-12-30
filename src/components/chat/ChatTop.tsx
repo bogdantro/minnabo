@@ -365,7 +365,7 @@ const styles = StyleSheet.create({
   bar2X: { width: 40, height: 40 },
   composer: { backgroundColor: colors.chatBg, paddingTop: 2, zIndex: 6 },
   qr: { gap: 8, paddingHorizontal: 10, paddingTop: 4, paddingBottom: 6 },
-  qrChip: { backgroundColor: colors.white, borderWidth: 1, borderColor: colors.line, height: 38, borderRadius: 19 },
+  qrChip: { backgroundColor: colors.white, borderWidth: 1, borderColor: colors.line, minHeight: 38, borderRadius: 19 },
   crow: { flexDirection: 'row', alignItems: 'flex-end', gap: 4, paddingTop: 4, paddingRight: 10, paddingLeft: 4 },
   field: {
     flex: 1,

@@ -18,7 +18,7 @@ import { stopVoiceSearch, VoiceSearchButton } from '@/components/VoiceSearchButt
 import { homeMeta, homePrice } from '@/components/oppdrag/HomeParts';
 import { cardPrice, shortName } from '@/components/oppdrag/Home27';
 import { colors, fonts, hitSlopFor, radius, screenPadding, shadow, sizes, type CategoryId } from '@/theme/theme';
-import { Button, Chip, EmptyState, Icon, IconButton, JobListSkeleton } from '@/components/ui';
+import { Button, Chip, EmptyState, Icon, IconButton, JobListSkeleton, ScreenReaderTitle } from '@/components/ui';
 
 const t = nb.main.hjem;
 
@@ -96,6 +96,8 @@ export function HomeSearchScreen({ start }: { start?: Partial<SearchSpec> }) {
   return (
     <View style={[styles.root, { paddingTop: insets.top }]} accessibilityViewIsModal>
       <View style={styles.bar}>
+        {/* the board has no visible title (the search field is the top); screen readers still get one */}
+        <ScreenReaderTitle>{t.searchA11y}</ScreenReaderTitle>
         <IconButton icon="left" variant="flat" accessibilityLabel={t.closeSearch} onPress={close} testID="search-close" />
         <View style={[styles.field, shadow.focus]}>
           <Icon name="search" size={18} color={colors.ink} />

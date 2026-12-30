@@ -298,7 +298,7 @@ const styles = StyleSheet.create({
   tileText: { flex: 1, fontFamily: fonts.bodySemi, fontSize: 14.5, color: colors.ink },
   tileTextOn: { color: colors.white, fontFamily: fonts.bodyBold },
   tick: { width: 22, height: 22, borderRadius: 11, backgroundColor: colors.lime, alignItems: 'center', justifyContent: 'center' },
-  alongTag: { height: 22, paddingHorizontal: 8, borderRadius: radius.pill, backgroundColor: colors.white, justifyContent: 'center' },
+  alongTag: { minHeight: 22, paddingHorizontal: 8, borderRadius: radius.pill, backgroundColor: colors.white, justifyContent: 'center' },
   alongText: { fontFamily: fonts.bodyBold, fontSize: 11, color: colors.limeDeep },
   alongNote: { marginTop: 8, fontFamily: fonts.body, fontSize: 12.5, lineHeight: 17, color: colors.mute },
   waitlist: { marginTop: 12 },

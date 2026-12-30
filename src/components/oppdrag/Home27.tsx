@@ -617,7 +617,7 @@ const styles = StyleSheet.create({
     top: -2,
     right: -2,
     minWidth: 18,
-    height: 18,
+    minHeight: 18,
     paddingHorizontal: 5,
     borderRadius: 9,
     backgroundColor: colors.ink,
@@ -709,7 +709,7 @@ const styles = StyleSheet.create({
   mdPill: {
     maxWidth: '100%',
     minWidth: 0,
-    height: sizes.pill,
+    minHeight: sizes.pill,
     paddingHorizontal: 9,
     borderRadius: sizes.pill / 2,
     backgroundColor: colors.white,

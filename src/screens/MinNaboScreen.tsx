@@ -427,7 +427,7 @@ const styles = StyleSheet.create({
   error: { paddingTop: 24 },
   empty: { alignSelf: 'center', paddingVertical: 16, fontFamily: fonts.body, fontSize: 13.5, color: colors.mute },
   faq: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 4, marginLeft: INDENT },
-  faqChip: { height: 36, paddingHorizontal: 15, borderRadius: 18, borderWidth: 1.5, borderColor: colors.ink, backgroundColor: colors.white, justifyContent: 'center' },
+  faqChip: { minHeight: 36, paddingHorizontal: 15, borderRadius: 18, borderWidth: 1.5, borderColor: colors.ink, backgroundColor: colors.white, justifyContent: 'center' },
   faqText: { fontFamily: fonts.bodyMedium, fontSize: 13.5, color: colors.ink },
   card: { alignSelf: 'flex-start', width: sizes.chatCard, maxWidth: '84%', marginVertical: 2, marginLeft: INDENT, borderRadius: radius.chatBubble, borderWidth: 1, borderColor: colors.ringIb, overflow: 'hidden', backgroundColor: colors.white },
   cardBody: { paddingTop: 12, paddingHorizontal: 14, paddingBottom: 14 },
@@ -439,7 +439,7 @@ const styles = StyleSheet.create({
   cardBtn: { alignSelf: 'stretch' },
   poll: { gap: 8, paddingHorizontal: 14, paddingBottom: 14 },
   option: {
-    height: sizes.chatPollOption,
+    minHeight: sizes.chatPollOption,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',

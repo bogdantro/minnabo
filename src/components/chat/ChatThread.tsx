@@ -318,7 +318,7 @@ const styles = StyleSheet.create({
   f24: { fontSize: 24, lineHeight: 27 },
   dwrap: { alignItems: 'center', marginTop: 14, marginBottom: 8 },
   dchip: {
-    height: 26,
+    minHeight: 26,
     lineHeight: 26,
     paddingHorizontal: 12,
     borderRadius: radius.pill,
@@ -380,7 +380,7 @@ const styles = StyleSheet.create({
   // the Oppslagstavle bar: soft grey pills, mine in lime with the count
   rbtn: {
     minWidth: 44,
-    height: 44,
+    minHeight: 44,
     paddingHorizontal: 9,
     borderRadius: 22,
     flexDirection: 'row',
@@ -404,7 +404,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    height: 26,
+    minHeight: 26,
     paddingHorizontal: 9,
     borderRadius: radius.pill,
     backgroundColor: colors.white,

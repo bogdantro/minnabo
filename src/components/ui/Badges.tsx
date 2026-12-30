@@ -84,7 +84,7 @@ const styles = StyleSheet.create({
   reliableText: { ...text.tag, color: colors.ok },
   count: {
     minWidth: 20,
-    height: 20,
+    minHeight: 20,
     borderRadius: 10,
     paddingHorizontal: 6,
     backgroundColor: colors.red,

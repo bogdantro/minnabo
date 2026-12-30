@@ -424,7 +424,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: 10,
     bottom: 10,
-    height: 26,
+    minHeight: 26,
     paddingHorizontal: 10,
     borderRadius: radius.pill,
     backgroundColor: colors.photoCount,
@@ -468,7 +468,7 @@ const styles = StyleSheet.create({
   personMain: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 14, paddingLeft: 16, paddingRight: 4, minHeight: 76 },
   youth: { alignSelf: 'flex-start', marginTop: 4 },
   map: { borderRadius: radius.photo, overflow: 'hidden' },
-  areaPill: { position: 'absolute', alignSelf: 'center', top: AREA_H / 2 - 15, height: 30, paddingHorizontal: 12, borderRadius: radius.pill, backgroundColor: colors.white, justifyContent: 'center' },
+  areaPill: { position: 'absolute', alignSelf: 'center', top: AREA_H / 2 - 15, minHeight: 30, paddingHorizontal: 12, borderRadius: radius.pill, backgroundColor: colors.white, justifyContent: 'center' },
   areaPillText: { ...text.pill, color: colors.ink },
   cap: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 10 },
 });

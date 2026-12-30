@@ -31,7 +31,7 @@ export function WeekdayPicker({ value, onChange }: { value: number[]; onChange: 
 
 const styles = StyleSheet.create({
   days: { flexDirection: 'row', gap: 6 },
-  day: { flex: 1, height: 48, borderRadius: 14, backgroundColor: colors.white, borderWidth: 1.5, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' },
+  day: { flex: 1, minHeight: 48, borderRadius: 14, backgroundColor: colors.white, borderWidth: 1.5, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' },
   dayOn: { backgroundColor: colors.ink, borderColor: colors.ink },
   dayText: { ...text.label, fontSize: 13 },
   dayTextOn: { color: colors.white },

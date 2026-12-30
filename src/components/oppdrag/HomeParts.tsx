@@ -333,7 +333,7 @@ const styles = StyleSheet.create({
   mediaDark: { backgroundColor: colors.onInk07 },
   mi: { position: 'absolute', left: 12, bottom: 12, flexDirection: 'row', alignItems: 'center', gap: 10 },
   miText: { fontFamily: fonts.bodyMedium, fontSize: 14, color: colors.ink2 },
-  flag: { position: 'absolute', left: 10, top: 10, height: 26, paddingHorizontal: 10, borderRadius: 13, backgroundColor: colors.white, flexDirection: 'row', alignItems: 'center', gap: 6, ...shadow.card },
+  flag: { position: 'absolute', left: 10, top: 10, minHeight: 26, paddingHorizontal: 10, borderRadius: 13, backgroundColor: colors.white, flexDirection: 'row', alignItems: 'center', gap: 6, ...shadow.card },
   flagDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.red },
   flagText: { fontFamily: fonts.bodySemi, fontSize: 12.5, color: colors.danger },
   ub: { paddingTop: 12, paddingHorizontal: 10, paddingBottom: 8, gap: 3 },

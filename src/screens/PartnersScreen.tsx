@@ -313,7 +313,7 @@ const styles = StyleSheet.create({
   ofB: { fontFamily: fonts.bodySemi, fontSize: 14, lineHeight: 17.5, color: colors.ink },
   ofSmall: { marginTop: 2, fontFamily: fonts.body, fontSize: 12.5, lineHeight: 16.25, color: colors.ink2 },
   ft: { flexDirection: 'row', gap: 8, marginTop: 'auto', paddingTop: 14 },
-  thx: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 40, paddingHorizontal: 14, borderRadius: 20, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.sand2 },
+  thx: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 40, paddingHorizontal: 14, borderRadius: 20, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.sand2 },
   thxOn: { backgroundColor: colors.feHeroBg, borderColor: colors.feHeroBg },
   thxText: { fontFamily: fonts.bodySemi, fontSize: 13, color: colors.ink },
   thxOnText: { color: colors.feHeroInk },

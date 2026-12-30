@@ -19,7 +19,7 @@ import { safePush } from '@/lib/nav';
 import { LocationSheet } from '@/components/LocationSheet';
 import { stopVoiceSearch, VoiceSearchButton } from '@/components/VoiceSearchButton';
 import { colors, fonts, radius, safeTopExtra, screenPadding, shadow, text, type CategoryId } from '@/theme/theme';
-import { ActionBar, Button, Chip, FadeUp, Icon, IconButton, ListGroup, ListRow, ScaleIn, Segmented, Sheet, TextLink, Toggle } from '@/components/ui';
+import { ActionBar, Button, Chip, FadeUp, Icon, IconButton, ListGroup, ListRow, ScaleIn, ScreenReaderTitle, Segmented, Sheet, TextLink, Toggle } from '@/components/ui';
 import { HEADING_2 } from '@/lib/a11yLevel';
 
 /** Categories shown before «Alle N kategorier». */
@@ -120,6 +120,8 @@ export function SearchScreen({ start }: { start?: SearchSpec }) {
   return (
     <View style={styles.flex}>
       <View style={[styles.top, { paddingTop: insets.top + safeTopExtra + 8 }]}>
+        {/* the board has no visible title (the search field is the top); screen readers still get one */}
+        <ScreenReaderTitle>{nb.sokeside.title}</ScreenReaderTitle>
         <IconButton icon="x" variant="ghost" accessibilityLabel={nb.sokeside.close} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
         <View style={[styles.field, shadow.sh1]}>
           <Icon name="search" size={20} color={colors.ink} />
@@ -494,7 +496,7 @@ const styles = StyleSheet.create({
   field: {
     flex: 1,
     minWidth: 0,
-    height: 56,
+    minHeight: 56,
     borderRadius: radius.pill,
     backgroundColor: colors.card,
     borderWidth: 1.5,

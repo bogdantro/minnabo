@@ -661,7 +661,7 @@ const styles = StyleSheet.create({
   nav: { position: 'absolute', left: 16, right: 16, flexDirection: 'row', justifyContent: 'space-between' },
   navG: { flexDirection: 'row', gap: 10 },
   navBtn: { backgroundColor: colors.odNavBtn },
-  cnt: { position: 'absolute', right: 16, bottom: 30, height: 26, paddingHorizontal: 10, borderRadius: 13, backgroundColor: colors.odCount, justifyContent: 'center' },
+  cnt: { position: 'absolute', right: 16, bottom: 30, minHeight: 26, paddingHorizontal: 10, borderRadius: 13, backgroundColor: colors.odCount, justifyContent: 'center' },
   top: {
     position: 'absolute',
     top: 0,
@@ -733,7 +733,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    height: sizes.pill + 4,
+    minHeight: sizes.pill + 4,
     paddingHorizontal: 10,
     borderRadius: radius.pill,
     backgroundColor: colors.white,

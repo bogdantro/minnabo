@@ -1,13 +1,21 @@
 import { useEffect } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
-import { colors, fonts, motion, radius, screenPadding, shadow, sizes, text } from '@/theme/theme';
+import { colors, fonts, hitSlopFor, motion, radius, screenPadding, shadow, sizes, text } from '@/theme/theme';
 import { CountBadge } from './Badges';
 import { Icon, type IconName } from './Icon';
 import { haptics } from '@/lib/haptics';
 
 /** Segmented labels and tab-bar labels are capped (change log round 12): both options must stay on one line. */
 const SEG_CAP = 1.2;
+
+/**
+ * A segment is 36 (40 on `fill`) inside the 44 pt track: the extra hit area goes up and down into the track's
+ * padding only, never sideways into the neighbouring segment.
+ */
+const vertical = (h: number) => ({ ...hitSlopFor(0, h), left: 0, right: 0 });
+const SEG_HIT = vertical(sizes.segment);
+const SEG_FILL_HIT = vertical(sizes.segmentFill);
 
 export type SegmentOption<T extends string> = { value: T; label: string; count?: number; icon?: IconName };
 
@@ -43,6 +51,7 @@ export function Segmented<T extends string>({ options, value, onChange, accessib
               if (o.value !== value) haptics.select();
               onChange(o.value);
             }}
+            hitSlop={fill ? SEG_FILL_HIT : SEG_HIT}
             style={[styles.segItem, fill && styles.segItemFill, on && styles.segOn]}
           >
             {o.icon ? <Icon name={o.icon} size={16} color={on ? colors.white : colors.ink2} /> : null}
@@ -147,7 +156,7 @@ const styles = StyleSheet.create({
   inlineCount: { opacity: 0.6 },
   tabRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5 },
   // `.xtabs button .n`
-  tc: { minWidth: 20, height: 20, paddingHorizontal: 6, borderRadius: 10, backgroundColor: colors.line2, alignItems: 'center', justifyContent: 'center' },
+  tc: { minWidth: 20, minHeight: 20, paddingHorizontal: 6, borderRadius: 10, backgroundColor: colors.line2, alignItems: 'center', justifyContent: 'center' },
   seg: {
     flexDirection: 'row',
     backgroundColor: colors.white,
@@ -169,7 +178,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: 6,
   },
-  segItemFill: { minHeight: 40, borderRadius: 9 },
+  segItemFill: { minHeight: sizes.segmentFill, borderRadius: 9 },
   segOn: { backgroundColor: colors.ink },
   segText: { fontFamily: fonts.bodySemi, fontSize: 14.5, lineHeight: 17 },
   segLabel: { flexShrink: 1 },

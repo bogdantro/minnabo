@@ -997,7 +997,9 @@ export const sizes = {
   minTouch: 44,
   buttonText: 44, saveButton: 44, rowIcon: 40, sectionIcon: 34, chipIcon: 30, count: 18, dot: 10,
   navItemCircle: 40, navIcon: 24, fabIcon: 24, toggleKnob: 24, rangeThumb: 28, rangeTrack: 6,
-  day: 46, segment: 36, segmentMin: 44, tab: 46, progress: 3, grabberW: 38, grabberH: 5, toastIcon: 18,
+  day: 46, segment: 36, segmentMin: 44,
+  // `.od-seg` (Oppdrag detail): a 40 pt segment in a 44 pt track
+  segmentFill: 40, tab: 46, progress: 3, grabberW: 38, grabberH: 5, toastIcon: 18,
   stateIllW: 170, stateIllH: 150, stateTile: 80, rowMin: 56, amountSuffixRight: 18,
   multilineMin: 96, spacerNav: 132, spacerFoot: 128, headerTop: 10,
   choiceChip: 34, // the drifting chips in «Hva vil du legge ut?» (.lv-ch)

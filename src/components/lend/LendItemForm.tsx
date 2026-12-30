@@ -202,7 +202,7 @@ const styles = StyleSheet.create({
   pressed: { opacity: 0.8 },
   photo: { height: 200, borderRadius: 24, overflow: 'hidden', backgroundColor: colors.bg },
   photoBtns: { position: 'absolute', right: 10, bottom: 10, flexDirection: 'row', gap: 8 },
-  photoBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 40, paddingHorizontal: 14, borderRadius: radius.pill, backgroundColor: colors.white },
+  photoBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 40, paddingHorizontal: 14, borderRadius: radius.pill, backgroundColor: colors.white },
   photoBtnRound: { width: 40, paddingHorizontal: 0, justifyContent: 'center' },
   photoBtnText: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.ink },
   addPhoto: {

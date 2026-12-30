@@ -211,7 +211,7 @@ const styles = StyleSheet.create({
   white: { color: colors.white },
   count: {
     minWidth: 34,
-    height: 34,
+    minHeight: 34,
     paddingHorizontal: 10,
     borderRadius: 17,
     backgroundColor: colors.danger,

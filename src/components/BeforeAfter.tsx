@@ -75,7 +75,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 10,
     zIndex: 3,
-    height: 26,
+    minHeight: 26,
     lineHeight: 26,
     paddingHorizontal: 10,
     borderRadius: radius.pill,

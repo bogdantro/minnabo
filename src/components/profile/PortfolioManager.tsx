@@ -222,7 +222,7 @@ const styles = StyleSheet.create({
   card: { borderRadius: radius.rpGroup, overflow: 'hidden', backgroundColor: colors.white },
   ba: { flexDirection: 'row', height: sizes.rpPfPhoto },
   half: { flex: 1, backgroundColor: colors.warm },
-  tag: { position: 'absolute', left: 5, bottom: 5, height: 18, paddingHorizontal: 6, borderRadius: radius.pill, overflow: 'hidden', backgroundColor: colors.galleryCap },
+  tag: { position: 'absolute', left: 5, bottom: 5, minHeight: 18, paddingHorizontal: 6, borderRadius: radius.pill, overflow: 'hidden', backgroundColor: colors.galleryCap },
   cardTitle: { paddingVertical: 8, paddingHorizontal: 10 },
   x: {
     position: 'absolute',
@@ -259,5 +259,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 6,
   },
-  pickTag: { position: 'absolute', left: 8, bottom: 8, height: 22, lineHeight: 22, paddingHorizontal: 8, borderRadius: radius.pill, overflow: 'hidden', backgroundColor: colors.galleryCap },
+  pickTag: { position: 'absolute', left: 8, bottom: 8, minHeight: 22, lineHeight: 22, paddingHorizontal: 8, borderRadius: radius.pill, overflow: 'hidden', backgroundColor: colors.galleryCap },
 });

@@ -319,7 +319,7 @@ const styles = StyleSheet.create({
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 32 },
   need: { width: 64 },
   equipRow: { gap: 8 },
-  equip: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 40, paddingHorizontal: 12, borderRadius: radius.pill, backgroundColor: colors.lavenderTint, maxWidth: 200 },
+  equip: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 40, paddingHorizontal: 12, borderRadius: radius.pill, backgroundColor: colors.lavenderTint, maxWidth: 200 },
   equipText: { fontFamily: fonts.bodySemi, fontSize: 13.5, color: colors.lavender },
   thumb: { width: 92, height: 92, borderRadius: 14, overflow: 'hidden', backgroundColor: colors.surface },
   thumbX: { position: 'absolute', top: 4, right: 4, width: 24, height: 24, borderRadius: 12, backgroundColor: colors.scrim, alignItems: 'center', justifyContent: 'center' },

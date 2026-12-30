@@ -11,7 +11,7 @@ import nb from '@/i18n/nb';
 import { isSameDay } from '@/lib/calendar';
 import { shortDate } from '@/lib/datetime';
 import { useKeyboardVisible } from '@/hooks/useKeyboardVisible';
-import { colors, fonts, radius, shadow, sizes } from '@/theme/theme';
+import { colors, fonts, hitSlopFor, radius, shadow, sizes } from '@/theme/theme';
 import { Icon, IconButton, type IconName } from '@/components/ui';
 
 const X = nb.xChat;
@@ -21,6 +21,8 @@ const WEB_ROWS = Platform.OS === 'web' ? 1 : undefined;
 const FIELD_MAX = 110;
 /** Under the composer: the home indicator area in the design (`.xch-in` padding-bottom 30). */
 const COMPOSER_BOTTOM = 30;
+/** The 42 pt send/mic circle gets 1 pt more on each side to reach 44 without growing. */
+const SEND_HIT = hitSlopFor(sizes.chatField);
 
 /** Day label over a run of messages: «I dag», «I går», otherwise «Man 14. des» (capital at the start of the line). */
 export function chatDayLabel(iso: string, now: Date = new Date()): string {
@@ -281,7 +283,7 @@ export function ChatInput({
           />
         </View>
         {showMic ? (
-          <Pressable accessibilityRole="button" accessibilityLabel={X.chat.mic} onPress={onMic} style={({ pressed }) => [styles.snd, styles.sndMic, pressed && styles.pressed]} testID="voice-record">
+          <Pressable accessibilityRole="button" accessibilityLabel={X.chat.mic} onPress={onMic} hitSlop={SEND_HIT} style={({ pressed }) => [styles.snd, styles.sndMic, pressed && styles.pressed]} testID="voice-record">
             <Icon name="mic" size={19} color={colors.ink} />
           </Pressable>
         ) : (
@@ -291,6 +293,7 @@ export function ChatInput({
             accessibilityState={{ disabled: !can }}
             disabled={!can}
             onPress={onSend}
+            hitSlop={SEND_HIT}
             style={({ pressed }) => [styles.snd, !can && styles.sndOff, pressed && styles.pressed]}
           >
             <Icon name="send" size={19} color={colors.lime} />
@@ -310,14 +313,14 @@ export function ChatPlusButton({ onPress, accessibilityLabel }: { onPress: () =>
 export const chatStyles = StyleSheet.create({
   body: { flexGrow: 1, paddingTop: 12, paddingHorizontal: 14, paddingBottom: 12, gap: 3, backgroundColor: colors.white },
   qr: { gap: 8, paddingTop: 8, paddingHorizontal: 14, paddingBottom: 2 },
-  qrChip: { height: 34, borderRadius: 17 },
+  qrChip: { minHeight: 34, borderRadius: 17 },
 });
 
 const styles = StyleSheet.create({
   pressed: { opacity: 0.8 },
   pressedDim: { opacity: 0.7 },
   head: { backgroundColor: colors.white, zIndex: 5, ...shadow.lineBelow },
-  bar: { flexDirection: 'row', alignItems: 'center', gap: 8, height: sizes.chatHead, paddingHorizontal: 8 },
+  bar: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: sizes.chatHead, paddingHorizontal: 8 },
   who: { flex: 1, minWidth: 0, minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 10 },
   whoText: { flex: 1, minWidth: 0 },
   nameRow: { flexDirection: 'row', alignItems: 'center', gap: 5 },

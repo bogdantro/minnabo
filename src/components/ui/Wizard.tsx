@@ -104,7 +104,7 @@ export function PhotoAddTile({ onPress, size, label = 'Legg til' }: PhotoAddTile
 const styles = StyleSheet.create({
   dayrow: { flexDirection: 'row', gap: 6 },
   day: {
-    height: sizes.day,
+    minHeight: sizes.day,
     borderRadius: radius.day,
     borderWidth: 1.5,
     borderColor: colors.line,

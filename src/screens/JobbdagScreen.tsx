@@ -710,7 +710,7 @@ const styles = StyleSheet.create({
     ...text.input,
     backgroundColor: colors.white,
   },
-  addBtn: { height: 46 },
+  addBtn: { minHeight: 46 },
   // `.jd-tm`: padding 16, radius 16, warm with a sand ring
   tm: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: radius.m, backgroundColor: colors.warm, borderWidth: 1, borderColor: colors.sand },
   lab: { marginTop: 16, marginBottom: 2 },
@@ -731,7 +731,7 @@ const styles = StyleSheet.create({
     bottom: 6,
     maxWidth: '90%',
     paddingHorizontal: 7,
-    height: 20,
+    minHeight: 20,
     lineHeight: 20,
     borderRadius: radius.pill,
     overflow: 'hidden',
