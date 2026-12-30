@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>MinNabo – MinNabo</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mnx-icons.css">
+<link rel="stylesheet" href="mnx.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&amp;family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E9E7E2}
+.mn-card{align-self:flex-start;width:280px;margin:2px 0 2px 36px;border-radius:20px;box-shadow:inset 0 0 0 1px #DCDDE3;overflow:hidden;background:#fff}
+.mn-card .ph{height:120px;background-size:cover;background-position:center}
+.mn-card .b{padding:12px 14px 14px}
+.mn-card .b b{display:block;font:600 15.5px/1.3 var(--fb);margin-top:6px}
+.mn-card .b p{margin:4px 0 12px;font:400 14px/1.4 var(--fb);color:var(--ink2)}
+.mn-poll{display:flex;flex-direction:column;gap:8px;padding:0 14px 14px}
+.mn-po{position:relative;display:flex;align-items:center;justify-content:space-between;height:44px;padding:0 14px;border-radius:12px;border:0;background:var(--line2);font:600 14px/1 var(--fb);color:var(--ink);overflow:hidden;cursor:pointer;text-align:left}
+.mn-po > .fill{position:absolute;left:0;top:0;bottom:0;background:var(--lime-t)}
+.mn-po > .fill.me{background:var(--lime)}
+.mn-po > span{position:relative}
+.mn-po.vote{background:#fff;box-shadow:inset 0 0 0 1.5px #DCDDE3}
+.mn-ft{padding:0 14px 14px;font:500 12.5px/1 var(--fb);color:var(--mute)}
+.mn-org{display:flex;gap:8px;flex-direction:column;align-self:flex-start;margin-left:36px;width:280px}
+.mn-org a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;box-shadow:inset 0 0 0 1px #DCDDE3;color:var(--ink)}
+.mn-org a .lg{width:36px;height:36px;border-radius:10px;background:var(--lime-t);display:grid;place-items:center;flex:none}
+.mn-org a .lg .i{width:18px;height:18px}
+.mn-org a b{display:block;font:600 14px/1.2 var(--fb)}.mn-org a small{display:block;font:400 12.5px/1.2 var(--fb);color:var(--mute);margin-top:2px}
+.mn-org a > .i{margin-left:auto;width:16px;height:16px;color:var(--mute)}
+.mn-faq{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 0 36px}
+.mn-faq .xchip{height:36px;font-size:13.5px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--ink)}
+.mn-tip{display:flex;gap:10px;align-items:center;padding:10px 16px;background:var(--lime-t);flex:none}
+.mn-tip .i{width:18px;height:18px;flex:none}
+.mn-tip b{font:600 13.5px/1.2 var(--fb)}.mn-tip small{display:block;font:400 12.5px/1.2 var(--fb);color:var(--ink2)}
+.mn-tip button{margin-left:auto}
+.mn-logo{background:var(--ink) !important;display:grid;place-items:center}
+.mn-logo img{width:62%;height:62%;object-fit:contain}
+.xm .mn-logo{width:28px;height:28px}
+.mn-err{align-self:flex-end;display:flex;gap:6px;align-items:center;font:600 12px/1 var(--fb);color:var(--danger);margin:2px 4px 6px}
+.mn-err button{border:0;background:none;color:var(--ink);font:600 12px/1 var(--fb);text-decoration:underline;cursor:pointer;padding:6px 0}
+</style>
+</helmet>
+<div class="xp">
+<div class="xsb"><span>9:41</span><span class="r"><i style="width:17px;height:11px;-webkit-mask:linear-gradient(90deg,#000 0 22%,transparent 22% 26%,#000 26% 48%,transparent 48% 52%,#000 52% 74%,transparent 74% 78%,#000 78%)"></i><i style="width:15px;height:11px;border-radius:50% 50% 0 0/100% 100% 0 0"></i><i style="width:25px;height:12px;border-radius:3px;box-shadow:inset 0 0 0 1px currentColor;background:linear-gradient(90deg,currentColor 0 78%,transparent 78%)"></i></span></div>
+<div class="xch-hd"><a class="xib flat" href="Ny-Meldinger.dc.html" aria-label="Tilbake"><i class="i i-left"></i></a><span class="who"><span class="xav mn-logo"><img src="/_blob/ee4558ecc2a3ad54421b35d5f7a709bb" alt=""></span><span style="min-width: 0"><b role="heading" aria-level="1">MinNabo <i class="i i-verified" style="width: 15px; height: 15px; color: var(--blue); vertical-align: -2px" aria-label="Offisiell konto"></i></b><small>Hjelp og nyheter · svarer på hverdager</small></span></span><button class="xib flat" onClick="{{openMore}}" aria-label="Valg"><i class="i i-more"></i></button></div>
+<sc-if value="{{tip}}" hint-placeholder-val="{{ true }}"><div class="mn-tip"><i class="i i-shield"></i><span><b>Trygt på MinNabo</b><small>Vi ber aldri om koder eller betaling</small></span><button class="xib flat" onClick="{{hideTip}}" aria-label="Skjul"><i class="i i-x"></i></button></div></sc-if>
+<div class="xch-body" id="chb">
+  <span class="xch-day">Man 14. des</span>
+  <div class="xm in last"><span class="xav mn-logo"><img src="/_blob/ee4558ecc2a3ad54421b35d5f7a709bb" alt=""></span><div class="bb">Hei, Mari! Velkommen til MinNabo. Her får du beskjed fra oss, og du kan alltid svare.</div></div>
+  <div class="mn-faq"><a class="xchip" href="Ny-Fellesskap.dc.html">Se Fellesskap</a><a class="xchip" href="Ny-LeggUtValg.dc.html">Legg ut et oppdrag</a></div><span class="xm-t in">10:12</span>
+  <span class="xch-day">Fre 18. des</span>
+  <div class="mn-card"><div class="ph" style="background-image: url(/_blob/6c6e60c07979233e5abf4572e72c88a7)"></div><div class="b"><span class="xpill lime">Nyhet</span><b>Nå kan du låne av naboen</b><p>Stige, tilhenger eller vaffeljern? Se hva naboene låner ut.</p><a class="xbtn sm soft block" href="Ny-Utlan.dc.html">Se Utlån</a></div></div><span class="xm-t in">09:00</span>
+  <div class="xm out"><div class="bb">Så bra! Kan lag og foreninger også låne ut ting?</div></div><span class="xm-t out">09:41</span>
+  <div class="xm in last"><span class="xav mn-logo"><img src="/_blob/ee4558ecc2a3ad54421b35d5f7a709bb" alt=""></span><div class="bb">Ikke ennå, men det kommer. Imens kan du se hva som skjer i nærheten:</div></div>
+  <div class="mn-org"><a href="Ny-Foreninger.dc.html"><span class="lg"><i class="i i-users"></i></span><span><b>Nordre Ål Vel</b><small>Velforening · Lillehammer</small></span><i class="i i-right"></i></a><a href="Ny-Nabolag.dc.html"><span class="lg"><i class="i i-home"></i></span><span><b>Nordre Ål nabolag</b><small>Lillehammer</small></span><i class="i i-right"></i></a></div><span class="xm-t in">11:05</span>
+  <span class="xch-day">Man 21. des</span>
+  <div class="mn-card"><div class="b" style="padding-bottom: 10px"><span class="xpill sand">Spørsmål</span><b>Hvilken dag passer for juletrefesten?</b></div><div class="mn-poll"><sc-for list="{{p1}}" as="o" hint-placeholder-count="3"><div class="mn-po"><span class="{{o.fc}}" style="{{o.w}}"></span><span>{{o.t}}</span><span>{{o.p}}</span></div></sc-for></div><div class="mn-ft">Avsluttet · 212 svar</div></div><span class="xm-t in">08:30</span>
+  <span class="xch-day">I dag</span>
+  <div class="mn-card"><div class="b" style="padding-bottom: 10px"><span class="xpill sand">Spørsmål</span><b>Hva vil du ha mer av i Fellesskap?</b><p style="margin-bottom: 0">Ett trykk holder.</p></div><div class="mn-poll"><sc-for list="{{p2}}" as="o" hint-placeholder-count="4"><button class="{{o.cls}}" onClick="{{o.vote}}" aria-pressed="{{o.me}}"><span class="{{o.fc}}" style="{{o.w}}"></span><span>{{o.t}}</span><span>{{o.p}}</span></button></sc-for></div><div class="mn-ft">{{p2ft}}</div></div><span class="xm-t in">10:30</span>
+  <div class="xm in last"><span class="xav mn-logo"><img src="/_blob/ee4558ecc2a3ad54421b35d5f7a709bb" alt=""></span><div class="bb">Lurer du på noe? Velg et tema under, eller skriv til oss.</div></div>
+  <div class="mn-faq"><sc-for list="{{faq}}" as="q" hint-placeholder-count="6"><button class="xchip" onClick="{{q.ask}}">{{q.t}}</button></sc-for></div><span class="xm-t in">10:31</span>
+  <sc-for list="{{log}}" as="m" hint-placeholder-count="0"><sc-if value="{{m.me}}" hint-placeholder-val="{{ true }}"><div class="xm out"><div class="bb">{{m.t}}</div></div><sc-if value="{{m.err}}" hint-placeholder-val="{{ false }}"><span class="mn-err"><i class="i i-alert" style="width: 13px; height: 13px"></i><span>Ikke sendt</span><button onClick="{{m.retry}}">Prøv igjen</button></span></sc-if><sc-if value="{{m.ok}}" hint-placeholder-val="{{ true }}"><span class="xm-t out">{{m.st}}</span></sc-if></sc-if><sc-if value="{{m.bot}}" hint-placeholder-val="{{ false }}"><div class="xm in last"><span class="xav mn-logo"><img src="/_blob/ee4558ecc2a3ad54421b35d5f7a709bb" alt=""></span><div class="bb">{{m.t}}</div></div><sc-if value="{{m.lnk}}" hint-placeholder-val="{{ false }}"><div class="mn-faq"><a class="xchip" href="{{m.href}}">{{m.lt}}</a></div></sc-if><span class="xm-t in">nå</span></sc-if></sc-for>
+  <sc-if value="{{typing}}" hint-placeholder-val="{{ false }}"><div class="xch-typ" aria-label="MinNabo skriver"><i></i><i></i><i></i></div></sc-if>
+</div>
+<div class="xch-in"><div class="f"><textarea enterkeyhint="send" rows="1" onChange="{{onTxt}}" onKeyDown="{{onKey}}" placeholder="Skriv til MinNabo …" aria-label="Melding">{{txt}}</textarea></div><button class="snd" onClick="{{send}}" disabled="{{noTxt}}" aria-label="Send" style="{{sndSt}}"><i class="i i-send"></i></button></div>
+<sc-if value="{{sMore}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="Valg"><div class="gr"></div>
+    <button class="xopt" onClick="{{tMute}}"><span class="ic"><i class="{{muteI}}"></i></span><span><b>{{muteT}}</b><small>Viktige beskjeder om kontoen får du alltid</small></span></button>
+    <a class="xopt" href="Ny-Hjelp.dc.html"><span class="ic"><i class="i i-info"></i></span><span><b>Hjelp og spørsmål</b></span></a>
+    <a class="xopt" href="Ny-Sikkerhet.dc.html"><span class="ic"><i class="i i-shield"></i></span><span><b>Tips om trygghet</b></span></a></div></sc-if>
+<sc-if value="{{toast}}" hint-placeholder-val="{{ false }}"><div class="xtoast" role="status" style="bottom: 100px"><i class="i i-check"></i><span>{{toastT}}</span></div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 390, "height": 844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { tip: true, vote: '', log: [], txt: '', typing: false, sheet: null, mute: false, toast: '', fails: 0 }; const INIT = {}; Object.assign(this.state, INIT); }
+  componentWillUnmount() { clearTimeout(this._t); clearTimeout(this._r); }
+  show(t) { clearTimeout(this._t); this.setState({ toast: t }); this._t = setTimeout(() => this.setState({ toast: '' }), 2600); }
+  scr() { setTimeout(() => { const b = document.getElementById('chb'); if (b) b.scrollTop = b.scrollHeight; }, 30); }
+  componentDidMount() { this.scr(); }
+  renderVals() {
+    const S = this.state;
+    const A = {
+      'Hvordan betaler vi?': ['Pris og betaling avtales direkte mellom dere. MinNabo håndterer ikke betaling.', 'Ny-Hjelp.dc.html', 'Les mer i Hjelp'],
+      'Noen ber om forskudd': ['Ikke betal. Det er et vanlig tegn på svindel. Rapporter personen fra chatten.', 'Ny-Rapporter.dc.html', 'Rapporter en bruker'],
+      'Hvorfor Vipps?': ['Vipps bekrefter hvem du er. Det brukes bare til innlogging, aldri til betaling.', '', ''],
+      'Hvem ser adressen min?': ['Bare et omtrentlig område. Adressen deler du selv i chatten når dere har avtalt.', 'Ny-Personvern.dc.html', 'Personvern'],
+      'Hvor lenge gjelder et tilbud?': ['I 14 dager. Dere får et varsel dagen før det går ut.', '', ''],
+      'Under 18 år?': ['Ja, fra 15 år med ungdomskonto. Den blir vanlig når du fyller 18.', 'Ny-Ungdomskonto.dc.html', 'Om ungdomskonto'],
+      'Snakk med oss': ['Skriv her, så svarer en av oss så snart vi kan. Er du i akutt fare, ring 112.', '', '']
+    };
+    const ask = (q) => { const L = S.log.concat([{ me: true, t: q, st: 'Sendt' }]); this.setState({ log: L, typing: true }); this.scr(); clearTimeout(this._r); this._r = setTimeout(() => { const a = A[q] || ['Takk! Vi svarer her så snart vi kan.', '', '']; this.setState({ typing: false, log: this.state.log.concat([{ bot: true, t: a[0], href: a[1], lt: a[2] }]) }); this.scr(); }, 1200); };
+    const sendTxt = (t) => { const fail = S.fails === 0 && /feil/i.test(t); const L = S.log.concat([{ me: true, t, st: 'Sendt', err: fail }]); this.setState({ log: L, txt: '', fails: S.fails + (fail ? 1 : 0) }); this.scr(); if (!fail) { clearTimeout(this._r); this._r = setTimeout(() => { this.setState({ log: this.state.log.concat([{ bot: true, t: 'Takk! Vi svarer her så snart vi kan.' }]) }); this.scr(); }, 1200); } };
+    const base = [['Flere arrangementer', 38], ['Mer utlån', 27], ['Lag og foreninger', 19], ['Nabolagsprosjekter', 16]];
+    return {
+      tip: S.tip, hideTip: () => this.setState({ tip: false }),
+      p1: [['Lørdag 2. jan', 54], ['Søndag 3. jan', 31], ['En kveld i uka', 15]].map((o, i) => ({ t: o[0], p: o[1] + ' %', w: 'width: ' + o[1] + '%', fc: 'fill' + (i === 0 ? ' me' : '') })),
+      p2: base.map((o) => ({ t: o[0], p: S.vote ? (o[1] + (S.vote === o[0] ? 1 : 0)) + ' %' : '', w: 'width: ' + (S.vote ? o[1] : 0) + '%', fc: 'fill' + (S.vote === o[0] ? ' me' : ''), cls: 'mn-po' + (S.vote ? '' : ' vote'), me: S.vote === o[0] ? 'true' : 'false', vote: () => { if (S.vote === o[0]) return; this.setState({ vote: o[0] }); this.show('Takk for svaret!'); } })),
+      p2ft: S.vote ? 'Du svarte · 148 svar' : 'Åpent til 4. jan · 147 svar',
+      faq: ['Hvordan betaler vi?', 'Noen ber om forskudd', 'Hvorfor Vipps?', 'Hvem ser adressen min?', 'Hvor lenge gjelder et tilbud?', 'Under 18 år?', 'Snakk med oss'].map((t) => ({ t, ask: () => ask(t) })),
+      log: S.log.map((m, i) => ({ me: !!m.me, bot: !!m.bot, t: m.t, st: m.st, err: !!m.err, ok: !!m.me && !m.err, lnk: !!m.href, href: m.href || '', lt: m.lt || '', retry: () => { const L = S.log.slice(); L[i] = Object.assign({}, m, { err: false }); this.setState({ log: L }); this.show('Sendt'); } })),
+      typing: S.typing, txt: S.txt, onTxt: (e) => this.setState({ txt: e.target.value }), noTxt: !S.txt.trim(), sndSt: S.txt.trim() ? '' : 'opacity: .35',
+      onKey: (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); if (S.txt.trim()) sendTxt(S.txt.trim()); } }, send: () => { if (S.txt.trim()) sendTxt(S.txt.trim()); },
+      sMore: S.sheet === 'more', openMore: () => this.setState({ sheet: 'more' }), muteI: S.mute ? 'i i-bell' : 'i i-bell', muteT: S.mute ? 'Slå på varsler for nyheter' : 'Demp nyheter og tips', tMute: () => { this.setState({ mute: !S.mute, sheet: null }); this.show(S.mute ? 'Varsler er på' : 'Nyheter er dempet'); },
+      close: () => this.setState({ sheet: null }), toast: !!S.toast, toastT: S.toast
+    };
+  }
+}
+</script>
+</body>
+</html>

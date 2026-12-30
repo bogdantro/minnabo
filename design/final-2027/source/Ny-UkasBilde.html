@@ -1,0 +1,72 @@
+<!-- title:Ukas bilde | w:390 h:844 -->
+<style>
+.ub-lead{position:relative;margin:4px 20px 0;height:300px;border-radius:22px;overflow:hidden;background-size:cover;background-position:center}
+.ub-lead::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,23,64,0) 45%,rgba(10,23,64,.75))}
+.ub-lead .tg{position:absolute;left:14px;top:14px;z-index:2}
+.ub-lead .t{position:absolute;left:16px;right:70px;bottom:16px;z-index:2;color:#fff}
+.ub-lead .t b{display:block;font:700 20px/1.2 var(--fd)}
+.ub-lead .t small{display:block;font:500 13px/1.2 var(--fb);opacity:.85;margin-top:4px}
+.ub-ht{display:flex;flex-direction:column;align-items:center;gap:2px;width:52px;height:56px;border:0;border-radius:16px;background:rgba(255,255,255,.95);font:700 13px/1 var(--fb);color:var(--ink);cursor:pointer;justify-content:center}
+.ub-ht .i{width:20px;height:20px}
+.ub-ht.on .i{color:var(--danger)}
+.ub-lead .ub-ht{position:absolute;right:14px;bottom:14px;z-index:2}
+.ub-hd{display:flex;align-items:center;justify-content:space-between;padding:22px 20px 0}
+.ub-g{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px 20px 0}
+.ub-it{display:flex;flex-direction:column}
+.ub-it .ph{position:relative;aspect-ratio:4/5;border-radius:16px;background-size:cover;background-position:center;border:0;padding:0;cursor:zoom-in}
+.ub-it .ph .ub-ht{position:absolute;right:8px;bottom:8px;width:44px;height:48px;font-size:12px;border-radius:14px}
+.ub-it .ph .ub-ht .i{width:17px;height:17px}
+.ub-it b{display:block;margin-top:8px;font:600 14px/1.25 var(--fb)}
+.ub-it small{display:block;font:400 12.5px/1.2 var(--fb);color:var(--mute);margin-top:2px}
+.ub-seg{display:flex;gap:6px}
+.ub-up{height:220px;border:0;border-radius:18px;background:var(--warm);box-shadow:inset 0 0 0 1.5px var(--sand);background-size:cover;background-position:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font:600 14px/1 var(--fb);color:var(--ink);cursor:pointer;width:100%}
+.ub-up .i{width:26px;height:26px}
+</style>
+<div class="xp">
+<!--@SB-->
+<div class="xtop"><a class="xib flat" href="Ny-Fellesskap.dc.html" aria-label="Tilbake"><i class="i i-left"></i></a><h1>Ukas bilde</h1><button class="xib flat" onClick="{{openHow}}" aria-label="Slik fungerer det"><i class="i i-info"></i></button></div>
+<div class="xsc">
+  <p class="xsm" style="margin: 0 20px 12px">Flest hjerter vinner. Avstemningen slutter søndag.</p>
+  <div class="ub-lead" style="background-image: url(@p:mjosa)"><span class="xpill lime tg">Leder denne uka</span><span class="t"><b>Morgentåke over Mjøsa</b><small>Kari Holm · Lillehammer</small></span><button class="{{lc}}" onClick="{{lt}}" aria-pressed="{{lp}}" aria-label="{{ll}}"><i class="i i-heart"></i><span>{{ln}}</span></button></div>
+  <div class="ub-hd"><h2 class="xh2" style="margin: 0">Denne uka · {{cnt}} bilder</h2></div>
+  <div class="xfl"><sc-for list="{{sorts}}" as="o" hint-placeholder-count="2"><button class="{{o.cls}}" onClick="{{o.pick}}" aria-pressed="{{o.sel}}">{{o.t}}</button></sc-for></div>
+  <div class="ub-g"><sc-for list="{{pics}}" as="p" hint-placeholder-count="4"><div class="ub-it"><div class="ph" style="{{p.bg}}" role="img" aria-label="{{p.t}}"><button class="{{p.hc}}" onClick="{{p.h}}" aria-pressed="{{p.hp}}" aria-label="{{p.hl}}"><i class="i i-heart"></i><span>{{p.n}}</span></button></div><b>{{p.t}}</b><small>{{p.by}}</small></div></sc-for></div>
+  <sc-if value="{{canMore}}" hint-placeholder-val="{{ true }}"><div class="xpad" style="padding-top: 16px"><button class="xbtn ghost block" onClick="{{more}}">{{moreL}}</button></div></sc-if>
+  <div class="xpad" style="padding-top: 12px"><button class="xbtn block" onClick="{{openUp}}"><i class="i i-camera"></i><span>{{upL}}</span></button></div>
+</div>
+<!--@TAB:felles-->
+<sc-if value="{{sUp}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="Send inn bilde"><div class="gr"></div><div class="hd"><h2>Send inn bilde</h2><button class="xib flat" onClick="{{close}}" aria-label="Lukk"><i class="i i-x"></i></button></div>
+    <button class="ub-up" style="{{upBg}}" onClick="{{pick}}"><sc-if value="{{noPick}}" hint-placeholder-val="{{ true }}"><i class="i i-image"></i><span>Velg bilde</span></sc-if></button>
+    <label class="xlab" for="ub-t" style="margin-top: 14px">Tittel</label><input aria-label="Tittel" id="ub-t" class="xin" value="{{tt}}" onChange="{{onTt}}" placeholder="F.eks. Rimfrost på Søre Ål" maxlength="40">
+    <p class="xsm" style="margin: 8px 0 0">Ett bilde per uke. Ikke vis ansikter uten lov.</p>
+    <button class="xbtn block" style="margin-top: 16px" onClick="{{submit}}" disabled="{{upBad}}">Send inn</button></div></sc-if>
+<sc-if value="{{sHow}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="Slik fungerer det"><div class="gr"></div><div class="hd"><h2>Slik fungerer det</h2><button class="xib flat" onClick="{{close}}" aria-label="Lukk"><i class="i i-x"></i></button></div>
+    <p class="xsm" style="margin: 0; font-size: 15px">Alle i Lillehammer kan sende inn ett bilde i uka. Gi hjerter til de du liker – så mange du vil. Vinneren vises på Fellesskap hele neste uke.</p><button class="xbtn block" style="margin-top: 16px" onClick="{{close}}">Skjønner</button></div></sc-if>
+<sc-if value="{{toast}}" hint-placeholder-val="{{ false }}"><div class="xtoast" role="status"><i class="i i-check"></i><span>{{toastT}}</span></div></sc-if>
+</div>
+<script>
+const PICS = [['u1', 'Første snø i Nordre Ål', 'Jonas Lie · Nordre Ål', '@p:snomaking', 31, 3], ['u2', 'Julebakst i Storgata', 'Thea Lund · Sentrum', '@p:baker', 22, 5], ['u3', 'Bygda under snøen', 'Sander Berg · Fåberg', '@p:bygd', 14, 2], ['u4', 'Skøyteis på Stampesletta', 'Grete Nilsen · Stampesletta', '@p:skoyter', 11, 6], ['u5', 'Rimfrost i hagen', 'Ola Bakken · Søre Ål', '@p:hage', 8, 1], ['u6', 'Gartneren på Vingrom', 'Nora Sand · Vingrom', '@p:gartner', 6, 4]];
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { h: [], lead: false, sort: 'top', all: false, sheet: null, picked: false, tt: '', sent: false, toast: '' }; const INIT = {}; Object.assign(this.state, INIT); }
+  componentWillUnmount() { clearTimeout(this._t); }
+  show(t) { clearTimeout(this._t); this.setState({ toast: t }); this._t = setTimeout(() => this.setState({ toast: '' }), 2600); }
+  renderVals() {
+    const S = this.state;
+    let L = PICS.slice(); if (S.sent) L = [['me', S.tt || 'Mitt bilde', 'Mari Haugen · Nå nettopp', '@p:mjosa', 0, 0]].concat(L);
+    L.sort((a, b) => S.sort === 'top' ? (b[4] + (S.h.indexOf(b[0]) >= 0 ? 1 : 0)) - (a[4] + (S.h.indexOf(a[0]) >= 0 ? 1 : 0)) : a[5] - b[5]);
+    const vis = S.all ? L : L.slice(0, 4);
+    return {
+      lc: 'ub-ht' + (S.lead ? ' on' : ''), lp: S.lead ? 'true' : 'false', ll: S.lead ? 'Fjern hjerte, Morgentåke over Mjøsa' : 'Gi hjerte, Morgentåke over Mjøsa', ln: String(48 + (S.lead ? 1 : 0)), lt: () => this.setState({ lead: !S.lead }),
+      cnt: String(L.length + 1), sorts: [['top', 'Flest hjerter'], ['new', 'Nyeste']].map((o) => ({ t: o[1], cls: 'xchip' + (S.sort === o[0] ? ' on' : ''), sel: S.sort === o[0] ? 'true' : 'false', pick: () => this.setState({ sort: o[0] }) })),
+      pics: vis.map((p) => { const on = S.h.indexOf(p[0]) >= 0; return { t: p[1], by: p[2], bg: 'background-image: url(' + p[3] + ')', n: String(p[4] + (on ? 1 : 0)), hc: 'ub-ht' + (on ? ' on' : ''), hp: on ? 'true' : 'false', hl: (on ? 'Fjern hjerte, ' : 'Gi hjerte, ') + p[1], h: () => this.setState({ h: on ? S.h.filter((x) => x !== p[0]) : S.h.concat([p[0]]) }) }; }),
+      canMore: L.length > 4, moreL: S.all ? 'Vis færre' : 'Vis ' + (L.length - 4) + ' til', more: () => this.setState({ all: !S.all }),
+      upL: S.sent ? 'Du har sendt inn denne uka' : 'Send inn bilde', openUp: () => { if (S.sent) { this.show('Du kan sende inn igjen på mandag'); return; } this.setState({ sheet: 'up', picked: false, tt: '' }); },
+      sUp: S.sheet === 'up', upBg: S.picked ? 'background-image: url(@p:mjosa); box-shadow: none' : '', noPick: !S.picked, pick: () => this.setState({ picked: true }), tt: S.tt, onTt: (e) => this.setState({ tt: e.target.value }), upBad: !S.picked || S.tt.trim().length < 3,
+      submit: () => { this.setState({ sent: true, sheet: null, sort: 'new' }); this.show('Bildet er sendt inn'); },
+      sHow: S.sheet === 'how', openHow: () => this.setState({ sheet: 'how' }), close: () => this.setState({ sheet: null }), toast: !!S.toast, toastT: S.toast
+    };
+  }
+}
+</script>

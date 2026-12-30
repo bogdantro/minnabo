@@ -1,0 +1,65 @@
+<!-- title:Nabolaget – info | w:390 h:844 -->
+<style>
+.ni-st{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:14px 20px 0}
+.ni-st > div{padding:14px 10px;border-radius:16px;background:var(--warm);text-align:center}
+.ni-st b{display:block;font:700 24px/1 var(--fd)}
+.ni-st small{display:block;margin-top:6px;font:400 12.5px/1.25 var(--fb);color:var(--ink2)}
+.ni-r{display:flex;gap:12px;padding:10px 20px}
+.ni-r .n{width:26px;height:26px;border-radius:50%;background:var(--lime);display:grid;place-items:center;font:700 13px/1 var(--fd);flex:none}
+.ni-r p{margin:2px 0 0;font:400 15px/1.45 var(--fb)}
+.ni-nw{display:flex;gap:12px;padding:12px 20px;border-bottom:1px solid var(--line2)}
+.ni-nw .xav{width:44px;height:44px;font-size:14px;flex:none}
+.ni-nw .tx{flex:1;min-width:0}
+.ni-nw b{display:block;font:600 15px/1.2 var(--fb)}
+.ni-nw small{display:block;font:400 13.5px/1.4 var(--fb);color:var(--ink2);margin-top:3px}
+.ni-nw .xbtn{align-self:center}
+.ni-me{margin:12px 20px 0;padding:14px;border-radius:20px;box-shadow:inset 0 0 0 1.5px #DCDDE3;display:flex;gap:12px;align-items:center}
+.ni-me .tx{flex:1}
+.ni-me b{display:block;font:600 15px/1.2 var(--fb)}
+.ni-me small{display:block;font:400 13px/1.3 var(--fb);color:var(--mute);margin-top:2px}
+</style>
+<div class="xp">
+<!--@SB-->
+<!--@BACK:Ny-Nabolag.dc.html|Nabolaget-->
+<div class="xsc">
+  <div class="xpad" style="padding-top: 4px"><h2 class="xh2" style="margin: 0">Nordre Ål</h2><button class="xsm" onClick="{{openArea}}" style="border: 0; background: none; padding: 4px 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer">Lillehammer · omtrentlig område</button></div>
+  <div class="ni-st"><div><b>142</b><small>naboer med</small></div><button onClick="{{openHosts}}" style="border: 0; padding: 14px 10px; border-radius: 16px; background: var(--warm); cursor: pointer; color: var(--ink)"><b style="display: block; font: 700 24px/1 var(--fd)">1</b><small style="display: block; margin-top: 6px; font: 400 12.5px/1.25 var(--fb); color: var(--ink2)">vert</small></button><div><b>3</b><small>nye i desember</small></div></div>
+  <div class="xsec"><h2 class="xh2">Husregler</h2></div>
+  <sc-for list="{{rules}}" as="r" hint-placeholder-count="3"><div class="ni-r"><span class="n">{{r.n}}</span><p>{{r.t}}</p></div></sc-for>
+  <div class="xsec"><h2 class="xh2">Nye naboer</h2></div>
+  <sc-for list="{{news}}" as="n" hint-placeholder-count="3"><div class="ni-nw"><span class="xav" style="background: var(--sand)">{{n.in}}</span><span class="tx"><b>{{n.n}}</b><small>{{n.d}}</small></span><button class="{{n.cls}}" onClick="{{n.hi}}" disabled="{{n.done}}">{{n.b}}</button></div></sc-for>
+  <div class="ni-me"><span class="tx"><b>{{meT}}</b><small>{{meS}}</small></span><button class="xbtn sm soft" onClick="{{openIntro}}">{{meB}}</button></div>
+  <div class="xsec"><h2 class="xh2">Festede oppslag</h2></div>
+  <a class="xlink" href="Ny-Oppslagstavle.dc.html" style="margin: 0 20px"><i class="i i-pinned" style="width: 18px; height: 18px"></i><span style="flex: 1; font: 600 15px/1 var(--fb)">Dugnad på skøytebanen og 1 til</span><i class="i i-right" style="width: 16px; height: 16px"></i></a>
+</div>
+<!--@TAB:felles-->
+<sc-if value="{{sHosts}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="Verter"><div class="gr"></div><div class="hd"><h2>Verter</h2><button class="xib flat" onClick="{{close}}" aria-label="Lukk"><i class="i i-x"></i></button></div><p class="xsm" style="margin: 0 0 8px">Verter holder orden, fester viktige oppslag og ønsker nye velkommen.</p>
+    <a class="xopt" href="Ny-Profil.dc.html"><span class="ic" style="background-image: url(@p:kari); background-size: cover"></span><span><b>Kari Holm</b><small>Vert siden 2025</small></span></a></div></sc-if>
+<sc-if value="{{sArea}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="Om området"><div class="gr"></div><div class="hd"><h2>Om området</h2><button class="xib flat" onClick="{{close}}" aria-label="Lukk"><i class="i i-x"></i></button></div><p class="xsm" style="margin: 0; font-size: 15px">Nabolaget dekker Nordre Ål og nærmeste gater. Vi viser aldri adressen din – bare at du bor i området.</p></div></sc-if>
+<sc-if value="{{sIntro}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="Presenter deg"><div class="gr"></div><div class="hd"><h2>Presenter deg</h2><button class="xib flat" onClick="{{close}}" aria-label="Lukk"><i class="i i-x"></i></button></div>
+    <textarea aria-label="Presenter deg" class="xin" rows="3" onChange="{{onIntro}}" maxlength="160" placeholder="F.eks. «Mari, har bodd i Nordre Ål i ti år og hjelper gjerne med hagen.»">{{intro}}</textarea>
+    <p class="xsm" style="margin: 6px 0 0">Synlig for naboene i 30 dager.</p>
+    <button class="xbtn block" style="margin-top: 16px" onClick="{{saveIntro}}" disabled="{{introBad}}">Lagre</button></div></sc-if>
+<sc-if value="{{toast}}" hint-placeholder-val="{{ false }}"><div class="xtoast" role="status"><i class="i i-check"></i><span>{{toastT}}</span></div></sc-if>
+</div>
+<script>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { hi: [], intro: '', saved: false, sheet: null, toast: '' }; const INIT = {}; Object.assign(this.state, INIT); }
+  componentWillUnmount() { clearTimeout(this._t); }
+  show(t) { clearTimeout(this._t); this.setState({ toast: t, sheet: null }); this._t = setTimeout(() => this.setState({ toast: '' }), 2600); }
+  renderVals() {
+    const S = this.state;
+    return {
+      rules: ['Hold det vennlig og lokalt. Ingen reklame.', 'Del aldri full adresse – skriv omtrentlig område.', 'Hunder i bånd rundt lekeplassen.'].map((t, i) => ({ n: String(i + 1), t })),
+      news: [['IB', 'Ingrid Bakke', 'Flyttet hit fra Bergen med to katter. Glad i ski!'], ['SN', 'Sander Nygård', 'Kom for 4 dager siden'], ['AS', 'Amira Saleh', 'Ny i Norge og vil gjerne bli kjent med naboene.']].map((n) => { const d = S.hi.indexOf(n[1]) >= 0; return { in: n[0], n: n[1], d: n[2], done: d, b: d ? 'Sendt' : 'Si hei', cls: 'xbtn sm' + (d ? ' ghost' : ' soft'), hi: () => { this.setState({ hi: S.hi.concat([n[1]]) }); this.show('Hilsen sendt til ' + n[1].split(' ')[0]); } }; }),
+      meT: S.saved ? 'Du er presentert' : 'Presenter deg', meS: S.saved ? 'Synlig for naboene i 30 dager' : 'Ikke synlig ennå', meB: S.saved ? 'Endre' : 'Skriv',
+      sIntro: S.sheet === 'intro', openIntro: () => this.setState({ sheet: 'intro' }), intro: S.intro, onIntro: (e) => this.setState({ intro: e.target.value }), introBad: S.intro.trim().length < 10, saveIntro: () => { this.setState({ saved: true }); this.show('Presentasjonen er lagret'); },
+      sHosts: S.sheet === 'hosts', openHosts: () => this.setState({ sheet: 'hosts' }), sArea: S.sheet === 'area', openArea: () => this.setState({ sheet: 'area' }),
+      close: () => this.setState({ sheet: null }), toast: !!S.toast, toastT: S.toast
+    };
+  }
+}
+</script>

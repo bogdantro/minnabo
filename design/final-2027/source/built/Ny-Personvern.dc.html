@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>MinNabo – Personvern</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mnx-icons.css">
+<link rel="stylesheet" href="mnx.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&amp;family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E9E7E2}
+.pv-t{display:flex;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid var(--line2)}
+.pv-t .tx{flex:1;min-width:0}
+.pv-t b{display:block;font:600 15px/1.25 var(--fb)}
+.pv-t small{display:block;font:400 13px/1.3 var(--fb);color:var(--mute);margin-top:2px}
+.pv-r{display:flex;align-items:center;gap:12px;width:100%;padding:14px 20px;border:0;border-bottom:1px solid var(--line2);background:none;text-align:left;cursor:pointer;color:var(--ink)}
+.pv-r .ic{width:40px;height:40px;border-radius:12px;background:var(--warm);display:grid;place-items:center;flex:none}
+.pv-r .ic .i{width:19px;height:19px}
+.pv-r .tx{flex:1;min-width:0}
+.pv-r b{display:block;font:600 15px/1.25 var(--fb)}
+.pv-r small{display:block;font:400 13px/1.3 var(--fb);color:var(--mute);margin-top:2px}
+.pv-r > .i{width:16px;height:16px;color:var(--mute)}
+.pv-r .n{min-width:22px;height:22px;padding:0 7px;border-radius:11px;background:var(--line2);font:700 12px/22px var(--fb);text-align:center}
+.pv-see{display:flex;flex-direction:column;gap:2px}
+.pv-see > div{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line2);font:500 14.5px/1.3 var(--fb)}
+.pv-see .i{width:16px;height:16px;flex:none}
+.pv-see .y .i{color:var(--ok)}.pv-see .n .i{color:var(--danger)}
+.pv-ret > div{padding:10px 0;border-bottom:1px solid var(--line2)}
+.pv-ret b{display:block;font:600 14.5px/1.2 var(--fb)}.pv-ret small{display:block;font:400 13px/1.35 var(--fb);color:var(--ink2);margin-top:3px}
+</style>
+</helmet>
+<div class="xp">
+<div class="xsb"><span>9:41</span><span class="r"><i style="width:17px;height:11px;-webkit-mask:linear-gradient(90deg,#000 0 22%,transparent 22% 26%,#000 26% 48%,transparent 48% 52%,#000 52% 74%,transparent 74% 78%,#000 78%)"></i><i style="width:15px;height:11px;border-radius:50% 50% 0 0/100% 100% 0 0"></i><i style="width:25px;height:12px;border-radius:3px;box-shadow:inset 0 0 0 1px currentColor;background:linear-gradient(90deg,currentColor 0 78%,transparent 78%)"></i></span></div>
+<div class="xtop"><a class="xib flat" href="Ny-Meg.dc.html" aria-label="Tilbake"><i class="i i-left"></i></a><h1>Personvern</h1><span class="xtop-r"></span></div>
+<div class="xsc">
+  <p class="xsm" style="margin: 0 20px 8px">Du bestemmer over dataene dine.</p>
+  <button class="pv-r" onClick="{{openSee}}" style="border-top: 1px solid var(--line2)"><span class="ic"><i class="i i-eye"></i></span><span class="tx"><b>Slik ser andre deg</b><small>Navn, område og vurderinger</small></span><i class="i i-right"></i></button>
+  <div class="xsec"><h2 class="xh2">Dine valg</h2></div>
+  <sc-for list="{{tg}}" as="t" hint-placeholder-count="3"><div class="pv-t"><span class="tx"><b>{{t.t}}</b><small>{{t.s}}</small></span><button class="{{t.c}}" onClick="{{t.tog}}" role="switch" aria-checked="{{t.a}}" aria-label="{{t.t}}"></button></div></sc-for>
+  <div class="xsec"><h2 class="xh2">Dine data</h2></div>
+  <button class="pv-r" onClick="{{exp}}" disabled="{{expBusy}}" style="border-top: 1px solid var(--line2)"><span class="ic"><i class="{{expI}}"></i></span><span class="tx"><b>Last ned dataene mine</b><small>{{expS}}</small></span><i class="i i-right"></i></button>
+  <button class="pv-r" onClick="{{openLog}}"><span class="ic"><i class="i i-list"></i></span><span class="tx"><b>Samtykkelogg</b><small>Det du har godtatt, og når</small></span><span class="n">4</span></button>
+  <button class="pv-r" onClick="{{openRet}}"><span class="ic"><i class="i i-clock"></i></span><span class="tx"><b>Hvor lenge lagrer vi data?</b></span><i class="i i-right"></i></button>
+  <a class="pv-r" href="Ny-Vilkar.dc.html"><span class="ic"><i class="i i-file"></i></span><span class="tx"><b>Vilkår for bruk</b></span><i class="i i-right"></i></a>
+  <a class="pv-r" href="Ny-SlettKonto.dc.html" style="color: var(--danger)"><span class="ic" style="background: var(--danger-t); color: var(--danger)"><i class="i i-trash"></i></span><span class="tx"><b>Slett konto</b></span><i class="i i-right"></i></a>
+</div>
+<nav class="xtab" aria-label="Hovedmeny"><span class="bump" aria-hidden="true"></span><a href="Ny-Hjem.dc.html"><span class="ti"><i class="i i-home"></i></span><span class="tl">Hjem</span></a><a href="Ny-Fellesskap.dc.html"><span class="ti"><i class="i i-users"></i></span><span class="tl">Fellesskap</span></a><a href="Ny-LeggUtValg.dc.html" class="plus" aria-label="Legg ut"><span class="pc"><i class="i i-plus"></i></span></a><a href="Ny-Meldinger.dc.html" aria-label="Meldinger, 3 uleste"><span class="ti"><i class="i i-msg"></i><span class="bd">3</span></span><span class="tl">Meldinger</span></a><a href="Ny-Meg.dc.html" class="on" aria-current="page"><span class="ti"><span class="me">MH</span></span><span class="tl">Meg</span></a></nav>
+<sc-if value="{{sSee}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet full" role="dialog" aria-modal="true" aria-label="Slik ser andre deg"><div class="sh"><div class="gr"></div><div class="hd"><h2>Slik ser andre deg</h2><button class="xib flat" onClick="{{close}}" aria-label="Lukk"><i class="i i-x"></i></button></div></div>
+    <div class="sb"><div class="xgh">Andre ser</div><div class="pv-see"><div class="y"><i class="i i-check"></i>Mari H. og profilbildet ditt</div><div class="y"><i class="i i-check"></i>Nordre Ål (omtrentlig område)</div><div class="y"><i class="i i-check"></i>Alder bekreftet (18+)</div><div class="y"><i class="i i-check"></i>Vurderinger og fullførte jobber</div><div class="y"><i class="i i-check"></i>Adresse ved «Del adresse» – bare den du deler med</div></div>
+      <div class="xgh" style="margin-top: 18px">Andre ser aldri</div><div class="pv-see"><div class="n"><i class="i i-x"></i>Fødselsnummer</div><div class="n"><i class="i i-x"></i>Telefonnummer, før dere har en avtale</div><div class="n"><i class="i i-x"></i>Hjemmenotater, før dere har en avtale</div></div>
+      <a class="xbtn ghost block" href="Ny-Profil.dc.html" style="margin-top: 18px">Se profilen din</a></div></div></sc-if>
+<sc-if value="{{sLog}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="Samtykkelogg"><div class="gr"></div><div class="hd"><h2>Samtykkelogg</h2><button class="xib flat" onClick="{{close}}" aria-label="Lukk"><i class="i i-x"></i></button></div>
+    <sc-for list="{{log}}" as="l" hint-placeholder-count="4"><div class="xopt"><span><b>{{l.t}}</b><small>{{l.d}}</small></span><span class="xpill green" style="margin-left: auto">{{l.s}}</span></div></sc-for></div></sc-if>
+<sc-if value="{{sRet}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet full" role="dialog" aria-modal="true" aria-label="Hvor lenge lagrer vi data"><div class="sh"><div class="gr"></div><div class="hd"><h2>Hvor lenge lagrer vi data?</h2><button class="xib flat" onClick="{{close}}" aria-label="Lukk"><i class="i i-x"></i></button></div></div>
+    <div class="sb pv-ret"><sc-for list="{{ret}}" as="r" hint-placeholder-count="6"><div><b>{{r.t}}</b><small>{{r.d}}</small></div></sc-for></div></div></sc-if>
+<sc-if value="{{toast}}" hint-placeholder-val="{{ false }}"><div class="xtoast" role="status"><i class="i i-check"></i><span>{{toastT}}</span></div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 390, "height": 844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { tips: true, nab: true, top: true, ex: 'idle', sheet: null, toast: '' }; const INIT = {}; Object.assign(this.state, INIT); }
+  componentWillUnmount() { clearTimeout(this._t); clearTimeout(this._e); }
+  show(t) { clearTimeout(this._t); this.setState({ toast: t }); this._t = setTimeout(() => this.setState({ toast: '' }), 2600); }
+  renderVals() {
+    const S = this.state;
+    const T = [['tips', 'Tips om oppdrag', 'Push og e-post', 'Tips om oppdrag'], ['nab', 'Vis meg på Nabolag', 'Du kan vises på Nabolag', 'Du vises ikke på Nabolag'], ['top', 'Blant de mest hjelpsomme', 'Navnet ditt kan vises på Fellesskap', 'Du vises ikke blant de mest hjelpsomme']];
+    return {
+      tg: T.map((t) => ({ t: t[1], s: S[t[0]] ? t[2] : 'Av', c: 'xtgl' + (S[t[0]] ? ' on' : ''), a: S[t[0]] ? 'true' : 'false', tog: () => { this.setState({ [t[0]]: !S[t[0]] }); this.show('Lagret i samtykkeloggen'); } })),
+      exp: () => { if (S.ex === 'busy') return; this.setState({ ex: 'busy' }); this._e = setTimeout(() => { this.setState({ ex: 'ready' }); this.show('Eksporten er klar'); }, 1200); }, expBusy: S.ex === 'busy',
+      expS: S.ex === 'busy' ? 'Forbereder …' : S.ex === 'ready' ? 'Klar, lagret der du valgte' : 'Profil, avtaler og vurderinger', expI: S.ex === 'ready' ? 'i i-check' : 'i i-download',
+      sSee: S.sheet === 'see', openSee: () => this.setState({ sheet: 'see' }),
+      sLog: S.sheet === 'log', openLog: () => this.setState({ sheet: 'log' }), log: [['Vilkår godtatt', 'Via Vipps · 12. mar 2024'], ['Personvernerklæring lest', 'Via Vipps · 12. mar 2024'], ['Alder bekreftet (18+)', 'Via Vipps · 12. mar 2024'], ['Tips om oppdrag', 'I dag kl. 09:41']].map((l, i) => ({ t: l[0], d: l[1], s: i === 2 ? 'Bekreftet' : 'Godtatt' })),
+      sRet: S.sheet === 'ret', openRet: () => this.setState({ sheet: 'ret' }),
+      ret: [['Konto og profil', 'Til du sletter kontoen.'], ['Oppdrag, tilbud og avtaler', 'Så lenge oppføringen finnes, eller til de blir slettet.'], ['Meldinger og bilder', 'Så lenge begge har konto.'], ['Vurderinger', 'Så lenge begge har konto.'], ['Adresse ved «Del adresse»', 'Til du tar den tilbake, oppslaget fjernes eller du sletter kontoen.'], ['Rapporter', 'Slettes 24 måneder etter at de er ferdig behandlet.'], ['Søkeord', 'Slettes etter 90 dager.'], ['Feilrapporter fra appen', 'Slettes etter 12 måneder.'], ['Kontoer som ikke brukes', 'En konto som ikke er brukt på 24 måneder, slettes. Du får et varsel i appen 30 dager før.']].map((r) => ({ t: r[0], d: r[1] })),
+      close: () => this.setState({ sheet: null }), toast: !!S.toast, toastT: S.toast
+    };
+  }
+}
+</script>
+</body>
+</html>

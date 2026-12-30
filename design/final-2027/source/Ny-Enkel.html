@@ -1,0 +1,49 @@
+<!-- title:Enkel visning | w:390 h:844 -->
+<style>
+.en{padding:10px 20px 40px}
+.en h1{margin:8px 0 0;font:700 34px/1.1 var(--fd);letter-spacing:-.03em}
+.en .q{margin:6px 0 22px;font:400 19px/1.35 var(--fb);color:var(--ink2)}
+.en-b{display:flex;align-items:center;gap:16px;width:100%;min-height:84px;padding:16px 18px;margin-bottom:12px;border:0;border-radius:20px;background:#fff;box-shadow:inset 0 0 0 2px var(--ink);text-align:left;cursor:pointer;color:var(--ink)}
+.en-b.pri{background:var(--ink);color:#fff;box-shadow:none}
+.en-b .ic{width:52px;height:52px;border-radius:16px;background:var(--warm);display:grid;place-items:center;flex:none}
+.en-b.pri .ic{background:var(--lime);color:var(--ink)}
+.en-b .ic .i{width:28px;height:28px}
+.en-b b{display:block;font:700 21px/1.2 var(--fb)}
+.en-b small{display:block;margin-top:4px;font:500 16px/1.2 var(--fb);color:var(--mute)}
+.en-b.pri small{color:rgba(255,255,255,.75)}
+.en-b .n{margin-left:auto;min-width:34px;height:34px;padding:0 10px;border-radius:17px;background:var(--danger);color:#fff;display:grid;place-items:center;font:700 17px/1 var(--fb)}
+.en-sw{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:20px;width:100%;height:56px;border:0;background:none;font:600 17px/1 var(--fb);text-decoration:underline;text-underline-offset:4px;cursor:pointer;color:var(--ink)}
+.en-cat{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.en-cat .en-cb{text-decoration:none;color:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;height:112px;border:0;border-radius:20px;background:var(--warm);box-shadow:inset 0 0 0 1.5px var(--sand2);font:700 17px/1.2 var(--fb);cursor:pointer;color:var(--ink)}
+.en-cat .en-cb .i{width:32px;height:32px}
+</style>
+<div class="xp">
+<!--@SB-->
+<div class="xsc" style="padding-bottom: 40px"><div class="en">
+  <h1>Hei, Mari</h1><p class="q">Hva vil du gjøre?</p>
+  <button class="en-b pri" onClick="{{openHelp}}"><span class="ic"><i class="i i-plus"></i></span><span><b>Be om hjelp</b><small>Naboer i nærheten svarer</small></span></button>
+  <a class="en-b" href="Ny-Meldinger.dc.html"><span class="ic"><i class="i i-msg"></i></span><span><b>Meldinger</b><small>3 nye</small></span><span class="n">3</span></a>
+  <a class="en-b" href="MineAvtaler.dc.html"><span class="ic"><i class="i i-cal"></i></span><span><b>Mine avtaler</b><small>Lør kl. 10 · Måke innkjørsel</small></span></a>
+  <a class="en-b" href="Ny-Varsler.dc.html"><span class="ic"><i class="i i-bell"></i></span><span><b>Varsler</b><small>4 nye</small></span><span class="n">4</span></a>
+  <a class="en-b" href="Hjelp.dc.html"><span class="ic"><i class="i i-info"></i></span><span><b>Hjelp</b><small>Spør oss om hva som helst</small></span></a>
+  <button class="en-sw" onClick="{{toNormal}}"><i class="i i-eye" style="width: 20px; height: 20px"></i>Bytt til vanlig visning</button>
+</div></div>
+<sc-if value="{{sHelp}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="Hva trenger du hjelp med?"><div class="gr"></div><div class="hd"><h2 style="font-size: 24px">Hva trenger du hjelp med?</h2><button class="xib flat" onClick="{{close}}" aria-label="Lukk"><i class="i i-x"></i></button></div>
+    <div class="en-cat" style="margin-top: 10px"><sc-for list="{{cats}}" as="c" hint-placeholder-count="6"><a class="en-cb" href="Ny-LeggUt.dc.html"><i class="{{c.ic}}"></i>{{c.t}}</a></sc-for></div></div></sc-if>
+<sc-if value="{{sNorm}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="Bytte visning"><div class="gr"></div><div class="hd"><h2 style="font-size: 24px">Bytte til vanlig visning?</h2></div><p style="margin: 0 0 18px; font: 400 17px/1.45 var(--fb); color: var(--ink2)">Du får hele appen med alle valg. Du kan bytte tilbake under Meg.</p>
+    <a class="xbtn block" href="Ny-Hjem.dc.html" style="height: 58px; font-size: 18px">Ja, bytt</a><button class="xbtn soft block" onClick="{{close}}" style="margin-top: 10px; height: 58px; font-size: 18px">Nei, bli her</button></div></sc-if>
+</div>
+<script>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { sheet: null }; const INIT = {}; Object.assign(this.state, INIT); }
+  renderVals() {
+    const S = this.state;
+    return {
+      sHelp: S.sheet === 'help', openHelp: () => this.setState({ sheet: 'help' }), close: () => this.setState({ sheet: null }), sNorm: S.sheet === 'norm', toNormal: () => this.setState({ sheet: 'norm' }),
+      cats: [['Snømåking', 'snomaking'], ['Handling og ærender', 'handling'], ['Transport', 'transport'], ['Datahjelp', 'data'], ['Montering', 'montering'], ['Noe annet', 'annet']].map((c) => ({ t: c[0], ic: 'i i-' + c[1] }))
+    };
+  }
+}
+</script>

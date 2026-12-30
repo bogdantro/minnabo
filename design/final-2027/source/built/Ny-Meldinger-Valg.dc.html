@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>MinNabo – Meldinger – valg for samtale</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mnx-icons.css">
+<link rel="stylesheet" href="mnx.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&amp;family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E9E7E2}
+.ms-top{display:flex;align-items:center;justify-content:space-between;padding:6px 20px 0}
+.ms-q{display:flex;align-items:center;gap:10px;margin:14px 20px 0;height:48px;padding:0 14px;border-radius:24px;background:var(--line2)}
+.ms-q .i{width:18px;height:18px;color:var(--mute)}
+.ms-q input{flex:1;border:0;background:none;outline:none;font:400 15.5px/1 var(--fb);color:var(--ink)}
+.ms-q button{border:0;background:none;cursor:pointer;display:grid;place-items:center;width:28px;height:28px}
+.ms-faces{display:flex;gap:16px;overflow-x:auto;scrollbar-width:none;padding:18px 20px 4px}
+.ms-faces::-webkit-scrollbar{display:none}
+.ms-faces a{flex:none;display:flex;flex-direction:column;align-items:center;gap:6px;font:500 12.5px/1 var(--fb);width:62px}
+.ms-faces .xav{width:60px;height:60px;position:relative;overflow:visible;background-size:cover;background-position:center}
+.ms-faces .on{position:absolute;right:1px;bottom:1px;width:14px;height:14px;border-radius:50%;background:#2BB45C;box-shadow:0 0 0 3px #fff}
+.ms-chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:16px 20px 6px}
+.ms-chips::-webkit-scrollbar{display:none}
+.ms-row{position:relative;display:flex;gap:14px;align-items:flex-start;padding:14px 20px;cursor:pointer}
+.ms-row:hover{background:var(--warm)}
+.ms-row .av{position:relative;flex:none;width:56px;height:56px}
+.ms-row .av .xav{width:56px;height:56px;background-size:cover;background-position:center}
+.ms-row .av .th{position:absolute;right:-4px;bottom:-4px;width:26px;height:26px;border-radius:8px;background-size:cover;background-position:center;box-shadow:0 0 0 2.5px #fff}
+.ms-row .tx{flex:1;min-width:0;border-bottom:1px solid var(--line2);padding-bottom:14px;margin-bottom:-14px}
+.ms-row .r1{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.ms-row .r1 b{font:500 15.5px/1.25 var(--fb);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ms-row .r1 > span{font:400 13px/1 var(--fb);color:var(--mute);white-space:nowrap}
+.ms-row .lm{display:block;margin-top:4px;font:400 14.5px/1.35 var(--fb);color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ms-row .st{display:inline-flex;align-items:center;gap:5px;margin-top:6px;font:600 12.5px/1 var(--fb)}
+.ms-row .st i.d{width:7px;height:7px;border-radius:50%;background:currentColor}
+.ms-row.un .r1 b{font-weight:700}
+.ms-row.un .lm{color:var(--ink);font-weight:500}
+.ms-row .ud{position:absolute;right:20px;top:42px;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--ink);color:#fff;font:700 11.5px/20px var(--fb);text-align:center}
+.ms-row .ck{flex:none;width:24px;height:24px;border-radius:50%;box-shadow:inset 0 0 0 2px #8E93A2;margin-top:16px;display:grid;place-items:center}
+.ms-row .ck.on{background:var(--ink);box-shadow:none;color:#fff}
+.ms-row .ck .i{width:14px;height:14px;opacity:0}
+.ms-row .ck.on .i{opacity:1}
+.ms-row.un .tx{padding-right:28px}
+.ms-row .pin{width:13px;height:13px;color:var(--mute);margin-right:4px;vertical-align:-1px}
+.st-ok{color:var(--ok)}.st-new{color:var(--lime-d)}.st-wait{color:var(--warn)}.st-mute{color:var(--mute)}.st-bad{color:var(--danger)}.st-blue{color:var(--blue)}
+.ms-off{display:flex;align-items:center;gap:12px;padding:14px 20px;background:var(--warm);border-bottom:1px solid var(--sand)}
+.ms-off .lg{width:56px;height:56px;border-radius:50%;background:var(--ink);display:grid;place-items:center;flex:none}
+.ms-off .lg img{width:30px;height:30px}
+.ms-arch{display:flex;align-items:center;gap:12px;margin:10px 20px 0;padding:14px 0;border-top:1px solid var(--line);font:600 15px/1 var(--fb);width:calc(100% - 40px);border-left:0;border-right:0;border-bottom:0;background:none;cursor:pointer;text-align:left}
+.ms-arch .i{width:20px;height:20px}
+.ms-arch span{margin-left:auto;font:500 14px/1 var(--fb);color:var(--mute)}
+.ms-bulk{position:absolute;left:0;right:0;bottom:0;z-index:32;display:flex;gap:8px;align-items:center;padding:12px 16px 34px;background:#fff;border-top:1px solid var(--line);box-shadow:0 -6px 20px rgba(10,23,64,.06)}
+.ms-bulk b{flex:1;font:600 14.5px/1 var(--fb)}
+.ms-row .lm.none{font-style:italic}
+.ms-row.gone .r1 b{color:var(--mute)}
+.ms-ckb{flex:none;width:24px;height:24px;border-radius:7px;box-shadow:inset 0 0 0 2px #8E93A2;display:grid;place-items:center;color:transparent;margin-left:auto}
+.ms-ckb.on{background:var(--ink);box-shadow:none;color:#fff}
+.ms-ckb .i{width:14px;height:14px}
+.xp.sel .xtab{display:none}
+.ms-mh{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.ms-mh .xav{width:48px;height:48px}
+.ms-mh b{display:block;font:700 17px/1.2 var(--fb);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ms-mh small{display:inline-flex;align-items:center;gap:5px;margin-top:4px;font:600 12.5px/1 var(--fb)}
+.ms-mh small i.d{width:7px;height:7px;border-radius:50%;background:currentColor}
+.ms-qa{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.ms-qa a,.ms-qa button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 2px;border:0;border-radius:16px;background:var(--warm);box-shadow:inset 0 0 0 1px var(--sand);font:600 12px/1.2 var(--fb);color:var(--ink);cursor:pointer;text-align:center}
+.ms-qa .c{width:40px;height:40px;border-radius:50%;background:#fff;display:grid;place-items:center}
+.ms-qa .c .i{width:20px;height:20px}
+.ms-dz{margin-top:14px;padding-top:6px;border-top:1px solid var(--line)}
+.ms-hit{font-weight:700;color:var(--ink);background:var(--lime-t);border-radius:3px}
+</style>
+</helmet>
+<div class="{{xpC}}">
+<div class="xsb"><span>9:41</span><span class="r"><i style="width:17px;height:11px;-webkit-mask:linear-gradient(90deg,#000 0 22%,transparent 22% 26%,#000 26% 48%,transparent 48% 52%,#000 52% 74%,transparent 74% 78%,#000 78%)"></i><i style="width:15px;height:11px;border-radius:50% 50% 0 0/100% 100% 0 0"></i><i style="width:25px;height:12px;border-radius:3px;box-shadow:inset 0 0 0 1px currentColor;background:linear-gradient(90deg,currentColor 0 78%,transparent 78%)"></i></span></div>
+<div class="xsc">
+  <div class="ms-top"><h1 class="xh1">{{title}}</h1><div style="display: flex; gap: 8px"><sc-if value="{{inArch}}" hint-placeholder-val="{{ false }}"><button class="xib" onClick="{{backInbox}}" aria-label="Tilbake til innboksen"><i class="i i-left"></i></button></sc-if><button class="xib" onClick="{{openMore}}" aria-label="Flere valg for meldinger"><i class="i i-more"></i></button></div></div>
+  <label class="ms-q"><i class="i i-search"></i><input enterkeyhint="search" type="search" value="{{q}}" onChange="{{onQ}}" placeholder="Søk i meldinger" aria-label="Søk i meldinger"><sc-if value="{{hasQ}}" hint-placeholder-val="{{ false }}"><button class="xclr" onClick="{{clearQ}}" aria-label="Tøm søket"><i class="i i-x"></i></button></sc-if></label>
+  <sc-if value="{{showFaces}}" hint-placeholder-val="{{ true }}"><div class="ms-faces" aria-label="Aktive nå"><sc-for list="{{faces}}" as="f" hint-placeholder-count="5"><a href="Ny-Chat.dc.html"><span class="xav" style="background-color: var(--sand); {{f.bg}}"><span class="on"></span></span>{{f.n}}</a></sc-for></div></sc-if>
+  <sc-if value="{{showChips}}" hint-placeholder-val="{{ true }}"><div class="ms-chips" role="radiogroup" aria-label="Filtrer samtaler"><sc-for list="{{filters}}" as="x" hint-placeholder-count="5"><button class="{{x.cls}}" role="radio" aria-checked="{{x.sel}}" onClick="{{x.pick}}">{{x.t}}<sc-if value="{{x.hasN}}" hint-placeholder-val="{{ false }}"><span class="n">{{x.n}}</span></sc-if></button></sc-for></div></sc-if>
+  <sc-if value="{{hasHits}}" hint-placeholder-val="{{ false }}"><p class="xsm" style="padding: 14px 20px 0; margin: 0">{{hitsT}}</p></sc-if>
+  <sc-if value="{{showOff}}" hint-placeholder-val="{{ true }}"><a class="ms-off" href="Ny-MinNabo.dc.html" style="margin-top: 10px"><span class="lg"><img src="/_blob/ee4558ecc2a3ad54421b35d5f7a709bb" alt=""></span><span style="flex: 1; min-width: 0"><span style="display: flex; justify-content: space-between"><b style="font: 700 15.5px/1.25 var(--fb)">MinNabo</b><span class="xsm" style="font-size: 13px">10:30</span></span><span class="xsm" style="display: block; margin-top: 3px; color: var(--ink); font-weight: 500">Slik får du svar raskere på oppdraget ditt</span><span class="xpill ink" style="margin-top: 6px">Offisiell konto</span></span></a></sc-if>
+  <sc-if value="{{hasRows}}" hint-placeholder-val="{{ true }}"><div><sc-for list="{{rows}}" as="r" hint-placeholder-count="8"><div class="{{r.cls}}" onClick="{{r.open}}" onContextMenu="{{r.menu}}" role="link" aria-label="{{r.a11y}}"><sc-if value="{{selMode}}" hint-placeholder-val="{{ false }}"><span class="{{r.ckC}}"><i class="i i-check"></i></span></sc-if><span class="av"><span class="xav" style="background-color: var(--sand); {{r.av}}"><sc-if value="{{r.hasIc}}" hint-placeholder-val="{{ false }}"><i class="{{r.ic}}" style="width: 24px; height: 24px; color: var(--mute)"></i></sc-if>{{r.ini}}</span><sc-if value="{{r.hasTh}}" hint-placeholder-val="{{ false }}"><span class="th" style="background-color: #ddd; {{r.th}}"></span></sc-if></span><span class="tx"><span class="r1"><b>{{r.n}}</b><span><sc-if value="{{r.pin}}" hint-placeholder-val="{{ false }}"><i class="i i-pinned pin" aria-label="Festet"></i></sc-if>{{r.t}}</span></span><span class="{{r.lmC}}"><sc-if value="{{r.lmIc}}" hint-placeholder-val="{{ false }}"><i class="i i-image" style="width: 15px; height: 15px; vertical-align: -2px; margin-right: 5px"></i></sc-if>{{r.pre}}<span class="ms-hit">{{r.hit}}</span>{{r.post}}</span><span class="{{r.stC}}"><i class="d"></i>{{r.st}}</span></span><sc-if value="{{r.unN}}" hint-placeholder-val="{{ false }}"><span class="ud">{{r.un}}</span></sc-if></div></sc-for></div></sc-if>
+  <sc-if value="{{noRows}}" hint-placeholder-val="{{ false }}"><div class="xempty"><span class="ei"><i class="{{emptyIc}}"></i></span><b class="xh3">{{emptyT}}</b><span class="xsm">{{emptyS}}</span><sc-if value="{{emptyBtn}}" hint-placeholder-val="{{ false }}"><button class="xbtn soft sm" onClick="{{emptyAct}}" style="margin-top: 8px">{{emptyBtnT}}</button></sc-if></div></sc-if>
+  <sc-if value="{{showArchLink}}" hint-placeholder-val="{{ true }}"><button class="ms-arch" onClick="{{goArch}}"><i class="i i-archive"></i>Arkivert<span>{{archN}}</span></button></sc-if>
+</div>
+<nav class="xtab" aria-label="Hovedmeny"><span class="bump" aria-hidden="true"></span><a href="Ny-Hjem.dc.html"><span class="ti"><i class="i i-home"></i></span><span class="tl">Hjem</span></a><a href="Ny-Fellesskap.dc.html"><span class="ti"><i class="i i-users"></i></span><span class="tl">Fellesskap</span></a><a href="Ny-LeggUtValg.dc.html" class="plus" aria-label="Legg ut"><span class="pc"><i class="i i-plus"></i></span></a><a href="Ny-Meldinger.dc.html" class="on" aria-current="page" aria-label="Meldinger, 3 uleste"><span class="ti"><i class="i i-msg-f"></i><span class="bd">3</span></span><span class="tl">Meldinger</span></a><a href="Ny-Meg.dc.html"><span class="ti"><span class="me">MH</span></span><span class="tl">Meg</span></a></nav>
+<sc-if value="{{selMode}}" hint-placeholder-val="{{ false }}"><div class="ms-bulk"><b>{{selT}}</b><button class="xbtn sm soft" onClick="{{bulkRead}}">Merk som lest</button><button class="xbtn sm" onClick="{{bulkArch}}">{{bulkArchT}}</button></div></sc-if>
+<sc-if value="{{sMore}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="Flere valg"><div class="gr"></div>
+    <button class="xopt" onClick="{{startSel}}"><span class="ic"><i class="i i-list"></i></span><span><b>Velg samtaler</b><small>Merk flere som lest eller arkiver dem</small></span></button>
+    <button class="xopt" onClick="{{readAll}}"><span class="ic"><i class="i i-checks"></i></span><span><b>Merk alle som lest</b></span></button>
+    <button class="xopt" onClick="{{goArch}}"><span class="ic"><i class="i i-archive"></i></span><span><b>Arkivert</b><small>{{archN}} samtaler</small></span></button>
+    <a class="xopt" href="Ny-Blokkerte.dc.html"><span class="ic"><i class="i i-ban"></i></span><span><b>Blokkerte</b></span></a>
+    <a class="xopt" href="Ny-Varslinger.dc.html"><span class="ic"><i class="i i-bell"></i></span><span><b>Varsler for meldinger</b></span></a></div></sc-if>
+<sc-if value="{{sRow}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="Valg for samtalen med {{mN}}"><div class="gr"></div>
+    <div class="ms-mh"><span class="xav" style="background-color: var(--sand); background-size: cover; background-position: center; {{mAv}}"><sc-if value="{{mHasIc}}" hint-placeholder-val="{{ false }}"><i class="{{mIc}}" style="width: 22px; height: 22px; color: var(--mute)"></i></sc-if>{{mIni}}</span><span style="min-width: 0; flex: 1"><b>{{mN}}</b><small class="{{mStC}}"><i class="d"></i>{{mL}}</small></span><button class="xib flat" onClick="{{close}}" aria-label="Lukk"><i class="i i-x"></i></button></div>
+    <div class="ms-qa"><a href="Ny-Chat.dc.html"><span class="c"><i class="i i-reply"></i></span>Svar</a><button onClick="{{mRead}}"><span class="c"><i class="{{mReadI}}"></i></span>{{mReadT}}</button><button onClick="{{mPin}}"><span class="c"><i class="i i-pinned"></i></span>{{mPinT}}</button><button onClick="{{mArch}}"><span class="c"><i class="i i-archive"></i></span>{{mArchT}}</button></div>
+    <sc-if value="{{canBlock}}" hint-placeholder-val="{{ true }}"><div class="ms-dz"><button class="xopt" onClick="{{mReport}}"><span class="ic"><i class="i i-flag"></i></span><span><b>Rapporter samtalen</b><small>Svindel, trusler eller noe upassende</small></span><i class="i i-right" style="margin-left: auto; width: 16px; height: 16px; color: var(--mute)"></i></button>
+    <button class="xopt dng" onClick="{{mBlockAsk}}"><span class="ic" style="background: var(--danger-t); color: var(--danger)"><i class="i i-ban"></i></span><span><b>Blokker {{mFirst}}</b><small>{{mFirst}} kan ikke kontakte deg lenger</small></span><i class="i i-right" style="margin-left: auto; width: 16px; height: 16px; color: var(--mute)"></i></button></div></sc-if>
+    <sc-if value="{{isGroup}}" hint-placeholder-val="{{ false }}"><div class="ms-dz"><button class="xopt dng" onClick="{{mLeave}}"><span class="ic" style="background: var(--danger-t); color: var(--danger)"><i class="i i-logout"></i></span><span><b>Forlat gruppen</b><small>Du får ikke flere meldinger herfra</small></span></button></div></sc-if></div></sc-if>
+<sc-if value="{{sBlock}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="Blokkere"><div class="gr"></div><div class="hd"><h2>Blokkere {{mFirst}}?</h2></div>
+    <p class="xsm" style="margin: 0 0 12px; font-size: 15px; color: var(--ink2)">{{mFirst}} kan ikke sende deg meldinger, gi deg tilbud eller se oppføringene dine. {{mFirst}} får ikke beskjed. Du kan oppheve det under Meg › Blokkerte.</p>
+    <button class="xopt" onClick="{{tRepToo}}" role="checkbox" aria-checked="{{repTooA}}"><span><b>Rapporter også</b><small>Hvis noe var truende, svindel eller upassende</small></span><span class="{{repTooC}}"><i class="i i-check"></i></span></button>
+    <div style="display: flex; gap: 8px; margin-top: 16px"><button class="xbtn ghost" onClick="{{close}}" style="flex: 1">Avbryt</button><button class="xbtn danger" onClick="{{mBlock}}" style="flex: 1">Blokker</button></div></div></sc-if>
+<sc-if value="{{sRep}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="Rapporter samtalen"><div class="gr"></div>
+    <sc-if value="{{repForm}}" hint-placeholder-val="{{ true }}"><div class="hd"><h2>Hva skjedde?</h2><button class="xib flat" onClick="{{close}}" aria-label="Lukk"><i class="i i-x"></i></button></div><p class="xsm" style="margin: 0 0 6px">Vi leser de siste meldingene i samtalen. {{mFirst}} får ikke vite hvem som rapporterte.</p>
+      <div role="radiogroup" aria-label="Grunn"><sc-for list="{{reasons}}" as="x" hint-placeholder-count="5"><button class="{{x.cls}}" role="radio" aria-checked="{{x.sel}}" onClick="{{x.pick}}"><span><b>{{x.t}}</b></span><span class="rd"></span></button></sc-for></div>
+      <sc-if value="{{repErr}}" hint-placeholder-val="{{ false }}"><span class="xerr"><i class="i i-alert"></i>Velg en grunn</span></sc-if>
+      <button class="xbtn block danger" onClick="{{sendRep}}" style="margin-top: 16px">Send rapport</button></sc-if>
+    <sc-if value="{{repDone}}" hint-placeholder-val="{{ false }}"><div class="xrep-ok"><span class="c"><i class="i i-check"></i></span><h2 class="xh2">Takk for at du sa fra</h2><p class="xsm" style="margin: 0">Vi ser på det innen 24 timer. Føler du deg utrygg nå, ring 112.</p><button class="xbtn block" onClick="{{close}}" style="margin-top: 10px">Ferdig</button></div></sc-if></div></sc-if>
+<sc-if value="{{toast}}" hint-placeholder-val="{{ false }}"><div class="xtoast" role="status"><i class="i i-check"></i><span>{{toastT}}</span><sc-if value="{{canUndo}}" hint-placeholder-val="{{ false }}"><button onClick="{{undo}}">Angre</button></sc-if></div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 390, "height": 844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { f: 'alle', q: '', arch: false, archived: { erik: true, sofie: true }, read: {}, pinned: { kari: true }, blocked: {}, sheet: null, mid: null, sel: false, picked: {}, toast: '', undo: null, repToo: false, rep: '', repTried: false, repDone: false, left: {} }; const INIT = { sheet: 'row', mid: 'jonas' }; Object.assign(this.state, INIT); }
+  componentWillUnmount() { clearTimeout(this._t); }
+  show(t, u) { clearTimeout(this._t); this.setState({ toast: t, undo: u || null }); this._t = setTimeout(() => this.setState({ toast: '', undo: null }), 3500); }
+  renderVals() {
+    const S = this.state;
+    const SPARSE = false;
+    const R0 = [
+      { id: 'kari', n: 'Kari Holm', av: '/_blob/3a1939129175a36a0d3578aca6e41889', th: '/_blob/25ab8d33ff2e9a48ce9ace041e8352b3', k: 'need', t: '08:20', m: 'Supert, sees i morgen kl. 10!', st: 'Avtalt · lør 26. des', sc: 'st-ok', un: 0 },
+      { id: 'jonas', n: 'Jonas Lie', av: '/_blob/8ecde11325a9239a937af97b7e69fada', th: '/_blob/f0606d6dedf0b541f985cabee386be92', k: 'need', t: '09:27', m: 'Der kom tilbudet. Si fra om noe er uklart!', st: 'Nytt tilbud · ca. 1 200 kr', sc: 'st-new', un: 2 },
+      { id: 'grete', n: 'Grete Nilsen', av: '/_blob/31d5ace4d5a9aeade1b908460e3b7d6a', th: '/_blob/6586d566bdf577a78c7b8a66fc1f97f1', k: 'need', t: '09:05', m: 'skriver …', st: 'Venter på deg', sc: 'st-wait', un: 1 },
+      { id: 'sander', n: 'Sander Berg', av: '/_blob/3920dcc0f8ed3d16bd5efbf98e5356db', th: '/_blob/642846d03aa2f0e698297b9948e6c46d', k: 'offer', t: '08:02', m: 'Har sendt deg et tilbud. Tar med egen stige.', st: 'Nytt tilbud · ca. 1 400 kr', sc: 'st-new', un: 1 },
+      { id: 'dugnad', n: 'Dugnad: skøytebane', av: '/_blob/0a3bcf27fe6d2cc5a93b42db3fd5bab2', th: '', k: 'group', t: 'I går', m: 'Nora: Kan noen ta med en ekstra spade?', st: 'Lør 2. jan · 12 deltakere', sc: 'st-blue', un: 0 },
+      { id: 'nora', n: 'Nora Sand', av: '/_blob/c92c333df8596d83bd900090f87d988e', th: '/_blob/41ed1cce3c17b00c194d0ca8ef0b51dd', k: 'offer', t: 'I går', m: 'Fredag ettermiddag passer fint.', st: 'Tilbud sendt · ca. 450 kr', sc: 'st-mute', un: 0 },
+      { id: 'thea', n: 'Thea Lund', av: '/_blob/a474b42715ed053c4ef6df3b15310dc4', th: '/_blob/839e791f7c564e38866c3c12c91df08c', k: 'need', t: 'I går', m: 'Kunne du startet litt tidligere på dagen?', st: 'Endring forespurt', sc: 'st-wait', un: 0 },
+      { id: 'per', n: 'Per Kristiansen', av: '', ini: 'PK', th: '/_blob/a71e4d7905ea64fb526e8713cead100d', k: 'need', t: 'Ons', m: 'Kan du vippse 500 kr i forskudd, så kommer jeg?', st: 'Ber om forskudd – vær forsiktig', sc: 'st-bad', un: 0 },
+      { id: 'jule', n: 'Julegrøt på Fåberg', av: '/_blob/6d8776a732d44b03bf92760ce7df0477', th: '', k: 'group', t: 'Man', m: 'Thea: Takk for en koselig kveld!', st: 'Ferdig · chatten stenger 30. des', sc: 'st-mute', un: 0 },
+      { id: 'sofie', n: 'Sofie Nygård', av: '', ini: 'SN', th: '/_blob/f0606d6dedf0b541f985cabee386be92', k: 'need', t: '14. des', m: 'Takk for sist, og lykke til i den nye leiligheten!', st: 'Fullført · 12. des', sc: 'st-mute', un: 0 },
+      { id: 'erik', n: 'Erik Moen', av: '/_blob/3dbbb30eb589c0693fdae8df7000012e', th: '/_blob/25ab8d33ff2e9a48ce9ace041e8352b3', k: 'offer', t: '2. nov', m: 'Takk for i vinter!', st: 'Fullført – gi vurdering', sc: 'st-new', un: 0 }];
+    const R = SPARSE ? [
+      { id: 'per', n: 'Per Kristiansen', av: '', ini: 'PK', th: '', k: 'need', t: '10:12', m: 'Sendte et bilde', img: true, st: 'Venter på deg', sc: 'st-wait', un: 1 },
+      { id: 'ola', n: 'Ola Nordmann-Kristiansen Bakkebø', av: '', ini: 'ON', th: '/_blob/6586d566bdf577a78c7b8a66fc1f97f1', k: 'offer', t: 'I går', m: '', st: 'Tilbud sendt · pris etter avtale', sc: 'st-mute', un: 0 },
+      { id: 'ake', n: 'Akebakke-kveld', av: '', ic: 'i i-users', th: '', k: 'group', t: 'I går', m: '', st: 'Man 4. jan · 1 deltaker', sc: 'st-blue', un: 0 },
+      { id: 'gone', n: 'Slettet bruker', av: '', ic: 'i i-user', th: '', k: 'need', t: '12. des', m: 'Brukeren har slettet kontoen sin', st: 'Samtalen er avsluttet', sc: 'st-mute', un: 0, gone: true }
+    ] : R0;
+    const unOf = (r) => S.read[r.id] ? 0 : r.un;
+    const base = R.filter((r) => !S.blocked[r.id] && !S.left[r.id] && (S.arch ? !!S.archived[r.id] : !S.archived[r.id]));
+    const q = S.q.trim().toLowerCase();
+    const flt = base.filter((r) => S.f === 'alle' || (S.f === 'un' && unOf(r) > 0) || r.k === S.f).filter((r) => !q || (r.n + ' ' + r.m).toLowerCase().includes(q));
+    const rows = flt.slice().sort((a, b) => (S.pinned[b.id] ? 1 : 0) - (S.pinned[a.id] ? 1 : 0));
+    const mi = R.find((r) => r.id === S.mid);
+    const nUn = base.filter((r) => unOf(r) > 0).length;
+    const split = (r) => { const m = r.m || 'Ingen meldinger ennå'; if (!q || !r.m) return [m, '', '']; const i = m.toLowerCase().indexOf(q); if (i < 0) return [m, '', '']; return [m.slice(0, i), m.slice(i, i + q.length), m.slice(i + q.length)]; };
+    const nPicked = Object.keys(S.picked).filter((k) => S.picked[k]).length;
+    const EMPTY = { alle: ['i i-msg', 'Ingen samtaler ennå', 'Send en melding på et oppdrag for å starte.', 'Finn oppdrag'], un: ['i i-checks', 'Alt er lest', 'Godt jobbet!', 'Vis alle'], need: ['i i-clip', 'Ingen samtaler om oppdrag', '', 'Vis alle'], offer: ['i i-hand', 'Ingen samtaler om «Tilbyr hjelp»', '', 'Vis alle'], group: ['i i-users', 'Ingen gruppechatter', 'Svar «Kommer» på et arrangement for å bli med.', 'Vis alle'] };
+    const em = q ? ['i i-search', 'Ingen treff på «' + S.q.trim() + '»', 'Prøv et navn eller et ord fra meldingen.', 'Tøm søket'] : S.arch ? ['i i-archive', 'Arkivet er tomt', '', ''] : EMPTY[S.f];
+    const setO = (k, id, v) => { const o = Object.assign({}, S[k]); o[id] = v; return o; };
+    return {
+      xpC: 'xp' + (S.sel ? ' sel' : ''), title: S.arch ? 'Arkivert' : 'Meldinger', inArch: S.arch, backInbox: () => this.setState({ arch: false, f: 'alle' }),
+      q: S.q, onQ: (e) => this.setState({ q: e.target.value }), hasQ: !!q, clearQ: () => this.setState({ q: '' }),
+      hitsT: rows.length + ' treff for «' + S.q.trim() + '»', hasHits: !!S.q.trim() && rows.length > 0,
+      showFaces: !SPARSE && !q && !S.arch && !S.sel, faces: [['Jonas', '/_blob/8ecde11325a9239a937af97b7e69fada'], ['Thea', '/_blob/a474b42715ed053c4ef6df3b15310dc4'], ['Sander', '/_blob/3920dcc0f8ed3d16bd5efbf98e5356db'], ['Nora', '/_blob/c92c333df8596d83bd900090f87d988e'], ['Grete', '/_blob/31d5ace4d5a9aeade1b908460e3b7d6a']].map((f) => ({ n: f[0], bg: 'background-image: url(' + f[1] + ')' })),
+      showChips: !S.arch, filters: [['alle', 'Alle', 0], ['un', 'Uleste', nUn], ['need', 'Oppdrag', 0], ['offer', 'Tilbyr hjelp', 0], ['group', 'Grupper', 0]].map((x) => ({ t: x[1], n: String(x[2]), hasN: x[2] > 0, cls: 'xchip' + (S.f === x[0] ? ' on' : ''), sel: S.f === x[0] ? 'true' : 'false', pick: () => this.setState({ f: x[0] }) })),
+      showOff: !q && !S.arch && S.f === 'alle' && !S.sel,
+      hasRows: rows.length > 0, noRows: !rows.length, selMode: S.sel,
+      rows: rows.map((r) => { const sp = split(r), u = unOf(r); return { n: r.n, pin: !!S.pinned[r.id], t: r.t, hasIc: !!r.ic, ic: r.ic || '', lmIc: !!r.img, lmC: 'lm' + (r.m ? '' : ' none'), pre: sp[0], hit: sp[1], post: sp[2], st: r.st, stC: 'st ' + r.sc, av: r.av ? 'background-image: url(' + r.av + ')' : 'background-image: none', ini: r.av || r.ic ? '' : (r.ini || ''), hasTh: !!r.th, th: r.th ? 'background-image: url(' + r.th + ')' : '', unN: u > 0, un: String(u), cls: 'ms-row' + (u > 0 ? ' un' : '') + (r.gone ? ' gone' : ''), ckC: 'ck' + (S.picked[r.id] ? ' on' : ''),
+        a11y: r.n + ', ' + r.m + (u ? ', ' + u + ' uleste' : '') + '. Hold inne for valg',
+        open: () => { if (S.sel) { this.setState({ picked: setO('picked', r.id, !S.picked[r.id]) }); return; } this.setState({ read: setO('read', r.id, true) }); this.show('Åpner samtalen med ' + r.n.split(' ')[0]); },
+        menu: (e) => { if (e && e.preventDefault) e.preventDefault(); this.setState({ sheet: 'row', mid: r.id }); } }; }),
+      emptyIc: em[0], emptyT: em[1], emptyS: em[2], emptyBtn: !!em[3], emptyBtnT: em[3], emptyAct: () => { if (q) this.setState({ q: '' }); else if (S.f !== 'alle') this.setState({ f: 'alle' }); else this.show('Åpner oppdrag nær deg'); },
+      showArchLink: !S.arch && !q && !S.sel, archN: (() => { const n = R.filter((x) => S.archived[x.id]).length; return n ? String(n) : ''; })(), goArch: () => this.setState({ arch: true, sheet: null, f: 'alle' }),
+      sMore: S.sheet === 'more', openMore: () => this.setState({ sheet: 'more' }), close: () => this.setState({ sheet: null }),
+      startSel: () => this.setState({ sel: true, sheet: null, picked: {} }), readAll: () => { const rd = {}; R.forEach((r) => { rd[r.id] = true; }); this.setState({ read: rd, sheet: null }); this.show('Alle meldinger er merket som lest'); },
+      selT: nPicked ? nPicked + ' valgt' : 'Velg samtaler', bulkArchT: S.arch ? 'Hent fram' : 'Arkiver',
+      bulkRead: () => { const rd = Object.assign({}, S.read); Object.keys(S.picked).forEach((k) => { if (S.picked[k]) rd[k] = true; }); this.setState({ read: rd, sel: false, picked: {} }); this.show(nPicked ? 'Merket som lest' : 'Ingenting valgt'); },
+      bulkArch: () => { const a = Object.assign({}, S.archived); Object.keys(S.picked).forEach((k) => { if (S.picked[k]) a[k] = !S.arch; }); this.setState({ archived: a, sel: false, picked: {} }); this.show(nPicked ? (S.arch ? 'Hentet fram' : nPicked + ' arkivert') : 'Ingenting valgt'); },
+      sRow: S.sheet === 'row' && !!mi, mN: mi ? mi.n : '', mL: mi ? mi.st : '', mStC: mi ? mi.sc : '', mAv: mi && mi.av ? 'background-image: url(' + mi.av + ')' : 'background-image: none', mHasIc: !!mi && !!mi.ic, mIc: mi ? (mi.ic || '') : '', mIni: mi && !mi.av && !mi.ic ? (mi.ini || '') : '', mReadI: mi && unOf(mi) > 0 ? 'i i-checks' : 'i i-msg', mFirst: mi ? mi.n.split(' ')[0] : '',
+      mReadT: mi && unOf(mi) > 0 ? 'Merk lest' : 'Merk ulest', mRead: () => { this.setState({ read: setO('read', mi.id, unOf(mi) > 0), sheet: null }); },
+      mPinT: mi && S.pinned[mi.id] ? 'Løsne' : 'Fest', mPin: () => { this.setState({ pinned: setO('pinned', mi.id, !S.pinned[mi.id]), sheet: null }); this.show(S.pinned[mi.id] ? 'Løsnet' : 'Festet øverst'); },
+      mArchT: mi && S.archived[mi.id] ? 'Hent fram' : 'Arkiver', mArch: () => { const was = !!S.archived[mi.id]; this.setState({ archived: setO('archived', mi.id, !was), sheet: null }); this.show(was ? 'Hentet fram' : 'Samtalen er arkivert', was ? null : { k: 'archived', id: mi.id }); },
+      mBlock: () => { const rt = S.repToo; this.setState({ blocked: setO('blocked', mi.id, true), sheet: rt ? 'rep' : null, rep: '', repTried: false, repDone: false }); if (!rt) this.show(mi.n.split(' ')[0] + ' er blokkert', { k: 'blocked', id: mi.id }); },
+      canBlock: !!mi && mi.k !== 'group' && !mi.gone, isGroup: !!mi && mi.k === 'group', mBlockAsk: () => this.setState({ sheet: 'block', repToo: false }), sBlock: S.sheet === 'block' && !!mi,
+      tRepToo: () => this.setState({ repToo: !S.repToo }), repTooA: S.repToo ? 'true' : 'false', repTooC: 'ms-ckb' + (S.repToo ? ' on' : ''),
+      mLeave: () => { this.setState({ left: setO('left', mi.id, true), sheet: null }); this.show('Du har forlatt gruppen', { k: 'left', id: mi.id }); },
+      mReport: () => this.setState({ sheet: 'rep', rep: '', repTried: false, repDone: false }), sRep: S.sheet === 'rep' && !!mi, repForm: !S.repDone, repDone: S.repDone,
+      reasons: ['Svindel eller ber om forskudd', 'Trakassering eller trusler', 'Upassende innhold', 'Spam', 'Annet'].map((t) => ({ t, cls: 'xopt' + (S.rep === t ? ' on' : ''), sel: S.rep === t ? 'true' : 'false', pick: () => this.setState({ rep: t }) })),
+      repErr: S.repTried && !S.rep, sendRep: () => { if (!S.rep) { this.setState({ repTried: true }); return; } this.setState({ repDone: true }); },
+      toast: !!S.toast, toastT: S.toast, canUndo: !!S.undo, undo: () => { if (!S.undo) return; this.setState({ [S.undo.k]: setO(S.undo.k, S.undo.id, false), toast: '' }); }
+    };
+  }
+}
+</script>
+</body>
+</html>

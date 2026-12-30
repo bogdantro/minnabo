@@ -1,0 +1,77 @@
+<!-- title:Verifisering | w:390 h:844 -->
+<style>
+.vf-h{display:flex;flex-direction:column;align-items:center;text-align:center;padding:4px 20px 0}
+.vf-h .xav{width:84px;height:84px;font-size:26px;background:var(--lime-t);position:relative;overflow:visible}
+.vf-h .xav .b{position:absolute;right:-2px;bottom:-2px;width:30px;height:30px;border-radius:50%;background:var(--ok);color:#fff;display:grid;place-items:center;box-shadow:0 0 0 3px #fff}
+.vf-h .xav .b .i{width:16px;height:16px}
+.vf-h h2{margin:12px 0 2px;font:700 22px/1.2 var(--fd)}
+.vf-r{display:flex;align-items:center;gap:12px;padding:12px 20px;border-bottom:1px solid var(--line2)}
+.vf-r .ic{width:36px;height:36px;border-radius:50%;background:var(--ok-t);color:var(--ok);display:grid;place-items:center;flex:none}
+.vf-r .ic .i{width:17px;height:17px}
+.vf-r .tx{flex:1;min-width:0}
+.vf-r b{display:block;font:600 15px/1.25 var(--fb)}
+.vf-r small{display:block;font:400 13px/1.3 var(--fb);color:var(--mute);margin-top:2px}
+.vf-rv{display:flex;align-items:center;gap:14px;margin:0 20px;padding:16px;border-radius:20px;background:var(--warm);border:0;width:calc(100% - 40px);text-align:left;cursor:pointer;color:var(--ink)}
+.vf-rv b.s{font:700 30px/1 var(--fd)}
+.vf-rv .st{display:flex;gap:2px;color:var(--ink)}
+.vf-rv .st .i{width:14px;height:14px}
+.vf-rv small{display:block;font:400 13px/1.3 var(--fb);color:var(--ink2);margin-top:4px}
+.vf-rv > .i{margin-left:auto;width:16px;height:16px}
+.vf-tr{margin:0 20px;padding:16px;border-radius:20px;box-shadow:inset 0 0 0 1px #DCDDE3}
+.vf-tr .t{display:flex;justify-content:space-between;font:600 15px/1 var(--fb)}
+.vf-tr .bar{height:6px;border-radius:3px;background:var(--line);margin-top:10px;overflow:hidden}
+.vf-tr .bar > span{display:block;height:100%;background:var(--lime-d)}
+.vf-it{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line2);font:500 14.5px/1.3 var(--fb);color:var(--ink)}
+.vf-it:last-child{border-bottom:0;padding-bottom:0}
+.vf-it .c:not(.on) .i{display:none}
+.vf-it .c{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;flex:none;box-shadow:inset 0 0 0 2px #C3C6CF}
+.vf-it .c.on{background:var(--ok);box-shadow:none;color:#fff}
+.vf-it .c .i{width:12px;height:12px}
+.vf-it a{margin-left:auto;font:600 13.5px/1 var(--fb);color:var(--ink);text-decoration:underline;text-underline-offset:3px;padding:6px 0}
+</style>
+<div class="xp">
+<!--@SB-->
+<!--@BACK:Ny-Meg.dc.html|Verifisering-->
+<div class="xsc">
+  <div class="vf-h"><span class="xav">MH<span class="b"><i class="i i-verified"></i></span></span><h2>Du er verifisert</h2><span class="xsm">Bekreftet med Vipps · mars 2024</span><button class="xbtn sm ghost" onClick="{{openSee}}" style="margin-top: 12px">Slik ser naboene deg</button></div>
+  <div class="xsec"><h2 class="xh2">Dette er sjekket</h2></div>
+  <div class="vf-r" style="border-top: 1px solid var(--line2)"><span class="ic"><i class="i i-check"></i></span><span class="tx"><b>Identitet med Vipps</b><small>Navn fra Vipps: Mari Haugen</small></span></div>
+  <div class="vf-r"><span class="ic"><i class="i i-check"></i></span><span class="tx"><b>Over 18 år</b><small>Fødselsnummer og adresse lagres ikke</small></span></div>
+  <div class="vf-r"><span class="ic"><i class="i i-check"></i></span><span class="tx"><b>Telefon</b><small>+47 9•• •• 412 · bare den du har en avtale med, ser nummeret</small></span></div>
+  <div class="vf-r"><span class="ic"><i class="i i-check"></i></span><span class="tx"><b>E-post</b><small>Fra Vipps-profilen · vises ikke for andre</small></span></div>
+  <div class="xsec"><h2 class="xh2">Vurderinger</h2></div>
+  <button class="vf-rv" onClick="{{openRev}}"><b class="s">4,8</b><span><span class="st"><i class="i i-star"></i><i class="i i-star"></i><i class="i i-star"></i><i class="i i-star"></i><i class="i i-star"></i></span><small>11 vurderinger · 14 avtaler</small></span><i class="i i-right"></i></button>
+  <button class="xsm" onClick="{{openHow}}" style="margin: 10px 20px 0; border: 0; background: none; padding: 6px 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer">Slik fungerer vurderinger</button>
+  <div class="xsec"><h2 class="xh2">Bygg tillit</h2></div>
+  <div class="vf-tr"><div class="t"><span>{{trT}}</span><span>{{trN}}</span></div><div class="bar"><span style="{{trW}}"></span></div>
+    <div style="margin-top: 8px"><sc-for list="{{trust}}" as="t" hint-placeholder-count="6"><div class="vf-it"><span class="{{t.c}}"><i class="i i-check"></i></span><span>{{t.t}}</span><sc-if value="{{t.todo}}" hint-placeholder-val="{{ false }}"><a href="{{t.href}}">{{t.b}}</a></sc-if></div></sc-for></div></div>
+</div>
+<!--@TAB:meg-->
+<sc-if value="{{sSee}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="Slik ser naboene deg"><div class="gr"></div><div class="hd"><h2>Slik ser naboene deg</h2><button class="xib flat" onClick="{{close}}" aria-label="Lukk"><i class="i i-x"></i></button></div>
+    <div style="display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 16px; background: var(--warm)"><span class="xav" style="width: 48px; height: 48px; background: var(--lime-t)">MH</span><span><b style="display: flex; align-items: center; gap: 5px; font: 600 16px/1.2 var(--fb)">Mari H. <i class="i i-verified" style="width: 15px; height: 15px; color: var(--blue)"></i></b><small class="xsm">Nordre Ål · ★ 4,8 · 14 avtaler</small></span></div>
+    <p class="xsm" style="margin: 12px 0 0">Merket betyr at identiteten er bekreftet med Vipps og at du er over 18 år.</p><a class="xbtn ghost block" href="Ny-Profil.dc.html" style="margin-top: 14px">Se hele profilen</a></div></sc-if>
+<sc-if value="{{sRev}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet full" role="dialog" aria-modal="true" aria-label="Dine vurderinger"><div class="sh"><div class="gr"></div><div class="hd"><h2>Dine vurderinger</h2><button class="xib flat" onClick="{{close}}" aria-label="Lukk"><i class="i i-x"></i></button></div></div>
+    <div class="sb"><sc-for list="{{revs}}" as="r" hint-placeholder-count="3"><div style="padding: 12px 0; border-bottom: 1px solid var(--line2)"><b style="display: block; font: 600 14.5px/1.2 var(--fb)">{{r.n}} · {{r.s}}</b><small class="xsm">{{r.j}}</small><p style="margin: 6px 0 0; font: 400 14.5px/1.45 var(--fb)">{{r.t}}</p></div></sc-for></div></div></sc-if>
+<sc-if value="{{sHow}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="Slik fungerer vurderinger"><div class="gr"></div><div class="hd"><h2>Slik fungerer vurderinger</h2><button class="xib flat" onClick="{{close}}" aria-label="Lukk"><i class="i i-x"></i></button></div>
+    <p class="xsm" style="margin: 0; font-size: 15px">Begge gir vurdering etter en fullført avtale. Vurderingene vises først når begge har svart, eller etter 14 dager. Bare de du har hatt en avtale med, kan vurdere deg.</p><button class="xbtn block" style="margin-top: 16px" onClick="{{close}}">Skjønner</button></div></sc-if>
+</div>
+<script>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { sheet: null }; const INIT = {}; Object.assign(this.state, INIT); }
+  renderVals() {
+    const S = this.state;
+    const T = [['Identitet bekreftet med Vipps', true], ['Skriv en presentasjon', true], ['Velg tjenester', true], ['Vis før og etter', true], ['Legg til trygge kontakter', true], ['Legg inn hjemmenotater', false, 'Ny-RedigerProfil.dc.html', 'Legg inn']];
+    const k = T.filter((t) => t[1]).length;
+    return {
+      trT: 'Profilen din', trN: k + ' av ' + T.length, trW: 'width: ' + Math.round(k / T.length * 100) + '%',
+      trust: T.map((t) => ({ t: t[0], c: 'c' + (t[1] ? ' on' : ''), todo: !t[1], href: t[2] || '', b: t[3] || '' })),
+      revs: [['Jonas L.', '★★★★★', 'Måke garasjetaket · nov', 'Kjapp og hyggelig. Anbefales!'], ['Kari H.', '★★★★★', 'Bære inn ved · okt', 'Alt var stablet fint. Takk!'], ['Sander B.', '★★★★☆', 'Hagearbeid · sep', 'Fin jobb, kom litt sent.']].map((r) => ({ n: r[0], s: r[1], j: r[2], t: r[3] })),
+      sSee: S.sheet === 'see', openSee: () => this.setState({ sheet: 'see' }), sRev: S.sheet === 'rev', openRev: () => this.setState({ sheet: 'rev' }), sHow: S.sheet === 'how', openHow: () => this.setState({ sheet: 'how' }),
+      close: () => this.setState({ sheet: null })
+    };
+  }
+}
+</script>

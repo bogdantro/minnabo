@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>MinNabo – Tilbud du har sendt</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mnx-icons.css">
+<link rel="stylesheet" href="mnx.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&amp;family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E9E7E2}
+.um-r{padding:14px 20px;border-bottom:1px solid var(--line2)}
+.um-r .tp{display:flex;align-items:center;gap:10px}
+.um-r .tp b{flex:1;min-width:0;font:600 15.5px/1.25 var(--fb)}
+.um-r small{display:block;font:400 13px/1.3 var(--fb);color:var(--mute);margin-top:3px}
+.um-r p{margin:8px 0 0;padding:10px 12px;border-radius:12px;background:var(--line2);font:400 14px/1.4 var(--fb);color:var(--ink2)}
+.um-r .ac{display:flex;gap:8px;margin-top:10px}
+.um-of{display:flex;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid var(--line2)}
+.um-of .tx{flex:1;min-width:0}
+.um-of b{display:block;font:600 15.5px/1.25 var(--fb)}
+.um-of small{display:block;font:400 13px/1.3 var(--fb);color:var(--mute);margin-top:3px}
+</style>
+</helmet>
+<div class="xp">
+<div class="xsb"><span>9:41</span><span class="r"><i style="width:17px;height:11px;-webkit-mask:linear-gradient(90deg,#000 0 22%,transparent 22% 26%,#000 26% 48%,transparent 48% 52%,#000 52% 74%,transparent 74% 78%,#000 78%)"></i><i style="width:15px;height:11px;border-radius:50% 50% 0 0/100% 100% 0 0"></i><i style="width:25px;height:12px;border-radius:3px;box-shadow:inset 0 0 0 1px currentColor;background:linear-gradient(90deg,currentColor 0 78%,transparent 78%)"></i></span></div>
+<div class="xtop"><a class="xib flat" href="Ny-Meg.dc.html" aria-label="Tilbake"><i class="i i-left"></i></a><h1>Tilbud du har sendt</h1><button class="xib flat" onClick="{{openHow}}" aria-label="Slik fungerer tilbud"><i class="i i-info"></i></button></div>
+<div class="xsc">
+  <sc-if value="{{tSent}}" hint-placeholder-val="{{ true }}"><p class="xsm" style="margin: 0 20px">Tilbud du har gitt på andres oppdrag.</p>
+    <div class="xfl"><sc-for list="{{fl}}" as="o" hint-placeholder-count="4"><button class="{{o.cls}}" onClick="{{o.pick}}" aria-pressed="{{o.sel}}"><span>{{o.t}}</span><span style="opacity: .6">{{o.n}}</span></button></sc-for></div>
+    <sc-for list="{{rows}}" as="r" hint-placeholder-count="4"><div class="um-r"><div class="tp"><a href="Ny-Oppdrag-Sendt.dc.html" style="flex: 1; min-width: 0; color: inherit; font: 600 15.5px/1.25 var(--fb)">{{r.t}}</a><span class="{{r.pc}}">{{r.st}}</span></div><small>{{r.s}}</small><p>{{r.m}}</p>
+      <div class="ac"><sc-if value="{{r.acc}}" hint-placeholder-val="{{ false }}"><a class="xbtn sm" href="Ny-Avtale.dc.html">Se avtalen</a><a class="xbtn sm soft" href="Ny-Chat.dc.html">Chat</a></sc-if><sc-if value="{{r.pend}}" hint-placeholder-val="{{ true }}"><a class="xbtn sm soft" href="Ny-Chat.dc.html">Chat</a><button class="xbtn sm ghost" onClick="{{r.wd}}">Trekk tilbudet</button></sc-if></div></div></sc-for>
+    <sc-if value="{{empty}}" hint-placeholder-val="{{ false }}"><div class="xempty"><span class="ei"><i class="i i-tag"></i></span><b class="xh3">Ingen her</b><span class="xsm">Gi tilbud på et oppdrag, så havner det her.</span><a class="xbtn sm" href="Ny-SeAlle.dc.html" style="margin-top: 8px">Finn oppdrag</a></div></sc-if>
+  </sc-if>
+  
+  <div class="xnote" style="margin-top: 16px"><i class="i i-info"></i><span>Pris og betaling avtales direkte mellom dere. MinNabo håndterer ikke betaling.</span></div>
+</div>
+<nav class="xtab" aria-label="Hovedmeny"><span class="bump" aria-hidden="true"></span><a href="Ny-Hjem.dc.html"><span class="ti"><i class="i i-home"></i></span><span class="tl">Hjem</span></a><a href="Ny-Fellesskap.dc.html"><span class="ti"><i class="i i-users"></i></span><span class="tl">Fellesskap</span></a><a href="Ny-LeggUtValg.dc.html" class="plus" aria-label="Legg ut"><span class="pc"><i class="i i-plus"></i></span></a><a href="Ny-Meldinger.dc.html" aria-label="Meldinger, 3 uleste"><span class="ti"><i class="i i-msg"></i><span class="bd">3</span></span><span class="tl">Meldinger</span></a><a href="Ny-Meg.dc.html" class="on" aria-current="page"><span class="ti"><span class="me">MH</span></span><span class="tl">Meg</span></a></nav>
+<sc-if value="{{sWd}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="Trekke tilbudet"><div class="gr"></div><div class="hd"><h2>Trekke tilbudet?</h2></div><p class="xsm" style="margin: 0 0 16px; font-size: 15px">Du kan ikke angre. Vil du ha jobben, må du sende nytt tilbud.</p>
+    <div style="display: flex; gap: 8px"><button class="xbtn ghost" onClick="{{close}}" style="flex: 1">Avbryt</button><button class="xbtn danger" onClick="{{doWd}}" style="flex: 1">Trekk tilbudet nå</button></div></div></sc-if>
+<sc-if value="{{sHow}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="Slik fungerer tilbud"><div class="gr"></div><div class="hd"><h2>Slik fungerer tilbud</h2><button class="xib flat" onClick="{{close}}" aria-label="Lukk"><i class="i i-x"></i></button></div>
+    <p class="xsm" style="margin: 0; font-size: 15px">Du sender et tilbud med pris og når du kan. Godtar de, blir det en avtale. Et tilbud gjelder i 14 dager, og du kan endre eller trekke det så lenge det venter.</p><button class="xbtn block" style="margin-top: 16px" onClick="{{close}}">Skjønner</button></div></sc-if>
+<sc-if value="{{toast}}" hint-placeholder-val="{{ false }}"><div class="xtoast" role="status"><i class="i i-check"></i><span>{{toastT}}</span></div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 390, "height": 844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { tab: 'sent', f: 'all', list: [['r1', 'Bære sofa til 3. etasje', 'Kari Holm · ca. 550 kr', 'pend', 'Vi er to og har bærestropper. Kan komme i morgen kl. 17.'], ['r2', 'Klippe hekken langs veien', 'Ingrid Sæther · ca. 450 kr', 'acc', 'Har egen hekksaks og tar med hageavfallet.'], ['r3', 'Montere IKEA-skap', 'Per Bakken · ca. 500 kr', 'pend', 'Har montert mange PAX-skap. Tar med verktøy.'], ['r4', 'Rake løv i hagen', 'Liv Haugli · ca. 300 kr', 'dec', 'Kan komme lørdag formiddag.']], off: [['Hjelp med PC og mobil', 'Hverdager etter 17 · fra 200 kr', true], ['Hundelufting i helgene', 'Helg · etter avtale', false]], sheet: null, cur: '', toast: '' }; const INIT = {}; Object.assign(this.state, INIT); }
+  componentWillUnmount() { clearTimeout(this._t); }
+  show(t) { clearTimeout(this._t); this.setState({ toast: t, sheet: null }); this._t = setTimeout(() => this.setState({ toast: '' }), 2600); }
+  renderVals() {
+    const S = this.state;
+    const ST = { acc: ['Godtatt', 'xpill green'], pend: ['Venter', 'xpill sand'], dec: ['Avslått', 'xpill sand'], wd: ['Trukket', 'xpill sand'] };
+    const grp = (x) => x[3] === 'pend' ? 'pend' : x[3] === 'acc' ? 'acc' : 'end';
+    const vis = S.list.filter((x) => S.f === 'all' || grp(x) === S.f);
+    const cnt = (k) => S.list.filter((x) => k === 'all' || grp(x) === k).length;
+    return {
+      tabs: [['sent', 'Tilbud sendt'], ['off', 'Det jeg tilbyr']].map((t) => ({ t: t[1], cls: S.tab === t[0] ? 'on' : '', sel: S.tab === t[0] ? 'true' : 'false', pick: () => this.setState({ tab: t[0] }) })), tSent: S.tab === 'sent', tOff: S.tab === 'off',
+      fl: [['all', 'Alle'], ['pend', 'Venter'], ['acc', 'Godtatt'], ['end', 'Avsluttet']].map((o) => ({ t: o[1], n: String(cnt(o[0])), cls: 'xchip' + (S.f === o[0] ? ' on' : ''), sel: S.f === o[0] ? 'true' : 'false', pick: () => this.setState({ f: o[0] }) })),
+      rows: vis.map((x) => ({ t: x[1], s: x[2], m: x[4], st: ST[x[3]][0], pc: ST[x[3]][1], acc: x[3] === 'acc', pend: x[3] === 'pend', wd: () => this.setState({ sheet: 'wd', cur: x[0] }) })), empty: !vis.length,
+      sWd: S.sheet === 'wd', doWd: () => { this.setState({ list: S.list.map((x) => x[0] === S.cur ? [x[0], x[1], x[2], 'wd', x[4]] : x) }); this.show('Tilbudet er trukket'); },
+      offers: S.off.map((o, i) => ({ t: o[0], s: o[2] ? o[1] : 'Pauset – skjult fra søk', c: 'xtgl' + (o[2] ? ' on' : ''), a: o[2] ? 'true' : 'false', al: 'Aktiv: ' + o[0], tog: () => { this.setState({ off: S.off.map((x, j) => j === i ? [x[0], x[1], !x[2]] : x) }); this.show(o[2] ? 'Pauset – skjult fra søk' : 'Aktiv igjen'); } })),
+      sHow: S.sheet === 'how', openHow: () => this.setState({ sheet: 'how' }), close: () => this.setState({ sheet: null }), toast: !!S.toast, toastT: S.toast
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,87 @@
+<!-- title:Mine oppføringer | w:390 h:844 -->
+<style>
+.mo-act{display:flex;gap:8px;padding:0 20px 12px 98px}
+.mo-act .xbtn{height:36px;font-size:13.5px;padding:0 14px}
+.mo-div{height:1px;background:var(--line2);margin:0 20px}
+</style>
+<div class="xp">
+<!--@SB-->
+<div class="xtop"><a class="xib flat" href="Ny-Meg.dc.html" aria-label="Tilbake"><i class="i i-left"></i></a><h1>Mine oppføringer</h1><a class="xib flat" href="Ny-LeggUtValg.dc.html" aria-label="Legg ut ny"><i class="i i-plus"></i></a></div>
+<div class="xsc">
+  <div class="xtabs" role="tablist"><sc-for list="{{tabs}}" as="t" hint-placeholder-count="3"><button class="{{t.cls}}" role="tab" aria-selected="{{t.sel}}" onClick="{{t.pick}}"><span>{{t.t}}</span><sc-if value="{{t.hasN}}" hint-placeholder-val="{{ true }}"><span class="n">{{t.n}}</span></sc-if></button></sc-for></div>
+  <div class="xfl" role="group" aria-label="Filtrer på type"><sc-for list="{{types}}" as="o" hint-placeholder-count="3"><button class="{{o.cls}}" onClick="{{o.pick}}" aria-pressed="{{o.sel}}">{{o.t}}</button></sc-for></div>
+  <sc-for list="{{rows}}" as="r" hint-placeholder-count="4">
+    <div class="{{r.cls}}"><a class="ph" href="{{r.href}}" style="{{r.bg}}" aria-label="{{r.t}}"><sc-if value="{{r.noImg}}" hint-placeholder-val="{{ false }}"><i class="{{r.ic}}"></i></sc-if></a><a class="tx" href="{{r.href}}"><b>{{r.t}}</b><small>{{r.s}}</small><span class="st"><span class="d" style="{{r.dc}}"></span><span>{{r.st}}</span></span></a><button class="xib flat" onClick="{{r.menu}}" aria-label="{{r.ml}}"><i class="i i-more"></i></button></div>
+    <sc-if value="{{r.hasAct}}" hint-placeholder-val="{{ true }}"><div class="mo-act"><a class="xbtn sm" href="{{r.aHref}}" onClick="{{r.aDo}}">{{r.aT}}</a></div></sc-if>
+    <div class="mo-div"></div>
+  </sc-for>
+  <sc-if value="{{empty}}" hint-placeholder-val="{{ false }}"><div class="xempty"><span class="ei"><i class="{{emI}}"></i></span><b class="xh3">{{emT}}</b><span class="xsm">{{emS}}</span><sc-if value="{{emBtn}}" hint-placeholder-val="{{ false }}"><a class="xbtn sm" href="{{emHref}}" style="margin-top: 8px">{{emB}}</a></sc-if></div></sc-if>
+  <div class="xnote" style="margin-top: 16px"><i class="i i-info"></i><span>Pris og betaling avtales direkte mellom dere. MinNabo håndterer ikke betaling.</span></div>
+</div>
+<!--@TAB:meg-->
+<sc-if value="{{sMenu}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="{{mH}}"><div class="gr"></div><div class="hd"><h2 style="font-size: 18px">{{mH}}</h2></div>
+    <sc-for list="{{mOpts}}" as="o" hint-placeholder-count="4"><button class="{{o.cls}}" onClick="{{o.go}}"><span class="ic" style="{{o.icSt}}"><i class="{{o.ic}}"></i></span><span><b style="{{o.tSt}}">{{o.t}}</b><small>{{o.d}}</small></span></button></sc-for></div></sc-if>
+<sc-if value="{{sConf}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="{{cH}}"><div class="gr"></div><div class="hd"><h2>{{cH}}</h2></div><p class="xsm" style="margin: 0 0 16px; font-size: 15px">{{cS}}</p>
+    <div style="display: flex; gap: 8px"><button class="xbtn ghost" onClick="{{close}}" style="flex: 1">Avbryt</button><button class="xbtn danger" onClick="{{doConf}}" style="flex: 1">{{cB}}</button></div></div></sc-if>
+<sc-if value="{{toast}}" hint-placeholder-val="{{ false }}"><div class="xtoast" role="status"><i class="i i-check"></i><span>{{toastT}}</span><sc-if value="{{canUndo}}" hint-placeholder-val="{{ false }}"><button onClick="{{undo}}" style="margin-left: auto; border: 0; background: none; color: var(--lime); font: 700 14px/1 var(--fb); cursor: pointer; padding: 6px">Angre</button></sc-if></div></sc-if>
+</div>
+<script>
+const L0 = [
+  { id: 'a1', k: 'need', st: 'act', t: 'Bære ved inn i boden', s: 'Lør 9. jan · ca. 300 kr', img: '@p:ved', ic: 'ved', ss: '3 nye tilbud', dot: 'lime', a: ['Se tilbudene', 'Ny-MottatteTilbud.dc.html'] },
+  { id: 'a2', k: 'offer', st: 'act', t: 'Hjelp med PC og mobil', s: 'Hverdager etter 17 · fra 200 kr', img: '@p:datahjelp', ic: 'data', ss: '2 forespørsler', dot: 'lime', a: ['Åpne chattene', 'Ny-Meldinger.dc.html'] },
+  { id: 'a3', k: 'need', st: 'act', t: 'Klippe hekken langs veien', s: 'Tor 14. jan · ca. 500 kr', img: '@p:hage', ic: 'hage', ss: 'Avtale med Jonas', dot: 'ok', a: ['Se avtalen', 'Ny-Avtale.dc.html'] },
+  { id: 'a4', k: 'need', st: 'act', t: 'Koble opp ny ruter', s: 'Fre 8. jan · ca. 300 kr', img: '', ic: 'data', ss: '1 tilbud', dot: 'lime' },
+  { id: 'a5', k: 'need', st: 'act', t: 'Måke oppkjørselen i jula', s: 'Ved snøfall · ca. 250 kr', img: '@p:snomaking', ic: 'snomaking', ss: 'Venter på godkjenning', dot: 'warn' },
+  { id: 'a6', k: 'need', st: 'act', t: 'Rydde boden', s: 'Ønsker tilbud', img: '', ic: 'bortkjoring', ss: 'Pauset', dot: 'mute', paused: true },
+  { id: 'a7', k: 'offer', st: 'act', t: 'Hundelufting i helgene', s: 'Helg · etter avtale', img: '@p:hund', ic: 'dyrepass', ss: 'Pauset', dot: 'mute', paused: true },
+  { id: 'd1', k: 'need', st: 'draft', t: 'Male gjerdet i hagen', s: 'Endret i går', img: '', ic: 'maling', ss: 'Mangler pris og tid', dot: 'warn' },
+  { id: 'd2', k: 'offer', st: 'draft', t: 'Leksehjelp i matte', s: 'Endret 18. des', img: '', ic: 'leksehjelp', ss: 'Mangler område', dot: 'warn' },
+  { id: 'e1', k: 'need', st: 'end', t: 'Bære kjøleskap', s: 'Fullført 2. sep', img: '@p:sofa', ic: 'flytting', ss: 'Med Ola Bakken', dot: 'ok' },
+  { id: 'e2', k: 'need', st: 'end', t: 'Rake løv i hagen', s: 'Avsluttet 20. okt', img: '', ic: 'hage', ss: 'Ingen tilbud ble valgt', dot: 'mute' },
+  { id: 'e3', k: 'offer', st: 'end', t: 'Snømåking i Nordre Ål', s: 'Avsluttet i mars', img: '@p:snomaking', ic: 'snomaking', ss: 'Tilbyr hjelp', dot: 'mute' }
+];
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { tab: 'act', type: 'all', list: L0, sheet: null, cur: null, conf: null, toast: '', prev: null }; const INIT = {}; Object.assign(this.state, INIT); }
+  componentWillUnmount() { clearTimeout(this._t); }
+  show(t, prev) { clearTimeout(this._t); this.setState({ toast: t, prev: prev || null, sheet: null }); this._t = setTimeout(() => this.setState({ toast: '', prev: null }), 4000); }
+  renderVals() {
+    const S = this.state, L = S.list;
+    const DOT = { lime: 'background: var(--lime-d)', ok: 'background: var(--ok)', warn: 'background: var(--warn)', mute: 'background: #B4B8C3' };
+    const set = (id, ch) => L.map((x) => x.id === id ? Object.assign({}, x, ch) : x);
+    const cur = L.find((x) => x.id === S.cur);
+    const vis = L.filter((x) => x.st === S.tab && (S.type === 'all' || x.k === S.type));
+    const editHref = (x) => x.k === 'need' ? 'Ny-LeggUt-Rediger.dc.html' : 'Ny-LeggUtTilbyr-Oversikt.dc.html';
+    const opts = !cur ? [] : cur.st === 'draft' ? [
+      ['Fortsett utkastet', '', 'i i-edit', () => { window.location.href = cur.k === 'need' ? 'Ny-LeggUt-Mangler.dc.html' : 'Ny-LeggUtTilbyr.dc.html'; }],
+      ['Forkast utkastet', 'Utkastet fjernes fra telefonen.', 'i i-trash', () => this.setState({ sheet: 'conf', conf: 'draft' }), true]
+    ] : cur.st === 'end' ? [
+      ['Se oppføringen', '', 'i i-eye', () => { window.location.href = cur.k === 'need' ? 'Ny-Oppdrag.dc.html' : 'Ny-TjenesteDetaljer.dc.html'; }],
+      ['Gjør aktiv igjen', 'Legges ut på nytt med samme innhold', 'i i-refresh', () => this.show('Aktiv igjen', L) || this.setState({ list: set(cur.id, { st: 'act', ss: cur.k === 'need' ? 'Ingen tilbud ennå' : 'Ingen forespørsler', dot: 'lime', s: cur.k === 'need' ? 'Ønsker tilbud' : cur.s.replace(/^Avsluttet.*/, 'Etter avtale') }) })],
+      ['Slett oppføringen', 'Kan ikke angres', 'i i-trash', () => this.setState({ sheet: 'conf', conf: 'del' }), true]
+    ] : [
+      ['Rediger', '', 'i i-edit', () => { window.location.href = editHref(cur); }],
+      [cur.paused ? 'Aktiver' : 'Sett på pause', cur.paused ? 'Naboer ser den igjen' : 'Skjules til du aktiverer den', cur.paused ? 'i i-play' : 'i i-pause', () => { const was = L; this.setState({ list: set(cur.id, cur.paused ? { paused: false, ss: cur.k === 'need' ? 'Ingen tilbud ennå' : 'Ledig igjen', dot: 'lime' } : { paused: true, ss: 'Pauset', dot: 'mute' }) }); this.show(cur.paused ? 'Ledig igjen' : 'Satt på pause', was); }],
+      ['Avslutt', cur.k === 'need' ? 'Tilbudene forsvinner. Chattene beholdes.' : 'Du vises ikke lenger under Tilbyr hjelp', 'i i-archive', () => { const was = L; this.setState({ list: set(cur.id, { st: 'end', s: 'Avsluttet i dag', ss: cur.k === 'need' ? 'Trenger hjelp' : 'Tilbyr hjelp', dot: 'mute', paused: false }) }); this.show('Flyttet til Avsluttet', was); }],
+      ['Slett', 'Kan ikke angres', 'i i-trash', () => this.setState({ sheet: 'conf', conf: 'del' }), true]
+    ];
+    const EM = { act: ['i i-list', 'Ingen aktive', S.type === 'offer' ? 'Du tilbyr ikke hjelp ennå.' : 'Det du legger ut, havner her.', S.type === 'offer' ? 'Tilby hjelp' : 'Legg ut ny', S.type === 'offer' ? 'Ny-LeggUtTilbyr.dc.html' : 'Ny-LeggUtValg.dc.html'], draft: ['i i-edit', 'Ingen utkast', 'Påbegynte oppføringer lagres her.', '', ''], end: ['i i-archive', 'Ingenting avsluttet', 'Fullførte oppføringer samles her.', '', ''] }[S.tab];
+    const cnt = (t) => L.filter((x) => x.st === t).length;
+    return {
+      tabs: [['act', 'Aktive'], ['draft', 'Utkast'], ['end', 'Avsluttet']].map((t) => ({ t: t[1], n: String(cnt(t[0])), hasN: cnt(t[0]) > 0, cls: S.tab === t[0] ? 'on' : '', sel: S.tab === t[0] ? 'true' : 'false', pick: () => this.setState({ tab: t[0] }) })),
+      types: [['all', 'Alle typer'], ['need', 'Trenger hjelp'], ['offer', 'Tilbyr hjelp']].map((o) => ({ t: o[1], cls: 'xchip' + (S.type === o[0] ? ' on' : ''), sel: S.type === o[0] ? 'true' : 'false', pick: () => this.setState({ type: o[0] }) })),
+      rows: vis.map((x) => ({ t: x.t, s: (x.k === 'need' ? 'Trenger hjelp · ' : 'Tilbyr hjelp · ') + x.s.charAt(0).toLowerCase() + x.s.slice(1), st: x.ss, dc: DOT[x.dot], cls: 'xlr' + (x.paused || x.st === 'end' ? ' off' : ''), bg: x.img ? 'background-image: url(' + x.img + ')' : 'background-image: none', noImg: !x.img, ic: 'i i-' + x.ic,
+        href: x.st === 'draft' ? (x.k === 'need' ? 'Ny-LeggUt-Mangler.dc.html' : 'Ny-LeggUtTilbyr.dc.html') : x.k === 'need' ? 'Ny-Oppdrag.dc.html' : 'Ny-TjenesteDetaljer.dc.html',
+        menu: () => this.setState({ sheet: 'menu', cur: x.id }), ml: 'Valg for ' + x.t,
+        hasAct: x.st === 'draft' || (!!x.a && !x.paused && x.st === 'act'), aT: x.st === 'draft' ? 'Fortsett utkastet' : x.a ? x.a[0] : '', aHref: x.st === 'draft' ? (x.k === 'need' ? 'Ny-LeggUt-Mangler.dc.html' : 'Ny-LeggUtTilbyr.dc.html') : x.a ? x.a[1] : '#', aDo: () => {} })),
+      empty: !vis.length, emI: EM[0], emT: EM[1], emS: EM[2], emBtn: !!EM[3], emB: EM[3], emHref: EM[4],
+      sMenu: S.sheet === 'menu' && !!cur, mH: cur ? cur.t : '', mOpts: opts.map((o) => ({ t: o[0], d: o[1], ic: o[2], go: o[3], cls: 'xopt' + (o[4] ? ' dng' : ''), icSt: o[4] ? 'background: var(--danger-t); color: var(--danger)' : '', tSt: o[4] ? 'color: var(--danger)' : '' })),
+      sConf: S.sheet === 'conf' && !!cur, cH: S.conf === 'draft' ? 'Forkaste utkastet?' : 'Slette oppføringen?', cS: S.conf === 'draft' ? 'Utkastet fjernes fra telefonen.' : 'Tilbudene forsvinner. Chattene beholdes.', cB: S.conf === 'draft' ? 'Forkast' : 'Slett',
+      doConf: () => { const was = L; this.setState({ list: L.filter((x) => x.id !== S.cur) }); this.show(S.conf === 'draft' ? 'Utkastet er forkastet' : 'Oppføringen er slettet', was); },
+      canUndo: !!S.prev, undo: () => { clearTimeout(this._t); this.setState({ list: S.prev, toast: '', prev: null }); },
+      close: () => this.setState({ sheet: null }), toast: !!S.toast, toastT: S.toast
+    };
+  }
+}
+</script>

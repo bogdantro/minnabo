@@ -1,0 +1,66 @@
+<!-- title:Gi vurdering | w:390 h:844 -->
+<style>
+.vu-hd{display:flex;flex-direction:column;align-items:center;text-align:center;padding:8px 20px 0}
+.vu-hd .xav{width:84px;height:84px;background-size:cover;background-position:center}
+.vu-hd h2{margin:14px 0 0;font:700 26px/1.15 var(--fd)}
+.vu-hd p{margin:6px 0 0;font:400 14.5px/1.4 var(--fb);color:var(--mute)}
+.vu-st{display:flex;justify-content:center;gap:6px;margin-top:20px}
+.vu-st button{width:52px;height:52px;border:0;background:none;padding:0;cursor:pointer;display:grid;place-items:center;color:#D2D4DA;transition:transform .15s}
+.vu-st button .i{width:40px;height:40px}
+.vu-st button.on{color:#F2B300}
+.vu-st button:active{transform:scale(.9)}
+.vu-lb{text-align:center;margin-top:6px;font:600 15px/1.3 var(--fb);min-height:20px}
+.vu-chips{display:flex;flex-wrap:wrap;gap:8px}
+.vu-ph{display:flex;gap:8px;margin-top:10px}
+.vu-ph span{position:relative;width:84px;height:84px;border-radius:14px;background-size:cover;background-position:center}
+.vu-ph span button{position:absolute;top:-6px;right:-6px;width:26px;height:26px;border-radius:50%;border:0;background:var(--ink);color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 0 0 2px #fff}
+.vu-ph span button .i{width:12px;height:12px}
+.vu-ph .add{width:84px;height:84px;border-radius:14px;border:1.5px dashed #C3C6CF;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:600 12px/1 var(--fb);cursor:pointer;color:var(--ink2)}
+.vu-ph .add .i{width:22px;height:22px}
+.vu-bar{position:absolute;left:0;right:0;bottom:0;z-index:30;padding:14px 20px 30px;background:#fff;box-shadow:0 -1px 0 var(--line)}
+</style>
+<div class="xp">
+<!--@SB-->
+<div class="xtop"><a class="xib flat" href="Ny-Fullforing.dc.html" aria-label="Tilbake"><i class="i i-left"></i></a><h1>Gi vurdering</h1><span class="xtop-r"></span></div>
+<div class="xsc" style="padding-bottom: 130px">
+  <sc-if value="{{form}}" hint-placeholder-val="{{ true }}">
+  <div class="vu-hd"><span class="xav" style="background-image: url(@a:jonas)"></span><h2>Hvordan gikk det?</h2><p>Jonas hjalp deg · Måke garasjetaket</p></div>
+  <div class="vu-st" role="radiogroup" aria-label="Antall stjerner"><sc-for list="{{stars}}" as="s" hint-placeholder-count="5"><button class="{{s.cls}}" role="radio" aria-checked="{{s.sel}}" aria-label="{{s.a}}" onClick="{{s.pick}}"><i class="i i-star"></i></button></sc-for></div>
+  <p class="{{lbC}}">{{lb}}</p>
+  <sc-if value="{{stErr}}" hint-placeholder-val="{{ false }}"><p class="xerr" style="justify-content: center"><i class="i i-alert"></i>Trykk på en stjerne</p></sc-if>
+  <div style="padding: 0 20px">
+    <div class="xsec2"><h2>Hva var bra?</h2><p>Velg gjerne flere</p><div class="vu-chips"><sc-for list="{{tags}}" as="t" hint-placeholder-count="6"><button class="{{t.cls}}" onClick="{{t.pick}}" aria-pressed="{{t.sel}}">{{t.t}}</button></sc-for></div></div>
+    <div class="xsec2"><h2>Kommentar <span style="font-weight: 400; color: var(--mute)">· valgfritt</span></h2><textarea class="xin" onChange="{{onTxt}}" maxlength="400" placeholder="Hva vil du si til Jonas og andre naboer?" aria-label="Kommentar">{{txt}}</textarea></div>
+    <div class="xsec2"><h2>Bilde <span style="font-weight: 400; color: var(--mute)">· valgfritt</span></h2><div class="vu-ph"><sc-for list="{{ph}}" as="p" hint-placeholder-count="0"><span style="{{p.st}}"><button onClick="{{p.del}}" aria-label="Fjern bilde"><i class="i i-x"></i></button></span></sc-for><sc-if value="{{canPh}}" hint-placeholder-val="{{ true }}"><button class="add" onClick="{{addPh}}"><i class="i i-camera"></i>Legg til</button></sc-if></div></div>
+  </div></sc-if>
+  <sc-if value="{{done}}" hint-placeholder-val="{{ false }}"><div class="ff-ok" style="display: flex; flex-direction: column; align-items: center; text-align: center; padding: 30px 20px 0"><span style="width: 84px; height: 84px; border-radius: 50%; background: var(--lime); display: grid; place-items: center"><i class="i i-check" style="width: 40px; height: 40px"></i></span><h1 style="margin: 18px 0 0; font: 700 26px/1.15 var(--fd)">Vurdering sendt</h1><p class="xsm" style="font-size: 15px; margin: 8px 0 0">Vurderingen vises på profilen til Jonas.</p>
+    <div style="display: flex; flex-direction: column; gap: 10px; width: 100%; margin-top: 24px"><button class="xbtn ghost block" onClick="{{openShare}}"><i class="i i-share"></i>Del at jobben er gjort</button><a class="xbtn block" href="Ny-Hjem.dc.html">Ferdig</a></div></div></sc-if>
+</div>
+<sc-if value="{{form}}" hint-placeholder-val="{{ true }}"><div class="vu-bar"><button class="xbtn block" onClick="{{send}}">{{sendT}}</button></div></sc-if>
+<sc-if value="{{sShare}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="Del at jobben er gjort"><div class="gr"></div><div class="hd"><h2>Del at jobben er gjort</h2></div>
+    <div style="padding: 20px; border-radius: 20px; background: var(--lime); text-align: center"><b style="display: block; font: 700 20px/1.2 var(--fd)">Naboer hjelper naboer</b><span style="display: block; margin-top: 6px; font: 400 14px/1.4 var(--fb)">Jonas måkte garasjetaket mitt i dag ★★★★★</span></div>
+    <button class="xbtn block" onClick="{{doShare}}" style="margin-top: 14px">Del bildet</button></div></sc-if>
+<sc-if value="{{toast}}" hint-placeholder-val="{{ false }}"><div class="xtoast" role="status" style="bottom: 110px"><i class="i i-check"></i><span>{{toastT}}</span></div></sc-if>
+</div>
+<script>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { st: 0, tags: {}, txt: '', ph: [], tried: false, done: false, sheet: null, toast: '' }; const INIT = {}; Object.assign(this.state, INIT); }
+  componentWillUnmount() { clearTimeout(this._t); }
+  show(t) { clearTimeout(this._t); this.setState({ toast: t }); this._t = setTimeout(() => this.setState({ toast: '' }), 3000); }
+  renderVals() {
+    const S = this.state;
+    const L = ['', 'Ikke bra', 'Kunne vært bedre', 'Greit', 'Bra', 'Fantastisk'];
+    return {
+      form: !S.done, done: S.done, stars: [1, 2, 3, 4, 5].map((n) => ({ cls: n <= S.st ? 'on' : '', sel: S.st === n ? 'true' : 'false', a: n + (n === 1 ? ' stjerne' : ' stjerner') + ' – ' + L[n], pick: () => this.setState({ st: n }) })),
+      lb: S.st ? L[S.st] : 'Trykk på en stjerne', lbC: 'vu-lb' + (S.st ? '' : ' xsm'), stErr: S.tried && !S.st,
+      tags: ['Punktlig', 'Grundig', 'Vennlig', 'Ryddig', 'God dialog', 'Anbefales'].map((t) => ({ t, cls: 'xchip' + (S.tags[t] ? ' on' : ''), sel: S.tags[t] ? 'true' : 'false', pick: () => { const o = Object.assign({}, S.tags); o[t] = !o[t]; this.setState({ tags: o }); } })),
+      txt: S.txt, onTxt: (e) => this.setState({ txt: e.target.value }),
+      ph: S.ph.map((im, i) => ({ st: 'background-image: url(' + im + ')', del: () => this.setState({ ph: S.ph.filter((x, j) => j !== i) }) })), canPh: S.ph.length < 2, addPh: () => this.setState({ ph: S.ph.concat([['@p:snomaking', '@p:trapp'][S.ph.length]]) }),
+      sendT: 'Send vurdering', send: () => { if (!S.st) { this.setState({ tried: true }); return; } this.setState({ done: true }); },
+      sShare: S.sheet === 'share', openShare: () => this.setState({ sheet: 'share' }), close: () => this.setState({ sheet: null }), doShare: () => { this.setState({ sheet: null }); this.show('Bildet er klart til deling'); },
+      toast: !!S.toast, toastT: S.toast
+    };
+  }
+}
+</script>

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>MinNabo – Logg inn – venteliste</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mnx-icons.css">
+<link rel="stylesheet" href="mnx.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&amp;family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E9E7E2}
+.li{flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 28px;min-height:0}
+.li-top{align-self:stretch;display:flex;justify-content:space-between;align-items:center;padding:4px 0 0}
+.li-tt{font:700 17px/1.2 var(--fb);letter-spacing:-.01em;color:var(--ink)}
+.li-c{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.li-ic{width:88px;height:88px;border-radius:26px;display:grid;place-items:center;margin-bottom:10px}
+.li-ic .i{width:38px;height:38px}
+.li-ic.v{background:var(--warm);color:var(--ink)}
+.li-ic.ok{background:var(--lime)}
+.li-ic.bad{background:var(--danger-t);color:var(--danger)}
+.li-ic.w{background:var(--warm)}
+.li h1{margin:0;font:700 26px/1.15 var(--fd);letter-spacing:-.02em}
+.li p{margin:0;font:400 15.5px/1.45 var(--fb);color:var(--ink2);max-width:310px}
+.li-sp{width:28px;height:28px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--ink);animation:liSp .8s linear infinite;margin-top:8px}
+@keyframes liSp{to{transform:rotate(360deg)}}
+.li-st{display:flex;flex-direction:column;gap:10px;margin-top:18px;width:100%;max-width:320px;text-align:left}
+.li-st div{display:flex;align-items:center;gap:12px;font:500 14.5px/1.3 var(--fb)}
+.li-st .n{width:26px;height:26px;border-radius:50%;background:var(--line2);display:grid;place-items:center;font:700 12.5px/1 var(--fd);flex:none}
+.li-st .n.on{background:var(--ok);color:#fff}
+.li-st .n .i{width:13px;height:13px}
+.li-f{align-self:stretch;padding:12px 0 34px;display:flex;flex-direction:column;gap:8px}
+.li-f small{margin-top:4px;font:400 12.5px/1.4 var(--fb);color:var(--mute)}
+.li-me{display:flex;align-items:center;gap:12px;margin-top:10px;padding:12px 16px;border-radius:16px;background:var(--warm);text-align:left}
+.li-me .xav{width:44px;height:44px;font-size:14px;background:var(--lime-t)}
+.li-me b{display:block;font:600 15.5px/1.2 var(--fb)}
+.li-me small{display:flex;align-items:center;gap:5px;font:500 12.5px/1.2 var(--fb);color:var(--ok);margin-top:3px}
+.li-me small .i{width:13px;height:13px}
+</style>
+</helmet>
+<div class="xp">
+<div class="xsb"><span>9:41</span><span class="r"><i style="width:17px;height:11px;-webkit-mask:linear-gradient(90deg,#000 0 22%,transparent 22% 26%,#000 26% 48%,transparent 48% 52%,#000 52% 74%,transparent 74% 78%,#000 78%)"></i><i style="width:15px;height:11px;border-radius:50% 50% 0 0/100% 100% 0 0"></i><i style="width:25px;height:12px;border-radius:3px;box-shadow:inset 0 0 0 1px currentColor;background:linear-gradient(90deg,currentColor 0 78%,transparent 78%)"></i></span></div>
+<div class="li">
+  <div class="li-top"><a class="xib flat" href="Ny-Main.dc.html" aria-label="Tilbake"><i class="i i-left"></i></a><b class="li-tt">{{topT}}</b><span style="width: 44px"></span></div>
+  <div class="li-c" role="status" aria-live="polite">
+    <sc-if value="{{sWait}}" hint-placeholder-val="{{ true }}"><span class="li-ic v"><i class="i i-phone"></i></span><h1>Godkjenn i Vipps</h1><p>Bekreft i appen, så er du inne.</p><div class="li-st"><div><span class="n on"><i class="i i-check"></i></span>Åpne Vipps</div><div><span class="{{n2}}">2</span>Godkjenn i appen</div><div><span class="n">3</span>Tilbake til MinNabo</div></div><span class="li-sp" aria-hidden="true"></span><span class="xsm" style="margin-top: 6px">{{waitT}}</span></sc-if>
+    <sc-if value="{{sOk}}" hint-placeholder-val="{{ false }}"><span class="li-ic ok"><i class="i i-check"></i></span><h1>{{okH}}</h1><p>{{okP}}</p><div class="li-me"><span class="xav">{{ini}}</span><span><b>{{nm}}</b><small><i class="i i-verified"></i>Vipps har bekreftet hvem du er</small></span></div></sc-if>
+    <sc-if value="{{sCancel}}" hint-placeholder-val="{{ false }}"><span class="li-ic w"><i class="i i-x"></i></span><h1>Innlogging avbrutt</h1><p>Ingenting er lagret. Du kan prøve igjen når du vil.</p></sc-if>
+    <sc-if value="{{sErr}}" hint-placeholder-val="{{ false }}"><span class="li-ic bad"><i class="i i-alert"></i></span><h1>Det gikk ikke</h1><p>Vi fikk ikke kontakt med Vipps. Prøv igjen om litt.</p></sc-if>
+    <sc-if value="{{sFull}}" hint-placeholder-val="{{ false }}"><span class="li-ic w"><i class="i i-hourglass"></i></span><h1>Snart plass til deg</h1><p>Vi tar ikke imot nye brukere akkurat nå. Vi sier fra på e-post når det er din tur.</p></sc-if>
+  </div>
+  <div class="li-f">
+    <sc-if value="{{sWait}}" hint-placeholder-val="{{ true }}"><button class="xbtn block" onClick="{{reopen}}">Åpne Vipps igjen</button><button class="xbtn ghost block" onClick="{{cancel}}">Avbryt</button></sc-if>
+    <sc-if value="{{sOk}}" hint-placeholder-val="{{ false }}"><a class="xbtn block" href="{{okHref}}">{{okB}}</a></sc-if>
+    <sc-if value="{{retry}}" hint-placeholder-val="{{ false }}"><button class="xvipps" onClick="{{again}}" aria-label="Fortsett med Vipps"><span class="tag">Offisiell Vipps-knapp</span><span>Fortsett med Vipps</span></button><a class="xbtn ghost block" href="Ny-Main.dc.html">Til forsiden</a></sc-if>
+    <sc-if value="{{sFull}}" hint-placeholder-val="{{ false }}"><a class="xbtn block" href="Ny-Main.dc.html">Til forsiden</a></sc-if>
+    <small>Vipps brukes kun til innlogging – aldri til betaling.</small>
+  </div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 390, "height": 844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { st: 'wait', who: 'back', step2: false, auto: true }; const INIT = { st: 'full', auto: false }; Object.assign(this.state, INIT); }
+  componentDidMount() { this.arm(); }
+  componentWillUnmount() { clearTimeout(this._a); clearTimeout(this._b); }
+  arm() { clearTimeout(this._a); clearTimeout(this._b); if (this.state.st !== 'wait' || !this.state.auto) return; this._a = setTimeout(() => this.setState({ step2: true }), 1400); this._b = setTimeout(() => this.setState({ st: 'ok' }), 3200); }
+  renderVals() {
+    const S = this.state, W = S.who;
+    const OK = { back: ['Velkommen tilbake, Mari!', 'Alt er som du forlot det.', 'Til MinNabo', 'Ny-Hjem.dc.html', 'Mari Haugen', 'MH'], new: ['Vi fant deg i Vipps', 'Nå setter vi opp kontoen din. Det tar ett minutt.', 'Fortsett', 'Ny-Oppsett.dc.html', 'Mari Haugen', 'MH'], ung: ['Hei, Emil!', 'Du er under 18, så du får en ungdomskonto.', 'Til ungdomskonto', 'Ny-Ungdomskonto.dc.html', 'Emil Bakken', 'EB'] }[W];
+    return {
+      topT: S.st === 'wait' ? 'Logger inn' : 'Logg inn', sWait: S.st === 'wait', sOk: S.st === 'ok', sCancel: S.st === 'cancel', sErr: S.st === 'err', sFull: S.st === 'full', retry: S.st === 'cancel' || S.st === 'err',
+      n2: 'n' + (S.step2 ? ' on' : ''), okH: OK[0], okP: OK[1], okB: OK[2], okHref: OK[3], nm: OK[4], ini: OK[5],
+      reopen: () => { this.setState({ step2: false, opening: true }); clearTimeout(this._o); this._o = setTimeout(() => this.setState({ opening: false }), 1200); setTimeout(() => this.arm(), 10); }, waitT: S.opening ? 'Åpner Vipps …' : 'Venter på deg i Vipps', cancel: () => { clearTimeout(this._a); clearTimeout(this._b); this.setState({ st: 'cancel' }); },
+      again: () => { this.setState({ st: 'wait', step2: false, auto: true }); setTimeout(() => this.arm(), 10); }
+    };
+  }
+}
+</script>
+</body>
+</html>

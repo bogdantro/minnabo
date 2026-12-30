@@ -1,0 +1,110 @@
+<!-- title:Oppslagstavla | w:390 h:844 -->
+<style>
+.ot-hd{display:flex;align-items:center;gap:4px;padding:4px 8px 0}
+.ot-hd .t{flex:1;min-width:0;padding-left:4px}
+.ot-hd h1{margin:0;font:700 22px/1.15 var(--fd);letter-spacing:-.02em}
+.ot-hd .fe-area{display:inline-flex;align-items:center;gap:5px;border:0;background:none;padding:3px 0 0;font:500 13.5px/1 var(--fb);color:var(--mute);cursor:pointer}
+.ot-hd .fe-area .i{width:13px;height:13px}
+.ot-pin{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px;border-radius:12px;background:var(--lime-t);font:700 11.5px/1 var(--fb)}
+.ot-pin .i{width:12px;height:12px}
+.ot-q{display:flex;align-items:center;gap:10px;margin-top:12px;padding:10px 12px;border-radius:14px;background:var(--line2);font:500 13.5px/1.3 var(--fb);color:var(--ink2)}
+.ot-q .i{width:16px;height:16px;flex:none}
+.ot-alert{display:flex;gap:10px;align-items:center;margin-top:12px;padding:10px 12px;border-radius:16px;background:#FFF6D6;font:500 13.5px/1.3 var(--fb);color:#4A3600}
+.ot-alert .i{width:16px;height:16px;flex:none}
+.ot-poll{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.ot-po{position:relative;display:flex;align-items:center;justify-content:space-between;height:46px;padding:0 14px;border-radius:12px;border:0;background:#fff;box-shadow:inset 0 0 0 1.5px #DCDDE3;font:600 14.5px/1 var(--fb);color:var(--ink);overflow:hidden;cursor:pointer;text-align:left}
+.ot-po > .fill{position:absolute;left:0;top:0;bottom:0;background:var(--lime-t)}
+.ot-po.me > .fill{background:var(--lime)}
+.ot-po.voted{box-shadow:none;background:var(--line2)}
+.ot-po > span{position:relative}
+.ot-more{display:flex;justify-content:center;padding:18px 20px 0}
+.ot-fab{position:absolute;right:16px;bottom:108px;z-index:20;display:flex;align-items:center;gap:8px;height:52px;padding:0 20px 0 16px;border-radius:26px;border:0;background:var(--ink);color:#fff;font:600 15px/1 var(--fb);box-shadow:0 6px 16px rgba(10,23,64,.22)}
+.ot-fab .i{width:20px;height:20px;color:var(--lime)}
+</style>
+<div class="xp">
+<!--@SB-->
+<div class="ot-hd"><a class="xib flat" href="Ny-Fellesskap.dc.html" aria-label="Tilbake"><i class="i i-left"></i></a><div class="t"><h1>Oppslagstavla</h1><button class="fe-area" onClick="{{openScope}}"><i class="i i-mappin"></i><span>{{scopeT}}</span><i class="i i-down"></i></button></div><a class="xib flat" href="Ny-FellesskapSok.dc.html" aria-label="Søk i Fellesskap"><i class="i i-search"></i></a><a class="xib flat" href="Ny-Fellesskap-Velgtype.dc.html" aria-label="Nytt oppslag"><i class="i i-plus"></i></a></div>
+<div class="xsc" style="top: 112px">
+  <div class="xfl" role="group" aria-label="Filtrer"><sc-for list="{{cats}}" as="c" hint-placeholder-count="6"><button class="{{c.cls}}" onClick="{{c.pick}}" aria-pressed="{{c.sel}}">{{c.t}}</button></sc-for></div>
+  <div style="border-top: 1px solid var(--line); margin-top: 10px">
+  <sc-for list="{{posts}}" as="p" hint-placeholder-count="5"><article class="fe-post">
+    <div class="hd"><span class="xav" style="{{p.av}}">{{p.ini}}</span><span><b>{{p.who}}</b><small>{{p.meta}}</small></span><button class="xib flat" onClick="{{p.menu}}" aria-label="{{p.ml}}"><i class="i i-more"></i></button></div>
+    <sc-if value="{{p.pinned}}" hint-placeholder-val="{{ false }}"><span class="fe-tag"><span class="ot-pin"><i class="i i-pinned"></i>Festet av nabolaget</span></span></sc-if>
+    <h2>{{p.t}}</h2><p>{{p.b}}</p>
+    <sc-if value="{{p.hasImg}}" hint-placeholder-val="{{ false }}"><span class="img" style="{{p.img}}"></span></sc-if>
+    <sc-if value="{{p.isEv}}" hint-placeholder-val="{{ false }}"><a class="fe-ev" href="Ny-Arrangement.dc.html" style="color: inherit"><span class="dt"><small>JAN</small><b>2</b></span><span class="w"><b>Lør 2. jan kl. 11:00</b><span>{{p.evS}}</span></span><i class="i i-right" style="width: 16px; height: 16px; margin-left: auto; color: var(--mute)"></i></a>
+      <div class="fe-acts"><button class="{{p.goC}}" onClick="{{p.go}}" aria-pressed="{{p.goP}}"><i class="i i-check"></i><span>Kommer</span></button><button class="{{p.mbC}}" onClick="{{p.mb}}" aria-pressed="{{p.mbP}}"><span>Kanskje</span></button><a class="xchip" href="Ny-Arrangement.dc.html"><span>Detaljer</span></a></div></sc-if>
+    <sc-if value="{{p.isGive}}" hint-placeholder-val="{{ false }}"><div class="ot-q"><i class="i i-users"></i><span>{{p.qT}}</span></div><div class="fe-acts"><button class="{{p.qC}}" onClick="{{p.q}}">{{p.qB}}</button></div></sc-if>
+    <sc-if value="{{p.isAlert}}" hint-placeholder-val="{{ false }}"><div class="ot-alert"><i class="i i-zap"></i><span>{{p.alT}}</span></div><div class="fe-acts"><button class="{{p.alC}}" onClick="{{p.al}}" aria-pressed="{{p.alP}}"><i class="i i-check"></i><span>Hos meg også</span></button></div></sc-if>
+    <sc-if value="{{p.isLend}}" hint-placeholder-val="{{ false }}"><div class="fe-acts"><span class="xpill green"><i class="i i-check"></i>Ledig i dag · gratis</span></div><div class="fe-acts"><a class="xbtn sm" href="Ny-Utlan.dc.html">Spør om lån</a></div></sc-if>
+    <sc-if value="{{p.isPoll}}" hint-placeholder-val="{{ false }}"><div class="ot-poll"><sc-for list="{{p.opts}}" as="o" hint-placeholder-count="2"><button class="{{o.cls}}" onClick="{{o.vote}}" aria-pressed="{{o.me}}"><span class="fill" style="{{o.w}}"></span><span>{{o.t}}</span><span>{{o.p}}</span></button></sc-for></div><p class="xsm" style="margin: 8px 0 0">{{p.pollS}}</p></sc-if>
+    <sc-if value="{{p.isLost}}" hint-placeholder-val="{{ false }}"><div class="fe-acts"><a class="xbtn sm soft" href="Ny-Chat.dc.html">Det er min</a></div></sc-if>
+    <div class="fe-meta"><button class="{{p.likeC}}" onClick="{{p.like}}" aria-pressed="{{p.likeP}}" aria-label="{{p.likeL}}"><i class="i i-heart"></i><span>{{p.likes}}</span></button><a href="Ny-Fellesskap-Kommentarer.dc.html" style="display: inline-flex; align-items: center; gap: 6px; color: inherit" aria-label="{{p.cmA}}"><i class="i i-comment" style="width: 18px; height: 18px"></i><span>{{p.cm}}</span></a></div>
+  </article></sc-for>
+  </div>
+  <sc-if value="{{empty}}" hint-placeholder-val="{{ false }}"><div class="xempty"><span class="ei"><i class="i i-pinned"></i></span><b class="xh3">{{emT}}</b><span class="xsm">Bli den første som legger ut noe her.</span><a class="xbtn sm" href="Ny-Fellesskap-Velgtype.dc.html" style="margin-top: 8px">Nytt oppslag</a></div></sc-if>
+  <sc-if value="{{canMore}}" hint-placeholder-val="{{ true }}"><div class="ot-more"><button class="xbtn ghost block" onClick="{{more}}">{{moreL}}</button></div></sc-if>
+  
+</div>
+<!--@TAB:felles-->
+<sc-if value="{{sScope}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="Vis oppslag fra"><div class="gr"></div><div class="hd"><h2>Vis oppslag fra</h2><button class="xib flat" onClick="{{close}}" aria-label="Lukk"><i class="i i-x"></i></button></div>
+    <sc-for list="{{scopes}}" as="r" hint-placeholder-count="2"><button class="{{r.cls}}" role="radio" aria-checked="{{r.sel}}" onClick="{{r.pick}}"><span class="ic"><i class="{{r.ic}}"></i></span><span><b>{{r.t}}</b><small>{{r.d}}</small></span><span class="rd"></span></button></sc-for></div></sc-if>
+<sc-if value="{{sMenu}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="Valg"><div class="gr"></div>
+    <button class="xopt" onClick="{{save}}"><span class="ic"><i class="i i-bookmark"></i></span><span><b>{{saveT}}</b></span></button>
+    <button class="xopt" onClick="{{hide}}"><span class="ic"><i class="i i-eye"></i></span><span><b>Skjul dette oppslaget</b><small>Du ser det ikke lenger</small></span></button>
+    <a class="xopt dng" href="Ny-Rapporter.dc.html"><span class="ic" style="background: var(--danger-t); color: var(--danger)"><i class="i i-flag"></i></span><span><b style="color: var(--danger)">Rapporter</b></span></a></div></sc-if>
+<sc-if value="{{toast}}" hint-placeholder-val="{{ false }}"><div class="xtoast" role="status"><i class="i i-check"></i><span>{{toastT}}</span><sc-if value="{{canUndo}}" hint-placeholder-val="{{ false }}"><button onClick="{{undo}}" style="margin-left: auto; border: 0; background: none; color: var(--lime); font: 700 14px/1 var(--fb); cursor: pointer; padding: 6px">Angre</button></sc-if><sc-if value="{{toastSaved}}" hint-placeholder-val="{{ false }}"><a href="Ny-Lagrede.dc.html">Se lagrede</a></sc-if></div></sc-if>
+</div>
+<script>
+const P = [
+  { id: 'p1', k: 'ev', who: 'Kari Holm', av: '@p:kari', m: 'Dugnad · Nordre Ål · 5 t', t: 'Dugnad: skøytebane på Stampesletta', b: 'Vi måker og vanner isen, så barna får skøytebane i romjula. Ta med skuffe hvis du har. Kaffe og kakao til alle!', pin: true, l: 14, c: 3 },
+  { id: 'p2', k: 'give', who: 'Thea Lund', av: '@a:thea', m: 'Gis bort · Søre Ål · 2 t', t: 'Barnesykkel 16 tommer', b: 'Blå barnesykkel som dattera har vokst fra. Kjedet trenger litt olje, ellers fin.', l: 6, c: 2 },
+  { id: 'p3', k: 'gen', sub: 'alert', who: 'Nora Sand', av: '@a:nora', m: 'Strømbrudd · Nordseter · 1 t', t: 'Strømmen er borte på Nordseter', b: 'Helt mørkt her siden kl. 07. Noen andre som har det samme?', l: 2, c: 5 },
+  { id: 'p4', k: 'lend', who: 'Arne Bakken', av: '@p:arne', ini: 'AB', m: 'Lån ut · Nordre Ål · i går', t: 'Tilhenger og stige til utlån', b: 'Står ledig i oppkjørselen. Med presenning og lysbrett. Si fra i chatten når du vil hente.', img: '@p:tilhenger', l: 4, c: 2 },
+  { id: 'p5', k: 'gen', sub: 'poll', who: 'Nordre Ål Vel', ini: 'NÅ', m: 'Generelt · Nordre Ål · i går', t: 'Juletrefest – hvilken dag passer?', b: 'Grendehuset er ledig begge dagene. Stem, så booker vi den som får flest stemmer!', l: 9, c: 4 },
+  { id: 'p6', k: 'lost', who: 'Jonas Lie', av: '@a:jonas', m: 'Mistet og funnet · Stampesletta · 2 d', t: 'Funnet: nøkkelknippe ved Stampesletta', b: 'Tre nøkler og en rød brikke. Ligger hos meg.', l: 3, c: 1 },
+  { id: 'p7', k: 'give', who: 'Grete Nilsen', av: '@a:grete', m: 'Gis bort · Nordre Ål · 3 d', t: 'To brett boller fra bursdagen', b: 'Del det du ikke rekker å bruke! Hentes i dag.', img: '@p:baker', l: 11, c: 0 }
+];
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { cat: 'all', scope: 'all', n: 5, liked: [], rsvp: '', queue: false, here: false, vote: '', saved: [], hidden: [], sheet: null, cur: null, toast: '', prev: null }; const INIT = {}; Object.assign(this.state, INIT); }
+  componentWillUnmount() { clearTimeout(this._t); }
+  show(t, prev) { clearTimeout(this._t); this.setState({ toast: t, prev: prev || null, sheet: null, savedLink: false }); this._t = setTimeout(() => this.setState({ toast: '', prev: null }), 3500); }
+  renderVals() {
+    const S = this.state;
+    const tog = (a, v) => a.indexOf(v) >= 0 ? a.filter((x) => x !== v) : a.concat([v]);
+    const CAT = [['all', 'Alle'], ['give', 'Gis bort'], ['lost', 'Mistet og funnet'], ['lend', 'Lån ut'], ['ev', 'Arrangement'], ['gen', 'Generelt']];
+    const all = P.filter((p) => S.hidden.indexOf(p.id) < 0 && (S.cat === 'all' || p.k === S.cat) && (S.scope === 'all' || /Nordre Ål|Søre Ål/.test(p.m)));
+    const vis = all.slice(0, S.n);
+    const V = { 'Lørdag 9. jan': 58, 'Søndag 10. jan': 42 };
+    return {
+      scopeT: S.scope === 'all' ? 'Hele Lillehammer' : 'Nordre Ål nabolag', openScope: () => this.setState({ sheet: 'scope' }), sScope: S.sheet === 'scope',
+      scopes: [['all', 'Hele Lillehammer', 'Alle oppslag i kommunen', 'i i-globe'], ['nab', 'Nordre Ål nabolag', 'Bare der du bor', 'i i-home']].map((r) => ({ t: r[1], d: r[2], ic: r[3], cls: 'xopt' + (S.scope === r[0] ? ' on' : ''), sel: S.scope === r[0] ? 'true' : 'false', pick: () => this.setState({ scope: r[0], sheet: null }) })),
+      cats: CAT.map((c) => ({ t: c[1], cls: 'xchip' + (S.cat === c[0] ? ' on' : ''), sel: S.cat === c[0] ? 'true' : 'false', pick: () => this.setState({ cat: c[0], n: 5 }) })),
+      posts: vis.map((p) => {
+        const lk = S.liked.indexOf(p.id) >= 0, qn = S.queue ? 3 : 2, hn = 4 + (S.here ? 1 : 0), tot = 212 + (S.vote ? 1 : 0);
+        return { who: p.who, meta: p.m, t: p.t, b: p.b, pinned: !!p.pin, av: p.av ? 'background-image: url(' + p.av + '); background-size: cover; background-position: center' : 'background: var(--sand)', ini: p.av ? '' : p.ini,
+          hasImg: !!p.img, img: p.img ? 'background-image: url(' + p.img + ')' : '',
+          isEv: p.k === 'ev', evS: 'Stampesletta · ' + (8 + (S.rsvp === 'yes' ? 1 : 0)) + ' kommer · ' + (3 + (S.rsvp === 'maybe' ? 1 : 0)) + ' kanskje',
+          goC: 'xchip' + (S.rsvp === 'yes' ? ' on' : ''), goP: S.rsvp === 'yes' ? 'true' : 'false', go: () => { this.setState({ rsvp: S.rsvp === 'yes' ? '' : 'yes' }); if (S.rsvp !== 'yes') this.show('Fint! Du står på lista.'); },
+          mbC: 'xchip' + (S.rsvp === 'maybe' ? ' on' : ''), mbP: S.rsvp === 'maybe' ? 'true' : 'false', mb: () => { this.setState({ rsvp: S.rsvp === 'maybe' ? '' : 'maybe' }); if (S.rsvp !== 'maybe') this.show('Du står som «Kanskje»'); },
+          isGive: p.k === 'give' && p.id === 'p2', qT: S.queue ? 'Du er nr. 3 i køen. Thea sier fra i chatten.' : qn + ' i kø · første i køen får spørsmål først', qB: S.queue ? 'Gå ut av køen' : 'Jeg vil ha den', qC: S.queue ? 'xbtn sm ghost' : 'xbtn sm',
+          q: () => { this.setState({ queue: !S.queue }); this.show(S.queue ? 'Du er tatt ut av køen' : 'Du er nr. 3 i køen'); },
+          isAlert: p.sub === 'alert', alT: hn + ' har det samme · avsluttes av seg selv etter 24 timer', alC: 'xchip' + (S.here ? ' on' : ''), alP: S.here ? 'true' : 'false', al: () => this.setState({ here: !S.here }),
+          isLend: p.k === 'lend', isLost: p.k === 'lost',
+          isPoll: p.sub === 'poll', pollS: S.vote ? 'Du stemte · ' + tot + ' svar · avsluttes fre 1. jan' : tot + ' svar · avsluttes fre 1. jan',
+          opts: Object.keys(V).map((o) => ({ t: o, p: S.vote ? V[o] + (S.vote === o ? 1 : 0) + ' %' : '', w: 'width: ' + (S.vote ? V[o] : 0) + '%', cls: 'ot-po' + (S.vote ? ' voted' : '') + (S.vote === o ? ' me' : ''), me: S.vote === o ? 'true' : 'false', vote: () => this.setState({ vote: o }) })),
+          likeC: lk ? 'on' : '', likeP: lk ? 'true' : 'false', likeL: lk ? 'Fjern liker' : 'Liker', likes: String(p.l + (lk ? 1 : 0)), like: () => this.setState({ liked: tog(S.liked, p.id) }), cm: String(p.c), cmA: p.c + (p.c === 1 ? ' kommentar' : ' kommentarer'),
+          menu: () => this.setState({ sheet: 'menu', cur: p.id }), ml: 'Valg for ' + p.t };
+      }),
+      empty: !all.length, emT: 'Ingen oppslag i ' + (CAT.find((c) => c[0] === S.cat) || ['', ''])[1].toLowerCase() + ' ennå',
+      canMore: all.length > 5, moreL: S.n < all.length ? 'Vis ' + (all.length - S.n) + ' til' : 'Vis færre', more: () => this.setState({ n: S.n < all.length ? all.length : 5 }),
+      sMenu: S.sheet === 'menu', saveT: S.saved.indexOf(S.cur) >= 0 ? 'Fjern fra lagrede' : 'Lagre', save: () => { const on = S.saved.indexOf(S.cur) >= 0; this.setState({ saved: tog(S.saved, S.cur) }); this.show(on ? 'Fjernet fra lagrede' : 'Lagret'); if (!on) this.setState({ savedLink: true }); },
+      hide: () => { const was = { hidden: S.hidden }; this.setState({ hidden: S.hidden.concat([S.cur]) }); this.show('Oppslaget er skjult', was); },
+      canUndo: !!S.prev, undo: () => { clearTimeout(this._t); this.setState(Object.assign({ toast: '', prev: null }, S.prev)); },
+      close: () => this.setState({ sheet: null }), toast: !!S.toast, toastSaved: !!S.savedLink && !!S.toast, toastT: S.toast
+    };
+  }
+}
+</script>

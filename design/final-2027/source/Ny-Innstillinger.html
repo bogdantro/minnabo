@@ -1,0 +1,97 @@
+<!-- title:Innstillinger | w:390 h:844 -->
+<style>
+.in-me{display:flex;align-items:center;gap:14px;margin:4px 20px 0;padding:14px;border-radius:20px;background:var(--warm);color:var(--ink)}
+.in-me .xav{width:52px;height:52px;font-size:16px;background:var(--lime-t)}
+.in-me b{display:block;font:600 16.5px/1.2 var(--fb)}
+.in-me small{display:flex;align-items:center;gap:5px;margin-top:3px;font:500 13px/1 var(--fb);color:var(--ok)}
+.in-me small .i{width:14px;height:14px}
+.in-me > .i{margin-left:auto;width:16px;height:16px;color:var(--mute)}
+.in-ver{text-align:center;margin:20px 0 0;font:500 12.5px/1 var(--fb);color:var(--mute)}
+.in-ts{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;margin:6px 0 14px;padding:0 6px}
+.in-ts span{font-family:var(--fb);color:var(--ink)}
+.in-prev{padding:14px;border-radius:14px;background:var(--line2);margin-bottom:12px}
+</style>
+<div class="xp">
+<!--@SB-->
+<!--@BACK:Ny-Meg.dc.html|Innstillinger-->
+<div class="xsc">
+  <a class="in-me" href="Ny-RedigerProfil.dc.html"><span class="xav">MH</span><span><b>Mari Haugen</b><small><i class="i i-verified"></i>Bekreftet med Vipps</small></span><i class="i i-right"></i></a>
+  <div class="xseth">Konto</div><div class="xsetg">
+    <div class="xset"><span class="ic"><i class="i i-phone"></i></span><span class="tx"><b>Telefon</b><small>Fra Vipps</small></span><span class="v">••• •• 567</span></div>
+    <div class="xset"><span class="ic"><i class="i i-mail"></i></span><span class="tx"><b>E-post</b><small>mari.haugen@epost.no</small></span></div>
+    <button class="xset" onClick="{{openArea}}"><span class="ic"><i class="i i-mappin"></i></span><span class="tx"><b>Område</b><small>{{areaS}}</small></span><span class="v">{{area}}</span><i class="i i-right"></i></button></div>
+  <div class="xseth">Varsler</div><div class="xsetg">
+    <div class="xset"><span class="ic"><i class="i i-bell"></i></span><span class="tx"><b>Push-varsler</b></span><button class="{{pC}}" onClick="{{tP}}" role="switch" aria-checked="{{pA}}" aria-label="Push-varsler"></button></div>
+    <div class="xset"><span class="ic"><i class="i i-mail"></i></span><span class="tx"><b>E-post</b></span><button class="{{eC}}" onClick="{{tE}}" role="switch" aria-checked="{{eA}}" aria-label="E-post"></button></div>
+    <a class="xset" href="Ny-Varslinger.dc.html"><span class="ic"><i class="i i-sliders"></i></span><span class="tx"><b>Tilpass varsler</b></span><i class="i i-right"></i></a></div>
+  <div class="xseth">Visning</div><div class="xsetg">
+    <button class="xset" onClick="{{openTs}}"><span class="ic"><i class="i i-type"></i></span><span class="tx"><b>Tekststørrelse</b></span><span class="v">{{tsV}}</span><i class="i i-right"></i></button>
+    <div class="xset"><span class="ic"><i class="i i-grid"></i></span><span class="tx"><b>Enkel visning</b><small>Større knapper og færre valg</small></span><button class="{{enC}}" onClick="{{tEn}}" role="switch" aria-checked="{{enA}}" aria-label="Enkel visning"></button></div>
+    <div class="xset"><span class="ic"><i class="i i-globe"></i></span><span class="tx"><b>Språk</b></span><span class="v">Bokmål</span></div></div>
+  <div class="xseth">Mer</div><div class="xsetg">
+    <a class="xset" href="Ny-Meg-Ferie.dc.html"><span class="ic"><i class="i i-umbrella"></i></span><span class="tx"><b>Feriemodus</b><small>Skjul oppføringene dine en periode</small></span><i class="i i-right"></i></a>
+    <div class="xset"><span class="ic"><i class="i i-phone"></i></span><span class="tx"><b>Rist for å melde fra</b><small>Rist telefonen for å sende en feil</small></span><button class="{{shC}}" onClick="{{tSh}}" role="switch" aria-checked="{{shA}}" aria-label="Rist for å melde fra"></button></div>
+    <button class="xset" onClick="{{openFor}}"><span class="ic"><i class="i i-users"></i></span><span class="tx"><b>Foresatt</b><small>{{forS}}</small></span><i class="i i-right"></i></button>
+    <a class="xset" href="Ny-Husstand.dc.html"><span class="ic"><i class="i i-home"></i></span><span class="tx"><b>Husstand</b></span><i class="i i-right"></i></a>
+    <a class="xset" href="Ny-Bedrift.dc.html"><span class="ic"><i class="i i-brief"></i></span><span class="tx"><b>For bedrifter</b></span><i class="i i-right"></i></a></div>
+  <div class="xseth">Personvern og hjelp</div><div class="xsetg">
+    <a class="xset" href="Ny-Personvern.dc.html"><span class="ic"><i class="i i-lock"></i></span><span class="tx"><b>Personvern</b></span><i class="i i-right"></i></a>
+    <a class="xset" href="Ny-Sikkerhet.dc.html"><span class="ic"><i class="i i-shield"></i></span><span class="tx"><b>Sikkerhet</b></span><i class="i i-right"></i></a>
+    <a class="xset" href="Ny-Hjelp.dc.html"><span class="ic"><i class="i i-info"></i></span><span class="tx"><b>Hjelp</b></span><i class="i i-right"></i></a>
+    <a class="xset" href="Ny-Vilkar.dc.html"><span class="ic"><i class="i i-file"></i></span><span class="tx"><b>Vilkår for bruk</b></span><i class="i i-right"></i></a></div>
+  <div class="xsetg" style="margin-top: 22px">
+    <button class="xset" onClick="{{openOut}}"><span class="ic"><i class="i i-logout"></i></span><span class="tx"><b>Logg ut</b></span></button>
+    <button class="xset" onClick="{{openOutAll}}"><span class="ic"><i class="i i-logout"></i></span><span class="tx"><b>Logg ut på alle enheter</b></span></button>
+    <a class="xset dng" href="Ny-SlettKonto.dc.html"><span class="ic"><i class="i i-trash"></i></span><span class="tx"><b>Slett konto</b></span><i class="i i-right"></i></a></div>
+  <p class="in-ver">MinNabo 1.3.0</p>
+</div>
+<!--@TAB:meg-->
+<sc-if value="{{sArea}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="Hvor vil du se oppdrag?"><div class="gr"></div><div class="hd"><h2>Hvor vil du se oppdrag?</h2><button class="xib flat" onClick="{{close}}" aria-label="Lukk"><i class="i i-x"></i></button></div>
+    <button class="xopt" onClick="{{locate}}"><span class="ic"><i class="i i-locate"></i></span><span><b>{{locT}}</b><small>Vi finner kommunen – aldri adressen.</small></span></button>
+    <sc-for list="{{reach}}" as="r" hint-placeholder-count="4"><button class="{{r.cls}}" onClick="{{r.pick}}" role="radio" aria-checked="{{r.sel}}"><span><b>{{r.t}}</b><small>{{r.d}}</small></span><span class="rd"></span></button></sc-for></div></sc-if>
+<sc-if value="{{sTs}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="Tekststørrelse"><div class="gr"></div><div class="hd"><h2>Tekststørrelse</h2><button class="xib flat" onClick="{{close}}" aria-label="Lukk"><i class="i i-x"></i></button></div>
+    <div class="in-prev"><p style="{{tsSt}}">Måke oppkjørselen<br><span style="color: var(--mute)">Søre Ål · i morgen · ca. 500 kr</span></p></div>
+    <div class="in-ts"><span style="font-size: 13px">A</span><span style="font-size: 22px">A</span></div>
+    <input type="range" min="0" max="3" step="1" value="{{tsN}}" onChange="{{onTs}}" style="width: 100%; accent-color: var(--ink)" aria-label="Tekststørrelse">
+    <button class="xbtn block" style="margin-top: 16px" onClick="{{close}}">Ferdig</button></div></sc-if>
+<sc-if value="{{sFor}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="Foresatt"><div class="gr"></div><div class="hd"><h2>Foresatt</h2><button class="xib flat" onClick="{{close}}" aria-label="Lukk"><i class="i i-x"></i></button></div>
+    <sc-if value="{{hasFor}}" hint-placeholder-val="{{ true }}"><div class="xopt"><span class="ic" style="border-radius: 50%; background: #E6EEF8; color: #2A4A7A; display: grid; place-items: center; font: 700 13px/1 var(--fb)">EB</span><span><b>Emil Bakken</b><small>Ungdomskonto · 16 år</small></span></div><p class="xsm" style="margin: 8px 0 14px">Du får beskjed når Emil får en avtale.</p>
+      <div style="display: flex; gap: 8px"><a class="xbtn soft" href="Ny-Foresatt.dc.html" style="flex: 1">Se oversikt</a><button class="xbtn ghost" onClick="{{rmFor}}" style="flex: 1">Fjern kobling</button></div></sc-if>
+    <sc-if value="{{noFor}}" hint-placeholder-val="{{ false }}"><p class="xsm" style="margin: 0">Du er ikke koblet til noen ungdomskonto.</p></sc-if></div></sc-if>
+<sc-if value="{{sOut}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="Logg ut"><div class="gr"></div><div class="hd"><h2>{{outH}}</h2></div><p class="xsm" style="margin: 0 0 16px; font-size: 15px">{{outS}}</p>
+    <div style="display: flex; gap: 8px"><button class="xbtn ghost" onClick="{{close}}" style="flex: 1">Avbryt</button><a class="xbtn" href="LoggInn.dc.html" style="flex: 1">Logg ut</a></div></div></sc-if>
+<sc-if value="{{cfOn}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{cfNo}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="{{cfT}}"><div class="gr"></div><div class="hd"><h2>{{cfT}}</h2></div><p class="xsm" style="margin: 0 0 16px; font-size: 15px">{{cfB}}</p>
+    <div style="display: flex; gap: 8px"><button class="xbtn ghost" onClick="{{cfNo}}" style="flex: 1">Avbryt</button><button class="xbtn danger" onClick="{{cfYes}}" style="flex: 1">{{cfL}}</button></div></div></sc-if>
+<sc-if value="{{toast}}" hint-placeholder-val="{{ false }}"><div class="xtoast" role="status"><i class="i i-check"></i><span>{{toastT}}</span></div></sc-if>
+</div>
+<script>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { push: true, mail: true, enkel: false, shake: true, ts: 1, reach: 'kom', area: 'Lillehammer', guard: true, sheet: null, all: false, toast: '' }; const INIT = {}; Object.assign(this.state, INIT); }
+  componentWillUnmount() { clearTimeout(this._t); clearTimeout(this._n); }
+  show(t) { clearTimeout(this._t); this.setState({ toast: t }); this._t = setTimeout(() => this.setState({ toast: '' }), 2600); }
+  renderVals() {
+    const S = this.state;
+    const TS = ['Liten', 'Standard', 'Stor', 'Størst'];
+    const R = [['kom', 'Bare min kommune', 'Lillehammer'], ['nab', 'Nabokommuner', 'Lillehammer, Gausdal, Øyer og Ringsaker'], ['fylke', 'Alle kommuner i fylket', 'Hele Innlandet']];
+    const tg = (k, on, off) => () => { this.setState({ [k]: !S[k] }); this.show(S[k] ? off : on); };
+    return { cfOn: !!S.cf, cfT: S.cf ? S.cf.t : '', cfB: S.cf ? S.cf.b : '', cfL: S.cf ? S.cf.l : '', cfNo: () => this.setState({ cf: null }), cfYes: () => { const g = S.cf && S.cf.go; this.setState({ cf: null }); if (g) g(); }, 
+      area: S.area, areaS: 'Andre ser bare kommunen – aldri adressen din.', openArea: () => this.setState({ sheet: 'area' }), sArea: S.sheet === 'area',
+      locT: 'Bruk posisjonen min', locate: () => { this.setState({ sheet: null }); this.show('Fant deg: Lillehammer'); },
+      reach: R.map((r) => ({ t: r[1], d: r[2], cls: 'xopt' + (S.reach === r[0] ? ' on' : ''), sel: S.reach === r[0] ? 'true' : 'false', pick: () => { this.setState({ reach: r[0], sheet: null }); this.show('Du ser oppdrag fra ' + r[2].split(',')[0].toLowerCase().replace('hele ', 'hele ')); } })),
+      pC: 'xtgl' + (S.push ? ' on' : ''), pA: S.push ? 'true' : 'false', tP: tg('push', 'Push-varsler er slått på', 'Push-varsler er slått av'),
+      eC: 'xtgl' + (S.mail ? ' on' : ''), eA: S.mail ? 'true' : 'false', tE: tg('mail', 'E-post er slått på', 'E-post er slått av'),
+      enC: 'xtgl' + (S.enkel ? ' on' : ''), enA: S.enkel ? 'true' : 'false', tEn: () => { if (!S.enkel) { this.setState({ enkel: true }); this.show('Enkel visning er slått på'); clearTimeout(this._n); this._n = setTimeout(() => { window.location.href = 'Ny-Enkel.dc.html'; }, 900); } else { this.setState({ enkel: false }); this.show('Enkel visning er slått av'); } },
+      shC: 'xtgl' + (S.shake ? ' on' : ''), shA: S.shake ? 'true' : 'false', tSh: () => this.setState({ shake: !S.shake }),
+      tsV: TS[S.ts], openTs: () => this.setState({ sheet: 'ts' }), sTs: S.sheet === 'ts', tsN: String(S.ts), onTs: (e) => this.setState({ ts: parseInt(e.target.value, 10) }), tsSt: 'margin: 0; font: 600 ' + [14, 16, 18.5, 21][S.ts] + 'px/1.35 var(--fb)',
+      forS: S.guard ? 'Foresatt for en ungdomskonto: Emil' : 'Ingen', openFor: () => this.setState({ sheet: 'for' }), sFor: S.sheet === 'for', hasFor: S.guard, noFor: !S.guard, rmFor: () => this.setState({ sheet: null, cf: { t: 'Fjerne koblingen til Emil?', b: 'Du får ikke lenger beskjed når Emil får en avtale. Emil får vite at koblingen er fjernet.', l: 'Fjern', go: () => { this.setState({ guard: false, sheet: null }); this.show('Koblingen er fjernet'); } } }),
+      sOut: S.sheet === 'out', openOut: () => this.setState({ sheet: 'out', all: false }), openOutAll: () => this.setState({ sheet: 'out', all: true }), outH: S.all ? 'Logge ut på alle enheter?' : 'Logge ut?', outS: S.all ? 'Du logges ut på alle telefoner og nettbrett. Bruk dette hvis du har mistet telefonen.' : 'Du logger inn igjen med Vipps.',
+      close: () => this.setState({ sheet: null }), toast: !!S.toast, toastT: S.toast
+    };
+  }
+}
+</script>

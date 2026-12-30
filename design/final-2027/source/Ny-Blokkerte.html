@@ -1,0 +1,40 @@
+<!-- title:Blokkerte | w:390 h:844 -->
+<style>
+.bl-r{display:flex;align-items:center;gap:12px;padding:12px 20px;border-bottom:1px solid var(--line2)}
+.bl-r .xav{width:44px;height:44px;font-size:14px;background:var(--line2);color:var(--mute)}
+.bl-r .tx{flex:1;min-width:0}
+.bl-r b{display:block;font:600 15.5px/1.2 var(--fb)}
+.bl-r small{display:block;font:400 13px/1.3 var(--fb);color:var(--mute);margin-top:2px}
+</style>
+<div class="xp">
+<!--@SB-->
+<!--@BACK:Ny-Sikkerhet.dc.html|Blokkerte-->
+<div class="xsc">
+  <p class="xsm" style="margin: 0 20px 8px">De kan ikke se deg eller skrive til deg.</p>
+  <sc-for list="{{list}}" as="b" hint-placeholder-count="3"><div class="bl-r"><span class="xav">{{b.in}}</span><span class="tx"><b>{{b.n}}</b><small>{{b.s}}</small></span><button class="xbtn sm ghost" onClick="{{b.un}}" aria-label="{{b.al}}">Opphev</button></div></sc-for>
+  <sc-if value="{{empty}}" hint-placeholder-val="{{ false }}"><div class="xempty"><span class="ei"><i class="i i-ban"></i></span><b class="xh3">Du har ikke blokkert noen</b><span class="xsm">Du kan blokkere fra en profil eller en chat.</span></div></sc-if>
+  <p class="xsm" style="margin: 16px 20px 0">Vi sier ikke fra når du blokkerer eller opphever.</p>
+</div>
+<!--@TAB:meg-->
+<sc-if value="{{sConf}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="Oppheve blokkering"><div class="gr"></div><div class="hd"><h2>Oppheve blokkering av {{cn}}?</h2></div><p class="xsm" style="margin: 0 0 16px; font-size: 15px">{{cf}} kan se profilen din og skrive til deg igjen.</p>
+    <div style="display: flex; gap: 8px"><button class="xbtn ghost" onClick="{{close}}" style="flex: 1">Avbryt</button><button class="xbtn" onClick="{{doUn}}" style="flex: 1">Opphev</button></div></div></sc-if>
+<sc-if value="{{toast}}" hint-placeholder-val="{{ false }}"><div class="xtoast" role="status"><i class="i i-check"></i><span>{{toastT}}</span><sc-if value="{{canUndo}}" hint-placeholder-val="{{ false }}"><button onClick="{{undo}}" style="margin-left: auto; border: 0; background: none; color: var(--lime); font: 700 14px/1 var(--fb); cursor: pointer; padding: 6px">Angre</button></sc-if></div></sc-if>
+</div>
+<script>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { list: [['Tor Bakken', 'Gjøvik · blokkert 14. des'], ['Stian Moe', 'Hamar · blokkert 2. nov'], ['Lise Dahl', 'Lillehammer · blokkert i mars']], cur: -1, sheet: null, prev: null, toast: '' }; const INIT = {}; Object.assign(this.state, INIT); }
+  componentWillUnmount() { clearTimeout(this._t); }
+  show(t, prev) { clearTimeout(this._t); this.setState({ toast: t, prev: prev || null, sheet: null }); this._t = setTimeout(() => this.setState({ toast: '', prev: null }), 4000); }
+  renderVals() {
+    const S = this.state, c = S.list[S.cur];
+    return {
+      list: S.list.map((b, i) => ({ n: b[0], s: b[1], in: b[0].split(' ').map((w) => w[0]).join(''), al: 'Opphev blokkering av ' + b[0], un: () => this.setState({ sheet: 'conf', cur: i }) })), empty: !S.list.length,
+      sConf: S.sheet === 'conf' && !!c, cn: c ? c[0] : '', cf: c ? c[0].split(' ')[0] : '',
+      doUn: () => { const was = S.list; this.setState({ list: S.list.filter((_, i) => i !== S.cur) }); this.show('Blokkeringen er opphevet', was); },
+      canUndo: !!S.prev, undo: () => { clearTimeout(this._t); this.setState({ list: S.prev, prev: null, toast: '' }); },
+      close: () => this.setState({ sheet: null }), toast: !!S.toast, toastT: S.toast
+    };
+  }
+}
+</script>

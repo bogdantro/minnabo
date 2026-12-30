@@ -1,0 +1,122 @@
+<!-- title:Chat | w:390 h:844 -->
+<style>
+.ch-safe{display:flex;gap:8px;align-items:center;align-self:center;margin:4px 0 8px;font:500 12px/1.35 var(--fb);color:var(--mute);text-align:center;max-width:290px}
+.ch-safe .i{width:14px;height:14px;flex:none}
+.ch-att{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:6px}
+.ch-att button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 2px;border:0;border-radius:16px;background:var(--warm);box-shadow:inset 0 0 0 1px var(--sand);font:600 12px/1.2 var(--fb);color:var(--ink);cursor:pointer;text-align:center}
+.ch-att button .c{width:44px;height:44px;border-radius:50%;background:#fff;display:grid;place-items:center}
+.ch-att button .c .i{width:21px;height:21px}
+.ch-att button[disabled]{opacity:.45;cursor:default}
+.ch-mm{display:flex;flex-direction:column;align-items:center;padding:4px 0 12px}
+.ch-mm .bb{max-width:280px;padding:10px 14px;border-radius:18px;background:var(--line2);font:400 15px/1.4 var(--fb)}
+.ch-rx{display:flex;gap:6px;justify-content:center;margin-top:12px}
+.ch-rx button{width:44px;height:44px;border-radius:50%;border:0;background:var(--line2);font-size:21px;cursor:pointer}
+</style>
+<div class="xp">
+<!--@SB-->
+<div class="xch-hd"><a class="xib flat" href="Ny-Meldinger.dc.html" aria-label="Tilbake"><i class="i i-left"></i></a><a class="who" href="Ny-Profil.dc.html"><span class="xav" style="background-image: url(@a:jonas)"><span class="on"></span></span><span style="min-width: 0"><b role="heading" aria-level="1">Jonas Lie</b><small>{{status}}</small></span></a><button class="xib flat" onClick="{{openMore}}" aria-label="Valg for samtalen"><i class="i i-more"></i></button></div>
+<a class="xch-ctx" href="Ny-Oppdrag.dc.html"><span class="ph" style="background-image: url(@p:trapp)"></span><span class="tx"><b>Fjerne snø fra taket</b><small>{{ctxS}}</small></span><span class="xbtn sm soft" onClick="{{goOffer}}">{{ctxBtn}}</span></a>
+<div class="xch-body" id="chb">
+  <span class="ch-safe"><i class="i i-shield"></i><span>Hold praten her i appen. MinNabo ber aldri om koder eller betaling.</span></span>
+  <span class="xch-day">I går</span>
+  <div class="xm in first"><span class="xav" style="background-image: url(@a:jonas)"></span><div class="bb" onClick="{{m1}}">Hei Mari! Jeg så at du trenger hjelp med snø på taket. Hvor stort er det, omtrent?</div></div><span class="xm-t in">18:04</span>
+  <div class="xm out"><div class="bb" onClick="{{m2}}">Hei Jonas! Ca. 80 kvadrat, saltak. Det er ikke måkt i vinter.</div></div><span class="xm-t out">18:11</span>
+  <div class="xm in last"><span class="xav" style="background-image: url(@a:jonas)"></span><div class="bb" onClick="{{m3}}">Har du et bilde? Da ser jeg hvor mye snø det er.</div></div><span class="xm-t in">18:12</span>
+  <div class="xm out"><button class="img" style="background-image: url(@p:trapp)" onClick="{{openImg}}" aria-label="Bilde av taket. Åpne stort"></button></div>
+  <div class="xm out"><div class="bb"><span class="vo"><button onClick="{{tPlay}}" aria-label="{{playL}}"><i class="{{playI}}"></i></button><span class="wv" aria-hidden="true"><sc-for list="{{wave}}" as="w" hint-placeholder-count="20"><i class="{{w.c}}" style="{{w.h}}"></i></sc-for></span><small>{{vt}}</small><button class="sp" onClick="{{tSpeed}}" aria-label="Hastighet {{speed}}">{{speed}}</button></span></div></div><span class="xm-t out">18:18</span>
+  <div class="xm in last"><span class="xav" style="background-image: url(@a:jonas)"></span><div class="bb" onClick="{{m4}}">Takk! Det tar et par timer. Jeg sender deg et tilbud i morgen tidlig.</div></div><span class="xm-t in">18:21</span>
+  <span class="xch-day">I dag</span>
+  <div class="xm out"><div class="bb">Stigen kan stå ved garasjen, der er det minst snø.</div></div><span class="xm-t out">09:14 · Lest</span>
+  <div class="xch-offer"><div class="h"><b>Tilbud fra Jonas</b><span class="{{ofC}}">{{ofT}}</span></div><div class="p">ca. 1 200 kr</div><div class="m">Man 28. des · kl. 10:00 · ca. 3 t</div><div class="r">«Har sikringsutstyr og tar med alt selv. Utsettes ved sterk vind.»</div>
+    <sc-if value="{{ofWait}}" hint-placeholder-val="{{ true }}"><div class="a"><button class="xbtn sm ghost" onClick="{{openDecl}}">Avslå</button><button class="xbtn sm" onClick="{{openAcc}}">Godta</button></div></sc-if>
+    <sc-if value="{{ofAcc}}" hint-placeholder-val="{{ false }}"><div class="a1"><a class="xbtn sm soft block" href="Ny-Avtale.dc.html">Se avtalen</a></div></sc-if></div>
+  <div class="xm in last"><span class="xav" style="background-image: url(@a:jonas)"></span><div class="bb">Der kom tilbudet. Si fra om noe er uklart!</div></div><span class="xm-t in">09:27</span>
+  <sc-if value="{{addrShared}}" hint-placeholder-val="{{ false }}"><span class="xch-sys">Du delte adressen: {{addr}}</span></sc-if>
+  <sc-for list="{{mine}}" as="m" hint-placeholder-count="0"><div class="xm out"><div class="bb"><sc-if value="{{m.hasQ}}" hint-placeholder-val="{{ false }}"><span class="q">{{m.q}}</span></sc-if><span>{{m.t}}</span></div></div><span class="xm-t out">{{m.st}}</span></sc-for>
+  <sc-if value="{{typing}}" hint-placeholder-val="{{ false }}"><div class="xch-typ" aria-label="Jonas skriver"><i></i><i></i><i></i></div></sc-if>
+  <sc-for list="{{reply}}" as="m" hint-placeholder-count="0"><div class="xm in last"><span class="xav" style="background-image: url(@a:jonas)"></span><div class="bb">{{m}}</div></div><span class="xm-t in">nå</span></sc-for>
+</div>
+<sc-if value="{{showQr}}" hint-placeholder-val="{{ true }}"><div class="xch-qr" aria-label="Hurtigsvar"><sc-for list="{{qr}}" as="q" hint-placeholder-count="3"><button class="xchip" onClick="{{q.use}}">{{q.t}}</button></sc-for></div></sc-if>
+<div class="xch-in"><button class="xib flat" onClick="{{openAtt}}" aria-label="Legg til"><i class="i i-plus"></i></button><div class="f"><sc-if value="{{hasRp}}" hint-placeholder-val="{{ false }}"><span class="rp"><span>Svarer på: {{rpT}}</span><button onClick="{{clrRp}}" aria-label="Avbryt svar"><i class="i i-x"></i></button></span></sc-if><textarea enterkeyhint="send" id="chi" rows="1" onChange="{{onTxt}}" onKeyDown="{{onKey}}" placeholder="Skriv en melding …" aria-label="Melding">{{txt}}</textarea></div><button class="{{sndC}}" onClick="{{send}}" aria-label="{{sndL}}"><i class="{{sndI}}"></i></button></div>
+<sc-if value="{{sAtt}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="Legg til"><div class="gr"></div><div class="hd"><h2>Legg til</h2></div>
+    <div class="ch-att"><button onClick="{{attImg}}"><span class="c"><i class="i i-image"></i></span>Bilde</button><button onClick="{{openTime}}"><span class="c"><i class="i i-cal"></i></span>Foreslå tid</button><button onClick="{{openAddr}}" disabled="{{addrDis}}"><span class="c"><i class="i i-mappin"></i></span>Del adresse</button><button onClick="{{attJob}}"><span class="c"><i class="i i-clip"></i></span>Del oppdrag</button></div>
+    <sc-if value="{{addrDis}}" hint-placeholder-val="{{ true }}"><p class="xsm" style="margin: 12px 0 0">Adressen kan deles når et tilbud er godtatt.</p></sc-if></div></sc-if>
+<sc-if value="{{sAddr}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="Del adressen"><div class="gr"></div><div class="hd"><h2>Del adressen</h2><button class="xib flat" onClick="{{close}}" aria-label="Lukk"><i class="i i-x"></i></button></div>
+    <p class="xsm" style="margin: 0 0 12px">Bare Jonas ser den. Du kan trekke den tilbake.</p>
+    <label class="xlab" for="ch-a">Adresse</label><input aria-label="Adresse" id="ch-a" class="xin" value="{{addrIn}}" onChange="{{onAddr}}" placeholder="F.eks. Storgata 12">
+    <label class="xlab" for="ch-b" style="margin-top: 12px">Beskjed (valgfritt)</label><input aria-label="Beskjed (valgfritt)" id="ch-b" class="xin" placeholder="F.eks. Ring på hos Haugen">
+    <button class="xbtn block" onClick="{{shareAddr}}" disabled="{{addrBad}}" style="margin-top: 16px">Del adressen</button></div></sc-if>
+<sc-if value="{{sTime}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="Foreslå tid"><div class="gr"></div><div class="hd"><h2>Foreslå tid</h2><button class="xib flat" onClick="{{close}}" aria-label="Lukk"><i class="i i-x"></i></button></div>
+    <div style="display: flex; gap: 8px; flex-wrap: wrap"><sc-for list="{{times}}" as="t" hint-placeholder-count="4"><button class="{{t.cls}}" onClick="{{t.pick}}" aria-pressed="{{t.sel}}">{{t.t}}</button></sc-for></div>
+    <button class="xbtn block" onClick="{{sendTime}}" style="margin-top: 16px">Send forslag</button></div></sc-if>
+<sc-if value="{{sMsg}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="Meldingsvalg"><div class="gr"></div>
+    <div class="ch-mm"><span class="bb">{{msgT}}</span><div class="ch-rx" aria-label="Reager"><button onClick="{{react}}" aria-label="Tommel opp">👍</button><button onClick="{{react}}" aria-label="Hjerte">❤️</button><button onClick="{{react}}" aria-label="Ler">😄</button><button onClick="{{react}}" aria-label="Takk">🙏</button></div></div>
+    <button class="xopt" onClick="{{doReply}}"><span class="ic"><i class="i i-reply"></i></span><span><b>Svar</b></span></button>
+    <button class="xopt" onClick="{{copy}}"><span class="ic"><i class="i i-copy"></i></span><span><b>Kopier</b></span></button>
+    <button class="xopt" onClick="{{saveQr}}"><span class="ic"><i class="i i-bookmark"></i></span><span><b>Lagre som hurtigsvar</b></span></button>
+    <a class="xopt dng" href="Ny-Rapporter.dc.html"><span class="ic" style="background: var(--danger-t); color: var(--danger)"><i class="i i-flag"></i></span><span><b>Rapporter meldingen</b></span></a></div></sc-if>
+<sc-if value="{{sMore}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="Valg for samtalen"><div class="gr"></div>
+    <a class="xopt" href="Ny-Profil.dc.html"><span class="ic"><i class="i i-user"></i></span><span><b>Se profilen til Jonas</b></span></a>
+    <button class="xopt" onClick="{{pdf}}"><span class="ic"><i class="i i-download"></i></span><span><b>Last ned samtalen som PDF</b></span></button>
+    <a class="xopt" href="Ny-Rapporter.dc.html"><span class="ic"><i class="i i-flag"></i></span><span><b>Rapporter</b></span></a>
+    <button class="xopt dng" onClick="{{openBlock}}"><span class="ic" style="background: var(--danger-t); color: var(--danger)"><i class="i i-ban"></i></span><span><b>Blokker Jonas</b></span></button></div></sc-if>
+<sc-if value="{{sBlock}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="Blokkere"><div class="gr"></div><div class="hd"><h2>Blokkere Jonas?</h2></div><p class="xsm" style="margin: 0 0 16px; font-size: 15px">Dere kan ikke sende meldinger til hverandre. Jonas får ikke beskjed.</p>
+    <div style="display: flex; gap: 8px"><button class="xbtn ghost" onClick="{{close}}" style="flex: 1">Avbryt</button><a class="xbtn danger" href="Ny-Meldinger.dc.html" style="flex: 1">Blokker</a></div></div></sc-if>
+<sc-if value="{{sAcc}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="Godta tilbudet"><div class="gr"></div><div class="hd"><h2>Godta tilbudet?</h2><button class="xib flat" onClick="{{close}}" aria-label="Lukk"><i class="i i-x"></i></button></div>
+    <p class="xsm" style="margin: 0">ca. 1 200 kr · man 28. des kl. 10:00. Dette lagres i avtalen. De andre får beskjed.</p>
+    <button class="xchk" onClick="{{tChk}}" role="checkbox" aria-checked="{{chkA}}"><span class="{{chkC}}"><i class="i i-check"></i></span><span>Jeg forstår at pris og betaling avtales direkte med Jonas.</span></button>
+    <button class="xbtn block" onClick="{{accept}}" disabled="{{accDis}}" style="margin-top: 16px">Godta</button></div></sc-if>
+<sc-if value="{{sDecl}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="Avslå"><div class="gr"></div><div class="hd"><h2>Avslå tilbudet?</h2></div><p class="xsm" style="margin: 0 0 16px">Jonas får beskjed. Dere kan fortsatt skrive sammen.</p>
+    <div style="display: flex; gap: 8px"><button class="xbtn ghost" onClick="{{close}}" style="flex: 1">Avbryt</button><button class="xbtn danger" onClick="{{decline}}" style="flex: 1">Avslå</button></div></div></sc-if>
+<!--@VIEWER-->
+<sc-if value="{{toast}}" hint-placeholder-val="{{ false }}"><div class="xtoast" role="status" style="bottom: 132px"><i class="i i-check"></i><span>{{toastT}}</span></div></sc-if>
+</div>
+<script>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { txt: '', mine: [], reply: [], typing: false, sheet: null, of: 'wait', chk: false, addr: '', addrIn: '', play: false, pos: 0, speed: 1, time: 'i morgen 08', rp: '', msg: '', view: -1, zoom: false, toast: '' }; const INIT = {}; Object.assign(this.state, INIT); }
+  componentWillUnmount() { clearTimeout(this._t); clearTimeout(this._r); clearInterval(this._p); }
+  show(t) { clearTimeout(this._t); this.setState({ toast: t }); this._t = setTimeout(() => this.setState({ toast: '' }), 2600); }
+  scr() { setTimeout(() => { const b = document.getElementById('chb'); if (b) b.scrollTop = b.scrollHeight; }, 30); }
+  componentDidMount() { this.scr(); }
+  renderVals() {
+    const S = this.state;
+/*@VIEWERFN*/
+    const push = (t) => { const m = S.mine.concat([{ t, q: S.rp, st: 'Sendt' }]); this.setState({ mine: m, txt: '', rp: '', typing: true }); this.scr(); clearTimeout(this._r); this._r = setTimeout(() => { this.setState({ typing: false, reply: S.reply.concat(['Notert! Jeg tar med stige og sikringsline.']), mine: m.map((x) => Object.assign({}, x, { st: 'Lest' })) }); this.scr(); }, 1600); };
+    const H = [6, 12, 9, 16, 11, 18, 8, 14, 20, 10, 15, 7, 13, 17, 9, 12, 6, 10, 8, 5];
+    const tot = 24, cur = Math.round(S.pos);
+    const msgOpen = (t) => () => this.setState({ sheet: 'msg', msg: t });
+    return Object.assign(mkViewer(this, S, ['@p:trapp'], 'Bilde fra Mari', 'Fjerne snø fra taket · i går 18:15'), {
+      status: S.typing ? 'skriver …' : 'Aktiv nå', ctxS: S.of === 'acc' ? 'Avtalt · man 28. des kl. 10' : S.of === 'dec' ? 'Tilbudet er avslått' : 'Nytt tilbud · ca. 1 200 kr', ctxBtn: S.of === 'acc' ? 'Avtale' : 'Se tilbud',
+      goOffer: (e) => { if (e && e.preventDefault) e.preventDefault(); window.location.href = S.of === 'acc' ? 'Ny-Avtale.dc.html' : 'Ny-TilbudDetaljer.dc.html'; },
+      m1: msgOpen('Hei Mari! Jeg så at du trenger hjelp med snø på taket.'), m2: msgOpen('Hei Jonas! Ca. 80 kvadrat, saltak.'), m3: msgOpen('Har du et bilde? Da ser jeg hvor mye snø det er.'), m4: msgOpen('Takk! Det tar et par timer.'),
+      openImg: () => openView(this, 0),
+      wave: H.map((h, i) => ({ h: 'height: ' + h + 'px', c: i / H.length < S.pos / tot ? 'p' : '' })), vt: '0:' + String(S.play || S.pos ? cur : tot).padStart(2, '0'), playI: S.play ? 'i i-pause' : 'i i-play', playL: S.play ? 'Pause' : 'Spill av talemelding',
+      tPlay: () => { if (S.play) { clearInterval(this._p); this.setState({ play: false }); return; } this.setState({ play: true, pos: S.pos >= tot ? 0 : S.pos }); this._p = setInterval(() => { const n = this.state.pos + 0.25 * this.state.speed; if (n >= tot) { clearInterval(this._p); this.setState({ play: false, pos: 0 }); } else this.setState({ pos: n }); }, 250); },
+      speed: S.speed + '×', tSpeed: () => this.setState({ speed: S.speed === 1 ? 1.5 : S.speed === 1.5 ? 2 : 1 }),
+      ofC: S.of === 'acc' ? 'xpill green' : S.of === 'dec' ? 'xpill sand' : 'xpill lime', ofT: S.of === 'acc' ? 'Godtatt' : S.of === 'dec' ? 'Avslått' : 'Venter på deg', ofWait: S.of === 'wait', ofAcc: S.of === 'acc',
+      mine: S.mine.map((m) => ({ t: m.t, q: m.q, hasQ: !!m.q, st: m.st })), reply: S.reply, typing: S.typing, addrShared: !!S.addr, addr: S.addr,
+      showQr: !S.txt, qr: ['Passer fint!', 'Kan du litt tidligere?', 'Takk!'].map((t) => ({ t, use: () => push(t) })),
+      txt: S.txt, onTxt: (e) => this.setState({ txt: e.target.value }), onKey: (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); if (S.txt.trim()) push(S.txt.trim()); } },
+      sndC: 'snd' + (S.txt.trim() ? '' : ' mic'), sndI: S.txt.trim() ? 'i i-send' : 'i i-mic', sndL: S.txt.trim() ? 'Send' : 'Ta opp talemelding', send: () => { if (S.txt.trim()) push(S.txt.trim()); else this.show('Hold inne for å ta opp'); },
+      hasRp: !!S.rp, rpT: S.rp, clrRp: () => this.setState({ rp: '' }),
+      sAtt: S.sheet === 'att', openAtt: () => this.setState({ sheet: 'att' }), addrDis: S.of !== 'acc', attImg: () => { this.setState({ sheet: null }); this.show('Velg bilde fra telefonen'); }, attJob: () => { this.setState({ sheet: null }); push('Kanskje dette passer for deg? Bære inn ved til boden'); },
+      sAddr: S.sheet === 'addr', openAddr: () => this.setState({ sheet: 'addr' }), addrIn: S.addrIn, onAddr: (e) => this.setState({ addrIn: e.target.value }), addrBad: S.addrIn.trim().length < 4, shareAddr: () => { this.setState({ addr: S.addrIn.trim(), sheet: null }); this.show('Adressen er delt'); this.scr(); },
+      sTime: S.sheet === 'time', openTime: () => this.setState({ sheet: 'time' }), times: ['I kveld kl. 18', 'I morgen kl. 08', 'Man 28. des kl. 10', 'Tir 29. des kl. 12'].map((t) => ({ t, cls: 'xchip' + (S.time === t ? ' on' : ''), sel: S.time === t ? 'true' : 'false', pick: () => this.setState({ time: t }) })), sendTime: () => { this.setState({ sheet: null }); push('Foreslår: ' + S.time + '. Passer det?'); },
+      sMsg: S.sheet === 'msg', msgT: S.msg, react: () => { this.setState({ sheet: null }); this.show('Reaksjon sendt'); }, doReply: () => { this.setState({ sheet: null, rp: S.msg.slice(0, 40) + (S.msg.length > 40 ? '…' : '') }); setTimeout(() => { const i = document.getElementById('chi'); if (i) i.focus(); }, 50); },
+      copy: () => { this.setState({ sheet: null }); this.show('Kopiert'); }, saveQr: () => { this.setState({ sheet: null }); this.show('Lagret som hurtigsvar'); },
+      sMore: S.sheet === 'more', openMore: () => this.setState({ sheet: 'more' }), pdf: () => { this.setState({ sheet: null }); this.show('Lastet ned som PDF'); }, sBlock: S.sheet === 'block', openBlock: () => this.setState({ sheet: 'block' }),
+      sAcc: S.sheet === 'acc', openAcc: () => this.setState({ sheet: 'acc', chk: false }), tChk: () => this.setState({ chk: !S.chk }), chkA: S.chk ? 'true' : 'false', chkC: 'b' + (S.chk ? ' on' : ''), accDis: !S.chk, accept: () => { this.setState({ of: 'acc', sheet: null }); this.show('Avtalt · man 28. des kl. 10'); },
+      sDecl: S.sheet === 'decl', openDecl: () => this.setState({ sheet: 'decl' }), decline: () => { this.setState({ of: 'dec', sheet: null }); this.show('Du avslo tilbudet'); },
+      close: () => this.setState({ sheet: null }), toast: !!S.toast, toastT: S.toast
+    });
+  }
+}
+</script>

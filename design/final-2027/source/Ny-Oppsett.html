@@ -1,0 +1,98 @@
+<!-- title:Oppsett | w:390 h:844 -->
+<style>
+.op-me{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:20px;background:var(--warm);margin-top:16px}
+.op-me .xav{width:44px;height:44px;font-size:14px;background:var(--lime-t);background-size:cover;background-position:center}
+.op-me b{display:block;font:600 15.5px/1.2 var(--fb)}
+.op-me small{display:flex;align-items:center;gap:5px;margin-top:3px;font:500 12.5px/1.2 var(--fb);color:var(--ok)}
+.op-me small .i{width:13px;height:13px}
+.op-t{display:flex;gap:12px;padding:14px;border-radius:20px;box-shadow:inset 0 0 0 1px #DCDDE3;margin-top:10px}
+.op-t .ic{width:40px;height:40px;border-radius:12px;background:var(--lime-t);display:grid;place-items:center;flex:none}
+.op-t .ic .i{width:20px;height:20px}
+.op-t b{display:block;font:600 15px/1.25 var(--fb)}
+.op-t small{display:block;font:400 13.5px/1.4 var(--fb);color:var(--ink2);margin-top:3px}
+.op-t a{display:inline-block;margin-top:6px;font:600 13.5px/1 var(--fb);text-decoration:underline;text-underline-offset:3px;padding:4px 0}
+.op-ar{display:flex;flex-direction:column;margin-top:10px;max-height:300px;overflow-y:auto}
+.op-av{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:8px}
+.op-av button.a{width:112px;height:112px;border-radius:50%;border:0;background:var(--warm);box-shadow:inset 0 0 0 2px var(--sand);display:grid;place-items:center;cursor:pointer;background-size:cover;background-position:center;font:700 32px/1 var(--fd);color:var(--ink)}
+.op-done{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 28px;gap:10px}
+.op-done .c{width:84px;height:84px;border-radius:26px;display:grid;place-items:center;margin-bottom:8px}
+.op-done .c .i{width:38px;height:38px}
+.op-done h1{margin:0;font:700 27px/1.15 var(--fd);letter-spacing:-.02em}
+.op-done p{margin:0;font:400 15.5px/1.45 var(--fb);color:var(--ink2)}
+.op-df{padding:12px 16px 34px;display:flex;flex-direction:column;gap:8px}
+</style>
+<div class="xp">
+<!--@SB-->
+<div class="wz">
+ <sc-if value="{{inWz}}" hint-placeholder-val="{{ true }}">
+  <div class="wz-hd"><button class="xib flat" onClick="{{back}}" aria-label="Tilbake"><i class="i i-left"></i></button><div class="c"><b>Kom i gang</b><small>Steg {{step}} av 5</small></div><span style="width: 48px"></span></div>
+  <div class="wz-pg" style="grid-template-columns: repeat(5, 1fr)" aria-hidden="true"><sc-for list="{{segs}}" as="g" hint-placeholder-count="5"><i class="{{g}}"></i></sc-for></div>
+  <div class="wz-b" id="opb">
+   <sc-if value="{{s1}}" hint-placeholder-val="{{ true }}"><h1>Før vi starter</h1><p class="sub">Det viktigste, kort fortalt. Du godtar med knappen under.</p>
+    <div class="op-me"><span class="xav">MH</span><span><b>Mari Haugen</b><small><i class="i i-verified"></i>Bekreftet med Vipps · 18+</small></span></div>
+    <div class="op-t"><span class="ic"><i class="i i-file"></i></span><span><b>Dere avtaler pris og betaling selv</b><small>MinNabo kobler naboer. Vi håndterer ikke betaling. Oppføringer som bryter reglene kan fjernes.</small><a href="Ny-Vilkar.dc.html">Les hele vilkårene</a></span></div>
+    <div class="op-t"><span class="ic"><i class="i i-lock"></i></span><span><b>Adressen din vises aldri</b><small>Andre ser navn, bilde og omtrentlig område. Du kan laste ned eller slette dataene dine når som helst.</small><a href="Ny-Personvern.dc.html">Les hele personvernerklæringen</a></span></div>
+    <p class="xsm" style="margin: 14px 0 0">Lagres med tidspunkt. Endre når som helst i Personvern.</p></sc-if>
+   <sc-if value="{{s2}}" hint-placeholder-val="{{ false }}"><h1>Hva vil du bruke MinNabo til?</h1><p class="sub">Velg ett. Du kan gjøre begge deler senere.</p>
+    <div class="wz-sec" role="radiogroup"><sc-for list="{{goals}}" as="o" hint-placeholder-count="3"><button class="{{o.cls}}" onClick="{{o.pick}}" role="radio" aria-checked="{{o.sel}}"><span class="ic"><i class="{{o.ic}}"></i></span><span><b>{{o.t}}</b><small>{{o.d}}</small></span><span class="rd"></span></button></sc-for></div></sc-if>
+   <sc-if value="{{s3}}" hint-placeholder-val="{{ false }}"><h1>Hvor bor du?</h1><p class="sub">Vi finner området for deg – aldri adressen.</p>
+    <div class="wz-sec"><button class="lu-opt" onClick="{{locate}}"><span class="ic"><i class="i i-locate"></i></span><span><b>{{locT}}</b><small>Posisjonen lagres ikke</small></span></button>
+      <input autocomplete="address-level2" class="xin" value="{{q}}" onChange="{{onQ}}" placeholder="Skriv navnet på kommunen" aria-label="Kommune" style="margin-top: 4px">
+      <div class="op-ar" role="radiogroup"><sc-for list="{{kom}}" as="k" hint-placeholder-count="6"><button class="{{k.cls}}" onClick="{{k.pick}}" role="radio" aria-checked="{{k.sel}}"><span><b>{{k.t}}</b><small>{{k.s}}</small></span><span class="rd"></span></button></sc-for></div>
+      <sc-if value="{{noK}}" hint-placeholder-val="{{ false }}"><p class="xsm" style="margin: 10px 0 0">Fant ingen «{{q}}». Prøv et annet navn.</p></sc-if>
+      <sc-if value="{{soon}}" hint-placeholder-val="{{ false }}"><div class="xnote" style="margin: 12px 0 0"><i class="i i-info"></i><span>MinNabo er ikke i {{kN}} ennå. Vi sier fra når vi kommer dit.</span></div></sc-if></div></sc-if>
+   <sc-if value="{{s4}}" hint-placeholder-val="{{ false }}"><h1>{{intH}}</h1><p class="sub">Velg det som passer. Valgfritt.</p>
+    <div class="wz-sec"><div class="wz-chips"><sc-for list="{{ints}}" as="o" hint-placeholder-count="10"><button class="{{o.cls}}" onClick="{{o.pick}}" aria-pressed="{{o.sel}}"><sc-if value="{{o.on}}" hint-placeholder-val="{{ false }}"><i class="i i-check" style="width: 14px; height: 14px"></i></sc-if><span>{{o.t}}</span></button></sc-for></div></div></sc-if>
+   <sc-if value="{{s5}}" hint-placeholder-val="{{ false }}"><h1>Slik ser naboene deg</h1><p class="sub">Et bilde gir mer tillit. Valgfritt.</p>
+    <div class="op-av"><button class="a" style="{{avBg}}" onClick="{{tPh}}" aria-label="{{phL}}">{{avIn}}</button><button class="xbtn sm soft" onClick="{{tPh}}"><i class="{{phI}}"></i><span>{{phL}}</span></button></div>
+    <div class="wz-sec"><span class="xlab">Visningsnavn</span><div role="radiogroup"><sc-for list="{{dn}}" as="o" hint-placeholder-count="3"><button class="{{o.cls}}" onClick="{{o.pick}}" role="radio" aria-checked="{{o.sel}}"><span><b>{{o.t}}</b><small>{{o.d}}</small></span><span class="rd"></span></button></sc-for></div><p class="xsm" style="margin: 6px 0 0">Fødselsdatoen din vises ikke for andre.</p></div></sc-if>
+   <sc-if value="{{e}}" hint-placeholder-val="{{ false }}"><p class="xerr"><i class="i i-alert"></i><span>{{e}}</span></p></sc-if>
+  </div>
+  <div class="wz-f"><sc-if value="{{canSkip}}" hint-placeholder-val="{{ false }}"><button class="xbtn ghost bk" onClick="{{skip}}">Hopp over</button></sc-if><button class="xbtn" onClick="{{next}}">{{nxL}}</button></div>
+ </sc-if>
+ <sc-if value="{{sNotif}}" hint-placeholder-val="{{ false }}"><div class="op-done"><span class="c" style="background: var(--warm)"><i class="i i-bell"></i></span><h1>Vil du få varsler?</h1><p>Vi sier fra når noen svarer, sender tilbud eller når en avtale nærmer seg. Ingen reklame.</p></div><div class="op-df"><button class="xbtn block" onClick="{{allowN}}">Slå på varsler</button><button class="xbtn ghost block" onClick="{{noN}}">Ikke nå</button></div></sc-if>
+ <sc-if value="{{sDone}}" hint-placeholder-val="{{ false }}"><div class="op-done"><span class="c" style="background: var(--lime)"><i class="i i-check"></i></span><h1>Velkommen, Mari!</h1><p>{{doneP}}</p></div><div class="op-df"><a class="xbtn block" href="{{doneHref}}">{{doneB}}</a><a class="xbtn ghost block" href="Ny-Hjem.dc.html">Se hva som skjer i nærheten</a></div></sc-if>
+</div>
+<sc-if value="{{toast}}" hint-placeholder-val="{{ false }}"><div class="xtoast" role="status" style="{{toastSt}}"><i class="i i-check"></i><span>{{toastT}}</span></div></sc-if>
+</div>
+<script>
+const KOM = [['Lillehammer', 'Innlandet', true], ['Gausdal', 'Innlandet', true], ['Øyer', 'Innlandet', true], ['Ringsaker', 'Innlandet', true], ['Nordre Land', 'Innlandet', false], ['Gjøvik', 'Innlandet', false], ['Hamar', 'Innlandet', false], ['Elverum', 'Innlandet', false], ['Kongsvinger', 'Innlandet', false], ['Ringebu', 'Innlandet', false], ['Sør-Fron', 'Innlandet', false], ['Vestre Toten', 'Innlandet', false], ['Østre Toten', 'Innlandet', false]];
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { step: 1, goal: '', kom: '', q: '', loc: 'idle', ints: [], ph: false, dn: 'Mari H.', tried: false, phase: 'wz', toast: '' }; const INIT = {}; Object.assign(this.state, INIT); }
+  componentWillUnmount() { clearTimeout(this._t); clearTimeout(this._l); }
+  show(t) { clearTimeout(this._t); this.setState({ toast: t }); this._t = setTimeout(() => this.setState({ toast: '' }), 2400); }
+  top() { setTimeout(() => { const b = document.getElementById('opb'); if (b) b.scrollTop = 0; }, 20); }
+  renderVals() {
+    const S = this.state;
+    const tog = (a, v) => a.indexOf(v) >= 0 ? a.filter((x) => x !== v) : a.concat([v]);
+    const k = KOM.find((x) => x[0] === S.kom);
+    const err = S.step === 2 && !S.goal ? 'Velg ett av dem.' : S.step === 3 && !S.kom ? 'Velg kommunen din.' : '';
+    const q = S.q.trim().toLowerCase();
+    const kl = KOM.filter((x) => !q || x[0].toLowerCase().indexOf(q) >= 0);
+    const go = (n) => { this.setState({ step: n, tried: false }); this.top(); };
+    const IH = { help: 'Hva trenger du ofte hjelp med?', earn: 'Hva kan du hjelpe med?', both: 'Hva interesserer deg?' }[S.goal] || 'Hva interesserer deg?';
+    return {
+      inWz: S.phase === 'wz', sNotif: S.phase === 'notif', sDone: S.phase === 'done', step: String(S.step), segs: [1, 2, 3, 4, 5].map((n) => n <= S.step ? 'on' : ''),
+      s1: S.step === 1, s2: S.step === 2, s3: S.step === 3, s4: S.step === 4, s5: S.step === 5,
+      back: () => { if (S.step === 1) window.location.href = 'Ny-Main.dc.html'; else go(S.step - 1); },
+      goals: [['help', 'Få hjelp', 'Legg ut oppdrag og få tilbud.', 'i i-hand'], ['earn', 'Tjene litt', 'Finn småjobber i nærheten.', 'i i-sparkle'], ['both', 'Begge deler', 'Få hjelp og hjelp andre.', 'i i-users']].map((o) => ({ t: o[1], d: o[2], ic: o[3], cls: 'lu-opt' + (S.goal === o[0] ? ' on' : ''), sel: S.goal === o[0] ? 'true' : 'false', pick: () => this.setState({ goal: o[0], tried: false }) })),
+      locT: S.loc === 'busy' ? 'Finner deg …' : S.loc === 'ok' ? 'Fant deg: Nordre Ål, Lillehammer' : 'Bruk posisjonen min',
+      locate: () => { this.setState({ loc: 'busy' }); this._l = setTimeout(() => this.setState({ loc: 'ok', kom: 'Lillehammer', q: '', tried: false }), 900); },
+      q: S.q, onQ: (e) => this.setState({ q: e.target.value }),
+      kom: kl.map((x) => ({ t: x[0], s: x[2] ? x[1] : x[1] + ' · kommer snart', cls: 'xopt' + (S.kom === x[0] ? ' on' : ''), sel: S.kom === x[0] ? 'true' : 'false', pick: () => this.setState({ kom: x[0], tried: false }) })), noK: !!q && !kl.length,
+      soon: !!k && !k[2], kN: k ? k[0] : '',
+      intH: IH, ints: ['Snømåking', 'Ved', 'Flytting', 'Montering', 'Handling', 'Datahjelp', 'Dyrepass', 'Barnevakt', 'Leksehjelp', 'Hage', 'Rengjøring', 'Transport'].map((t) => ({ t, on: S.ints.indexOf(t) >= 0, cls: 'xchip' + (S.ints.indexOf(t) >= 0 ? ' on' : ''), sel: S.ints.indexOf(t) >= 0 ? 'true' : 'false', pick: () => this.setState({ ints: tog(S.ints, t) }) })),
+      avBg: S.ph ? 'background-image: url(@p:kari); box-shadow: none' : '', avIn: S.ph ? '' : 'MH', phL: S.ph ? 'Fjern bildet' : 'Legg til profilbilde', phI: S.ph ? 'i i-trash' : 'i i-camera',
+      tPh: () => { this.setState({ ph: !S.ph }); this.show(S.ph ? 'Profilbildet er fjernet' : 'Profilbilde lagt til'); },
+      dn: [['Mari Haugen', 'Fullt navn'], ['Mari H.', 'Fornavn og forbokstav · vanligst'], ['Mari', 'Bare fornavn']].map((o) => ({ t: o[0], d: o[1], cls: 'xopt' + (S.dn === o[0] ? ' on' : ''), sel: S.dn === o[0] ? 'true' : 'false', pick: () => this.setState({ dn: o[0] }) })),
+      e: S.tried ? err : '', canSkip: S.step === 4 || S.step === 5, skip: () => S.step === 5 ? this.setState({ phase: 'notif' }) : go(5),
+      nxL: S.step === 1 ? 'Godta og fortsett' : S.step === 5 ? 'Ferdig' : 'Neste',
+      next: () => { if (err) { this.setState({ tried: true }); return; } if (S.step < 5) go(S.step + 1); else this.setState({ phase: 'notif' }); },
+      allowN: () => { this.setState({ phase: 'done' }); this.show('Varsler er slått på'); }, noN: () => this.setState({ phase: 'done' }),
+      doneP: k && !k[2] ? 'MinNabo kommer snart til ' + k[0] + '. Imens kan du se hva som skjer i Lillehammer.' : S.goal === 'earn' ? 'Finn småjobber i nærheten, eller fortell hva du kan hjelpe med.' : 'Legg ut det du trenger, så sender naboene tilbud.',
+      doneB: S.goal === 'earn' ? 'Tilby hjelp' : 'Legg ut et oppdrag', doneHref: S.goal === 'earn' ? 'Ny-LeggUtTilbyr.dc.html' : 'Ny-LeggUt.dc.html',
+      toast: !!S.toast, toastT: S.toast, toastSt: S.phase === 'wz' ? 'bottom: 120px' : 'bottom: 200px'
+    };
+  }
+}
+</script>

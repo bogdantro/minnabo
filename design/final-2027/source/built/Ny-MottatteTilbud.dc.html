@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>MinNabo – Mottatte tilbud</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mnx-icons.css">
+<link rel="stylesheet" href="mnx.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&amp;family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E9E7E2}
+.mt-job{display:flex;align-items:center;gap:12px;margin:4px 20px 0;padding:12px;border-radius:20px;box-shadow:inset 0 0 0 1px #DCDDE3;width:calc(100% - 40px);border:0;background:#fff;cursor:pointer;text-align:left}
+.mt-job .ph{width:52px;height:52px;border-radius:12px;background-size:cover;background-position:center;flex:none}
+.mt-job .tx{flex:1;min-width:0}
+.mt-job b{display:block;font:600 15.5px/1.25 var(--fb)}
+.mt-job small{display:block;margin-top:3px;font:400 13px/1.3 var(--fb);color:var(--mute)}
+.mt-job > .i{width:18px;height:18px;color:var(--mute)}
+.mt-bar{display:flex;align-items:center;justify-content:space-between;padding:18px 20px 6px}
+.mt-bar b{font:700 17px/1.2 var(--fb)}
+.mt-bar small{display:block;margin-top:2px;font:400 13px/1.2 var(--fb);color:var(--mute)}
+.mt-of{position:relative;display:flex;gap:12px;align-items:flex-start;margin:10px 20px 0;padding:16px;border-radius:20px;box-shadow:inset 0 0 0 1px #E3E3E7;background:#fff}
+.mt-of.sel{box-shadow:inset 0 0 0 2px var(--ink)}
+.mt-of .xav{width:48px;height:48px;background-size:cover;background-position:center}
+.mt-of .tx{flex:1;min-width:0}
+.mt-of .r1{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.mt-of .r1 b{font:600 16px/1.2 var(--fb)}
+.mt-of .r1 .p{font:700 16px/1.2 var(--fb);white-space:nowrap}
+.mt-of .m{display:block;margin-top:4px;font:400 13px/1.3 var(--fb);color:var(--mute)}
+.mt-of p{margin:8px 0 0;font:400 14.5px/1.45 var(--fb);color:var(--ink2)}
+.mt-of .tg{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.mt-of .ck{flex:none;width:26px;height:26px;border-radius:8px;box-shadow:inset 0 0 0 2px #8E93A2;display:grid;place-items:center;color:transparent;margin-top:12px}
+.mt-of .ck.on{background:var(--ink);box-shadow:none;color:#fff}
+.mt-of .ck .i{width:14px;height:14px}
+.mt-of .new{position:absolute;top:-8px;left:16px}
+.mt-old{display:flex;align-items:center;gap:12px;padding:12px 20px}
+.mt-old .xav{width:40px;height:40px;font-size:13px}
+.mt-old b{display:block;font:500 15px/1.25 var(--fb)}
+.mt-old small{display:block;margin-top:2px;font:400 13px/1.2 var(--fb);color:var(--mute)}
+.mt-cmp{position:absolute;left:0;right:0;bottom:0;z-index:32;display:flex;align-items:center;gap:12px;padding:12px 20px 30px;background:#fff;box-shadow:0 -1px 0 var(--line)}
+.mt-cmp span{flex:1;font:500 14px/1.3 var(--fb)}
+.xp.cmp .xtab{display:none}
+</style>
+</helmet>
+<div class="{{xpC}}">
+<div class="xsb"><span>9:41</span><span class="r"><i style="width:17px;height:11px;-webkit-mask:linear-gradient(90deg,#000 0 22%,transparent 22% 26%,#000 26% 48%,transparent 48% 52%,#000 52% 74%,transparent 74% 78%,#000 78%)"></i><i style="width:15px;height:11px;border-radius:50% 50% 0 0/100% 100% 0 0"></i><i style="width:25px;height:12px;border-radius:3px;box-shadow:inset 0 0 0 1px currentColor;background:linear-gradient(90deg,currentColor 0 78%,transparent 78%)"></i></span></div>
+<div class="xtop"><a class="xib flat" href="Ny-MineOppforinger.dc.html" aria-label="Tilbake"><i class="i i-left"></i></a><h1>Mottatte tilbud</h1><button class="xib flat" onClick="{{openMore}}" aria-label="Flere valg"><i class="i i-more"></i></button></div>
+<div class="xsc">
+  <button class="mt-job" onClick="{{openJobs}}" aria-label="Bytt oppdrag. Nå: {{jobT}}"><span class="ph" style="{{jobBg}}"></span><span class="tx"><b>{{jobT}}</b><small>{{jobS}}</small></span><i class="i i-down"></i></button>
+  <sc-if value="{{hasOffers}}" hint-placeholder-val="{{ true }}">
+  <div class="mt-bar"><span><b>{{cntT}}</b><small>{{hintT}}</small></span><div style="display: flex; gap: 6px"><button class="{{cmpBtnC}}" onClick="{{toggleCmp}}" aria-pressed="{{cmpP}}">{{cmpBtnT}}</button><button class="xib" onClick="{{openSort}}" aria-label="Sorter: {{sortT}}"><i class="i i-sliders"></i></button></div></div>
+  <sc-for list="{{offers}}" as="o" hint-placeholder-count="3"><div class="{{o.cls}}" onClick="{{o.tap}}" role="link" aria-label="{{o.a}}"><sc-if value="{{o.isNew}}" hint-placeholder-val="{{ false }}"><span class="new xpill lime">Nytt</span></sc-if><span class="xav" style="{{o.av}}"></span><span class="tx"><span class="r1"><b>{{o.n}}</b><span class="p">{{o.p}}</span></span><span class="m">★ {{o.r}} · {{o.when}}</span><p>«{{o.msg}}»</p><span class="tg"><sc-for list="{{o.tags}}" as="t" hint-placeholder-count="1"><span class="{{t.c}}">{{t.t}}</span></sc-for></span></span><sc-if value="{{cmp}}" hint-placeholder-val="{{ false }}"><span class="{{o.ckC}}"><i class="i i-check"></i></span></sc-if></div></sc-for>
+  <h2 class="xgh">Avsluttede</h2><sc-for list="{{old}}" as="o" hint-placeholder-count="2"><div class="mt-old"><span class="xav">{{o.ini}}</span><span style="flex: 1"><b>{{o.n}} · {{o.p}}</b><small>{{o.s}}</small></span></div></sc-for>
+  </sc-if>
+  <sc-if value="{{noOffers}}" hint-placeholder-val="{{ false }}"><div class="xempty"><span class="ei"><i class="i i-hourglass"></i></span><b class="xh3">Ingen tilbud ennå</b><span class="xsm">De fleste får tilbud innen et par timer.</span><button class="xbtn sm" onClick="{{openMoreOff}}" style="margin-top: 8px">Få flere tilbud</button></div></sc-if>
+  <div class="xnote"><i class="i i-info"></i><span>Pris og betaling avtales direkte mellom dere. MinNabo håndterer ikke betaling.</span></div>
+</div>
+<nav class="xtab" aria-label="Hovedmeny"><span class="bump" aria-hidden="true"></span><a href="Ny-Hjem.dc.html"><span class="ti"><i class="i i-home"></i></span><span class="tl">Hjem</span></a><a href="Ny-Fellesskap.dc.html"><span class="ti"><i class="i i-users"></i></span><span class="tl">Fellesskap</span></a><a href="Ny-LeggUtValg.dc.html" class="plus" aria-label="Legg ut"><span class="pc"><i class="i i-plus"></i></span></a><a href="Ny-Meldinger.dc.html" aria-label="Meldinger, 3 uleste"><span class="ti"><i class="i i-msg"></i><span class="bd">3</span></span><span class="tl">Meldinger</span></a><a href="Ny-Meg.dc.html" class="on" aria-current="page"><span class="ti"><span class="me">MH</span></span><span class="tl">Meg</span></a></nav>
+<sc-if value="{{cmp}}" hint-placeholder-val="{{ false }}"><div class="mt-cmp"><span>{{cmpT}}</span><button class="xbtn soft sm" onClick="{{toggleCmp}}">Avbryt</button><a class="{{goCmpC}}" href="Ny-Sammenlign.dc.html" aria-disabled="{{goDis}}">Sammenlign</a></div></sc-if>
+<sc-if value="{{sJobs}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="Dine oppdrag"><div class="gr"></div><div class="hd"><h2>Dine oppdrag</h2></div>
+    <sc-for list="{{jobs}}" as="j" hint-placeholder-count="4"><button class="{{j.cls}}" role="radio" aria-checked="{{j.sel}}" onClick="{{j.pick}}"><span><b>{{j.t}}</b><small>{{j.s}}</small></span><span class="rd"></span></button></sc-for></div></sc-if>
+<sc-if value="{{sSort}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="Sorter"><div class="gr"></div><div class="hd"><h2>Sorter tilbudene</h2></div>
+    <sc-for list="{{sorts}}" as="r" hint-placeholder-count="4"><button class="{{r.cls}}" role="radio" aria-checked="{{r.sel}}" onClick="{{r.pick}}"><span><b>{{r.t}}</b><small>{{r.d}}</small></span><span class="rd"></span></button></sc-for></div></sc-if>
+<sc-if value="{{sMore}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="Flere valg"><div class="gr"></div>
+    <a class="xopt" href="Ny-Oppdrag.dc.html"><span class="ic"><i class="i i-clip"></i></span><span><b>Se oppdraget</b></span></a>
+    <button class="xopt" onClick="{{openMoreOff}}"><span class="ic"><i class="i i-zap"></i></span><span><b>Få flere tilbud</b><small>Del oppdraget eller gjør det til hasteoppdrag</small></span></button>
+    <button class="xopt" onClick="{{openHow}}"><span class="ic"><i class="i i-info"></i></span><span><b>Slik fungerer tilbud</b></span></button></div></sc-if>
+<sc-if value="{{sMoreOff}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="Få flere tilbud"><div class="gr"></div><div class="hd"><h2>Få flere tilbud</h2></div>
+    <button class="xopt" onClick="{{urgent}}"><span class="ic"><i class="i i-zap"></i></span><span><b>Gjør det til hasteoppdrag</b><small>Vises øverst resten av dagen</small></span></button>
+    <button class="xopt" onClick="{{shareJ}}"><span class="ic"><i class="i i-share"></i></span><span><b>Del oppdraget</b><small>I en Facebook-gruppe eller med en nabo</small></span></button>
+    <a class="xopt" href="Ny-SeAlle.dc.html"><span class="ic"><i class="i i-users"></i></span><span><b>Spør en nabo direkte</b><small>Se naboer som tilbyr hjelp</small></span></a></div></sc-if>
+<sc-if value="{{sHow}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="Slik fungerer tilbud"><div class="gr"></div><div class="hd"><h2>Slik fungerer tilbud</h2><button class="xib flat" onClick="{{close}}" aria-label="Lukk"><i class="i i-x"></i></button></div>
+    <div class="xopt"><span class="ic"><i class="i i-tag"></i></span><span><b>1. Naboer gir tilbud</b><small>Med pris, tidspunkt og en kort melding.</small></span></div>
+    <div class="xopt"><span class="ic"><i class="i i-checks"></i></span><span><b>2. Du sammenligner og godtar ett</b><small>De andre får beskjed automatisk.</small></span></div>
+    <div class="xopt"><span class="ic"><i class="i i-msg"></i></span><span><b>3. Dere avtaler resten i chatten</b><small>Pris og betaling avtaler dere direkte.</small></span></div></div></sc-if>
+<sc-if value="{{toast}}" hint-placeholder-val="{{ false }}"><div class="xtoast" role="status"><i class="i i-check"></i><span>{{toastT}}</span></div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 390, "height": 844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { job: 'm', sort: 'rec', cmp: false, pick: {}, sheet: null, toast: '' }; const INIT = {}; Object.assign(this.state, INIT); }
+  componentWillUnmount() { clearTimeout(this._t); }
+  show(t) { clearTimeout(this._t); this.setState({ toast: t }); this._t = setTimeout(() => this.setState({ toast: '' }), 3000); }
+  renderVals() {
+    const S = this.state;
+    const JOBS = [['m', 'Måke innkjørsel', 'Nordre Ål · søn 27. des', '/_blob/25ab8d33ff2e9a48ce9ace041e8352b3'], ['v', 'Bære inn ved', 'Nordre Ål · man 28. des', '/_blob/a70df08a22476b6e75b49f254c47624d'], ['j', 'Henge opp julelys', 'Nordre Ål · lagt ut i dag', '/_blob/0bdbbfdb5ea777ed365bd24c8f3b68cd'], ['s', 'Strø gangveien', 'Nordre Ål · lagt ut i dag', '/_blob/1cbea8033eef4d2661021d17750b65a2']];
+    const OF = { m: [{ id: 'jl', n: 'Jonas Lie', av: '/_blob/8ecde11325a9239a937af97b7e69fada', p: 'ca. 450 kr', pn: 450, r: '4,9', rn: 4.9, when: 'søn 27. des, 09:00', t: 2, msg: 'Har snøfreser. Kommer tidlig.', tags: [['xpill lime', 'Anbefalt']], isNew: true },
+      { id: 'tl', n: 'Thea Lund', av: '/_blob/a474b42715ed053c4ef6df3b15310dc4', p: 'ca. 500 kr', pn: 500, r: '4,8', rn: 4.8, when: 'lør 26. des, 14:00', t: 1, msg: 'Måker for hånd, tar med sand.', tags: [], isNew: true },
+      { id: 'sb', n: 'Sander Berg', av: '/_blob/3920dcc0f8ed3d16bd5efbf98e5356db', p: 'ca. 350 kr', pn: 350, r: '4,6', rn: 4.6, when: 'søn 27. des, 07:30', t: 3, msg: 'Ferdig før frokost! Jeg er 16 og har måkt for flere i gata.', tags: [['xpill blue', 'Ungdomskonto'], ['xpill warn', 'Endring forespurt']] }],
+      v: [{ id: 'ns', n: 'Nora Sand', av: '/_blob/c92c333df8596d83bd900090f87d988e', p: 'ca. 300 kr', pn: 300, r: '4,7', rn: 4.7, when: 'man 28. des, 12:00', t: 1, msg: 'Har tralle, så det går fort.', tags: [], isNew: true }], j: [], s: [] };
+    const OLD = [['GN', 'Grete Nilsen', 'ca. 400 kr', 'Avslått 15. des'], ['OB', 'Ola Bakken', 'ca. 500 kr', 'Utløpt 24. des']];
+    const SORTS = [['rec', 'Anbefalt', 'Vurdering, pris og tid sammen'], ['low', 'Lavest pris', ''], ['best', 'Best vurdert', ''], ['early', 'Tidligst', '']];
+    let L = (OF[S.job] || []).slice();
+    if (S.sort === 'low') L.sort((a, b) => a.pn - b.pn); if (S.sort === 'best') L.sort((a, b) => b.rn - a.rn); if (S.sort === 'early') L.sort((a, b) => a.t - b.t);
+    const j = JOBS.find((x) => x[0] === S.job);
+    const nPick = Object.keys(S.pick).filter((k) => S.pick[k]).length;
+    const nNew = L.filter((o) => o.isNew).length;
+    return {
+      xpC: 'xp' + (S.cmp ? ' cmp' : ''), jobT: j[1], jobS: j[2], jobBg: 'background-image: url(' + j[3] + ')', hasOffers: L.length > 0, noOffers: !L.length,
+      cntT: L.length + (L.length === 1 ? ' tilbud' : ' tilbud') + (nNew ? ' · ' + nNew + ' nye' : ''), hintT: S.cmp ? 'Velg to eller tre' : 'Sortert: ' + SORTS.find((x) => x[0] === S.sort)[1].toLowerCase(),
+      cmp: S.cmp, cmpP: S.cmp ? 'true' : 'false', cmpBtnC: 'xbtn sm ' + (S.cmp ? 'soft' : 'ghost'), cmpBtnT: 'Sammenlign', toggleCmp: () => this.setState({ cmp: !S.cmp, pick: {} }),
+      cmpT: nPick ? nPick + ' valgt' + (nPick < 2 ? ' · velg én til' : '') : 'Velg to eller tre tilbud', goCmpC: 'xbtn sm' + (nPick < 2 ? ' dis' : ''), goDis: nPick < 2 ? 'true' : 'false',
+      offers: L.map((o) => ({ n: o.n, p: o.p, r: o.r, when: o.when, msg: o.msg, isNew: !!o.isNew && !S.cmp, av: 'background-image: url(' + o.av + ')', tags: o.tags.map((t) => ({ c: t[0], t: t[1] })), cls: 'mt-of' + (S.cmp && S.pick[o.id] ? ' sel' : ''), ckC: 'ck' + (S.pick[o.id] ? ' on' : ''),
+        a: 'Tilbud fra ' + o.n + ', ' + o.p + ', ' + o.when, tap: () => { if (S.cmp) { if (!S.pick[o.id] && nPick >= 3) { this.show('Du kan sammenligne opptil 3 tilbud'); return; } const p = Object.assign({}, S.pick); p[o.id] = !p[o.id]; this.setState({ pick: p }); } else { window.location.href = 'Ny-TilbudDetaljer.dc.html'; } } })),
+      old: OLD.map((o) => ({ ini: o[0], n: o[1], p: o[2], s: o[3] })),
+      sJobs: S.sheet === 'jobs', openJobs: () => this.setState({ sheet: 'jobs' }), jobs: JOBS.map((x) => ({ t: x[1], s: (OF[x[0]] || []).length ? (OF[x[0]] || []).length + ' tilbud' : 'Ingen tilbud ennå', cls: 'xopt' + (S.job === x[0] ? ' on' : ''), sel: S.job === x[0] ? 'true' : 'false', pick: () => this.setState({ job: x[0], sheet: null, cmp: false, pick: {} }) })),
+      sSort: S.sheet === 'sort', openSort: () => this.setState({ sheet: 'sort' }), sortT: SORTS.find((x) => x[0] === S.sort)[1], sorts: SORTS.map((x) => ({ t: x[1], d: x[2], cls: 'xopt' + (S.sort === x[0] ? ' on' : ''), sel: S.sort === x[0] ? 'true' : 'false', pick: () => this.setState({ sort: x[0], sheet: null }) })),
+      sMore: S.sheet === 'more', openMore: () => this.setState({ sheet: 'more' }), sMoreOff: S.sheet === 'moreoff', openMoreOff: () => this.setState({ sheet: 'moreoff' }), sHow: S.sheet === 'how', openHow: () => this.setState({ sheet: 'how' }), close: () => this.setState({ sheet: null }),
+      urgent: () => { this.setState({ sheet: null }); this.show('Oppdraget vises øverst resten av dagen'); }, shareJ: () => { this.setState({ sheet: null }); this.show('Lenke kopiert'); },
+      toast: !!S.toast, toastT: S.toast
+    };
+  }
+}
+</script>
+</body>
+</html>

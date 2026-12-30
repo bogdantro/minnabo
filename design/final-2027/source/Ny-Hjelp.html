@@ -1,0 +1,68 @@
+<!-- title:Hjelp | w:390 h:844 -->
+<style>
+.hp-s{display:flex;align-items:center;gap:8px;margin:4px 20px 0;height:48px;padding:0 6px 0 14px;border-radius:24px;background:var(--line2)}
+.hp-s .i{width:18px;height:18px;color:var(--mute)}
+.hp-s input{flex:1;min-width:0;border:0;background:none;outline:none;font:400 16px/1 var(--fb);color:var(--ink) !important}
+.hp-t{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 20px}
+.hp-t button{display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:20px;border:0;background:var(--warm);box-shadow:inset 0 0 0 1px var(--sand);text-align:left;cursor:pointer;color:var(--ink) !important}
+.hp-t button.on{box-shadow:inset 0 0 0 2px var(--ink)}
+.hp-t .i{width:22px;height:22px}
+.hp-t b{font:600 14.5px/1.2 var(--fb)}
+.hp-t small{font:400 12.5px/1 var(--fb);color:var(--mute)}
+.hp-q{border-bottom:1px solid var(--line2)}
+.hp-q > button{display:flex;align-items:center;gap:12px;width:100%;padding:14px 20px;border:0;background:none;text-align:left;cursor:pointer;font:600 15px/1.35 var(--fb);color:var(--ink) !important}
+.hp-q > button span{flex:1}
+.hp-q > button .i{width:16px;height:16px;color:var(--mute);transition:transform .2s;flex:none}
+.hp-q.open > button .i{transform:rotate(180deg)}
+.hp-q p{margin:0;padding:0 20px 14px;font:400 14.5px/1.5 var(--fb);color:var(--ink2)}
+.hp-c{display:flex;align-items:center;gap:12px;margin:20px 20px 0;padding:16px;border-radius:20px;background:var(--ink);color:#fff}
+.hp-c b{display:block;font:600 16px/1.2 var(--fb)}.hp-c small{display:block;font:400 13px/1.3 var(--fb);color:rgba(255,255,255,.75);margin-top:2px}
+.hp-c .xbtn{margin-left:auto;background:var(--lime);color:var(--ink) !important}
+</style>
+<div class="xp">
+<!--@SB-->
+<!--@BACK:Ny-Meg.dc.html|Hjelp-->
+<div class="xsc">
+  <label class="hp-s"><i class="i i-search"></i><input enterkeyhint="search" type="search" value="{{q}}" onChange="{{onQ}}" placeholder="Søk i hjelp" aria-label="Søk i hjelp"><sc-if value="{{hasQ}}" hint-placeholder-val="{{ false }}"><button class="xclr" onClick="{{clearQ}}" aria-label="Tøm søket"><i class="i i-x"></i></button></sc-if></label>
+  <sc-if value="{{noQ}}" hint-placeholder-val="{{ true }}"><div class="xseth">Emner</div><div class="hp-t" style="margin-top: 10px"><sc-for list="{{topics}}" as="t" hint-placeholder-count="4"><button class="{{t.cls}}" onClick="{{t.pick}}" aria-pressed="{{t.sel}}"><i class="{{t.ic}}"></i><span><b>{{t.t}}</b></span><small>{{t.n}}</small></button></sc-for></div></sc-if>
+  <sc-if value="{{showH}}" hint-placeholder-val="{{ true }}"><div class="xseth">{{listH}}</div></sc-if><div style="margin-top: 8px; border-top: 1px solid var(--line2)">
+  <sc-for list="{{qs}}" as="x" hint-placeholder-count="5"><div class="{{x.cls}}"><button onClick="{{x.tog}}" aria-expanded="{{x.ex}}"><span>{{x.q}}</span><i class="i i-down"></i></button><sc-if value="{{x.open}}" hint-placeholder-val="{{ false }}"><p>{{x.a}}</p></sc-if></div></sc-for></div>
+  <sc-if value="{{none}}" hint-placeholder-val="{{ false }}"><div class="xempty"><span class="ei"><i class="i i-search"></i></span><b class="xh3">{{noneT}}</b><span class="xsm">Skriv til oss, så hjelper vi deg.</span></div></sc-if>
+  <div class="hp-c"><span><b>Fant du ikke svaret?</b><small>Vi svarer i chatten</small></span><a class="xbtn sm" href="Ny-MinNabo.dc.html">Kontakt oss</a></div>
+  <div class="xsetg" style="margin-top: 18px"><a class="xset" href="Ny-Sikkerhet.dc.html"><span class="ic"><i class="i i-shield"></i></span><span class="tx"><b>Sikkerhet</b></span><i class="i i-right"></i></a><a class="xset" href="Ny-Vilkar.dc.html"><span class="ic"><i class="i i-file"></i></span><span class="tx"><b>Vilkår for bruk</b></span><i class="i i-right"></i></a><a class="xset" href="Ny-Personvern.dc.html"><span class="ic"><i class="i i-lock"></i></span><span class="tx"><b>Personvern</b></span><i class="i i-right"></i></a></div>
+  <p class="xsm" style="margin: 16px 20px 0; text-align: center">Er du i akutt fare, ring 112.</p>
+</div>
+<!--@TAB:meg-->
+</div>
+<script>
+const Q = [
+  ['start', 'Koster det noe å bruke MinNabo?', 'Nei. Det er gratis å bruke MinNabo som privatperson. Partnerne våre betaler for synlighet.', true],
+  ['start', 'Hvorfor må jeg logge inn med Vipps?', 'Vipps bekrefter hvem du er og hvor gammel du er. Det brukes bare til innlogging, aldri til betaling.', true],
+  ['start', 'Hvilke områder dekker dere?', 'Lillehammer og nabokommunene i Innlandet. Vi utvider etter hvert.'],
+  ['opp', 'Hvordan betaler vi?', 'Pris og betaling avtales direkte mellom dere. MinNabo håndterer ikke betaling.', true],
+  ['opp', 'Hva er forskjellen på «Trenger hjelp» og «Tilbyr hjelp»?', '«Trenger hjelp» er et oppdrag der naboer gir tilbud. «Tilbyr hjelp» viser hva du kan hjelpe med, så naboer kan spørre deg.'],
+  ['opp', 'Hvor lenge gjelder et tilbud?', 'Et tilbud gjelder i 14 dager. Dere får et varsel dagen før det går ut.'],
+  ['opp', 'Kan jeg ha flere hjelpere på samme oppdrag?', 'Ja. Godta flere tilbud, så blir det én avtale per hjelper.'],
+  ['trygg', 'Hva ser andre av adressen min?', 'Bare et omtrentlig område. Nøyaktig adresse deler du selv i chatten når dere har avtalt.', true],
+  ['trygg', 'Noen ber om betaling på forhånd. Hva gjør jeg?', 'Ikke betal. Det er et vanlig tegn på svindel. Rapporter personen fra chatten.', true],
+  ['trygg', 'Hva er Trygg tur?', 'Trygg tur sender en SMS til trygge kontakter med hvem du møter og når du er ferdig.'],
+  ['trygg', 'Hva gjør jeg hvis noe går galt?', 'Rapporter fra avtalen eller chatten. Er du i akutt fare, ring 112.'],
+  ['konto', 'Kan jeg bruke appen under 18 år?', 'Ja, fra 15 år med ungdomskonto. Den blir vanlig når du fyller 18.'],
+  ['konto', 'Hvordan sletter jeg kontoen?', 'Gå til Innstillinger → Slett konto. Du kan laste ned dataene dine først.'],
+  ['konto', 'Jeg har mistet telefonen. Hva gjør jeg?', 'Logg inn på en annen telefon, og velg «Logg ut på alle enheter» i Innstillinger.']
+];
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { q: '', topic: '', open: -1 }; const INIT = {}; Object.assign(this.state, INIT); }
+  renderVals() {
+    const S = this.state, q = S.q.trim().toLowerCase();
+    const T = [['start', 'Komme i gang', 'i i-sparkle'], ['opp', 'Oppdrag og tilbud', 'i i-list'], ['trygg', 'Trygghet', 'i i-shield'], ['konto', 'Konto og data', 'i i-user']];
+    const vis = Q.map((x, i) => [x, i]).filter(([x]) => q ? (x[1] + ' ' + x[2]).toLowerCase().indexOf(q) >= 0 : S.topic ? x[0] === S.topic : !!x[3]);
+    return {
+      q: S.q, onQ: (e) => this.setState({ q: e.target.value, open: -1 }), noQ: !q,
+      topics: T.map((t) => ({ t: t[1], ic: t[2], n: Q.filter((x) => x[0] === t[0]).length + ' spørsmål', cls: S.topic === t[0] ? 'on' : '', sel: S.topic === t[0] ? 'true' : 'false', pick: () => this.setState({ topic: S.topic === t[0] ? '' : t[0], open: -1 }) })),
+      listH: q ? 'Søkeresultat' : S.topic ? T.find((t) => t[0] === S.topic)[1] : 'Vanlige spørsmål',
+      qs: vis.map(([x, i]) => ({ q: x[1], a: x[2], open: S.open === i, ex: S.open === i ? 'true' : 'false', cls: 'hp-q' + (S.open === i ? ' open' : ''), tog: () => this.setState({ open: S.open === i ? -1 : i }) })), none: !vis.length, showH: !!vis.length, hasQ: !!S.q, clearQ: () => this.setState({ q: '', open: -1 }), noneT: S.q.trim() ? 'Ingen treff på «' + S.q.trim() + '»' : 'Ingen spørsmål her ennå'
+    };
+  }
+}
+</script>

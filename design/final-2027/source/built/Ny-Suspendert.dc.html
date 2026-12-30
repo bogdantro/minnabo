@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>MinNabo – Suspendert</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mnx-icons.css">
+<link rel="stylesheet" href="mnx.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&amp;family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E9E7E2}
+.su{flex:1;display:flex;flex-direction:column;padding:0 24px;min-height:0;overflow-y:auto}
+.su-ic{width:76px;height:76px;border-radius:24px;background:var(--warn-t);color:var(--warn);display:grid;place-items:center;margin:40px 0 18px}
+.su-ic .i{width:34px;height:34px}
+.su h1{margin:0;font:700 26px/1.15 var(--fd);letter-spacing:-.02em}
+.su > p{margin:8px 0 0;font:400 15.5px/1.45 var(--fb);color:var(--ink2)}
+.su-tl{margin-top:24px;position:relative}
+.su-tl div{display:flex;gap:14px;padding:0 0 18px;position:relative}
+.su-tl div::before{content:"";position:absolute;left:12px;top:28px;bottom:2px;width:2px;background:var(--line)}
+.su-tl div:last-child::before{display:none}
+.su-tl .d{width:26px;height:26px;border-radius:50%;background:var(--line2);display:grid;place-items:center;flex:none;position:relative;z-index:1}
+.su-tl .d.on{background:var(--ok);color:#fff}.su-tl .d.now{background:var(--ink);color:var(--lime)}
+.su-tl .d .i{width:13px;height:13px}
+.su-tl b{display:block;font:600 15px/1.25 var(--fb)}.su-tl small{display:block;font:400 13px/1.3 var(--fb);color:var(--mute);margin-top:2px}
+.su-f{padding:12px 24px 34px;display:flex;flex-direction:column;gap:8px;flex:none}
+</style>
+</helmet>
+<div class="xp">
+<div class="xsb"><span>9:41</span><span class="r"><i style="width:17px;height:11px;-webkit-mask:linear-gradient(90deg,#000 0 22%,transparent 22% 26%,#000 26% 48%,transparent 48% 52%,#000 52% 74%,transparent 74% 78%,#000 78%)"></i><i style="width:15px;height:11px;border-radius:50% 50% 0 0/100% 100% 0 0"></i><i style="width:25px;height:12px;border-radius:3px;box-shadow:inset 0 0 0 1px currentColor;background:linear-gradient(90deg,currentColor 0 78%,transparent 78%)"></i></span></div>
+<div class="su">
+  <span class="su-ic"><i class="i i-lock"></i></span>
+  <h1>Kontoen er suspendert</h1><p>Du kan ikke logge inn mens vi ser på saken. Vi har fått en rapport om noe som kan bryte vilkårene.</p>
+  <div class="su-tl"><div><span class="d on"><i class="i i-check"></i></span><span><b>Saken er opprettet</b><small>23. des</small></span></div><div><span class="d now"><i class="i i-clock"></i></span><span><b>Vi ser på saken</b><small>Nå</small></span></div><div><span class="d"></span><span><b>Du får svar på e-post</b><small>Innen 3 dager</small></span></div></div>
+  <button class="xlink" onClick="{{openWhat}}" style="border: 0; background: none; width: 100%; cursor: pointer; margin-top: 4px"><i class="i i-info" style="width: 18px; height: 18px"></i><span style="flex: 1; text-align: left; font: 600 15px/1 var(--fb)">Hva betyr dette?</span><i class="i i-right" style="width: 16px; height: 16px"></i></button>
+</div>
+<div class="su-f"><button class="xbtn block" onClick="{{openAppeal}}">{{appealL}}</button><a class="xbtn ghost block" href="Ny-Main.dc.html">Til startsiden</a></div>
+<sc-if value="{{sWhat}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="Hva betyr dette?"><div class="gr"></div><div class="hd"><h2>Hva betyr dette?</h2><button class="xib flat" onClick="{{close}}" aria-label="Lukk"><i class="i i-x"></i></button></div>
+    <p class="xsm" style="margin: 0; font-size: 15px">Oppføringene dine er skjult, og andre kan ikke skrive til deg. Avtaler du har, blir ikke avlyst, men de andre får beskjed. Når saken er ferdig, får du svar på e-post med begrunnelse.</p><button class="xbtn block" style="margin-top: 16px" onClick="{{close}}">Skjønner</button></div></sc-if>
+<sc-if value="{{sAppeal}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="Kontakt oss"><div class="gr"></div><div class="hd"><h2>Tror du det er feil?</h2><button class="xib flat" onClick="{{close}}" aria-label="Lukk"><i class="i i-x"></i></button></div>
+    <label class="xlab" for="su-m">Si fra til oss</label><textarea aria-label="Si fra til oss" id="su-m" class="xin" rows="4" onChange="{{onMsg}}" placeholder="Fortell kort hva som skjedde.">{{msg}}</textarea>
+    <button class="xbtn block" style="margin-top: 16px" onClick="{{send}}" disabled="{{bad}}">Send</button></div></sc-if>
+<sc-if value="{{toast}}" hint-placeholder-val="{{ false }}"><div class="xtoast" role="status" style="bottom: 160px"><i class="i i-check"></i><span>{{toastT}}</span></div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 390, "height": 844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { sheet: null, msg: '', sent: false, toast: '' }; const INIT = {}; Object.assign(this.state, INIT); }
+  componentWillUnmount() { clearTimeout(this._t); }
+  renderVals() {
+    const S = this.state;
+    return {
+      sWhat: S.sheet === 'what', openWhat: () => this.setState({ sheet: 'what' }), sAppeal: S.sheet === 'ap', openAppeal: () => this.setState({ sheet: 'ap' }), appealL: S.sent ? 'Melding sendt' : 'Kontakt oss',
+      msg: S.msg, onMsg: (e) => this.setState({ msg: e.target.value }), bad: S.msg.trim().length < 10,
+      send: () => { clearTimeout(this._t); this.setState({ sent: true, sheet: null, toast: 'Takk! Vi svarer på e-post.' }); this._t = setTimeout(() => this.setState({ toast: '' }), 2600); },
+      close: () => this.setState({ sheet: null }), toast: !!S.toast, toastT: S.toast
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,88 @@
+<!-- title:Arrangementchat | w:390 h:844 -->
+<style>
+.ac-av{position:relative;width:44px;height:40px;flex:none}
+.xch-hd .who .ac-av .xav{position:absolute;width:30px;height:30px;font-size:10px;box-shadow:0 0 0 2px #fff}
+.xch-hd .who .ac-av .xav:first-child{left:0;top:0}.xch-hd .who .ac-av .xav:last-child{right:0;bottom:0;background:var(--lime-t)}
+.ac-pin{display:flex;align-items:center;gap:12px;padding:10px 16px;background:var(--warm);box-shadow:0 1px 0 var(--sand);flex:none;color:var(--ink)}
+.ac-pin .dt{width:44px;height:48px;border-radius:12px;background:#fff;box-shadow:inset 0 0 0 1px var(--sand);display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none}
+.ac-pin .dt small{font:700 11px/1 var(--fb);color:var(--danger);letter-spacing:.06em}
+.ac-pin .dt b{font:700 19px/1.1 var(--fd)}
+.ac-pin .tx{flex:1;min-width:0}
+.ac-pin .tx b{display:block;font:600 14.5px/1.25 var(--fb);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ac-pin .tx small{display:flex;align-items:center;gap:5px;font:600 12.5px/1.2 var(--fb);color:var(--lime-d);margin-top:3px}
+.ac-pin .tx small.mb{color:var(--warn)}.ac-pin .tx small.no{color:var(--mute)}
+.xm .nm{display:block;font:600 12px/1 var(--fb);color:var(--mute);margin:0 0 4px 12px}
+.xm .nm em{font-style:normal;color:var(--lime-d);margin-left:4px}
+.xm .col{display:flex;flex-direction:column}
+.ac-closed{flex:none;padding:14px 16px 34px;background:var(--line2);text-align:center;font:500 13.5px/1.4 var(--fb);color:var(--ink2)}
+.ac-join{flex:none;padding:14px 16px 34px;background:#fff;box-shadow:0 -1px 0 var(--line)}
+.ac-join p{margin:0 0 10px;font:500 13.5px/1.35 var(--fb);color:var(--ink2);text-align:center}
+.ac-join .r{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ac-mem{display:flex;align-items:center;gap:12px;padding:10px 0;box-shadow:0 1px 0 var(--line)}
+.ac-mem .xav{width:40px;height:40px;font-size:13px;background-size:cover;background-position:center}
+.ac-mem b{display:block;font:600 15px/1.2 var(--fb)}.ac-mem small{display:block;font:400 13px/1.2 var(--fb);color:var(--mute);margin-top:2px}
+.ac-rsvp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 4px}
+.ac-rsvp button{height:48px;border-radius:14px;border:0;background:var(--line2);font:600 14px/1 var(--fb);color:var(--ink);cursor:pointer}
+.ac-rsvp button.on{background:var(--ink);color:#fff}
+.ac-sum{display:flex;gap:8px;margin:12px 0 4px;font:500 13.5px/1.3 var(--fb);color:var(--ink2)}
+</style>
+<div class="xp">
+<!--@SB-->
+<div class="xch-hd"><a class="xib flat" href="Ny-Meldinger.dc.html" aria-label="Tilbake"><i class="i i-left"></i></a><button class="who" onClick="{{openInfo}}" style="border: 0; background: none; padding: 0; text-align: left; cursor: pointer"><span class="ac-av"><span class="xav" style="background-image: url(@p:kari); background-size: cover"></span><span class="xav">+11</span></span><span style="min-width: 0"><b role="heading" aria-level="1">Dugnad: skøytebane</b><small>{{memL}}</small></span></button><button class="xib flat" onClick="{{tMute}}" aria-label="{{muteL}}"><i class="{{muteI}}" style="{{muteSt}}"></i></button></div>
+<a class="ac-pin" href="Ny-Arrangement.dc.html"><span class="dt"><small>LØR</small><b>2</b></span><span class="tx"><b>Skøytebane på Stampesletta</b><small class="{{rsC}}"><i class="{{rsI}}" style="width: 13px; height: 13px"></i><span>{{rsT}}</span></small></span><span class="xbtn sm soft">Se</span></a>
+<div class="xch-body" id="chb">
+  <span class="xch-sys"><i class="i i-pinned" style="width: 12px; height: 12px; vertical-align: -1px"></i> Kari festet arrangementet</span>
+  <span class="xch-day">I dag</span>
+  <div class="xm in last"><span class="xav" style="background-image: url(@p:kari)"></span><div class="col"><span class="nm">Kari Holm<em>Arrangør</em></span><div class="bb">Hei alle! Vi møtes ved paviljongen kl. 11. Ta med skuffe hvis du har.</div></div></div><span class="xm-t in">09:12</span>
+  <div class="xm in last"><span class="xav" style="background-image: url(@p:kari)"></span><div class="bb">Kaffe og kakao står klart fra halv elleve.</div></div><span class="xm-t in">09:13</span>
+  <div class="xm in last"><span class="xav" style="background-image: url(@a:jonas)"></span><div class="col"><span class="nm">Jonas Lie</span><div class="bb">Jeg tar med snøfreseren, så går det fortere.</div></div></div><span class="xm-t in">10:40</span>
+  <div class="xm out"><div class="bb">Supert! Jeg kommer litt før og hjelper med å rigge.</div></div><span class="xm-t out">11:02</span>
+  <div class="xm in last"><span class="xav" style="background-image: url(@a:thea)"></span><div class="col"><span class="nm">Thea Lund</span><div class="bb">Vi har to akebrett barna kan låne etterpå.</div></div></div><span class="xm-t in">12:15</span>
+  <div class="xm in"><span class="xav" style="background-image: url(@a:nora)"></span><div class="col"><span class="nm">Nora Sand</span><div class="bb">Kan noen ta med en ekstra spade? Min knakk i går.</div></div></div>
+  <div class="xm in last"><span class="xav" style="background-image: url(@a:nora)"></span><div class="bb">Ellers kommer vi fire stykker.</div></div><span class="xm-t in">13:26</span>
+  <sc-for list="{{mine}}" as="m" hint-placeholder-count="0"><div class="xm out"><div class="bb">{{m}}</div></div><span class="xm-t out">Sendt</span></sc-for>
+  <span class="xch-sys">Chatten stenger 9. jan.</span>
+</div>
+<sc-if value="{{canWrite}}" hint-placeholder-val="{{ true }}"><div class="xch-in"><div class="f"><textarea enterkeyhint="send" rows="1" onChange="{{onTxt}}" onKeyDown="{{onKey}}" placeholder="Skriv til gruppen …" aria-label="Melding">{{txt}}</textarea></div><button class="snd" onClick="{{send}}" disabled="{{noTxt}}" aria-label="Send" style="{{sndSt}}"><i class="i i-send"></i></button></div></sc-if>
+<sc-if value="{{needJoin}}" hint-placeholder-val="{{ false }}"><div class="ac-join"><p>Svar «Kommer» eller «Kanskje» for å skrive i chatten.</p><div class="r"><button class="xbtn ghost" onClick="{{rMaybe}}">Kanskje</button><button class="xbtn" onClick="{{rYes}}">Kommer</button></div></div></sc-if>
+<sc-if value="{{closed}}" hint-placeholder-val="{{ false }}"><div class="ac-closed"><b>Chatten er stengt.</b> Den stenger en uke etter arrangementet.</div></sc-if>
+<sc-if value="{{sInfo}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet full" role="dialog" aria-modal="true" aria-label="Om gruppen"><div class="sh"><div class="gr"></div><div class="hd"><h2>Om gruppen</h2><button class="xib flat" onClick="{{close}}" aria-label="Lukk"><i class="i i-x"></i></button></div></div>
+    <div class="sb">
+      <p class="xsm" style="margin: 0">Kl. 11:00 · Stampesletta. Alle som har svart «Kommer» eller «Kanskje» er med.</p>
+      <div class="xgh" style="margin-top: 16px">Ditt svar</div>
+      <div class="ac-rsvp" role="radiogroup" aria-label="Ditt svar"><sc-for list="{{rs}}" as="r" hint-placeholder-count="3"><button class="{{r.cls}}" onClick="{{r.pick}}" role="radio" aria-checked="{{r.sel}}">{{r.t}}</button></sc-for></div>
+      <div class="ac-sum"><span>Kommer · 9</span><span>·</span><span>Kanskje · 3</span></div>
+      <div class="xgh" style="margin-top: 16px">Med i chatten · 12</div>
+      <sc-for list="{{mem}}" as="m" hint-placeholder-count="6"><div class="ac-mem"><span class="xav" style="{{m.bg}}">{{m.in}}</span><span><b>{{m.n}}</b><small>{{m.s}}</small></span></div></sc-for>
+      <button class="xbtn ghost block sm" style="margin-top: 12px" onClick="{{more}}">{{moreL}}</button>
+      <a class="xopt dng" href="Ny-Rapporter.dc.html" style="margin-top: 12px"><span class="ic" style="background: var(--danger-t); color: var(--danger)"><i class="i i-flag"></i></span><span><b>Rapporter noe i chatten</b></span></a>
+    </div></div></sc-if>
+<sc-if value="{{toast}}" hint-placeholder-val="{{ false }}"><div class="xtoast" role="status" style="{{toastSt}}"><i class="i i-check"></i><span>{{toastT}}</span></div></sc-if>
+</div>
+<script>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { rs: 'yes', mute: false, txt: '', mine: [], sheet: null, all: false, closed: false, toast: '' }; const INIT = {}; Object.assign(this.state, INIT); }
+  componentWillUnmount() { clearTimeout(this._t); }
+  show(t) { clearTimeout(this._t); this.setState({ toast: t }); this._t = setTimeout(() => this.setState({ toast: '' }), 2600); }
+  scr() { setTimeout(() => { const b = document.getElementById('chb'); if (b) b.scrollTop = b.scrollHeight; }, 30); }
+  componentDidMount() { this.scr(); }
+  renderVals() {
+    const S = this.state;
+    const push = () => { const t = S.txt.trim(); if (!t) return; this.setState({ mine: S.mine.concat([t]), txt: '' }); this.scr(); };
+    const M = [['Kari Holm', 'Arrangør · kommer', 'background-image: url(@p:kari); background-size: cover', ''], ['Mari Haugen (deg)', S.rs === 'yes' ? 'Kommer' : S.rs === 'maybe' ? 'Kanskje' : 'Kommer ikke', 'background: var(--lime-t)', 'MH'], ['Jonas Lie', 'Kommer', 'background-image: url(@a:jonas); background-size: cover', ''], ['Nora Sand', 'Kommer · 4 personer', 'background-image: url(@a:nora); background-size: cover', ''], ['Thea Lund', 'Kanskje', 'background-image: url(@a:thea); background-size: cover', ''], ['Grete Nilsen', 'Kommer', 'background-image: url(@a:grete); background-size: cover', ''], ['Ola Bakken', 'Kommer', 'background: var(--sand)', 'OB'], ['Sander Berg', 'Kanskje', 'background: var(--sand)', 'SB']];
+    const setRs = (r) => { this.setState({ rs: r }); this.show(r === 'yes' ? 'Du kommer! Du er med i chatten.' : r === 'maybe' ? 'Du har svart «Kanskje»' : 'Du har svart «Kan ikke»'); };
+    return {
+      memL: S.rs === 'no' ? 'Kari, Jonas, Nora og 8 til' : 'Kari, Jonas, Nora og 9 til', muteI: 'i i-bell', muteSt: S.mute ? 'opacity: .4' : '', muteL: S.mute ? 'Slå på varsler' : 'Demp varsler', tMute: () => { this.setState({ mute: !S.mute }); this.show(S.mute ? 'Varsler er på' : 'Varsler er dempet'); },
+      rsT: S.rs === 'yes' ? 'Du kommer · kl. 11:00' : S.rs === 'maybe' ? 'Kanskje · kl. 11:00' : 'Kommer ikke · kl. 11:00', rsI: S.rs === 'yes' ? 'i i-check' : S.rs === 'maybe' ? 'i i-clock' : 'i i-x', toastSt: S.rs === 'no' ? 'bottom: 150px' : 'bottom: 100px', rsC: S.rs === 'yes' ? '' : S.rs === 'maybe' ? 'mb' : 'no',
+      mine: S.mine, canWrite: !S.closed && S.rs !== 'no', needJoin: !S.closed && S.rs === 'no', closed: S.closed,
+      txt: S.txt, onTxt: (e) => this.setState({ txt: e.target.value }), noTxt: !S.txt.trim(), sndSt: S.txt.trim() ? '' : 'opacity: .35', send: push, onKey: (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); push(); } },
+      rMaybe: () => setRs('maybe'), rYes: () => setRs('yes'),
+      sInfo: S.sheet === 'info', openInfo: () => this.setState({ sheet: 'info' }),
+      rs: [['yes', 'Kommer'], ['maybe', 'Kanskje'], ['no', 'Kan ikke']].map((r) => ({ t: r[1], cls: S.rs === r[0] ? 'on' : '', sel: S.rs === r[0] ? 'true' : 'false', pick: () => setRs(r[0]) })),
+      mem: (S.all ? M : M.slice(0, 5)).map((m) => ({ n: m[0], s: m[1], bg: m[2], in: m[3] })), more: () => this.setState({ all: !S.all }), moreL: S.all ? 'Vis færre' : 'Vis alle 12',
+      close: () => this.setState({ sheet: null }), toast: !!S.toast, toastT: S.toast
+    };
+  }
+}
+</script>

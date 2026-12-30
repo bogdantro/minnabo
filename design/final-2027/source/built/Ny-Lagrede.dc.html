@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>MinNabo – Lagrede</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mnx-icons.css">
+<link rel="stylesheet" href="mnx.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&amp;family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E9E7E2}
+.lg-pr{font:700 14px/1.2 var(--fb);color:var(--ink)}
+.lg-taken .ph{position:relative}
+.lg-ss{display:flex;align-items:center;gap:12px;padding:14px 8px 14px 20px;box-shadow:0 1px 0 var(--line2)}
+.lg-ss .ic{width:44px;height:44px;border-radius:14px;background:var(--warm);display:grid;place-items:center;flex:none}
+.lg-ss .ic .i{width:20px;height:20px}
+.lg-ss .tx{flex:1;min-width:0;color:var(--ink)}
+.lg-ss b{display:block;font:600 15.5px/1.25 var(--fb)}
+.lg-ss small{display:block;font:400 13px/1.3 var(--fb);color:var(--mute);margin-top:2px}
+.lg-ss .new{display:inline-block;margin-top:5px;height:22px;padding:0 9px;border-radius:11px;background:var(--lime);font:700 11.5px/22px var(--fb)}
+.lg-h{display:flex;align-items:center;gap:12px;padding:12px 8px 12px 20px;color:var(--ink)}
+.lg-h .xav{width:52px;height:52px;background-size:cover;background-position:center;font-size:15px}
+.lg-h .tx{flex:1;min-width:0}
+.lg-h b{display:block;font:600 15.5px/1.2 var(--fb)}
+.lg-h small{display:block;font:400 13px/1.3 var(--fb);color:var(--mute);margin-top:2px}
+.lg-h .r{display:flex;align-items:center;gap:4px;font:600 13px/1 var(--fb);margin-top:4px}
+.lg-h .r .i{width:13px;height:13px}
+.xtabs.four{grid-auto-columns:auto;justify-content:space-between;gap:6px;overflow-x:auto;scrollbar-width:none}
+.xtabs.four::-webkit-scrollbar{display:none}
+.xtabs.four{border-bottom:0;padding-bottom:1px;box-shadow:inset 0 -1px 0 var(--line)}
+.xtabs.four button{padding:0 2px;font-size:14.5px}
+.xtabs.four button.on::after{left:0;right:0}
+</style>
+</helmet>
+<div class="xp">
+<div class="xsb"><span>9:41</span><span class="r"><i style="width:17px;height:11px;-webkit-mask:linear-gradient(90deg,#000 0 22%,transparent 22% 26%,#000 26% 48%,transparent 48% 52%,#000 52% 74%,transparent 74% 78%,#000 78%)"></i><i style="width:15px;height:11px;border-radius:50% 50% 0 0/100% 100% 0 0"></i><i style="width:25px;height:12px;border-radius:3px;box-shadow:inset 0 0 0 1px currentColor;background:linear-gradient(90deg,currentColor 0 78%,transparent 78%)"></i></span></div>
+<div class="xtop"><a class="xib flat" href="Ny-Meg.dc.html" aria-label="Tilbake"><i class="i i-left"></i></a><h1>Lagrede</h1><span class="xtop-r"></span></div>
+<div class="xsc">
+  <div class="xtabs four" role="tablist"><sc-for list="{{tabs}}" as="t" hint-placeholder-count="3"><button class="{{t.cls}}" role="tab" aria-selected="{{t.sel}}" onClick="{{t.pick}}"><span>{{t.t}}</span><sc-if value="{{t.hasN}}" hint-placeholder-val="{{ true }}"><span class="n">{{t.n}}</span></sc-if></button></sc-for></div>
+
+  <sc-if value="{{tJobs}}" hint-placeholder-val="{{ true }}">
+    <div class="xfl" role="group" aria-label="Filtrer på type"><sc-for list="{{types}}" as="o" hint-placeholder-count="3"><button class="{{o.cls}}" onClick="{{o.pick}}" aria-pressed="{{o.sel}}">{{o.t}}</button></sc-for></div>
+    <sc-for list="{{jobs}}" as="r" hint-placeholder-count="5"><div class="{{r.cls}}"><a class="ph" href="{{r.href}}" style="{{r.bg}}" aria-label="{{r.t}}"><sc-if value="{{r.noImg}}" hint-placeholder-val="{{ false }}"><i class="{{r.ic}}"></i></sc-if></a><a class="tx" href="{{r.href}}"><b>{{r.t}}</b><small>{{r.s}}</small><span class="st"><span class="lg-pr">{{r.p}}</span><span style="color: var(--mute); font-weight: 500">· {{r.k}}</span></span></a><button class="xib flat" onClick="{{r.un}}" aria-label="{{r.ul}}" aria-pressed="true"><i class="i i-heartf" style="color: var(--danger)"></i></button></div></sc-for>
+  </sc-if>
+
+  <sc-if value="{{tPost}}" hint-placeholder-val="{{ false }}">
+    <sc-if value="{{hasList}}" hint-placeholder-val="{{ true }}"><p class="xsm" style="margin: 14px 20px 4px">Innlegg du har lagret fra Fellesskap og Oppslagstavla.</p></sc-if>
+    <sc-for list="{{posts}}" as="r" hint-placeholder-count="3"><div class="lg-ss"><span class="ic"><i class="{{r.ic}}"></i></span><a class="tx" href="{{r.href}}"><b>{{r.t}}</b><small>{{r.s}}</small></a><button class="xib flat" onClick="{{r.un}}" aria-label="{{r.ul}}" aria-pressed="true"><i class="i i-bookmarkf" style="color: var(--ink)"></i></button></div></sc-for>
+  </sc-if>
+
+  <sc-if value="{{tSearch}}" hint-placeholder-val="{{ false }}">
+    <sc-if value="{{hasList}}" hint-placeholder-val="{{ true }}"><p class="xsm" style="margin: 14px 20px 4px">Vi sier fra når noe nytt passer søkene dine.</p></sc-if>
+    <sc-for list="{{srch}}" as="r" hint-placeholder-count="2"><div class="lg-ss"><span class="ic"><i class="i i-search"></i></span><a class="tx" href="Ny-SeAlle.dc.html"><b>{{r.t}}</b><small>{{r.s}}</small><sc-if value="{{r.hasNew}}" hint-placeholder-val="{{ true }}"><span class="new">{{r.n}}</span></sc-if></a><button class="xib flat" onClick="{{r.menu}}" aria-label="{{r.ml}}"><i class="i i-more"></i></button></div></sc-for>
+  </sc-if>
+
+  <sc-if value="{{tHelp}}" hint-placeholder-val="{{ false }}">
+    <sc-if value="{{hasList}}" hint-placeholder-val="{{ true }}"><p class="xsm" style="margin: 14px 20px 4px">Du får beskjed når de legger ut noe nytt.</p></sc-if>
+    <sc-for list="{{helpers}}" as="h" hint-placeholder-count="2"><div class="lg-h"><a class="xav" href="Ny-Profil.dc.html" style="{{h.bg}}" aria-label="{{h.n}}"></a><a class="tx" href="Ny-Profil.dc.html"><b>{{h.n}}</b><small>{{h.s}}</small><span class="r"><i class="i i-star"></i><span>{{h.r}}</span></span></a><button class="xbtn sm ghost" onClick="{{h.un}}">Følger</button></div></sc-for>
+  </sc-if>
+
+  <sc-if value="{{empty}}" hint-placeholder-val="{{ false }}"><div class="xempty"><span class="ei"><i class="{{emI}}"></i></span><b class="xh3">{{emT}}</b><span class="xsm">{{emS}}</span><a class="xbtn sm" href="{{emH}}" style="margin-top: 8px">{{emL}}</a></div></sc-if>
+  <sc-if value="{{tJobs}}" hint-placeholder-val="{{ true }}"><div class="xnote" style="margin-top: 16px"><i class="i i-info"></i><span>Pris og betaling avtales direkte mellom dere. MinNabo håndterer ikke betaling.</span></div></sc-if>
+</div>
+<nav class="xtab" aria-label="Hovedmeny"><span class="bump" aria-hidden="true"></span><a href="Ny-Hjem.dc.html"><span class="ti"><i class="i i-home"></i></span><span class="tl">Hjem</span></a><a href="Ny-Fellesskap.dc.html"><span class="ti"><i class="i i-users"></i></span><span class="tl">Fellesskap</span></a><a href="Ny-LeggUtValg.dc.html" class="plus" aria-label="Legg ut"><span class="pc"><i class="i i-plus"></i></span></a><a href="Ny-Meldinger.dc.html" aria-label="Meldinger, 3 uleste"><span class="ti"><i class="i i-msg"></i><span class="bd">3</span></span><span class="tl">Meldinger</span></a><a href="Ny-Meg.dc.html" class="on" aria-current="page"><span class="ti"><span class="me">MH</span></span><span class="tl">Meg</span></a></nav>
+<sc-if value="{{sMenu}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="Valg for søket"><div class="gr"></div><div class="hd"><h2 style="font-size: 18px">{{mH}}</h2></div>
+    <a class="xopt" href="Ny-SeAlle.dc.html"><span class="ic"><i class="i i-search"></i></span><span><b>Kjør søket</b></span></a>
+    <button class="xopt" onClick="{{tNotif}}"><span class="ic"><i class="i i-bell"></i></span><span><b>Varsel for nye treff</b><small>{{nfS}}</small></span><span class="{{nfC}}" style="margin-left: auto" role="switch" aria-checked="{{nfA}}"></span></button>
+    <button class="xopt dng" onClick="{{rmSearch}}"><span class="ic" style="background: var(--danger-t); color: var(--danger)"><i class="i i-trash"></i></span><span><b style="color: var(--danger)">Slett søket</b></span></button></div></sc-if>
+<sc-if value="{{toast}}" hint-placeholder-val="{{ false }}"><div class="xtoast" role="status"><i class="i i-check"></i><span>{{toastT}}</span><sc-if value="{{canUndo}}" hint-placeholder-val="{{ false }}"><button onClick="{{undo}}" style="margin-left: auto; border: 0; background: none; color: var(--lime); font: 700 14px/1 var(--fb); cursor: pointer; padding: 6px">Angre</button></sc-if></div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 390, "height": 844}}'>
+const J0 = [
+  ['j1', 'need', 'Måke taket på garasjen', 'Nordre Ål · lør 9. jan', 'ca. 400 kr', '/_blob/25ab8d33ff2e9a48ce9ace041e8352b3', 'snomaking', false],
+  ['j2', 'need', 'Bære sofa til 3. etasje', 'Stampesletta · i morgen', 'ca. 600 kr', '/_blob/f0606d6dedf0b541f985cabee386be92', 'flytting', false],
+  ['j3', 'offer', 'Hundelufting og dyrepass', 'Nora S. · Vingrom', 'etter avtale', '/_blob/41ed1cce3c17b00c194d0ca8ef0b51dd', 'dyrepass', false],
+  ['j4', 'need', 'Montere garderobeskap', 'Søre Ål · denne uka', 'ønsker tilbud', '/_blob/a71e4d7905ea64fb526e8713cead100d', 'montering', false],
+  ['j5', 'offer', 'Hjelp med PC og mobil', 'Sander B. · Sentrum', 'fra 250 kr', '/_blob/642846d03aa2f0e698297b9948e6c46d', 'data', false],
+  ['j6', 'need', 'Flyttevask av 3-roms', 'Fåberg · fre 15. jan', 'ca. 1 200 kr', '', 'rengjoring', true]
+];
+const P0 = [['p1', 'Dugnad: skøytebane ved skolen', 'Arrangement · Nora Sand · lør 2. jan', 'Ny-Arrangement.dc.html', 'i i-party'], ['p2', 'Tilhenger og stige til utlån', 'Utlån · Arne Bakken · Nordre Ål', 'Ny-Utlan.dc.html', 'i i-repeat'], ['p3', 'Noen som har snøfreser å låne bort?', 'Spørsmål · Grete Nilsen · 3 svar', 'Ny-Fellesskap.dc.html', 'i i-msg']];
+const S0 = [['s1', 'Snømåking', 'Trenger hjelp · Nabokommuner', 3, true], ['s2', 'Flytting', 'Trenger hjelp · Bare min kommune', 0, true], ['s3', 'Barnevakt', 'Tilbyr hjelp · Nyeste først', 1, false]];
+const H0 = [['h1', 'Jonas Lie', 'Snømåking og strøing · Søre Ål', '4,9 · 23 jobber', 'background-image: url(/_blob/8ecde11325a9239a937af97b7e69fada)'], ['h2', 'Thea Lund', 'Plenklipp og hekkeklipp · Nordre Ål', '4,8 · 12 jobber', 'background-image: url(/_blob/a474b42715ed053c4ef6df3b15310dc4)'], ['h3', 'Nora Sand', 'Hundelufting og kattepass · Vingrom', '4,7 · 21 jobber', 'background-image: url(/_blob/c92c333df8596d83bd900090f87d988e)']];
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { tab: 'jobs', type: 'all', jobs: J0, posts: P0, srch: S0, help: H0, sheet: null, cur: null, toast: '', prev: null }; const INIT = {}; Object.assign(this.state, INIT); }
+  componentWillUnmount() { clearTimeout(this._t); }
+  show(t, prev) { clearTimeout(this._t); this.setState({ toast: t, prev: prev || null, sheet: null }); this._t = setTimeout(() => this.setState({ toast: '', prev: null }), 4000); }
+  renderVals() {
+    const S = this.state;
+    const vis = S.jobs.filter((j) => S.type === 'all' || j[1] === S.type);
+    const cur = S.srch.find((x) => x[0] === S.cur);
+    const n = { jobs: S.jobs.length, post: S.posts.length, srch: S.srch.length, help: S.help.length };
+    const EM = { jobs: ['i i-heart', S.type === 'all' ? 'Ingenting lagret ennå' : 'Ingen lagrede oppdrag', 'Trykk på hjertet for å lagre noe til senere.'], post: ['i i-bookmark', 'Ingen lagrede innlegg', 'Trykk ⋯ på et innlegg i Fellesskap og velg «Lagre innlegget».'], srch: ['i i-search', 'Ingen lagrede søk', 'Lagre et søk under «Se alle», så sier vi fra om nye treff.'], help: ['i i-users', 'Ingen lagrede hjelpere', 'Følg en hjelper fra profilen deres.'] }[S.tab];
+    const visN = S.tab === 'jobs' ? vis.length : n[S.tab];
+    return {
+      tabs: [['jobs', 'Oppføringer'], ['post', 'Innlegg'], ['srch', 'Søk'], ['help', 'Hjelpere']].map((t) => ({ t: t[1], n: String(n[t[0]]), hasN: n[t[0]] > 0, cls: S.tab === t[0] ? 'on' : '', sel: S.tab === t[0] ? 'true' : 'false', pick: () => this.setState({ tab: t[0] }) })),
+      tJobs: S.tab === 'jobs', tPost: S.tab === 'post', tSearch: S.tab === 'srch', tHelp: S.tab === 'help',
+      types: [['all', 'Alle typer'], ['need', 'Trenger hjelp'], ['offer', 'Tilbyr hjelp']].map((o) => ({ t: o[1], cls: 'xchip' + (S.type === o[0] ? ' on' : ''), sel: S.type === o[0] ? 'true' : 'false', pick: () => this.setState({ type: o[0] }) })),
+      jobs: vis.map((j) => ({ t: j[2], s: j[3], p: j[7] ? 'Tatt' : j[4], k: j[1] === 'need' ? 'Trenger hjelp' : 'Tilbyr hjelp', bg: j[5] ? 'background-image: url(' + j[5] + ')' : 'background-image: none', noImg: !j[5], ic: 'i i-' + j[6], cls: 'xlr' + (j[7] ? ' off' : ''), href: j[1] === 'need' ? 'Ny-Oppdrag.dc.html' : 'Ny-TjenesteDetaljer.dc.html', ul: 'Fjern ' + j[2] + ' fra Lagrede', un: () => { const was = S.jobs; this.setState({ jobs: S.jobs.filter((x) => x[0] !== j[0]) }); this.show('Fjernet fra Lagrede', { jobs: was }); } })),
+      posts: S.posts.map((p) => ({ t: p[1], s: p[2], href: p[3], ic: p[4], ul: 'Fjern ' + p[1] + ' fra Lagrede', un: () => { const was = S.posts; this.setState({ posts: S.posts.filter((x) => x[0] !== p[0]) }); this.show('Fjernet fra Lagrede', { posts: was }); } })),
+      srch: S.srch.map((x) => ({ t: x[1], s: x[2] + (x[4] ? ' · varsel på' : ' · varsel av'), hasNew: x[3] > 0, n: x[3] + (x[3] === 1 ? ' nytt treff' : ' nye treff'), menu: () => this.setState({ sheet: 'menu', cur: x[0] }), ml: 'Valg for søket ' + x[1] })),
+      helpers: S.help.map((h) => ({ n: h[1], s: h[2], r: h[3], bg: h[4] + '; background-size: cover', un: () => { const was = S.help; this.setState({ help: S.help.filter((x) => x[0] !== h[0]) }); this.show('Du følger ikke ' + h[1].split(' ')[0] + ' lenger', { help: was }); } })),
+      empty: visN === 0, hasList: visN > 0, emI: EM[0], emT: EM[1], emS: EM[2], emH: S.tab === 'post' ? 'Ny-Fellesskap.dc.html' : S.tab === 'help' ? 'Ny-Hjem.dc.html' : 'Ny-SeAlle.dc.html', emL: S.tab === 'post' ? 'Gå til Fellesskap' : 'Utforsk',
+      sMenu: S.sheet === 'menu' && !!cur, mH: cur ? cur[1] : '', nfS: cur && cur[4] ? 'Varsel er på' : 'Varsel er av', nfC: 'xtgl' + (cur && cur[4] ? ' on' : ''), nfA: cur && cur[4] ? 'true' : 'false',
+      tNotif: () => this.setState({ srch: S.srch.map((x) => x[0] === S.cur ? [x[0], x[1], x[2], x[3], !x[4]] : x) }),
+      rmSearch: () => { const was = S.srch; this.setState({ srch: S.srch.filter((x) => x[0] !== S.cur) }); this.show('Søket er slettet', { srch: was }); },
+      canUndo: !!S.prev, undo: () => { clearTimeout(this._t); this.setState(Object.assign({ toast: '', prev: null }, S.prev)); },
+      close: () => this.setState({ sheet: null }), toast: !!S.toast, toastT: S.toast
+    };
+  }
+}
+</script>
+</body>
+</html>

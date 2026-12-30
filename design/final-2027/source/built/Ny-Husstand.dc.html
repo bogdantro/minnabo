@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>MinNabo – Husstand</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mnx-icons.css">
+<link rel="stylesheet" href="mnx.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&amp;family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E9E7E2}
+.hs-hero{margin:8px 20px 0;padding:20px;border-radius:24px;background:var(--warm);display:flex;gap:14px;align-items:center}
+.hs-hero .ic{width:52px;height:52px;border-radius:16px;background:var(--lime);display:grid;place-items:center;flex:none}
+.hs-hero .ic .i{width:26px;height:26px}
+.hs-hero b{display:block;font:700 19px/1.2 var(--fd)}
+.hs-hero small{display:block;font:400 14px/1.35 var(--fb);color:var(--ink2);margin-top:3px}
+.hs-m{display:flex;align-items:center;gap:12px;padding:12px 20px}
+.hs-m .xav{width:48px;height:48px;font-size:15px;background-size:cover;background-position:center}
+.hs-m .xav.empty{background:#fff;box-shadow:inset 0 0 0 1.5px #C3C6CF;border:0;color:var(--mute)}
+.hs-m .xav.empty .i{width:20px;height:20px}
+.hs-m b{display:block;font:600 15.5px/1.2 var(--fb)}
+.hs-m small{display:block;font:400 13px/1.3 var(--fb);color:var(--mute);margin-top:2px}
+.hs-m .xbtn{margin-left:auto}
+.hs-code{display:flex;justify-content:center;gap:8px;margin:6px 0 4px}
+.hs-code span{width:44px;height:56px;border-radius:12px;background:var(--warm);box-shadow:inset 0 0 0 1px var(--sand);display:grid;place-items:center;font:700 26px/1 var(--fd)}
+.hs-in{display:flex;justify-content:center;gap:8px}
+.hs-in input{width:44px;height:56px;border-radius:12px;border:0;box-shadow:inset 0 0 0 1px #C3C6CF;text-align:center;font:700 24px/1 var(--fd);color:var(--ink);text-transform:uppercase;outline:none}
+.hs-in input:focus{box-shadow:inset 0 0 0 2px var(--ink)}
+.hs-in.bad input{box-shadow:inset 0 0 0 1.5px var(--danger)}
+.hs-row{display:flex;gap:12px;align-items:center;padding:12px 20px}
+.hs-row .dt{width:48px;height:52px;border-radius:12px;background:var(--warm);box-shadow:inset 0 0 0 1px var(--sand);display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none}
+.hs-row .dt small{font:700 11px/1 var(--fb);color:var(--danger);letter-spacing:.05em}
+.hs-row .dt b{font:700 19px/1 var(--fd);margin-top:3px}
+.hs-row .tx{flex:1;min-width:0}
+.hs-row b{display:block;font:600 15px/1.25 var(--fb)}
+.hs-row small{display:block;font:400 13px/1.3 var(--fb);color:var(--mute);margin-top:2px}
+.hs-who{display:inline-flex;align-items:center;gap:5px;margin-top:5px;height:22px;padding:0 9px;border-radius:11px;font:600 11.5px/22px var(--fb)}
+.hs-who.me{background:var(--lime-t)}.hs-who.em{background:var(--blue-t)}.hs-who.both{background:var(--sand)}
+.hs-tl{border:0;background:none;font:600 14px/1 var(--fb);color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:10px 4px}
+</style>
+</helmet>
+<div class="xp">
+<div class="xsb"><span>9:41</span><span class="r"><i style="width:17px;height:11px;-webkit-mask:linear-gradient(90deg,#000 0 22%,transparent 22% 26%,#000 26% 48%,transparent 48% 52%,#000 52% 74%,transparent 74% 78%,#000 78%)"></i><i style="width:15px;height:11px;border-radius:50% 50% 0 0/100% 100% 0 0"></i><i style="width:25px;height:12px;border-radius:3px;box-shadow:inset 0 0 0 1px currentColor;background:linear-gradient(90deg,currentColor 0 78%,transparent 78%)"></i></span></div>
+<div class="xtop"><a class="xib flat" href="Ny-Meg.dc.html" aria-label="Tilbake"><i class="i i-left"></i></a><h1>Husstand</h1><span class="xtop-r"></span></div>
+<div class="xsc">
+  <sc-if value="{{solo}}" hint-placeholder-val="{{ true }}"><div class="hs-hero"><span class="ic"><i class="i i-home"></i></span><span><b>Én husstand, én oversikt</b><small>Se hverandres oppdrag og avtaler med den du bor med.</small></span></div></sc-if>
+  <sc-if value="{{paired}}" hint-placeholder-val="{{ false }}"><div class="hs-hero" style="background: var(--lime-t)"><span class="ic" style="background: #fff"><i class="i i-users"></i></span><span><b>Du og Emma</b><small>Husstand siden 12. nov.</small></span></div></sc-if>
+  <div class="xgh" style="margin: 22px 20px 4px">Medlemmer</div>
+  <div class="hs-m"><span class="xav" style="background: var(--lime-t)">MH</span><span><b>Mari Haugen</b><small>Deg</small></span></div>
+  <sc-if value="{{paired}}" hint-placeholder-val="{{ false }}"><div class="hs-m"><span class="xav" style="background-image: url(/_blob/a474b42715ed053c4ef6df3b15310dc4)"></span><span><b>Emma Haugen</b><small>Med siden 12. nov.</small></span></div></sc-if>
+  <sc-if value="{{solo}}" hint-placeholder-val="{{ true }}"><div class="hs-m"><span class="xav empty"><i class="i i-plus"></i></span><span><b>Ledig plass</b><small>{{slotS}}</small></span></div></sc-if>
+  <sc-if value="{{solo}}" hint-placeholder-val="{{ true }}">
+    <sc-if value="{{hasCode}}" hint-placeholder-val="{{ false }}"><div class="xcard" style="margin: 12px 20px 0; padding: 18px; text-align: center"><span class="xsm">Invitasjonskode · gjelder i 48 timer</span><div class="hs-code" aria-label="{{codeL}}"><sc-for list="{{code}}" as="c" hint-placeholder-count="6"><span>{{c}}</span></sc-for></div><p class="xsm" style="margin: 8px 0 14px">Den du bor med skriver den inn i sin app.</p>
+      <div style="display: flex; gap: 8px"><button class="xbtn soft sm" style="flex: 1" onClick="{{copy}}"><i class="i i-copy"></i><span>Kopier</span></button><button class="xbtn sm" style="flex: 1" onClick="{{share}}"><i class="i i-share"></i><span>Del koden</span></button></div>
+      <div style="display: flex; justify-content: center; gap: 16px; margin-top: 12px"><button class="hs-tl" onClick="{{newCode}}">Lag ny kode</button><button class="hs-tl" onClick="{{revoke}}" style="color: var(--danger)">Trekk tilbake</button></div></div></sc-if>
+    <div style="padding: 16px 20px 0; display: flex; flex-direction: column; gap: 8px"><sc-if value="{{noCode}}" hint-placeholder-val="{{ true }}"><button class="xbtn block" onClick="{{mkCode}}">Lag invitasjonskode</button></sc-if><button class="xbtn ghost block" onClick="{{openJoin}}">Jeg har en kode</button></div>
+    <p class="xsm" style="margin: 16px 20px 0">Én voksen til kan være med. Dere ser hverandres oppdrag og avtaler, ikke meldinger.</p>
+  </sc-if>
+  <sc-if value="{{paired}}" hint-placeholder-val="{{ false }}">
+    <div class="xtabs" role="tablist" style="margin-top: 18px"><sc-for list="{{ftabs}}" as="t" hint-placeholder-count="3"><button class="{{t.cls}}" role="tab" aria-selected="{{t.sel}}" onClick="{{t.pick}}">{{t.t}}</button></sc-for></div>
+    <sc-for list="{{rows}}" as="r" hint-placeholder-count="3"><a class="hs-row" href="Ny-Avtale.dc.html"><span class="dt"><small>{{r.w}}</small><b>{{r.d}}</b></span><span class="tx"><b>{{r.t}}</b><span class="{{r.wc}}">{{r.who}}</span></span><i class="i i-right" style="width: 16px; height: 16px; color: var(--mute)"></i></a></sc-for>
+    <div style="padding: 20px"><button class="xbtn ghost block" onClick="{{openLeave}}" style="color: var(--danger) !important; box-shadow: inset 0 0 0 1px var(--danger)">Gå ut av husstanden</button></div>
+  </sc-if>
+</div>
+<nav class="xtab" aria-label="Hovedmeny"><span class="bump" aria-hidden="true"></span><a href="Ny-Hjem.dc.html"><span class="ti"><i class="i i-home"></i></span><span class="tl">Hjem</span></a><a href="Ny-Fellesskap.dc.html"><span class="ti"><i class="i i-users"></i></span><span class="tl">Fellesskap</span></a><a href="Ny-LeggUtValg.dc.html" class="plus" aria-label="Legg ut"><span class="pc"><i class="i i-plus"></i></span></a><a href="Ny-Meldinger.dc.html" aria-label="Meldinger, 3 uleste"><span class="ti"><i class="i i-msg"></i><span class="bd">3</span></span><span class="tl">Meldinger</span></a><a href="Ny-Meg.dc.html" class="on" aria-current="page"><span class="ti"><span class="me">MH</span></span><span class="tl">Meg</span></a></nav>
+<sc-if value="{{sJoin}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="Skriv inn koden"><div class="gr"></div><div class="hd"><h2>Skriv inn koden</h2><button class="xib flat" onClick="{{close}}" aria-label="Lukk"><i class="i i-x"></i></button></div><p class="xsm" style="margin: 0 0 16px">Koden har 6 tegn. Du finner den hos den du bor med.</p>
+    <input spellcheck="false" autocomplete="off" autocapitalize="characters" class="xin" value="{{jc}}" onChange="{{onJc}}" maxlength="6" placeholder="K7M2QX" aria-label="Kode" style="{{jcSt}}">
+    <sc-if value="{{jErr}}" hint-placeholder-val="{{ false }}"><p class="xerr"><i class="i i-alert"></i><span>Koden stemmer ikke eller har gått ut.</span></p></sc-if>
+    <button class="xbtn block" style="margin-top: 16px" onClick="{{join}}" disabled="{{jcBad}}">Bli med</button></div></sc-if>
+<sc-if value="{{sLeave}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="Gå ut"><div class="gr"></div><div class="hd"><h2>Gå ut av husstanden?</h2></div><p class="xsm" style="margin: 0 0 16px; font-size: 15px">Dere ser ikke lenger hverandres oppdrag og avtaler. Emma får beskjed.</p>
+    <div style="display: flex; gap: 8px"><button class="xbtn ghost" onClick="{{close}}" style="flex: 1">Avbryt</button><button class="xbtn danger" onClick="{{leave}}" style="flex: 1">Gå ut</button></div></div></sc-if>
+<sc-if value="{{toast}}" hint-placeholder-val="{{ false }}"><div class="xtoast" role="status"><i class="i i-check"></i><span>{{toastT}}</span></div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 390, "height": 844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { paired: false, code: '', jc: '', jErr: false, ft: 'all', sheet: null, toast: '' }; const INIT = {}; Object.assign(this.state, INIT); }
+  componentWillUnmount() { clearTimeout(this._t); }
+  show(t) { clearTimeout(this._t); this.setState({ toast: t, sheet: null }); this._t = setTimeout(() => this.setState({ toast: '' }), 2600); }
+  renderVals() {
+    const S = this.state;
+    const R = [['LØR', '26', 'Måke innkjørsel hos Kari', 'Deg · hos Kari Holm', 'me'], ['MAN', '28', 'Montere garderobeskap', 'Emma · med Jonas Lie', 'em'], ['TIR', '29', 'Bære sofa til 3. etasje', 'Begge · med Sander Berg', 'both'], ['FRE', '8', 'Måke innkjørselen', 'Emma · med Ola Bakken', 'em']];
+    const gen = () => { const a = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; let s = ''; for (let i = 0; i < 6; i++) s += a[(i * 7 + S.code.length * 3 + Date.now() % 13 + i * i) % a.length]; return s; };
+    return {
+      solo: !S.paired, paired: S.paired, slotS: S.code ? 'Venter på at koden brukes' : 'Én voksen til',
+      hasCode: !!S.code, noCode: !S.code, code: S.code.split(''), codeL: 'Koden er ' + S.code.split('').join(' '),
+      mkCode: () => { this.setState({ code: 'K7M2QX' }); this.show('Koden er klar til å deles'); }, newCode: () => { this.setState({ code: gen() }); this.show('Ny kode – den gamle virker ikke'); },
+      revoke: () => { this.setState({ code: '' }); this.show('Invitasjonen er tatt tilbake'); }, copy: () => this.show('Koden er kopiert'), share: () => this.show('Åpner delingsmenyen …'),
+      sJoin: S.sheet === 'join', openJoin: () => this.setState({ sheet: 'join', jc: '', jErr: false }), jc: S.jc, onJc: (e) => this.setState({ jc: e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6), jErr: false }), jcBad: S.jc.length < 6, jErr: S.jErr,
+      jcSt: 'text-align: center; letter-spacing: .3em; font: 700 22px/1 var(--fd); text-transform: uppercase' + (S.jErr ? '; box-shadow: inset 0 0 0 1.5px var(--danger)' : ''),
+      join: () => { if (S.jc === 'EMMA24' || S.jc === 'K7M2QX') { this.setState({ paired: true, code: '' }); this.show('Du er i husstand med Emma'); } else this.setState({ jErr: true }); },
+      ftabs: [['all', 'Alle'], ['me', 'Mine'], ['em', 'Emma sine']].map((t) => ({ t: t[1], cls: S.ft === t[0] ? 'on' : '', sel: S.ft === t[0] ? 'true' : 'false', pick: () => this.setState({ ft: t[0] }) })),
+      rows: R.filter((r) => S.ft === 'all' || r[4] === S.ft || r[4] === 'both').map((r) => ({ w: r[0], d: r[1], t: r[2], who: r[3], wc: 'hs-who ' + r[4] })),
+      sLeave: S.sheet === 'leave', openLeave: () => this.setState({ sheet: 'leave' }), leave: () => { this.setState({ paired: false }); this.show('Du har gått ut av husstanden'); },
+      close: () => this.setState({ sheet: null }), toast: !!S.toast, toastT: S.toast
+    };
+  }
+}
+</script>
+</body>
+</html>

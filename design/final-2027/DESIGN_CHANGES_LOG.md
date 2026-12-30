@@ -1,0 +1,286 @@
+# Design changes the app code must implement
+
+Last updated: 29 Dec 2026 (round 2) · Canvas: https://claude.ai/artifact/APEVSmqAX2dqkmvNS4JV7p (owner only)
+
+This file lists every change made in the design that affects **how the app behaves**:
+
+- product rules and validation
+- what users see in different roles and states
+- new screens and entry points
+- navigation
+- counts that must come from the same source
+- copy standards
+- design-system rules for the theme
+
+Pure visual polish is not listed. For that, the canvas is the source of truth. Newest entries come first inside each section.
+
+> **Important – the handoff pack in this folder is out of date.** `design/2027/README.md`, `docs/*.md`, `screens/` and
+> `screenshots/` describe the earlier «Stille» direction (71 boards). On the canvas, that direction is now archived
+> («Arkiv · tidligere app-design»). The **main design** is the new app (107 boards, pages «App · Hovedskjermer» to «Designsystem»).
+> Its files are named `Ny-<Name>.dc.html` and use `mnx.css` / `mnx-icons.css`. Build from the new boards, and use this file
+> for the rules.
+
+Screen names below are canvas board names. The likely code screen is in brackets (from `src/screens`). Check before you change anything.
+
+Status column: ☐ = not done in code yet. Tick it when it's built.
+
+---
+
+## 1. Product rules and validation
+
+| | Where | Change | Old → new |
+|---|---|---|---|
+| ☐ | Legg ut, step «Beskriv» (`LeggUt/LeggUtWizard`, also `OfferWizard` for «Tilbyr hjelp») | Minimum length of the description | **20 → 10 characters.** Error: «Skriv minst 10 tegn. Du har {n}.» The title minimum stays at 5 («Tittelen trenger minst 5 tegn.»). The «Tittel og beskrivelse» summary row counts as complete at title ≥ 5 and description ≥ 10. |
+| ☐ | Prosjekter → «Start et prosjekt» (`felles/Projects`) | Minimum length of the project description | **20 → 10 characters.** Error: «Skriv en tittel og minst 10 tegn.» |
+| ☐ | Hjem → Filtre sheet (`Search`/filters) | «Nullstill» button | **Disabled (dimmed)** when every filter is already at its default. Before, it looked active but did nothing. |
+| ☐ | Legg ut wizard (all steps) | Validation on «Neste» | When a step has errors, **scroll to and focus the first field with an error**. |
+| ☐ | Legg ut, step «Når» | Date chips | The list **starts at today** (no past days). |
+
+## 2. Behaviour by role and state
+
+### Oppdrag detail (`TaskDetail` / `Oppdrag`)
+| | State | What the user sees |
+|---|---|---|
+| ☐ | **Own listing** (the viewer is the owner) | <ul><li>The ⋯ menu shows «Rediger oppdraget» and «Sett på pause eller avslutt». There is **no «Rapporter»**.</li><li>The save heart is **hidden**.</li><li>The owner card (avatar, name, rating) is **hidden**.</li><li>Copy speaks to the owner:<ul><li>«Du kan være fleksibel med tiden»</li><li>«To personer – du hjelper til selv»</li><li>«3 tilbud så langt»</li><li>price line «Ditt budsjett: ca. {x} kr»</li><li>bottom bar sub-line «Ditt budsjett»</li></ul></li><li>A banner «Dette er oppdraget ditt» shows «{n} tilbud venter på deg · {n} har sett det», with the buttons «Se tilbud» and «Rediger».</li><li>The main button is «Se tilbud ({n})».</li></ul> |
+| ☐ | **Helper is paused** (the no-show rule) | Warm banner: «Pause fra å gi tilbud til {dato}», sub-line «Du kan fortsatt lese oppdrag og lagre dem.» The bottom button is **«Om pausen»** instead of «Gi tilbud». |
+| ☐ | **Offer sent** | Green banner: «Du har gitt tilbud · ca. {x} kr», «Sendt {når} · venter på svar fra {navn}». Buttons «Endre» and «Trekk tilbud». Link **«Alle tilbud du har sendt»** opens the new screen below. Bottom bar: «Ditt tilbud: ca. {x} kr» + «Se samtale». |
+| ☐ | **Free again** (the agreement was cancelled) | Banner «Ledig igjen – Avtalen ble avlyst, og Kari trenger hjelp i dag.» |
+| ☐ | **Taken** | Banner «Oppdraget er tatt – Det tar ikke imot flere tilbud.» No «Gi tilbud». |
+| ☐ | **Youth viewer** | Blue banner «Ungdomskonto – Med ungdomskonto kan du sende melding etter at du har gitt et tilbud.» |
+| ☐ | All states | The bottom-bar sub-line («Budsjett · Kari H.») is **not underlined**. It is not a link. |
+
+### New screen: «Tilbud du har sendt» (adult)
+| | |
+|---|---|
+| ☐ | A list of offers the adult has sent on other people's oppdrag. Filters: Alle · Venter · Godtatt · Avsluttet (with counts). Each row shows the title, the owner, the price, a status pill, the offer message, and actions: **Chat**, **Trekk tilbudet** (with a confirm sheet «Trekke tilbudet? Du kan ikke angre …»), or **Se avtalen** when the offer was accepted. Info button «Slik fungerer tilbud». |
+| ☐ | Entry points: a row on **Meg** under the four tiles («Tilbud du har sendt», sub-line «{n} venter på svar», or «Ingen ennå» when empty), and the link in the «Offer sent» banner on Oppdrag. Youth keep their own `UngMineTilbud`. |
+
+### Other screens
+| | Where | Change |
+|---|---|---|
+| ☐ | Verifisering (`Verifiseringssenter`) → «Profilen din» checklist | A step that isn't done is an **empty circle**. Only done steps show a tick. The card title is «Profilen din» (it was «Bygg tillit», the same as the section heading). Stars are ink, not yellow. The verified badge is green. |
+| ☐ | Lag og foreninger (`felles/Organisations`), Partner/club detail | «Følg» = **primary** (filled navy). «Følger» = **secondary** (soft grey). Before, it was the other way round. |
+| ☐ | Events everywhere: feed card, Oppslagstavla, event detail, event chat, search, composer | Reply options are **«Kommer» / «Kanskje» / «Kan ikke»**, replacing «Skal» / «Interessert». Counts read «{n} kommer · {n} kanskje». Composer help text: «Dugnad, fest eller tur – naboer svarer «Kommer»». The group chat is created for people who answer «Kommer» or «Kanskje». |
+| ☐ | Innstillinger (`Settings`) | The «Enkel visning» switch **opens the Enkel visning home** (`SeniorHome`). |
+| ☐ | Profil (`Profile`) | «Se alle {n}» next to Vurderinger opens a **sheet with all reviews** (tabs «Som hjelper» / «Som oppdragsgiver»). |
+| ☐ | Ungdom → profile photo sheet (`youth/YouthPhoto`) | Two options, like adults: **«Ta bilde»** and **«Velg fra bilder»**. |
+| ☐ | Avtale → «Del trygt» sheet (`AvtaleSammendrag`) | The list is the user's **saved trusted contacts** (the same list as Trygghetssenter → Trygge kontakter), plus «Legg til trygg kontakt». |
+| ☐ | Avtale, action tiles | The tile labels are «Kalender», **«Del trygt»** (was «Trygg kontakt»), «Ny tid», «Gjør fast». Jobbdagen row sub-line: **«Se når Jonas er på vei og framme»**. The helper row has the «Chat» button on the right. |
+| ☐ | Prosjekter | The user's own projects show a **«Ditt»** badge. |
+| ☐ | Logg inn (`Onboarding/Login`) | While it waits for Vipps, the screen shows «Åpne Vipps igjen» + «Avbryt». The extra hint line «Fikk du ikke opp Vipps? Åpne appen igjen.» is **removed** (it repeated the button). The header title uses the normal title style. |
+| ☐ | Foresatt (`Guardian`) | The «På Trygg tur» status is two lines: «På «Trygg tur» til kl. {tid}» / «Sjekket inn kl. {tid}». |
+| ☐ | Lag og foreninger, «Mangler et lag?» box | Sub-line: «Si ifra, så legger vi det til.» |
+| ☐ | Ukas bilde (`felles/AreaPhotos`) | The «more» button reads **«Vis {rest} til»**, the number of photos not shown yet. It said «Vis alle 6» under the heading «7 bilder». |
+
+### Round 11 fixes
+| | Where | Change |
+|---|---|---|
+| ☐ | Buttons, pills, chips, tabs (all screens) | **Never wrap onto two lines.** On small phones (360 pt) side-by-side buttons such as «Send melding» / «Legg til fast» (Profil) and «Skriv oppslag» / «Medlem» (Nabolag) stay on one line. |
+| ☐ | Meldinger list | The message preview is **one line with «…»** (`numberOfLines={1}`). |
+| ☐ | Fellesskap header «Nordre Ål nabolag · 142 naboer» | One line; on narrow phones it ends with «…» before the chevron (it wrapped into a centred two-line block). The same pin icon as Oppslagstavla's switcher (that one used a different pin). |
+| ☐ | Rediger profil → Område, Legg ut → Velg område | The list shows **all areas** at once (it was a small scroll box that cut off after 7, so Follebu and Segalstad bru were easy to miss). |
+| ☐ | Rediger profil, «Lagret» state of the save button | Text colour = mute `#61667A` (was too pale to read). |
+| ☐ | Kart, water/place labels | Colour `#46647A` (was below 4.5 : 1 contrast). |
+| ☐ | Meg for a new user (no completed jobs) | «Året ditt» is a **neutral, locked tile** (not the dark highlight, not tappable) with «Klar etter første jobb». It opens once the first job is completed. |
+| ☐ | Plurals | «1 kommentar» / «{n} kommentarer» (Fellesskap, Oppslagstavla). Avtalt sum: «1 fullført jobb» / «{n} fullførte jobber», «1 oppdragsgiver» / «{n} oppdragsgivere». |
+
+### Official logos, badges and the Vipps button — round 14
+| | Where | Change |
+|---|---|---|
+| ☐ | Everywhere | **Never draw or approximate a logo, mark, store badge or brand button.** The design shows dashed «official-asset slots»; the build uses the brand owner's own files, unchanged (list and sources in `design/final-2027/assets/official/README.md`). |
+| ☐ | Start, Logg inn, Komponenter | The Vipps button is Vipps MobilePay's **official** «Fortsett med Vipps» button (or «Logg inn med Vipps»), orange Vipps version for Norway, **44 pt high**, full width, unchanged (their rules forbid home-made buttons or changing font, colour, radius or padding). The old design drew an orange 56 pt button with a white «V» square — don't build that. |
+| ☐ | Logg inn (waiting) | «Åpne Vipps igjen» is a **normal app button** (ink), not a Vipps button (not an approved Vipps button text). The waiting tile uses the **real Vipps icon** from the repo (`VippsIcon` / `VippsSmile` in `src/components/VippsLogo.tsx`), never a drawn «V». (The design shows a neutral phone icon as a stand-in.) |
+| ☐ | Logg inn – feil | The retry button is the official «Fortsett med Vipps» button (it restarts the Vipps flow). |
+| ☐ | Website download sections, hero, footer (`minnaboweb`) | The store slots use the site's existing `store_buttons.html` partial with the real Apple and Google Play logos from `static/img/stores/`. The old design drew its own logo shapes. The unused `.b-vipps` style is removed. |
+| ☐ | Real logo files already in the repos (use them) | **App:** `src/components/VippsLogo.tsx` (`VippsIcon`, `VippsSmile`, `VippsWordmark`), `assets/Vipps_rgb_orange_pos.svg.webp`, `assets/vipps-rgb-oransje-neg.webp`, `assets/vipps…svg`, `colors.vipps`; MinNabo `src/components/BrandMark.tsx`, `assets/logo-icon.png`. **Website:** `templates/partials/store_buttons.html` with `static/img/stores/apple-white.png`, `apple-black.png`, `google-play.png` (keeps «Kommer snart til»); MinNabo `static/img/brand/`. Use these wherever a logo is needed; fetch official files only for logos not in the repo. |
+
+### Appointments and dates — round 14
+All 69 weekday–date pairs in the design were checked against the calendar (all correct). «Today» in the design is **Friday 25 December 2026**.
+
+| | Where | Change |
+|---|---|---|
+| ☐ | Mine avtaler → Kommende | Lists **every** upcoming appointment, in date order: lør 26 (Kari, 10:00, «I morgen»), **søn 27 Måke innkjørsel – Jonas hjelper deg · 09:00**, **søn 27 Bære juletreet ut – Erik hjelper deg · 12:00**, man 28 (Grete), lør 2 (Jonas, IKEA-skap), plus undated ones. The two Sunday appointments were missing although Avtale and Varsler show them. Each row opens **its own** avtale. |
+| ☐ | Mine avtaler → kalender-sheet | «Legg til alle kommende · {n} avtaler» counts the dated upcoming appointments (was a fixed «3»). |
+| ☐ | Jobbdag (customer) | Is the live view of **today's** job: header «Jobbdag · i dag», «Måke garasjetaket · kl. 09:00», checklist for that job (Flytte bilen ut av garasjen, Sperre av under takkanten, Måke taket, Rydde snøen foran garasjen, Strø med sand). Back → Mine avtaler. Mine avtaler «Pågår» → Jobbdag → Bekreft jobben → Gi vurdering is one job. |
+| ☐ | Jobbdag (helper) | Shows the helper's own job: «Måke innkjørsel hos Kari · kl. 10:00», the driveway checklist, timeline times for that job. |
+| ☐ | Avtale → «Jobbdagen» row | Before the job day it is **not a link**: «Åpner søndag morgen – da ser du når Jonas er på vei og framme.» It becomes the live Jobbdag link on the day. |
+| ☐ | Prices | One price per job everywhere: «Bære sofa til 3. etasje» = ca. 600 kr (Lagrede said ca. 350 kr). |
+
+### Tab and filter states — round 13
+Every tab, filter chip and segment on every screen was tapped and checked.
+
+| | Where | Change |
+|---|---|---|
+| ☐ | Hjem, category filter (e.g. «Snømåking») | If «Haster nå» has matches but «Nye i nærheten» has none, don't show the big «Ingen … akkurat nå» empty state (it contradicted the card right above). Show a compact note instead: «Flere oppdrag i nærheten ligger i andre kategorier.» + «Alle kategorier». Sub-line: «Ingen andre akkurat nå». The big empty state is only for when the category has nothing at all. |
+| ☐ | Hjem, empty-state button | «Vis alle» → **«Alle kategorier»** (it sat next to the header link «Se alle», which opens a different screen). |
+| ☐ | Søk i Fellesskap, no hits in one tab | «Ingen treff på «{søk}» i {fane}» (the search word was missing). |
+| ☐ | Prosjekter → Avsluttet | A finished project shows a **«Ferdig» badge**, not a «Støtt» button. In its detail sheet: «Prosjektet er ferdig. Takk til alle {n} som støttet!» instead of the support button. |
+| ☐ | Mine avtaler tabs | «Fullført» shows its count too («Fullført 3»), like every other tab row. |
+| ☐ | Meldinger → «Uleste» | The MinNabo official row shows only under «Alle». Under «Uleste» it made 4 rows while the chip said 3. Rule: a filter shows exactly the items its number counts. |
+
+### One source of truth for people and items (data in the design was inconsistent)
+| | Entity | Values to use everywhere |
+|---|---|---|
+| ☐ | Jonas Lie (helper) | 4,9 ★ · 23 jobber · 18 vurderinger · Søre Ål · «Snømåking og strøing» (the helper list said 38 jobber). |
+| ☐ | Thea Lund (helper) | 4,8 ★ · 12 jobber · Nordre Ål · «Plenklipp og hekkeklipp» (the helper list said 4,9 / 52; Lagrede said «Leksehjelp og barnevakt · Søre Ål»). |
+| ☐ | Sander Berg (helper) | «Hjelp med PC og mobil» · Sentrum · 5,0 ★ · 12 jobber. Hjem and Lagrede called this helper «Magnus R.» with Sander's photo. |
+| ☐ | Nora Sand (helper) | 4,7 ★ · 21 jobber · Vingrom · «Hundelufting og kattepass» (Lagrede said 4,8 · Søre Ål). |
+| ☐ | Trailer «Tilhenger 750 kg» | Owner **Arne Bakken, Nordre Ål**, on Fellesskap, Oppslagstavla, Utlån and Lagrede (Oppslagstavla said Ola Bakken, Utlån said Kari). |
+| ☐ | In code | Helper cards, lists, map, saved, chat headers and profiles all read the same user record; never store name/rating/job count per screen. |
+
+### Larger text (iOS Dynamic Type / Android font scale) — round 12
+Tested with all text at 130 %. The app must follow the phone's text size **and** the in-app «Tekststørrelse» setting.
+
+| | Where | Rule / change |
+|---|---|---|
+| ☐ | All text containers | Use **min-height**, never a fixed height, for anything that holds text (fields, rows, buttons with two lines), so text grows instead of spilling out. Example fixed: Alle oppdrag area field («Lillehammer + nabokommuner / Øyer, Gausdal og Ringsaker»). |
+| ☐ | Lagrede tabs | When the four tabs don't fit (large text or a narrow phone), the tab row **scrolls sideways**; the cut-off tab at the edge shows there is more. |
+| ☐ | Hjem «Trenger hjelp / Tilbyr hjelp» toggle | Labels **never wrap**. Cap the label at `maxFontSizeMultiplier={1.2}` so both fit. |
+| ☐ | Caps for fixed UI chrome | `maxFontSizeMultiplier`: tab bar labels 1.2, segmented toggles 1.2, small badges/pills on photos 1.2, the big «Året ditt» numbers 1.2. Body text, titles, list rows and buttons are **not** capped. |
+| ☐ | Hjem «Månedens hjelper» badge on helper photos | Never wider than the card; ends in «…» if it ever must. |
+| ☐ | Value rows (Partner «Adresse», Tjenestedetaljer prices, Jobbdag) | The value on the right may wrap onto two lines (right-aligned) instead of running off the screen; the label on the left never shrinks. |
+| ☐ | Innstillinger → Tekststørrelse | The row icon is a **«T» text icon** (it was the pencil, which means «edit» everywhere else). |
+
+### Tap areas must not overlap
+| | Where | Rule |
+|---|---|---|
+| ☐ | Chips in a group (Vurdering «Hva var bra?», filters) | Chips sit 8 pt apart, so each chip's extra hit area (`hitSlop`) is at most **3 pt** per side; neighbours' tap areas never overlap (a tap just next to «Punktlig» selected «Grundig»). |
+| ☐ | Tall rows (≥ 48 pt, e.g. Uteblitt «Hva skjedde?» options) | No extra hit area; the row itself is the target. |
+
+### Saved posts (new — the gap also exists in the live app)
+Posts can be saved from Fellesskap, Oppslagstavla and an event (⋯ → «Lagre»), but there was **no place to see them**.
+In the code: `FellesskapScreen` / `NoticeboardScreen` save with `useToggleSavedNotice`, and `SavedScreen` only has the tabs
+`list | search | helpers`.
+
+| | Where | Change |
+|---|---|---|
+| ☐ | Lagrede (`SavedScreen`) | **New tab «Innlegg»**, second in the row: «Oppføringer · Innlegg · Søk · Hjelpere». Data: `useSavedNoticeIds()`. Each row: type icon, title, «{type} · {forfatter} · {sted/dato}», and a **filled bookmark** button on the right that removes it (toast «Fjernet fra Lagrede» + «Angre»). Tapping the row opens the post / event / loan. |
+| ☐ | Lagrede, tab row | With four tabs, each tab is as wide as its label (not equal widths), 14.5 px text. All four fit at 375 pt with normal text; when they don't (large text, narrow phone) the row scrolls sideways (round 12). |
+| ☐ | Lagrede, «Innlegg» empty state | Bookmark icon · «Ingen lagrede innlegg» · «Trykk ⋯ på et innlegg i Fellesskap og velg «Lagre innlegget».» · button **«Gå til Fellesskap»**. |
+| ☐ | Lagrede, all tabs | The one-line intro above a list («Vi sier fra når …», «Du får beskjed når …») is **hidden when the list is empty** (the empty state explains it). The «Pris og betaling …» note shows **only on «Oppføringer»**. Empty-state button: Oppføringer/Søk → «Utforsk» (Se alle), Hjelpere → «Utforsk» (Hjem). |
+| ☐ | Fellesskap, Oppslagstavla, Arrangement → ⋯ → Lagre | One behaviour everywhere: the option toggles **«Lagre innlegget» / «Fjern fra lagrede»** (Oppslagstavla and Arrangement: «Lagre» / «Fjern fra lagrede»). Saving shows the toast **«Lagret»** with the link **«Se lagrede»** (opens Lagrede). Removing shows «Fjernet fra lagrede». Before, Fellesskap said «Innlegget er lagret» and could not be undone. |
+
+### Sheets: how they close
+| | Kind of sheet | Close |
+|---|---|---|
+| ☐ | Menus (⋯ options), pickers (Sorter, Kalender) and confirm sheets | No ✕. Tapping outside, dragging down or «Avbryt» closes them; picking an option closes them. |
+| ☐ | Information and content sheets | **✕ in the header** (right side), plus tap outside / drag down. Added to: «Om tallene» (Avtalt sum), «Pålitelighet», «Merker og takk», «Bekreftet informasjon» (Profil), «Historikk» (Tilbud), «Slik fungerer tilbud» (Mottatte tilbud), «Slik teller det» (Uteblitt), «Trygt for begge» (Oppdrag and Tjenestedetaljer). |
+
+### Toasts: never cover a control
+| | Where | Rule |
+|---|---|---|
+| ☐ | Default | Above the tab bar (bottom 124 pt incl. home indicator). |
+| ☐ | Screens with a fixed action bar or quick replies | The toast sits **above** them: Chat (above the quick-reply chips, bottom 132), For meg (above «Hopp over» / «Se og gi tilbud», bottom 208), MinNabo (above the input). |
+| ☐ | While a sheet is open | The toast shows at the **top** of the screen, over the status bar, so it never covers the sheet's buttons. |
+
+### Destructive actions: always confirm or offer undo
+Rule: an action that removes a link, blocks someone or deletes something **asks first** (a sheet with «Avbryt» + a red
+button), **or** carries out the action at once and shows a toast with **«Angre»**. Never silently.
+
+| | Where | Change |
+|---|---|---|
+| ☐ | Ungdom jeg følger (`Guardian`) → ⋯ → «Slutte å følge {navn}» | **New confirm sheet:** «Slutte å følge {fornavn}?» / «Du får ikke lenger se avtalene eller «Trygg tur». Hen får beskjed om at koblingen er fjernet.» / «Avbryt» · **«Slutt å følge»** (red). Before, it removed the link at once. |
+| ☐ | Innstillinger → Foresatt → «Fjern kobling» (`Settings`) | **New confirm sheet:** «Fjerne koblingen til {fornavn}?» / «Du får ikke lenger beskjed når {fornavn} får en avtale. {fornavn} får vite at koblingen er fjernet.» / «Avbryt» · **«Fjern»**. |
+| ☐ | Youth profile → Foresatt → «Fjern koblingen» (`YouthApp` / youth Meg) | **New confirm sheet:** «Fjerne koblingen til foresatt?» / «{foresatt} får ikke lenger beskjed om avtalene dine. Hun/han får vite at koblingen er fjernet.» / «Avbryt» · **«Fjern»**. |
+| ☐ | Profil → ⋯ → «Blokker {navn}» (`Profile`) | **New confirm sheet**, the same as in Chat: «Blokkere {fornavn}?» / «Dere kan ikke sende meldinger til hverandre. {fornavn} får ikke beskjed.» / «Avbryt» · **«Blokker»**. When already blocked: «Oppheve blokkeringen?» / «… kan se profilen din og skrive til deg igjen.» / «Opphev». Before, it blocked at once. |
+| ☐ | Nabolag → Medlem → «Forlat {nabolag}» (`Neighbourhood`) | Leaves at once, then shows the toast «Du har forlatt {nabolag}» with **«Angre»**, which rejoins. Before, there was no undo. |
+| ☐ | Already correct (keep) | Slett oppføring (confirm), Trekk tilbudet (confirm), Avlys avtalen (confirm), Avslå tilbud (confirm), Logg ut (confirm), Oppheve blokkering (confirm), Fjern trygg kontakt (confirm), Skjul oppdrag/oppslag/kategori (undo), Avslutt oppføring (undo). |
+
+### Text fields: keyboard, label and limits
+| | Field (screen) | Attributes / behaviour |
+|---|---|---|
+| ☐ | Every search field (Hjem, Søk i Fellesskap, Hjelp, Meldinger, Legg ut «Søk etter kategori») | Search field with a **«Søk» key** on the keyboard (RN: `returnKeyType="search"`). |
+| ☐ | Every chat/comment field (Chat, event chat, MinNabo, Ny samtale, question to a helper, comment on a post) | **«Send» key** (RN: `returnKeyType="send"`). |
+| ☐ | Jobbdag «Legg til noe på lista» | «Ferdig» key (`returnKeyType="done"`). |
+| ☐ | Trygge kontakter → Navn / Mobilnummer | Name: `textContentType="name"`, `autoCapitalize="words"`. Phone: **phone keypad** (`keyboardType="phone-pad"`, `textContentType="telephoneNumber"`). |
+| ☐ | Husstand code, Foresatt code | **All caps** (`autoCapitalize="characters"`), no autocorrect or spellcheck. |
+| ☐ | Bedrift → Organisasjonsnummer | Number keypad, max 11 characters (9 digits + spaces), no autocomplete. |
+| ☐ | Oppsett → Kommune | Autofill as a city/municipality (`textContentType="addressCity"`). |
+| ☐ | Rediger profil → Om meg | **Max 400 characters enforced** (`maxLength={400}`). The counter «n / 400» existed, but the field didn't stop at 400. |
+| ☐ | Varslinger → Stille timer «Stille fra / Stille til» | A **time picker**, not a free text field. |
+| ☐ | All fields | Every field has an accessible name that equals its visible label (`accessibilityLabel`), for example «Adresse», «Beskjed (valgfritt)», «Navn på laget», «Tittel», «Beskrivelse», «Viktig å vite», «Presenter deg», «Hva vil du få til?», «Hjemmenotater», «Hva gjorde du?», «Hva låner du ut?», «Hvor og når kan den hentes?», «Kort grunn (valgfritt)». |
+
+### Search fields: one pattern everywhere
+| | Where | Rule |
+|---|---|---|
+| ☐ | All search fields (Hjem, Søk i Fellesskap, Meldinger, Hjelp) | Grey filled field with full radius. While focused: 1.5 pt ink outline. **One** clear button: a thin ✕ (14 pt icon, 32 pt hit area, label «Tøm søket») that appears when there is text. **No system clear button**: RN `clearButtonMode="never"` on iOS; nothing extra on Android. (In the design, the browser added its own blue ✕ next to ours, so two ✕ showed.) |
+| ☐ | Hjelp search | Now has the same «Tøm søket» ✕. The «Søkeresultat» label is hidden when there are no hits. |
+| ☐ | No results, all searches | Title **«Ingen treff på «{søk}»»** everywhere (Hjelp said «Fant ikke noe svar», Meldinger «Ingen treff»). Keep each screen's own help line and button. |
+| ☐ | Meldinger search | The line «0 treff for «…»» is not shown when there are no hits (it repeated the empty state). With hits: «{n} treff for «{søk}»». |
+
+### Accessibility: one screen title per screen
+| | Where | Rule |
+|---|---|---|
+| ☐ | Every screen | Exactly **one** element has `accessibilityRole="header"` as the screen title. Where there is a top bar title, that is the header. Big titles in the content below it (Avtale «Jonas hjelper deg …», Jobbdag «Jonas er på vei», Tilbud «ca. 450 kr», Bekreft jobben, Gi vurdering) are secondary headings. |
+| ☐ | Profil | The empty top bar title is not a header. The name («Jonas Lie») is the screen header. |
+| ☐ | Chat, event chat, MinNabo chat, Året ditt | The name in the header bar is the screen header. |
+| ☐ | Hjem, Kart, Søk i Fellesskap | These have no visible title, so give the screen a hidden header label: «Hjem», «Kart», «Søk i Fellesskap». |
+| ☐ | Section headings | Sections directly under the screen title are level 2 (Vurdering «Hva var bra?», Uteblitt «Hva skjedde?», Vilkår sections, Prosjekter and Oppslagstavla card titles, Søk-sections). |
+
+### Navigation: back targets (for a deep link with no history)
+| | Screen | Back goes to |
+|---|---|---|
+| ☐ | Uteblitt | Avtale |
+| ☐ | Mottatte tilbud | Mine oppføringer |
+| ☐ | Tjenestedetaljer («Tilbyr hjelp» detail) | Hjem (was «Alle oppdrag») |
+
+## 3. Counts that must come from one source
+
+These numbers didn't match between screens in the design. In code, each one must come from **one query/selector**, not separate hard-coded values.
+
+| | Number | Shown on | Rule |
+|---|---|---|---|
+| ☐ | Saved items | Meg «Lagrede» tile, Lagrede tabs | Meg = **total** of Oppføringer + **Innlegg** + Søk + Hjelpere (design: 6 + 3 + 3 + 3 = «15 lagret»). |
+| ☐ | My listings | Meg «Mine oppføringer» tile | The sub-line = number of **active** listings («7 aktive»). The red «{n} nye» pill = **new offers**. Don't show the same number twice. |
+| ☐ | Unread notifications | Enkel visning «Varsler» badge, Varsler «Uleste · n», bell dot | The same unread count everywhere. |
+| ☐ | Unread conversations | Meldinger tab badge, «Uleste» chip, Enkel visning «Meldinger» | The same count (threads, not messages). The design's tab badge was a fixed «3», also for a new user with 1 unread. |
+| ☐ | Members of a neighbourhood | Fellesskap header, Nabolag, Nabolagsinfo, «Bytt nabolag» sheet | The same count. |
+| ☐ | A user's rating, review count, job count | Profile, offer cards, Sammenlign, chat header, Hjem helper cards | The same values everywhere. «Vurderinger» = number of reviews. «jobber» = completed jobs. |
+| ☐ | «Medlem siden» | Meg, Profil | = account creation year. It must not be later than the Vipps verification date. |
+| ☐ | Trusted contacts | Trygghetssenter, Trygg tur, Avtale «Del trygt» | One list. |
+
+## 4. Copy standards (use everywhere)
+
+| | Rule | Text |
+|---|---|---|
+| ☐ | Payment note, long | «Pris og betaling avtales direkte mellom dere. MinNabo håndterer ikke betaling.» |
+| ☐ | Payment note, short (sheet footers) | «Pris og betaling avtales direkte mellom dere.» |
+| ☐ | Payment consent checkbox | «Jeg forstår at pris og betaling avtales direkte med {navn}.» |
+| ☐ | Vipps identity | Always **«Bekreftet med Vipps»** (sentence case mid-line: «★ 4,9 · bekreftet med Vipps»). Never «Vipps-verifisert». |
+| ☐ | Text after «·» | Lowercase, except proper nouns. Examples: «Trenger hjelp · lør 9. jan · ca. 300 kr», «Lillehammer · bare min kommune», «Søre Ål · innen ons 30. des». |
+| ☐ | Weekdays | Capital letter only at the start of a line («Lør 2. jan»), lowercase mid-line («Nordre Ål · lør 26. des»). |
+| ☐ | Time | «kl. HH:MM», 24 h, with a leading zero («kl. 06:30», never «kl. 6.30»). Ranges use an en dash: «11:00–14:00». |
+| ☐ | Prices | «ca. 450 kr», «fra 300 kr», «etter avtale». Thousands use a space: «1 200 kr». |
+| ☐ | Language lists | «Norsk, engelsk» (only the first word capitalised). |
+| ☐ | Delete-account path (Vilkår) | «Meg → Innstillinger → Slett konto». |
+| ☐ | Event replies | «Kommer», «Kanskje», «Kan ikke» (see section 2). |
+
+## 5. Design-system rules for the theme (`src/theme`)
+
+| | Rule |
+|---|---|
+| ☐ | **Colour tokens:** mute `#61667A`, lime-dark `#4A7406`, ok `#187A42`, danger `#C8302A`, warn `#8F5400`, tab-bar labels `#5F6476`. Lime is never used as text on white. |
+| ☐ | **Corner radius:** 12 buttons and inputs (the Vipps button too) · 16 small notes, alerts and inline panels · 20 cards and 2-column tiles · 24 hero/feature cards · full radius for pills, chips and search fields. |
+| ☐ | **Type scale (Bricolage):** 30 tab-root titles · 26 flow and detail titles · 24 hero-card titles · 21 section headings · 19 card titles. Body (Figtree): 15 body · 13.5 meta · 13 notes · 11–12 labels. |
+| ☐ | **Text wrapping:** no single word alone on the last line. Headings use balanced wrapping. Short descriptions and sub-lines use balanced wrapping. Paragraphs use «pretty» wrapping. In React Native, use `textBreakStrategy="balanced"` on Android and check iOS by eye. This only changes *where* lines break: it must never make a one-line element (button, pill, chip, tab, preview) wrap. |
+| ☐ | **Tap targets:** at least 44 × 44 pt for every tappable element. Small text links and icon buttons («Se alle», «Les mer», «Endre», «Logg ut», ⋯, heart, location switchers, voice-message speed) get an invisible hit area (`hitSlop`) and don't grow visually. |
+| ☐ | **Section labels** (small caps labels like «TIL FELLESSKAP») line up with the left edge of the content below them. They must never add their own side margin inside an already padded block. |
+| ☐ | **Tiles** (Meg, Hjem «For deg», Legg ut categories): icon at the top, text at the bottom, the same top and bottom padding. |
+| ☐ | **Cards with a list inside:** the last row has no bottom padding, so the card's top and bottom margins are equal. |
+| ☐ | **Legg ut «Til Fellesskap»:** a 2 × 2 grid of row tiles (icon + label). Before, it was 4 small tiles, and «Arrangement» wrapped. |
+| ☐ | **One icon per meaning** (same icon for the same thing on adult and youth screens): saved listings = heart · saved posts = bookmark · Trygge kontakter = people (`users`, was a heart on Meg) · Utlån = two arrows (`repeat`, youth screens used a key) · «Merk alle som lest» = double tick (`checks`, Meldinger used a single tick) · «Velg samtaler» = checklist (`list`). |
+
+## 6. Website (`minnaboweb`, separate repo, listed for completeness)
+
+| | Change |
+|---|---|
+| ☐ | The desktop top navigation lines up with the 1200 px content column (logo and buttons on the same edges as the page content). |
+| ☐ | Mobile footer «Last ned appen»: the App Store / Google Play buttons are 52 px tall (they collapsed to 32 px). |
+| ☐ | Headings use balanced wrapping. Body text uses «pretty» wrapping. |
+| ☐ | Facts match the app: Nordre Ål = 142 members, Jonas = 18 reviews, the article quote is «Jonas, student · Søre Ål». |
+
+---
+
+### How this file is kept
+Every design change that affects a rule, a flow, a state, a count, copy standards or theme tokens is added here in the
+same round it's made on the canvas. Pure visual polish is not listed; the canvas is the reference for that.

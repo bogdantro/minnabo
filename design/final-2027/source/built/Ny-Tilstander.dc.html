@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>MinNabo – Tilstander</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mnx-icons.css">
+<link rel="stylesheet" href="mnx.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&amp;family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E9E7E2}
+.ts-sw{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:10px 20px 6px;background:var(--line2);flex:none}
+.ts-sw::-webkit-scrollbar{display:none}
+.ts-sw small{align-self:center;font:700 11px/1 var(--fb);color:var(--mute);letter-spacing:.06em;margin-right:4px}
+.ts-sw .xchip{height:32px;font-size:13px}
+.ts-off{display:flex;align-items:center;gap:10px;padding:10px 20px;background:var(--ink);color:#fff;font:500 13.5px/1.3 var(--fb);flex:none}
+.ts-off .i{width:16px;height:16px;color:var(--lime);flex:none}
+.ts-off button{margin-left:auto;border:0;background:none;color:var(--lime);font:700 13.5px/1 var(--fb);cursor:pointer;padding:6px 0}
+.ts-up{display:flex;align-items:center;justify-content:center;gap:6px;padding:8px;font:500 12.5px/1 var(--fb);color:var(--mute)}
+.ts-up .i{width:13px;height:13px}
+.ts-sk{display:flex;gap:14px;padding:14px 20px}
+.ts-sk .a{width:104px;height:104px;border-radius:16px;flex:none}
+.ts-sk .l{display:flex;flex-direction:column;gap:8px;flex:1;padding-top:4px}
+.ts-sk .l span{height:14px}
+.ts-err{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:40px 30px}
+.ts-err .ei{width:64px;height:64px;border-radius:50%;background:var(--danger-t);color:var(--danger);display:grid;place-items:center;margin-bottom:6px}
+.ts-err .ei .i{width:28px;height:28px}
+.ts-ok{margin:16px 20px 0;padding:22px;border-radius:22px;background:var(--lime-t);display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px}
+.ts-ok .c{width:56px;height:56px;border-radius:50%;background:var(--lime);display:grid;place-items:center}
+.ts-ok .c .i{width:26px;height:26px}
+.ts-spin{display:inline-block;width:16px;height:16px;border-radius:50%;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;animation:luSp .8s linear infinite}
+@keyframes luSp{to{transform:rotate(360deg)}}
+</style>
+</helmet>
+<div class="xp">
+<div class="xsb"><span>9:41</span><span class="r"><i style="width:17px;height:11px;-webkit-mask:linear-gradient(90deg,#000 0 22%,transparent 22% 26%,#000 26% 48%,transparent 48% 52%,#000 52% 74%,transparent 74% 78%,#000 78%)"></i><i style="width:15px;height:11px;border-radius:50% 50% 0 0/100% 100% 0 0"></i><i style="width:25px;height:12px;border-radius:3px;box-shadow:inset 0 0 0 1px currentColor;background:linear-gradient(90deg,currentColor 0 78%,transparent 78%)"></i></span></div>
+<div class="ts-sw" role="group" aria-label="Velg tilstand"><small>TILSTAND</small><sc-for list="{{states}}" as="s" hint-placeholder-count="5"><button class="{{s.cls}}" onClick="{{s.pick}}" aria-pressed="{{s.sel}}">{{s.t}}</button></sc-for></div>
+<sc-if value="{{off}}" hint-placeholder-val="{{ false }}"><div class="ts-off" role="status"><i class="i i-wifioff"></i><span>Uten nett. Du ser det som var lagret.</span><button onClick="{{retry}}">{{retryL}}</button></div></sc-if>
+<div class="xsc">
+  <div class="xpad" style="padding-top: 14px"><h2 class="xh2" style="margin: 0">Nye i nærheten</h2></div>
+  <sc-if value="{{loading}}" hint-placeholder-val="{{ false }}"><div aria-busy="true" aria-label="Laster"><sc-for list="{{sk}}" as="x" hint-placeholder-count="3"><div class="ts-sk"><span class="xsk a"></span><span class="l"><span class="xsk" style="width: 90%"></span><span class="xsk" style="width: 60%"></span><span class="xsk" style="width: 35%"></span></span></div></sc-for></div></sc-if>
+  <sc-if value="{{list}}" hint-placeholder-val="{{ true }}"><sc-for list="{{rows}}" as="r" hint-placeholder-count="3"><a class="xjob" href="Ny-Oppdrag.dc.html"><span class="ph" style="{{r.bg}}"></span><span class="tx"><b>{{r.t}}</b><small>{{r.s}}</small><span class="pr">{{r.p}}</span></span></a></sc-for>
+    <sc-if value="{{off}}" hint-placeholder-val="{{ false }}"><div class="ts-up"><i class="i i-clock"></i>Sist oppdatert kl. 09:12</div></sc-if>
+    <sc-if value="{{online}}" hint-placeholder-val="{{ true }}"><div class="ts-up"><i class="i i-check"></i>Oppdatert nå</div></sc-if></sc-if>
+  <sc-if value="{{empty}}" hint-placeholder-val="{{ false }}"><div class="xempty"><span class="ei"><i class="i i-search"></i></span><b class="xh3">Ingen oppdrag i nærheten ennå</b><span class="xsm">Se i nabokommunene, eller legg ut noe selv.</span><div style="display: flex; gap: 8px; margin-top: 8px"><a class="xbtn sm ghost" href="Ny-Hjem-Filtre.dc.html">Endre område</a><a class="xbtn sm" href="Ny-LeggUtValg.dc.html">Legg ut</a></div></div></sc-if>
+  <sc-if value="{{err}}" hint-placeholder-val="{{ false }}"><div class="ts-err" role="alert"><span class="ei"><i class="i i-alert"></i></span><b class="xh3">Noe gikk galt</b><span class="xsm">Vi fikk ikke hentet oppdragene. Det er ikke din feil.</span><button class="xbtn sm" onClick="{{retry}}" style="margin-top: 8px">{{retryL}}</button></div></sc-if>
+  <sc-if value="{{conf}}" hint-placeholder-val="{{ false }}"><div class="ts-ok" role="status"><span class="c"><i class="i i-check"></i></span><b class="xh3">Tilbudet er sendt</b><span class="xsm">Kari har fått varsel. Du får beskjed når hun svarer.</span><div style="display: flex; gap: 8px; margin-top: 6px"><a class="xbtn sm ghost" href="Ny-Hjem.dc.html">Til Hjem</a><a class="xbtn sm" href="Ny-Chat.dc.html">Åpne chatten</a></div></div></sc-if>
+  <div class="xnote" style="margin-top: 18px"><i class="i i-info"></i><span>Knappene øverst viser hvordan listen ser ut når noe tar tid eller går galt.</span></div>
+</div>
+<nav class="xtab" aria-label="Hovedmeny"><span class="bump" aria-hidden="true"></span><a href="Ny-Hjem.dc.html" class="on" aria-current="page"><span class="ti"><i class="i i-home-f"></i></span><span class="tl">Hjem</span></a><a href="Ny-Fellesskap.dc.html"><span class="ti"><i class="i i-users"></i></span><span class="tl">Fellesskap</span></a><a href="Ny-LeggUtValg.dc.html" class="plus" aria-label="Legg ut"><span class="pc"><i class="i i-plus"></i></span></a><a href="Ny-Meldinger.dc.html" aria-label="Meldinger, 3 uleste"><span class="ti"><i class="i i-msg"></i><span class="bd">3</span></span><span class="tl">Meldinger</span></a><a href="Ny-Meg.dc.html"><span class="ti"><span class="me">MH</span></span><span class="tl">Meg</span></a></nav>
+<sc-if value="{{toast}}" hint-placeholder-val="{{ false }}"><div class="xtoast" role="status"><i class="i i-check"></i><span>{{toastT}}</span></div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 390, "height": 844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { s: 'load', busy: false, toast: '' }; const INIT = {}; Object.assign(this.state, INIT); }
+  componentWillUnmount() { clearTimeout(this._t); clearTimeout(this._r); }
+  renderVals() {
+    const S = this.state;
+    const R = [['Måke innkjørsel før kl. 7', 'Nordre Ål · i morgen', 'ca. 400 kr', '/_blob/25ab8d33ff2e9a48ce9ace041e8352b3'], ['Handle til eldre nabo', 'Søre Ål · i dag', 'ca. 200 kr', '/_blob/6586d566bdf577a78c7b8a66fc1f97f1'], ['Bære inn ved til boden', 'Fåberg · lør 26. des', 'ca. 300 kr', '/_blob/a70df08a22476b6e75b49f254c47624d']];
+    return {
+      states: [['load', 'Laster'], ['empty', 'Tom'], ['err', 'Feil'], ['off', 'Uten nett'], ['conf', 'Bekreftelse']].map((x) => ({ t: x[1], cls: 'xchip' + (S.s === x[0] ? ' on' : ''), sel: S.s === x[0] ? 'true' : 'false', pick: () => this.setState({ s: x[0], busy: false }) })),
+      loading: S.s === 'load', sk: [1, 2, 3], list: S.s === 'off', empty: S.s === 'empty', err: S.s === 'err', conf: S.s === 'conf', off: S.s === 'off', online: S.s !== 'off',
+      rows: R.map((r) => ({ t: r[0], s: r[1], p: r[2], bg: 'background-image: url(' + r[3] + ')' })),
+      retryL: S.busy ? 'Prøver …' : 'Prøv igjen',
+      retry: () => { this.setState({ busy: true }); clearTimeout(this._r); this._r = setTimeout(() => { this.setState({ busy: false, toast: 'Fortsatt ingen kontakt. Vi prøver igjen av oss selv.' }); clearTimeout(this._t); this._t = setTimeout(() => this.setState({ toast: '' }), 2800); }, 900); },
+      toast: !!S.toast, toastT: S.toast
+    };
+  }
+}
+</script>
+</body>
+</html>

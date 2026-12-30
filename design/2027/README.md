@@ -3,6 +3,10 @@
 Everything needed to rebuild the MinNabo app 1:1 to the 2027 design («Stille»), without losing any existing function.
 Live canvas (owner only): https://claude.ai/artifact/APEVSmqAX2dqkmvNS4JV7p
 
+> **Update 29 Dec 2026:** the main design on the canvas is now the new app (boards `Ny-*.dc.html`, styles `mnx.css`).
+> The «Stille» files in this pack are archived on the canvas. Every rule, flow, state, count and copy change the code must
+> make is listed in **`docs/DESIGN_CHANGES_LOG.md`** – read it first and tick items off as they are built.
+
 ## Start here (in this order)
 1. `docs/CHANGES_FROM_2026.md` – what is new and what moves (tabs, Meg, Oppsett flow, Partnere …).
 2. `docs/DESIGN_SYSTEM.md` – colours, type, spacing, shadows, motion, icons, components, photos, writing rules, states.

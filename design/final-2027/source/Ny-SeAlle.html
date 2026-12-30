@@ -1,0 +1,91 @@
+<!-- title:Alle oppdrag | w:390 h:844 -->
+<style>
+.sa-hd{position:sticky;top:0;z-index:6;background:#fff;box-shadow:0 1px 0 var(--line)}
+.sa-area{display:flex;align-items:center;gap:10px;margin:2px 20px 0;min-height:52px;padding:4px 6px 4px 16px;border-radius:26px;border:1px solid #DCDDE3;background:#fff;width:calc(100% - 40px);cursor:pointer;text-align:left}
+.sa-area .i{width:18px;height:18px;flex:none}
+.sa-area > span{flex:1;min-width:0}
+.sa-area b{display:block;font:600 14.5px/1.2 var(--fb)}
+.sa-area small{display:block;font:400 12.5px/1.2 var(--fb);color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sa-area .f{position:relative;width:40px;height:40px;border-radius:50%;box-shadow:inset 0 0 0 1px #DCDDE3;display:grid;place-items:center;flex:none}
+.sa-area .f .n{position:absolute;top:-3px;right:-3px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--ink);color:#fff;font:700 10.5px/18px var(--fb);text-align:center;box-shadow:0 0 0 2px #fff}
+.sa-chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:12px 20px 12px}
+.sa-chips::-webkit-scrollbar{display:none}
+.sa-bar{display:flex;align-items:center;justify-content:space-between;padding:14px 20px 4px}
+.sa-bar b{font:600 14.5px/1 var(--fb)}
+.sa-sort{display:inline-flex;align-items:center;gap:6px;border:0;background:none;padding:6px 0;font:600 14px/1 var(--fb);cursor:pointer;color:var(--ink)}
+.sa-sort .i{width:15px;height:15px}
+.sa-save{display:flex;align-items:center;gap:12px;margin:6px 20px 4px;padding:12px 14px;border-radius:16px;background:var(--warm);box-shadow:inset 0 0 0 1px var(--sand)}
+.sa-save .i{width:20px;height:20px;flex:none}
+.sa-save > span{flex:1;font:500 13.5px/1.35 var(--fb)}
+.sa-help{display:flex;gap:14px;align-items:center;padding:14px 20px}
+.sa-help .xav{width:64px;height:64px;border-radius:18px;background-size:cover;background-position:center}
+.sa-help .tx{flex:1;min-width:0}
+.sa-help b{display:block;font:600 15.5px/1.25 var(--fb)}
+.sa-help small{display:block;margin-top:3px;font:400 13.5px/1.3 var(--fb);color:var(--mute)}
+.sa-help .pr{font:600 14px/1.2 var(--fb);white-space:nowrap}
+</style>
+<div class="xp">
+<!--@SB-->
+<div class="xtop"><a class="xib flat" href="Ny-Hjem.dc.html" aria-label="Tilbake"><i class="i i-left"></i></a><h1>{{title}}</h1><a class="xib flat" href="Ny-Kart.dc.html" aria-label="Vis på kart"><i class="i i-map"></i></a></div>
+<div class="xsc">
+  <div class="sa-hd">
+    <button class="sa-area" onClick="{{openF}}" aria-label="{{areaA}}"><i class="i i-mappin"></i><span><b>{{areaT}}</b><small>{{areaS}}</small></span><span class="f"><i class="i i-sliders"></i><sc-if value="{{hasF}}" hint-placeholder-val="{{ false }}"><span class="n">{{nF}}</span></sc-if></span></button>
+    <div class="sa-chips"><sc-for list="{{modes}}" as="m" hint-placeholder-count="2"><button class="{{m.cls}}" aria-pressed="{{m.sel}}" onClick="{{m.pick}}">{{m.t}}</button></sc-for><span style="width: 1px; background: var(--line); flex: none; margin: 4px 2px"></span><sc-for list="{{quick}}" as="q" hint-placeholder-count="4"><button class="{{q.cls}}" aria-pressed="{{q.sel}}" onClick="{{q.pick}}">{{q.t}}</button></sc-for></div>
+  </div>
+  <div class="sa-bar"><b>{{countT}}</b><button class="sa-sort" onClick="{{openSort}}" aria-label="Sorter: {{sortT}}"><i class="i i-sliders"></i>{{sortT}}</button></div>
+  <sc-if value="{{showSave}}" hint-placeholder-val="{{ true }}"><div class="sa-save"><i class="i i-bell"></i><span>{{saveT}}</span><button class="xbtn sm soft" onClick="{{toggleSave}}">{{saveBtn}}</button></div></sc-if>
+  <sc-if value="{{isNeed}}" hint-placeholder-val="{{ true }}"><sc-for list="{{rows}}" as="r" hint-placeholder-count="6"><div class="xjob"><a class="ph" href="Ny-Oppdrag.dc.html" style="{{r.bg}}" aria-label="{{r.t}}"><sc-if value="{{r.noImg}}" hint-placeholder-val="{{ false }}"><i class="{{r.ic}}"></i></sc-if></a><a class="tx" href="Ny-Oppdrag.dc.html"><b>{{r.t}}</b><small>{{r.sub}}</small><span class="pr">{{r.p}}</span><span class="tg"><sc-if value="{{r.haste}}" hint-placeholder-val="{{ false }}"><span class="xpill red"><i class="i i-clock"></i>Haster</span></sc-if><span class="xpill sand">{{r.offT}}</span></span></a><button class="{{r.hc}}" onClick="{{r.save}}" aria-label="{{r.hl}}" aria-pressed="{{r.hp}}"><i class="i i-heart"></i></button></div></sc-for></sc-if>
+  <sc-if value="{{isOffer}}" hint-placeholder-val="{{ false }}"><sc-for list="{{helpers}}" as="h" hint-placeholder-count="5"><a class="sa-help" href="TjenesteDetaljer.dc.html"><span class="xav" style="{{h.bg}}"></span><span class="tx"><b>{{h.s}}</b><small>{{h.n}} · {{h.a}}</small><span class="xstar" style="margin-top: 5px"><i class="i i-star"></i><span>{{h.r}} · {{h.j}} jobber</span></span></span><span class="pr">{{h.p}}</span></a></sc-for></sc-if>
+  <sc-if value="{{empty}}" hint-placeholder-val="{{ false }}"><div class="xempty"><span class="ei"><i class="i i-search"></i></span><b class="xh3">Ingen treff</b><span class="xsm">Prøv færre filtre eller et større område.</span><button class="xbtn soft sm" onClick="{{reset}}" style="margin-top: 8px">Nullstill filtre</button></div></sc-if>
+  <sc-if value="{{canMore}}" hint-placeholder-val="{{ true }}"><div class="xpad" style="padding-top: 8px"><button class="xbtn ghost block" onClick="{{more}}">Vis flere</button></div></sc-if>
+  <div class="xnote"><i class="i i-info"></i><span>Pris og betaling avtales direkte mellom dere. MinNabo håndterer ikke betaling.</span></div>
+</div>
+<!--@TAB:hjem-->
+<sc-if value="{{sF}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="Område"><div class="gr"></div><div class="hd"><h2>Område</h2><button class="xib flat" onClick="{{close}}" aria-label="Lukk"><i class="i i-x"></i></button></div>
+    <p class="xsm" style="margin: 0 0 8px">Vi bruker bare kommunen – aldri adressen din.</p>
+    <sc-for list="{{reach}}" as="r" hint-placeholder-count="4"><button class="{{r.cls}}" role="radio" aria-checked="{{r.sel}}" onClick="{{r.pick}}"><span class="ic"><i class="{{r.ic}}"></i></span><span><b>{{r.t}}</b><small>{{r.d}}</small></span><span class="rd"></span></button></sc-for>
+    <button class="xbtn block" onClick="{{applyF}}" style="margin-top: 14px">Vis oppdrag</button></div></sc-if>
+<sc-if value="{{sSort}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="Sorter"><div class="gr"></div><div class="hd"><h2>Sorter</h2></div>
+    <sc-for list="{{sorts}}" as="r" hint-placeholder-count="4"><button class="{{r.cls}}" role="radio" aria-checked="{{r.sel}}" onClick="{{r.pick}}"><span><b>{{r.t}}</b></span><span class="rd"></span></button></sc-for></div></sc-if>
+<sc-if value="{{toast}}" hint-placeholder-val="{{ false }}"><div class="xtoast" role="status"><i class="i i-check"></i><span>{{toastT}}</span><sc-if value="{{toastSaved}}" hint-placeholder-val="{{ false }}"><a href="Lagrede.dc.html">Se lagrede</a></sc-if></div></sc-if>
+</div>
+<script>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { mode: 'need', q: {}, reach: 'naer', reachPick: 'naer', sort: 'new', sheet: null, saved: { j2: true }, more: false, search: false, toast: '', tk: '' }; const INIT = {}; Object.assign(this.state, INIT); }
+  componentWillUnmount() { clearTimeout(this._t); }
+  show(t, k) { clearTimeout(this._t); this.setState({ toast: t, tk: k || '' }); this._t = setTimeout(() => this.setState({ toast: '' }), 3200); }
+  renderVals() {
+    const S = this.state;
+/*@DATA*/
+    const REACH = [['kom', 'Bare Lillehammer', 'Din kommune', 'i i-home'], ['naer', 'Lillehammer + nabokommuner', 'Øyer, Gausdal og Ringsaker', 'i i-map'], ['inn', 'Hele Innlandet', 'Alle kommuner i fylket', 'i i-globe']];
+    const QK = [['haste', 'Haster'], ['idag', 'I dag'], ['helg', 'Helg'], ['jobb', 'Etter jobb']];
+    const SORTS = [['new', 'Nyeste først'], ['haste', 'Haster først'], ['low', 'Lavest pris først'], ['few', 'Færrest tilbud først']];
+    let L = JOBS.filter((j) => (!S.q.haste || j.haste) && (!S.q.idag || j.day === 'idag') && (!S.q.helg || j.day === 'helg') && (!S.q.jobb || j.jobb));
+    if (S.reach === 'kom') L = L.filter((j) => j.a !== 'Fåberg');
+    if (S.sort === 'haste') L = L.slice().sort((a, b) => (b.haste ? 1 : 0) - (a.haste ? 1 : 0)); if (S.sort === 'low') L = L.slice().sort((a, b) => (a.n || 9999) - (b.n || 9999)); if (S.sort === 'few') L = L.slice().sort((a, b) => a.off - b.off);
+    const shown = S.more ? L : L.slice(0, 8);
+    const rN = REACH.find((r) => r[0] === S.reach);
+    const nQ = Object.keys(S.q).filter((k) => S.q[k]).length;
+    const nF = (S.reach !== 'naer' ? 1 : 0);
+    const sv = !!S.search;
+    return {
+      title: S.mode === 'need' ? 'Alle oppdrag' : 'Naboer som tilbyr hjelp', areaT: rN[1], areaS: rN[2], areaA: 'Område: ' + rN[1] + '. Endre', hasF: nF > 0, nF: String(nF), openF: () => this.setState({ sheet: 'f', reachPick: S.reach }), close: () => this.setState({ sheet: null }),
+      modes: [['need', 'Trenger hjelp'], ['offer', 'Tilbyr hjelp']].map((m) => ({ t: m[1], cls: 'xchip' + (S.mode === m[0] ? ' on' : ''), sel: S.mode === m[0] ? 'true' : 'false', pick: () => this.setState({ mode: m[0] }) })),
+      quick: S.mode === 'need' ? QK.map((q) => ({ t: q[1], cls: 'xchip' + (S.q[q[0]] ? ' on' : ''), sel: S.q[q[0]] ? 'true' : 'false', pick: () => { const o = Object.assign({}, S.q); o[q[0]] = !o[q[0]]; this.setState({ q: o }); } })) : [],
+      isNeed: S.mode === 'need', isOffer: S.mode === 'offer', countT: S.mode === 'need' ? L.length + (L.length === 1 ? ' oppdrag' : ' oppdrag') : HELPERS.length + ' naboer',
+      sortT: SORTS.find((x) => x[0] === S.sort)[1], openSort: () => this.setState({ sheet: 'sort' }), sSort: S.sheet === 'sort',
+      sorts: SORTS.map((x) => ({ t: x[1], cls: 'xopt' + (S.sort === x[0] ? ' on' : ''), sel: S.sort === x[0] ? 'true' : 'false', pick: () => this.setState({ sort: x[0], sheet: null }) })),
+      showSave: S.mode === 'need' && L.length > 0, saveT: sv ? 'Du får varsel når det kommer nye oppdrag som dette.' : 'Få varsel når det kommer nye oppdrag som passer dette søket.', saveBtn: sv ? 'Slå av' : 'Lagre søk',
+      toggleSave: () => { this.setState({ search: !sv }); this.show(sv ? 'Søket er ikke lagret lenger' : 'Lagret. Du får varsel om nye treff.'); },
+      rows: shown.map((j) => ({ t: j.t, sub: j.a + ' · ' + j.w, p: j.p, bg: j.img ? 'background-image: url(' + j.img + ')' : 'background-image: none', noImg: !j.img, ic: 'i i-' + j.c, haste: !!j.haste, offT: j.p === 'Dugnad' ? j.off + ' er med' : (j.off ? j.off + ' tilbud' : 'Ingen tilbud ennå'),
+        hc: 'xheart' + (S.saved[j.id] ? ' on' : ''), hp: S.saved[j.id] ? 'true' : 'false', hl: (S.saved[j.id] ? 'Fjern ' : 'Lagre ') + j.t, save: () => { const o = Object.assign({}, S.saved); o[j.id] = !o[j.id]; this.setState({ saved: o }); this.show(o[j.id] ? 'Lagret' : 'Fjernet fra lagrede', o[j.id] ? 'saved' : ''); } })),
+      helpers: HELPERS.map((h) => Object.assign({ bg: 'background-image: url(' + h.img + ')' }, h)),
+      empty: S.mode === 'need' && !L.length, reset: () => this.setState({ q: {}, reach: 'naer' }), canMore: S.mode === 'need' && !S.more && L.length > 8, more: () => this.setState({ more: true }),
+      sF: S.sheet === 'f', reach: REACH.map((r) => ({ t: r[1], d: r[2], ic: r[3], cls: 'xopt' + (S.reachPick === r[0] ? ' on' : ''), sel: S.reachPick === r[0] ? 'true' : 'false', pick: () => this.setState({ reachPick: r[0] }) })), applyF: () => this.setState({ reach: S.reachPick, sheet: null }),
+      toast: !!S.toast, toastT: S.toast, toastSaved: S.tk === 'saved'
+    };
+  }
+}
+</script>

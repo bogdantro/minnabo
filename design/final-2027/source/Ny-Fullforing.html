@@ -1,0 +1,79 @@
+<!-- title:Bekreft jobben | w:390 h:844 -->
+<style>
+.ff-hd{padding:4px 20px 0;text-align:center}
+.ff-hd .ph{width:88px;height:88px;border-radius:24px;margin:6px auto 0;background-size:cover;background-position:center}
+.ff-hd h2{margin:16px 0 0;font:700 26px/1.15 var(--fd);letter-spacing:-.02em}
+.ff-hd p{margin:6px 0 0;font:400 15px/1.4 var(--fb);color:var(--mute)}
+.ff-pp{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:22px 20px 0}
+.ff-pp > div{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 8px;border-radius:20px;box-shadow:inset 0 0 0 1px #E3E3E7;text-align:center}
+.ff-pp .xav{width:48px;height:48px;background-size:cover;background-position:center;font-size:15px}
+.ff-pp b{font:600 15px/1.2 var(--fb)}
+.ff-pp .ok{color:var(--ok)}
+.ff-sum{margin:16px 20px 0;padding:16px;border-radius:20px;background:var(--warm);box-shadow:inset 0 0 0 1px var(--sand)}
+.ff-sum label{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ff-sum b{display:block;font:600 15px/1.25 var(--fb)}
+.ff-sum small{display:block;margin-top:2px;font:400 12.5px/1.3 var(--fb);color:var(--mute)}
+.ff-sum .in{display:flex;align-items:baseline;gap:4px;height:48px;padding:0 14px;border-radius:12px;background:#fff;box-shadow:inset 0 0 0 1px #C3C6CF}
+.ff-sum .in input{width:70px;border:0;outline:none;background:none;text-align:right;font:700 20px/48px var(--fb);color:var(--ink)}
+.ff-bar{position:absolute;left:0;right:0;bottom:0;z-index:30;padding:14px 20px 30px;background:#fff;box-shadow:0 -1px 0 var(--line)}
+.ff-ok{display:flex;flex-direction:column;align-items:center;text-align:center;padding:10px 20px 0}
+.ff-ok .c{width:84px;height:84px;border-radius:50%;background:var(--lime);display:grid;place-items:center;margin-top:20px}
+.ff-ok .c .i{width:40px;height:40px}
+.ff-ok h2{margin:18px 0 0;font:700 26px/1.15 var(--fd)}
+.ff-ok p{margin:8px 0 0;font:400 15px/1.45 var(--fb);color:var(--mute)}
+.ff-next{display:flex;flex-direction:column;gap:10px;margin:24px 20px 0}
+.ff-card{display:flex;flex-wrap:wrap;gap:8px}
+.ff-prev{margin-top:14px;padding:20px;border-radius:20px;background:var(--ink);color:#fff;text-align:center}
+.ff-prev b{display:block;font:700 22px/1.2 var(--fd);color:var(--lime)}
+.ff-prev small{display:block;margin-top:6px;font:400 13.5px/1.4 var(--fb);color:rgba(255,255,255,.8)}
+</style>
+<div class="xp">
+<!--@SB-->
+<div class="xtop"><a class="xib flat" href="Ny-Jobbdag.dc.html" aria-label="Tilbake"><i class="i i-left"></i></a><h1>Bekreft jobben</h1><button class="xib flat" onClick="{{openMore}}" aria-label="Flere valg"><i class="i i-more"></i></button></div>
+<div class="xsc" style="padding-bottom: 130px">
+  <sc-if value="{{form}}" hint-placeholder-val="{{ true }}">
+    <div class="ff-hd"><span class="ph" style="background-image: url(@p:snomaking)"></span><h2>Er jobben gjort?</h2><p>Måke garasjetaket · med Jonas · i dag</p></div>
+    <div class="ff-pp"><div><span class="xav">MH</span><b>Deg</b><span class="xpill warn">Venter på deg</span></div><div><span class="xav" style="background-image: url(@a:jonas)"></span><b>Jonas</b><span class="xpill green"><i class="i i-check"></i>Bekreftet 11:12</span></div></div>
+    <div class="ff-sum"><label><span><b>Avtalt sum</b><small>Valgfritt – bare for din oversikt</small></span><span class="in"><input inputmode="numeric" value="{{sum}}" onChange="{{onSum}}" aria-label="Avtalt sum i kroner"><span class="xsm">kr</span></span></label><sc-if value="{{sumErr}}" hint-placeholder-val="{{ false }}"><span class="xerr"><i class="i i-alert"></i>Skriv hele kroner, for eksempel 600.</span></sc-if></div>
+    <div class="xpad" style="padding-top: 16px"><a class="xbtn ghost block" href="Ny-Uteblitt.dc.html"><i class="i i-alert"></i>Noe er ikke i orden?</a></div>
+  </sc-if>
+  <sc-if value="{{done}}" hint-placeholder-val="{{ false }}">
+    <div class="ff-ok"><span class="c"><i class="i i-check"></i></span><h2>Jobben er fullført</h2><p>Takk for at dere hjelper hverandre. {{sumT}}</p></div>
+    <div class="ff-next"><a class="xbtn block" href="Ny-Vurdering.dc.html"><i class="i i-star"></i>Gi Jonas en vurdering</a><button class="xbtn ghost block" onClick="{{openCard}}" disabled="{{cardSent}}"><i class="i i-heart"></i><span>{{cardT}}</span></button><a class="xbtn soft block" href="Ny-MineAvtaler.dc.html">Til mine avtaler</a></div>
+  </sc-if>
+  <div class="xnote"><i class="i i-info"></i><span>Pris og betaling avtales direkte mellom dere. MinNabo håndterer ikke betaling.</span></div>
+</div>
+<sc-if value="{{form}}" hint-placeholder-val="{{ true }}"><div class="ff-bar"><button class="xbtn block" onClick="{{confirm}}" aria-busy="{{busyA}}">{{btnT}}</button></div></sc-if>
+<sc-if value="{{sCard}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="Send takkekort"><div class="gr"></div><div class="hd"><h2>Send takkekort</h2><button class="xib flat" onClick="{{close}}" aria-label="Lukk"><i class="i i-x"></i></button></div>
+    <p class="xsm" style="margin: 0 0 10px">Vises på profilen til Jonas. Betyr mye for en nabo.</p>
+    <div class="ff-card"><sc-for list="{{cards}}" as="c" hint-placeholder-count="5"><button class="{{c.cls}}" onClick="{{c.pick}}" aria-pressed="{{c.sel}}">{{c.t}}</button></sc-for></div>
+    <div class="ff-prev"><b>{{cardSel}}</b><small>Takk fra Mari for hjelpen med garasjetaket</small></div>
+    <button class="xbtn block" onClick="{{sendCard}}" style="margin-top: 16px">Send kortet</button></div></sc-if>
+<sc-if value="{{sMore}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="Flere valg"><div class="gr"></div>
+    <a class="xopt" href="Chat.dc.html"><span class="ic"><i class="i i-msg"></i></span><span><b>Skriv til Jonas</b></span></a>
+    <a class="xopt" href="Ny-Uteblitt.dc.html"><span class="ic"><i class="i i-alert"></i></span><span><b>Noe er ikke i orden</b><small>Kom ikke, kom for sent eller annet</small></span></a></div></sc-if>
+<sc-if value="{{toast}}" hint-placeholder-val="{{ false }}"><div class="xtoast" role="status" style="bottom: 110px"><i class="i i-check"></i><span>{{toastT}}</span></div></sc-if>
+</div>
+<script>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { sum: '600', busy: false, done: false, sheet: null, card: 'Reddet dagen', cardSent: false, tried: false, toast: '' }; const INIT = {}; Object.assign(this.state, INIT); }
+  componentWillUnmount() { clearTimeout(this._t); clearTimeout(this._b); }
+  show(t) { clearTimeout(this._t); this.setState({ toast: t }); this._t = setTimeout(() => this.setState({ toast: '' }), 3000); }
+  renderVals() {
+    const S = this.state;
+    const bad = S.sum !== '' && !/^\d{1,6}$/.test(S.sum);
+    return {
+      form: !S.done, done: S.done, sum: S.sum, onSum: (e) => this.setState({ sum: String(e.target.value).trim() }), sumErr: bad,
+      busyA: S.busy ? 'true' : 'false', btnT: S.busy ? 'Bekrefter …' : 'Bekreft at jobben er gjort',
+      confirm: () => { if (bad || S.busy) return; this.setState({ busy: true }); this._b = setTimeout(() => this.setState({ busy: false, done: true }), 800); },
+      sumT: S.sum ? 'Avtalt sum: ' + S.sum + ' kr er lagret i «Avtalt sum i år».' : '',
+      sCard: S.sheet === 'card', openCard: () => this.setState({ sheet: 'card' }), close: () => this.setState({ sheet: null }), cardSent: S.cardSent, cardT: S.cardSent ? 'Takkekortet er sendt' : 'Send takkekort',
+      cards: ['Reddet dagen', 'Kom presis', 'Ryddig og fint', 'Sterk innsats', 'Hyggelig nabo'].map((t) => ({ t, cls: 'xchip' + (S.card === t ? ' on' : ''), sel: S.card === t ? 'true' : 'false', pick: () => this.setState({ card: t }) })), cardSel: S.card,
+      sendCard: () => { this.setState({ cardSent: true, sheet: null }); this.show('Takkekortet er sendt'); },
+      sMore: S.sheet === 'more', openMore: () => this.setState({ sheet: 'more' }), toast: !!S.toast, toastT: S.toast
+    };
+  }
+}
+</script>

@@ -1,0 +1,65 @@
+<!-- title:Ung · Hjem | w:390 h:844 -->
+<style>
+.uh-top{display:flex;align-items:flex-start;justify-content:space-between;padding:6px 20px 0}
+.uh-top h1{margin:6px 0 0;font:700 30px/1.1 var(--fd);letter-spacing:-.02em}
+.uh-area{display:inline-flex;align-items:center;gap:6px;border:0;background:none;padding:4px 0;font:500 14px/1 var(--fb);color:var(--mute);cursor:pointer}
+.uh-area .i{width:14px;height:14px}
+.uh-badge{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 10px;border-radius:13px;background:var(--blue-t);color:var(--blue);font:700 12px/1 var(--fb);margin-top:4px}
+.uh-badge .i{width:13px;height:13px}
+.uh-s{display:flex;align-items:center;gap:10px;margin:16px 20px 0;height:52px;padding:0 16px;border-radius:24px;box-shadow:inset 0 0 0 1px #D4D6DD;color:var(--mute);font:400 15.5px/1 var(--fb)}
+.uh-s .i{width:19px;height:19px;color:var(--ink)}
+.uh-nx{display:flex;align-items:center;gap:12px;margin:14px 20px 0;padding:12px;border-radius:20px;background:var(--ink);color:#fff}
+.uh-nx .dt{width:48px;height:52px;border-radius:12px;background:#fff;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none}
+.uh-nx .dt small{font:700 11px/1 var(--fb);color:var(--danger)}.uh-nx .dt b{font:700 20px/1 var(--fd);margin-top:3px}
+.uh-nx small.l{display:block;font:500 12.5px/1 var(--fb);color:var(--lime)}
+.uh-nx b.t{display:block;font:600 15.5px/1.25 var(--fb);margin-top:4px}
+.uh-nx > .i{margin-left:auto;width:18px;height:18px;color:var(--lime)}
+.uh-q{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 20px}
+.uh-q a,.uh-q button{display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:20px;border:0;background:var(--warm);box-shadow:inset 0 0 0 1px var(--sand);color:var(--ink);text-align:left;cursor:pointer}
+.uh-q .i{width:22px;height:22px}
+.uh-q b{font:600 15px/1.2 var(--fb)}
+.uh-q small{font:500 12.5px/1.2 var(--fb);color:var(--mute)}
+.uh-q .lk{background:var(--line2);box-shadow:none}
+</style>
+<div class="xp">
+<!--@SB-->
+<div class="xsc">
+  <div class="uh-top"><div><button class="uh-area" onClick="{{openArea}}"><i class="i i-pin"></i><span>{{area}}</span><i class="i i-down"></i></button><h1>God morgen, Emil</h1><span class="uh-badge"><i class="i i-shield"></i>Ungdomskonto</span></div><a class="xib" href="Ny-Varsler.dc.html" aria-label="Varsler" style="margin-top: 6px"><i class="i i-bell"></i></a></div>
+  <a class="uh-s" href="Ny-SeAlle.dc.html"><i class="i i-search"></i><span>Søk etter oppdrag</span></a>
+  <a class="uh-nx" href="Ny-Avtale.dc.html"><span class="dt"><small>LØR</small><b>26</b></span><span><small class="l">Neste avtale · i morgen 10:00</small><b class="t">Strø trappa hos Grete</b></span><i class="i i-right"></i></a>
+  <div class="xfl" style="margin-top: 8px"><sc-for list="{{cats}}" as="c" hint-placeholder-count="7"><button class="{{c.cls}}" onClick="{{c.pick}}" aria-pressed="{{c.sel}}">{{c.t}}</button></sc-for></div>
+  <div class="xsec" style="display: flex; justify-content: space-between; align-items: baseline"><h2 class="xh2" style="margin: 0">Oppdrag nær deg</h2><a href="Ny-SeAlle.dc.html" style="font: 600 14px/1 var(--fb); text-decoration: underline; text-underline-offset: 3px">Se alle</a></div>
+  <sc-for list="{{jobs}}" as="j" hint-placeholder-count="4"><div class="xlr"><a class="ph" href="Ny-Oppdrag.dc.html" style="{{j.bg}}" aria-label="{{j.t}}"></a><a class="tx" href="Ny-Oppdrag.dc.html"><b>{{j.t}}</b><small>{{j.s}}</small><span class="st"><span>{{j.p}}</span><sc-if value="{{j.hasTag}}" hint-placeholder-val="{{ false }}"><span class="{{j.tc}}">{{j.tag}}</span></sc-if></span></a><button class="xib flat" onClick="{{j.sv}}" aria-label="{{j.sl}}" aria-pressed="{{j.sp}}"><i class="{{j.si}}" style="{{j.ss}}"></i></button></div></sc-for>
+  <sc-if value="{{noJobs}}" hint-placeholder-val="{{ false }}"><div class="xempty"><span class="ei"><i class="i i-search"></i></span><b class="xh3">Ingen oppdrag her nå</b><span class="xsm">Prøv en annen kategori, eller se i nabokommunene.</span></div></sc-if>
+  <div class="xsec"><h2 class="xh2">Ditt</h2></div>
+  <div class="uh-q"><a href="Ny-LeggUtTilbyr.dc.html"><i class="i i-sparkle"></i><b>Tilby hjelp</b><small>Hva kan du?</small></a><a href="Ny-UngMineTilbud.dc.html"><i class="i i-tag"></i><b>Mine tilbud</b><small>2 venter</small></a><button class="lk" onClick="{{openLock}}"><i class="i i-lock"></i><b>Låst til 18</b><small>Se hva</small></button><a href="Ny-Utlan.dc.html"><i class="i i-repeat"></i><b>Utlån</b><small>Lån av naboen</small></a></div>
+  <div class="xnote" style="margin-top: 16px"><i class="i i-info"></i><span>Pris og betaling avtales direkte mellom dere. MinNabo håndterer ikke betaling.</span></div>
+</div>
+<!--@UTAB:oppd-->
+<!--@UNGLOCK-->
+<sc-if value="{{sArea}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="Hvor vil du se oppdrag?"><div class="gr"></div><div class="hd"><h2>Hvor vil du se oppdrag?</h2><button class="xib flat" onClick="{{close}}" aria-label="Lukk"><i class="i i-x"></i></button></div>
+    <sc-for list="{{reach}}" as="r" hint-placeholder-count="3"><button class="{{r.cls}}" onClick="{{r.pick}}" role="radio" aria-checked="{{r.sel}}"><span><b>{{r.t}}</b><small>{{r.d}}</small></span><span class="rd"></span></button></sc-for></div></sc-if>
+<sc-if value="{{toast}}" hint-placeholder-val="{{ false }}"><div class="xtoast" role="status"><i class="i i-check"></i><span>{{toastT}}</span></div></sc-if>
+</div>
+<script>
+const J = [['Måke trappa før kl. 7', 'Vingrom · i morgen tidlig', 'ca. 150 kr', '@p:snomaking', 'sno', 'Haster', 'xpill warn'], ['Handle til eldre nabo', 'Søre Ål · i dag', 'ca. 200 kr', '@p:handling', 'hand', '', ''], ['Koble opp skriver og wifi', 'Stampesletta · man etter 16', 'ca. 300 kr', '@p:datahjelp', 'data', 'Tilbud sendt', 'xpill lime'], ['Passe katten i romjula', 'Fåberg · 27.–30. des', 'Ønsker tilbud', '@p:hund', 'dyr', '', ''], ['Bære inn ved til boden', 'Nordre Ål · lør', 'ca. 250 kr', '@p:ved', 'ved', '', '']];
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { cat: 'all', saved: [], area: 'Lillehammer', sheet: null, toast: '' }; const INIT = {}; Object.assign(this.state, INIT); }
+  componentWillUnmount() { clearTimeout(this._t); }
+  show(t) { clearTimeout(this._t); this.setState({ toast: t }); this._t = setTimeout(() => this.setState({ toast: '' }), 2600); }
+  renderVals() {
+    const S = this.state;
+    const C = [['all', 'Alle'], ['sno', 'Snømåking'], ['hand', 'Handling'], ['dyr', 'Dyrepass'], ['data', 'Datahjelp'], ['lekse', 'Leksehjelp'], ['ved', 'Ved']];
+    const vis = J.filter((j) => S.cat === 'all' || j[4] === S.cat).slice(0, 4);
+    return {
+      area: S.area, openArea: () => this.setState({ sheet: 'area' }), sArea: S.sheet === 'area',
+      reach: [['Lillehammer', 'Bare min kommune'], ['Nabokommuner', 'Lillehammer, Gausdal, Øyer og Ringsaker'], ['Hele Innlandet', 'Alle kommuner i fylket']].map((r) => ({ t: r[1], d: r[0], cls: 'xopt' + (S.area === r[0] ? ' on' : ''), sel: S.area === r[0] ? 'true' : 'false', pick: () => { this.setState({ area: r[0], sheet: null }); this.show('Viser oppdrag i ' + r[0].toLowerCase().replace('lillehammer', 'Lillehammer')); } })),
+      cats: C.map((c) => ({ t: c[1], cls: 'xchip' + (S.cat === c[0] ? ' on' : ''), sel: S.cat === c[0] ? 'true' : 'false', pick: () => this.setState({ cat: c[0] }) })),
+      jobs: vis.map((j) => { const on = S.saved.indexOf(j[0]) >= 0; return { t: j[0], s: j[1], p: j[2], bg: 'background-image: url(' + j[3] + ')', hasTag: !!j[5], tag: j[5], tc: j[6], si: on ? 'i i-heartf' : 'i i-heart', ss: on ? 'color: var(--danger)' : '', sp: on ? 'true' : 'false', sl: (on ? 'Fjern fra lagrede: ' : 'Lagre ') + j[0], sv: () => { this.setState({ saved: on ? S.saved.filter((x) => x !== j[0]) : S.saved.concat([j[0]]) }); this.show(on ? 'Fjernet fra lagrede' : 'Lagret'); } }; }), noJobs: !vis.length,
+      sLock: S.sheet === 'lock', openLock: () => this.setState({ sheet: 'lock' }),
+      close: () => this.setState({ sheet: null }), toast: !!S.toast, toastT: S.toast
+    };
+  }
+}
+</script>

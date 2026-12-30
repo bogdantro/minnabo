@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>MinNabo – Start</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mnx-icons.css">
+<link rel="stylesheet" href="mnx.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&amp;family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E9E7E2}
+.mn{flex:1;display:flex;flex-direction:column;min-height:0}
+.mn-top{display:flex;align-items:center;justify-content:space-between;padding:6px 20px 0}
+.mn-top img{height:30px}
+.mn-top button{border:0;background:none;font:600 14px/1 var(--fb);color:var(--ink);padding:10px 0;min-width:44px;min-height:44px;justify-content:center;margin-right:-14px;cursor:pointer;display:flex;align-items:center;gap:6px}
+.mn-top button .i{width:16px;height:16px}
+.mn-st{flex:1;min-height:0;position:relative}
+.mn-sl{position:absolute;inset:0;display:flex;flex-direction:column;padding:10px 20px 0;opacity:0;transform:translateX(24px);transition:opacity .35s,transform .35s;pointer-events:none}
+.mn-sl.on{opacity:1;transform:none;pointer-events:auto}
+.mn-art{flex:1;min-height:0;position:relative;border-radius:20px;background:var(--warm);overflow:hidden;display:flex;flex-direction:column;justify-content:center;gap:10px;padding:22px}
+.mn-sl h1{margin:22px 0 6px;font:700 30px/1.1 var(--fd);letter-spacing:-.02em}
+.mn-sl p{margin:0;font:400 16px/1.45 var(--fb);color:var(--ink2);max-width:330px}
+.mn-c{display:flex;align-items:center;gap:12px;padding:12px;border-radius:20px;background:#fff;box-shadow:0 6px 18px rgba(10,23,64,.08)}
+.mn-c .xav{width:40px;height:40px;font-size:13px;background-size:cover;background-position:center}
+.mn-c .tx{flex:1;min-width:0}
+.mn-c b{display:block;font:600 14.5px/1.2 var(--fb)}
+.mn-c small{display:block;font:400 12.5px/1.2 var(--fb);color:var(--mute);margin-top:2px}
+.mn-c .p{font:700 15px/1 var(--fd)}
+.mn-job{padding:16px;border-radius:20px;background:var(--ink);color:#fff}
+.mn-job small{font:600 12px/1 var(--fb);color:var(--lime)}
+.mn-job b{display:block;margin-top:6px;font:700 19px/1.2 var(--fd)}
+.mn-job span{display:block;margin-top:4px;font:400 13.5px/1.2 var(--fb);color:rgba(255,255,255,.75)}
+.mn-bb{align-self:flex-start;max-width:78%;padding:10px 14px;border-radius:18px 18px 18px 6px;background:#fff;font:400 14.5px/1.35 var(--fb);box-shadow:0 4px 12px rgba(10,23,64,.06)}
+.mn-bb.o{align-self:flex-end;border-radius:18px 18px 6px 18px;background:var(--ink);color:#fff}
+.mn-sum{margin-top:6px;padding:16px;border-radius:20px;background:#fff;display:flex;align-items:center;justify-content:space-between;box-shadow:0 6px 18px rgba(10,23,64,.08)}
+.mn-sum small{font:500 13px/1 var(--fb);color:var(--mute)}
+.mn-sum b{font:700 26px/1 var(--fd)}
+.mn-tr{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:14px;background:#fff;font:600 14px/1.2 var(--fb);box-shadow:0 4px 12px rgba(10,23,64,.06)}
+.mn-tr .i{width:18px;height:18px;color:var(--ok);flex:none}
+.mn-dots{display:flex;justify-content:center;gap:6px;padding:16px 0 0;flex:none}
+.mn-dots button{width:8px;height:8px;border-radius:4px;border:0;background:var(--line);padding:0;cursor:pointer;transition:width .25s;position:relative}
+.mn-dots button::before{content:"";position:absolute;inset:-10px -4px}
+.mn-dots button.on{width:22px;background:var(--ink)}
+.mn-f{padding:16px 20px 34px;flex:none}
+.mn-f .lk{display:block;width:fit-content;margin:12px auto 0;border:0;background:none;font:600 14.5px/1 var(--fb);color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:8px}
+.mn-f p{margin:8px 0 0;font:400 12px/1.4 var(--fb);color:var(--mute);text-align:center}
+.mn-f p a{text-decoration:underline}
+</style>
+</helmet>
+<div class="xp">
+<div class="xsb"><span>9:41</span><span class="r"><i style="width:17px;height:11px;-webkit-mask:linear-gradient(90deg,#000 0 22%,transparent 22% 26%,#000 26% 48%,transparent 48% 52%,#000 52% 74%,transparent 74% 78%,#000 78%)"></i><i style="width:15px;height:11px;border-radius:50% 50% 0 0/100% 100% 0 0"></i><i style="width:25px;height:12px;border-radius:3px;box-shadow:inset 0 0 0 1px currentColor;background:linear-gradient(90deg,currentColor 0 78%,transparent 78%)"></i></span></div>
+<div class="mn">
+  <div class="mn-top"><span style="display: flex; align-items: center; gap: 8px"><img src="/_blob/ee4558ecc2a3ad54421b35d5f7a709bb" alt=""><b style="font: 700 20px/1 var(--fd); letter-spacing: -.02em">MinNabo</b></span><button onClick="{{tPlay}}" aria-label="{{playL}}"><i class="{{playI}}"></i></button></div>
+  <div class="mn-st" onClick="{{tap}}">
+    <div class="{{c0}}" aria-hidden="{{h0}}"><div class="mn-art"><div class="mn-job"><small>Nordre Ål · i morgen</small><b>Måke innkjørsel</b><span>ca. 400 kr · 3 tilbud fra naboer</span></div><div class="mn-c"><span class="xav" style="background-image: url(/_blob/8ecde11325a9239a937af97b7e69fada)"></span><span class="tx"><b>Jonas Lie</b><small>★ 4,9 · 23 jobber</small></span><span class="p">350 kr</span></div><div class="mn-c"><span class="xav" style="background-image: url(/_blob/a474b42715ed053c4ef6df3b15310dc4)"></span><span class="tx"><b>Thea Lund</b><small>★ 4,8 · 12 jobber</small></span><span class="p">400 kr</span></div></div><h1>Få hjelp av naboen.</h1><p>Legg ut det du trenger. Naboer i nærheten sender tilbud.</p></div>
+    <div class="{{c1}}" aria-hidden="{{h1}}"><div class="mn-art"><div class="mn-bb">Kan du måke i morgen tidlig?</div><div class="mn-bb o">Ja! Jeg kommer kl. 07.</div><div class="mn-sum"><span><small>Avtalt i år</small><br><b>7 750 kr</b></span><span class="xpill green">Avtalt med Kari</span></div></div><h1>Hjelp til, og tjen litt.</h1><p>Svar på oppdrag eller tilby det du er god på. Dere avtaler pris selv.</p></div>
+    <div class="{{c2}}" aria-hidden="{{h2}}"><div class="mn-art"><div class="mn-c"><span class="xav" style="background-image: url(/_blob/8ecde11325a9239a937af97b7e69fada)"></span><span class="tx"><b>Jonas Lie <i class="i i-verified" style="width: 14px; height: 14px; color: var(--blue); vertical-align: -2px"></i></b><small>Bekreftet med Vipps · ★ 4,9</small></span></div><div class="mn-tr"><i class="i i-mappin"></i>Nordre Ål · bare omtrentlig område</div><div class="mn-tr"><i class="i i-lock"></i>Adressen deles først når dere har avtalt</div></div><h1>Ekte naboer. Trygt.</h1><p>Alle logger inn med Vipps. Ingen ser adressen din før dere har avtalt.</p></div>
+  </div>
+  <div class="mn-dots" role="tablist" aria-label="Introduksjon"><sc-for list="{{dots}}" as="d" hint-placeholder-count="3"><button class="{{d.cls}}" onClick="{{d.go}}" role="tab" aria-selected="{{d.sel}}" aria-label="{{d.al}}"></button></sc-for></div>
+  <div class="mn-f"><a class="xvipps" href="Ny-LoggInn.dc.html" aria-label="Fortsett med Vipps"><span class="tag">Offisiell Vipps-knapp</span><span>Fortsett med Vipps</span></a><a class="lk" href="Ny-LoggInn-Ung.dc.html">Under 18? Ungdomskonto</a><p>Ved å fortsette godtar du <a href="Ny-Vilkar.dc.html">vilkårene</a> og <a href="Ny-Personvern.dc.html">personvernerklæringen</a>.</p></div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 390, "height": 844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { i: 0, play: true }; const INIT = {}; Object.assign(this.state, INIT); }
+  componentDidMount() { this._p = setInterval(() => { if (this.state.play) this.setState({ i: (this.state.i + 1) % 3 }); }, 4500); }
+  componentWillUnmount() { clearInterval(this._p); }
+  renderVals() {
+    const S = this.state;
+    const c = (n) => 'mn-sl' + (S.i === n ? ' on' : '');
+    return {
+      c0: c(0), c1: c(1), c2: c(2), h0: S.i === 0 ? 'false' : 'true', h1: S.i === 1 ? 'false' : 'true', h2: S.i === 2 ? 'false' : 'true',
+      tap: () => this.setState({ i: (S.i + 1) % 3 }),
+      dots: [0, 1, 2].map((n) => ({ cls: S.i === n ? 'on' : '', sel: S.i === n ? 'true' : 'false', al: 'Gå til side ' + (n + 1), go: (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.setState({ i: n }); } })),
+      tPlay: () => this.setState({ play: !S.play }), playI: S.play ? 'i i-pause' : 'i i-play', playL: S.play ? 'Sett introduksjonen på pause' : 'Spill av introduksjonen'
+    };
+  }
+}
+</script>
+</body>
+</html>

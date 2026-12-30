@@ -1,0 +1,71 @@
+<!-- title:Legg ut – velg | w:390 h:844 -->
+<style>
+.lv{position:absolute;inset:0;background:var(--bg,#fff);display:flex;flex-direction:column}
+.lv-hd{display:flex;align-items:center;justify-content:space-between;padding:8px 8px 0 20px;flex:none}
+.lv-hd h1{margin:0;font:700 26px/1.15 var(--fd);letter-spacing:-.02em}
+.lv-b{flex:1;overflow-y:auto;scrollbar-width:none;padding:8px 20px 40px}
+.lv-b::-webkit-scrollbar{display:none}
+.lv-big{display:block;margin-top:14px;padding:18px;border-radius:24px;color:var(--ink);box-shadow:inset 0 0 0 1px #DCDDE3;background:#fff}
+.lv-big.need{background:var(--ink);color:#fff;box-shadow:none}
+.lv-big .tp{display:flex;align-items:center;gap:14px}
+.lv-big .ic{width:48px;height:48px;border-radius:14px;background:var(--lime);color:var(--ink);display:grid;place-items:center;flex:none}
+.lv-big.offer .ic{background:var(--lime-t)}
+.lv-big .ic .i{width:24px;height:24px}
+.lv-big b{display:block;font:700 19px/1.2 var(--fd)}
+.lv-big small{display:block;font:400 14px/1.3 var(--fb);opacity:.75;margin-top:3px}
+.lv-big .ar{margin-left:auto;width:20px;height:20px;opacity:.7}
+.lv-qs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:14px -18px 0;padding:0 18px}
+.lv-qs::-webkit-scrollbar{display:none}
+.lv-qs span{flex:none;height:34px;padding:0 13px;border-radius:17px;display:inline-flex;align-items:center;gap:6px;font:500 13.5px/1 var(--fb);background:rgba(255,255,255,.12)}
+.lv-big.offer .lv-qs span{background:var(--line2)}
+.lv-qs .i{width:15px;height:15px}
+.lv-sm{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.lv-sm a{display:flex;align-items:center;gap:10px;height:52px;padding:0 14px;border-radius:16px;background:var(--warm);box-shadow:inset 0 0 0 1px var(--sand);font:600 14.5px/1.2 var(--fb);color:var(--ink)}
+.lv-sm a .i{width:22px;height:22px}
+.lv-draft{display:flex;align-items:center;gap:12px;margin-top:24px;padding:12px 14px;border-radius:20px;background:var(--lime-t);color:var(--ink)}
+.lv-draft .i{width:20px;height:20px;flex:none}
+.lv-draft b{display:block;font:600 14.5px/1.2 var(--fb)}.lv-draft small{display:block;font:400 12.5px/1.2 var(--fb);color:var(--ink2);margin-top:2px}
+.lv-draft button{margin-left:auto}
+.lv-how{display:flex;justify-content:center;margin-top:20px}
+.lv-how button{border:0;background:none;font:600 14px/1 var(--fb);color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:12px}
+.lv-st{display:flex;gap:14px;padding:12px 0}
+.lv-st .n{width:30px;height:30px;border-radius:50%;background:var(--lime);display:grid;place-items:center;font:700 14px/1 var(--fd);flex:none}
+.lv-st b{display:block;font:600 15px/1.25 var(--fb)}.lv-st small{display:block;font:400 13.5px/1.35 var(--fb);color:var(--mute);margin-top:2px}
+</style>
+<div class="xp">
+<div class="lv">
+<!--@SB-->
+<div class="lv-hd"><h1>Hva vil du legge ut?</h1><a class="xib flat" href="Ny-Hjem.dc.html" aria-label="Lukk"><i class="i i-x"></i></a></div>
+<div class="lv-b">
+  <sc-if value="{{draft}}" hint-placeholder-val="{{ true }}"><div class="lv-draft"><i class="i i-edit"></i><span><b>Fortsett utkastet</b><small>Måke oppkjørselen · lagret i går</small></span><a class="xbtn sm" href="Ny-LeggUt-Oversikt.dc.html">Fortsett</a><button class="xib flat" onClick="{{rmDraft}}" aria-label="Slett utkastet"><i class="i i-x"></i></button></div></sc-if>
+  <a class="lv-big need" href="Ny-LeggUt.dc.html"><span class="tp"><span class="ic"><i class="i i-hand"></i></span><span><b>Jeg trenger hjelp</b><small>Få tilbud fra naboer</small></span><i class="i i-right ar"></i></span>
+    <span class="lv-qs"><span><i class="i i-snomaking"></i>Måke snø</span><span><i class="i i-flytting"></i>Bære sofa</span><span><i class="i i-data"></i>Datahjelp</span><span><i class="i i-dyrepass"></i>Hundelufting</span></span></a>
+  <a class="lv-big offer" href="Ny-LeggUtTilbyr.dc.html"><span class="tp"><span class="ic"><i class="i i-sparkle"></i></span><span><b>Jeg kan hjelpe</b><small>Naboer tar kontakt med deg</small></span><i class="i i-right ar"></i></span>
+    <span class="lv-qs"><span><i class="i i-snomaking"></i>Snømåking</span><span><i class="i i-leksehjelp"></i>Leksehjelp</span><span><i class="i i-montering"></i>IKEA-montering</span><span><i class="i i-barnevakt"></i>Barnevakt</span></span></a>
+  <div class="xgh" style="margin: 26px 0 4px">Til Fellesskap</div>
+  <div class="lv-sm"><a href="Ny-Fellesskap-Innlegg.dc.html"><i class="i i-comment"></i>Innlegg</a><a href="Ny-Fellesskap-Innlegg.dc.html"><i class="i i-arrangement"></i>Arrangement</a><a href="Ny-Fellesskap-Velgtype.dc.html"><i class="i i-key"></i>Låne ut</a><a href="Ny-Fellesskap-Velgtype.dc.html"><i class="i i-gift"></i>Gi bort</a></div>
+  <div class="lv-how"><button onClick="{{openHow}}">Slik fungerer det</button></div>
+</div>
+</div>
+<sc-if value="{{sHow}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="Slik fungerer det"><div class="gr"></div><div class="hd"><h2>Slik fungerer det</h2><button class="xib flat" onClick="{{close}}" aria-label="Lukk"><i class="i i-x"></i></button></div>
+    <div class="lv-st"><span class="n">1</span><span><b>Legg ut på et par minutter</b><small>Hva, når og omtrent hvor.</small></span></div>
+    <div class="lv-st"><span class="n">2</span><span><b>Naboer svarer</b><small>Du får tilbud eller meldinger, og ser profil og vurderinger.</small></span></div>
+    <div class="lv-st"><span class="n">3</span><span><b>Avtal resten i chatten</b><small>Pris og betaling avtales direkte mellom dere. MinNabo håndterer ikke betaling.</small></span></div>
+    <button class="xbtn block" style="margin-top: 12px" onClick="{{close}}">Skjønner</button></div></sc-if>
+<sc-if value="{{toast}}" hint-placeholder-val="{{ false }}"><div class="xtoast" role="status"><i class="i i-check"></i><span>{{toastT}}</span><button onClick="{{undo}}" style="margin-left: auto; border: 0; background: none; color: var(--lime); font: 700 14px/1 var(--fb); cursor: pointer; padding: 6px">Angre</button></div></sc-if>
+</div>
+<script>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { draft: true, sheet: null, toast: '' }; const INIT = {}; Object.assign(this.state, INIT); }
+  componentWillUnmount() { clearTimeout(this._t); }
+  renderVals() {
+    const S = this.state;
+    return {
+      draft: S.draft, rmDraft: () => { clearTimeout(this._t); this.setState({ draft: false, toast: 'Utkastet er slettet' }); this._t = setTimeout(() => this.setState({ toast: '' }), 4000); },
+      undo: () => { clearTimeout(this._t); this.setState({ draft: true, toast: '' }); },
+      sHow: S.sheet === 'how', openHow: () => this.setState({ sheet: 'how' }), close: () => this.setState({ sheet: null }), toast: !!S.toast, toastT: S.toast
+    };
+  }
+}
+</script>

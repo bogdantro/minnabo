@@ -1,0 +1,55 @@
+<!-- title:Avtalt sum i år | w:390 h:844 -->
+<style>
+.as-hero{margin:4px 20px 0;padding:22px;border-radius:24px;background:var(--warm);box-shadow:inset 0 0 0 1px var(--sand)}
+.as-hero small{font:500 13.5px/1 var(--fb);color:var(--ink2)}
+.as-hero b{display:block;margin-top:8px;font:700 44px/1 var(--fd);letter-spacing:-.03em}
+.as-hero p{margin:8px 0 0;font:400 14px/1.4 var(--fb);color:var(--mute)}
+.as-yr{display:flex;gap:8px;margin:16px 20px 0}
+.as-p{padding:14px 0;border-bottom:1px solid var(--line2)}
+.as-p:last-child{border-bottom:0}
+.as-p .h{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;padding:0;cursor:pointer;text-align:left;color:var(--ink)}
+.as-p .xav{width:40px;height:40px;font-size:13px}
+.as-p .tx{flex:1;min-width:0}
+.as-p b{display:block;font:600 15px/1.2 var(--fb)}
+.as-p small{display:block;margin-top:2px;font:400 12.5px/1.25 var(--fb);color:var(--mute)}
+.as-p .v{font:700 15px/1 var(--fb)}
+.as-bar{display:block;height:6px;border-radius:3px;background:var(--line2);margin:10px 0 0 52px;overflow:hidden}
+.as-bar i{display:block;height:100%;border-radius:3px;background:var(--lime-d)}
+.as-bar.over i{background:var(--warn)}
+.as-jobs{margin:10px 0 0 52px;display:flex;flex-direction:column;gap:6px}
+.as-jobs div{display:flex;justify-content:space-between;font:400 13.5px/1.3 var(--fb);color:var(--ink2)}
+</style>
+<div class="xp">
+<!--@SB-->
+<div class="xtop"><a class="xib flat" href="Ny-Meg.dc.html" aria-label="Tilbake"><i class="i i-left"></i></a><h1>Avtalt sum i år</h1><button class="xib flat" onClick="{{openInfo}}" aria-label="Om tallene"><i class="i i-info"></i></button></div>
+<div class="xsc">
+  <div class="as-hero"><small>Avtalt på fullførte jobber i {{yr}}</small><b>{{tot}}</b><p>{{sub}}</p></div>
+  <div class="as-yr" role="radiogroup" aria-label="År"><sc-for list="{{yrs}}" as="y" hint-placeholder-count="2"><button class="{{y.cls}}" role="radio" aria-checked="{{y.sel}}" onClick="{{y.pick}}">{{y.t}}</button></sc-for></div>
+  <h2 class="xgh">Per oppdragsgiver</h2>
+  <div class="xlist"><sc-for list="{{ps}}" as="p" hint-placeholder-count="3"><div class="as-p"><button class="h" onClick="{{p.tog}}" aria-expanded="{{p.ex}}"><span class="xav">{{p.ini}}</span><span class="tx"><b>{{p.n}}</b><small>{{p.s}}</small></span><span class="v">{{p.v}}</span><i class="{{p.ch}}" style="width: 16px; height: 16px; color: var(--mute)"></i></button><span class="{{p.bc}}"><i style="{{p.w}}"></i></span><sc-if value="{{p.open}}" hint-placeholder-val="{{ false }}"><div class="as-jobs"><sc-for list="{{p.jobs}}" as="j" hint-placeholder-count="2"><div><span>{{j.t}}</span><span>{{j.v}}</span></div></sc-for></div></sc-if></div></sc-for></div>
+  <div class="xnote"><i class="i i-info"></i><span>Bare for din oversikt. Pris og betaling avtales direkte mellom dere. MinNabo håndterer ikke betaling.</span></div>
+</div>
+<!--@TAB:meg-->
+<sc-if value="{{sInfo}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="Om tallene"><div class="gr"></div><div class="hd"><h2>Om tallene</h2><button class="xib flat" onClick="{{close}}" aria-label="Lukk"><i class="i i-x"></i></button></div>
+    <div class="xopt"><span class="ic"><i class="i i-edit"></i></span><span><b>Du skriver inn summen selv</b><small>Når du bekrefter at en jobb er gjort.</small></span></div>
+    <div class="xopt"><span class="ic"><i class="i i-alert"></i></span><span><b>Over 6 000 kr fra én person</b><small>Da kan det bli skattepliktig. Sjekk med Skatteetaten.</small></span></div>
+    <div class="xopt"><span class="ic"><i class="i i-lock"></i></span><span><b>Bare du ser dette</b></span></div></div></sc-if>
+</div>
+<script>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { yr: '2026', open: {}, sheet: null }; const INIT = {}; Object.assign(this.state, INIT); }
+  renderVals() {
+    const S = this.state;
+    const P = { '2026': [['KH', 'Kari Holm', 6400, [['Måke innkjørsel, 4 ganger', '1 600 kr'], ['Beise terrassen', '2 800 kr'], ['Henge opp hyller', '2 000 kr']]], ['TL', 'Thea Lund', 1050, [['Rake løv', '450 kr'], ['Henge opp julelys', '600 kr']]], ['GN', 'Grete Nilsen', 300, [['Sette opp ny iPad', '300 kr']]]], '2025': [['KH', 'Kari Holm', 2200, [['Måke innkjørsel, 5 ganger', '2 200 kr']]]] };
+    const L = P[S.yr]; const tot = L.reduce((a, p) => a + p[2], 0);
+    const f = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' kr';
+    return {
+      yr: S.yr, tot: f(tot), sub: ((nj) => nj + (nj === 1 ? ' fullført jobb · ' : ' fullførte jobber · '))(L.reduce((a, p) => a + p[3].length, 0)) + L.length + (L.length === 1 ? ' oppdragsgiver' : ' oppdragsgivere'),
+      yrs: ['2026', '2025'].map((y) => ({ t: y, cls: 'xchip' + (S.yr === y ? ' on' : ''), sel: S.yr === y ? 'true' : 'false', pick: () => this.setState({ yr: y, open: {} }) })),
+      ps: L.map((p) => { const o = !!S.open[p[1]]; const over = p[2] > 6000; return { ini: p[0], n: p[1], v: f(p[2]), s: over ? 'Over 6 000 kr i år' : f(6000 - p[2]) + ' til 6 000 kr', bc: 'as-bar' + (over ? ' over' : ''), w: 'width: ' + Math.min(100, Math.round(p[2] / 60)) + '%', open: o, ex: o ? 'true' : 'false', ch: o ? 'i i-up' : 'i i-down', jobs: p[3].map((j) => ({ t: j[0], v: j[1] })), tog: () => { const x = Object.assign({}, S.open); x[p[1]] = !o; this.setState({ open: x }); } }; }),
+      sInfo: S.sheet === 'info', openInfo: () => this.setState({ sheet: 'info' }), close: () => this.setState({ sheet: null })
+    };
+  }
+}
+</script>

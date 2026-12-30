@@ -1,0 +1,50 @@
+<!-- title:Ny samtale | w:390 h:844 -->
+<style>
+.ss{flex:1;min-height:0;overflow-y:auto;padding:0 20px 20px;display:flex;flex-direction:column}
+.ss-who{display:flex;flex-direction:column;align-items:center;text-align:center;padding:24px 0 8px}
+.ss-who .xav{width:84px;height:84px;background-size:cover;background-position:center}
+.ss-who h2{margin:12px 0 0;font:700 22px/1.2 var(--fd)}
+.ss-who small{display:flex;align-items:center;gap:6px;margin-top:6px;font:500 13.5px/1.3 var(--fb);color:var(--mute)}
+.ss-who small .i{width:14px;height:14px;color:var(--ok)}
+.ss-ctx{display:flex;align-items:center;gap:12px;margin-top:18px;padding:12px;border-radius:20px;box-shadow:inset 0 0 0 1px #E3E3E7}
+.ss-ctx .ph{width:52px;height:52px;border-radius:12px;background-size:cover;background-position:center;flex:none}
+.ss-ctx b{display:block;font:600 15px/1.25 var(--fb)}
+.ss-ctx small{display:block;margin-top:3px;font:400 13px/1.3 var(--fb);color:var(--mute)}
+.ss-safe{display:flex;gap:10px;margin-top:14px;padding:12px 14px;border-radius:16px;background:var(--warm);box-shadow:inset 0 0 0 1px var(--sand);font:400 13.5px/1.4 var(--fb);color:var(--ink2)}
+.ss-safe .i{width:18px;height:18px;flex:none;margin-top:1px}
+.ss-sent{align-self:flex-end;max-width:80%;margin-top:auto;padding:12px 16px;border-radius:20px 20px 6px 20px;background:var(--ink);color:#fff;font:400 15px/1.4 var(--fb)}
+.ss-st{align-self:flex-end;margin-top:4px;font:500 12px/1 var(--fb);color:var(--mute)}
+.ss-sug{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:0 20px 10px;flex:none}
+.ss-sug::-webkit-scrollbar{display:none}
+.ss-in{display:flex;align-items:flex-end;gap:10px;padding:10px 16px 30px;border-top:1px solid var(--line);flex:none}
+.ss-in textarea{flex:1;min-height:46px;max-height:120px;border:0;border-radius:23px;padding:13px 16px;background:var(--line2);font:400 15.5px/1.35 var(--fb);outline:none;resize:none;color:var(--ink)}
+.ss-in button{width:46px;height:46px;border-radius:50%;border:0;background:var(--ink);color:var(--lime);display:grid;place-items:center;cursor:pointer;flex:none}
+.ss-in button[disabled]{background:var(--line);color:var(--mute);cursor:default}
+.ss-in button .i{width:20px;height:20px}
+</style>
+<div class="xp">
+<!--@SB-->
+<div class="xtop line"><a class="xib flat" href="Ny-TjenesteDetaljer.dc.html" aria-label="Tilbake"><i class="i i-left"></i></a><h1>Ny samtale</h1><span class="xtop-r"></span></div>
+<div class="ss">
+  <div class="ss-who"><span class="xav" style="background-image: url(@a:jonas)"></span><h2>{{hello}}</h2><small><i class="i i-verified"></i><span>Bekreftet med Vipps · ★ 4,9 (18)</span></small><small style="margin-top: 2px">Svarer vanligvis innen 1 time</small></div>
+  <a class="ss-ctx" href="Ny-TjenesteDetaljer.dc.html"><span class="ph" style="background-image: url(@p:snomaking)"></span><span><b>Snømåking og strøing</b><small>Jonas Lie · fra 300 kr · Søre Ål</small></span></a>
+  <div class="ss-safe"><i class="i i-shield"></i><span>Hold samtalen i MinNabo til dere har avtalt. Del aldri koder fra Vipps eller banken.</span></div>
+  <sc-if value="{{sent}}" hint-placeholder-val="{{ false }}"><div class="ss-sent">{{sentT}}</div><span class="ss-st">{{stT}}</span><a class="xbtn soft sm" href="Chat.dc.html" style="align-self: flex-end; margin-top: 10px">Gå til samtalen</a></sc-if>
+</div>
+<sc-if value="{{notSent}}" hint-placeholder-val="{{ true }}"><div class="ss-sug" aria-label="Forslag"><sc-for list="{{sug}}" as="x" hint-placeholder-count="3"><button class="xchip" onClick="{{x.use}}">{{x.t}}</button></sc-for></div></sc-if>
+<div class="ss-in"><textarea enterkeyhint="send" value="{{msg}}" onChange="{{onMsg}}" placeholder="Melding til Jonas …" aria-label="Melding til Jonas" rows="1">{{msg}}</textarea><button onClick="{{send}}" disabled="{{dis}}" aria-label="Send"><i class="i i-send"></i></button></div>
+</div>
+<script>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { msg: '', sent: '', st: '' }; const INIT = {}; Object.assign(this.state, INIT); }
+  componentWillUnmount() { clearTimeout(this._s); }
+  renderVals() {
+    const S = this.state;
+    return {
+      hello: S.sent ? 'Melding sendt til Jonas' : 'Si hei til Jonas', msg: S.msg, onMsg: (e) => this.setState({ msg: e.target.value }), dis: !S.msg.trim() || !!S.sent, sent: !!S.sent, notSent: !S.sent, sentT: S.sent, stT: S.st,
+      sug: ['Kan du måke i morgen tidlig?', 'Hva koster en vanlig innkjørsel?', 'Har du ledig i helgen?'].map((t) => ({ t, use: () => this.setState({ msg: (S.msg.trim() ? S.msg.trim() + ' ' : 'Hei! ') + t }) })),
+      send: () => { const t = S.msg.trim(); if (!t) return; this.setState({ sent: t, msg: '', st: 'Sender …' }); this._s = setTimeout(() => this.setState({ st: 'Sendt · du får varsel når Jonas svarer' }), 800); }
+    };
+  }
+}
+</script>

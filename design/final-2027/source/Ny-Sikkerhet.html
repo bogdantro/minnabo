@@ -1,0 +1,89 @@
+<!-- title:Trygghetssenter | w:390 h:844 -->
+<style>
+.sk-tt{margin:4px 20px 0;padding:18px;border-radius:24px;background:var(--ink);color:#fff}
+.sk-tt .h{display:flex;align-items:center;gap:12px}
+.sk-tt .h .ic{width:44px;height:44px;border-radius:14px;background:var(--lime);color:var(--ink);display:grid;place-items:center;flex:none}
+.sk-tt .h .ic .i{width:22px;height:22px}
+.sk-tt b.t{display:block;font:700 19px/1.2 var(--fd)}
+.sk-tt small{display:block;font:400 13.5px/1.35 var(--fb);color:rgba(255,255,255,.75);margin-top:2px}
+.sk-tt .lb{margin:16px 0 8px;font:600 12.5px/1 var(--fb);color:rgba(255,255,255,.7)}
+.sk-tm{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.sk-tm button{height:44px;border:0;border-radius:12px;background:rgba(255,255,255,.1);color:#fff;font:600 14.5px/1 var(--fb);cursor:pointer}
+.sk-tm button.on{background:#fff;color:var(--ink)}
+.sk-who{display:flex;align-items:center;gap:10px;margin-top:14px;font:500 13.5px/1.2 var(--fb);color:rgba(255,255,255,.85)}
+.sk-who .st{display:flex}
+.sk-who .xav{width:30px;height:30px;font-size:10.5px;font-weight:700;margin-left:-8px;box-shadow:0 0 0 2px var(--ink);background:var(--sand);color:var(--ink)}
+.sk-who .xav:first-child{margin-left:0}
+.sk-who a{margin-left:auto;color:var(--lime);font-weight:600;text-decoration:underline;text-underline-offset:3px;padding:8px 0}
+.sk-tt .xbtn{margin-top:14px;background:var(--lime);color:var(--ink) !important}
+.sk-live{display:flex;align-items:center;gap:10px;margin-top:14px;padding:12px;border-radius:14px;background:rgba(184,238,60,.14)}
+.sk-live .d{width:10px;height:10px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 4px rgba(184,238,60,.25);flex:none}
+.sk-live span{font:500 14px/1.3 var(--fb)}
+.sk-act{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.sk-act .xbtn{margin-top:0;background:rgba(255,255,255,.1);color:#fff}
+.sk-act .xbtn.ok{background:var(--lime);color:var(--ink) !important}
+.sk-g{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 20px}
+.sk-g a,.sk-g button{position:relative;display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:20px;border:0;background:var(--warm);box-shadow:inset 0 0 0 1px var(--sand);color:var(--ink);text-align:left;cursor:pointer;font:600 14.5px/1.2 var(--fb)}
+.sk-g .i{width:22px;height:22px}
+.sk-g .n{position:absolute;right:12px;top:12px;min-width:22px;height:22px;padding:0 7px;border-radius:11px;background:#fff;font:700 12px/22px var(--fb);text-align:center}
+.sk-tip{display:flex;gap:12px;width:100%;padding:12px 20px;border:0;border-bottom:1px solid var(--line2);background:none;text-align:left;cursor:pointer;color:var(--ink);align-items:center}
+.sk-tip .ic{width:36px;height:36px;border-radius:10px;background:var(--lime-t);display:grid;place-items:center;flex:none}
+.sk-tip .ic .i{width:18px;height:18px}
+.sk-tip b{flex:1;font:600 15px/1.25 var(--fb)}
+.sk-tip > .i{width:16px;height:16px;color:var(--mute);transition:transform .2s}
+.sk-tip.open > .i{transform:rotate(180deg)}
+.sk-tp{padding:0 20px 12px 68px;font:400 14px/1.45 var(--fb);color:var(--ink2);border-bottom:1px solid var(--line2)}
+.sk-112{display:flex;align-items:center;gap:12px;margin:18px 20px 0;padding:14px;border-radius:16px;background:var(--danger-t);color:var(--danger);border:0;width:calc(100% - 40px);cursor:pointer;text-align:left}
+.sk-112 b{font:700 15.5px/1.2 var(--fb)}
+.sk-112 .i{width:20px;height:20px}
+</style>
+<div class="xp">
+<!--@SB-->
+<div class="xtop"><a class="xib flat" href="Ny-Meg.dc.html" aria-label="Tilbake"><i class="i i-left"></i></a><h1>Trygghetssenter</h1><button class="xib flat" onClick="{{openMine}}" aria-label="Mine rapporter"><i class="i i-flag"></i></button></div>
+<div class="xsc">
+  <p class="xsm" style="margin: 0 20px 12px">Verktøy for å møte naboer trygt.</p>
+  <div class="sk-tt"><div class="h"><span class="ic"><i class="i i-route"></i></span><span><b class="t">Trygg tur</b><small>Del jobbdagen trygt</small></span><button class="xib flat" onClick="{{openAbout}}" aria-label="Om Trygg tur" style="margin-left: auto; color: #fff"><i class="i i-info"></i></button></div>
+    <sc-if value="{{off}}" hint-placeholder-val="{{ true }}"><div class="lb">Ferdig senest</div><div class="sk-tm" role="radiogroup" aria-label="Ferdig senest"><sc-for list="{{times}}" as="t" hint-placeholder-count="3"><button class="{{t.cls}}" onClick="{{t.pick}}" role="radio" aria-checked="{{t.sel}}">{{t.t}}</button></sc-for></div>
+      <div class="sk-who"><span class="st"><span class="xav">OB</span><span class="xav">NS</span></span><span>Ola og Nora får SMS</span><a href="Ny-TryggeKontakter.dc.html">Endre</a></div>
+      <button class="xbtn block" onClick="{{start}}">Start trygg tur</button></sc-if>
+    <sc-if value="{{on}}" hint-placeholder-val="{{ false }}"><div class="sk-live"><span class="d"></span><span>{{liveT}}</span></div><div class="sk-act"><button class="xbtn" onClick="{{extend}}">+1 time</button><button class="xbtn ok" onClick="{{stop}}">Jeg er trygg</button></div></sc-if></div>
+  <div class="xsec"><h2 class="xh2">Verktøy</h2></div>
+  <div class="sk-g"><a href="Ny-Rapporter.dc.html"><i class="i i-flag"></i>Rapporter noe</a><a href="Ny-TryggeKontakter.dc.html"><i class="i i-users"></i>Trygge kontakter<span class="n">2</span></a><a href="Ny-Blokkerte.dc.html"><i class="i i-ban"></i>Blokkerte<span class="n">3</span></a><a href="Ny-Personvern.dc.html"><i class="i i-lock"></i>Personvern</a><a href="Ny-Verifisering.dc.html"><i class="i i-verified"></i>Verifisering</a><button onClick="{{tLock}}"><i class="i i-key"></i><span>{{lockT}}</span></button></div>
+  <div class="xsec"><h2 class="xh2">Tips for trygge avtaler</h2></div>
+  <sc-for list="{{tips}}" as="t" hint-placeholder-count="5"><button class="{{t.cls}}" onClick="{{t.tog}}" aria-expanded="{{t.ex}}"><span class="ic"><i class="{{t.ic}}"></i></span><b>{{t.t}}</b><i class="i i-down"></i></button><sc-if value="{{t.open}}" hint-placeholder-val="{{ false }}"><div class="sk-tp">{{t.d}}</div></sc-if></sc-for>
+  <button class="sk-112" onClick="{{openSos}}"><i class="i i-phone"></i><b>Akutt fare? Ring 112</b></button>
+</div>
+<!--@TAB:meg-->
+<sc-if value="{{sAbout}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="Om Trygg tur"><div class="gr"></div><div class="hd"><h2>Om Trygg tur</h2><button class="xib flat" onClick="{{close}}" aria-label="Lukk"><i class="i i-x"></i></button></div>
+    <p class="xsm" style="margin: 0; font-size: 15px">Start Trygg tur før du drar, så vet noen hvor du er og når du er ferdig. Trykker du ikke «Jeg er trygg» innen tiden, får de trygge kontaktene dine en SMS med omtrentlig sted og hvem du møter.</p><button class="xbtn block" style="margin-top: 16px" onClick="{{close}}">Skjønner</button></div></sc-if>
+<sc-if value="{{sMine}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="Mine rapporter"><div class="gr"></div><div class="hd"><h2>Mine rapporter</h2><button class="xib flat" onClick="{{close}}" aria-label="Lukk"><i class="i i-x"></i></button></div>
+    <div class="xopt"><span class="ic"><i class="i i-flag"></i></span><span><b>Krav om forhåndsbetaling</b><small>Oppføring · 14. des</small></span><span class="xpill warn" style="margin-left: auto">Under behandling</span></div>
+    <div class="xopt"><span class="ic"><i class="i i-flag"></i></span><span><b>Trakassering</b><small>Melding · 2. des</small></span><span class="xpill green" style="margin-left: auto">Avgjort</span></div></div></sc-if>
+<sc-if value="{{sSos}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="Nødnumre"><div class="gr"></div><div class="hd"><h2>Nødnumre</h2><button class="xib flat" onClick="{{close}}" aria-label="Lukk"><i class="i i-x"></i></button></div>
+    <a class="xopt" href="tel:112"><span class="ic" style="background: var(--danger-t); color: var(--danger)"><i class="i i-phone"></i></span><span><b>112 · Politi</b><small>Akutt fare</small></span></a>
+    <a class="xopt" href="tel:113"><span class="ic" style="background: var(--danger-t); color: var(--danger)"><i class="i i-phone"></i></span><span><b>113 · Ambulanse</b><small>Akutt sykdom eller skade</small></span></a>
+    <a class="xopt" href="tel:02800"><span class="ic"><i class="i i-phone"></i></span><span><b>02800 · Politiet</b><small>Når det ikke haster</small></span></a></div></sc-if>
+<sc-if value="{{toast}}" hint-placeholder-val="{{ false }}"><div class="xtoast" role="status"><i class="i i-check"></i><span>{{toastT}}</span></div></sc-if>
+</div>
+<script>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { tm: 'kl. 15:00', tt: false, until: 15, open: '', lock: false, sheet: null, toast: '' }; const INIT = {}; Object.assign(this.state, INIT); }
+  componentWillUnmount() { clearTimeout(this._t); }
+  show(t) { clearTimeout(this._t); this.setState({ toast: t, sheet: null }); this._t = setTimeout(() => this.setState({ toast: '' }), 2600); }
+  renderVals() {
+    const S = this.state;
+    const TIPS = [['dag', 'Møt i dagslys', 'Avtal første jobb på dagtid. Da er det lettere å finne fram og se hvem du møter.', 'i i-sun'], ['pay', 'Ikke betal på forhånd', 'Ber noen om forskudd før jobben er gjort, er det et vanlig tegn på svindel.', 'i i-alert'], ['chat', 'Hold avtalen i chatten', 'Da har dere begge pris, tid og innhold samlet. Det gjør det enklere for oss å hjelpe.', 'i i-msg'], ['del', 'Del jobbdagen', 'Start Trygg tur før du drar, så vet noen hvor du er og når du er ferdig.', 'i i-route'], ['mage', 'Stol på magefølelsen', 'Føles noe feil, kan du avlyse. Blokker og rapporter den som presser deg.', 'i i-heart']];
+    return {
+      off: !S.tt, on: S.tt, times: ['kl. 13:00', 'kl. 15:00', 'kl. 17:00'].map((t) => ({ t, cls: S.tm === t ? 'on' : '', sel: S.tm === t ? 'true' : 'false', pick: () => this.setState({ tm: t, until: parseInt(t.slice(4), 10) }) })),
+      start: () => { this.setState({ tt: true }); this.show('Trygg tur er startet'); }, liveT: 'Ola og Nora vet hvor du er til kl. ' + S.until + ':00', extend: () => { this.setState({ until: S.until + 1 }); this.show('Forlenget til kl. ' + (S.until + 1) + ':00'); }, stop: () => { this.setState({ tt: false }); this.show('Trygg tur er avsluttet'); },
+      tips: TIPS.map((t) => ({ t: t[1], d: t[2], ic: t[3], open: S.open === t[0], ex: S.open === t[0] ? 'true' : 'false', cls: 'sk-tip' + (S.open === t[0] ? ' open' : ''), tog: () => this.setState({ open: S.open === t[0] ? '' : t[0] }) })),
+      lockT: S.lock ? 'Face ID er på' : 'Lås med Face ID', tLock: () => { this.setState({ lock: !S.lock }); this.show(S.lock ? 'Appen låses ikke lenger' : 'Appen låses med Face ID'); },
+      sAbout: S.sheet === 'about', openAbout: () => this.setState({ sheet: 'about' }), sMine: S.sheet === 'mine', openMine: () => this.setState({ sheet: 'mine' }), sSos: S.sheet === 'sos', openSos: () => this.setState({ sheet: 'sos' }),
+      close: () => this.setState({ sheet: null }), toast: !!S.toast, toastT: S.toast
+    };
+  }
+}
+</script>

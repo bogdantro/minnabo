@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>MinNabo – Mine avtaler</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mnx-icons.css">
+<link rel="stylesheet" href="mnx.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&amp;family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E9E7E2}
+.ma-tabs{display:grid;grid-template-columns:repeat(3,1fr);margin:0 20px;border-bottom:1px solid var(--line)}
+.ma-tabs button{height:46px;border:0;background:none;font:600 15px/1 var(--fb);color:var(--mute);cursor:pointer;position:relative}
+.ma-tabs button.on{color:var(--ink)}
+.ma-tabs button.on::after{content:"";position:absolute;left:18%;right:18%;bottom:-1px;height:2.5px;border-radius:2px;background:var(--ink)}
+.ma-tabs button .n{display:inline-block;margin-left:5px;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--line2);font:700 11.5px/20px var(--fb);color:var(--ink2)}
+.ma-row{display:flex;gap:14px;align-items:center;padding:14px 20px}
+.ma-row .dt{width:56px;height:62px;border-radius:14px;background:var(--warm);box-shadow:inset 0 0 0 1px var(--sand);display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none}
+.ma-row .dt small{font:700 11px/1 var(--fb);color:var(--danger);letter-spacing:.06em}
+.ma-row .dt b{font:700 23px/1 var(--fd);margin-top:4px}
+.ma-row .dt.q{background:var(--line2);box-shadow:none}
+.ma-row .dt.q .i{width:22px;height:22px;color:var(--mute)}
+.ma-row .tx{flex:1;min-width:0}
+.ma-row .tx b{display:block;font:600 15.5px/1.25 var(--fb)}
+.ma-row .tx small{display:block;margin-top:3px;font:400 13.5px/1.3 var(--fb);color:var(--mute)}
+.ma-row .tx .xpill{margin-top:7px}
+.ma-row .xav{width:36px;height:36px;background-size:cover;background-position:center;flex:none}
+.ma-live{margin:16px 20px 0;padding:16px;border-radius:20px;background:var(--ink);color:#fff;display:flex;gap:14px;align-items:center}
+.ma-live .d{width:12px;height:12px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 5px rgba(184,238,60,.25);flex:none}
+.ma-live b{display:block;font:600 15.5px/1.25 var(--fb)}
+.ma-live small{display:block;margin-top:3px;font:400 13px/1.3 var(--fb);color:rgba(255,255,255,.75)}
+.ma-live > .i{margin-left:auto;width:18px;height:18px;color:var(--lime)}
+</style>
+</helmet>
+<div class="xp">
+<div class="xsb"><span>9:41</span><span class="r"><i style="width:17px;height:11px;-webkit-mask:linear-gradient(90deg,#000 0 22%,transparent 22% 26%,#000 26% 48%,transparent 48% 52%,#000 52% 74%,transparent 74% 78%,#000 78%)"></i><i style="width:15px;height:11px;border-radius:50% 50% 0 0/100% 100% 0 0"></i><i style="width:25px;height:12px;border-radius:3px;box-shadow:inset 0 0 0 1px currentColor;background:linear-gradient(90deg,currentColor 0 78%,transparent 78%)"></i></span></div>
+<div class="xtop"><a class="xib flat" href="Ny-Meg.dc.html" aria-label="Tilbake"><i class="i i-left"></i></a><h1>Mine avtaler</h1><button class="xib flat" onClick="{{openCal}}" aria-label="Legg i kalender"><i class="i i-cal"></i></button></div>
+<div class="xsc">
+  <div class="ma-tabs" role="tablist"><sc-for list="{{tabs}}" as="t" hint-placeholder-count="3"><button class="{{t.cls}}" role="tab" aria-selected="{{t.sel}}" onClick="{{t.pick}}"><span>{{t.t}}</span><sc-if value="{{t.hasN}}" hint-placeholder-val="{{ false }}"><span class="n">{{t.n}}</span></sc-if></button></sc-for></div>
+  <sc-if value="{{isNow}}" hint-placeholder-val="{{ false }}"><a class="ma-live" href="Ny-Jobbdag.dc.html"><span class="d"></span><span><b>Måke garasjetaket</b><small>Jonas er på vei · framme ca. 09:00</small></span><i class="i i-right"></i></a></sc-if>
+  <sc-for list="{{rows}}" as="r" hint-placeholder-count="4"><a class="ma-row" href="{{r.href}}"><sc-if value="{{r.hasDate}}" hint-placeholder-val="{{ true }}"><span class="dt"><small>{{r.dw}}</small><b>{{r.d}}</b></span></sc-if><sc-if value="{{r.noDate}}" hint-placeholder-val="{{ false }}"><span class="dt q"><i class="i i-cal"></i></span></sc-if><span class="tx"><b>{{r.t}}</b><small>{{r.s}}</small><span class="{{r.pc}}">{{r.p}}</span></span><span class="xav" style="{{r.av}}"></span></a></sc-for>
+  <sc-if value="{{empty}}" hint-placeholder-val="{{ false }}"><div class="xempty"><span class="ei"><i class="{{emI}}"></i></span><b class="xh3">{{emT}}</b><span class="xsm">{{emS}}</span></div></sc-if>
+  <div class="xnote"><i class="i i-info"></i><span>Pris og betaling avtales direkte mellom dere. MinNabo håndterer ikke betaling.</span></div>
+</div>
+<nav class="xtab" aria-label="Hovedmeny"><span class="bump" aria-hidden="true"></span><a href="Ny-Hjem.dc.html"><span class="ti"><i class="i i-home"></i></span><span class="tl">Hjem</span></a><a href="Ny-Fellesskap.dc.html"><span class="ti"><i class="i i-users"></i></span><span class="tl">Fellesskap</span></a><a href="Ny-LeggUtValg.dc.html" class="plus" aria-label="Legg ut"><span class="pc"><i class="i i-plus"></i></span></a><a href="Ny-Meldinger.dc.html" aria-label="Meldinger, 3 uleste"><span class="ti"><i class="i i-msg"></i><span class="bd">3</span></span><span class="tl">Meldinger</span></a><a href="Ny-Meg.dc.html" class="on" aria-current="page"><span class="ti"><span class="me">MH</span></span><span class="tl">Meg</span></a></nav>
+<sc-if value="{{sCal}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="Kalender"><div class="gr"></div><div class="hd"><h2>Legg i kalenderen</h2></div><p class="xsm" style="margin: 0 0 8px">Kommende avtaler legges i telefonens kalender. Endringer oppdateres automatisk.</p>
+    <button class="xopt" onClick="{{calAll}}"><span class="ic"><i class="i i-cal"></i></span><span><b>Legg til alle kommende</b><small>{{calN}}</small></span></button>
+    <button class="xopt" onClick="{{calSync}}"><span class="ic"><i class="i i-refresh"></i></span><span><b>{{syncT}}</b><small>Nye avtaler legges til av seg selv</small></span></button></div></sc-if>
+<sc-if value="{{toast}}" hint-placeholder-val="{{ false }}"><div class="xtoast" role="status"><i class="i i-check"></i><span>{{toastT}}</span></div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 390, "height": 844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { tab: 'k', sheet: null, sync: false, toast: '' }; const INIT = {}; Object.assign(this.state, INIT); }
+  componentWillUnmount() { clearTimeout(this._t); }
+  show(t) { clearTimeout(this._t); this.setState({ toast: t }); this._t = setTimeout(() => this.setState({ toast: '' }), 3000); }
+  renderVals() {
+    const S = this.state;
+    const K = [['LØR', '26', 'Måke innkjørsel', 'Du hjelper Kari · 10:00', 'I morgen', 'xpill lime', '/_blob/3a1939129175a36a0d3578aca6e41889', 'Ny-Avtale.dc.html'], ['SØN', '27', 'Måke innkjørsel', 'Jonas hjelper deg · 09:00', 'Bekreftet', 'xpill green', '/_blob/8ecde11325a9239a937af97b7e69fada', 'Ny-Avtale.dc.html'], ['SØN', '27', 'Bære juletreet ut', 'Erik hjelper deg · 12:00', 'Bekreftet', 'xpill green', '/_blob/3dbbb30eb589c0693fdae8df7000012e', 'Ny-Avtale.dc.html'], ['MAN', '28', 'Bære inn ved til boden', 'Du hjelper Grete · 17:00', 'Bekreftet', 'xpill green', '/_blob/31d5ace4d5a9aeade1b908460e3b7d6a', 'Ny-Avtale.dc.html'], ['LØR', '2', 'Montere IKEA-skap', 'Jonas hjelper deg · 11:00', 'Venter på Jonas', 'xpill warn', '/_blob/8ecde11325a9239a937af97b7e69fada', 'Ny-Avtale.dc.html'], ['', '', 'Lufte hund i romjula', 'Du hjelper Nora', 'Avtal tid i chatten', 'xpill sand', '/_blob/c92c333df8596d83bd900090f87d988e', 'Ny-Chat.dc.html']];
+    const F = [['SØN', '20', 'Måke innkjørsel', 'Du hjalp Kari · 4,9 ★', 'Fullført', 'xpill sand', '/_blob/3a1939129175a36a0d3578aca6e41889', 'Ny-Avtale.dc.html'], ['TOR', '17', 'Henge opp julelys', 'Thea hjalp deg', 'Gi vurdering', 'xpill lime', '/_blob/a474b42715ed053c4ef6df3b15310dc4', 'Ny-Vurdering.dc.html'], ['LØR', '12', 'Bære sofa', 'Du hjalp Sofie', 'Fullført', 'xpill sand', '/_blob/c92c333df8596d83bd900090f87d988e', 'Ny-Avtale.dc.html']];
+    const L = S.tab === 'k' ? K : S.tab === 'f' ? F : [];
+    return {
+      tabs: [['k', 'Kommende', K.length], ['p', 'Pågår', 1], ['f', 'Fullført', F.length]].map((t) => ({ t: t[1], n: String(t[2]), hasN: t[2] > 0, cls: S.tab === t[0] ? 'on' : '', sel: S.tab === t[0] ? 'true' : 'false', pick: () => this.setState({ tab: t[0] }) })),
+      isNow: S.tab === 'p', rows: L.map((r) => ({ dw: r[0], d: r[1], hasDate: !!r[1], noDate: !r[1], t: r[2], s: r[3], p: r[4], pc: r[5], av: 'background-image: url(' + r[6] + ')', href: r[7] })),
+      empty: !L.length && S.tab !== 'p', emI: 'i i-cal', emT: 'Ingen kommende avtaler', emS: 'Godtatte tilbud dukker opp her.',
+      sCal: S.sheet === 'cal', openCal: () => this.setState({ sheet: 'cal' }), close: () => this.setState({ sheet: null }),
+      calN: K.filter((r) => r[1]).length + ' avtaler', calAll: () => { this.setState({ sheet: null }); this.show(K.filter((r) => r[1]).length + ' avtaler lagt i kalenderen'); }, syncT: S.sync ? 'Synkronisering er på' : 'Synkroniser automatisk', calSync: () => { this.setState({ sync: !S.sync, sheet: null }); this.show(S.sync ? 'Synkronisering er av' : 'Synkronisering er på'); },
+      toast: !!S.toast, toastT: S.toast
+    };
+  }
+}
+</script>
+</body>
+</html>

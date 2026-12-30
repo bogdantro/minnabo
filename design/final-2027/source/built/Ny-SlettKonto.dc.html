@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>MinNabo – Slett konto</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mnx-icons.css">
+<link rel="stylesheet" href="mnx.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&amp;family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E9E7E2}
+.sk2-r{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line2)}
+.sk2-r .ic{width:36px;height:36px;border-radius:10px;background:var(--danger-t);color:var(--danger);display:grid;place-items:center;flex:none}
+.sk2-r .ic .i{width:17px;height:17px}
+.sk2-r b{display:block;font:600 15px/1.25 var(--fb)}
+.sk2-r small{display:block;font:400 13px/1.3 var(--fb);color:var(--mute);margin-top:2px}
+.sk2-dl{display:flex;align-items:center;gap:12px;width:100%;margin-top:16px;padding:14px;border:0;border-radius:20px;background:var(--warm);text-align:left;cursor:pointer;color:var(--ink)}
+.sk2-dl b{display:block;font:600 15px/1.2 var(--fb)}.sk2-dl small{display:block;font:400 13px/1.3 var(--fb);color:var(--ink2);margin-top:2px}
+.sk2-dl > .i{margin-left:auto;width:18px;height:18px}
+.sk2-av{display:flex;gap:12px;align-items:center;padding:12px;border-radius:14px;background:var(--warn-t);margin-top:10px}
+.sk2-av .dt{width:44px;height:48px;border-radius:12px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none}
+.sk2-av .dt small{font:700 11px/1 var(--fb);color:var(--danger)}.sk2-av .dt b{font:700 18px/1 var(--fd);margin-top:3px}
+.sk2-av b.t{display:block;font:600 14.5px/1.25 var(--fb)}.sk2-av small.s{display:block;font:400 13px/1.3 var(--fb);color:var(--ink2);margin-top:2px}
+.sk2-done{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:80px 28px 0}
+.sk2-done h1{margin:10px 0 0;font:700 26px/1.15 var(--fd)}
+</style>
+</helmet>
+<div class="xp">
+<div class="xsb"><span>9:41</span><span class="r"><i style="width:17px;height:11px;-webkit-mask:linear-gradient(90deg,#000 0 22%,transparent 22% 26%,#000 26% 48%,transparent 48% 52%,#000 52% 74%,transparent 74% 78%,#000 78%)"></i><i style="width:15px;height:11px;border-radius:50% 50% 0 0/100% 100% 0 0"></i><i style="width:25px;height:12px;border-radius:3px;box-shadow:inset 0 0 0 1px currentColor;background:linear-gradient(90deg,currentColor 0 78%,transparent 78%)"></i></span></div>
+<div class="wz">
+ <sc-if value="{{notDone}}" hint-placeholder-val="{{ true }}">
+  <div class="wz-hd"><button class="xib flat" onClick="{{back}}" aria-label="Tilbake"><i class="i i-left"></i></button><div class="c"><b>Slett konto</b><small>Steg {{step}} av 3</small></div><span style="width: 48px"></span></div>
+  <div class="wz-pg" style="grid-template-columns: repeat(3, 1fr)" aria-hidden="true"><sc-for list="{{segs}}" as="g" hint-placeholder-count="3"><i class="{{g}}"></i></sc-for></div>
+  <div class="wz-b">
+   <sc-if value="{{s1}}" hint-placeholder-val="{{ true }}"><h1>Dette blir slettet</h1><p class="sub">Kontoen kan ikke gjenopprettes etterpå.</p>
+    <div class="wz-sec"><sc-for list="{{what}}" as="w" hint-placeholder-count="5"><div class="sk2-r"><span class="ic"><i class="{{w.ic}}"></i></span><span><b>{{w.t}}</b><small>{{w.s}}</small></span></div></sc-for></div>
+    <p class="xsm" style="margin: 12px 0 0">Noen opplysninger kan vi være pålagt å lagre en tid.</p>
+    <button class="sk2-dl" onClick="{{dl}}"><span><b>Last ned dataene dine</b><small>{{dlS}}</small></span><i class="{{dlI}}"></i></button></sc-if>
+   <sc-if value="{{s2}}" hint-placeholder-val="{{ false }}"><h1>Du har aktive avtaler</h1><p class="sub">Du har 1 aktiv avtale. Den blir avlyst.</p>
+    <div class="sk2-av"><span class="dt"><small>LØR</small><b>26</b></span><span><b class="t">Måke innkjørsel hos Kari</b><small class="s">Lør 26. des · Kari Holm</small></span></div>
+    <p class="xsm" style="margin: 12px 0 0">Kari får beskjed. Si gjerne fra først.</p><a class="xbtn ghost block" href="Ny-Chat.dc.html" style="margin-top: 14px">Skriv til Kari</a></sc-if>
+   <sc-if value="{{s3}}" hint-placeholder-val="{{ false }}"><h1>Fortell oss gjerne hvorfor</h1><p class="sub">Valgfritt. Det hjelper oss å bli bedre.</p>
+    <div class="wz-sec" role="radiogroup"><sc-for list="{{why}}" as="o" hint-placeholder-count="4"><button class="{{o.cls}}" onClick="{{o.pick}}" role="radio" aria-checked="{{o.sel}}"><span><b>{{o.t}}</b></span><span class="rd"></span></button></sc-for></div>
+    <button class="xchk" onClick="{{tChk}}" role="checkbox" aria-checked="{{chkA}}" style="margin-top: 14px"><span class="{{chkC}}"><i class="i i-check"></i></span><span>Jeg forstår at kontoen ikke kan gjenopprettes.</span></button>
+    <sc-if value="{{err}}" hint-placeholder-val="{{ false }}"><p class="xerr"><i class="i i-alert"></i><span>Kontoen kunne ikke slettes. Prøv igjen.</span></p></sc-if></sc-if>
+  </div>
+  <div class="wz-f"><a class="xbtn ghost" href="Ny-Innstillinger.dc.html">Behold kontoen</a><button class="{{nxC}}" onClick="{{next}}" disabled="{{nxDis}}">{{nxL}}</button></div>
+ </sc-if>
+ <sc-if value="{{done}}" hint-placeholder-val="{{ false }}"><div class="sk2-done"><img src="/_blob/ee4558ecc2a3ad54421b35d5f7a709bb" alt="" style="width: 64px; height: 64px"><h1>Kontoen er slettet</h1><p class="xsm" style="margin: 0; font-size: 15px">Takk for at du var nabo. Du er velkommen tilbake når som helst.</p></div><div style="margin-top: auto; padding: 16px 16px 34px"><a class="xbtn block" href="Ny-Main.dc.html">Ferdig</a></div></sc-if>
+</div>
+<sc-if value="{{busy}}" hint-placeholder-val="{{ false }}"><div style="position: absolute; inset: 0; z-index: 60; background: rgba(255,255,255,.92); display: grid; place-items: center; font: 600 16px/1 var(--fb)">Sletter …</div></sc-if>
+<sc-if value="{{toast}}" hint-placeholder-val="{{ false }}"><div class="xtoast" role="status" style="bottom: 120px"><i class="i i-check"></i><span>{{toastT}}</span></div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 390, "height": 844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { step: 1, dl: 'idle', why: '', chk: false, busy: false, done: false, err: false, tries: 0, toast: '' }; const INIT = {}; Object.assign(this.state, INIT); }
+  componentWillUnmount() { clearTimeout(this._t); clearTimeout(this._b); }
+  show(t) { clearTimeout(this._t); this.setState({ toast: t }); this._t = setTimeout(() => this.setState({ toast: '' }), 2600); }
+  renderVals() {
+    const S = this.state;
+    return {
+      notDone: !S.done, done: S.done, step: String(S.step), segs: [1, 2, 3].map((n) => n <= S.step ? 'on' : ''), s1: S.step === 1, s2: S.step === 2, s3: S.step === 3,
+      back: () => { if (S.step === 1) window.location.href = 'Ny-Innstillinger.dc.html'; else this.setState({ step: S.step - 1 }); },
+      what: [['Profilen din', 'Navn, bilde og Vipps-bekreftelse', 'i i-user'], ['Oppføringene dine', '2 oppføringer', 'i i-list'], ['Meldinger', 'Andre ser «Slettet bruker»', 'i i-msg'], ['Vurderinger', '11 vurderinger og 14 jobber', 'i i-star'], ['Lagrede og innstillinger', 'Varsler og trygge kontakter', 'i i-bookmark']].map((w) => ({ t: w[0], s: w[1], ic: w[2] })),
+      dl: () => { if (S.dl !== 'idle') return; this.setState({ dl: 'busy' }); this._b = setTimeout(() => { this.setState({ dl: 'ok' }); this.show('Eksporten er klar'); }, 1000); }, dlS: S.dl === 'busy' ? 'Forbereder …' : S.dl === 'ok' ? 'Klar, lagret der du valgte' : 'Få en kopi først', dlI: S.dl === 'ok' ? 'i i-check' : 'i i-download',
+      why: ['Jeg bruker ikke appen lenger', 'Jeg fant ikke det jeg trengte', 'Jeg er bekymret for personvernet', 'Jeg har en annen konto'].map((t) => ({ t, cls: 'lu-opt' + (S.why === t ? ' on' : ''), sel: S.why === t ? 'true' : 'false', pick: () => this.setState({ why: t }) })),
+      tChk: () => this.setState({ chk: !S.chk }), chkA: S.chk ? 'true' : 'false', chkC: 'b' + (S.chk ? ' on' : ''), err: S.err,
+      nxL: S.step === 3 ? 'Slett konto' : 'Fortsett', nxC: 'xbtn' + (S.step === 3 ? ' danger' : ''), nxDis: S.step === 3 && !S.chk,
+      next: () => { if (S.step < 3) { this.setState({ step: S.step + 1 }); return; } this.setState({ busy: true, err: false }); this._b = setTimeout(() => this.setState({ busy: false, done: true }), 1000); },
+      busy: S.busy, toast: !!S.toast, toastT: S.toast
+    };
+  }
+}
+</script>
+</body>
+</html>

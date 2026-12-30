@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>MinNabo – Jobbdag</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mnx-icons.css">
+<link rel="stylesheet" href="mnx.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&amp;family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E9E7E2}
+.jd-hero{margin:4px 20px 0;padding:18px;border-radius:24px;background:var(--ink);color:#fff}
+.jd-hero small{font:500 13px/1 var(--fb);color:rgba(255,255,255,.7)}
+.jd-hero h2{margin:8px 0 0;font:700 24px/1.2 var(--fd);letter-spacing:-.02em}
+.jd-hero p{margin:6px 0 0;font:400 14.5px/1.4 var(--fb);color:rgba(255,255,255,.8)}
+.jd-tl{display:grid;grid-template-columns:repeat(4,1fr);margin-top:18px;position:relative}
+.jd-tl:before{content:"";position:absolute;left:12.5%;right:12.5%;top:11px;height:2px;background:rgba(255,255,255,.2)}
+.jd-tl .s{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;font:600 12px/1.2 var(--fb);color:rgba(255,255,255,.55);text-align:center}
+.jd-tl .s .d{width:24px;height:24px;border-radius:50%;background:#2A355A;display:grid;place-items:center;box-shadow:0 0 0 3px var(--ink)}
+.jd-tl .s .d .i{width:13px;height:13px}
+.jd-tl .s.done{color:#fff}.jd-tl .s.done .d{background:var(--lime);color:var(--ink)}
+.jd-tl .s.now{color:#fff}.jd-tl .s.now .d{background:#fff;box-shadow:0 0 0 3px var(--ink),0 0 0 6px rgba(184,238,60,.5)}
+.jd-tl .s small{font:400 11px/1 var(--fb);color:rgba(255,255,255,.55)}
+.jd-who{display:flex;align-items:center;gap:12px;margin:16px 20px 0}
+.jd-who .xav{width:48px;height:48px;background-size:cover;background-position:center}
+.jd-who .tx{flex:1}
+.jd-who b{display:block;font:600 16px/1.2 var(--fb)}
+.jd-who small{display:block;margin-top:2px;font:400 13px/1.2 var(--fb);color:var(--mute)}
+.jd-qr{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:12px 20px 0}
+.jd-qr::-webkit-scrollbar{display:none}
+.jd-wx{display:flex;gap:12px;align-items:center;margin:16px 20px 0;padding:12px 14px;border-radius:16px;background:var(--blue-t);color:#18467E;font:500 13.5px/1.35 var(--fb)}
+.jd-wx .i{width:20px;height:20px;flex:none}
+.jd-ck{display:flex;align-items:center;gap:14px;width:100%;padding:12px 0;border:0;border-bottom:1px solid var(--line2);background:none;text-align:left;cursor:pointer;font:400 15.5px/1.3 var(--fb);color:var(--ink)}
+.jd-ck .b{width:26px;height:26px;border-radius:50%;box-shadow:inset 0 0 0 2px #8E93A2;display:grid;place-items:center;color:transparent;flex:none}
+.jd-ck .b .i{width:14px;height:14px}
+.jd-ck.on .b{background:var(--ok);box-shadow:none;color:#fff}
+.jd-ck.on span.t{color:var(--mute);text-decoration:line-through}
+.jd-add{display:flex;gap:8px;margin-top:10px}
+.jd-add input{flex:1}
+.jd-bar{position:absolute;left:0;right:0;bottom:0;z-index:30;padding:14px 20px 30px;background:#fff;box-shadow:0 -1px 0 var(--line)}
+.jd-tm{display:flex;align-items:center;justify-content:space-between;padding:16px;border-radius:16px;background:var(--warm);box-shadow:inset 0 0 0 1px var(--sand)}
+.jd-tm b{font:700 28px/1 var(--fd);letter-spacing:-.02em}
+</style>
+</helmet>
+<div class="xp">
+<div class="xsb"><span>9:41</span><span class="r"><i style="width:17px;height:11px;-webkit-mask:linear-gradient(90deg,#000 0 22%,transparent 22% 26%,#000 26% 48%,transparent 48% 52%,#000 52% 74%,transparent 74% 78%,#000 78%)"></i><i style="width:15px;height:11px;border-radius:50% 50% 0 0/100% 100% 0 0"></i><i style="width:25px;height:12px;border-radius:3px;box-shadow:inset 0 0 0 1px currentColor;background:linear-gradient(90deg,currentColor 0 78%,transparent 78%)"></i></span></div>
+<div class="xtop"><a class="xib flat" href="Ny-MineAvtaler.dc.html" aria-label="Tilbake"><i class="i i-left"></i></a><h1>Jobbdag · i dag</h1><button class="xib flat" onClick="{{openTools}}" aria-label="Verktøy"><i class="i i-more"></i></button></div>
+<div class="xsc" style="padding-bottom: 130px">
+  <div class="jd-hero"><small>{{jobL}}</small><h2>{{heroT}}</h2><p>{{heroS}}</p>
+    <div class="jd-tl" role="list" aria-label="Status"><sc-for list="{{steps}}" as="s" hint-placeholder-count="4"><span class="{{s.c}}" role="listitem"><span class="d"><i class="{{s.ic}}"></i></span><span>{{s.t}}</span><small>{{s.w}}</small></span></sc-for></div></div>
+  <div class="jd-who"><span class="xav" style="{{whoAv}}"></span><span class="tx"><b>{{whoN}}</b><small>{{whoS}}</small></span><a class="xbtn sm soft" href="Ny-Chat.dc.html"><i class="i i-msg"></i>Chat</a></div>
+  <div class="jd-qr" aria-label="Hurtigsvar"><sc-for list="{{qr}}" as="q" hint-placeholder-count="3"><button class="xchip" onClick="{{q.send}}">{{q.t}}</button></sc-for></div>
+  <div class="jd-wx"><i class="i i-cloud"></i><span>Snøbyger til ca. kl. 11. Kilde: Meteorologisk institutt</span></div>
+  <div style="padding: 0 20px">
+    <div class="xd-sec" style="border-bottom: 0"><div class="hh"><h2>Sjekkliste</h2><span class="xsm">{{ckN}}</span></div>
+      <sc-for list="{{cks}}" as="c" hint-placeholder-count="5"><button class="{{c.cls}}" onClick="{{c.tog}}" role="checkbox" aria-checked="{{c.sel}}"><span class="b"><i class="i i-check"></i></span><span class="t">{{c.t}}</span></button></sc-for>
+      <div class="jd-add"><input enterkeyhint="done" class="xin" value="{{newCk}}" onChange="{{onNew}}" placeholder="Legg til noe på lista" aria-label="Ny oppgave" style="height: 46px"><button class="xbtn sm soft" onClick="{{addCk}}" disabled="{{addDis}}" style="height: 46px">Legg til</button></div></div>
+    <button class="xrow" onClick="{{openSafe}}"><i class="i i-shield"></i><span class="tx"><b>Trygg tur</b><small>{{safeS}}</small></span><i class="i i-right ch"></i></button>
+    <button class="xrow" onClick="{{openTools}}"><i class="i i-montering"></i><span class="tx"><b>Verktøy</b><small>Tid, materialer og bilder</small></span><i class="i i-right ch"></i></button>
+  </div>
+</div>
+<div class="jd-bar"><sc-if value="{{isHelper}}" hint-placeholder-val="{{ false }}"><button class="xbtn block" onClick="{{next}}">{{nextT}}</button></sc-if><sc-if value="{{isOwner}}" hint-placeholder-val="{{ true }}"><a class="{{doneC}}" href="Ny-Fullforing.dc.html">Marker som ferdig</a></sc-if></div>
+<sc-if value="{{sSafe}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="Trygg tur"><div class="gr"></div><div class="hd"><h2>Trygg tur</h2><button class="xib flat" onClick="{{close}}" aria-label="Lukk"><i class="i i-x"></i></button></div>
+    <p class="xsm" style="margin: 0 0 10px">En du stoler på ser hvor du er og når du er ferdig. Vi sier fra hvis du ikke sjekker ut.</p>
+    <span class="xlab">Del med</span><div style="display: flex; gap: 8px"><sc-for list="{{safeC}}" as="c" hint-placeholder-count="2"><button class="{{c.cls}}" onClick="{{c.pick}}" aria-pressed="{{c.sel}}">{{c.t}}</button></sc-for></div>
+    <span class="xlab" style="margin-top: 14px">Til kl.</span><div style="display: flex; gap: 8px"><sc-for list="{{safeT}}" as="c" hint-placeholder-count="3"><button class="{{c.cls}}" onClick="{{c.pick}}" aria-pressed="{{c.sel}}">{{c.t}}</button></sc-for></div>
+    <button class="{{safeBtnC}}" onClick="{{toggleSafe}}" style="margin-top: 18px">{{safeBtn}}</button></div></sc-if>
+<sc-if value="{{sTools}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="Verktøy"><div class="gr"></div><div class="hd"><h2>Verktøy</h2><button class="xib flat" onClick="{{close}}" aria-label="Lukk"><i class="i i-x"></i></button></div>
+    <div class="jd-tm"><span><span class="xsm">Arbeidstid</span><br><b>{{timeT}}</b></span><button class="xbtn sm" onClick="{{toggleTime}}">{{timeBtn}}</button></div>
+    <span class="xlab" style="margin-top: 16px">Materialer</span>
+    <div class="xd-price"><span>Strøsand, 25 kg</span><b>Mari kjøper</b></div><div class="xd-price"><span>Bensin til freser</span><b>Jonas tar med</b></div>
+    <button class="xopt" onClick="{{photo}}" style="margin-top: 6px"><span class="ic"><i class="i i-camera"></i></span><span><b>Del et bilde</b><small>Før og etter – fint for begge</small></span></button></div></sc-if>
+<sc-if value="{{toast}}" hint-placeholder-val="{{ false }}"><div class="xtoast" role="status" style="bottom: 110px"><i class="i i-check"></i><span>{{toastT}}</span></div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 390, "height": 844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { role: 'owner', step: 1, ck: { a: true, b: true }, extra: [], newCk: '', sheet: null, safe: false, safeW: 'k', safeTo: '11', timing: false, sec: 1260, toast: '' }; const INIT = {}; Object.assign(this.state, INIT); }
+  componentWillUnmount() { clearTimeout(this._t); clearInterval(this._i); }
+  show(t) { clearTimeout(this._t); this.setState({ toast: t }); this._t = setTimeout(() => this.setState({ toast: '' }), 3000); }
+  renderVals() {
+    const S = this.state;
+    const H = S.role === 'helper';
+    const ST = H ? [['Avtalt', '09:15'], ['På vei', '09:44'], ['Framme', ''], ['Ferdig', '']] : [['Avtalt', '08:12'], ['På vei', '08:41'], ['Framme', ''], ['Ferdig', '']];
+    const CK = (H ? [['a', 'Flytte bilen ut på gata'], ['b', 'Frese innkjørselen'], ['c', 'Måke trappa'], ['d', 'Strø med sand'], ['e', 'Måke fram til postkassa']] : [['a', 'Flytte bilen ut av garasjen'], ['b', 'Sperre av under takkanten'], ['c', 'Måke taket'], ['d', 'Rydde snøen foran garasjen'], ['e', 'Strø med sand']]).concat(S.extra.map((t, i) => ['x' + i, t]));
+    const nCk = CK.filter((c) => S.ck[c[0]]).length;
+    const HT = H ? ['Klar for jobben?', 'Du er på vei', 'Du er framme', 'God jobbing!'][Math.min(S.step, 3)] : ['Venter på Jonas', 'Jonas er på vei', 'Jonas er framme', 'Jobben er ferdig'][Math.min(S.step, 3)];
+    const HS = H ? ['Trykk når du drar, så ser Kari at du kommer.', 'Kari ser at du kommer.', 'Kari har fått beskjed.', 'Kari bekrefter at jobben er gjort.'][Math.min(S.step, 3)] : ['Han har ikke bekreftet ennå.', 'Framme ca. kl. 09:00.', 'Han startet kl. 09:02.', 'Bekreft og gi en vurdering.'][Math.min(S.step, 3)];
+    const mm = Math.floor(S.sec / 60), ss = S.sec % 60;
+    return {
+      isHelper: H, isOwner: !H, jobL: H ? 'Måke innkjørsel hos Kari · kl. 10:00' : 'Måke garasjetaket · kl. 09:00', heroT: HT, heroS: HS,
+      steps: ST.map((s, i) => ({ t: s[0], w: i < S.step ? (s[1] || (i === 2 ? '09:02' : '')) : (i === S.step ? 'nå' : ''), c: 's' + (i < S.step ? ' done' : i === S.step ? ' now' : ''), ic: i < S.step ? 'i i-check' : 'i i-clock' })).map((x, i) => Object.assign(x, { w: i <= S.step ? (i === 0 ? '08:12' : i === 1 ? '08:41' : i === 2 ? '09:02' : '') : '' })),
+      whoAv: H ? 'background-image: url(/_blob/3a1939129175a36a0d3578aca6e41889)' : 'background-image: url(/_blob/8ecde11325a9239a937af97b7e69fada)', whoN: H ? 'Kari Holm' : 'Jonas Lie', whoS: H ? 'Oppdragsgiver · Nordre Ål' : 'Hjelper · ★ 4,9 · bekreftet med Vipps',
+      qr: (H ? ['Kommer 10 min senere', 'Er her nå', 'Jeg tar med strøsand'] : ['Porten er åpen', 'Kommer ut nå', 'Ingen hast']).map((t) => ({ t, send: () => this.show('Sendt: «' + t + '»') })),
+      ckN: nCk + ' av ' + CK.length + ' gjort', cks: CK.map((c) => ({ t: c[1], cls: 'jd-ck' + (S.ck[c[0]] ? ' on' : ''), sel: S.ck[c[0]] ? 'true' : 'false', tog: () => { const o = Object.assign({}, S.ck); o[c[0]] = !o[c[0]]; this.setState({ ck: o }); if (!S.ck[c[0]] && CK.filter((x) => o[x[0]]).length === CK.length) this.show('Alt på lista er gjort'); } })),
+      newCk: S.newCk, onNew: (e) => this.setState({ newCk: e.target.value }), addDis: S.newCk.trim().length < 2, addCk: () => { this.setState({ extra: S.extra.concat([S.newCk.trim()]), newCk: '' }); this.show('Oppgave lagt til'); },
+      safeS: S.safe ? 'Deles med Kari til kl. ' + S.safeTo + ':00' : 'Del dagen med noen du stoler på',
+      nextT: ['Jeg er på vei', 'Jeg er framme', 'Jobben er ferdig', 'Jobben er ferdig'][Math.min(S.step, 3)], next: () => { if (S.step >= 2) { window.location.href = 'Ny-Fullforing.dc.html'; return; } this.setState({ step: S.step + 1 }); this.show(['Kari ser at du er på vei.', 'Kari har fått beskjed om at du er framme.'][S.step]); },
+      doneC: 'xbtn block' + (S.step < 2 ? ' ghost' : ''),
+      sSafe: S.sheet === 'safe', openSafe: () => this.setState({ sheet: 'safe' }), sTools: S.sheet === 'tools', openTools: () => this.setState({ sheet: 'tools' }), close: () => this.setState({ sheet: null }),
+      safeC: [['k', 'Kari Holm'], ['o', 'Ola Haugen']].map((c) => ({ t: c[1], cls: 'xchip' + (S.safeW === c[0] ? ' on' : ''), sel: S.safeW === c[0] ? 'true' : 'false', pick: () => this.setState({ safeW: c[0] }) })),
+      safeT: ['10', '11', '12'].map((t) => ({ t: t + ':00', cls: 'xchip' + (S.safeTo === t ? ' on' : ''), sel: S.safeTo === t ? 'true' : 'false', pick: () => this.setState({ safeTo: t }) })),
+      safeBtn: S.safe ? 'Avslutt trygg tur' : 'Start trygg tur', safeBtnC: 'xbtn block' + (S.safe ? ' ghost' : ''), toggleSafe: () => { this.setState({ safe: !S.safe, sheet: null }); this.show(S.safe ? 'Trygg tur er avsluttet' : 'Trygg tur er startet'); },
+      timeT: (mm < 10 ? '0' : '') + mm + ':' + (ss < 10 ? '0' : '') + ss, timeBtn: S.timing ? 'Stopp' : 'Start', toggleTime: () => { if (S.timing) { clearInterval(this._i); this.setState({ timing: false }); } else { this._i = setInterval(() => this.setState({ sec: this.state.sec + 1 }), 1000); this.setState({ timing: true }); } },
+      photo: () => { this.setState({ sheet: null }); this.show('Bildet er delt'); }, toast: !!S.toast, toastT: S.toast
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>MinNabo – Oppdragsdetaljer</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mnx-icons.css">
+<link rel="stylesheet" href="mnx.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&amp;family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E9E7E2}
+.od-gal{position:relative;height:300px;flex:none;background:var(--sand)}
+.od-gal .sl{position:absolute;inset:0;background-size:cover;background-position:center;transition:opacity .3s}
+.od-gal .nav{position:absolute;top:52px;left:16px;right:16px;display:flex;justify-content:space-between;z-index:3}
+.od-gal .nav .g{display:flex;gap:10px}
+.od-gal .xib{box-shadow:none;background:rgba(255,255,255,.95)}
+.od-gal .xib.on .i{color:var(--danger)}
+.od-gal .cnt{position:absolute;right:16px;bottom:30px;z-index:3;height:26px;padding:0 10px;border-radius:13px;background:rgba(10,23,64,.62);color:#fff;font:600 12.5px/26px var(--fb)}
+.od-gal .pv,.od-gal .nx{position:absolute;top:0;bottom:0;width:40%;border:0;background:none;cursor:pointer;z-index:2}
+.od-gal .pv{left:0}.od-gal .nx{right:0}
+.od-gal.none{height:200px;background:var(--warm)}
+.od-gal .ph0{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding-top:30px;color:#6F6044;font:600 13px/1 var(--fb)}
+.od-gal .ph0 .i{width:44px;height:44px;color:#B9A98E}
+.od-gal.none .xib{background:#fff;box-shadow:inset 0 0 0 1px #DCDDE3}
+.od-none{color:var(--mute) !important;font-style:normal}
+.od-top{position:absolute;top:0;left:0;right:0;z-index:5;height:100px;padding:50px 12px 0;display:flex;align-items:center;gap:8px;background:#fff;box-shadow:0 1px 0 var(--line);animation:xIn .18s both}
+.od-top b{flex:1;min-width:0;font:600 16px/1.2 var(--fb);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.od-top .xib.on .i{color:var(--danger)}
+.od-car{z-index:1}
+.od-dots{bottom:34px}
+.od-mapx{position:absolute;right:10px;bottom:10px}
+.od-bigmap{position:relative;height:340px;border-radius:18px;overflow:hidden;background:#E9EEE6;margin:4px 0 14px}
+.od-bigmap .rd{position:absolute;background:#fff}
+.od-bigmap .zone{position:absolute;left:50%;top:50%;width:200px;height:200px;margin:-100px 0 0 -100px;border-radius:50%;background:rgba(184,238,60,.32);box-shadow:inset 0 0 0 2px rgba(92,138,12,.5)}
+.od-bigmap .lb{position:absolute;font:600 11px/1 var(--fb);color:#6B7a66;letter-spacing:.02em}
+.od-body{position:relative;margin-top:-22px;background:#fff;border-radius:24px 24px 0 0;padding:24px 20px 0;z-index:4}
+.od-body h1{margin:0;font:700 26px/1.1 var(--fd);letter-spacing:-.03em}
+.od-sub{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;font:400 14.5px/1.3 var(--fb);color:var(--mute)}
+.od-state{margin-top:16px;padding:14px 16px;border-radius:16px;display:flex;gap:12px;align-items:flex-start;font:400 14px/1.45 var(--fb)}
+.od-state .i{width:20px;height:20px;flex:none;margin-top:1px}
+.od-state b{display:block;font:600 15px/1.3 var(--fb)}
+.od-state.mine{background:var(--warm);box-shadow:inset 0 0 0 1px var(--sand)}
+.od-state.sent{background:var(--ok-t);color:#155E35}
+.od-state.taken{background:var(--line2);color:var(--ink2)}
+.od-state.youth{background:var(--blue-t);color:#18467E}
+.od-state.pause{background:var(--warn-t);color:#6B3F00}
+.od-state.free{background:var(--lime-t);color:#3D5A0A}
+.od-state .acts{display:flex;gap:8px;margin-top:10px}
+.od-host{display:flex;align-items:center;gap:14px;padding:20px 0;border-bottom:1px solid var(--line)}
+.od-host .xav{width:56px;height:56px}
+.od-host b{display:block;font:600 16px/1.25 var(--fb)}
+.od-host small{display:flex;align-items:center;gap:6px;margin-top:4px;font:400 13.5px/1.3 var(--fb);color:var(--mute)}
+.od-host small .i{width:14px;height:14px;color:var(--ok)}
+.od-facts{display:flex;flex-direction:column;gap:18px;padding:22px 0;border-bottom:1px solid var(--line)}
+.od-facts div{display:flex;gap:16px;align-items:flex-start}
+.od-facts .i{width:24px;height:24px;flex:none}
+.od-facts b{display:block;font:600 15.5px/1.25 var(--fb)}
+.od-facts small{display:block;margin-top:3px;font:400 14px/1.35 var(--fb);color:var(--mute)}
+.od-sec{padding:22px 0;border-bottom:1px solid var(--line)}
+.od-sec h2{margin:0 0 12px;font:700 21px/1.15 var(--fd);letter-spacing:-.02em}
+.od-sec p{margin:0;font:400 15.5px/1.55 var(--fb);color:var(--ink2)}
+.od-sec .lnk{margin-top:10px;border:0;background:none;padding:4px 0;font:600 15px/1 var(--fb);text-decoration:underline;text-underline-offset:3px;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
+.od-todo{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.od-todo li{display:flex;gap:12px;align-items:flex-start;font:400 15px/1.45 var(--fb);color:var(--ink2)}
+.od-todo li .i{width:20px;height:20px;flex:none;color:var(--ok);margin-top:1px}
+.od-map{position:relative;height:170px;border-radius:20px;overflow:hidden;background:#E9EEE6}
+.od-map .rd{position:absolute;background:#fff}
+.od-map .zone{position:absolute;left:50%;top:50%;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;background:rgba(184,238,60,.35);box-shadow:inset 0 0 0 2px rgba(92,138,12,.5)}
+.od-map .pin{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:44px;height:44px;border-radius:50%;background:var(--ink);color:var(--lime);display:grid;place-items:center;box-shadow:0 4px 14px rgba(10,23,64,.3)}
+.od-map .pin .i{width:20px;height:20px}
+.od-safe{display:flex;gap:14px;align-items:flex-start;padding:16px;border-radius:20px;background:var(--warm)}
+.od-safe .i{width:22px;height:22px;flex:none}
+.od-safe b{display:block;font:600 15px/1.3 var(--fb)}
+.od-safe small{display:block;margin-top:3px;font:400 13.5px/1.45 var(--fb);color:var(--ink2)}
+.od-seen{display:flex;align-items:center;gap:8px;padding:18px 0 0;font:400 13.5px/1.3 var(--fb);color:var(--mute)}
+.od-seen .i{width:16px;height:16px}
+.od-sim{display:block;width:200px}
+.od-sim .ph{display:block;height:140px;border-radius:14px;background-size:cover;background-position:center}
+.od-sim b{display:block;margin-top:8px;font:600 14px/1.3 var(--fb);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.od-sim small{display:block;margin-top:2px;font:400 13px/1.3 var(--fb);color:var(--mute)}
+.od-bar{position:absolute;left:0;right:0;bottom:0;z-index:30;height:96px;background:#fff;border-top:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:0 20px 18px}
+.od-bar .pr{flex:1;min-width:0}
+.od-bar .pr b{display:block;font:700 18px/1.2 var(--fb)}
+.od-bar .pr small{display:block;margin-top:3px;font:400 13.5px/1.2 var(--fb);color:var(--mute)}
+.od-bar .xbtn{min-width:150px}
+.od-demo{position:absolute;left:12px;right:12px;bottom:106px;z-index:35;display:flex;gap:4px;flex-wrap:wrap;padding:8px;border-radius:14px;background:rgba(255,255,255,.95);box-shadow:var(--sh2);font:600 11px/1 var(--fb);color:var(--mute);align-items:center}
+.od-demo button{height:26px;padding:0 9px;border-radius:13px;border:0;background:var(--line2);font:600 11.5px/1 var(--fb);cursor:pointer}
+.od-demo button.on{background:var(--ink);color:#fff}
+.od-seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:12px;background:var(--line2)}
+.od-seg button{height:40px;border:0;border-radius:9px;background:none;font:600 14px/1 var(--fb);cursor:pointer;color:var(--mute)}
+.od-seg button.on{background:var(--ink);color:#fff}
+.od-amt{display:flex;align-items:center;gap:10px;margin-top:14px}
+.od-amt .xib{width:48px;height:48px}
+.od-amt .v{flex:1;display:flex;align-items:baseline;justify-content:center;gap:4px;height:64px;padding-top:12px;border-radius:16px;box-shadow:inset 0 0 0 1px #C3C6CF;cursor:text}
+.od-amt .v:focus-within{box-shadow:inset 0 0 0 2px var(--ink)}
+.od-amt .v input{width:110px;border:0;outline:none;background:none;text-align:right;font:700 34px/1 var(--fd);letter-spacing:-.03em;color:var(--ink);padding:0}
+.xctx .ph{display:grid;place-items:center;color:#B9A98E}
+.xctx .ph .i{width:24px;height:24px}
+.od-amt .xib[disabled]{opacity:.35;cursor:default}
+.od-quick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.od-quick button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 4px;border-radius:12px;border:0;background:#fff;box-shadow:inset 0 0 0 1px #CFD1D8;cursor:pointer;color:var(--ink);font:600 14.5px/1 var(--fb)}
+.od-quick button small{font:500 11.5px/1 var(--fb);color:var(--mute)}
+.od-quick button.on{background:var(--ink);color:#fff;box-shadow:none}
+.od-quick button.on small{color:rgba(255,255,255,.7)}
+.od-cnt{display:flex;align-items:center;margin-top:6px;font:500 12px/1 var(--fb);color:var(--mute)}
+.od-addres{display:inline-flex;align-items:center;gap:6px;border:0;background:none;padding:6px 0;font:600 15px/1 var(--fb);color:var(--ink);cursor:pointer}
+.od-addres .i{width:16px;height:16px}
+.od-addres span{font-weight:400;color:var(--mute)}
+.od-amt .v small{font:500 16px/1 var(--fb);color:var(--mute);margin-left:4px}
+.od-tpl{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.od-tpl .xchip{height:34px;font-size:13px;padding:0 12px}
+.od-tpl .xchip .i{width:13px;height:13px}
+.od-days{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.od-days::-webkit-scrollbar{display:none}
+.od-days .xchip{height:58px;flex-direction:column;justify-content:center;gap:4px;padding:0 4px;border-radius:14px;font-weight:600}
+.od-days .xchip small{font:400 11.5px/1 var(--fb);opacity:.7}
+.od-ok{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:16px 10px 6px}
+.od-ok .c{width:72px;height:72px;border-radius:50%;background:var(--lime);display:grid;place-items:center;animation:xUp .35s var(--ease) both}
+.od-ok .c .i{width:34px;height:34px}
+.od-share{display:flex;gap:12px;align-items:center;padding:14px;border-radius:16px;box-shadow:inset 0 0 0 1px var(--line);margin-bottom:6px}
+.od-share .ph{width:64px;height:64px;border-radius:12px;background-size:cover;background-position:center;flex:none}
+.od-pause{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+</style>
+</helmet>
+<div class="xp">
+<div style="position: absolute; top: 0; left: 0; right: 0; z-index: 6; pointer-events: none; {{sbSt}}"><div class="xsb"><span>9:41</span><span class="r"><i style="width:17px;height:11px;-webkit-mask:linear-gradient(90deg,#000 0 22%,transparent 22% 26%,#000 26% 48%,transparent 48% 52%,#000 52% 74%,transparent 74% 78%,#000 78%)"></i><i style="width:15px;height:11px;border-radius:50% 50% 0 0/100% 100% 0 0"></i><i style="width:25px;height:12px;border-radius:3px;box-shadow:inset 0 0 0 1px currentColor;background:linear-gradient(90deg,currentColor 0 78%,transparent 78%)"></i></span></div></div>
+<sc-if value="{{scrolled}}" hint-placeholder-val="{{ false }}"><div class="od-top"><a class="xib flat" href="Ny-Hjem.dc.html" aria-label="Tilbake"><i class="i i-left"></i></a><b>{{title}}</b><button class="xib flat" onClick="{{openShare}}" aria-label="Del oppdraget"><i class="i i-share"></i></button><sc-if value="{{notMine}}" hint-placeholder-val="{{ true }}"><button class="{{heartC2}}" onClick="{{toggleSave}}" aria-label="{{heartL}}" aria-pressed="{{heartP}}"><i class="i i-heart"></i></button></sc-if></div></sc-if>
+<div class="xsc" style="padding-bottom: 120px" onScroll="{{onSc}}">
+  <div class="{{galC}}"><sc-if value="{{hasImg}}" hint-placeholder-val="{{ true }}"><div class="xcar od-car" onScroll="{{onCar}}"><sc-for list="{{slides}}" as="s" hint-placeholder-count="3"><button style="border: 0; padding: 0; cursor: zoom-in; {{s.st}}" onClick="{{s.open}}" aria-label="{{s.a}}"></button></sc-for></div></sc-if>
+    <sc-if value="{{noImg}}" hint-placeholder-val="{{ false }}"><span class="ph0"><i class="i i-flytting"></i>Ingen bilder</span></sc-if>
+    
+    <div class="nav"><a class="xib" href="Ny-Hjem.dc.html" aria-label="Tilbake"><i class="i i-left"></i></a><div class="g"><button class="xib" onClick="{{openShare}}" aria-label="Del oppdraget"><i class="i i-share"></i></button><sc-if value="{{notMine}}" hint-placeholder-val="{{ true }}"><button class="{{heartC}}" onClick="{{toggleSave}}" aria-label="{{heartL}}" aria-pressed="{{heartP}}"><i class="i i-heart"></i></button></sc-if><button class="xib" onClick="{{openMenu}}" aria-label="Flere valg"><i class="i i-more"></i></button></div></div>
+    <sc-if value="{{hasImg}}" hint-placeholder-val="{{ true }}"><span class="cnt">{{slideN}} / {{slideTot}}</span></sc-if></div>
+  <div class="od-body">
+    <h1>{{title}}</h1>
+    <div class="od-sub"><span class="xpill sand"><i class="i i-flytting"></i>Flytting</span><span>{{subLine}}</span></div>
+    <sc-if value="{{stFree}}" hint-placeholder-val="{{ false }}"><div class="od-state free"><i class="i i-zap"></i><div><b>Ledig igjen</b>Avtalen ble avlyst, og {{K}} trenger hjelp i dag.</div></div></sc-if>
+    <sc-if value="{{stSent}}" hint-placeholder-val="{{ false }}"><div class="od-state sent"><i class="i i-check"></i><div><b>Du har gitt tilbud · {{sentAmt}}</b>Sendt i dag kl. 09:41 · venter på svar fra {{K}}<div class="acts"><button class="xbtn sm ghost" onClick="{{openOffer}}">Endre</button><button class="xbtn sm soft" onClick="{{askWithdraw}}">Trekk tilbud</button></div><a href="Ny-MineTilbud.dc.html" style="display: inline-block; margin-top: 10px; padding: 4px 0; font: 600 13px/1 var(--fb); color: inherit; text-decoration: underline; text-underline-offset: 3px">Alle tilbud du har sendt</a></div></div></sc-if>
+    <sc-if value="{{stTaken}}" hint-placeholder-val="{{ false }}"><div class="od-state taken"><i class="i i-lock"></i><div><b>Oppdraget er tatt</b>Det tar ikke imot flere tilbud.</div></div></sc-if>
+    <sc-if value="{{stYouth}}" hint-placeholder-val="{{ false }}"><div class="od-state youth"><i class="i i-info"></i><div><b>Ungdomskonto</b>Med ungdomskonto kan du sende melding etter at du har gitt et tilbud.</div></div></sc-if>
+    <sc-if value="{{stPause}}" hint-placeholder-val="{{ false }}"><div class="od-state pause"><i class="i i-clock"></i><div><b>Pause fra å gi tilbud til 18. jan</b>Du kan fortsatt lese oppdrag og lagre dem.</div></div></sc-if>
+    <sc-if value="{{stMine}}" hint-placeholder-val="{{ false }}"><div class="od-state mine"><i class="i i-home"></i><div><b>Dette er oppdraget ditt</b>3 tilbud venter på deg · 14 har sett det<div class="acts"><a class="xbtn sm" href="Ny-MottatteTilbud.dc.html">Se tilbud</a><a class="xbtn sm ghost" href="Ny-LeggUt.dc.html">Rediger</a></div></div></div></sc-if>
+    <sc-if value="{{notMine}}" hint-placeholder-val="{{ true }}"><a class="od-host" href="Ny-Profil.dc.html"><span class="xav" style="background-size: cover; background-position: center; {{hostBg}}">{{hostIni}}</span><span style="flex: 1"><b>{{hostName}}</b><small><i class="i i-verified"></i>Bekreftet med Vipps</small><sc-if value="{{hostHasR}}" hint-placeholder-val="{{ true }}"><small style="color: var(--ink2)"><i class="i i-star" style="color: var(--ink)"></i>4,9 · 27 vurderinger · 12 oppdrag</small></sc-if><sc-if value="{{hostNew}}" hint-placeholder-val="{{ false }}"><small><span class="xpill sand">Ny på MinNabo · ingen vurderinger</span></small></sc-if></span><i class="i i-right" style="width: 18px; height: 18px; color: var(--mute)"></i></a></sc-if>
+    <div class="od-facts">
+      <div><i class="i i-cal"></i><span><b>{{when}}</b><small>{{whenSub}}</small></span></div>
+      <div><i class="i i-clock"></i><span><b>{{dur}}</b><small>{{durSub}}</small></span></div>
+      <div><i class="i i-tag"></i><span><b>{{offersLine}}</b><small>{{budgetSub}}</small></span></div>
+    </div>
+    <div class="od-sec"><h2>Om oppdraget</h2><sc-if value="{{hasDesc}}" hint-placeholder-val="{{ true }}"><p>{{desc}}</p><button class="lnk" onClick="{{toggleDesc}}">{{descBtn}}<i class="i i-right" style="width: 16px; height: 16px"></i></button></sc-if><sc-if value="{{noDesc}}" hint-placeholder-val="{{ false }}"><p class="od-none">Per har ikke skrevet mer om oppdraget. Lurer du på noe, kan du spørre når du gir tilbud.</p></sc-if></div>
+    <sc-if value="{{hasTodo}}" hint-placeholder-val="{{ true }}"><div class="od-sec"><h2>Dette må gjøres</h2><ul class="od-todo"><sc-for list="{{todos}}" as="t" hint-placeholder-count="3"><li><i class="i i-check"></i><span>{{t}}</span></li></sc-for></ul><sc-if value="{{todoMore}}" hint-placeholder-val="{{ true }}"><button class="lnk" onClick="{{toggleTodo}}">{{todoBtn}}</button></sc-if></div></sc-if>
+    <div class="od-sec"><h2>Hvor</h2><button class="od-map" onClick="{{openMap}}" aria-label="{{mapA11y}}. Vis større kart" style="display: block; width: 100%; border: 0; padding: 0; cursor: pointer"><span class="rd" style="left: 0; right: 0; top: 70px; height: 10px"></span><span class="rd" style="top: 0; bottom: 0; left: 120px; width: 9px"></span><span class="rd" style="top: 0; bottom: 0; left: 260px; width: 7px; transform: rotate(14deg)"></span><span class="zone"></span><span class="pin"><i class="i i-home"></i></span><span class="xpill white od-mapx"><i class="i i-map"></i>Vis større</span></button><p style="margin-top: 12px"><b style="color: var(--ink)">{{place}}</b><br>{{placeSub}}</p></div>
+    <div class="od-sec"><div class="od-safe"><i class="i i-shield"></i><span><b>Trygt for begge</b><small>Avtal alt i appen, og fortell noen hjemme hvor du skal.</small><button class="lnk" onClick="{{openSafe}}" style="font-size: 14px; margin-top: 6px">3 råd før dere møtes</button></span></div>
+      <p class="xsm" style="margin-top: 14px; display: flex; gap: 10px; font: 400 13px/1.45 var(--fb); color: var(--mute)"><i class="i i-info" style="width: 16px; height: 16px; flex: none; margin-top: 1px"></i>Pris og betaling avtales direkte mellom dere. MinNabo håndterer ikke betaling.</p>
+      <div class="od-seen"><i class="i i-eye"></i><span>{{seen}}</span></div></div>
+    <div style="margin: 0 -20px"><sc-if value="{{hasSim}}" hint-placeholder-val="{{ true }}"><div class="xsec" style="margin-top: 22px"><h2 class="xh2">Lignende i nærheten</h2><a class="lk" href="Ny-SeAlle.dc.html">Se alle</a></div>
+      <div class="xrail"><a class="od-sim" href="Ny-Oppdrag.dc.html"><span class="ph" style="background-image: url(/_blob/a71e4d7905ea64fb526e8713cead100d)"></span><b>Montere IKEA-skap</b><small>Nordre Ål · ca. 500 kr</small></a><a class="od-sim" href="Ny-Oppdrag.dc.html"><span class="ph" style="background-image: url(/_blob/a70df08a22476b6e75b49f254c47624d)"></span><b>Bære inn ved til boden</b><small>Fåberg · ca. 300 kr</small></a><a class="od-sim" href="Ny-Oppdrag.dc.html"><span class="ph" style="background-image: url(/_blob/1cbea8033eef4d2661021d17750b65a2)"></span><b>Bære kasser til loftet</b><small>Sentrum · ca. 350 kr</small></a></div></sc-if>
+      <sc-if value="{{notMine}}" hint-placeholder-val="{{ true }}"><div class="xpad" style="padding-top: 22px"><button class="lnk" onClick="{{openReport}}" style="border: 0; background: none; padding: 4px 0; cursor: pointer; display: inline-flex; gap: 8px; align-items: center; font: 600 14px/1 var(--fb); text-decoration: underline; color: var(--mute)"><i class="i i-flag" style="width: 16px; height: 16px"></i>Rapporter oppføringen</button></div></sc-if></div>
+  </div>
+</div>
+<div class="od-bar"><div class="pr"><b>{{barPrice}}</b><small>{{barSub}}</small></div><sc-if value="{{barGive}}" hint-placeholder-val="{{ true }}"><button class="xbtn" onClick="{{openOffer}}">{{giveT}}</button></sc-if><sc-if value="{{barChat}}" hint-placeholder-val="{{ false }}"><a class="xbtn" href="Ny-Chat.dc.html">Se samtale</a></sc-if><sc-if value="{{barSim}}" hint-placeholder-val="{{ false }}"><a class="xbtn ghost" href="Ny-SeAlle.dc.html">Finn lignende</a></sc-if><sc-if value="{{barMine}}" hint-placeholder-val="{{ false }}"><a class="xbtn" href="Ny-MottatteTilbud.dc.html">Se tilbud (3)</a></sc-if><sc-if value="{{barPause}}" hint-placeholder-val="{{ false }}"><button class="xbtn soft" onClick="{{openPause}}">Om pausen</button></sc-if></div>
+<sc-if value="{{showDemo}}" hint-placeholder-val="{{ true }}"><div class="od-demo" aria-label="Eksempel på tilstander"><span style="padding: 0 4px">Tilstand:</span><sc-for list="{{demo}}" as="d" hint-placeholder-count="7"><button class="{{d.cls}}" onClick="{{d.pick}}">{{d.t}}</button></sc-for><button onClick="{{hideDemo}}" aria-label="Skjul tilstander" style="margin-left: auto; width: 32px; height: 32px; padding: 0; border-radius: 16px; display: grid; place-items: center"><i class="i i-x" style="width: 14px; height: 14px"></i></button></div></sc-if>
+<sc-if value="{{sOffer}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="{{offerC}}" role="dialog" aria-modal="true" aria-label="Gi tilbud">
+    <sc-if value="{{offerForm}}" hint-placeholder-val="{{ true }}">
+    <div class="sh"><div class="gr"></div><div class="hd"><h2>{{offerTitle}}</h2><button class="xib flat" onClick="{{close}}" aria-label="Lukk"><i class="i i-x"></i></button></div></div>
+    <div class="sb">
+      <div class="xctx"><span class="ph" style="{{shareBg}}"><sc-if value="{{noImg}}" hint-placeholder-val="{{ false }}"><i class="i i-flytting"></i></sc-if></span><span style="min-width: 0"><b>{{title}}</b><small>{{ctxLine}}</small></span></div>
+      <div class="xsec2"><h3>Din pris</h3><p>{{ptHelp}}</p>
+        <div class="od-seg" role="radiogroup" aria-label="Pristype"><button class="{{ptCa}}" role="radio" aria-checked="{{ptCaS}}" onClick="{{pickCa}}">Omtrentlig pris</button><button class="{{ptFast}}" role="radio" aria-checked="{{ptFastS}}" onClick="{{pickFast}}">Fast pris</button></div>
+        <div class="od-amt"><button class="xib" onClick="{{dec}}" aria-label="50 kr mindre" disabled="{{decDis}}"><i class="i i-minus"></i></button><label class="v"><input inputmode="numeric" value="{{amt}}" onChange="{{onAmt}}" aria-label="Pris i kroner"><small>kr</small></label><button class="xib" onClick="{{inc}}" aria-label="50 kr mer"><i class="i i-plus"></i></button></div>
+        <sc-if value="{{hasQuick}}" hint-placeholder-val="{{ true }}"><div class="od-quick"><sc-for list="{{quick}}" as="q" hint-placeholder-count="3"><button class="{{q.cls}}" onClick="{{q.pick}}"><span>{{q.t}}</span><small>{{q.s}}</small></button></sc-for></div></sc-if></div>
+      <div class="xsec2"><h3>Når passer det for deg?</h3><p>{{whenHelp}}</p><div class="od-days" role="radiogroup" aria-label="Dag"><sc-for list="{{days}}" as="d" hint-placeholder-count="4"><button class="{{d.cls}}" role="radio" onClick="{{d.pick}}" aria-checked="{{d.sel}}">{{d.t}}<small>{{d.s}}</small></button></sc-for></div></div>
+      <div class="xsec2"><h3>Melding til {{K}}</h3><p>Fortell kort hvorfor du passer for jobben.</p>
+        <textarea id="od-msg" class="{{msgCls}}" onChange="{{onMsg}}" maxlength="300" placeholder="Hei! Jeg kan hjelpe …" aria-label="Melding til {{K}}">{{msg}}</textarea>
+        <div class="od-cnt"><sc-if value="{{msgErr}}" hint-placeholder-val="{{ false }}"><span class="xerr" style="margin: 0"><i class="i i-alert"></i>Skriv minst 10 tegn</span></sc-if><span style="margin-left: auto">{{msgN}}/300</span></div>
+        <div class="od-tpl"><sc-for list="{{tpls}}" as="t" hint-placeholder-count="3"><button class="xchip" onClick="{{t.pick}}"><i class="i i-plus"></i>{{t.t}}</button></sc-for></div></div>
+      <div class="xsec2"><sc-if value="{{noRes}}" hint-placeholder-val="{{ true }}"><button class="od-addres" onClick="{{toggleRes}}"><i class="i i-plus"></i>Legg til forbehold <span>(valgfritt)</span></button></sc-if>
+        <sc-if value="{{hasRes}}" hint-placeholder-val="{{ false }}"><div style="display: flex; justify-content: space-between; align-items: center"><h3 style="margin: 0; font: 700 16px/1.25 var(--fb)">Forbehold</h3><button class="od-addres" onClick="{{toggleRes}}" style="color: var(--mute)">Fjern</button></div><input class="xin" value="{{resTxt}}" onChange="{{onRes}}" placeholder="F.eks. hvis det regner, tar vi det søndag" style="margin-top: 8px" aria-label="Forbehold"></sc-if></div>
+    </div>
+    <div class="sf"><button class="xbtn block" onClick="{{send}}" aria-busy="{{busyA}}">{{sendT}}</button><p class="xsm" style="margin: 8px 0 0; text-align: center; font-size: 12.5px">Pris og betaling avtales direkte mellom dere.</p></div>
+    </sc-if>
+    <sc-if value="{{offerDone}}" hint-placeholder-val="{{ false }}"><div style="padding: 10px 20px 34px"><div class="gr" style="width: 38px; height: 5px; border-radius: 3px; background: var(--line); margin: 0 auto 14px"></div><div class="od-ok"><span class="c"><i class="i i-check"></i></span><h2 class="xh2">Tilbudet er sendt</h2><p class="xsm" style="margin: 0">{{K}} får beskjed i Meldinger. Du ser svaret der.</p><div style="display: flex; gap: 8px; width: 100%; margin-top: 12px"><a class="xbtn ghost" href="Ny-Chat.dc.html" style="flex: 1">Se samtale</a><button class="xbtn" onClick="{{close}}" style="flex: 1">Ferdig</button></div></div></sc-if></div></sc-if>
+  </div></sc-if>
+<sc-if value="{{sShare}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="Del oppdraget"><div class="gr"></div><div class="hd"><h2>Del oppdraget</h2></div>
+    <div class="od-share"><span class="ph" style="background-color: var(--warm); {{shareBg}}"></span><span><b style="display: block; font: 600 15px/1.3 var(--fb)">{{title}}</b><small class="xsm">{{shareSub}}</small><small class="xsm" style="display: block">minnaboapp.no</small></span></div>
+    <button class="xopt" onClick="{{shareImg}}"><span class="ic"><i class="i i-image"></i></span><span><b>Del som bilde</b><small>Fint for Facebook-grupper og Messenger</small></span></button>
+    <button class="xopt" onClick="{{copyLink}}"><span class="ic"><i class="i i-copy"></i></span><span><b>Kopier lenke</b><small>Bare området vises – aldri adressen</small></span></button></div></sc-if>
+<sc-if value="{{sMenu}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="Flere valg"><div class="gr"></div>
+    <button class="xopt" onClick="{{openShare}}"><span class="ic"><i class="i i-share"></i></span><span><b>Del oppdraget</b></span></button>
+    <button class="xopt" onClick="{{openSafe}}"><span class="ic"><i class="i i-shield"></i></span><span><b>Sikkerhetstips</b></span></button>
+    <sc-if value="{{stMine}}" hint-placeholder-val="{{ false }}"><a class="xopt" href="Ny-LeggUt-Rediger.dc.html"><span class="ic"><i class="i i-edit"></i></span><span><b>Rediger oppdraget</b></span></a><a class="xopt" href="Ny-MineOppforinger.dc.html"><span class="ic"><i class="i i-archive"></i></span><span><b>Sett på pause eller avslutt</b><small>I Mine oppføringer</small></span></a></sc-if>
+    <sc-if value="{{notMine}}" hint-placeholder-val="{{ true }}"><button class="xopt dng" onClick="{{openReport}}"><span class="ic" style="background: var(--danger-t); color: var(--danger)"><i class="i i-flag"></i></span><span><b>Rapporter oppføringen</b></span></button></sc-if>
+    <button class="xbtn soft block" onClick="{{close}}" style="margin-top: 10px">Avbryt</button></div></sc-if>
+<sc-if value="{{sSafe}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="Trygt for begge"><div class="gr"></div><div class="hd"><h2>Trygt for begge</h2><button class="xib flat" onClick="{{close}}" aria-label="Lukk"><i class="i i-x"></i></button></div>
+    <div class="xopt"><span class="ic"><i class="i i-home"></i></span><span><b>Fortell noen hjemme hvor du skal</b></span></div>
+    <div class="xopt"><span class="ic"><i class="i i-users"></i></span><span><b>Del avtalen med en trygg kontakt</b></span></div>
+    <div class="xopt"><span class="ic"><i class="i i-flag"></i></span><span><b>Føles noe feil, kan du alltid gå</b><small>Si fra til oss etterpå.</small></span></div>
+    <a class="xbtn ghost block" href="Ny-Sikkerhet.dc.html" style="margin-top: 12px">Flere råd</a></div></sc-if>
+<sc-if value="{{sWithdraw}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="Trekke tilbudet"><div class="gr"></div><div class="hd"><h2>Trekke tilbudet?</h2></div><p class="xsm" style="margin: 0 0 18px">{{K}} får beskjed om at du har trukket tilbudet. Du kan gi et nytt senere.</p>
+    <div style="display: flex; gap: 8px"><button class="xbtn ghost" onClick="{{close}}" style="flex: 1">Behold</button><button class="xbtn danger" onClick="{{withdraw}}" style="flex: 1">Trekk tilbud</button></div></div></sc-if>
+<sc-if value="{{sPause}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="Pause fra å gi tilbud"><div class="gr"></div><div class="od-pause"><h2 class="xh2">Pause fra å gi tilbud</h2><p class="xsm" style="margin: 0">Du kan gi tilbud igjen 18. januar. Det skyldes to uteblivelser på 90 dager.</p><a class="xbtn ghost sm" href="Ny-Uteblitt.dc.html">Hvorfor?</a><button class="xbtn block" onClick="{{close}}">Lukk</button></div></div></sc-if>
+<sc-if value="{{sMap}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="Omtrentlig område"><div class="gr"></div><div class="hd"><h2>{{place}}</h2><button class="xib flat" onClick="{{close}}" aria-label="Lukk"><i class="i i-x"></i></button></div>
+    <div class="od-bigmap" role="img" aria-label="{{mapA11y}}"><span class="rd" style="left: 0; right: 0; top: 120px; height: 12px"></span><span class="rd" style="left: 0; right: 0; top: 250px; height: 8px"></span><span class="rd" style="top: 0; bottom: 0; left: 96px; width: 10px"></span><span class="rd" style="top: 0; bottom: 0; left: 270px; width: 8px; transform: rotate(12deg)"></span><span class="lb" style="left: 16px; top: 100px">Storgata</span><span class="lb" style="left: 112px; top: 300px">Mjøsvegen</span><span class="zone"></span><span class="xpill white" style="position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%)"><i class="i i-mappin"></i>{{placeShort}}</span></div>
+    <div class="xopt"><span class="ic"><i class="i i-lock"></i></span><span><b>Adressen er skjult</b><small>Du får den når dere har avtalt jobben.</small></span></div></div></sc-if>
+<sc-if value="{{sReport}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="Rapporter oppføringen"><div class="gr"></div>
+    <sc-if value="{{repForm}}" hint-placeholder-val="{{ true }}"><div class="hd"><h2>Hva er galt?</h2><button class="xib flat" onClick="{{close}}" aria-label="Lukk"><i class="i i-x"></i></button></div><p class="xsm" style="margin: 0 0 6px">{{K}} får ikke vite hvem som rapporterte.</p>
+      <div role="radiogroup" aria-label="Grunn"><sc-for list="{{reasons}}" as="x" hint-placeholder-count="6"><button class="{{x.cls}}" role="radio" aria-checked="{{x.sel}}" onClick="{{x.pick}}"><span><b>{{x.t}}</b></span><span class="rd"></span></button></sc-for></div>
+      <label class="xlab" for="od-rep" style="margin-top: 12px">Fortell mer (valgfritt)</label><textarea aria-label="Fortell mer" id="od-rep" class="xin" onChange="{{onRep}}" maxlength="500" placeholder="Hva skjedde?" style="min-height: 76px">{{repTxt}}</textarea>
+      <sc-if value="{{repErr}}" hint-placeholder-val="{{ false }}"><span class="xerr"><i class="i i-alert"></i>Velg en grunn</span></sc-if>
+      <button class="xbtn block danger" onClick="{{sendRep}}" style="margin-top: 16px">Send rapport</button></sc-if>
+    <sc-if value="{{repDone}}" hint-placeholder-val="{{ false }}"><div class="xrep-ok"><span class="c"><i class="i i-check"></i></span><h2 class="xh2">Takk for at du sa fra</h2><p class="xsm" style="margin: 0">Vi ser på det innen 24 timer og gir deg beskjed.</p><button class="xbtn block" onClick="{{close}}" style="margin-top: 10px">Ferdig</button></div></sc-if></div></sc-if>
+<sc-if value="{{sView}}" hint-placeholder-val="{{ false }}"><div class="xview" role="dialog" aria-modal="true" aria-label="Bilder"><div class="xsb"><span>9:41</span><span class="r"><i style="width:17px;height:11px;-webkit-mask:linear-gradient(90deg,#000 0 22%,transparent 22% 26%,#000 26% 48%,transparent 48% 52%,#000 52% 74%,transparent 74% 78%,#000 78%)"></i><i style="width:15px;height:11px;border-radius:50% 50% 0 0/100% 100% 0 0"></i><i style="width:25px;height:12px;border-radius:3px;box-shadow:inset 0 0 0 1px currentColor;background:linear-gradient(90deg,currentColor 0 78%,transparent 78%)"></i></span></div><div class="vt"><button class="xib" onClick="{{closeView}}" aria-label="Lukk bildene"><i class="i i-x"></i></button><b>{{viewN}}</b><button class="xib" onClick="{{openShare}}" aria-label="Del"><i class="i i-share"></i></button></div>
+  <div class="vs"><div class="{{carC}}" onScroll="{{onView}}"><sc-for list="{{vslides}}" as="v" hint-placeholder-count="3"><div class="{{v.c}}" onDoubleClick="{{v.zoom}}"><span style="{{v.st}}"></span></div></sc-for></div></div>
+  <div class="vb"><div class="vc"><b>{{title}}</b><small>{{hostName}} · {{placeShort}}</small><em><i class="i i-search"></i><span>{{zoomHint}}</span></em></div><sc-if value="{{viewMulti}}" hint-placeholder-val="{{ true }}"><div class="th"><sc-for list="{{vslides}}" as="v" hint-placeholder-count="3"><button class="{{v.tc}}" style="{{v.st}}" onClick="{{v.go}}" aria-label="{{v.a}}"></button></sc-for></div></sc-if><sc-if value="{{viewCta}}" hint-placeholder-val="{{ true }}"><div class="cta"><span><b>{{barPrice}}</b><small>{{barSub}}</small></span><button class="xbtn sm" onClick="{{viewOffer}}">{{giveT}}</button></div></sc-if></div></div></sc-if>
+<sc-if value="{{toast}}" hint-placeholder-val="{{ false }}"><div class="xtoast" role="status" style="bottom: 110px"><i class="i i-check"></i><span>{{toastT}}</span><sc-if value="{{toastSaved}}" hint-placeholder-val="{{ false }}"><a href="Ny-Lagrede.dc.html">Se lagrede</a></sc-if></div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 390, "height": 844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { st: (p && p.state) || 'open', slide: 0, saved: false, sheet: null, desc: false, todo: false, pt: 'ca', amt: 600, msg: '', tried: false, day: 'tom', res: false, resTxt: '', busy: false, done: false, sentAmt: 0, demo: false, toast: '', tk: '', view: -1, zoom: false, rep: '', repTxt: '', repTried: false, repDone: false }; const INIT = {}; Object.assign(this.state, INIT); }
+  componentWillUnmount() { clearTimeout(this._t); clearTimeout(this._b); }
+  show(t, k) { clearTimeout(this._t); this.setState({ toast: t, tk: k || '' }); this._t = setTimeout(() => this.setState({ toast: '' }), 3000); }
+  renderVals() {
+    const S = this.state, st = S.st;
+    const SPARSE = false;
+    const IMGS = SPARSE ? [] : ['/_blob/f0606d6dedf0b541f985cabee386be92', '/_blob/1cbea8033eef4d2661021d17750b65a2', '/_blob/a71e4d7905ea64fb526e8713cead100d'];
+    const D = 'Jeg har kjøpt en brukt 3-seter som må bæres fra bilen og opp til leiligheten i 3. etasje. Det er ingen heis, og trappen er smal i svingen.';
+    const D2 = ' Sofaen veier rundt 60 kg og kan deles i to. Jeg hjelper til selv, så vi blir to.';
+    const T = ['Bære sofaen fra bilen til 3. etasje', 'Ta av beina i trappen om det trengs', 'Plassere den i stua'], T2 = ['Ta med teppet tilbake til bilen'];
+    const DAYS = [['tod', 'I dag', 'etter 16'], ['tom', 'I morgen', '17:00'], ['sat', 'Lør', 'hele dagen'], ['sun', 'Søn', 'formiddag']];
+    const TPL = ['Jeg kan i morgen kl. 17.', 'Jeg har gjort dette før.', 'Jeg tar med en venn.'];
+    const msgOk = S.msg.trim().length >= 10;
+    const cls = (k) => k === st;
+    const K = SPARSE ? 'Per' : 'Kari';
+    return {
+      K, budgetHint: SPARSE ? 'Per har ikke satt budsjett. Foreslå det du synes er rimelig.' : 'Kari har budsjett ca. 600 kr.',
+      sbSt: IMGS.length && !S.scrolled ? 'color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.3)' : 'color: var(--ink)', scrolled: !!S.scrolled, heartC2: 'xib flat' + (S.saved ? ' on' : ''), onSc: (e) => { const v = e.target.scrollTop > (IMGS.length ? 240 : 140); if (v !== !!S.scrolled) this.setState({ scrolled: v }); }, galC: 'od-gal' + (IMGS.length ? '' : ' none'), hasImg: IMGS.length > 0, noImg: !IMGS.length, shareBg: IMGS.length ? 'background-image: url(' + IMGS[0] + ')' : 'background-image: none',
+      title: SPARSE ? 'Hjelp til å bære en tung kommode ned fra andre etasje og inn i bilen' : 'Bære sofa til 3. etasje', subLine: SPARSE ? 'Lillehammer · lagt ut i dag' : 'Stampesletta · lagt ut for 3 timer siden',
+      hostBg: SPARSE ? 'background-image: none' : 'background-image: url(/_blob/3a1939129175a36a0d3578aca6e41889)', hostIni: SPARSE ? 'PK' : '', hostName: SPARSE ? 'Per Kristiansen' : 'Kari Holm', hostHasR: !SPARSE, hostNew: SPARSE,
+      whenSub: SPARSE ? 'Ingen fast tid – foreslå en dag i tilbudet' : (st === 'mine' ? 'Du kan være fleksibel med tiden' : 'Kari kan være fleksibel med tiden'), dur: SPARSE ? 'Varighet ikke oppgitt' : 'Ca. 1 time', durSub: SPARSE ? 'Spør Per når du gir tilbud' : (st === 'mine' ? 'To personer – du hjelper til selv' : 'To personer – Kari hjelper til selv'),
+      budgetSub: SPARSE ? 'Ingen budsjett – du foreslår prisen' : (st === 'mine' ? 'Ditt budsjett: ca. 600 kr' : 'Budsjett ca. 600 kr · du kan foreslå en annen pris'),
+      hasDesc: !SPARSE, noDesc: SPARSE, hasTodo: !SPARSE, hasSim: !SPARSE,
+      place: SPARSE ? 'Lillehammer' : 'Stampesletta, Lillehammer', placeSub: SPARSE ? 'Per har ikke valgt område. Adressen deles etter avtale.' : 'Omtrentlig område. Adressen deles etter avtale.', mapA11y: SPARSE ? 'Omtrentlig område Lillehammer' : 'Omtrentlig område Stampesletta',
+      seen: SPARSE ? '2 har sett det · ingen tilbud ennå' : '14 har sett det · 3 har gitt tilbud', barPrice: SPARSE ? 'Pris etter avtale' : 'ca. 600 kr',
+      slides: IMGS.map((im, i) => ({ st: 'background-image: url(' + im + ')', dc: i === S.slide ? 'on' : '', a: 'Bilde ' + (i + 1) + ' av ' + IMGS.length + '. Åpne stort', open: () => this.setState({ view: i, zoom: false }, () => { const c = document.querySelector('.xview .xcar'); if (c) c.scrollLeft = i * c.clientWidth; }) })),
+      onCar: (e) => { const i = Math.round(e.target.scrollLeft / e.target.clientWidth); if (i !== S.slide) this.setState({ slide: i }); },
+      sView: S.view >= 0, viewN: (S.view + 1) + ' av ' + IMGS.length, closeView: () => this.setState({ view: -1, zoom: false }), carC: 'xcar' + (S.zoom ? ' lock' : ''), showHint: !S.zoom,
+      onView: (e) => { if (S.zoom) return; const i = Math.round(e.target.scrollLeft / e.target.clientWidth); if (i !== S.view) this.setState({ view: i }); },
+      vslides: IMGS.map((im, i) => ({ st: 'background-image: url(' + im + ')', c: i === S.view && S.zoom ? 'z' : '', tc: i === S.view ? 'on' : '', a: 'Vis bilde ' + (i + 1),
+        zoom: (e) => { const z = !S.zoom; const d0 = e && e.currentTarget; this.setState({ zoom: z }, () => { if (z && d0) { const d = d0; d.scrollLeft = (d.scrollWidth - d.clientWidth) / 2; d.scrollTop = (d.scrollHeight - d.clientHeight) / 2; } }); },
+        go: () => { this.setState({ view: i, zoom: false }); const c = document.querySelector('.xview .xcar'); if (c) c.scrollTo({ left: i * c.clientWidth, behavior: 'smooth' }); } })),
+      toggleZoom: () => { const z = !S.zoom; this.setState({ zoom: z }, () => { const d = document.querySelectorAll('.xview .xcar > div')[S.view]; if (z && d) { d.scrollLeft = (d.scrollWidth - d.clientWidth) / 2; d.scrollTop = (d.scrollHeight - d.clientHeight) / 2; } }); }, viewMulti: IMGS.length > 1, viewCta: ['open', 'free', 'youth'].includes(st), viewOffer: () => this.setState({ view: -1, zoom: false, sheet: 'offer', done: false, tried: false }), zoomHint: S.zoom ? 'Dobbelttrykk for å zoome ut' : (IMGS.length > 1 ? 'Dobbelttrykk for å zoome · sveip for flere' : 'Dobbelttrykk for å zoome'),
+      sMap: S.sheet === 'map', openMap: () => this.setState({ sheet: 'map' }), placeShort: SPARSE ? 'Lillehammer' : 'Stampesletta',
+      sReport: S.sheet === 'report', openReport: () => this.setState({ sheet: 'report', rep: '', repTxt: '', repTried: false, repDone: false }), repForm: !S.repDone, repDone: S.repDone,
+      reasons: ['Ser ut som svindel', 'Ber om betaling på forhånd', 'Upassende innhold', 'Feil kategori eller dobbel oppføring', 'Farlig eller ulovlig', 'Annet'].map((t) => ({ t, cls: 'xopt' + (S.rep === t ? ' on' : ''), sel: S.rep === t ? 'true' : 'false', pick: () => this.setState({ rep: t }) })),
+      repTxt: S.repTxt, onRep: (e) => this.setState({ repTxt: e.target.value }), repErr: S.repTried && !S.rep, sendRep: () => { if (!S.rep) { this.setState({ repTried: true }); return; } this.setState({ repDone: true }); },
+      shareSub: SPARSE ? 'Trenger hjelp · Lillehammer · pris etter avtale' : 'Trenger hjelp · Stampesletta · ca. 600 kr',
+      slideN: String(S.slide + 1), slideTot: String(IMGS.length),
+      heartC: 'xib' + (S.saved ? ' on' : ''), heartP: S.saved ? 'true' : 'false', heartL: S.saved ? 'Fjern fra lagrede' : 'Lagre oppdraget',
+      toggleSave: () => { this.setState({ saved: !S.saved }); this.show(S.saved ? 'Fjernet fra lagrede' : 'Lagret', S.saved ? '' : 'saved'); },
+      stFree: cls('free'), stSent: cls('sent'), stTaken: cls('taken'), stYouth: cls('youth'), stMine: cls('mine'), notMine: !cls('mine'), stPause: cls('pause'),
+      sentAmt: 'ca. ' + (S.sentAmt || 550) + ' kr', when: st === 'free' ? 'I dag, så snart som mulig' : (SPARSE ? 'Når det passer' : 'I morgen, lørdag 26. des · 17:00'),
+      offersLine: SPARSE ? 'Ingen tilbud ennå' : (st === 'mine' ? '3 tilbud så langt' : '3 tilbud · ca. 450–650 kr'),
+      desc: S.desc ? D + D2 : D, descBtn: S.desc ? 'Vis mindre' : 'Les mer', toggleDesc: () => this.setState({ desc: !S.desc }),
+      todos: S.todo ? T.concat(T2) : T, todoMore: true, todoBtn: S.todo ? 'Vis mindre' : 'Vis alle 4', toggleTodo: () => this.setState({ todo: !S.todo }),
+      barSub: st === 'sent' ? 'Ditt tilbud: ' + ('ca. ' + (S.sentAmt || 550) + ' kr') : (SPARSE ? 'Ingen budsjett · Per K.' : (st === 'mine' ? 'Ditt budsjett' : 'Budsjett · Kari H.')),
+      barGive: ['open', 'free', 'youth'].includes(st), barChat: st === 'sent', barSim: st === 'taken', barMine: st === 'mine', barPause: st === 'pause',
+      giveT: 'Gi tilbud',
+      demo: S.demo ? [['open', 'Åpen'], ['free', 'Ledig igjen'], ['sent', 'Tilbud sendt'], ['taken', 'Tatt'], ['mine', 'Mitt'], ['youth', 'Ungdom'], ['pause', 'Pause']].map((d) => ({ t: d[1], cls: st === d[0] ? 'on' : '', pick: () => this.setState({ st: d[0], sheet: null }) })) : [],
+      hideDemo: () => this.setState({ demo: false }), showDemo: S.demo && !SPARSE,
+      sOffer: S.sheet === 'offer', offerForm: !S.done, offerDone: S.done, offerTitle: st === 'sent' ? 'Endre tilbudet' : 'Gi tilbud til ' + K,
+      openOffer: () => this.setState({ sheet: 'offer', done: false, tried: false, day: SPARSE && S.day === 'tom' ? '' : S.day, msg: st === 'sent' ? 'Hei! Jeg kan i morgen kl. 17 og tar med en venn.' : S.msg, amt: st === 'sent' ? (S.sentAmt || 550) : (SPARSE && S.amt === 600 ? 300 : S.amt) }),
+      close: () => this.setState({ sheet: null }),
+      ptCa: S.pt === 'ca' ? 'on' : '', ptFast: S.pt === 'fast' ? 'on' : '', ptCaS: S.pt === 'ca' ? 'true' : 'false', ptFastS: S.pt === 'fast' ? 'true' : 'false', pickCa: () => this.setState({ pt: 'ca' }), pickFast: () => this.setState({ pt: 'fast' }),
+      amt: String(S.amt), dec: () => this.setState({ amt: Math.max(50, S.amt - 50) }), inc: () => this.setState({ amt: Math.min(20000, S.amt + 50) }),
+      msg: S.msg, onMsg: (e) => this.setState({ msg: e.target.value.slice(0, 300) }), msgCls: 'xin' + (S.tried && !msgOk ? ' bad' : ''), msgErr: S.tried && !msgOk,
+      tpls: TPL.filter((t) => S.msg.indexOf(t) < 0).map((t) => ({ t, pick: () => this.setState({ msg: (S.msg.trim() ? S.msg.trim() + ' ' : 'Hei! ') + t }) })),
+      days: DAYS.map((d) => ({ t: d[1], s: d[2], cls: 'xchip' + (S.day === d[0] ? ' on' : ''), sel: S.day === d[0] ? 'true' : 'false', pick: () => this.setState({ day: d[0] }) })),
+      toggleRes: () => this.setState({ res: !S.res, resTxt: '' }), noRes: !S.res, hasRes: S.res, resTxt: S.resTxt, onRes: (e) => this.setState({ resTxt: e.target.value }),
+      offerC: 'xsheet' + (S.done ? '' : ' full'), ctxLine: (SPARSE ? 'Per K. · når det passer' : 'Kari H. · i morgen 17:00') + ' · ' + (SPARSE ? 'ingen budsjett' : 'budsjett ca. 600 kr'),
+      ptHelp: S.pt === 'ca' ? 'Dere justerer prisen når dere vet hvor lang tid det tar.' : 'Prisen gjelder uansett hvor lang tid jobben tar.', whenHelp: SPARSE ? 'Per har ikke satt tid. Velg det som passer deg.' : 'Kari ønsker i morgen 17:00, men er fleksibel.',
+      decDis: S.amt <= 50, onAmt: (e) => { const v = parseInt(String(e.target.value).replace(/\D/g, ''), 10); this.setState({ amt: isNaN(v) ? 0 : Math.min(20000, v) }); },
+      hasQuick: !SPARSE, quick: [[500, 'Litt under'], [600, 'Budsjett'], [700, 'Litt over']].map((q) => ({ t: q[0] + ' kr', s: q[1], cls: S.amt === q[0] ? 'on' : '', pick: () => this.setState({ amt: q[0] }) })), msgN: String(S.msg.length),
+      busyA: S.busy ? 'true' : 'false', sendT: S.busy ? 'Sender …' : (st === 'sent' ? 'Lagre endringen' : 'Send tilbud · ' + (S.pt === 'ca' ? 'ca. ' : '') + S.amt + ' kr'),
+      send: () => { if (S.busy) return; if (!msgOk || S.amt < 50) { this.setState({ tried: true }); const m = document.getElementById('od-msg'); if (m && !msgOk) m.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; } this.setState({ busy: true }); this._b = setTimeout(() => this.setState({ busy: false, done: true, st: 'sent', sentAmt: S.amt }), 900); },
+      sShare: S.sheet === 'share', openShare: () => this.setState({ sheet: 'share' }), shareImg: () => { this.setState({ sheet: null }); this.show('Bildet er klart til deling'); }, copyLink: () => { this.setState({ sheet: null }); this.show('Lenke kopiert'); },
+      sMenu: S.sheet === 'menu', openMenu: () => this.setState({ sheet: 'menu' }),
+      sSafe: S.sheet === 'safe', openSafe: () => this.setState({ sheet: 'safe' }),
+      sWithdraw: S.sheet === 'withdraw', askWithdraw: () => this.setState({ sheet: 'withdraw' }), withdraw: () => { this.setState({ sheet: null, st: 'open' }); this.show('Tilbudet er trukket'); },
+      sPause: S.sheet === 'pause', openPause: () => this.setState({ sheet: 'pause' }),
+      toast: !!S.toast, toastT: S.toast, toastSaved: S.tk === 'saved'
+    };
+  }
+}
+</script>
+</body>
+</html>

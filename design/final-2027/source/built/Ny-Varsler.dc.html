@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>MinNabo – Varsler</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mnx-icons.css">
+<link rel="stylesheet" href="mnx.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&amp;family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E9E7E2}
+.vs-ch{display:flex;gap:8px;padding:6px 20px 8px}
+.vs-row{position:relative;display:flex;gap:14px;align-items:flex-start;padding:14px 20px;cursor:pointer}
+.vs-row.un{background:var(--warm)}
+.vs-row .av{position:relative;flex:none}
+.vs-row .xav{width:48px;height:48px;background-size:cover;background-position:center;font-size:14px}
+.vs-row .ic{position:absolute;right:-4px;bottom:-4px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;box-shadow:0 0 0 2.5px #fff}
+.vs-row.un .ic{box-shadow:0 0 0 2.5px var(--warm)}
+.vs-row .ic .i{width:12px;height:12px}
+.vs-row .tx{flex:1;min-width:0}
+.vs-row p{margin:0;font:400 14.5px/1.4 var(--fb);color:var(--ink)}
+.vs-row p b{font-weight:600}
+.vs-row small{display:block;margin-top:4px;font:400 12.5px/1 var(--fb);color:var(--mute)}
+.vs-row .dot{width:9px;height:9px;border-radius:50%;background:var(--danger);flex:none;margin-top:8px}
+.vs-row .act{display:flex;gap:8px;margin-top:10px}
+.ic-msg{background:var(--blue);color:#fff}.ic-tag{background:var(--lime);color:var(--ink)}.ic-cal{background:var(--ink);color:#fff}.ic-ok{background:var(--ok);color:#fff}.ic-spark{background:var(--warn);color:#fff}.ic-users{background:#8A6D3B;color:#fff}
+</style>
+</helmet>
+<div class="xp">
+<div class="xsb"><span>9:41</span><span class="r"><i style="width:17px;height:11px;-webkit-mask:linear-gradient(90deg,#000 0 22%,transparent 22% 26%,#000 26% 48%,transparent 48% 52%,#000 52% 74%,transparent 74% 78%,#000 78%)"></i><i style="width:15px;height:11px;border-radius:50% 50% 0 0/100% 100% 0 0"></i><i style="width:25px;height:12px;border-radius:3px;box-shadow:inset 0 0 0 1px currentColor;background:linear-gradient(90deg,currentColor 0 78%,transparent 78%)"></i></span></div>
+<div class="xtop"><a class="xib flat" href="Ny-Hjem.dc.html" aria-label="Tilbake"><i class="i i-left"></i></a><h1>Varsler</h1><button class="xib flat" onClick="{{openMore}}" aria-label="Flere valg"><i class="i i-more"></i></button></div>
+<div class="xsc">
+  <div class="vs-ch" role="radiogroup" aria-label="Filter"><sc-for list="{{fl}}" as="x" hint-placeholder-count="2"><button class="{{x.cls}}" role="radio" aria-checked="{{x.sel}}" onClick="{{x.pick}}"><span>{{x.t}}</span></button></sc-for></div>
+  <sc-if value="{{hasNew}}" hint-placeholder-val="{{ true }}"><h2 class="xgh" style="margin-top: 14px">Nye</h2><sc-for list="{{newL}}" as="r" hint-placeholder-count="4"><div class="{{r.cls}}" onClick="{{r.open}}" onContextMenu="{{r.menu}}" role="link" aria-label="{{r.a}}"><span class="av"><span class="xav" style="{{r.av}}">{{r.ini}}</span><span class="{{r.icC}}"><i class="{{r.ic}}"></i></span></span><span class="tx"><p>{{r.pre}}<b>{{r.b}}</b>{{r.post}}</p><small>{{r.time}}</small><sc-if value="{{r.hasAct}}" hint-placeholder-val="{{ false }}"><span class="act"><a class="xbtn sm" href="{{r.actH}}">{{r.actT}}</a></span></sc-if></span><sc-if value="{{r.un}}" hint-placeholder-val="{{ true }}"><span class="dot" aria-label="Ulest"></span></sc-if></div></sc-for></sc-if>
+  <sc-if value="{{hasOld}}" hint-placeholder-val="{{ true }}"><h2 class="xgh">Tidligere</h2><sc-for list="{{oldL}}" as="r" hint-placeholder-count="4"><div class="{{r.cls}}" onClick="{{r.open}}" onContextMenu="{{r.menu}}" role="link" aria-label="{{r.a}}"><span class="av"><span class="xav" style="{{r.av}}">{{r.ini}}</span><span class="{{r.icC}}"><i class="{{r.ic}}"></i></span></span><span class="tx"><p>{{r.pre}}<b>{{r.b}}</b>{{r.post}}</p><small>{{r.time}}</small></span><sc-if value="{{r.un}}" hint-placeholder-val="{{ false }}"><span class="dot"></span></sc-if></div></sc-for>
+    <sc-if value="{{canOlder}}" hint-placeholder-val="{{ true }}"><div class="xpad" style="padding-top: 10px"><button class="xbtn ghost block" onClick="{{older}}">Vis eldre (6)</button></div></sc-if></sc-if>
+  <sc-if value="{{empty}}" hint-placeholder-val="{{ false }}"><div class="xempty"><span class="ei"><i class="i i-checks"></i></span><b class="xh3">Du har lest alt</b><span class="xsm">Nye varsler dukker opp her.</span></div></sc-if>
+</div>
+<nav class="xtab" aria-label="Hovedmeny"><span class="bump" aria-hidden="true"></span><a href="Ny-Hjem.dc.html" class="on" aria-current="page"><span class="ti"><i class="i i-home-f"></i></span><span class="tl">Hjem</span></a><a href="Ny-Fellesskap.dc.html"><span class="ti"><i class="i i-users"></i></span><span class="tl">Fellesskap</span></a><a href="Ny-LeggUtValg.dc.html" class="plus" aria-label="Legg ut"><span class="pc"><i class="i i-plus"></i></span></a><a href="Ny-Meldinger.dc.html" aria-label="Meldinger, 3 uleste"><span class="ti"><i class="i i-msg"></i><span class="bd">3</span></span><span class="tl">Meldinger</span></a><a href="Ny-Meg.dc.html"><span class="ti"><span class="me">MH</span></span><span class="tl">Meg</span></a></nav>
+<sc-if value="{{sMore}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="Valg"><div class="gr"></div>
+    <button class="xopt" onClick="{{readAll}}"><span class="ic"><i class="i i-checks"></i></span><span><b>Merk alle som lest</b></span></button>
+    <a class="xopt" href="Ny-Varslinger.dc.html"><span class="ic"><i class="i i-gear"></i></span><span><b>Innstillinger for varsler</b><small>Velg hva du vil få beskjed om</small></span></a></div></sc-if>
+<sc-if value="{{sRow}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="Valg for varselet"><div class="gr"></div>
+    <button class="xopt" onClick="{{rRead}}"><span class="ic"><i class="i i-check"></i></span><span><b>{{rReadT}}</b></span></button>
+    <button class="xopt" onClick="{{rDel}}"><span class="ic"><i class="i i-trash"></i></span><span><b>Fjern varselet</b></span></button>
+    <a class="xopt" href="Ny-Varslinger.dc.html"><span class="ic"><i class="i i-bell"></i></span><span><b>Færre varsler som dette</b><small>Endre i innstillinger for varsler</small></span></a></div></sc-if>
+<sc-if value="{{toast}}" hint-placeholder-val="{{ false }}"><div class="xtoast" role="status"><i class="i i-check"></i><span>{{toastT}}</span><sc-if value="{{canUndo}}" hint-placeholder-val="{{ false }}"><button onClick="{{undo}}">Angre</button></sc-if></div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 390, "height": 844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { f: 'all', read: {}, del: {}, sheet: null, rid: null, older: false, toast: '', undo: null }; const INIT = {}; Object.assign(this.state, INIT); }
+  componentWillUnmount() { clearTimeout(this._t); }
+  show(t, u) { clearTimeout(this._t); this.setState({ toast: t, undo: u || null }); this._t = setTimeout(() => this.setState({ toast: '', undo: null }), 3200); }
+  renderVals() {
+    const S = this.state;
+    const N = [
+      { id: 'n1', av: '/_blob/8ecde11325a9239a937af97b7e69fada', b: 'Jonas Lie', post: ' skrev: «Jeg er på vei, er der om 10 min»', time: '13:48', ic: 'i-msg', k: 'msg', href: 'Ny-Chat.dc.html', un: true },
+      { id: 'n2', av: '/_blob/3dbbb30eb589c0693fdae8df7000012e', b: 'Erik Moen', post: ' sendte et tilbud på «Bære juletreet ut»', time: '12:05', ic: 'i-tag', k: 'tag', href: 'Ny-TilbudDetaljer.dc.html', un: true, actT: 'Se tilbudet' },
+      { id: 'n3', av: '', ini: '', pre: 'Nytt oppdrag som passer deg: ', b: '«Hjelp med ny mobil»', time: '10:12', ic: 'i-sparkle', k: 'spark', href: 'Ny-Oppdrag.dc.html', un: true, sys: true },
+      { id: 'n4', av: '/_blob/3a1939129175a36a0d3578aca6e41889', pre: 'I morgen kl. 10:00: ', b: 'Måke innkjørsel hos Kari', time: '07:30', ic: 'i-cal', k: 'cal', href: 'Ny-Avtale.dc.html', un: true }];
+    const O = [
+      { id: 'o1', av: '/_blob/3a1939129175a36a0d3578aca6e41889', b: 'Kari Holm', post: ' godtok tilbudet ditt på «Måke innkjørsel»', time: 'I går 21:10', ic: 'i-check', k: 'ok', href: 'Ny-Avtale.dc.html' },
+      { id: 'o2', av: '/_blob/31d5ace4d5a9aeade1b908460e3b7d6a', b: 'Grete Nilsen', post: ' ba deg bekrefte at jobben er gjort', time: 'I går 14:30', ic: 'i-check', k: 'ok', href: 'Ny-Fullforing.dc.html' },
+      { id: 'o3', av: '/_blob/3dbbb30eb589c0693fdae8df7000012e', b: 'Erik Moen', post: ' og du har avtalt søn 27. des kl. 12:00', time: 'I går 18:02', ic: 'i-cal', k: 'cal', href: 'Ny-Avtale.dc.html' },
+      { id: 'o4', av: '/_blob/c92c333df8596d83bd900090f87d988e', b: 'Nora Sand', post: ' svarte på oppslaget ditt om barnesykkelen', time: 'I går 16:40', ic: 'i-users', k: 'users', href: 'Ny-Oppslagstavle.dc.html' }];
+    const OLD = [{ id: 'o5', av: '', ini: '', pre: '', b: 'Oppføringen din er godkjent', post: '', time: '22. des', ic: 'i-check', k: 'ok', href: 'Ny-MineOppforinger.dc.html', sys: true }, { id: 'o6', av: '/_blob/a474b42715ed053c4ef6df3b15310dc4', b: 'Thea Lund', post: ' ga deg 5 stjerner', time: '20. des', ic: 'i-star', k: 'spark', href: 'Ny-Profil.dc.html' }];
+    const isUn = (r) => !!r.un && !S.read[r.id];
+    const all = N.concat(O, S.older ? OLD : []);
+    const vis = (r) => !S.del[r.id] && (S.f === 'all' || isUn(r));
+    const map = (r) => ({ cls: 'vs-row' + (isUn(r) ? ' un' : ''), av: r.av ? 'background-image: url(' + r.av + ')' : 'background-color: var(--ink); background-image: url(/_blob/ee4558ecc2a3ad54421b35d5f7a709bb); background-size: 58% !important; background-repeat: no-repeat', ini: r.sys ? '' : (r.ini || ''), pre: r.pre || '', b: r.b, post: r.post || '', time: r.time, ic: 'i ' + r.ic, icC: 'ic ic-' + r.k, un: isUn(r), hasAct: !!r.actT && isUn(r), actT: r.actT || '', actH: r.href,
+      a: (r.pre || '') + r.b + (r.post || '') + ', ' + r.time + (isUn(r) ? ', ulest' : ''), open: () => { const o = Object.assign({}, S.read); o[r.id] = true; this.setState({ read: o }); this.show('Åpner …'); }, menu: (e) => { if (e && e.preventDefault) e.preventDefault(); this.setState({ sheet: 'row', rid: r.id }); } });
+    const newL = N.filter(vis), oldL = O.concat(S.older ? OLD : []).filter(vis);
+    const ri = all.find((r) => r.id === S.rid);
+    const nUn = all.filter((r) => isUn(r) && !S.del[r.id]).length;
+    return {
+      fl: [['all', 'Alle'], ['un', 'Uleste' + (nUn ? ' · ' + nUn : '')]].map((x) => ({ t: x[1], cls: 'xchip' + (S.f === x[0] ? ' on' : ''), sel: S.f === x[0] ? 'true' : 'false', pick: () => this.setState({ f: x[0] }) })),
+      hasNew: newL.length > 0, newL: newL.map(map), hasOld: oldL.length > 0, oldL: oldL.map(map), canOlder: !S.older && S.f === 'all', older: () => this.setState({ older: true }), empty: !newL.length && !oldL.length,
+      sMore: S.sheet === 'more', openMore: () => this.setState({ sheet: 'more' }), close: () => this.setState({ sheet: null }),
+      readAll: () => { const o = {}; all.forEach((r) => { o[r.id] = true; }); this.setState({ read: o, sheet: null }); this.show('Alt er merket som lest'); },
+      sRow: S.sheet === 'row' && !!ri, rReadT: ri && isUn(ri) ? 'Merk som lest' : 'Merk som ulest',
+      rRead: () => { const o = Object.assign({}, S.read); o[ri.id] = isUn(ri); this.setState({ read: o, sheet: null }); this.show(isUn(ri) ? 'Merket som lest' : 'Merket som ulest'); },
+      rDel: () => { const o = Object.assign({}, S.del); o[ri.id] = true; this.setState({ del: o, sheet: null }); this.show('Varselet er fjernet', ri.id); },
+      toast: !!S.toast, toastT: S.toast, canUndo: !!S.undo, undo: () => { const o = Object.assign({}, S.del); delete o[S.undo]; this.setState({ del: o, toast: '' }); }
+    };
+  }
+}
+</script>
+</body>
+</html>

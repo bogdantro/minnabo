@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>MinNabo – Alle oppdrag</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mnx-icons.css">
+<link rel="stylesheet" href="mnx.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&amp;family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E9E7E2}
+.sa-hd{position:sticky;top:0;z-index:6;background:#fff;box-shadow:0 1px 0 var(--line)}
+.sa-area{display:flex;align-items:center;gap:10px;margin:2px 20px 0;min-height:52px;padding:4px 6px 4px 16px;border-radius:26px;border:1px solid #DCDDE3;background:#fff;width:calc(100% - 40px);cursor:pointer;text-align:left}
+.sa-area .i{width:18px;height:18px;flex:none}
+.sa-area > span{flex:1;min-width:0}
+.sa-area b{display:block;font:600 14.5px/1.2 var(--fb)}
+.sa-area small{display:block;font:400 12.5px/1.2 var(--fb);color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sa-area .f{position:relative;width:40px;height:40px;border-radius:50%;box-shadow:inset 0 0 0 1px #DCDDE3;display:grid;place-items:center;flex:none}
+.sa-area .f .n{position:absolute;top:-3px;right:-3px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--ink);color:#fff;font:700 10.5px/18px var(--fb);text-align:center;box-shadow:0 0 0 2px #fff}
+.sa-chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:12px 20px 12px}
+.sa-chips::-webkit-scrollbar{display:none}
+.sa-bar{display:flex;align-items:center;justify-content:space-between;padding:14px 20px 4px}
+.sa-bar b{font:600 14.5px/1 var(--fb)}
+.sa-sort{display:inline-flex;align-items:center;gap:6px;border:0;background:none;padding:6px 0;font:600 14px/1 var(--fb);cursor:pointer;color:var(--ink)}
+.sa-sort .i{width:15px;height:15px}
+.sa-save{display:flex;align-items:center;gap:12px;margin:6px 20px 4px;padding:12px 14px;border-radius:16px;background:var(--warm);box-shadow:inset 0 0 0 1px var(--sand)}
+.sa-save .i{width:20px;height:20px;flex:none}
+.sa-save > span{flex:1;font:500 13.5px/1.35 var(--fb)}
+.sa-help{display:flex;gap:14px;align-items:center;padding:14px 20px}
+.sa-help .xav{width:64px;height:64px;border-radius:18px;background-size:cover;background-position:center}
+.sa-help .tx{flex:1;min-width:0}
+.sa-help b{display:block;font:600 15.5px/1.25 var(--fb)}
+.sa-help small{display:block;margin-top:3px;font:400 13.5px/1.3 var(--fb);color:var(--mute)}
+.sa-help .pr{font:600 14px/1.2 var(--fb);white-space:nowrap}
+</style>
+</helmet>
+<div class="xp">
+<div class="xsb"><span>9:41</span><span class="r"><i style="width:17px;height:11px;-webkit-mask:linear-gradient(90deg,#000 0 22%,transparent 22% 26%,#000 26% 48%,transparent 48% 52%,#000 52% 74%,transparent 74% 78%,#000 78%)"></i><i style="width:15px;height:11px;border-radius:50% 50% 0 0/100% 100% 0 0"></i><i style="width:25px;height:12px;border-radius:3px;box-shadow:inset 0 0 0 1px currentColor;background:linear-gradient(90deg,currentColor 0 78%,transparent 78%)"></i></span></div>
+<div class="xtop"><a class="xib flat" href="Ny-Hjem.dc.html" aria-label="Tilbake"><i class="i i-left"></i></a><h1>{{title}}</h1><a class="xib flat" href="Ny-Kart.dc.html" aria-label="Vis på kart"><i class="i i-map"></i></a></div>
+<div class="xsc">
+  <div class="sa-hd">
+    <button class="sa-area" onClick="{{openF}}" aria-label="{{areaA}}"><i class="i i-mappin"></i><span><b>{{areaT}}</b><small>{{areaS}}</small></span><span class="f"><i class="i i-sliders"></i><sc-if value="{{hasF}}" hint-placeholder-val="{{ false }}"><span class="n">{{nF}}</span></sc-if></span></button>
+    <div class="sa-chips"><sc-for list="{{modes}}" as="m" hint-placeholder-count="2"><button class="{{m.cls}}" aria-pressed="{{m.sel}}" onClick="{{m.pick}}">{{m.t}}</button></sc-for><span style="width: 1px; background: var(--line); flex: none; margin: 4px 2px"></span><sc-for list="{{quick}}" as="q" hint-placeholder-count="4"><button class="{{q.cls}}" aria-pressed="{{q.sel}}" onClick="{{q.pick}}">{{q.t}}</button></sc-for></div>
+  </div>
+  <div class="sa-bar"><b>{{countT}}</b><button class="sa-sort" onClick="{{openSort}}" aria-label="Sorter: {{sortT}}"><i class="i i-sliders"></i>{{sortT}}</button></div>
+  <sc-if value="{{showSave}}" hint-placeholder-val="{{ true }}"><div class="sa-save"><i class="i i-bell"></i><span>{{saveT}}</span><button class="xbtn sm soft" onClick="{{toggleSave}}">{{saveBtn}}</button></div></sc-if>
+  <sc-if value="{{isNeed}}" hint-placeholder-val="{{ true }}"><sc-for list="{{rows}}" as="r" hint-placeholder-count="6"><div class="xjob"><a class="ph" href="Ny-Oppdrag.dc.html" style="{{r.bg}}" aria-label="{{r.t}}"><sc-if value="{{r.noImg}}" hint-placeholder-val="{{ false }}"><i class="{{r.ic}}"></i></sc-if></a><a class="tx" href="Ny-Oppdrag.dc.html"><b>{{r.t}}</b><small>{{r.sub}}</small><span class="pr">{{r.p}}</span><span class="tg"><sc-if value="{{r.haste}}" hint-placeholder-val="{{ false }}"><span class="xpill red"><i class="i i-clock"></i>Haster</span></sc-if><span class="xpill sand">{{r.offT}}</span></span></a><button class="{{r.hc}}" onClick="{{r.save}}" aria-label="{{r.hl}}" aria-pressed="{{r.hp}}"><i class="i i-heart"></i></button></div></sc-for></sc-if>
+  <sc-if value="{{isOffer}}" hint-placeholder-val="{{ false }}"><sc-for list="{{helpers}}" as="h" hint-placeholder-count="5"><a class="sa-help" href="Ny-TjenesteDetaljer.dc.html"><span class="xav" style="{{h.bg}}"></span><span class="tx"><b>{{h.s}}</b><small>{{h.n}} · {{h.a}}</small><span class="xstar" style="margin-top: 5px"><i class="i i-star"></i><span>{{h.r}} · {{h.j}} jobber</span></span></span><span class="pr">{{h.p}}</span></a></sc-for></sc-if>
+  <sc-if value="{{empty}}" hint-placeholder-val="{{ false }}"><div class="xempty"><span class="ei"><i class="i i-search"></i></span><b class="xh3">Ingen treff</b><span class="xsm">Prøv færre filtre eller et større område.</span><button class="xbtn soft sm" onClick="{{reset}}" style="margin-top: 8px">Nullstill filtre</button></div></sc-if>
+  <sc-if value="{{canMore}}" hint-placeholder-val="{{ true }}"><div class="xpad" style="padding-top: 8px"><button class="xbtn ghost block" onClick="{{more}}">Vis flere</button></div></sc-if>
+  <div class="xnote"><i class="i i-info"></i><span>Pris og betaling avtales direkte mellom dere. MinNabo håndterer ikke betaling.</span></div>
+</div>
+<nav class="xtab" aria-label="Hovedmeny"><span class="bump" aria-hidden="true"></span><a href="Ny-Hjem.dc.html" class="on" aria-current="page"><span class="ti"><i class="i i-home-f"></i></span><span class="tl">Hjem</span></a><a href="Ny-Fellesskap.dc.html"><span class="ti"><i class="i i-users"></i></span><span class="tl">Fellesskap</span></a><a href="Ny-LeggUtValg.dc.html" class="plus" aria-label="Legg ut"><span class="pc"><i class="i i-plus"></i></span></a><a href="Ny-Meldinger.dc.html" aria-label="Meldinger, 3 uleste"><span class="ti"><i class="i i-msg"></i><span class="bd">3</span></span><span class="tl">Meldinger</span></a><a href="Ny-Meg.dc.html"><span class="ti"><span class="me">MH</span></span><span class="tl">Meg</span></a></nav>
+<sc-if value="{{sF}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="Område"><div class="gr"></div><div class="hd"><h2>Område</h2><button class="xib flat" onClick="{{close}}" aria-label="Lukk"><i class="i i-x"></i></button></div>
+    <p class="xsm" style="margin: 0 0 8px">Vi bruker bare kommunen – aldri adressen din.</p>
+    <sc-for list="{{reach}}" as="r" hint-placeholder-count="4"><button class="{{r.cls}}" role="radio" aria-checked="{{r.sel}}" onClick="{{r.pick}}"><span class="ic"><i class="{{r.ic}}"></i></span><span><b>{{r.t}}</b><small>{{r.d}}</small></span><span class="rd"></span></button></sc-for>
+    <button class="xbtn block" onClick="{{applyF}}" style="margin-top: 14px">Vis oppdrag</button></div></sc-if>
+<sc-if value="{{sSort}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="Sorter"><div class="gr"></div><div class="hd"><h2>Sorter</h2></div>
+    <sc-for list="{{sorts}}" as="r" hint-placeholder-count="4"><button class="{{r.cls}}" role="radio" aria-checked="{{r.sel}}" onClick="{{r.pick}}"><span><b>{{r.t}}</b></span><span class="rd"></span></button></sc-for></div></sc-if>
+<sc-if value="{{toast}}" hint-placeholder-val="{{ false }}"><div class="xtoast" role="status"><i class="i i-check"></i><span>{{toastT}}</span><sc-if value="{{toastSaved}}" hint-placeholder-val="{{ false }}"><a href="Ny-Lagrede.dc.html">Se lagrede</a></sc-if></div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 390, "height": 844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { mode: 'need', q: {}, reach: 'naer', reachPick: 'naer', sort: 'new', sheet: null, saved: { j2: true }, more: false, search: false, toast: '', tk: '' }; const INIT = {}; Object.assign(this.state, INIT); }
+  componentWillUnmount() { clearTimeout(this._t); }
+  show(t, k) { clearTimeout(this._t); this.setState({ toast: t, tk: k || '' }); this._t = setTimeout(() => this.setState({ toast: '' }), 3200); }
+  renderVals() {
+    const S = this.state;
+    const JOBS = [
+      { id: 'j1', t: 'Bære sofa ned fra 3. etasje', c: 'flytting', cn: 'Flytting', a: 'Stampesletta', w: 'søn 27. des', p: 'ca. 450 kr', n: 450, img: '/_blob/f0606d6dedf0b541f985cabee386be92', imgs: 3, off: 2, haste: true, day: 'helg', who: 'Kari H.' },
+      { id: 'j2', t: 'Mate katten mens vi er bortreist', c: 'dyrepass', cn: 'Dyrepass', a: 'Nordre Ål', w: '28.–31. des', p: 'ca. 600 kr', n: 600, img: '/_blob/41ed1cce3c17b00c194d0ca8ef0b51dd', imgs: 2, off: 1, day: 'uke', who: 'Thea L.' },
+      { id: 'j3', t: 'Male en vegg på soverommet', c: 'maling', cn: 'Maling', a: 'Nordre Ål', w: 'lør 2. jan', p: 'ca. 800 kr', n: 800, img: '/_blob/a71e4d7905ea64fb526e8713cead100d', imgs: 1, off: 0, day: 'helg', who: 'Arne B.' },
+      { id: 'j4', t: 'Måke oppkjørselen før kl. 8', c: 'snomaking', cn: 'Snømåking', a: 'Nordre Ål', w: 'lør 26. des', p: 'ca. 300 kr', n: 300, img: '/_blob/25ab8d33ff2e9a48ce9ace041e8352b3', imgs: 1, off: 3, haste: true, day: 'helg', who: 'Kari H.' },
+      { id: 'j5', t: 'Montere IKEA-skap', c: 'montering', cn: 'Montering', a: 'Nordre Ål', w: 'i dag etter 16', p: 'ca. 500 kr', n: 500, img: '/_blob/a71e4d7905ea64fb526e8713cead100d', imgs: 2, off: 1, day: 'idag', jobb: true, who: 'Arne B.' },
+      { id: 'j6', t: 'Rydde snø ved barnehagen', c: 'snomaking', cn: 'Dugnad', a: 'Sentrum', w: 'søn 27. des', p: 'Dugnad', n: 0, img: '/_blob/398b38c6bd090de48c8841c60ec67bf8', imgs: 1, off: 6, day: 'helg', who: 'Nora S.' },
+      { id: 'j7', t: 'Leksehjelp i matte, 9. trinn', c: 'leksehjelp', cn: 'Leksehjelp', a: 'Stampesletta', w: 'tir 29. des', p: 'ca. 200 kr/t', n: 200, img: '', imgs: 0, off: 0, day: 'uke', jobb: true, who: 'Grete N.' },
+      { id: 'j8', t: 'Koble opp skriver og wifi', c: 'data', cn: 'Datahjelp', a: 'Stampesletta', w: 'tir 29. des', p: 'ca. 350 kr', n: 350, img: '/_blob/642846d03aa2f0e698297b9948e6c46d', imgs: 1, off: 2, day: 'uke', jobb: true, who: 'Erik M.' },
+      { id: 'j9', t: 'Lufte hund i lunsjen', c: 'dyrepass', cn: 'Dyrepass', a: 'Vingrom', w: 'i dag 12:00', p: 'ca. 150 kr', n: 150, img: '/_blob/41ed1cce3c17b00c194d0ca8ef0b51dd', imgs: 1, off: 2, haste: true, day: 'idag', who: 'Nora S.' },
+      { id: 'j10', t: 'Bære inn ved til boden', c: 'ved', cn: 'Ved og fyring', a: 'Fåberg', w: 'i morgen', p: 'ca. 300 kr', n: 300, img: '/_blob/a70df08a22476b6e75b49f254c47624d', imgs: 2, off: 0, day: 'uke', who: 'Grete N.' },
+      { id: 'j11', t: 'Handle til eldre nabo', c: 'handling', cn: 'Handling', a: 'Søre Ål', w: 'i dag', p: 'ca. 200 kr', n: 200, img: '/_blob/6586d566bdf577a78c7b8a66fc1f97f1', imgs: 1, off: 1, haste: true, day: 'idag', who: 'Grete N.' },
+      { id: 'j12', t: 'Hente juletre og kjøre det hjem', c: 'transport', cn: 'Transport', a: 'Vingrom', w: 'lør 26. des', p: 'ca. 250 kr', n: 250, img: '/_blob/6c6e60c07979233e5abf4572e72c88a7', imgs: 1, off: 0, day: 'helg', who: 'Ola B.' }
+    ];
+    const HELPERS = [
+      { id: 'h1', n: 'Jonas Lie', s: 'Snømåking og strøing', c: 'snomaking', a: 'Søre Ål', p: 'fra 300 kr', r: '4,9', j: 23, img: '/_blob/8ecde11325a9239a937af97b7e69fada' },
+      { id: 'h2', n: 'Sander Berg', s: 'Hjelp med PC og mobil', c: 'data', a: 'Sentrum', p: 'fra 250 kr', r: '5,0', j: 12, img: '/_blob/3920dcc0f8ed3d16bd5efbf98e5356db' },
+      { id: 'h3', n: 'Nora Sand', s: 'Hundelufting og kattepass', c: 'dyrepass', a: 'Vingrom', p: 'etter avtale', r: '4,7', j: 21, img: '/_blob/c92c333df8596d83bd900090f87d988e' },
+      { id: 'h4', n: 'Thea Lund', s: 'Plenklipp og hekkeklipp', c: 'hage', a: 'Nordre Ål', p: 'fra 300 kr', r: '4,8', j: 12, img: '/_blob/a474b42715ed053c4ef6df3b15310dc4' },
+      { id: 'h5', n: 'Erik Moen', s: 'Montering av møbler og hyller', c: 'montering', a: 'Fåberg', p: 'fra 350 kr', r: '4,8', j: 17, img: '/_blob/3dbbb30eb589c0693fdae8df7000012e' }
+    ];
+
+    const REACH = [['kom', 'Bare Lillehammer', 'Din kommune', 'i i-home'], ['naer', 'Lillehammer + nabokommuner', 'Øyer, Gausdal og Ringsaker', 'i i-map'], ['inn', 'Hele Innlandet', 'Alle kommuner i fylket', 'i i-globe']];
+    const QK = [['haste', 'Haster'], ['idag', 'I dag'], ['helg', 'Helg'], ['jobb', 'Etter jobb']];
+    const SORTS = [['new', 'Nyeste først'], ['haste', 'Haster først'], ['low', 'Lavest pris først'], ['few', 'Færrest tilbud først']];
+    let L = JOBS.filter((j) => (!S.q.haste || j.haste) && (!S.q.idag || j.day === 'idag') && (!S.q.helg || j.day === 'helg') && (!S.q.jobb || j.jobb));
+    if (S.reach === 'kom') L = L.filter((j) => j.a !== 'Fåberg');
+    if (S.sort === 'haste') L = L.slice().sort((a, b) => (b.haste ? 1 : 0) - (a.haste ? 1 : 0)); if (S.sort === 'low') L = L.slice().sort((a, b) => (a.n || 9999) - (b.n || 9999)); if (S.sort === 'few') L = L.slice().sort((a, b) => a.off - b.off);
+    const shown = S.more ? L : L.slice(0, 8);
+    const rN = REACH.find((r) => r[0] === S.reach);
+    const nQ = Object.keys(S.q).filter((k) => S.q[k]).length;
+    const nF = (S.reach !== 'naer' ? 1 : 0);
+    const sv = !!S.search;
+    return {
+      title: S.mode === 'need' ? 'Alle oppdrag' : 'Naboer som tilbyr hjelp', areaT: rN[1], areaS: rN[2], areaA: 'Område: ' + rN[1] + '. Endre', hasF: nF > 0, nF: String(nF), openF: () => this.setState({ sheet: 'f', reachPick: S.reach }), close: () => this.setState({ sheet: null }),
+      modes: [['need', 'Trenger hjelp'], ['offer', 'Tilbyr hjelp']].map((m) => ({ t: m[1], cls: 'xchip' + (S.mode === m[0] ? ' on' : ''), sel: S.mode === m[0] ? 'true' : 'false', pick: () => this.setState({ mode: m[0] }) })),
+      quick: S.mode === 'need' ? QK.map((q) => ({ t: q[1], cls: 'xchip' + (S.q[q[0]] ? ' on' : ''), sel: S.q[q[0]] ? 'true' : 'false', pick: () => { const o = Object.assign({}, S.q); o[q[0]] = !o[q[0]]; this.setState({ q: o }); } })) : [],
+      isNeed: S.mode === 'need', isOffer: S.mode === 'offer', countT: S.mode === 'need' ? L.length + (L.length === 1 ? ' oppdrag' : ' oppdrag') : HELPERS.length + ' naboer',
+      sortT: SORTS.find((x) => x[0] === S.sort)[1], openSort: () => this.setState({ sheet: 'sort' }), sSort: S.sheet === 'sort',
+      sorts: SORTS.map((x) => ({ t: x[1], cls: 'xopt' + (S.sort === x[0] ? ' on' : ''), sel: S.sort === x[0] ? 'true' : 'false', pick: () => this.setState({ sort: x[0], sheet: null }) })),
+      showSave: S.mode === 'need' && L.length > 0, saveT: sv ? 'Du får varsel når det kommer nye oppdrag som dette.' : 'Få varsel når det kommer nye oppdrag som passer dette søket.', saveBtn: sv ? 'Slå av' : 'Lagre søk',
+      toggleSave: () => { this.setState({ search: !sv }); this.show(sv ? 'Søket er ikke lagret lenger' : 'Lagret. Du får varsel om nye treff.'); },
+      rows: shown.map((j) => ({ t: j.t, sub: j.a + ' · ' + j.w, p: j.p, bg: j.img ? 'background-image: url(' + j.img + ')' : 'background-image: none', noImg: !j.img, ic: 'i i-' + j.c, haste: !!j.haste, offT: j.p === 'Dugnad' ? j.off + ' er med' : (j.off ? j.off + ' tilbud' : 'Ingen tilbud ennå'),
+        hc: 'xheart' + (S.saved[j.id] ? ' on' : ''), hp: S.saved[j.id] ? 'true' : 'false', hl: (S.saved[j.id] ? 'Fjern ' : 'Lagre ') + j.t, save: () => { const o = Object.assign({}, S.saved); o[j.id] = !o[j.id]; this.setState({ saved: o }); this.show(o[j.id] ? 'Lagret' : 'Fjernet fra lagrede', o[j.id] ? 'saved' : ''); } })),
+      helpers: HELPERS.map((h) => Object.assign({ bg: 'background-image: url(' + h.img + ')' }, h)),
+      empty: S.mode === 'need' && !L.length, reset: () => this.setState({ q: {}, reach: 'naer' }), canMore: S.mode === 'need' && !S.more && L.length > 8, more: () => this.setState({ more: true }),
+      sF: S.sheet === 'f', reach: REACH.map((r) => ({ t: r[1], d: r[2], ic: r[3], cls: 'xopt' + (S.reachPick === r[0] ? ' on' : ''), sel: S.reachPick === r[0] ? 'true' : 'false', pick: () => this.setState({ reachPick: r[0] }) })), applyF: () => this.setState({ reach: S.reachPick, sheet: null }),
+      toast: !!S.toast, toastT: S.toast, toastSaved: S.tk === 'saved'
+    };
+  }
+}
+</script>
+</body>
+</html>

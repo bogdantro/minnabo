@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>MinNabo – Legg ut – tilbyr, se over</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mnx-icons.css">
+<link rel="stylesheet" href="mnx.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&amp;family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E9E7E2}
+.lu-all{display:flex;flex-direction:column;margin-top:8px}
+.lu-all button{display:flex;align-items:center;gap:14px;padding:12px 2px;border:0;border-bottom:1px solid var(--line2);background:none;font:500 15px/1.2 var(--fb);color:var(--ink);cursor:pointer;text-align:left}
+.lu-all button .i{width:22px;height:22px}
+.lu-all button .ck{margin-left:auto;width:18px;height:18px;color:var(--ink)}
+.lu-all button.on{font-weight:700}
+.lu-more{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;height:48px;margin-top:12px;border:0;border-radius:14px;background:var(--line2);font:600 14.5px/1 var(--fb);color:var(--ink);cursor:pointer}
+.lu-more .i{width:16px;height:16px}
+.lu-tip{display:flex;gap:8px;align-items:flex-start;margin-top:10px;font:400 13px/1.4 var(--fb);color:var(--mute)}
+.lu-tip .i{width:15px;height:15px;flex:none;margin-top:1px}
+.lu-tg{display:flex;align-items:center;gap:12px;padding:6px 0}
+.lu-tg .tx{flex:1}
+.lu-tg b{display:block;font:600 15px/1.2 var(--fb)}
+.lu-tg small{display:block;font:400 13px/1.3 var(--fb);color:var(--mute);margin-top:2px}
+.lu-pv{position:relative;height:300px;border-radius:16px;background-size:cover;background-position:center;overflow:hidden}
+.lu-pv .bl{position:absolute;right:20px;top:24px;width:34%;height:30%;border-radius:10px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);background:rgba(255,255,255,.12);box-shadow:inset 0 0 0 2px rgba(255,255,255,.8)}
+.lu-pv .hint{position:absolute;left:12px;right:12px;bottom:12px;padding:10px 12px;border-radius:12px;background:rgba(10,23,64,.8);color:#fff;font:500 13px/1.3 var(--fb);text-align:center}
+.lu-busy{position:absolute;inset:0;z-index:60;background:rgba(255,255,255,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font:600 16px/1 var(--fb)}
+.lu-busy i.sp{width:40px;height:40px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--ink);animation:luSp .8s linear infinite}
+@keyframes luSp{to{transform:rotate(360deg)}}
+.lu-dp{margin:-4px 0 0}
+.lu-dp .g{height:220px;border-radius:16px;background-size:cover;background-position:center;background-color:var(--warm);display:grid;place-items:center}
+.lu-dp .g .i{width:40px;height:40px;color:var(--mute)}
+.lu-dp h3{margin:16px 0 4px;font:700 22px/1.2 var(--fd);letter-spacing:-.01em}
+.lu-dp .m{font:400 14px/1.4 var(--fb);color:var(--mute)}
+.lu-dp p{margin:14px 0 0;font:400 15px/1.5 var(--fb)}
+.lu-dp .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.lu-dp .pr{display:flex;align-items:center;justify-content:space-between;margin-top:18px;padding:14px 16px;border-radius:16px;background:var(--warm);font:600 15px/1 var(--fb)}
+.lu-dp .pr b{font:700 20px/1 var(--fd)}
+</style>
+</helmet>
+<div class="xp">
+<div class="xsb"><span>9:41</span><span class="r"><i style="width:17px;height:11px;-webkit-mask:linear-gradient(90deg,#000 0 22%,transparent 22% 26%,#000 26% 48%,transparent 48% 52%,#000 52% 74%,transparent 74% 78%,#000 78%)"></i><i style="width:15px;height:11px;border-radius:50% 50% 0 0/100% 100% 0 0"></i><i style="width:25px;height:12px;border-radius:3px;box-shadow:inset 0 0 0 1px currentColor;background:linear-gradient(90deg,currentColor 0 78%,transparent 78%)"></i></span></div>
+<div class="wz">
+  <div class="wz-hd"><button class="xib flat" onClick="{{tryClose}}" aria-label="Lukk"><i class="i i-x"></i></button><div class="c"><b>{{hdT}}</b><small>{{stepTxt}}</small></div><sc-if value="{{showSave}}" hint-placeholder-val="{{ true }}"><button class="sv" onClick="{{saveDraft}}">Lagre</button></sc-if><sc-if value="{{noSave}}" hint-placeholder-val="{{ false }}"><span style="width: 48px"></span></sc-if></div>
+  <div class="wz-pg" aria-hidden="true"><sc-for list="{{segs}}" as="g" hint-placeholder-count="6"><i class="{{g}}"></i></sc-for></div>
+  <div class="wz-b" id="wzb">
+    <h1>{{h1}}</h1><p class="sub">{{sub}}</p>
+
+    <sc-if value="{{st1}}" hint-placeholder-val="{{ true }}">
+      <div class="wz-sec"><input enterkeyhint="search" type="search" class="xin" placeholder="Søk etter kategori" aria-label="Søk etter kategori" value="{{q}}" onChange="{{onQ}}" style="padding-left: 16px"></div>
+      <sc-if value="{{hasQ}}" hint-placeholder-val="{{ false }}"><div class="lu-all"><sc-for list="{{qres}}" as="c" hint-placeholder-count="2"><button class="{{c.cls}}" onClick="{{c.pick}}" aria-pressed="{{c.sel}}"><i class="{{c.ic}}"></i><span>{{c.n}}</span><sc-if value="{{c.on}}" hint-placeholder-val="{{ false }}"><i class="i i-check ck"></i></sc-if></button></sc-for></div>
+        <sc-if value="{{noQ}}" hint-placeholder-val="{{ false }}"><div class="xempty" style="padding: 24px 10px"><b>Fant ikke «{{q}}»</b><span class="xsm">Velg «Litt av hvert», så beskriver du det selv.</span><button class="xbtn sm soft" onClick="{{pickAnnet}}">Litt av hvert</button></div></sc-if></sc-if>
+      <sc-if value="{{noQs}}" hint-placeholder-val="{{ true }}">
+        <div class="wz-sec"><span class="xlab">Mest etterspurt i dag</span><div class="wz-cat"><sc-for list="{{top}}" as="c" hint-placeholder-count="8"><button class="{{c.cls}}" onClick="{{c.pick}}" aria-pressed="{{c.sel}}"><i class="{{c.ic}}"></i><span>{{c.n}}</span><span class="ck"><i class="i i-check"></i></span></button></sc-for></div>
+        <sc-if value="{{allOpen}}" hint-placeholder-val="{{ false }}"><div class="lu-all"><sc-for list="{{rest}}" as="c" hint-placeholder-count="4"><button class="{{c.cls}}" onClick="{{c.pick}}" aria-pressed="{{c.sel}}"><i class="{{c.ic}}"></i><span>{{c.n}}</span><sc-if value="{{c.on}}" hint-placeholder-val="{{ false }}"><i class="i i-check ck"></i></sc-if></button></sc-for></div></sc-if>
+        <button class="lu-more" onClick="{{tAll}}"><span>{{allL}}</span><i class="{{allI}}"></i></button></div>
+      </sc-if>
+      <sc-if value="{{hasCat}}" hint-placeholder-val="{{ false }}"><div class="wz-sec" id="lu-sug"><span class="xlab">{{sugL}}<small>{{sugS}}</small></span><div class="wz-chips"><sc-for list="{{sugs}}" as="s" hint-placeholder-count="3"><button class="{{s.cls}}" onClick="{{s.pick}}" aria-pressed="{{s.sel}}">{{s.t}}</button></sc-for></div></div></sc-if>
+      <sc-if value="{{e1}}" hint-placeholder-val="{{ false }}"><p class="xerr"><i class="i i-alert"></i><span>{{e1}}</span></p></sc-if>
+    </sc-if>
+
+    <sc-if value="{{st2}}" hint-placeholder-val="{{ false }}">
+      <div class="wz-sec"><label class="xlab" for="lu-t">Tittel<small>{{tCnt}}</small></label><input aria-label="Tittel" id="lu-t" class="{{tCls}}" value="{{title}}" onChange="{{onTitle}}" maxlength="60" placeholder="{{tPh}}">
+        <sc-if value="{{eT}}" hint-placeholder-val="{{ false }}"><p class="xerr"><i class="i i-alert"></i><span>{{eT}}</span></p></sc-if></div>
+      <div class="wz-sec"><label class="xlab" for="lu-d">Beskrivelse<small>{{dCnt}}</small></label><textarea aria-label="Beskrivelse" id="lu-d" class="{{dCls}}" rows="4" onChange="{{onDesc}}" maxlength="500" placeholder="{{dPh}}">{{desc}}</textarea>
+        <sc-if value="{{eD}}" hint-placeholder-val="{{ false }}"><p class="xerr"><i class="i i-alert"></i><span>{{eD}}</span></p></sc-if></div>
+      <div class="wz-sec"><span class="xlab">{{qL}}<small>Valgfritt</small></span><div class="wz-chips"><sc-for list="{{qOpts}}" as="o" hint-placeholder-count="4"><button class="{{o.cls}}" onClick="{{o.pick}}" aria-pressed="{{o.sel}}">{{o.t}}</button></sc-for></div></div>
+      <div class="wz-sec"><span class="xlab">Bilder<small>{{phCnt}}</small></span>
+        <div class="wz-ph"><sc-if value="{{canAdd}}" hint-placeholder-val="{{ true }}"><button class="add" onClick="{{addPh}}"><i class="i i-camera"></i><span>Legg til</span></button></sc-if><sc-for list="{{phs}}" as="p" hint-placeholder-count="1"><button class="im" style="{{p.bg}}" onClick="{{p.open}}" aria-label="{{p.al}}"><sc-if value="{{p.blur}}" hint-placeholder-val="{{ false }}"><span class="bl"></span></sc-if><sc-if value="{{p.cover}}" hint-placeholder-val="{{ false }}"><span class="cv">Forside</span></sc-if></button></sc-for></div>
+        <p class="lu-tip"><i class="i i-shield"></i><span>Unngå husnummer, bilskilt og ansikter. Trykk på et bilde for å skjule deler av det.</span></p></div>
+    </sc-if>
+
+    <sc-if value="{{st3n}}" hint-placeholder-val="{{ false }}">
+      <div class="wz-sec" role="radiogroup" aria-label="Når"><sc-for list="{{whens}}" as="w" hint-placeholder-count="4"><button class="{{w.cls}}" onClick="{{w.pick}}" role="radio" aria-checked="{{w.sel}}"><span class="ic"><i class="{{w.ic}}"></i></span><span><b>{{w.t}}</b><small>{{w.d}}</small></span><span class="rd"></span></button></sc-for></div>
+      <sc-if value="{{needDay}}" hint-placeholder-val="{{ false }}"><div class="wz-sec"><span class="xlab">{{dayL}}</span><div class="wz-days"><sc-for list="{{days}}" as="d" hint-placeholder-count="10"><button class="{{d.cls}}" onClick="{{d.pick}}" aria-pressed="{{d.sel}}" aria-label="{{d.al}}"><small>{{d.w}}</small><b>{{d.n}}</b></button></sc-for></div>
+        <sc-if value="{{eDay}}" hint-placeholder-val="{{ false }}"><p class="xerr"><i class="i i-alert"></i><span>Velg en dato.</span></p></sc-if></div></sc-if>
+      <div class="wz-sec"><span class="xlab">Tid på dagen<small>Velg én eller flere</small></span><div class="wz-chips"><sc-for list="{{tods}}" as="o" hint-placeholder-count="3"><button class="{{o.cls}}" onClick="{{o.pick}}" aria-pressed="{{o.sel}}">{{o.t}}</button></sc-for></div></div>
+      <div class="wz-sec"><span class="xlab">Hvor lang tid tar det, omtrent?</span><div class="wz-step"><button onClick="{{durDn}}" disabled="{{durMin}}" aria-label="Kortere"><i class="i i-minus"></i></button><b>{{durT}}</b><button onClick="{{durUp}}" disabled="{{durMax}}" aria-label="Lengre"><i class="i i-plus"></i></button></div></div>
+      <div class="wz-sec"><div class="lu-tg"><span class="tx"><b>Gjentakende</b><small>Samme hjelp flere ganger</small></span><button class="{{repC}}" onClick="{{tRep}}" role="switch" aria-checked="{{repA}}" aria-label="Gjentakende"></button></div>
+        <sc-if value="{{rep}}" hint-placeholder-val="{{ false }}"><div class="wz-chips" style="margin-top: 10px"><sc-for list="{{freqs}}" as="o" hint-placeholder-count="4"><button class="{{o.cls}}" onClick="{{o.pick}}" aria-pressed="{{o.sel}}">{{o.t}}</button></sc-for></div></sc-if></div>
+    </sc-if>
+
+    <sc-if value="{{st3o}}" hint-placeholder-val="{{ false }}">
+      <div class="wz-sec"><span class="xlab">Dager</span><div class="wz-seg" style="margin-bottom: 10px"><sc-for list="{{dq}}" as="o" hint-placeholder-count="3"><button class="{{o.cls}}" onClick="{{o.pick}}">{{o.t}}</button></sc-for></div><div class="wz-chips"><sc-for list="{{wd}}" as="o" hint-placeholder-count="7"><button class="{{o.cls}}" onClick="{{o.pick}}" aria-pressed="{{o.sel}}" style="width: 44px; padding: 0; justify-content: center">{{o.t}}</button></sc-for></div>
+        <sc-if value="{{eWd}}" hint-placeholder-val="{{ false }}"><p class="xerr"><i class="i i-alert"></i><span>Velg minst én dag.</span></p></sc-if></div>
+      <div class="wz-sec"><span class="xlab">Tidspunkt<small>Valgfritt</small></span><div class="wz-chips"><sc-for list="{{otimes}}" as="o" hint-placeholder-count="3"><button class="{{o.cls}}" onClick="{{o.pick}}" aria-pressed="{{o.sel}}">{{o.t}}</button></sc-for></div></div>
+      <div class="wz-sec"><div class="lu-tg"><span class="tx"><b>Kan komme på kort varsel</b><small>Vises som «Kort varsel» på tilbudet</small></span><button class="{{kvC}}" onClick="{{tKv}}" role="switch" aria-checked="{{kvA}}" aria-label="Kort varsel"></button></div></div>
+    </sc-if>
+
+    <sc-if value="{{st4n}}" hint-placeholder-val="{{ false }}">
+      <div class="wz-sec"><div class="wz-map" aria-label="{{mapL}}" role="img"><span class="lake"></span><span class="rd" style="left: 0; right: 0; top: 64px; height: 6px; transform: rotate(-6deg)"></span><span class="rd" style="top: 0; bottom: 0; left: 230px; width: 6px; transform: rotate(10deg)"></span><span class="z"></span><span class="nm">{{area}}</span></div>
+        <div class="xrow" style="padding: 12px 0 0; box-shadow: none"><span class="tx"><b style="font: 600 15px/1.2 var(--fb)">{{areaT}}</b><small class="xsm" style="display: block; margin-top: 2px">Naboer ser bare et omtrentlig område.</small></span><button class="xbtn sm soft" onClick="{{openArea}}">Endre</button></div></div>
+      <div class="wz-sec"><span class="xlab">Praktisk på stedet<small>Valgfritt</small></span><div class="wz-chips"><sc-for list="{{pracs}}" as="o" hint-placeholder-count="6"><button class="{{o.cls}}" onClick="{{o.pick}}" aria-pressed="{{o.sel}}"><sc-if value="{{o.on}}" hint-placeholder-val="{{ false }}"><i class="i i-check" style="width: 14px; height: 14px"></i></sc-if><span>{{o.t}}</span></button></sc-for></div></div>
+      <div class="wz-sec"><label class="xlab" for="lu-v">Viktig å vite<small>Valgfritt</small></label><textarea aria-label="Viktig å vite" id="lu-v" class="xin" rows="2" onChange="{{onNote}}" placeholder="F.eks. «Ring på hos Haugen. Hunden er snill.»">{{note}}</textarea></div>
+    </sc-if>
+
+    <sc-if value="{{st4o}}" hint-placeholder-val="{{ false }}">
+      <div class="wz-sec"><span class="xlab">Områder<small>{{oaCnt}}</small></span><div class="wz-chips"><sc-for list="{{oareas}}" as="o" hint-placeholder-count="8"><button class="{{o.cls}}" onClick="{{o.pick}}" aria-pressed="{{o.sel}}"><sc-if value="{{o.on}}" hint-placeholder-val="{{ false }}"><i class="i i-check" style="width: 14px; height: 14px"></i></sc-if><span>{{o.t}}</span></button></sc-for></div>
+        <sc-if value="{{eOa}}" hint-placeholder-val="{{ false }}"><p class="xerr"><i class="i i-alert"></i><span>Velg et område.</span></p></sc-if></div>
+      <div class="wz-sec"><span class="xlab">Hvor langt kan du reise?</span><div class="wz-seg"><sc-for list="{{radii}}" as="o" hint-placeholder-count="4"><button class="{{o.cls}}" onClick="{{o.pick}}">{{o.t}}</button></sc-for></div></div>
+    </sc-if>
+
+    <sc-if value="{{st5}}" hint-placeholder-val="{{ false }}">
+      <div class="wz-sec"><div class="wz-seg" role="radiogroup" aria-label="Pristype"><sc-for list="{{ptypes}}" as="o" hint-placeholder-count="3"><button class="{{o.cls}}" onClick="{{o.pick}}" role="radio" aria-checked="{{o.sel}}">{{o.t}}</button></sc-for></div></div>
+      <sc-if value="{{amtOn}}" hint-placeholder-val="{{ true }}"><div class="wz-sec"><label class="xlab" for="lu-a">{{amtL}}</label><div class="wz-amt"><input id="lu-a" class="{{aCls}}" inputmode="numeric" value="{{amtS}}" onChange="{{onAmt}}" placeholder="0" aria-label="{{amtL}}"><span>{{amtU}}</span></div>
+        <input class="wz-rng" type="range" min="{{rMin}}" max="{{rMax}}" step="{{rStep}}" value="{{rVal}}" onChange="{{onRange}}" aria-label="Juster beløpet">
+        <sc-if value="{{eA}}" hint-placeholder-val="{{ false }}"><p class="xerr"><i class="i i-alert"></i><span>{{eA}}</span></p></sc-if>
+        <div class="wz-hint"><span class="d" style="{{hD}}"></span><span><b>{{hT}}</b><small>{{hS}}</small></span></div></div></sc-if>
+      <sc-if value="{{amtOff}}" hint-placeholder-val="{{ false }}"><div class="wz-sec"><div class="xnote"><i class="i i-info"></i><span>{{offT}}</span></div></div></sc-if>
+      <sc-if value="{{isNeed}}" hint-placeholder-val="{{ true }}"><div class="wz-sec"><div class="lu-tg"><span class="tx"><b>Hjelperen må kjøpe materialer</b><small>Dere gjør opp for utlegg direkte</small></span><button class="{{matC}}" onClick="{{tMat}}" role="switch" aria-checked="{{matA}}" aria-label="Hjelperen må kjøpe materialer"></button></div></div></sc-if>
+      <p class="lu-tip" style="margin-top: 20px"><i class="i i-info"></i><span>Pris og betaling avtales direkte mellom dere. MinNabo håndterer ikke betaling.</span></p>
+    </sc-if>
+
+    <sc-if value="{{st6}}" hint-placeholder-val="{{ false }}">
+      <div class="wz-sec"><div class="{{rdyC}}"><span class="ic"><i class="{{rdyI}}"></i></span><span><b>{{rdyT}}</b><small>{{rdyS}}</small></span></div></div>
+      <div class="wz-sec"><span class="xlab">Slik ser naboene det</span><div class="wz-prev"><span class="ph" style="{{pvBg}}"><sc-if value="{{pvNo}}" hint-placeholder-val="{{ false }}"><i class="{{catI}}"></i></sc-if></span><span class="tx"><b>{{pvT}}</b><small>{{pvM}}</small><span class="pr">{{pvP}}</span></span></div>
+        <button class="xbtn ghost sm block" style="margin-top: 10px" onClick="{{openPrev}}">Forhåndsvis hele siden</button></div>
+      <div class="wz-sec"><sc-for list="{{sum}}" as="r" hint-placeholder-count="6"><div class="wz-row"><span class="tx"><small>{{r.l}}</small><b class="{{r.c}}">{{r.v}}</b></span><button onClick="{{r.go}}" aria-label="{{r.al}}">{{r.b}}</button></div></sc-for></div>
+    </sc-if>
+  </div>
+  <div class="wz-f"><sc-if value="{{canBack}}" hint-placeholder-val="{{ false }}"><button class="xbtn ghost bk" onClick="{{back}}" aria-label="Tilbake"><i class="i i-left"></i></button></sc-if><button class="xbtn" onClick="{{next}}">{{nextL}}</button></div>
+</div>
+
+<sc-if value="{{sPh}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="Bilde"><div class="gr"></div><div class="hd"><h2>{{phH}}</h2><button class="xib flat" onClick="{{close}}" aria-label="Lukk"><i class="i i-x"></i></button></div>
+    <div class="lu-pv" style="{{phBg}}" onClick="{{tBlur}}"><sc-if value="{{phBl}}" hint-placeholder-val="{{ false }}"><span class="bl"></span></sc-if><sc-if value="{{blurMode}}" hint-placeholder-val="{{ false }}"><span class="hint">Trykk der du vil skjule noe</span></sc-if></div>
+    <sc-if value="{{noBlurMode}}" hint-placeholder-val="{{ true }}">
+      <button class="xopt" onClick="{{mkCover}}" disabled="{{isCover}}"><span class="ic"><i class="i i-star"></i></span><span><b>{{coverT}}</b></span></button>
+      <button class="xopt" onClick="{{startBlur}}"><span class="ic"><i class="i i-eye"></i></span><span><b>{{blurT}}</b><small>Husnummer, bilskilt eller ansikter</small></span></button>
+      <button class="xopt dng" onClick="{{rmPh}}"><span class="ic" style="background: var(--danger-t); color: var(--danger)"><i class="i i-trash"></i></span><span><b style="color: var(--danger)">Fjern bilde</b></span></button></sc-if>
+    <sc-if value="{{blurMode}}" hint-placeholder-val="{{ false }}"><button class="xbtn block" style="margin-top: 14px" onClick="{{doneBlur}}">Ferdig</button></sc-if></div></sc-if>
+
+<sc-if value="{{sArea}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="Velg område"><div class="gr"></div><div class="hd"><h2>Velg område</h2><button class="xib flat" onClick="{{close}}" aria-label="Lukk"><i class="i i-x"></i></button></div>
+    <button class="xopt" onClick="{{locate}}"><span class="ic"><i class="i i-locate"></i></span><span><b>Bruk der jeg er nå</b><small>Fant deg: Nordre Ål</small></span></button>
+    <div><sc-for list="{{areaL}}" as="a" hint-placeholder-count="6"><button class="{{a.cls}}" onClick="{{a.pick}}" role="radio" aria-checked="{{a.sel}}"><span><b>{{a.t}}</b></span><span class="rd"></span></button></sc-for></div></div></sc-if>
+
+<sc-if value="{{sClose}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="{{clH}}"><div class="gr"></div><div class="hd"><h2>{{clH}}</h2></div><p class="xsm" style="margin: 0 0 16px; font-size: 15px">{{clS}}</p>
+    <sc-if value="{{showSave}}" hint-placeholder-val="{{ true }}"><a class="xbtn block" href="Ny-Hjem.dc.html" onClick="{{saveDraft}}">Lagre utkast</a></sc-if>
+    <a class="xbtn danger block" href="{{exitHref}}" style="margin-top: 8px">{{discardL}}</a>
+    <button class="xbtn ghost block" onClick="{{close}}" style="margin-top: 8px">Fortsett</button></div></sc-if>
+
+<sc-if value="{{sPrev}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet full" role="dialog" aria-modal="true" aria-label="Forhåndsvisning"><div class="sh"><div class="gr"></div><div class="hd"><h2>Forhåndsvisning</h2><button class="xib flat" onClick="{{close}}" aria-label="Lukk"><i class="i i-x"></i></button></div></div>
+    <div class="sb"><div class="lu-dp"><div class="g" style="{{pvBg}}"><sc-if value="{{pvNo}}" hint-placeholder-val="{{ false }}"><i class="{{catI}}"></i></sc-if></div><h3>{{pvT}}</h3><div class="m">{{pvM}}</div><p>{{pvD}}</p><div class="tags"><sc-for list="{{pvTags}}" as="t" hint-placeholder-count="2"><span class="xpill sand">{{t}}</span></sc-for></div><div class="pr"><span>{{pvPL}}</span><b>{{pvP}}</b></div></div></div>
+    <div class="sf"><button class="xbtn block" onClick="{{close}}">Ser bra ut</button></div></div></sc-if>
+
+<sc-if value="{{busy}}" hint-placeholder-val="{{ false }}"><div class="lu-busy" role="status"><i class="sp"></i><span>{{busyT}}</span></div></sc-if>
+<sc-if value="{{toast}}" hint-placeholder-val="{{ false }}"><div class="xtoast" role="status" style="bottom: 110px"><i class="i i-check"></i><span>{{toastT}}</span></div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 390, "height": 844}}'>
+const CATS = [
+  ['sno', 'Snømåking', 'snomaking', ['Måke oppkjørselen', 'Måke taket', 'Strø trappa'], 'Hva skal måkes?', ['Oppkjørsel', 'Trapp og inngang', 'Taket', 'Parkeringsplass'], ['Måking av innkjørsler', 'Måker tak og trapp', 'Strøing']],
+  ['ved', 'Ved og fyring', 'ved', ['Bære inn ved', 'Stable ved i boden', 'Kløyve og stable ved'], 'Hvor mye ved?', ['Én bilfull', 'Én hengerlast', 'Flere turer'], ['Bærer inn og stabler ved', 'Kløyving av ved']],
+  ['flytt', 'Flytting og bæring', 'flytting', ['Bære sofa til 3. etasje', 'Bære kjøleskap', 'Hjelp med flyttelasset'], 'Etasjer å bære', ['Ingen', '1–2', '3 eller flere', 'Det er heis'], ['Hjelp med bæring', 'Flyttelass', 'Har bil med henger']],
+  ['mont', 'Montering', 'montering', ['Montere garderobeskap', 'Henge opp TV', 'Henge opp hyller'], 'Hva skal monteres?', ['IKEA-møbel', 'TV på vegg', 'Hyller', 'Annet'], ['Montering av IKEA-møbler', 'Henger opp hyller og TV']],
+  ['vask', 'Rengjøring', 'rengjoring', ['Flyttevask av leilighet', 'Storrengjøring', 'Vaske hytta etter jul'], 'Type vask', ['Vanlig vask', 'Storrengjøring', 'Flyttevask'], ['Ukentlig vask', 'Flyttevask', 'Har vaskemidler']],
+  ['hand', 'Handling og ærender', 'handling', ['Handle dagligvarer', 'Hente medisiner', 'Hente en pakke'], 'Hva trengs?', ['Dagligvarer', 'Medisiner', 'Post og pakker'], ['Handler for deg', 'Henter pakker og medisiner']],
+  ['data', 'Datahjelp', 'data', ['Sette opp ny mobil', 'Sette opp ny ruter', 'Flytte bilder til ny PC'], 'Hva gjelder det?', ['Mobil', 'PC', 'Nettbrett', 'Wifi/ruter'], ['Hjelp med PC og mobil', 'Oppsett av ruter og TV']],
+  ['dyr', 'Dyrepass', 'dyrepass', ['Lufte hunden', 'Passe katten i nyttårshelga', 'Mate kaninen'], 'Hvilket dyr?', ['Hund', 'Katt', 'Annet'], ['Hundelufting og kattepass', 'Dyrepass i helgene']],
+  ['hage', 'Hage', 'hage', ['Klippe hekken', 'Rake løv', 'Bed og luking'], 'Hva skal gjøres?', ['Hekk', 'Plen', 'Bed', 'Trær og busker'], ['Hagearbeid', 'Klipper hekk og plen']],
+  ['mal', 'Maling og vedlikehold', 'maling', ['Male stua', 'Male vinduskarmer', 'Male en vegg'], 'Hva skal males?', ['Vegg inne', 'Vinduer', 'Ute'], ['Maling inne', 'Småreparasjoner']],
+  ['snek', 'Snekring og småreparasjoner', 'snekring', ['Bytte gulvlister', 'Justere skapdører', 'Reparere rekkverk'], 'Har du materialene?', ['Ja', 'Nei', 'Delvis'], ['Snekring', 'Har eget verktøy']],
+  ['bil', 'Bilpleie', 'bilpleie', ['Vaske og vokse bilen', 'Bytte til vinterdekk', 'Vaske bilen inni'], 'Bilstørrelse', ['Liten', 'Personbil', 'Stor'], ['Bilvask', 'Dekkskift']],
+  ['syk', 'Sykkelreparasjon', 'sykkel', ['Service på sykkelen', 'Justere bremsene', 'Bytte til piggdekk'], 'Type sykkel', ['Vanlig', 'Elsykkel', 'Barnesykkel'], ['Sykkelservice']],
+  ['trans', 'Transport og levering', 'transport', ['Hente en kommode', 'Frakte ski til hytta', 'Hente noe'], 'Trengs bil eller henger?', ['Personbil', 'Bil med henger', 'Varebil'], ['Har bil med henger', 'Levering i nærområdet']],
+  ['bort', 'Bortkjøring og rydding', 'bortkjoring', ['Kjøre sofa til gjenvinning', 'Kaste juletreet', 'Rydde boden'], 'Hva skal bort?', ['Møbler', 'Hvitevarer', 'Byggavfall', 'Hageavfall'], ['Kjører til gjenvinning']],
+  ['barn', 'Barnevakt', 'barnevakt', ['Barnevakt en kveld', 'Hente i barnehagen', 'Barnevakt nyttårsaften'], 'Antall barn', ['1', '2', '3 eller flere'], ['Barnevakt kveld og helg']],
+  ['lekse', 'Leksehjelp', 'leksehjelp', ['Mattehjelp for 9. klasse', 'Leselyst for 3. klasse', 'Hjelp før tentamen'], 'Hvilket trinn?', ['Barneskole', 'Ungdomsskole', 'Videregående'], ['Matte', 'Norsk og engelsk']],
+  ['mat', 'Matlaging og baking', 'matlaging', ['Middag til åtte', 'Bake til selskap', 'Lage mat til nyttår'], 'Antall gjester', ['Under 10', '10–20', 'Over 20'], ['Selskapsmat', 'Baker kaker']],
+  ['selsk', 'Selskap og følge', 'selskap', ['Besøksvenn for mamma', 'Følge til legetime', 'Gåtur en gang i uka'], 'Hva passer best?', ['Prat og kaffe', 'Følge', 'Gåtur'], ['Besøksvenn', 'Følge til avtaler']],
+  ['husv', 'Hus- og plantevakt', 'husvakt', ['Se til huset i romjula', 'Vanne planter', 'Tømme postkassen'], 'Hvor lenge?', ['Noen dager', 'En uke', 'Lengre'], ['Hus- og plantevakt']],
+  ['vind', 'Vinduspuss', 'vinduspuss', ['Pusse vinduer før jul', 'Vaske alle vinduer', 'Vaske vinduer innvendig'], 'Hvilke sider?', ['Innvendig', 'Utvendig', 'Begge'], ['Vinduspuss']],
+  ['arr', 'Arrangementshjelp', 'arrangement', ['Rigge til fest', 'Hjelp til servering', 'Rydde etter nyttårsfest'], 'Hva slags arrangement?', ['Bursdag', 'Nyttårsfest', 'Annet'], ['Servering', 'Rigging og rydding']],
+  ['annet', 'Litt av hvert', 'annet', ['Hjelp i hjemmet', 'Bære og rydde', 'Noe annet'], 'Inne eller ute?', ['Inne', 'Ute', 'Begge'], ['Litt av hvert']]
+];
+const TOP = ['sno', 'ved', 'flytt', 'mont', 'vask', 'hand', 'data', 'dyr'];
+const AREAS = ['Nordre Ål', 'Søre Ål', 'Sentrum', 'Stampesletta', 'Hovemoen', 'Fåberg', 'Saksumdal', 'Hafjell', 'Mesnali', 'Jørstadmoen'];
+const PH = ['/_blob/25ab8d33ff2e9a48ce9ace041e8352b3', '/_blob/1cbea8033eef4d2661021d17750b65a2', '/_blob/a70df08a22476b6e75b49f254c47624d', '/_blob/839e791f7c564e38866c3c12c91df08c'];
+const WD = ['Man', 'Tir', 'Ons', 'Tor', 'Fre', 'Lør', 'Søn'];
+const DAYS = [['Fre', 25], ['Lør', 26], ['Søn', 27], ['Man', 28], ['Tir', 29], ['Ons', 30], ['Tor', 31], ['Fre', 1], ['Lør', 2], ['Søn', 3]];
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { mode: 'need', edit: false, step: 1, ret: false, cat: '', q: '', all: false, sug: [], title: '', desc: '', qa: '', photos: [], cover: 0, blurred: [], when: '', day: -1, tod: [], dur: 2, rep: false, freq: 'Hver uke', wd: [], ot: [], kv: false, area: 'Nordre Ål', prac: [], note: '', oa: [], rad: '3 km', ptype: '', amt: '', mat: false, tried: {}, sheet: null, phI: -1, blurMode: false, busy: false, toast: '' };
+    const INIT = { step: 6, mode: 'offer', cat: 'sno', sug: ['Måking av innkjørsler', 'Måker tak og trapp'], title: 'Snømåking med snøfres', desc: 'Jeg har snøfres og kan komme tidlig om morgenen før jobb.', prac: ['Har med eget utstyr'], photos: ['/_blob/25ab8d33ff2e9a48ce9ace041e8352b3'], wd: ['Man','Tir','Ons','Tor','Fre'], ot: ['Før kl. 8'], kv: true, oa: ['Nordre Ål', 'Søre Ål'], rad: '3 km', ptype: 'from', amt: '300' }; Object.assign(this.state, INIT);
+  }
+  componentWillUnmount() { clearTimeout(this._t); clearTimeout(this._b); }
+  show(t) { clearTimeout(this._t); this.setState({ toast: t }); this._t = setTimeout(() => this.setState({ toast: '' }), 2600); }
+  top() { const b = document.getElementById('wzb'); if (b) b.scrollTop = 0; }
+  renderVals() {
+    const S = this.state, need = S.mode === 'need';
+    const C = CATS.find((c) => c[0] === S.cat);
+    const tog = (arr, v) => arr.indexOf(v) >= 0 ? arr.filter((x) => x !== v) : arr.concat([v]);
+    const amtN = parseInt(String(S.amt).replace(/\D/g, ''), 10) || 0;
+    const hourly = need ? S.ptype === 'hour' : S.ptype === 'hour';
+    const amtOn = need ? (S.ptype === 'budget' || S.ptype === 'hour') : (S.ptype && S.ptype !== 'agree');
+    // validation per step
+    const err = {
+      1: !S.cat ? 'Velg en kategori.' : (!need && !S.sug.length ? 'Velg minst én tjeneste du tilbyr.' : ''),
+      2: S.title.trim().length < 5 ? 'title' : S.desc.trim().length < 10 ? 'desc' : '',
+      3: need ? (!S.when ? 'when' : ((S.when === 'by' || S.when === 'fixed') && S.day < 0) ? 'day' : '') : (!S.wd.length ? 'wd' : ''),
+      4: need ? (!S.area ? 'area' : '') : (!S.oa.length ? 'oa' : ''),
+      5: !S.ptype ? 'ptype' : (amtOn && !amtN) ? 'amt' : ''
+    };
+    const tr = (n) => !!S.tried[n];
+    const go = (n, ret) => { this.setState({ step: n, ret: !!ret }); this.top(); };
+    const firstBad = () => { for (let i = 1; i <= 5; i++) if (err[i]) return i; return 0; };
+    const NAMES = need ? ['Kategori', 'Beskriv', 'Når', 'Hvor', 'Pris', 'Se over'] : ['Kategori', 'Om hjelpen', 'Når', 'Område', 'Pris', 'Se over'];
+    const H1 = need ? ['Hva trenger du hjelp med?', 'Beskriv oppdraget', 'Når passer det?', 'Hvor er det?', 'Hva er budsjettet?', S.edit ? 'Rediger oppdrag' : 'Se over før du legger ut'] : ['Hva kan du hjelpe med?', 'Fortell om hjelpen', 'Når kan du?', 'Hvor kan du hjelpe?', 'Hva tar du?', S.edit ? 'Rediger tilbudet' : 'Se over før du legger ut'];
+    const SUB = need ? ['Velg det som passer best.', 'Jo tydeligere, jo bedre tilbud.', 'Naboene ser når du trenger hjelp.', 'Adressen deler du selv i chatten senere.', 'Du kan også be om tilbud.', 'Trykk «Endre» for å rette noe.'] : ['Velg det du kan.', 'Fortell kort hva du gjør og hva du har med.', 'Naboene ser når du er ledig.', 'Du vises for naboer i disse områdene.', 'Du kan også avtale pris i chatten.', 'Trykk «Endre» for å rette noe.'];
+    const next = () => {
+      const s = S.step;
+      if (s <= 5) {
+        if (err[s]) { this.setState({ tried: Object.assign({}, S.tried, { [s]: true }) }); setTimeout(() => { const f = s === 2 ? document.getElementById(err[2] === 'title' ? 'lu-t' : 'lu-d') : document.querySelector('.wz-b .xerr'); if (f) { f.scrollIntoView({ block: 'center', behavior: 'smooth' }); if (f.focus) f.focus(); } }, 60); return; }
+        go(S.ret ? 6 : s + 1); return;
+      }
+      const b = firstBad(); if (b) { this.setState({ tried: Object.assign({}, S.tried, { [b]: true }) }); go(b, true); return; }
+      this.setState({ busy: true }); clearTimeout(this._b);
+      this._b = setTimeout(() => { if (S.edit) { this.setState({ busy: false }); this.show('Endringene er lagret'); } else window.location.href = need ? 'Ny-Publisert.dc.html' : 'Ny-Publisert-Tilbyr.dc.html'; }, 1100);
+    };
+    const priceTxt = () => {
+      if (!S.ptype) return '';
+      if (need) return S.ptype === 'offers' ? 'Ønsker tilbud' : S.ptype === 'hour' ? (amtN ? amtN + ' kr/t' : '') : (amtN ? 'ca. ' + amtN.toLocaleString('nb-NO') + ' kr' : '');
+      return S.ptype === 'agree' ? 'Etter avtale' : !amtN ? '' : S.ptype === 'hour' ? amtN + ' kr/t' : S.ptype === 'from' ? 'Fra ' + amtN + ' kr' : amtN + ' kr';
+    };
+    const whenTxt = () => {
+      if (!need) { if (!S.wd.length) return ''; const w = S.wd.length === 7 ? 'Alle dager' : S.wd.length === 5 && S.wd.indexOf('Lør') < 0 && S.wd.indexOf('Søn') < 0 ? 'Hverdager' : S.wd.length === 2 && S.wd.indexOf('Lør') >= 0 && S.wd.indexOf('Søn') >= 0 ? 'Helg' : WD.filter((d) => S.wd.indexOf(d) >= 0).join(', '); return w + (S.ot.length ? ' · ' + S.ot.join(', ').toLowerCase() : '') + (S.kv ? ' · kort varsel' : ''); }
+      if (!S.when) return '';
+      const d = S.day >= 0 ? DAYS[S.day][0].toLowerCase() + ' ' + DAYS[S.day][1] + '. ' + (S.day >= 7 ? 'jan' : 'des') : '';
+      const w = S.when === 'urgent' ? 'Haster · innen 24 t' : S.when === 'flex' ? 'Når det passer' : S.when === 'by' ? (d ? 'Innen ' + d : '') : (d ? d.charAt(0).toUpperCase() + d.slice(1) : '');
+      if (!w) return '';
+      return w + (S.tod.length ? ' · ' + S.tod.join(', ').toLowerCase() : '') + ' · ca. ' + S.dur + ' t' + (S.rep ? ' · ' + S.freq.toLowerCase() : '');
+    };
+    const catList = (list) => list.map((c) => ({ n: c[1], ic: 'i i-' + c[2], cls: (list.length > 8 || S.q ? '' : 'wz-c') + (S.cat === c[0] ? ' on' : ''), on: S.cat === c[0], sel: S.cat === c[0] ? 'true' : 'false', pick: () => { this.setState({ cat: c[0], sug: [], qa: '', q: '' }); setTimeout(() => { const e = document.getElementById('lu-sug'); if (e) e.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, 60); } }));
+    const qres = S.q.trim() ? CATS.filter((c) => c[1].toLowerCase().indexOf(S.q.trim().toLowerCase()) >= 0 || c[3].some((t) => t.toLowerCase().indexOf(S.q.trim().toLowerCase()) >= 0)) : [];
+    const cnt = (t, n) => t.length + ' / ' + n;
+    const ph = S.photos;
+    const hint = () => {
+      const lo = hourly ? 250 : 400, hi = hourly ? 450 : 700;
+      if (!amtN) return ['background: #C3C6CF', 'Vanlig i ' + (need ? S.area || 'området' : 'området') + ': ' + lo + '–' + hi + (hourly ? ' kr/t' : ' kr'), 'Basert på lignende ' + (need ? 'oppdrag' : 'tilbud') + ' i år'];
+      if (amtN < lo) return ['background: var(--warn)', 'Litt lavt', 'Vanlig i området: ' + lo + '–' + hi + (hourly ? ' kr/t' : ' kr') + '. Du kan få færre svar.'];
+      if (amtN > hi) return ['background: var(--blue)', 'Litt høyt', 'Vanlig i området: ' + lo + '–' + hi + (hourly ? ' kr/t' : ' kr') + '.'];
+      return ['background: var(--ok)', 'Innenfor det vanlige', 'Vanlig i området: ' + lo + '–' + hi + (hourly ? ' kr/t' : ' kr') + '.'];
+    };
+    const H = hint();
+    const rMax = hourly ? 1000 : 3000, rStep = rMax > 2000 ? 50 : 25;
+    const sumRows = need ? [
+      ['Kategori', C ? C[1] : '', 1], ['Tittel og beskrivelse', S.title.trim().length >= 5 && S.desc.trim().length >= 10 ? S.title : '', 2], ['Når', whenTxt(), 3], ['Hvor', S.area ? S.area + (S.prac.length ? ' · ' + S.prac.join(', ').toLowerCase() : '') : '', 4], ['Pris', priceTxt() + (S.mat && priceTxt() ? ' · + materialer' : ''), 5], ['Bilder', ph.length ? ph.length + (ph.length === 1 ? ' bilde' : ' bilder') : 'Ingen bilder (valgfritt)', 2]
+    ] : [
+      ['Kategori', C ? C[1] + (S.sug.length ? ' · ' + S.sug.join(', ').toLowerCase() : '') : '', 1], ['Om hjelpen', S.title.trim().length >= 5 && S.desc.trim().length >= 10 ? S.title : '', 2], ['Når', whenTxt(), 3], ['Område', S.oa.length ? S.oa.join(', ') + ' · ' + S.rad : '', 4], ['Pris', priceTxt(), 5], ['Bilder', ph.length ? ph.length + (ph.length === 1 ? ' bilde' : ' bilder') : 'Ingen bilder (valgfritt)', 2]
+    ];
+    const bad = sumRows.filter((r) => !r[1]).length;
+    const pv = ph.length ? ph[S.cover] || ph[0] : '';
+    const PRAC = ['Parkering ved huset', 'Trapper uten heis', 'Utstyr finnes', 'Strøm tilgjengelig', 'Nøkkel kan hentes', 'Dyr i huset', 'Jeg er hjemme'];
+    const EXP = ['Har med eget utstyr', 'Kan komme på kort varsel', 'Har gjort dette i flere år', 'Har bil'];
+    const isPhOpen = S.sheet === 'ph' && S.phI >= 0 && S.phI < ph.length;
+    return {
+      hdT: S.edit ? (need ? 'Rediger oppdrag' : 'Rediger tilbudet') : need ? 'Trenger hjelp' : 'Tilbyr hjelp', stepTxt: S.edit ? 'Endringer lagres når du trykker Lagre' : 'Steg ' + S.step + ' av 6 · ' + NAMES[S.step - 1],
+      showSave: !S.edit, noSave: S.edit, saveDraft: () => { this.setState({ sheet: null }); this.show('Utkastet er lagret'); },
+      segs: [1, 2, 3, 4, 5, 6].map((n) => n <= S.step ? 'on' : ''),
+      h1: H1[S.step - 1], sub: SUB[S.step - 1],
+      st1: S.step === 1, st2: S.step === 2, st3n: S.step === 3 && need, st3o: S.step === 3 && !need, st4n: S.step === 4 && need, st4o: S.step === 4 && !need, st5: S.step === 5, st6: S.step === 6,
+      q: S.q, onQ: (e) => this.setState({ q: e.target.value }), hasQ: !!S.q.trim(), noQs: !S.q.trim(), qres: catList(qres), noQ: !!S.q.trim() && !qres.length, pickAnnet: () => this.setState({ cat: 'annet', q: '' }),
+      top: catList(TOP.map((k) => CATS.find((c) => c[0] === k))), rest: catList(CATS.filter((c) => TOP.indexOf(c[0]) < 0)), allOpen: S.all, tAll: () => this.setState({ all: !S.all }), allL: S.all ? 'Vis færre' : 'Alle ' + CATS.length + ' kategorier', allI: S.all ? 'i i-up' : 'i i-down',
+      hasCat: !!C, sugL: need ? 'Forslag til tittel' : 'Velg det du kan', sugS: need ? 'Valgfritt' : 'Minst én',
+      sugs: C ? (need ? C[3] : C[6]).map((t) => ({ t, cls: 'xchip' + ((need ? S.title === t : S.sug.indexOf(t) >= 0) ? ' on' : ''), sel: (need ? S.title === t : S.sug.indexOf(t) >= 0) ? 'true' : 'false', pick: () => need ? this.setState({ title: S.title === t ? '' : t }) : this.setState({ sug: tog(S.sug, t) }) })) : [],
+      e1: tr(1) ? err[1] : '',
+      title: S.title, onTitle: (e) => this.setState({ title: e.target.value }), tCnt: cnt(S.title, 60), tPh: need ? 'F.eks. ' + (C ? C[3][0] : 'Måke oppkjørselen') : 'F.eks. ' + (C ? C[6][0] : 'Snømåking med snøfres'),
+      tCls: 'xin' + (tr(2) && S.title.trim().length < 5 ? ' bad' : ''), eT: tr(2) && S.title.trim().length < 5 ? 'Tittelen trenger minst 5 tegn.' : '',
+      desc: S.desc, onDesc: (e) => this.setState({ desc: e.target.value }), dCnt: cnt(S.desc, 500), dPh: need ? 'F.eks. «Oppkjørselen er ca. 30 meter. Snøfreser finnes i garasjen.»' : 'F.eks. «Jeg har snøfres og kan komme tidlig om morgenen.»',
+      dCls: 'xin' + (tr(2) && S.desc.trim().length < 10 ? ' bad' : ''), eD: tr(2) && S.desc.trim().length < 10 ? 'Skriv minst 10 tegn. Du har ' + S.desc.trim().length + '.' : '',
+      qL: need ? (C ? C[4] : 'Detaljer') : 'Erfaring og utstyr',
+      qOpts: need ? (C ? C[5] : []).map((t) => ({ t, cls: 'xchip' + (S.qa === t ? ' on' : ''), sel: S.qa === t ? 'true' : 'false', pick: () => this.setState({ qa: S.qa === t ? '' : t }) })) : EXP.map((t) => ({ t, cls: 'xchip' + (S.prac.indexOf(t) >= 0 ? ' on' : ''), sel: S.prac.indexOf(t) >= 0 ? 'true' : 'false', pick: () => this.setState({ prac: tog(S.prac, t) }) })),
+      phCnt: ph.length + ' av 6 · valgfritt', canAdd: ph.length < 6, addPh: () => { const nx = PH.find((x) => ph.indexOf(x) < 0) || PH[ph.length % PH.length]; this.setState({ photos: ph.concat([nx]) }); this.show('Bilde lagt til'); },
+      phs: ph.map((u, i) => ({ bg: 'background-image: url(' + u + ')', cover: i === S.cover, blur: S.blurred.indexOf(u) >= 0, al: 'Bilde ' + (i + 1) + (i === S.cover ? ', forside' : '') + '. Endre', open: () => this.setState({ sheet: 'ph', phI: i, blurMode: false }) })),
+      whens: [['urgent', 'Haster', 'Innen 24 timer', 'i i-zap'], ['by', 'Innen en dato', 'Når som helst før', 'i i-cal'], ['fixed', 'Fast dato', 'En bestemt dag', 'i i-clock'], ['flex', 'Når det passer', 'Dere avtaler', 'i i-repeat']].map((w) => ({ t: w[1], d: w[2], ic: w[3], cls: 'lu-opt' + (S.when === w[0] ? ' on' : ''), sel: S.when === w[0] ? 'true' : 'false', pick: () => this.setState({ when: w[0] }) })),
+      needDay: S.when === 'by' || S.when === 'fixed', dayL: S.when === 'by' ? 'Senest' : 'Hvilken dag?', eDay: tr(3) && (S.when === 'by' || S.when === 'fixed') && S.day < 0,
+      days: DAYS.map((d, i) => ({ w: i === 0 ? 'I dag' : i === 1 ? 'I morg.' : d[0], n: String(d[1]), cls: S.day === i ? 'on' : '', sel: S.day === i ? 'true' : 'false', al: d[0] + ' ' + d[1] + '.', pick: () => this.setState({ day: i }) })),
+      tods: ['Formiddag', 'Ettermiddag', 'Kveld'].map((t) => ({ t, cls: 'xchip' + (S.tod.indexOf(t) >= 0 ? ' on' : ''), sel: S.tod.indexOf(t) >= 0 ? 'true' : 'false', pick: () => this.setState({ tod: tog(S.tod, t) }) })),
+      durT: 'ca. ' + S.dur + ' t', durMin: S.dur <= 1, durMax: S.dur >= 12, durDn: () => this.setState({ dur: Math.max(1, S.dur - 1) }), durUp: () => this.setState({ dur: Math.min(12, S.dur + 1) }),
+      rep: S.rep, repC: 'xtgl' + (S.rep ? ' on' : ''), repA: S.rep ? 'true' : 'false', tRep: () => this.setState({ rep: !S.rep }),
+      freqs: ['Hver uke', 'Annenhver uke', 'Hver måned', 'Etter hvert snøfall'].map((t) => ({ t, cls: 'xchip' + (S.freq === t ? ' on' : ''), sel: S.freq === t ? 'true' : 'false', pick: () => this.setState({ freq: t }) })),
+      dq: [['Hverdager', WD.slice(0, 5)], ['Helg', ['Lør', 'Søn']], ['Alle dager', WD]].map((o) => ({ t: o[0], cls: S.wd.length === o[1].length && o[1].every((d) => S.wd.indexOf(d) >= 0) ? 'on' : '', pick: () => this.setState({ wd: o[1].slice() }) })),
+      wd: WD.map((d) => ({ t: d, cls: 'xchip' + (S.wd.indexOf(d) >= 0 ? ' on' : ''), sel: S.wd.indexOf(d) >= 0 ? 'true' : 'false', pick: () => this.setState({ wd: tog(S.wd, d) }) })), eWd: tr(3) && !S.wd.length,
+      otimes: ['Før kl. 8', 'Dagtid', 'Etter kl. 16'].map((t) => ({ t, cls: 'xchip' + (S.ot.indexOf(t) >= 0 ? ' on' : ''), sel: S.ot.indexOf(t) >= 0 ? 'true' : 'false', pick: () => this.setState({ ot: tog(S.ot, t) }) })),
+      kvC: 'xtgl' + (S.kv ? ' on' : ''), kvA: S.kv ? 'true' : 'false', tKv: () => this.setState({ kv: !S.kv }),
+      area: S.area || 'Velg område', areaT: S.area ? 'Område: ' + S.area : 'Ingen område valgt', mapL: 'Kart med omtrentlig område: ' + (S.area || 'ikke valgt'), openArea: () => this.setState({ sheet: 'area' }),
+      pracs: PRAC.map((t) => ({ t, on: S.prac.indexOf(t) >= 0, cls: 'xchip' + (S.prac.indexOf(t) >= 0 ? ' on' : ''), sel: S.prac.indexOf(t) >= 0 ? 'true' : 'false', pick: () => this.setState({ prac: tog(S.prac, t) }) })),
+      note: S.note, onNote: (e) => this.setState({ note: e.target.value }),
+      oaCnt: S.oa.length ? S.oa.length + ' valgt' : 'Minst ett', eOa: tr(4) && !S.oa.length,
+      oareas: AREAS.map((t) => ({ t, on: S.oa.indexOf(t) >= 0, cls: 'xchip' + (S.oa.indexOf(t) >= 0 ? ' on' : ''), sel: S.oa.indexOf(t) >= 0 ? 'true' : 'false', pick: () => this.setState({ oa: tog(S.oa, t) }) })),
+      radii: ['1 km', '3 km', '5 km', '10 km'].map((t) => ({ t, cls: S.rad === t ? 'on' : '', pick: () => this.setState({ rad: t }) })),
+      ptypes: (need ? [['offers', 'Ønsker tilbud'], ['budget', 'Budsjett'], ['hour', 'Timepris']] : [['fixed', 'Fast'], ['hour', 'Per time'], ['from', 'Fra-pris'], ['agree', 'Avtale']]).map((o) => ({ t: o[1], cls: S.ptype === o[0] ? 'on' : '', sel: S.ptype === o[0] ? 'true' : 'false', pick: () => this.setState({ ptype: o[0] }) })),
+      amtOn: !!amtOn, amtOff: !amtOn, offT: !S.ptype ? (need ? 'Velg hvordan du vil sette pris.' : 'Velg hvordan du vil ta betalt.') : need ? 'Naboene foreslår en pris. Du velger det som passer.' : 'Dere avtaler pris i chatten.',
+      amtL: need ? (hourly ? 'Timepris i kroner' : 'Budsjett i kroner') : (hourly ? 'Pris per time i kroner' : S.ptype === 'from' ? 'Laveste pris i kroner' : 'Pris i kroner'), amtU: hourly ? 'kr/t' : 'kr',
+      amtS: S.amt, onAmt: (e) => this.setState({ amt: e.target.value.replace(/\D/g, '').slice(0, 5) }), aCls: 'xin' + (tr(5) && amtOn && !amtN ? ' bad' : ''),
+      rMin: '0', rMax: String(rMax), rStep: String(rStep), rVal: String(Math.min(amtN, rMax)), onRange: (e) => this.setState({ amt: e.target.value }),
+      eA: tr(5) && !S.ptype ? 'Velg en pristype.' : tr(5) && amtOn && !amtN ? (need ? 'Velg et beløp.' : 'Skriv inn et beløp, eller velg «Avtale».') : '',
+      hD: H[0], hT: H[1], hS: H[2], isNeed: need, matC: 'xtgl' + (S.mat ? ' on' : ''), matA: S.mat ? 'true' : 'false', tMat: () => this.setState({ mat: !S.mat }),
+      rdyC: 'wz-ready' + (bad ? ' no' : ''), rdyI: bad ? 'i i-alert' : 'i i-check', rdyT: bad ? (bad === 1 ? 'Nesten klar' : 'Mangler ' + bad + ' ting') : S.edit ? 'Alt ser bra ut' : 'Klar til publisering', rdyS: bad ? 'Fyll inn det som er merket rødt.' : S.edit ? (need ? 'Endringene vises med en gang. De som har sendt tilbud, får beskjed.' : 'Endringene vises med en gang.') : need ? '38 naboer i nærheten får beskjed.' : 'Du vises under «Tilbyr hjelp».',
+      pvBg: pv ? 'background-image: url(' + pv + ')' : 'background-image: none', pvNo: !pv, catI: 'i i-' + (C ? C[2] : 'annet'),
+      pvT: S.title.trim() || 'Uten tittel', pvM: need ? (S.area || 'Område') + ' · ' + (t => t ? t.charAt(0).toLowerCase() + t.slice(1) : t)(whenTxt().split(' · ')[0] || 'tid ikke valgt') : 'Mari H. · ' + (S.oa[0] || 'Område') + (S.oa.length > 1 ? ' +' + (S.oa.length - 1) : ''), pvP: priceTxt() || 'Pris mangler', pvPL: need ? (S.ptype === 'offers' ? 'Pris' : 'Budsjett') : 'Pris', pvD: S.desc.trim() || 'Ingen beskrivelse ennå.',
+      pvTags: (need ? [S.qa].concat(S.prac) : S.sug.concat(S.prac)).filter(Boolean).slice(0, 4),
+      openPrev: () => this.setState({ sheet: 'prev' }), sPrev: S.sheet === 'prev',
+      sum: sumRows.map((r) => ({ l: r[0], v: r[1] || 'Mangler – trykk for å fylle inn', c: r[1] ? '' : 'miss', b: r[1] ? 'Endre' : 'Fyll inn', al: (r[1] ? 'Endre ' : 'Fyll inn ') + r[0].toLowerCase(), go: () => go(r[2], true) })),
+      canBack: S.step > 1 && !S.ret, back: () => go(S.step - 1),
+      nextL: S.step === 6 ? (S.edit ? 'Lagre endringer' : 'Publiser') : S.ret ? 'Tilbake til oversikten' : S.step === 5 ? 'Se over' : 'Neste: ' + NAMES[S.step],
+      tryClose: () => this.setState({ sheet: 'close' }), sClose: S.sheet === 'close', clH: S.edit ? 'Forkaste endringene?' : 'Lukke uten å publisere?', clS: S.edit ? (need ? 'Oppdraget blir som før.' : 'Tilbudet blir som før.') : 'Lagre utkastet, så kan du fortsette senere.', discardL: S.edit ? 'Forkast endringene' : 'Forkast', exitHref: S.edit ? 'Ny-MineOppforinger.dc.html' : 'Ny-Hjem.dc.html',
+      sPh: isPhOpen, phH: 'Bilde ' + (S.phI + 1) + ' av ' + ph.length, phBg: isPhOpen ? 'background-image: url(' + ph[S.phI] + ')' : '', phBl: isPhOpen && S.blurred.indexOf(ph[S.phI]) >= 0,
+      isCover: S.phI === S.cover, coverT: S.phI === S.cover ? 'Dette er forsiden' : 'Bruk som forside', mkCover: () => { this.setState({ cover: S.phI, sheet: null }); this.show('Forsiden er endret'); },
+      blurT: isPhOpen && S.blurred.indexOf(ph[S.phI]) >= 0 ? 'Endre skjult område' : 'Skjul deler av bildet', startBlur: () => this.setState({ blurMode: true }), blurMode: S.blurMode, noBlurMode: !S.blurMode,
+      tBlur: () => { if (!S.blurMode) return; const u = ph[S.phI]; this.setState({ blurred: S.blurred.indexOf(u) >= 0 ? S.blurred : S.blurred.concat([u]) }); },
+      doneBlur: () => { this.setState({ blurMode: false, sheet: null }); this.show('Bildet er oppdatert'); },
+      rmPh: () => { const n = ph.filter((_, i) => i !== S.phI); this.setState({ photos: n, cover: Math.min(S.cover, Math.max(0, n.length - 1)), sheet: null }); this.show('Bildet er fjernet'); },
+      sArea: S.sheet === 'area', locate: () => { this.setState({ area: 'Nordre Ål', sheet: null }); this.show('Fant deg: Nordre Ål'); },
+      areaL: AREAS.map((a) => ({ t: a, cls: 'xopt' + (S.area === a ? ' on' : ''), sel: S.area === a ? 'true' : 'false', pick: () => this.setState({ area: a, sheet: null }) })),
+      next, busy: S.busy, busyT: S.edit ? 'Lagrer …' : 'Publiserer …',
+      close: () => this.setState({ sheet: null, blurMode: false }), toast: !!S.toast, toastT: S.toast
+    };
+  }
+}
+</script>
+</body>
+</html>

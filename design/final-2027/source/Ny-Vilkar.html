@@ -1,0 +1,49 @@
+<!-- title:Vilkår for bruk | w:390 h:844 -->
+<style>
+.vk-sum{margin:4px 20px 0;padding:16px;border-radius:20px;background:var(--lime-t)}
+.vk-sum b{display:block;font:700 16px/1.2 var(--fd);margin-bottom:8px}
+.vk-sum div{display:flex;gap:10px;padding:5px 0;font:500 14px/1.4 var(--fb)}
+.vk-sum .i{width:16px;height:16px;flex:none;margin-top:2px}
+.vk-s{padding:0 20px}
+.vk-s h2{display:flex;align-items:center;gap:10px;margin:26px 0 8px;font:700 18px/1.25 var(--fd)}
+.vk-s h2 .nm{width:26px;height:26px;border-radius:8px;background:var(--warm);display:grid;place-items:center;font:700 13px/1 var(--fd);flex:none}
+.vk-s p{margin:8px 0 0;font:400 15px/1.55 var(--fb);color:var(--ink2)}
+.vk-s p.li{position:relative;padding-left:16px}
+.vk-s p.li::before{content:"";position:absolute;left:2px;top:10px;width:5px;height:5px;border-radius:50%;background:var(--ink)}
+.vk-toc button{display:flex;align-items:center;gap:12px;width:100%;padding:12px 0;border:0;border-bottom:1px solid var(--line2);background:none;text-align:left;cursor:pointer;font:500 15px/1.2 var(--fb);color:var(--ink)}
+.vk-toc button .nm{width:26px;height:26px;border-radius:8px;background:var(--warm);display:grid;place-items:center;font:700 12.5px/1 var(--fd);flex:none}
+.vk-pg{position:absolute;left:0;right:0;top:110px;height:3px;background:var(--line2);z-index:5}
+.vk-pg > span{display:block;height:100%;background:var(--lime-d)}
+</style>
+<div class="xp">
+<!--@SB-->
+<div class="xtop"><a class="xib flat" href="Ny-Innstillinger.dc.html" aria-label="Tilbake"><i class="i i-left"></i></a><h1>Vilkår for bruk</h1><span class="acts"><button class="xib flat" onClick="{{openToc}}" aria-label="Innhold"><i class="i i-list"></i></button><button class="xib flat" onClick="{{share}}" aria-label="Del"><i class="i i-share"></i></button></span></div>
+<div class="vk-pg" aria-hidden="true"><span style="{{pg}}"></span></div>
+<div class="xsc" id="vks" onScroll="{{onScroll}}">
+  <p class="xsm" style="margin: 16px 20px 12px">Versjon 1.4 · 7. november 2026 · ca. 8 min<br>Webiser AS · org.nr. 933 452 107</p>
+  <div class="vk-sum"><b>Kort fortalt</b><div><i class="i i-check"></i><span>Du logger inn med Vipps. Vipps brukes aldri til betaling.</span></div><div><i class="i i-check"></i><span>Pris og betaling avtales direkte mellom dere. MinNabo håndterer ikke betaling.</span></div><div><i class="i i-check"></i><span>Under 18 år? Du får en ungdomskonto som kan gi tilbud og fortelle hva du kan hjelpe med.</span></div><div><i class="i i-check"></i><span>Vær ærlig og hyggelig. Brudd kan føre til utestengelse.</span></div></div>
+  <sc-for list="{{secs}}" as="s" hint-placeholder-count="3"><section class="vk-s" id="{{s.id}}"><h2><b class="nm">{{s.n}}</b><span>{{s.t}}</span></h2><sc-for list="{{s.ps}}" as="p" hint-placeholder-count="2"><p class="{{p.c}}">{{p.t}}</p></sc-for></section></sc-for>
+  <div style="height: 20px"></div>
+</div>
+<!--@TAB:meg-->
+<sc-if value="{{sToc}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet full" role="dialog" aria-modal="true" aria-label="Innhold"><div class="sh"><div class="gr"></div><div class="hd"><h2>Innhold</h2><button class="xib flat" onClick="{{close}}" aria-label="Lukk"><i class="i i-x"></i></button></div></div>
+    <div class="sb vk-toc"><sc-for list="{{secs}}" as="s" hint-placeholder-count="12"><button onClick="{{s.go}}"><b class="nm">{{s.n}}</b><span>{{s.t}}</span></button></sc-for></div></div></sc-if>
+<sc-if value="{{toast}}" hint-placeholder-val="{{ false }}"><div class="xtoast" role="status"><i class="i i-check"></i><span>{{toastT}}</span></div></sc-if>
+</div>
+<script>
+/*@INC:vilkar*/
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { sheet: null, pg: 0, toast: '' }; const INIT = {}; Object.assign(this.state, INIT); }
+  componentWillUnmount() { clearTimeout(this._t); }
+  renderVals() {
+    const S = this.state;
+    return {
+      secs: SEC.map((s) => ({ id: 'vk' + s[0], n: s[0], t: s[1], ps: s[2].map((p) => ({ t: p.replace(/^•/, ''), c: p.charAt(0) === '•' ? 'li' : '' })), go: () => { this.setState({ sheet: null }); setTimeout(() => { const e = document.getElementById('vk' + s[0]), b = document.getElementById('vks'); if (e && b) b.scrollTop = e.offsetTop - 8; }, 30); } })),
+      onScroll: (e) => { const t = e.target; const p = Math.round(t.scrollTop / Math.max(1, t.scrollHeight - t.clientHeight) * 100); if (Math.abs(p - S.pg) > 1) this.setState({ pg: p }); }, pg: 'width: ' + S.pg + '%',
+      sToc: S.sheet === 'toc', openToc: () => this.setState({ sheet: 'toc' }), share: () => { clearTimeout(this._t); this.setState({ toast: 'Vilkårene er klare til å deles' }); this._t = setTimeout(() => this.setState({ toast: '' }), 2600); },
+      close: () => this.setState({ sheet: null }), toast: !!S.toast, toastT: S.toast
+    };
+  }
+}
+</script>

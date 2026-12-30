@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>MinNabo – For bedrifter – verifisert</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mnx-icons.css">
+<link rel="stylesheet" href="mnx.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&amp;family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E9E7E2}
+.bd-h{margin:4px 20px 0;padding:20px;border-radius:24px;background:var(--ink);color:#fff}
+.bd-h .ic{width:48px;height:48px;border-radius:14px;background:var(--lime);color:var(--ink);display:grid;place-items:center}
+.bd-h .ic .i{width:24px;height:24px}
+.bd-h h2{margin:14px 0 4px;font:700 22px/1.2 var(--fd)}
+.bd-h p{margin:0;font:400 14.5px/1.45 var(--fb);color:rgba(255,255,255,.8)}
+.bd-f{display:flex;gap:12px;align-items:center;padding:12px 20px;border-bottom:1px solid var(--line2)}
+.bd-f .ic{width:40px;height:40px;border-radius:12px;background:var(--warm);display:grid;place-items:center;flex:none}
+.bd-f .ic .i{width:19px;height:19px}
+.bd-f b{display:block;font:600 15px/1.25 var(--fb)}.bd-f small{display:block;font:400 13px/1.3 var(--fb);color:var(--mute);margin-top:2px}
+.bd-st{display:flex;gap:12px;align-items:center;margin:16px 20px 0;padding:14px;border-radius:16px}
+.bd-st .ic{width:40px;height:40px;border-radius:50%;background:#fff;display:grid;place-items:center;flex:none}
+.bd-st b{display:block;font:600 15px/1.2 var(--fb)}.bd-st small{display:block;font:400 13px/1.35 var(--fb);color:var(--ink2);margin-top:2px}
+</style>
+</helmet>
+<div class="xp">
+<div class="xsb"><span>9:41</span><span class="r"><i style="width:17px;height:11px;-webkit-mask:linear-gradient(90deg,#000 0 22%,transparent 22% 26%,#000 26% 48%,transparent 48% 52%,#000 52% 74%,transparent 74% 78%,#000 78%)"></i><i style="width:15px;height:11px;border-radius:50% 50% 0 0/100% 100% 0 0"></i><i style="width:25px;height:12px;border-radius:3px;box-shadow:inset 0 0 0 1px currentColor;background:linear-gradient(90deg,currentColor 0 78%,transparent 78%)"></i></span></div>
+<div class="xtop"><a class="xib flat" href="Ny-Innstillinger.dc.html" aria-label="Tilbake"><i class="i i-left"></i></a><h1>For bedrifter</h1><span class="xtop-r"></span></div>
+<div class="xsc">
+  <div class="bd-h"><span class="ic"><i class="i i-brief"></i></span><h2>Registrer bedriften</h2><p>For firma som vil hjelpe naboer i Innlandet.</p></div>
+  <sc-if value="{{hasSt}}" hint-placeholder-val="{{ false }}"><div class="bd-st" style="{{stBg}}"><span class="ic"><i class="{{stI}}"></i></span><span><b>{{stT}}</b><small>{{stS}}</small></span></div></sc-if>
+  <div class="xseth">Dette får du</div><div class="xsetg">
+    <div class="bd-f"><span class="ic"><i class="i i-verified"></i></span><span><b>Verifisert-merke</b><small>Sjekkes mot Enhetsregisteret</small></span></div>
+    <div class="bd-f"><span class="ic"><i class="i i-building"></i></span><span><b>Firmanavnet vises</b><small>På profilen og oppføringene</small></span></div>
+    <div class="bd-f"><span class="ic"><i class="i i-users"></i></span><span><b>Samme regler for alle</b><small>Ingen bedre plass i søket</small></span></div></div>
+  <sc-if value="{{showForm}}" hint-placeholder-val="{{ true }}"><div class="xpad" style="padding-top: 20px"><label class="xlab" for="bd-o">Organisasjonsnummer</label><input maxlength="11" autocomplete="off" aria-label="Organisasjonsnummer" id="bd-o" class="{{oCls}}" inputmode="numeric" value="{{org}}" onChange="{{onOrg}}" placeholder="9 siffer">
+    <sc-if value="{{oErr}}" hint-placeholder-val="{{ false }}"><p class="xerr"><i class="i i-alert"></i><span>Organisasjonsnummeret har 9 siffer.</span></p></sc-if>
+    <sc-if value="{{found}}" hint-placeholder-val="{{ false }}"><div class="xnote" style="margin: 10px 0 0"><i class="i i-check"></i><span>Fant: Haugen Hage og Snø ENK · Lillehammer</span></div></sc-if>
+    <button class="xbtn block" style="margin-top: 16px" onClick="{{send}}">Send til verifisering</button>
+    <p class="xsm" style="margin: 10px 0 0">Vanligvis noen få virkedager. Vil du være partner? <a href="Web-ForBedrifter.dc.html" style="text-decoration: underline">Les om partnerpakker</a></p></div></sc-if>
+</div>
+<nav class="xtab" aria-label="Hovedmeny"><span class="bump" aria-hidden="true"></span><a href="Ny-Hjem.dc.html"><span class="ti"><i class="i i-home"></i></span><span class="tl">Hjem</span></a><a href="Ny-Fellesskap.dc.html"><span class="ti"><i class="i i-users"></i></span><span class="tl">Fellesskap</span></a><a href="Ny-LeggUtValg.dc.html" class="plus" aria-label="Legg ut"><span class="pc"><i class="i i-plus"></i></span></a><a href="Ny-Meldinger.dc.html" aria-label="Meldinger, 3 uleste"><span class="ti"><i class="i i-msg"></i><span class="bd">3</span></span><span class="tl">Meldinger</span></a><a href="Ny-Meg.dc.html" class="on" aria-current="page"><span class="ti"><span class="me">MH</span></span><span class="tl">Meg</span></a></nav>
+<sc-if value="{{toast}}" hint-placeholder-val="{{ false }}"><div class="xtoast" role="status"><i class="i i-check"></i><span>{{toastT}}</span></div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 390, "height": 844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { st: '', org: '', tried: false, toast: '' }; const INIT = { st: 'ok' }; Object.assign(this.state, INIT); }
+  componentWillUnmount() { clearTimeout(this._t); }
+  show(t) { clearTimeout(this._t); this.setState({ toast: t }); this._t = setTimeout(() => this.setState({ toast: '' }), 2600); }
+  renderVals() {
+    const S = this.state, d = S.org.replace(/\D/g, '');
+    const ST = { pend: ['Til verifisering', 'Vi sjekker opplysningene mot Enhetsregisteret.', 'i i-hourglass', 'background: var(--warn-t)'], ok: ['Bedriften er verifisert', 'Merket vises nå på profilen din.', 'i i-verified', 'background: var(--ok-t)'], no: ['Ikke godkjent · avvist 21. des', 'Sjekk opplysningene og send inn på nytt.', 'i i-alert', 'background: var(--danger-t)'] }[S.st] || ['', '', '', ''];
+    return {
+      hasSt: !!S.st, stT: ST[0], stS: ST[1], stI: ST[2], stBg: ST[3], showForm: !S.st || S.st === 'no',
+      org: S.org, onOrg: (e) => this.setState({ org: e.target.value.replace(/[^\d ]/g, '').slice(0, 11) }), oCls: 'xin' + (S.tried && d.length !== 9 ? ' bad' : ''), oErr: S.tried && d.length !== 9, found: d.length === 9,
+      send: () => { if (d.length !== 9) { this.setState({ tried: true }); return; } this.setState({ st: 'pend' }); this.show('Sendt til verifisering'); },
+      cycle: () => this.setState({ st: S.st === '' ? 'pend' : S.st === 'pend' ? 'ok' : S.st === 'ok' ? 'no' : '' }),
+      toast: !!S.toast, toastT: S.toast
+    };
+  }
+}
+</script>
+</body>
+</html>

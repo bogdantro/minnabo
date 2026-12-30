@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>MinNabo – Meg</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mnx-icons.css">
+<link rel="stylesheet" href="mnx.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&amp;family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E9E7E2}
+.mg-prof{display:flex;align-items:center;gap:16px;margin:20px 20px 0;padding:20px;border-radius:24px;background:#fff;box-shadow:inset 0 0 0 1px #E3E3E7}
+.mg-prof .xav{width:72px;height:72px;font-size:24px;position:relative;overflow:visible}
+.mg-prof .xav .v{position:absolute;right:-2px;bottom:-2px;width:26px;height:26px;border-radius:50%;background:var(--ok);color:#fff;display:grid;place-items:center;box-shadow:0 0 0 3px #fff}
+.mg-prof .xav .v .i{width:14px;height:14px}
+.mg-prof b{display:block;font:700 22px/1.1 var(--fd);letter-spacing:-.02em}
+.mg-prof small{display:block;margin-top:5px;font:400 13.5px/1.35 var(--fb);color:var(--mute)}
+.mg-prof .st{display:flex;gap:14px;margin-top:10px;font:600 13px/1 var(--fb)}
+.mg-prof .st span{display:inline-flex;align-items:center;gap:4px}
+.mg-prof .st .i{width:13px;height:13px}
+.mg-done{display:flex;align-items:center;gap:14px;margin:12px 20px 0;padding:14px 16px;border-radius:20px;background:var(--warm);box-shadow:inset 0 0 0 1px var(--sand)}
+.mg-done .ring{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font:700 12px/1 var(--fb);flex:none}
+.mg-done b{display:block;font:600 15px/1.25 var(--fb)}
+.mg-done small{display:block;margin-top:2px;font:400 13px/1.3 var(--fb);color:var(--ink2)}
+.mg-done > .i{width:16px;height:16px;margin-left:auto;color:var(--mute)}
+.mg-avail{display:flex;align-items:center;gap:14px;margin:12px 20px 0;padding:16px;border-radius:20px;box-shadow:inset 0 0 0 1px var(--line)}
+.mg-avail .ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none}
+.mg-avail .ic .i{width:20px;height:20px}
+.mg-avail b{display:block;font:600 15px/1.25 var(--fb)}
+.mg-avail small{display:block;margin-top:2px;font:400 13px/1.3 var(--fb);color:var(--mute)}
+.mg-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:22px 20px 0}
+.mg-card{display:flex;flex-direction:column;justify-content:space-between;gap:10px;padding:16px;border-radius:20px;box-shadow:inset 0 0 0 1px var(--line);min-height:118px;position:relative}
+.mg-card .i{width:24px;height:24px}
+.mg-card b{display:block;font:600 15.5px/1.2 var(--fb);margin-top:auto}
+.mg-card small{display:block;margin-top:3px;font:500 13px/1.25 var(--fb);color:var(--mute)}
+.mg-card .bd{position:absolute;top:14px;right:14px}
+.mg-card.yr{background:var(--ink);color:#fff;box-shadow:none}
+.mg-card.off{cursor:default}
+.mg-card.off .i{color:var(--mute)}
+.mg-card.yr .i{color:var(--lime)}
+.mg-card.yr small{color:rgba(255,255,255,.7)}
+.mg-h{margin:30px 20px 4px;font:700 21px/1.15 var(--fd);letter-spacing:-.02em}
+.mg-list{padding:0 20px}
+.mg-it{display:flex;align-items:center;gap:16px;width:100%;padding:16px 0;border:0;border-bottom:1px solid var(--line2);background:none;text-align:left;cursor:pointer;font:inherit}
+.mg-it:last-child{border-bottom:0}
+.mg-it > .i:first-child{width:24px;height:24px;flex:none}
+.mg-it .tx{flex:1;min-width:0}
+.mg-it b{display:block;font:400 16px/1.25 var(--fb)}
+.mg-it small{display:block;margin-top:2px;font:400 13px/1.3 var(--fb);color:var(--mute)}
+.mg-it .val{font:500 14px/1 var(--fb);color:var(--mute);white-space:nowrap}
+.mg-it > .i.ch{width:18px;height:18px;color:var(--mute);flex:none}
+.mg-it .val.add{color:var(--lime-d);font-weight:700}
+.mg-envp{padding:18px;border-radius:20px;background:var(--warm);box-shadow:inset 0 0 0 1px var(--sand);margin:0 0 8px}
+.mg-envp .a{display:flex;flex-direction:column;gap:8px}
+.mg-envp b{font:700 22px/1.1 var(--fd);margin-bottom:4px}
+.mg-envp .bt{display:flex;align-items:center;gap:12px;height:56px;padding:0 18px;border-radius:16px;background:var(--ink);color:#fff;font:600 18px/1 var(--fb)}
+.mg-envp .bt .i{width:24px;height:24px;color:var(--lime)}
+.mg-envp .bt.s{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.mg-envp .bt.s .i{color:var(--ink)}
+.mg-feh{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.mg-feh .ic{width:48px;height:48px;border-radius:14px;background:var(--lime-t);display:grid;place-items:center;flex:none}
+.mg-feh .ic .i{width:24px;height:24px;color:var(--lime-d)}
+.mg-feh h2{margin:0;font:700 20px/1.2 var(--fd);letter-spacing:-.02em}
+.mg-feh small{display:block;margin-top:3px;font:400 13.5px/1.3 var(--fb);color:var(--mute)}
+.mg-fel{list-style:none;margin:0;padding:14px 16px;border-radius:16px;background:var(--warm);box-shadow:inset 0 0 0 1px var(--sand);display:flex;flex-direction:column;gap:12px}
+.mg-fel li{display:flex;align-items:center;gap:12px;font:500 14.5px/1.3 var(--fb)}
+.mg-fel li .i{width:18px;height:18px;color:var(--ink2);flex:none}
+.mg-fed{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mg-fed button{height:48px;border-radius:14px;border:0;background:#fff;box-shadow:inset 0 0 0 1px #CFD1D8;font:600 14.5px/1 var(--fb);color:var(--ink);cursor:pointer}
+.mg-fed button.on{background:var(--ink);color:#fff;box-shadow:none}
+.mg-feb{display:flex;align-items:center;gap:10px;margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--lime-t);font:500 14px/1.35 var(--fb);color:#3D5A0A}
+.mg-feb .i{width:18px;height:18px;flex:none}
+.mg-out{margin:26px 20px 0;padding:16px 0 0;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.mg-out button{border:0;background:none;padding:6px 0;font:600 16px/1 var(--fb);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+</style>
+</helmet>
+<div class="xp">
+<div class="xsb"><span>9:41</span><span class="r"><i style="width:17px;height:11px;-webkit-mask:linear-gradient(90deg,#000 0 22%,transparent 22% 26%,#000 26% 48%,transparent 48% 52%,#000 52% 74%,transparent 74% 78%,#000 78%)"></i><i style="width:15px;height:11px;border-radius:50% 50% 0 0/100% 100% 0 0"></i><i style="width:25px;height:12px;border-radius:3px;box-shadow:inset 0 0 0 1px currentColor;background:linear-gradient(90deg,currentColor 0 78%,transparent 78%)"></i></span></div>
+<div class="xsc">
+  <div style="padding: 6px 20px 0; display: flex; justify-content: space-between; align-items: center"><h1 class="xh1">Meg</h1><a class="xib" href="Ny-Varsler.dc.html" aria-label="Varsler"><i class="i i-bell"></i><span class="dot"></span></a></div>
+  <a class="mg-prof" href="Ny-Profil.dc.html"><span class="xav">MH<span class="v"><i class="i i-check"></i></span></span><span style="flex: 1; min-width: 0"><b>Mari Haugen</b><small>Nordre Ål · Vis profilen</small><sc-if value="{{hasStats}}" hint-placeholder-val="{{ true }}"><span class="st"><span><i class="i i-star"></i>4,8</span><span>14 jobber</span><span>Siden 2024</span></span></sc-if><sc-if value="{{isNew}}" hint-placeholder-val="{{ false }}"><span class="st"><span class="xpill sand">Ny på MinNabo</span></span></sc-if></span><i class="i i-right" style="width: 18px; height: 18px; color: var(--mute)"></i></a>
+  <a class="mg-done" href="Ny-RedigerProfil.dc.html"><span class="ring" style="background: {{ringBg}}"><span style="width: 36px; height: 36px; border-radius: 50%; background: var(--warm); display: grid; place-items: center">{{pct}}</span></span><span><b>Fullfør profilen</b><small>{{pctSub}}</small></span><i class="i i-right"></i></a>
+  <div class="mg-avail"><span class="ic" style="{{avIc}}"><i class="i i-hand"></i></span><span style="flex: 1"><b>{{avT}}</b><small>{{avS}}</small></span><button class="{{avCls}}" role="switch" aria-checked="{{avOn}}" aria-label="Tilgjengelig for småjobber" onClick="{{tAv}}"></button></div>
+  <div class="mg-grid">
+    <a class="mg-card" href="Ny-MineOppforinger.dc.html"><i class="i i-clip"></i><sc-if value="{{hasNew}}" hint-placeholder-val="{{ true }}"><span class="bd"><span class="xpill red">3 nye</span></span></sc-if><span><b>Mine oppføringer</b><small>{{cListings}}</small></span></a>
+    <a class="mg-card" href="Ny-MineAvtaler.dc.html"><i class="i i-cal"></i><span><b>Mine avtaler</b><small>{{cDeals}}</small></span></a>
+    <a class="mg-card" href="Ny-Lagrede.dc.html"><i class="i i-heart"></i><span><b>Lagrede</b><small>{{cSaved}}</small></span></a>
+    <sc-if value="{{yrOn}}" hint-placeholder-val="{{ true }}"><a class="mg-card yr" href="Ny-AretDitt.dc.html"><i class="i i-sparkle"></i><span><b>Året ditt</b><small>{{cYear}}</small></span></a></sc-if><sc-if value="{{yrOff}}" hint-placeholder-val="{{ false }}"><div class="mg-card off" aria-disabled="true"><i class="i i-sparkle"></i><span><b>Året ditt</b><small>{{cYear}}</small></span></div></sc-if>
+  </div>
+  <div class="mg-list" style="margin-top: 12px"><a class="mg-it" href="Ny-MineTilbud.dc.html"><i class="i i-tag"></i><span class="tx"><b>Tilbud du har sendt</b><small>{{cOffers}}</small></span><i class="i i-right ch"></i></a></div>
+  <h2 class="mg-h">Hjem og naboer</h2>
+  <div class="mg-list">
+    <a class="mg-it" href="Ny-Husstand.dc.html"><i class="i i-home"></i><span class="tx"><b>Husstand</b><small>Del avtaler med de du bor med</small></span><i class="i i-right ch"></i></a>
+    <a class="mg-it" href="Ny-AvtaltSum.dc.html"><i class="i i-tag"></i><span class="tx"><b>Avtalt sum i år</b></span><span class="val">{{sum}}</span><i class="i i-right ch"></i></a>
+    <a class="mg-it" href="Ny-Utlan.dc.html"><i class="i i-repeat"></i><span class="tx"><b>Utlån</b><small>Ting du låner ut eller har lånt</small></span><i class="i i-right ch"></i></a>
+    <a class="mg-it" href="Ny-Foresatt.dc.html"><i class="i i-users"></i><span class="tx"><b>Ungdom jeg følger</b><sc-if value="{{noYouth}}" hint-placeholder-val="{{ false }}"><small>Følg barnet ditt når det har ungdomskonto</small></sc-if></span><sc-if value="{{hasYouth}}" hint-placeholder-val="{{ true }}"><span class="val">1</span></sc-if><i class="i i-right ch"></i></a>
+    <button class="mg-it" onClick="{{invite}}"><i class="i i-share"></i><span class="tx"><b>Inviter en nabo</b></span><i class="i i-right ch"></i></button>
+  </div>
+  <h2 class="mg-h">Tillit og trygghet</h2>
+  <div class="mg-list">
+    <a class="mg-it" href="Ny-Verifisering.dc.html"><i class="i i-verified"></i><span class="tx"><b>Verifisering</b></span><span class="xpill green"><i class="i i-check"></i>Vipps</span><i class="i i-right ch"></i></a>
+    <a class="mg-it" href="Ny-Sikkerhet.dc.html"><i class="i i-shield"></i><span class="tx"><b>Trygghetssenter</b></span><i class="i i-right ch"></i></a>
+    <a class="mg-it" href="Ny-TryggeKontakter.dc.html"><i class="i i-users"></i><span class="tx"><b>Trygge kontakter</b><sc-if value="{{noYouth}}" hint-placeholder-val="{{ false }}"><small>Noen som får vite hvor du er under en jobb</small></sc-if></span><span class="{{tcC}}">{{tcV}}</span><i class="i i-right ch"></i></a>
+    <a class="mg-it" href="Ny-Blokkerte.dc.html"><i class="i i-ban"></i><span class="tx"><b>Blokkerte</b></span><i class="i i-right ch"></i></a>
+    <a class="mg-it" href="Ny-Personvern.dc.html"><i class="i i-lock"></i><span class="tx"><b>Personvern</b></span><i class="i i-right ch"></i></a>
+  </div>
+  <h2 class="mg-h">Innstillinger</h2>
+  <div class="mg-list">
+    <a class="mg-it" href="Ny-Varslinger.dc.html"><i class="i i-bell"></i><span class="tx"><b>Varslinger</b></span><i class="i i-right ch"></i></a>
+    <div class="mg-it"><i class="i i-umbrella"></i><span class="tx"><b>Feriemodus</b><small>{{ferieS}}</small></span><button class="{{feCls}}" role="switch" aria-checked="{{feOn}}" aria-label="Feriemodus" onClick="{{tFe}}"></button></div>
+    <div class="mg-it"><i class="i i-eye"></i><span class="tx"><b>Enkel visning</b><small>Større tekst og en enklere startside</small></span><button class="{{enCls}}" role="switch" aria-checked="{{enOn}}" aria-label="Enkel visning" onClick="{{tEn}}"></button></div>
+    <a class="mg-it" href="Ny-Innstillinger.dc.html"><i class="i i-gear"></i><span class="tx"><b>Konto og innstillinger</b></span><i class="i i-right ch"></i></a>
+  </div>
+  <h2 class="mg-h">Støtte</h2>
+  <div class="mg-list">
+    <a class="mg-it" href="Ny-Hjelp.dc.html"><i class="i i-info"></i><span class="tx"><b>Hjelp</b></span><i class="i i-right ch"></i></a>
+    <a class="mg-it" href="Ny-Vilkar.dc.html"><i class="i i-file"></i><span class="tx"><b>Vilkår</b></span><i class="i i-right ch"></i></a>
+  </div>
+  <div class="mg-out"><button onClick="{{askOut}}">Logg ut</button><span class="xsm">MinNabo 1.3.0</span></div>
+</div>
+<nav class="xtab" aria-label="Hovedmeny"><span class="bump" aria-hidden="true"></span><a href="Ny-Hjem.dc.html"><span class="ti"><i class="i i-home"></i></span><span class="tl">Hjem</span></a><a href="Ny-Fellesskap.dc.html"><span class="ti"><i class="i i-users"></i></span><span class="tl">Fellesskap</span></a><a href="Ny-LeggUtValg.dc.html" class="plus" aria-label="Legg ut"><span class="pc"><i class="i i-plus"></i></span></a><a href="Ny-Meldinger.dc.html" aria-label="Meldinger, 3 uleste"><span class="ti"><i class="i i-msg"></i><span class="bd">3</span></span><span class="tl">Meldinger</span></a><a href="Ny-Meg.dc.html" class="on" aria-current="page"><span class="ti"><span class="me">MH</span></span><span class="tl">Meg</span></a></nav>
+<sc-if value="{{sOut}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="Logge ut"><div class="gr"></div><div class="hd"><h2>Logge ut?</h2></div><p class="xsm" style="margin: 0 0 18px; font-size: 15px">Du logger inn igjen med Vipps.</p>
+    <div style="display: flex; gap: 8px"><button class="xbtn ghost" onClick="{{close}}" style="flex: 1">Avbryt</button><a class="xbtn" href="Ny-LoggInn.dc.html" style="flex: 1">Logg ut</a></div></div></sc-if>
+<sc-if value="{{sInvite}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="Inviter en nabo"><div class="gr"></div><div class="hd"><h2>Inviter en nabo</h2><button class="xib flat" onClick="{{close}}" aria-label="Lukk"><i class="i i-x"></i></button></div>
+    <p class="xsm" style="margin: 0 0 12px">Når naboen blir med, ser dere hverandres oppdrag i Lillehammer.</p>
+    <div class="xlink"><i class="i i-copy" style="width: 18px; height: 18px; color: var(--mute)"></i><span>minnabo.no/inv/mari-h</span><button class="xbtn sm soft" onClick="{{copyInv}}">{{copyT}}</button></div>
+    <div class="xshare"><button onClick="{{invSms}}"><span class="c"><i class="i i-msg"></i></span>Melding</button><button onClick="{{invMail}}"><span class="c"><i class="i i-mail"></i></span>E-post</button><button onClick="{{invMore}}"><span class="c"><i class="i i-share"></i></span>Del …</button><button onClick="{{toggleQr}}" aria-pressed="{{qrP}}"><span class="c"><i class="i i-grid"></i></span>QR-kode</button></div>
+    <sc-if value="{{showQr}}" hint-placeholder-val="{{ false }}"><div class="xqr" aria-label="QR-kode til invitasjonen" role="img"><sc-for list="{{qr}}" as="q" hint-placeholder-count="441"><i class="{{q}}"></i></sc-for></div><p class="xsm" style="text-align: center; margin: 10px 0 0">La naboen skanne koden med kameraet</p></sc-if></div></sc-if>
+<sc-if value="{{sFe}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="Feriemodus"><div class="gr"></div>
+    <div class="mg-feh"><span class="ic"><i class="i i-umbrella"></i></span><span style="flex: 1"><h2>Feriemodus</h2><small>Ta en pause uten å miste noe</small></span><button class="xib flat" onClick="{{close}}" aria-label="Lukk"><i class="i i-x"></i></button></div>
+    <ul class="mg-fel"><li><i class="i i-eye"></i><span>Oppføringene dine skjules</span></li><li><i class="i i-tag"></i><span>Du får ikke nye tilbud</span></li><li><i class="i i-msg"></i><span>Avtaler og meldinger fortsetter som vanlig</span></li></ul>
+    <span class="xlab" style="margin-top: 18px">Hvor lenge?</span>
+    <div class="mg-fed" role="radiogroup" aria-label="Hvor lenge"><sc-for list="{{feOpts}}" as="o" hint-placeholder-count="4"><button class="{{o.cls}}" role="radio" aria-checked="{{o.sel}}" onClick="{{o.pick}}">{{o.t}}</button></sc-for></div>
+    <div class="mg-feb"><i class="i i-cal"></i><span>{{feBack}}</span></div>
+    <button class="xbtn block" onClick="{{feOnGo}}" style="margin-top: 16px">Slå på feriemodus</button></div></sc-if>
+<sc-if value="{{sEn}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="Enkel visning"><div class="gr"></div><div class="hd"><h2>Enkel visning</h2><button class="xib flat" onClick="{{close}}" aria-label="Lukk"><i class="i i-x"></i></button></div>
+    <div class="mg-envp" aria-hidden="true"><div class="a"><b>Hei, Mari!</b><span class="bt"><i class="i i-plus"></i>Jeg trenger hjelp</span><span class="bt s"><i class="i i-hand"></i>Jeg vil hjelpe</span><span class="bt s"><i class="i i-msg"></i>Meldinger</span></div></div>
+    <div class="xopt"><span class="ic"><i class="i i-eye"></i></span><span><b>Større tekst og knapper</b></span></div>
+    <div class="xopt"><span class="ic"><i class="i i-home"></i></span><span><b>En enkel startside med tre valg</b></span></div>
+    <div class="xopt"><span class="ic"><i class="i i-undo"></i></span><span><b>Du kan bytte tilbake når som helst</b></span></div>
+    <button class="xbtn block" onClick="{{enOnGo}}" style="margin-top: 14px">Slå på enkel visning</button></div></sc-if>
+<sc-if value="{{toast}}" hint-placeholder-val="{{ false }}"><div class="xtoast" role="status"><i class="i i-check"></i><span>{{toastT}}</span></div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 390, "height": 844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { av: true, fe: false, en: false, sheet: null, toast: '', feDur: '2w', feUntil: '', qr: false, copied: false }; const INIT = {}; Object.assign(this.state, INIT); }
+  componentWillUnmount() { clearTimeout(this._t); }
+  show(t) { clearTimeout(this._t); this.setState({ toast: t }); this._t = setTimeout(() => this.setState({ toast: '' }), 2600); }
+  renderVals() {
+    const S = this.state;
+    const SPARSE = false;
+    const tg = (k) => ({ cls: 'xtgl' + (S[k] ? ' on' : ''), on: S[k] ? 'true' : 'false' });
+    return {
+      hasStats: !SPARSE, isNew: SPARSE, ringBg: SPARSE ? 'conic-gradient(var(--lime-d) 0 20%, var(--sand2) 20% 100%)' : 'conic-gradient(var(--lime-d) 0 83%, var(--sand2) 83% 100%)', pct: SPARSE ? '20 %' : '83 %', pctSub: SPARSE ? 'Legg til bilde og fortell litt om deg' : 'Legg til et profilbilde, så sier flere ja',
+      hasNew: !SPARSE, cListings: SPARSE ? 'Ingen ennå' : '7 aktive', cOffers: SPARSE ? 'Ingen ennå' : '2 venter på svar', cDeals: SPARSE ? 'Ingen avtaler' : 'I morgen 10:00', cSaved: SPARSE ? 'Ingen lagret' : '15 lagret', yrOn: !SPARSE, yrOff: SPARSE, cYear: SPARSE ? 'Klar etter første jobb' : '2026 er klart',
+      sum: SPARSE ? '0 kr' : '7 750 kr', hasYouth: !SPARSE, noYouth: SPARSE, tcC: 'val' + (SPARSE ? ' add' : ''), tcV: SPARSE ? 'Legg til' : '2',
+      avT: S.av ? 'Tilgjengelig for småjobber' : 'Du er skjult som hjelper', avS: S.av ? 'Naboer kan finne deg og be om hjelp' : 'Slå på når du har tid igjen', avIc: S.av ? 'background: var(--lime-t); color: var(--lime-d)' : 'background: var(--line2); color: var(--mute)',
+      avCls: tg('av').cls, avOn: tg('av').on, tAv: () => { this.setState({ av: !S.av }); this.show(S.av ? 'Du er skjult som hjelper' : 'Du er tilgjengelig igjen'); },
+      ferieS: S.fe ? 'På ' + S.feUntil.replace('jan', 'januar') : 'Skjul oppføringene dine mens du er borte', feCls: tg('fe').cls, feOn: tg('fe').on, tFe: () => { if (S.fe) { this.setState({ fe: false }); this.show('Feriemodus er av – oppføringene vises igjen'); } else this.setState({ sheet: 'fe', feDur: '2w' }); },
+      enCls: tg('en').cls, enOn: tg('en').on, tEn: () => { if (S.en) { this.setState({ en: false }); this.show('Vanlig visning er på'); } else this.setState({ sheet: 'en' }); },
+      invite: () => this.setState({ sheet: 'invite', qr: false, copied: false }),
+      sFe: S.sheet === 'fe', feBack: { '1w': 'Du blir synlig igjen mandag 4. januar', '2w': 'Du blir synlig igjen mandag 11. januar', '1m': 'Du blir synlig igjen torsdag 28. januar', off: 'Du blir synlig igjen når du slår det av' }[S.feDur],
+      feOpts: [['1w', '1 uke', 'Til og med 4. januar'], ['2w', '2 uker', 'Til og med 11. januar'], ['1m', '1 måned', 'Til og med 28. januar'], ['off', 'Til jeg slår av', 'Husk å slå det av når du er tilbake']].map((o) => ({ t: o[1], d: o[2], cls: S.feDur === o[0] ? 'on' : '', sel: S.feDur === o[0] ? 'true' : 'false', pick: () => this.setState({ feDur: o[0] }) })),
+      feOnGo: () => { const U = { '1w': 'til 4. jan', '2w': 'til 11. jan', '1m': 'til 28. jan', off: 'til du slår det av' }; this.setState({ fe: true, sheet: null, feUntil: U[S.feDur] }); this.show('Feriemodus er på ' + U[S.feDur]); },
+      sEn: S.sheet === 'en', enOnGo: () => { this.setState({ en: true, sheet: null }); this.show('Enkel visning er på'); },
+      sInvite: S.sheet === 'invite', showQr: S.qr, qrP: S.qr ? 'true' : 'false', toggleQr: () => this.setState({ qr: !S.qr }), copyT: S.copied ? 'Kopiert' : 'Kopier', copyInv: () => this.setState({ copied: true }),
+      invSms: () => { this.setState({ sheet: null }); this.show('Åpner Meldinger med lenken'); }, invMail: () => { this.setState({ sheet: null }); this.show('Åpner e-post med lenken'); }, invMore: () => { this.setState({ sheet: null }); this.show('Åpner delingsmenyen'); },
+      qr: (() => { const o = []; for (let y = 0; y < 21; y++) for (let x = 0; x < 21; x++) { const ax = x >= 14 ? x - 14 : x, ay = y >= 14 ? y - 14 : y; const fin = (x < 7 || x >= 14) && (y < 7 || y >= 14) && !(x >= 14 && y >= 14); const on = fin ? (ax === 0 || ax === 6 || ay === 0 || ay === 6 || (ax >= 2 && ax <= 4 && ay >= 2 && ay <= 4)) : ((x * 7 + y * 13 + x * y) % 5) < 2; o.push(on ? 'b' : ''); } return o; })(),
+      sOut: S.sheet === 'out', askOut: () => this.setState({ sheet: 'out' }), close: () => this.setState({ sheet: null }),
+      toast: !!S.toast, toastT: S.toast
+    };
+  }
+}
+</script>
+</body>
+</html>

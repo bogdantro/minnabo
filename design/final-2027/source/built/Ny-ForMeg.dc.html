@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>MinNabo – Forslag til deg</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mnx-icons.css">
+<link rel="stylesheet" href="mnx.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&amp;family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E9E7E2}
+.fm-sub{padding:0 20px;font:400 14px/1.4 var(--fb);color:var(--mute);text-align:center}
+.fm-sub button{border:0;background:none;padding:0;font:600 14px/1 var(--fb);text-decoration:underline;text-underline-offset:3px;cursor:pointer;color:var(--ink)}
+.fm-prog{display:flex;gap:4px;padding:14px 20px 0}
+.fm-prog i{flex:1;height:4px;border-radius:2px;background:var(--line)}
+.fm-prog i.on{background:var(--ink)}
+.fm-card{margin:16px 20px 0;border-radius:24px;overflow:hidden;background:#fff;box-shadow:inset 0 0 0 1px #E3E3E7}
+.fm-card .ph{position:relative;display:block;height:300px;background-size:cover;background-position:center;background-color:var(--warm)}
+.fm-card .ph .tg{position:absolute;left:12px;top:12px;display:flex;gap:6px}
+.fm-card .bd{padding:16px 18px 18px}
+.fm-card h2{margin:0;font:700 22px/1.2 var(--fd);letter-spacing:-.02em}
+.fm-card .m{display:block;margin-top:6px;font:400 14.5px/1.35 var(--fb);color:var(--mute)}
+.fm-card .row{display:flex;align-items:center;justify-content:space-between;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.fm-card .host{display:flex;align-items:center;gap:10px;font:600 14px/1.2 var(--fb)}
+.fm-card .host .xav{width:36px;height:36px;font-size:12px}
+.fm-card .pr{font:700 18px/1 var(--fb)}
+.fm-acts{display:flex;gap:10px;padding:16px 20px 0}
+.fm-acts .xbtn{flex:1}
+.fm-cats{display:flex;flex-wrap:wrap;gap:8px}
+</style>
+</helmet>
+<div class="xp">
+<div class="xsb"><span>9:41</span><span class="r"><i style="width:17px;height:11px;-webkit-mask:linear-gradient(90deg,#000 0 22%,transparent 22% 26%,#000 26% 48%,transparent 48% 52%,#000 52% 74%,transparent 74% 78%,#000 78%)"></i><i style="width:15px;height:11px;border-radius:50% 50% 0 0/100% 100% 0 0"></i><i style="width:25px;height:12px;border-radius:3px;box-shadow:inset 0 0 0 1px currentColor;background:linear-gradient(90deg,currentColor 0 78%,transparent 78%)"></i></span></div>
+<div class="xtop"><a class="xib flat" href="Ny-Hjem.dc.html" aria-label="Tilbake"><i class="i i-left"></i></a><h1>Forslag til deg</h1><button class="xib flat" onClick="{{openEdit}}" aria-label="Endre forslagene"><i class="i i-sliders"></i></button></div>
+<div class="xsc">
+  <p class="fm-sub">{{basis}} · <button onClick="{{openEdit}}">Endre</button></p>
+  <sc-if value="{{hasCard}}" hint-placeholder-val="{{ true }}">
+    <div class="fm-prog" aria-label="{{progA}}"><sc-for list="{{prog}}" as="p" hint-placeholder-count="8"><i class="{{p}}"></i></sc-for></div>
+    <article class="fm-card"><a class="ph" href="Ny-Oppdrag.dc.html" style="{{c.bg}}" aria-label="{{c.t}}"><span class="tg"><span class="xpill lime"><i class="i i-sparkle"></i>{{c.why}}</span><sc-if value="{{c.haste}}" hint-placeholder-val="{{ false }}"><span class="xpill white"><i class="i i-clock" style="color: var(--danger)"></i>Haster</span></sc-if></span></a>
+      <div class="bd"><h2>{{c.t}}</h2><span class="m">{{c.m}}</span><div class="row"><span class="host"><span class="xav">{{c.ini}}</span><span>{{c.who}}</span></span><span class="pr">{{c.p}}</span></div></div></article>
+    <div class="fm-acts"><button class="xbtn ghost" onClick="{{skip}}"><i class="i i-x"></i>Hopp over</button><a class="xbtn" href="Ny-Oppdrag.dc.html">Se og gi tilbud</a></div>
+    <p class="xsm" style="text-align: center; margin: 14px 20px 0">{{progT}}</p>
+  </sc-if>
+  <sc-if value="{{done}}" hint-placeholder-val="{{ false }}"><div class="xempty"><span class="ei"><i class="i i-checks"></i></span><b class="xh3">Du har sett alle</b><span class="xsm">Vi sier fra når det kommer nye som passer deg.</span><div style="display: flex; gap: 8px; margin-top: 8px"><button class="xbtn soft sm" onClick="{{restart}}">Se igjen</button><a class="xbtn sm" href="Ny-SeAlle.dc.html">Alle oppdrag</a></div></div></sc-if>
+</div>
+<nav class="xtab" aria-label="Hovedmeny"><span class="bump" aria-hidden="true"></span><a href="Ny-Hjem.dc.html" class="on" aria-current="page"><span class="ti"><i class="i i-home-f"></i></span><span class="tl">Hjem</span></a><a href="Ny-Fellesskap.dc.html"><span class="ti"><i class="i i-users"></i></span><span class="tl">Fellesskap</span></a><a href="Ny-LeggUtValg.dc.html" class="plus" aria-label="Legg ut"><span class="pc"><i class="i i-plus"></i></span></a><a href="Ny-Meldinger.dc.html" aria-label="Meldinger, 3 uleste"><span class="ti"><i class="i i-msg"></i><span class="bd">3</span></span><span class="tl">Meldinger</span></a><a href="Ny-Meg.dc.html"><span class="ti"><span class="me">MH</span></span><span class="tl">Meg</span></a></nav>
+<sc-if value="{{sEdit}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="Endre forslagene"><div class="gr"></div><div class="hd"><h2>Endre forslagene</h2><button class="xib flat" onClick="{{close}}" aria-label="Lukk"><i class="i i-x"></i></button></div>
+    <span class="xlab" style="margin-top: 6px">Hva kan du hjelpe med?</span><div class="fm-cats"><sc-for list="{{cats}}" as="c" hint-placeholder-count="8"><button class="{{c.cls}}" aria-pressed="{{c.sel}}" onClick="{{c.pick}}"><i class="{{c.ic}}"></i>{{c.t}}</button></sc-for></div>
+    <sc-if value="{{catErr}}" hint-placeholder-val="{{ false }}"><span class="xerr"><i class="i i-alert"></i>Velg minst én</span></sc-if>
+    <span class="xlab" style="margin-top: 18px">Hvor?</span><sc-for list="{{reach}}" as="r" hint-placeholder-count="3"><button class="{{r.cls}}" role="radio" aria-checked="{{r.sel}}" onClick="{{r.pick}}"><span><b>{{r.t}}</b><small>{{r.d}}</small></span><span class="rd"></span></button></sc-for>
+    <button class="xbtn block" onClick="{{apply}}" style="margin-top: 14px">Vis forslag</button></div></sc-if>
+<sc-if value="{{toast}}" hint-placeholder-val="{{ false }}"><div class="xtoast" role="status" style="bottom: 208px"><i class="i i-check"></i><span>{{toastT}}</span><sc-if value="{{canUndo}}" hint-placeholder-val="{{ false }}"><button onClick="{{undo}}">Angre</button></sc-if></div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 390, "height": 844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { i: 0, cats: { snomaking: true, data: true, montering: true }, pick: null, reach: 'kom', reachP: 'kom', sheet: null, tried: false, toast: '', last: -1 }; const INIT = {}; Object.assign(this.state, INIT); }
+  componentWillUnmount() { clearTimeout(this._t); }
+  show(t, u) { clearTimeout(this._t); this.setState({ toast: t, last: u == null ? -1 : u }); this._t = setTimeout(() => this.setState({ toast: '' }), 3200); }
+  renderVals() {
+    const S = this.state;
+    const JOBS = [
+      { id: 'j1', t: 'Bære sofa ned fra 3. etasje', c: 'flytting', cn: 'Flytting', a: 'Stampesletta', w: 'søn 27. des', p: 'ca. 450 kr', n: 450, img: '/_blob/f0606d6dedf0b541f985cabee386be92', imgs: 3, off: 2, haste: true, day: 'helg', who: 'Kari H.' },
+      { id: 'j2', t: 'Mate katten mens vi er bortreist', c: 'dyrepass', cn: 'Dyrepass', a: 'Nordre Ål', w: '28.–31. des', p: 'ca. 600 kr', n: 600, img: '/_blob/41ed1cce3c17b00c194d0ca8ef0b51dd', imgs: 2, off: 1, day: 'uke', who: 'Thea L.' },
+      { id: 'j3', t: 'Male en vegg på soverommet', c: 'maling', cn: 'Maling', a: 'Nordre Ål', w: 'lør 2. jan', p: 'ca. 800 kr', n: 800, img: '/_blob/a71e4d7905ea64fb526e8713cead100d', imgs: 1, off: 0, day: 'helg', who: 'Arne B.' },
+      { id: 'j4', t: 'Måke oppkjørselen før kl. 8', c: 'snomaking', cn: 'Snømåking', a: 'Nordre Ål', w: 'lør 26. des', p: 'ca. 300 kr', n: 300, img: '/_blob/25ab8d33ff2e9a48ce9ace041e8352b3', imgs: 1, off: 3, haste: true, day: 'helg', who: 'Kari H.' },
+      { id: 'j5', t: 'Montere IKEA-skap', c: 'montering', cn: 'Montering', a: 'Nordre Ål', w: 'i dag etter 16', p: 'ca. 500 kr', n: 500, img: '/_blob/a71e4d7905ea64fb526e8713cead100d', imgs: 2, off: 1, day: 'idag', jobb: true, who: 'Arne B.' },
+      { id: 'j6', t: 'Rydde snø ved barnehagen', c: 'snomaking', cn: 'Dugnad', a: 'Sentrum', w: 'søn 27. des', p: 'Dugnad', n: 0, img: '/_blob/398b38c6bd090de48c8841c60ec67bf8', imgs: 1, off: 6, day: 'helg', who: 'Nora S.' },
+      { id: 'j7', t: 'Leksehjelp i matte, 9. trinn', c: 'leksehjelp', cn: 'Leksehjelp', a: 'Stampesletta', w: 'tir 29. des', p: 'ca. 200 kr/t', n: 200, img: '', imgs: 0, off: 0, day: 'uke', jobb: true, who: 'Grete N.' },
+      { id: 'j8', t: 'Koble opp skriver og wifi', c: 'data', cn: 'Datahjelp', a: 'Stampesletta', w: 'tir 29. des', p: 'ca. 350 kr', n: 350, img: '/_blob/642846d03aa2f0e698297b9948e6c46d', imgs: 1, off: 2, day: 'uke', jobb: true, who: 'Erik M.' },
+      { id: 'j9', t: 'Lufte hund i lunsjen', c: 'dyrepass', cn: 'Dyrepass', a: 'Vingrom', w: 'i dag 12:00', p: 'ca. 150 kr', n: 150, img: '/_blob/41ed1cce3c17b00c194d0ca8ef0b51dd', imgs: 1, off: 2, haste: true, day: 'idag', who: 'Nora S.' },
+      { id: 'j10', t: 'Bære inn ved til boden', c: 'ved', cn: 'Ved og fyring', a: 'Fåberg', w: 'i morgen', p: 'ca. 300 kr', n: 300, img: '/_blob/a70df08a22476b6e75b49f254c47624d', imgs: 2, off: 0, day: 'uke', who: 'Grete N.' },
+      { id: 'j11', t: 'Handle til eldre nabo', c: 'handling', cn: 'Handling', a: 'Søre Ål', w: 'i dag', p: 'ca. 200 kr', n: 200, img: '/_blob/6586d566bdf577a78c7b8a66fc1f97f1', imgs: 1, off: 1, haste: true, day: 'idag', who: 'Grete N.' },
+      { id: 'j12', t: 'Hente juletre og kjøre det hjem', c: 'transport', cn: 'Transport', a: 'Vingrom', w: 'lør 26. des', p: 'ca. 250 kr', n: 250, img: '/_blob/6c6e60c07979233e5abf4572e72c88a7', imgs: 1, off: 0, day: 'helg', who: 'Ola B.' }
+    ];
+    const HELPERS = [
+      { id: 'h1', n: 'Jonas Lie', s: 'Snømåking og strøing', c: 'snomaking', a: 'Søre Ål', p: 'fra 300 kr', r: '4,9', j: 23, img: '/_blob/8ecde11325a9239a937af97b7e69fada' },
+      { id: 'h2', n: 'Sander Berg', s: 'Hjelp med PC og mobil', c: 'data', a: 'Sentrum', p: 'fra 250 kr', r: '5,0', j: 12, img: '/_blob/3920dcc0f8ed3d16bd5efbf98e5356db' },
+      { id: 'h3', n: 'Nora Sand', s: 'Hundelufting og kattepass', c: 'dyrepass', a: 'Vingrom', p: 'etter avtale', r: '4,7', j: 21, img: '/_blob/c92c333df8596d83bd900090f87d988e' },
+      { id: 'h4', n: 'Thea Lund', s: 'Plenklipp og hekkeklipp', c: 'hage', a: 'Nordre Ål', p: 'fra 300 kr', r: '4,8', j: 12, img: '/_blob/a474b42715ed053c4ef6df3b15310dc4' },
+      { id: 'h5', n: 'Erik Moen', s: 'Montering av møbler og hyller', c: 'montering', a: 'Fåberg', p: 'fra 350 kr', r: '4,8', j: 17, img: '/_blob/3dbbb30eb589c0693fdae8df7000012e' }
+    ];
+
+    const CATS = [['snomaking', 'Snømåking'], ['data', 'Datahjelp'], ['montering', 'Montering'], ['flytting', 'Flytting'], ['dyrepass', 'Dyrepass'], ['handling', 'Handling'], ['transport', 'Transport'], ['ved', 'Ved og fyring'], ['leksehjelp', 'Leksehjelp'], ['rengjoring', 'Rengjøring']];
+    const L = JOBS.filter((j) => S.cats[j.c]).concat(JOBS.filter((j) => !S.cats[j.c])).slice(0, 8);
+    const c = L[S.i];
+    const pc = S.pick || S.cats;
+    const nm = (k) => (CATS.find((x) => x[0] === k) || [k, k])[1].toLowerCase();
+    const sel = Object.keys(S.cats).filter((k) => S.cats[k]);
+    return {
+      basis: 'Basert på ' + sel.map(nm).join(', ').replace(/, ([^,]*)$/, ' og $1'), hasCard: !!c, done: !c,
+      prog: L.map((x, i) => (i <= S.i ? 'on' : '')), progA: (S.i + 1) + ' av ' + L.length, progT: c ? (S.i + 1) + ' av ' + L.length + ' forslag' : '',
+      c: c ? { t: c.t, m: c.a + ' · ' + c.w, p: c.p, bg: c.img ? 'background-image: url(' + c.img + ')' : 'background-image: none', why: S.cats[c.c] ? 'Passer ' + c.cn.toLowerCase() : 'I nærheten', haste: !!c.haste, who: c.who, ini: c.who.split(' ').map((x) => x[0]).join('') } : {},
+      skip: () => { this.setState({ i: S.i + 1 }); this.show('Hoppet over: ' + c.t, S.i); }, restart: () => this.setState({ i: 0 }),
+      sEdit: S.sheet === 'edit', openEdit: () => this.setState({ sheet: 'edit', pick: Object.assign({}, S.cats), reachP: S.reach, tried: false }), close: () => this.setState({ sheet: null, pick: null }),
+      cats: CATS.map((k) => ({ t: k[1], ic: 'i i-' + k[0], cls: 'xchip' + (pc[k[0]] ? ' on' : ''), sel: pc[k[0]] ? 'true' : 'false', pick: () => { const o = Object.assign({}, pc); o[k[0]] = !o[k[0]]; this.setState({ pick: o }); } })),
+      catErr: S.tried && !Object.keys(pc).some((k) => pc[k]),
+      reach: [['kom', 'Bare min kommune', 'Lillehammer'], ['naer', 'Nabokommuner', 'Lillehammer, Øyer og Gausdal'], ['inn', 'Hele Innlandet', 'Alle kommuner i fylket']].map((r) => ({ t: r[1], d: r[2], cls: 'xopt' + (S.reachP === r[0] ? ' on' : ''), sel: S.reachP === r[0] ? 'true' : 'false', pick: () => this.setState({ reachP: r[0] }) })),
+      apply: () => { if (!Object.keys(pc).some((k) => pc[k])) { this.setState({ tried: true }); return; } this.setState({ cats: pc, reach: S.reachP, sheet: null, pick: null, i: 0 }); this.show('Forslagene er oppdatert'); },
+      toast: !!S.toast, toastT: S.toast, canUndo: S.last >= 0, undo: () => this.setState({ i: S.last, toast: '', last: -1 })
+    };
+  }
+}
+</script>
+</body>
+</html>

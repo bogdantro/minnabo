@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>MinNabo – Tilbyr hjelp – detaljer</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mnx-icons.css">
+<link rel="stylesheet" href="mnx.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&amp;family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E9E7E2}
+.td-qa{padding:14px 0;border-bottom:1px solid var(--line2)}
+.td-qa:last-child{border-bottom:0}
+.td-qa b{display:block;font:600 15px/1.35 var(--fb)}
+.td-qa p{margin:6px 0 0 !important;padding-left:12px;border-left:2px solid var(--lime);font-size:14.5px !important}
+.td-qa small{display:block;margin-top:6px;font:400 12.5px/1.2 var(--fb);color:var(--mute)}
+</style>
+</helmet>
+<div class="xp">
+<div style="position: absolute; top: 0; left: 0; right: 0; z-index: 6; pointer-events: none; {{sbSt}}"><div class="xsb"><span>9:41</span><span class="r"><i style="width:17px;height:11px;-webkit-mask:linear-gradient(90deg,#000 0 22%,transparent 22% 26%,#000 26% 48%,transparent 48% 52%,#000 52% 74%,transparent 74% 78%,#000 78%)"></i><i style="width:15px;height:11px;border-radius:50% 50% 0 0/100% 100% 0 0"></i><i style="width:25px;height:12px;border-radius:3px;box-shadow:inset 0 0 0 1px currentColor;background:linear-gradient(90deg,currentColor 0 78%,transparent 78%)"></i></span></div></div>
+<sc-if value="{{scrolled}}" hint-placeholder-val="{{ false }}"><div class="xd-top"><a class="xib flat" href="Ny-Hjem.dc.html" aria-label="Tilbake"><i class="i i-left"></i></a><b>Snømåking og strøing</b><button class="xib flat" onClick="{{openShare}}" aria-label="Del"><i class="i i-share"></i></button><button class="{{heartC2}}" onClick="{{toggleSave}}" aria-label="{{heartL}}"><i class="i i-heart"></i></button></div></sc-if>
+<div class="xsc" style="padding-bottom: 120px" onScroll="{{onSc}}">
+  <div class="xd-gal"><div class="xcar" onScroll="{{onCar}}"><sc-for list="{{slides}}" as="s" hint-placeholder-count="3"><button style="{{s.st}}" onClick="{{s.open}}" aria-label="{{s.a}}"></button></sc-for></div>
+    <div class="nav"><a class="xib" href="Ny-Hjem.dc.html" aria-label="Tilbake"><i class="i i-left"></i></a><div class="g"><button class="xib" onClick="{{openShare}}" aria-label="Del"><i class="i i-share"></i></button><button class="{{heartC}}" onClick="{{toggleSave}}" aria-label="{{heartL}}" aria-pressed="{{heartP}}"><i class="i i-heart"></i></button><button class="xib" onClick="{{openMenu}}" aria-label="Flere valg"><i class="i i-more"></i></button></div></div>
+    <span class="cnt">{{slideN}} / 3</span></div>
+  <div class="xd-body">
+    <h1>Snømåking og strøing</h1>
+    <div class="xd-sub"><span class="xpill green"><i class="i i-hand"></i>Tilbyr hjelp</span><span>Søre Ål · for 2 dager siden</span></div>
+    <a class="xd-host" href="Ny-Profil.dc.html"><span class="xav" style="background-image: url(/_blob/8ecde11325a9239a937af97b7e69fada)"></span><span style="flex: 1"><b>Jonas Lie</b><small><i class="i i-verified" style="color: var(--ok)"></i>Bekreftet med Vipps</small></span><i class="i i-right" style="width: 18px; height: 18px; color: var(--mute)"></i></a>
+    <div class="xd-stats"><button onClick="{{goRev}}"><b><i class="i i-star"></i>4,9</b><small>18 vurderinger</small></button><span><b>23</b><small>jobber</small></span><span><b>1 år</b><small>på MinNabo</small></span></div>
+    <div class="xd-facts" style="border-bottom: 0">
+      <div><i class="i i-cal"></i><span><b>Ledig i dag</b><small>Før kl. 8 og etter kl. 16 · fast avtale går fint</small></span></div>
+      <div><i class="i i-mappin"></i><span><b>Søre Ål og nærområdet</b><small>Kommer til deg</small></span></div>
+      <div><i class="i i-montering"></i><span><b>Har med eget utstyr</b><small>Spade, skrape og strøsand</small></span></div>
+      <div><i class="i i-award"></i><span><b>3 vintre med erfaring</b><small>Har måkt for 14 naboer</small></span></div>
+    </div>
+    <div class="xd-sec" style="border-top: 1px solid var(--line)"><h2>Om hjelpen</h2><p>{{about}}</p><button class="lnk" onClick="{{toggleAbout}}">{{aboutBtn}}</button></div>
+    <div class="xd-sec"><h2>Dette er med</h2><ul class="xd-list"><sc-for list="{{incl}}" as="t" hint-placeholder-count="3"><li><i class="i i-check"></i><span>{{t}}</span></li></sc-for></ul><sc-if value="{{inclMore}}" hint-placeholder-val="{{ true }}"><button class="lnk" onClick="{{toggleIncl}}">{{inclBtn}}</button></sc-if></div>
+    <div class="xd-sec"><h2>Pris</h2><div class="xd-price"><span>Vanlig innkjørsel</span><b>fra 300 kr</b></div><div class="xd-price"><span>Timepris</span><b>ca. 250 kr/t</b></div><div class="xd-price"><span>Tak og større jobber</span><b>etter avtale</b></div><p class="xsm" style="margin-top: 12px !important; display: flex; gap: 10px; font: 400 13px/1.45 var(--fb); color: var(--mute)"><i class="i i-info" style="width: 16px; height: 16px; flex: none; margin-top: 1px"></i>Pris og betaling avtales direkte mellom dere. MinNabo håndterer ikke betaling.</p></div>
+    <div class="xd-sec" id="td-rev" style="margin: 0 -20px; padding-left: 20px; padding-right: 20px"><div class="hh"><h2>Vurderinger</h2><a class="lnk" href="Ny-Profil.dc.html" style="margin: 0">Se alle 18</a></div>
+      <div class="xrail" style="margin: 0 -20px"><div class="xd-rev"><div class="h"><span class="xav">IS</span><span><b>Ingrid S.</b><small>Desember 2026</small></span></div><div class="st"><i class="i i-star"></i><i class="i i-star"></i><i class="i i-star"></i><i class="i i-star"></i><i class="i i-star"></i></div><p>Kom tidlig om morgenen før jeg skulle på jobb. Perfekt!</p></div><div class="xd-rev"><div class="h"><span class="xav">GN</span><span><b>Grete N.</b><small>Januar 2026</small></span></div><div class="st"><i class="i i-star"></i><i class="i i-star"></i><i class="i i-star"></i><i class="i i-star"></i><i class="i i-star"></i></div><p>Alltid blid, og strødde både trapp og gangvei uten at jeg trengte å be om det.</p></div></div></div>
+    <div class="xd-sec"><div class="hh"><h2>Spørsmål fra naboer</h2><button class="lnk" onClick="{{openQa}}" style="margin: 0">{{qaN}}</button></div><div class="td-qa"><b>Kan du komme før kl. 7 på hverdager?</b><p>Ja, fra kl. 06:30 hvis det er meldt snø.</p><small>Svar fra Jonas · 2 dager siden</small></div><button class="xbtn soft sm" onClick="{{openQa}}" style="margin-top: 10px"><i class="i i-comment"></i>Still et spørsmål</button></div>
+    <div class="xd-sec"><div class="xd-safe"><i class="i i-shield"></i><span><b>Trygt for begge</b><small>Avtal alt i appen, og fortell noen hjemme hvor du skal.</small><button class="lnk" onClick="{{openSafe}}" style="font-size: 14px; margin-top: 6px">3 råd før dere møtes</button></span></div>
+      <button class="lnk" onClick="{{openRep}}" style="margin-top: 18px; color: var(--mute); font-size: 14px"><i class="i i-flag" style="width: 15px; height: 15px"></i>Rapporter oppføringen</button></div>
+  </div>
+</div>
+<div class="xd-bar"><div class="pr"><b>Fra 300 kr</b><small>ca. 250 kr per time</small></div><sc-if value="{{notMine}}" hint-placeholder-val="{{ true }}"><a class="xbtn" href="Ny-StartSamtale.dc.html">Spør om hjelp</a></sc-if><sc-if value="{{mine}}" hint-placeholder-val="{{ false }}"><a class="xbtn ghost" href="Ny-LeggUtTilbyr.dc.html">Rediger</a></sc-if></div>
+<sc-if value="{{sQa}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet full" role="dialog" aria-modal="true" aria-label="Spørsmål fra naboer"><div class="sh"><div class="gr"></div><div class="hd"><h2>Spørsmål fra naboer</h2><button class="xib flat" onClick="{{close}}" aria-label="Lukk"><i class="i i-x"></i></button></div></div>
+    <div class="sb"><p class="xsm" style="margin: 14px 0 4px">Spørsmål og svar er synlige for alle. Personlige ting tar dere i meldinger.</p><sc-for list="{{qas}}" as="q" hint-placeholder-count="2"><div class="td-qa"><b>{{q.q}}</b><sc-if value="{{q.hasA}}" hint-placeholder-val="{{ true }}"><p style="margin: 6px 0 0; padding-left: 12px; border-left: 2px solid var(--lime); font: 400 14.5px/1.5 var(--fb); color: var(--ink2)">{{q.a}}</p></sc-if><small>{{q.m}}</small></div></sc-for></div>
+    <div class="sf" style="display: flex; gap: 10px; align-items: center; padding-top: 12px"><input enterkeyhint="send" class="xin" value="{{qTxt}}" onChange="{{onQ}}" placeholder="Spør Jonas om noe …" aria-label="Spørsmål" style="flex: 1; height: 48px; border-radius: 24px"><button class="xbtn" onClick="{{sendQ}}" disabled="{{qDis}}" style="height: 48px">Send</button></div></div></sc-if>
+<sc-if value="{{sShare}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="Del oppføringen"><div class="gr"></div><div class="hd"><h2>Del oppføringen</h2></div>
+    <button class="xopt" onClick="{{shareImg}}"><span class="ic"><i class="i i-image"></i></span><span><b>Del som bilde</b><small>Fint for Facebook-grupper og Messenger</small></span></button>
+    <button class="xopt" onClick="{{copyLink}}"><span class="ic"><i class="i i-copy"></i></span><span><b>Kopier lenke</b><small>Bare området vises – aldri adressen</small></span></button></div></sc-if>
+<sc-if value="{{sMenu}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="Flere valg"><div class="gr"></div>
+    <button class="xopt" onClick="{{openShare}}"><span class="ic"><i class="i i-share"></i></span><span><b>Del oppføringen</b></span></button>
+    <a class="xopt" href="Ny-Profil.dc.html"><span class="ic"><i class="i i-user"></i></span><span><b>Se profilen til Jonas</b></span></a>
+    <button class="xopt dng" onClick="{{openRep}}"><span class="ic" style="background: var(--danger-t); color: var(--danger)"><i class="i i-flag"></i></span><span><b>Rapporter oppføringen</b></span></button></div></sc-if>
+<sc-if value="{{sSafe}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="Trygt for begge"><div class="gr"></div><div class="hd"><h2>Trygt for begge</h2><button class="xib flat" onClick="{{close}}" aria-label="Lukk"><i class="i i-x"></i></button></div>
+    <div class="xopt"><span class="ic"><i class="i i-msg"></i></span><span><b>Avtal alt i MinNabo</b><small>Da har dere det skriftlig.</small></span></div>
+    <div class="xopt"><span class="ic"><i class="i i-users"></i></span><span><b>Fortell noen hjemme hvor du skal</b></span></div>
+    <div class="xopt"><span class="ic"><i class="i i-lock"></i></span><span><b>Del aldri koder fra Vipps eller banken</b></span></div></div></sc-if>
+<sc-if value="{{sRep}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="Rapporter"><div class="gr"></div>
+    <sc-if value="{{repForm}}" hint-placeholder-val="{{ true }}"><div class="hd"><h2>Hva er galt?</h2><button class="xib flat" onClick="{{close}}" aria-label="Lukk"><i class="i i-x"></i></button></div><p class="xsm" style="margin: 0 0 6px">Jonas får ikke vite hvem som rapporterte.</p>
+      <sc-for list="{{reasons}}" as="x" hint-placeholder-count="5"><button class="{{x.cls}}" role="radio" aria-checked="{{x.sel}}" onClick="{{x.pick}}"><span><b>{{x.t}}</b></span><span class="rd"></span></button></sc-for>
+      <sc-if value="{{repErr}}" hint-placeholder-val="{{ false }}"><span class="xerr"><i class="i i-alert"></i>Velg en grunn</span></sc-if><button class="xbtn block danger" onClick="{{sendRep}}" style="margin-top: 16px">Send rapport</button></sc-if>
+    <sc-if value="{{repDone}}" hint-placeholder-val="{{ false }}"><div class="xrep-ok"><span class="c"><i class="i i-check"></i></span><h2 class="xh2">Takk for at du sa fra</h2><p class="xsm" style="margin: 0">Vi ser på det innen 24 timer.</p><button class="xbtn block" onClick="{{close}}" style="margin-top: 10px">Ferdig</button></div></sc-if></div></sc-if>
+<sc-if value="{{sView}}" hint-placeholder-val="{{ false }}"><div class="xview" role="dialog" aria-modal="true" aria-label="Bilder"><div class="xsb"><span>9:41</span><span class="r"><i style="width:17px;height:11px;-webkit-mask:linear-gradient(90deg,#000 0 22%,transparent 22% 26%,#000 26% 48%,transparent 48% 52%,#000 52% 74%,transparent 74% 78%,#000 78%)"></i><i style="width:15px;height:11px;border-radius:50% 50% 0 0/100% 100% 0 0"></i><i style="width:25px;height:12px;border-radius:3px;box-shadow:inset 0 0 0 1px currentColor;background:linear-gradient(90deg,currentColor 0 78%,transparent 78%)"></i></span></div><div class="vt"><button class="xib" onClick="{{closeView}}" aria-label="Lukk bildene"><i class="i i-x"></i></button><b>{{viewN}}</b><span></span></div>
+  <div class="vs"><div class="{{carC}}" onScroll="{{onView}}"><sc-for list="{{vslides}}" as="v" hint-placeholder-count="3"><div class="{{v.c}}" onDoubleClick="{{v.zoom}}"><span style="{{v.st}}"></span></div></sc-for></div></div>
+  <div class="vb"><div class="vc"><b>{{viewT}}</b><small>{{viewBy}}</small><em><i class="i i-search"></i><span>{{zoomHint}}</span></em></div><sc-if value="{{viewMulti}}" hint-placeholder-val="{{ true }}"><div class="th"><sc-for list="{{vslides}}" as="v" hint-placeholder-count="3"><button class="{{v.tc}}" style="{{v.st}}" onClick="{{v.go}}" aria-label="{{v.a}}"></button></sc-for></div></sc-if></div></div></sc-if>
+
+<sc-if value="{{toast}}" hint-placeholder-val="{{ false }}"><div class="xtoast" role="status" style="bottom: 110px"><i class="i i-check"></i><span>{{toastT}}</span></div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 390, "height": 844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { slide: 0, saved: false, sheet: null, about: false, incl: false, view: -1, zoom: false, scrolled: false, qTxt: '', myQ: [], rep: '', repTried: false, repDone: false, mine: false, toast: '' }; const INIT = {}; Object.assign(this.state, INIT); }
+  componentWillUnmount() { clearTimeout(this._t); }
+  show(t) { clearTimeout(this._t); this.setState({ toast: t }); this._t = setTimeout(() => this.setState({ toast: '' }), 3000); }
+  renderVals() {
+    const S = this.state;
+    const mkViewer = (self, S, VI, title, by) => ({
+      sView: S.view >= 0, viewN: (S.view + 1) + ' av ' + VI.length, viewT: title, viewBy: by, viewMulti: VI.length > 1, closeView: () => self.setState({ view: -1, zoom: false }),
+      carC: 'xcar' + (S.zoom ? ' lock' : ''), zoomHint: S.zoom ? 'Dobbelttrykk for å zoome ut' : (VI.length > 1 ? 'Dobbelttrykk for å zoome · sveip for flere' : 'Dobbelttrykk for å zoome'),
+      onView: (e) => { if (S.zoom) return; const i = Math.round(e.target.scrollLeft / e.target.clientWidth); if (i !== S.view) self.setState({ view: i }); },
+      vslides: VI.map((im, i) => ({ st: 'background-image: url(' + im + ')', c: i === S.view && S.zoom ? 'z' : '', tc: i === S.view ? 'on' : '', a: 'Vis bilde ' + (i + 1),
+        zoom: (e) => { const z = !S.zoom; const d = e && e.currentTarget; self.setState({ zoom: z }, () => { if (z && d) { d.scrollLeft = (d.scrollWidth - d.clientWidth) / 2; d.scrollTop = (d.scrollHeight - d.clientHeight) / 2; } }); },
+        go: () => { self.setState({ view: i, zoom: false }); const c = document.querySelector('.xview .xcar'); if (c) c.scrollTo({ left: i * c.clientWidth, behavior: 'smooth' }); } }))
+    });
+    const openView = (self, i) => self.setState({ view: i, zoom: false }, () => { const c = document.querySelector('.xview .xcar'); if (c) c.scrollLeft = i * c.clientWidth; });
+
+    const IMGS = ['/_blob/25ab8d33ff2e9a48ce9ace041e8352b3', '/_blob/8ecde11325a9239a937af97b7e69fada', '/_blob/1cbea8033eef4d2661021d17750b65a2'];
+    const A = 'Jeg er student og har måkt for naboer i Søre Ål de siste tre vintrene. Jeg kommer gjerne tidlig, så innkjørselen er klar før du skal på jobb.';
+    const A2 = ' Ledig før kl. 8 og etter kl. 16. Fast avtale hele vinteren går også fint.';
+    const I = ['Måke innkjørsel og oppkjørsel', 'Måke trapp og gangvei', 'Strø med sand eller grus'], I2 = ['Måke lave tak på garasje og bod'];
+    const Q = [{ q: 'Kan du komme før kl. 7 på hverdager?', a: 'Ja, fra kl. 06:30 hvis det er meldt snø.', m: 'Svar fra Jonas · 2 dager siden' }, { q: 'Strør du også trappa, eller bare innkjørselen?', a: 'Begge deler! Jeg har med strøsand.', m: 'Svar fra Jonas · 5 dager siden' }].concat(S.myQ.map((q) => ({ q, a: '', m: 'Du spurte nå · Jonas får varsel' })));
+    return Object.assign(mkViewer(this, S, IMGS, 'Snømåking og strøing', 'Jonas Lie · Søre Ål'), {
+      sbSt: !S.scrolled ? 'color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.3)' : 'color: var(--ink)', scrolled: S.scrolled, onSc: (e) => { const v = e.target.scrollTop > 240; if (v !== S.scrolled) this.setState({ scrolled: v }); },
+      slides: IMGS.map((im, i) => ({ st: 'background-image: url(' + im + ')', a: 'Bilde ' + (i + 1) + ' av 3. Åpne stort', open: () => openView(this, i) })), slideN: String(S.slide + 1),
+      onCar: (e) => { const i = Math.round(e.target.scrollLeft / e.target.clientWidth); if (i !== S.slide) this.setState({ slide: i }); },
+      heartC: 'xib' + (S.saved ? ' on' : ''), heartC2: 'xib flat' + (S.saved ? ' on' : ''), heartP: S.saved ? 'true' : 'false', heartL: S.saved ? 'Fjern fra lagrede' : 'Lagre oppføringen', toggleSave: () => { this.setState({ saved: !S.saved }); this.show(S.saved ? 'Fjernet fra lagrede' : 'Lagret'); },
+      about: S.about ? A + A2 : A, aboutBtn: S.about ? 'Vis mindre' : 'Les mer', toggleAbout: () => this.setState({ about: !S.about }),
+      incl: S.incl ? I.concat(I2) : I, inclMore: true, inclBtn: S.incl ? 'Vis færre' : 'Se alle 4', toggleIncl: () => this.setState({ incl: !S.incl }),
+      goRev: () => { const r = document.getElementById('td-rev'); if (r) r.scrollIntoView({ behavior: 'smooth' }); },
+      qaN: Q.length + ' spørsmål', sQa: S.sheet === 'qa', openQa: () => this.setState({ sheet: 'qa' }), qas: Q.map((q) => Object.assign({ hasA: !!q.a }, q)), qTxt: S.qTxt, onQ: (e) => this.setState({ qTxt: e.target.value }), qDis: S.qTxt.trim().length < 3,
+      sendQ: () => { const t = S.qTxt.trim(); if (t.length < 3) return; this.setState({ myQ: S.myQ.concat([t]), qTxt: '' }); this.show('Spørsmålet er publisert'); },
+      sShare: S.sheet === 'share', openShare: () => this.setState({ sheet: 'share' }), shareImg: () => { this.setState({ sheet: null }); this.show('Bildet er klart til deling'); }, copyLink: () => { this.setState({ sheet: null }); this.show('Lenke kopiert'); },
+      sMenu: S.sheet === 'menu', openMenu: () => this.setState({ sheet: 'menu' }), sSafe: S.sheet === 'safe', openSafe: () => this.setState({ sheet: 'safe' }), close: () => this.setState({ sheet: null }),
+      sRep: S.sheet === 'rep', openRep: () => this.setState({ sheet: 'rep', rep: '', repTried: false, repDone: false }), repForm: !S.repDone, repDone: S.repDone,
+      reasons: ['Ser ut som svindel', 'Ber om betaling på forhånd', 'Upassende innhold', 'Feil kategori', 'Annet'].map((t) => ({ t, cls: 'xopt' + (S.rep === t ? ' on' : ''), sel: S.rep === t ? 'true' : 'false', pick: () => this.setState({ rep: t }) })),
+      repErr: S.repTried && !S.rep, sendRep: () => { if (!S.rep) { this.setState({ repTried: true }); return; } this.setState({ repDone: true }); },
+      notMine: !S.mine, mine: S.mine, toast: !!S.toast, toastT: S.toast
+    });
+  }
+}
+</script>
+</body>
+</html>

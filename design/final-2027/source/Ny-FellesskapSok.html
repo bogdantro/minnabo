@@ -1,0 +1,65 @@
+<!-- title:Søk i Fellesskap | w:390 h:844 -->
+<style>
+.fs-bar{display:flex;align-items:center;gap:8px;padding:6px 12px 0 8px}
+.fs-in{flex:1;display:flex;align-items:center;gap:8px;height:46px;padding:0 6px 0 14px;border-radius:23px;background:var(--line2)}
+.fs-in .i{width:18px;height:18px;color:var(--mute)}
+.fs-in input{flex:1;min-width:0;border:0;background:none;outline:none;font:400 16px/1 var(--fb);color:var(--ink)}
+.fs-in button{width:32px;height:32px;border:0;border-radius:50%;background:none;display:grid;place-items:center;cursor:pointer}
+.fs-in button .i{width:14px;height:14px;color:var(--ink)}
+.fs-sec{display:flex;align-items:center;justify-content:space-between;padding:18px 20px 4px}
+.fs-sec h2{margin:0;font:700 16px/1 var(--fd)}
+.fs-sec > span{font:600 12.5px/1 var(--fb);color:var(--mute)}
+.fs-r{display:flex;align-items:center;gap:12px;padding:10px 20px;color:var(--ink)}
+.fs-r .ic{width:44px;height:44px;border-radius:12px;background:var(--warm);display:grid;place-items:center;flex:none}
+.fs-r .ic .i{width:20px;height:20px}
+.fs-r b{display:block;font:600 15px/1.25 var(--fb)}
+.fs-r b mark{background:var(--lime-t);color:inherit;border-radius:3px;padding:0 1px}
+.fs-r small{display:block;font:400 13px/1.3 var(--fb);color:var(--mute);margin-top:2px}
+.fs-rec{display:flex;align-items:center;gap:12px;padding:10px 20px}
+.fs-rec .i{width:18px;height:18px;color:var(--mute)}
+.fs-rec button.t{flex:1;border:0;background:none;text-align:left;font:500 15px/1.2 var(--fb);color:var(--ink);cursor:pointer;padding:4px 0}
+</style>
+<div class="xp">
+<!--@SB-->
+<h1 class="xvh">Søk i Fellesskap</h1>
+<div class="fs-bar"><a class="xib flat" href="Ny-Fellesskap.dc.html" aria-label="Tilbake"><i class="i i-left"></i></a><label class="fs-in"><i class="i i-search"></i><input enterkeyhint="search" type="search" id="fs-q" value="{{q}}" onChange="{{onQ}}" placeholder="Søk i Fellesskap" aria-label="Søk i Fellesskap"><sc-if value="{{hasQ}}" hint-placeholder-val="{{ true }}"><button class="xclr" onClick="{{clr}}" aria-label="Tøm søket"><i class="i i-x"></i></button></sc-if></label></div>
+<div class="xsc">
+  <div class="xfl"><sc-for list="{{tabs}}" as="t" hint-placeholder-count="6"><button class="{{t.cls}}" onClick="{{t.pick}}" aria-pressed="{{t.sel}}">{{t.t}}</button></sc-for></div>
+  <sc-if value="{{noQ}}" hint-placeholder-val="{{ false }}"><div class="fs-sec"><h2>Nylige søk</h2><button onClick="{{clrRec}}" style="border: 0; background: none; font: 600 13px/1 var(--fb); text-decoration: underline; cursor: pointer; padding: 6px 0">Tøm</button></div>
+    <sc-for list="{{rec}}" as="r" hint-placeholder-count="3"><div class="fs-rec"><i class="i i-clock"></i><button class="t" onClick="{{r.go}}">{{r.t}}</button><button class="xib flat" onClick="{{r.rm}}" aria-label="{{r.al}}"><i class="i i-x" style="width: 14px; height: 14px"></i></button></div></sc-for>
+    <sc-if value="{{noRec}}" hint-placeholder-val="{{ false }}"><p class="xsm" style="margin: 6px 20px">Ingen nylige søk.</p></sc-if></sc-if>
+  <sc-if value="{{hasQ}}" hint-placeholder-val="{{ true }}"><sc-if value="{{hasHits}}" hint-placeholder-val="{{ true }}"><p class="xsm" style="margin: 12px 20px 0">{{sum}}</p></sc-if>
+    <sc-for list="{{groups}}" as="g" hint-placeholder-count="2"><div class="fs-sec"><h2>{{g.t}}</h2><span>{{g.n}}</span></div><sc-for list="{{g.items}}" as="r" hint-placeholder-count="2"><a class="fs-r" href="{{r.href}}"><span class="ic"><i class="{{r.ic}}"></i></span><span><b>{{r.t}}</b><small>{{r.s}}</small></span></a></sc-for></sc-for>
+    <sc-if value="{{none}}" hint-placeholder-val="{{ false }}"><div class="xempty"><span class="ei"><i class="i i-search"></i></span><b class="xh3">{{noneT}}</b><span class="xsm">Prøv et annet ord, eller spør naboene.</span><a class="xbtn sm" href="Ny-Fellesskap-Velgtype.dc.html" style="margin-top: 8px">Spør naboene</a></div></sc-if></sc-if>
+</div>
+<!--@TAB:felles-->
+</div>
+<script>
+const D = [
+  ['ev', 'Romjulsquiz på grendehuset', 'Lør 26. des kl. 19:00 · Nordre Ål', 'Ny-Arrangement.dc.html', 'arrangement'], ['ev', 'Quiz for hele familien', 'Søn 10. jan · Sentrum', 'Ny-Arrangement.dc.html', 'arrangement'], ['ev', 'Dugnad: skøytebane på Stampesletta', 'Lør 2. jan kl. 11:00 · Stampesletta', 'Ny-Arrangement.dc.html', 'arrangement'], ['ev', 'Loppemarked i gymsalen', 'Lør 16. jan · Søre Ål', 'Ny-Arrangement.dc.html', 'arrangement'],
+  ['post', 'Quizlag søker to til', 'Generelt · Nordre Ål', 'Ny-Oppslagstavle.dc.html', 'comment'], ['post', 'Barnesykkel 16 tommer', 'Gis bort · Søre Ål', 'Ny-Oppslagstavle.dc.html', 'gift'], ['post', 'Låner ut stige, 6 meter', 'Utlån · Vingrom', 'Ny-Utlan.dc.html', 'key'], ['post', 'Noen som har en stige jeg kan låne?', 'Ønsker å låne · Fåberg', 'Ny-Oppslagstavle.dc.html', 'comment'], ['post', 'Funnet: nøkkelknippe ved Stampesletta', 'Mistet og funnet · Stampesletta', 'Ny-Oppslagstavle.dc.html', 'key'],
+  ['org', 'Quizlaget i Fåberg', 'Kultur · Pubquiz hver tirsdag', 'Ny-Foreninger.dc.html', 'users'], ['org', 'Nordre Ål idrettslag', 'Idrett · 412 medlemmer', 'Ny-Foreninger.dc.html', 'users'], ['org', 'Lillehammer skolekorps', 'Korps for barn og unge', 'Ny-Foreninger.dc.html', 'users'],
+  ['biz', 'Fjellbygg AS', 'Hovedpartner · Bygg', 'Ny-Partner.dc.html', 'building'], ['biz', 'Bakeriet i Storgata', 'Lokal helt · Bakeri', 'Ny-Partner.dc.html', 'building'], ['biz', 'Sykkelverkstedet Fåberg', 'Lokal helt · Sykkel', 'Ny-Partner.dc.html', 'building'],
+  ['proj', 'Gatelys langs Stampesletta', 'Forslag til kommunen · 18 av 25 støtter', 'Ny-Prosjekter.dc.html', 'sparkle'], ['proj', 'Ny benk ved lekeplassen', 'Prosjekt · 9 støttere', 'Ny-Prosjekter.dc.html', 'sparkle']
+];
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { q: 'quiz', tab: 'all', rec: ['quiz', 'stige', 'dugnad'] }; const INIT = {}; Object.assign(this.state, INIT); }
+  componentDidMount() { const i = document.getElementById('fs-q'); if (i && !this.state.q) i.focus(); }
+  renderVals() {
+    const S = this.state, q = S.q.trim().toLowerCase();
+    const TAB = [['all', 'Alt'], ['post', 'Oppslag'], ['ev', 'Arrangementer'], ['org', 'Lag'], ['biz', 'Bedrifter'], ['proj', 'Prosjekter']];
+    const G = { ev: 'Arrangementer', post: 'Oppslag', org: 'Lag og foreninger', biz: 'Lokale bedrifter', proj: 'Prosjekter' };
+    const hits = q ? D.filter((d) => (S.tab === 'all' || d[0] === S.tab) && (d[1] + ' ' + d[2]).toLowerCase().indexOf(q) >= 0) : [];
+    const groups = Object.keys(G).map((k) => ({ k, items: hits.filter((h) => h[0] === k) })).filter((g) => g.items.length);
+    const tabN = TAB.find((t) => t[0] === S.tab)[1].toLowerCase();
+    return {
+      q: S.q, onQ: (e) => this.setState({ q: e.target.value }), hasQ: !!q, noQ: !q, clr: () => { this.setState({ q: '' }); setTimeout(() => { const i = document.getElementById('fs-q'); if (i) i.focus(); }, 20); },
+      tabs: TAB.map((t) => ({ t: t[1], cls: 'xchip' + (S.tab === t[0] ? ' on' : ''), sel: S.tab === t[0] ? 'true' : 'false', pick: () => this.setState({ tab: t[0] }) })),
+      rec: S.rec.map((r) => ({ t: r, go: () => this.setState({ q: r }), rm: () => this.setState({ rec: S.rec.filter((x) => x !== r) }), al: 'Fjern «' + r + '»' })), noRec: !S.rec.length, clrRec: () => this.setState({ rec: [] }),
+      hasHits: hits.length > 0, sum: hits.length + (hits.length === 1 ? ' treff' : ' treff') + ' på «' + S.q.trim() + '»',
+      groups: groups.map((g) => ({ t: G[g.k], n: String(g.items.length), items: g.items.map((h) => ({ t: h[1], s: h[2], href: h[3], ic: 'i i-' + h[4] })) })),
+      none: !!q && !hits.length, noneT: S.tab === 'all' ? 'Ingen treff på «' + S.q.trim() + '»' : 'Ingen treff på «' + S.q.trim() + '» i ' + tabN
+    };
+  }
+}
+</script>

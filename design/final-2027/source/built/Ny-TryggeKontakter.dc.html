@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>MinNabo – Trygge kontakter</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mnx-icons.css">
+<link rel="stylesheet" href="mnx.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&amp;family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E9E7E2}
+.tk-c{display:flex;align-items:center;gap:12px;padding:12px 8px 12px 20px;border-bottom:1px solid var(--line2)}
+.tk-c .xav{width:44px;height:44px;font-size:14px;background:var(--sand)}
+.tk-c .tx{flex:1;min-width:0}
+.tk-c b{display:block;font:600 15.5px/1.2 var(--fb)}
+.tk-c small{display:block;font:400 13px/1.3 var(--fb);color:var(--mute);margin-top:2px}
+.tk-h{display:flex;align-items:center;justify-content:space-between;padding:16px 20px 4px}
+.tk-h span{font:500 13px/1 var(--fb);color:var(--mute)}
+</style>
+</helmet>
+<div class="xp">
+<div class="xsb"><span>9:41</span><span class="r"><i style="width:17px;height:11px;-webkit-mask:linear-gradient(90deg,#000 0 22%,transparent 22% 26%,#000 26% 48%,transparent 48% 52%,#000 52% 74%,transparent 74% 78%,#000 78%)"></i><i style="width:15px;height:11px;border-radius:50% 50% 0 0/100% 100% 0 0"></i><i style="width:25px;height:12px;border-radius:3px;box-shadow:inset 0 0 0 1px currentColor;background:linear-gradient(90deg,currentColor 0 78%,transparent 78%)"></i></span></div>
+<div class="xtop"><a class="xib flat" href="Ny-Sikkerhet.dc.html" aria-label="Tilbake"><i class="i i-left"></i></a><h1>Trygge kontakter</h1><button class="xib flat" onClick="{{openAbout}}" aria-label="Om trygge kontakter"><i class="i i-info"></i></button></div>
+<div class="xsc">
+  <p class="xsm" style="margin: 0 20px">De får SMS når du starter Trygg tur.</p>
+  <div class="tk-h"><b class="xgh" style="margin: 0">Dine kontakter</b><span>{{cntT}}</span></div>
+  <sc-for list="{{list}}" as="c" hint-placeholder-count="2"><div class="tk-c"><span class="xav">{{c.in}}</span><span class="tx"><b>{{c.n}}</b><small>{{c.s}}</small></span><button class="xib flat" onClick="{{c.rm}}" aria-label="{{c.rl}}"><i class="i i-trash"></i></button></div></sc-for>
+  <sc-if value="{{empty}}" hint-placeholder-val="{{ false }}"><div class="xempty"><span class="ei"><i class="i i-users"></i></span><b class="xh3">Ingen trygge kontakter</b><span class="xsm">Legg til noen du stoler på før du bruker Trygg tur.</span></div></sc-if>
+  <div class="xpad" style="padding-top: 16px; display: flex; flex-direction: column; gap: 8px"><button class="xbtn block" onClick="{{openAdd}}" disabled="{{full}}"><i class="i i-plus"></i><span>{{addL}}</span></button><a class="xbtn ghost block" href="Ny-Sikkerhet.dc.html">Start Trygg tur</a></div>
+  <p class="xsm" style="margin: 12px 20px 0; display: flex; gap: 8px"><i class="i i-lock" style="width: 15px; height: 15px; flex: none"></i><span>Bare du ser hvem kontaktene dine er.</span></p>
+</div>
+<nav class="xtab" aria-label="Hovedmeny"><span class="bump" aria-hidden="true"></span><a href="Ny-Hjem.dc.html"><span class="ti"><i class="i i-home"></i></span><span class="tl">Hjem</span></a><a href="Ny-Fellesskap.dc.html"><span class="ti"><i class="i i-users"></i></span><span class="tl">Fellesskap</span></a><a href="Ny-LeggUtValg.dc.html" class="plus" aria-label="Legg ut"><span class="pc"><i class="i i-plus"></i></span></a><a href="Ny-Meldinger.dc.html" aria-label="Meldinger, 3 uleste"><span class="ti"><i class="i i-msg"></i><span class="bd">3</span></span><span class="tl">Meldinger</span></a><a href="Ny-Meg.dc.html" class="on" aria-current="page"><span class="ti"><span class="me">MH</span></span><span class="tl">Meg</span></a></nav>
+<sc-if value="{{sAdd}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet full" role="dialog" aria-modal="true" aria-label="Ny trygg kontakt"><div class="sh"><div class="gr"></div><div class="hd"><h2>Ny trygg kontakt</h2><button class="xib flat" onClick="{{close}}" aria-label="Lukk"><i class="i i-x"></i></button></div></div>
+    <div class="sb"><label class="xlab" for="tk-n">Navn</label><input autocapitalize="words" autocomplete="name" aria-label="Navn" id="tk-n" class="{{nCls}}" value="{{nn}}" onChange="{{onN}}" placeholder="F.eks. Kari Holm">
+      <label class="xlab" for="tk-p" style="margin-top: 14px">Mobilnummer</label><input autocomplete="tel" type="tel" aria-label="Mobilnummer" id="tk-p" class="{{pCls}}" inputmode="tel" value="{{pp}}" onChange="{{onP}}" placeholder="8 siffer">
+      <sc-if value="{{pErr}}" hint-placeholder-val="{{ false }}"><p class="xerr"><i class="i i-alert"></i><span>Skriv et norsk mobilnummer med 8 siffer.</span></p></sc-if>
+      <span class="xlab" style="margin-top: 16px">Hvem er det?</span><div class="wz-chips"><sc-for list="{{rels}}" as="r" hint-placeholder-count="4"><button class="{{r.cls}}" onClick="{{r.pick}}" aria-pressed="{{r.sel}}">{{r.t}}</button></sc-for></div>
+      <p class="xsm" style="margin: 14px 0 0">Vi sender en SMS så de vet at de er lagt til.</p></div>
+    <div class="sf"><button class="xbtn block" onClick="{{add}}">Legg til</button></div></div></sc-if>
+<sc-if value="{{sRm}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="Fjerne kontakt"><div class="gr"></div><div class="hd"><h2>Fjerne {{rmN}}?</h2></div><p class="xsm" style="margin: 0 0 16px; font-size: 15px">De får ikke lenger SMS når du starter Trygg tur.</p>
+    <div style="display: flex; gap: 8px"><button class="xbtn ghost" onClick="{{close}}" style="flex: 1">Avbryt</button><button class="xbtn danger" onClick="{{doRm}}" style="flex: 1">Fjern</button></div></div></sc-if>
+<sc-if value="{{sAbout}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="Om trygge kontakter"><div class="gr"></div><div class="hd"><h2>Om trygge kontakter</h2><button class="xib flat" onClick="{{close}}" aria-label="Lukk"><i class="i i-x"></i></button></div><p class="xsm" style="margin: 0; font-size: 15px">Når du starter Trygg tur, får kontaktene en SMS med hvem du møter og når du regner med å være ferdig. Trykker du ikke «Jeg er trygg» i tide, får de en ny SMS. De trenger ikke appen.</p></div></sc-if>
+<sc-if value="{{toast}}" hint-placeholder-val="{{ false }}"><div class="xtoast" role="status"><i class="i i-check"></i><span>{{toastT}}</span></div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 390, "height": 844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { list: [['Ola Bakken', 'Familie', '924 11 380'], ['Nora Sand', 'Venn', '481 56 207']], sheet: null, rm: -1, nn: '', pp: '', rel: 'Venn', tried: false, toast: '' }; const INIT = {}; Object.assign(this.state, INIT); }
+  componentWillUnmount() { clearTimeout(this._t); }
+  show(t) { clearTimeout(this._t); this.setState({ toast: t, sheet: null }); this._t = setTimeout(() => this.setState({ toast: '' }), 2600); }
+  renderVals() {
+    const S = this.state, L = S.list;
+    const digits = S.pp.replace(/\D/g, '');
+    const pBad = !/^[49]\d{7}$/.test(digits), nBad = S.nn.trim().length < 2;
+    return {
+      cntT: L.length >= 5 ? 'Fullt (5)' : L.length + ' av inntil 5',
+      list: L.map((c, i) => ({ n: c[0], s: c[1] + ' · +47 ' + c[2], in: c[0].split(' ').map((w) => w[0]).join(''), rl: 'Fjerne ' + c[0], rm: () => this.setState({ sheet: 'rm', rm: i }) })), empty: !L.length,
+      full: L.length >= 5, addL: L.length >= 5 ? 'Fullt (5)' : 'Legg til kontakt',
+      sAdd: S.sheet === 'add', openAdd: () => this.setState({ sheet: 'add', nn: '', pp: '', tried: false }), nn: S.nn, pp: S.pp, onN: (e) => this.setState({ nn: e.target.value }), onP: (e) => this.setState({ pp: e.target.value }),
+      nCls: 'xin' + (S.tried && nBad ? ' bad' : ''), pCls: 'xin' + (S.tried && pBad ? ' bad' : ''), pErr: S.tried && pBad,
+      rels: ['Familie', 'Partner', 'Venn', 'Kollega'].map((r) => ({ t: r, cls: 'xchip' + (S.rel === r ? ' on' : ''), sel: S.rel === r ? 'true' : 'false', pick: () => this.setState({ rel: r }) })),
+      add: () => { if (pBad || nBad) { this.setState({ tried: true }); return; } this.setState({ list: L.concat([[S.nn.trim(), S.rel, digits.slice(0, 3) + ' ' + digits.slice(3, 5) + ' ' + digits.slice(5)]]) }); this.show(S.nn.trim().split(' ')[0] + ' er lagt til'); },
+      sRm: S.sheet === 'rm' && S.rm >= 0 && S.rm < L.length, rmN: S.rm >= 0 && L[S.rm] ? L[S.rm][0].split(' ')[0] : '', doRm: () => { this.setState({ list: L.filter((_, i) => i !== S.rm) }); this.show('Kontakten er fjernet'); },
+      sAbout: S.sheet === 'about', openAbout: () => this.setState({ sheet: 'about' }), close: () => this.setState({ sheet: null }), toast: !!S.toast, toastT: S.toast
+    };
+  }
+}
+</script>
+</body>
+</html>

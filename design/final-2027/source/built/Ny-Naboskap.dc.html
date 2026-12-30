@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>MinNabo – Naboskap</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mnx-icons.css">
+<link rel="stylesheet" href="mnx.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&amp;family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E9E7E2}
+.ns-c{margin:14px 20px 0;padding:18px;border-radius:20px;box-shadow:inset 0 0 0 1px #DCDDE3}
+.ns-c .tp{display:flex;align-items:center;gap:14px}
+.ns-c .ic{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;flex:none}
+.ns-c .ic .i{width:26px;height:26px}
+.ns-c h3{margin:0;font:700 19px/1.2 var(--fd)}
+.ns-c p{margin:10px 0 0;font:400 15px/1.45 var(--fb);color:var(--ink2)}
+.ns-st{display:flex;align-items:center;gap:10px;margin-top:14px;padding:12px;border-radius:14px;background:var(--lime-t);font:500 14px/1.3 var(--fb)}
+.ns-st .i{width:18px;height:18px;flex:none}
+.ns-st button{margin-left:auto}
+.ns-c .xbtn{margin-top:14px}
+</style>
+</helmet>
+<div class="xp">
+<div class="xsb"><span>9:41</span><span class="r"><i style="width:17px;height:11px;-webkit-mask:linear-gradient(90deg,#000 0 22%,transparent 22% 26%,#000 26% 48%,transparent 48% 52%,#000 52% 74%,transparent 74% 78%,#000 78%)"></i><i style="width:15px;height:11px;border-radius:50% 50% 0 0/100% 100% 0 0"></i><i style="width:25px;height:12px;border-radius:3px;box-shadow:inset 0 0 0 1px currentColor;background:linear-gradient(90deg,currentColor 0 78%,transparent 78%)"></i></span></div>
+<div class="xtop"><a class="xib flat" href="Ny-Fellesskap.dc.html" aria-label="Tilbake"><i class="i i-left"></i></a><h1>Naboskap</h1><button class="xib flat" onClick="{{openHow}}" aria-label="Slik fungerer det"><i class="i i-info"></i></button></div>
+<div class="xsc">
+  <div class="xpad" style="padding-top: 4px"><h2 class="xh2" style="margin: 0">Bli kjent med en nabo</h2><p class="xsm" style="margin: 6px 0 0; font-size: 15px">Vi finner en som passer. Påmeldingen er privat.</p></div>
+  <sc-for list="{{progs}}" as="p" hint-placeholder-count="2"><div class="ns-c"><div class="tp"><span class="ic" style="{{p.icSt}}"><i class="{{p.ic}}"></i></span><h3>{{p.t}}</h3></div><p>{{p.d}}</p>
+    <sc-if value="{{p.on}}" hint-placeholder-val="{{ false }}"><div class="ns-st"><i class="{{p.sI}}"></i><span>{{p.sT}}</span><button class="xbtn sm ghost" onClick="{{p.off}}">Meld av</button></div></sc-if>
+    <sc-if value="{{p.notOn}}" hint-placeholder-val="{{ true }}"><button class="xbtn block" onClick="{{p.open}}">Meld meg på</button></sc-if></div></sc-for>
+  <div class="xnote" style="margin-top: 18px"><i class="i i-shield"></i><span>Møt første gang et offentlig sted.</span></div>
+</div>
+<nav class="xtab" aria-label="Hovedmeny"><span class="bump" aria-hidden="true"></span><a href="Ny-Hjem.dc.html"><span class="ti"><i class="i i-home"></i></span><span class="tl">Hjem</span></a><a href="Ny-Fellesskap.dc.html" class="on" aria-current="page"><span class="ti"><i class="i i-users-f"></i></span><span class="tl">Fellesskap</span></a><a href="Ny-LeggUtValg.dc.html" class="plus" aria-label="Legg ut"><span class="pc"><i class="i i-plus"></i></span></a><a href="Ny-Meldinger.dc.html" aria-label="Meldinger, 3 uleste"><span class="ti"><i class="i i-msg"></i><span class="bd">3</span></span><span class="tl">Meldinger</span></a><a href="Ny-Meg.dc.html"><span class="ti"><span class="me">MH</span></span><span class="tl">Meg</span></a></nav>
+<sc-if value="{{sRole}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="{{rH}}"><div class="gr"></div><div class="hd"><h2>{{rH}}</h2><button class="xib flat" onClick="{{close}}" aria-label="Lukk"><i class="i i-x"></i></button></div>
+    <sc-for list="{{roles}}" as="r" hint-placeholder-count="2"><button class="{{r.cls}}" onClick="{{r.pick}}" role="radio" aria-checked="{{r.sel}}"><span><b>{{r.t}}</b></span><span class="rd"></span></button></sc-for>
+    <button class="xbtn block" style="margin-top: 16px" onClick="{{signup}}" disabled="{{noRole}}">Meld meg på</button></div></sc-if>
+<sc-if value="{{sHow}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="Slik fungerer det"><div class="gr"></div><div class="hd"><h2>Slik fungerer det</h2><button class="xib flat" onClick="{{close}}" aria-label="Lukk"><i class="i i-x"></i></button></div>
+    <p class="xsm" style="margin: 0; font-size: 15px">Du melder deg på, så finner vi en nabo i nærheten som passer. Ingen ser at du er påmeldt. Når vi har funnet noen, får dere en chat. Frivilligsentralen hjelper oss med å koble.</p><button class="xbtn block" style="margin-top: 16px" onClick="{{close}}">Skjønner</button></div></sc-if>
+<sc-if value="{{toast}}" hint-placeholder-val="{{ false }}"><div class="xtoast" role="status"><i class="i i-check"></i><span>{{toastT}}</span></div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 390, "height": 844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { on: {}, sheet: null, cur: '', role: '', toast: '' }; const INIT = {}; Object.assign(this.state, INIT); }
+  componentWillUnmount() { clearTimeout(this._t); }
+  show(t) { clearTimeout(this._t); this.setState({ toast: t }); this._t = setTimeout(() => this.setState({ toast: '' }), 2600); }
+  renderVals() {
+    const S = this.state;
+    const P = { sv: ['Språkvenn', 'Øv på norsk over en kaffe – eller hjelp noen med det.', 'i i-comment', 'background: var(--blue-t); color: var(--blue)', ['Jeg vil øve på norsk', 'Jeg vil være språkvenn']], vt: ['Vennetjeneste', 'En nabo ser innom når det er kaldt eller glatt.', 'i i-home', 'background: var(--lime-t); color: var(--ink)', ['Jeg vil at noen ser innom', 'Jeg kan se innom en nabo']] };
+    const cur = P[S.cur] || P.sv;
+    return {
+      progs: Object.keys(P).map((k) => { const st = S.on[k]; return { t: P[k][0], d: P[k][1], ic: P[k][2], icSt: P[k][3], on: !!st, notOn: !st, sI: st === 'match' ? 'i i-check' : 'i i-hourglass', sT: st === 'match' ? 'Vi har funnet en nabo' : 'Du er påmeldt. Vi leter etter en nabo.', open: () => this.setState({ sheet: 'role', cur: k, role: '' }), off: () => { const o = Object.assign({}, S.on); delete o[k]; this.setState({ on: o }); this.show('Du er meldt av'); } }; }),
+      sRole: S.sheet === 'role', rH: cur[0], roles: cur[4].map((r) => ({ t: r, cls: 'xopt' + (S.role === r ? ' on' : ''), sel: S.role === r ? 'true' : 'false', pick: () => this.setState({ role: r }) })), noRole: !S.role,
+      signup: () => { this.setState({ on: Object.assign({}, S.on, { [S.cur]: 'wait' }), sheet: null }); this.show('Du er påmeldt. Vi tar kontakt.'); },
+      sHow: S.sheet === 'how', openHow: () => this.setState({ sheet: 'how' }), close: () => this.setState({ sheet: null }), toast: !!S.toast, toastT: S.toast
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,67 @@
+<!-- title:Publisert | w:390 h:844 -->
+<style>
+.pb{position:absolute;inset:0;display:flex;flex-direction:column;background:#fff}
+.pb-b{flex:1;overflow-y:auto;scrollbar-width:none;padding:12px 20px 24px}
+.pb-b::-webkit-scrollbar{display:none}
+.pb-hero{display:flex;flex-direction:column;align-items:center;text-align:center;padding:18px 0 6px}
+.pb-ok{width:76px;height:76px;border-radius:50%;background:var(--lime);display:grid;place-items:center;animation:pbIn .5s var(--ease)}
+.pb-ok .i{width:36px;height:36px}
+@keyframes pbIn{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+.pb-hero h1{margin:18px 0 6px;font:700 26px/1.15 var(--fd);letter-spacing:-.02em}
+.pb-reach{display:flex;align-items:center;gap:10px;font:500 14px/1.3 var(--fb);color:var(--ink2)}
+.pb-reach .st{display:flex}
+.pb-reach .st .xav{width:28px;height:28px;font-size:10px;margin-left:-8px;box-shadow:0 0 0 2px #fff;background-size:cover;background-position:center}
+.pb-reach .st .xav:first-child{margin-left:0}
+.pb-card{display:flex;gap:12px;margin-top:22px;padding:12px;border-radius:20px;box-shadow:inset 0 0 0 1px #DCDDE3;color:var(--ink)}
+.pb-card .ph{width:72px;height:72px;border-radius:12px;background-size:cover;background-position:center;flex:none}
+.pb-card .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.pb-card b{font:600 15.5px/1.25 var(--fb)}
+.pb-card small{font:400 13px/1.3 var(--fb);color:var(--mute)}
+.pb-card .xpill{align-self:flex-start;margin-top:2px}
+.pb-steps{margin-top:22px}
+.pb-st{display:flex;gap:14px;padding:10px 0}
+.pb-st .n{width:30px;height:30px;border-radius:50%;background:var(--warm);box-shadow:inset 0 0 0 1px var(--sand);display:grid;place-items:center;font:700 14px/1 var(--fd);flex:none}
+.pb-st b{display:block;font:600 15px/1.25 var(--fb)}.pb-st small{display:block;font:400 13.5px/1.35 var(--fb);color:var(--mute);margin-top:2px}
+.pb-share{display:flex;align-items:center;gap:12px;width:100%;margin-top:14px;padding:14px;border-radius:20px;border:0;background:var(--lime-t);text-align:left;cursor:pointer;color:var(--ink)}
+.pb-share .ic{width:40px;height:40px;border-radius:12px;background:#fff;display:grid;place-items:center;flex:none}
+.pb-share b{display:block;font:600 15px/1.2 var(--fb)}.pb-share small{display:block;font:400 13px/1.2 var(--fb);color:var(--ink2);margin-top:2px}
+.pb-share > .i{margin-left:auto;width:18px;height:18px}
+.pb-f{display:flex;gap:8px;padding:12px 16px 34px;box-shadow:0 -1px 0 var(--line);flex:none}
+.pb-f > *{flex:1}
+</style>
+<div class="xp">
+<div class="pb">
+<!--@SB-->
+<div class="pb-b">
+  <div class="pb-hero"><span class="pb-ok"><i class="i i-check"></i></span><h1>{{h1}}</h1>
+    <span class="pb-reach"><span class="st"><span class="xav" style="background-image: url(@p:kari)"></span><span class="xav" style="background-image: url(@a:jonas)"></span><span class="xav" style="background-image: url(@a:thea)"></span></span><span>{{reach}}</span></span></div>
+  <a class="pb-card" href="{{cardHref}}"><span class="ph" style="background-image: url(@p:snomaking)"></span><span class="tx"><b>{{ct}}</b><small>{{cs}}</small><span class="xpill green">Ute nå</span></span></a>
+  <div class="pb-steps"><div class="xgh" style="margin: 28px 0 6px">Hva skjer nå?</div><sc-for list="{{steps}}" as="s" hint-placeholder-count="3"><div class="pb-st"><span class="n">{{s.n}}</span><span><b>{{s.t}}</b><small>{{s.d}}</small></span></div></sc-for></div>
+  <button class="pb-share" onClick="{{openShare}}"><span class="ic"><i class="i i-share"></i></span><span><b>{{shT}}</b><small>Flere ser det, raskere svar</small></span><i class="i i-right"></i></button>
+  <p class="xsm" style="margin: 16px 0 0; text-align: center">Pris og betaling avtales direkte mellom dere. MinNabo håndterer ikke betaling.</p>
+</div>
+<div class="pb-f"><a class="xbtn ghost" href="Ny-Hjem.dc.html">Til Hjem</a><a class="xbtn" href="{{cardHref}}">Se oppføringen</a></div>
+</div>
+<sc-if value="{{sShare}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="Del"><div class="gr"></div><div class="hd"><h2>{{shT}}</h2><button class="xib flat" onClick="{{close}}" aria-label="Lukk"><i class="i i-x"></i></button></div>
+    <div class="xshare"><button onClick="{{copy}}"><span class="c"><i class="i i-copy"></i></span>Kopier lenke</button><button onClick="{{sms}}"><span class="c"><i class="i i-msg"></i></span>Melding</button><button onClick="{{mail}}"><span class="c"><i class="i i-mail"></i></span>E-post</button><button onClick="{{more}}"><span class="c"><i class="i i-more"></i></span>Mer</button></div></div></sc-if>
+<sc-if value="{{toast}}" hint-placeholder-val="{{ false }}"><div class="xtoast" role="status" style="bottom: 110px"><i class="i i-check"></i><span>{{toastT}}</span></div></sc-if>
+</div>
+<script>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { mode: 'need', sheet: null, toast: '' }; const INIT = {}; Object.assign(this.state, INIT); }
+  componentWillUnmount() { clearTimeout(this._t); }
+  show(t) { clearTimeout(this._t); this.setState({ toast: t, sheet: null }); this._t = setTimeout(() => this.setState({ toast: '' }), 2600); }
+  renderVals() {
+    const S = this.state, need = S.mode === 'need';
+    return {
+      h1: need ? 'Oppdraget er ute!' : 'Tilbudet er ute!', reach: need ? '38 naboer i nærheten får beskjed' : 'Du vises under «Tilbyr hjelp»',
+      ct: need ? 'Måke oppkjørselen' : 'Snømåking med snøfres', cs: need ? 'Søre Ål · innen ons 30. des · ca. 500 kr' : 'Nordre Ål, Søre Ål · fra 300 kr', cardHref: need ? 'Ny-Oppdrag.dc.html' : 'Ny-TjenesteDetaljer.dc.html',
+      steps: (need ? [['Naboer sender tilbud', 'Du får varsel med en gang.'], ['Sammenlign og velg', 'Se pris, profil og vurderinger.'], ['Avtal resten i chatten', 'Adressen deler du når dere er enige.']] : [['Naboer finner deg', 'Du får varsel når noen tar kontakt.'], ['De spør deg i chatten', 'Foreslå pris og tid. Dere avtaler resten.'], ['Du sender et tilbud', 'Når dere er enige, blir det en avtale.']]).map((s, i) => ({ n: String(i + 1), t: s[0], d: s[1] })),
+      shT: need ? 'Del oppdraget' : 'Del tilbudet', sShare: S.sheet === 'share', openShare: () => this.setState({ sheet: 'share' }),
+      copy: () => this.show('Lenken er kopiert'), sms: () => this.show('Åpner Meldinger …'), mail: () => this.show('Åpner e-post …'), more: () => this.show('Åpner delingsmenyen …'),
+      close: () => this.setState({ sheet: null }), toast: !!S.toast, toastT: S.toast
+    };
+  }
+}
+</script>

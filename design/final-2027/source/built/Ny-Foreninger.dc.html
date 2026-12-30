@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>MinNabo – Lag og foreninger</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mnx-icons.css">
+<link rel="stylesheet" href="mnx.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&amp;family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E9E7E2}
+.fo-pay{display:block;margin:6px 20px 0;padding:16px;border-radius:20px;background:var(--ink);color:#fff;border:0;width:calc(100% - 40px);text-align:left;cursor:pointer}
+.fo-pay small{font:600 12.5px/1 var(--fb);color:rgba(255,255,255,.7)}
+.fo-pay b{display:block;margin-top:6px;font:700 22px/1.1 var(--fd);color:var(--lime)}
+.fo-pay .bar{height:6px;border-radius:3px;background:rgba(255,255,255,.18);margin-top:12px;overflow:hidden}
+.fo-pay .bar > span{display:block;height:100%;width:64%;background:var(--lime);border-radius:3px}
+.fo-pay .s{display:flex;justify-content:space-between;margin-top:8px;font:500 12.5px/1 var(--fb);color:rgba(255,255,255,.8)}
+.fo-c{display:flex;gap:12px;align-items:center;padding:14px 20px;border-bottom:1px solid var(--line2)}
+.fo-c .tx{flex:1;min-width:0;border:0;background:none;padding:0;text-align:left;cursor:pointer;color:var(--ink)}
+.fo-c b{display:block;font:600 15.5px/1.2 var(--fb)}
+.fo-c small{display:block;font:400 13px/1.3 var(--fb);color:var(--mute);margin-top:3px}
+.fo-c .vt{display:inline-flex;align-items:center;gap:4px;margin-top:5px;font:600 12px/1 var(--fb);color:var(--lime-d)}
+.fo-c .vt .i{width:12px;height:12px}
+.fo-tip{display:flex;align-items:center;gap:12px;margin:18px 20px 0;padding:14px;border-radius:20px;background:var(--warm)}
+.fo-tip b{display:block;font:600 15px/1.2 var(--fb)}.fo-tip small{display:block;font:400 13px/1.3 var(--fb);color:var(--ink2);margin-top:2px}
+.fo-tip .xbtn{margin-left:auto}
+.fo-d .lg{width:64px;height:64px;border-radius:18px;font-size:20px}
+.fo-ev{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line2)}
+.fo-ev .dt{width:44px;height:48px;border-radius:12px;background:var(--warm);display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none}
+.fo-ev .dt small{font:700 11px/1 var(--fb);color:var(--danger)}.fo-ev .dt b{font:700 18px/1 var(--fd);margin-top:3px}
+.fo-ev > span b{display:block;font:600 14.5px/1.2 var(--fb)}
+</style>
+</helmet>
+<div class="xp">
+<div class="xsb"><span>9:41</span><span class="r"><i style="width:17px;height:11px;-webkit-mask:linear-gradient(90deg,#000 0 22%,transparent 22% 26%,#000 26% 48%,transparent 48% 52%,#000 52% 74%,transparent 74% 78%,#000 78%)"></i><i style="width:15px;height:11px;border-radius:50% 50% 0 0/100% 100% 0 0"></i><i style="width:25px;height:12px;border-radius:3px;box-shadow:inset 0 0 0 1px currentColor;background:linear-gradient(90deg,currentColor 0 78%,transparent 78%)"></i></span></div>
+<div class="xtop"><a class="xib flat" href="Ny-Fellesskap.dc.html" aria-label="Tilbake"><i class="i i-left"></i></a><h1>Lag og foreninger</h1><span class="xtop-r"></span></div>
+<div class="xsc">
+  <p class="xsm" style="margin: 0 20px 12px">Idrettslag, korps og frivillige i Lillehammer</p>
+  <button class="fo-pay" onClick="{{openPay}}"><small>Neste utbetaling · 1. februar</small><b>6 400 kr</b><div class="bar"><span></span></div><div class="s"><span>6 400 av 10 000 kr</span><span>{{voteS}}</span></div></button>
+  <div class="xfl" style="margin-top: 6px"><sc-for list="{{cats}}" as="c" hint-placeholder-count="6"><button class="{{c.cls}}" onClick="{{c.pick}}" aria-pressed="{{c.sel}}">{{c.t}}</button></sc-for></div>
+  <sc-for list="{{clubs}}" as="c" hint-placeholder-count="4"><div class="fo-c"><span class="{{c.lg}}">{{c.in}}</span><button class="tx" onClick="{{c.open}}"><b>{{c.n}}</b><small>{{c.k}}</small><sc-if value="{{c.voted}}" hint-placeholder-val="{{ false }}"><span class="vt"><i class="i i-check"></i>Din stemme</span></sc-if></button><button class="{{c.fc}}" onClick="{{c.fol}}" aria-pressed="{{c.fp}}">{{c.ft}}</button></div></sc-for>
+  <sc-if value="{{empty}}" hint-placeholder-val="{{ false }}"><div class="xempty"><span class="ei"><i class="i i-users"></i></span><b class="xh3">{{emT}}</b><span class="xsm">{{emS}}</span></div></sc-if>
+  <div class="fo-tip"><span><b>Mangler et lag?</b><small>Si ifra, så legger vi det til.</small></span><button class="xbtn sm soft" onClick="{{openTip}}">Tips oss</button></div>
+</div>
+<nav class="xtab" aria-label="Hovedmeny"><span class="bump" aria-hidden="true"></span><a href="Ny-Hjem.dc.html"><span class="ti"><i class="i i-home"></i></span><span class="tl">Hjem</span></a><a href="Ny-Fellesskap.dc.html" class="on" aria-current="page"><span class="ti"><i class="i i-users-f"></i></span><span class="tl">Fellesskap</span></a><a href="Ny-LeggUtValg.dc.html" class="plus" aria-label="Legg ut"><span class="pc"><i class="i i-plus"></i></span></a><a href="Ny-Meldinger.dc.html" aria-label="Meldinger, 3 uleste"><span class="ti"><i class="i i-msg"></i><span class="bd">3</span></span><span class="tl">Meldinger</span></a><a href="Ny-Meg.dc.html"><span class="ti"><span class="me">MH</span></span><span class="tl">Meg</span></a></nav>
+<sc-if value="{{sClub}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet full" role="dialog" aria-modal="true" aria-label="{{cn}}"><div class="sh"><div class="gr"></div><div class="hd"><span></span><button class="xib flat" onClick="{{close}}" aria-label="Lukk"><i class="i i-x"></i></button></div></div>
+    <div class="sb fo-d"><span class="{{clg}}" style="width: 64px; height: 64px; border-radius: 18px; font-size: 20px">{{cin}}</span><h2 class="xh2" style="margin: 14px 0 2px">{{cn}}</h2><span class="xsm">{{ck}}</span>
+      <p style="margin: 14px 0 0; font: 400 15px/1.5 var(--fb)">{{cd}}</p>
+      <div class="xgh" style="margin-top: 20px">Kommende</div>
+      <sc-for list="{{cev}}" as="e" hint-placeholder-count="1"><div class="fo-ev"><span class="dt"><small>{{e.m}}</small><b>{{e.d}}</b></span><span><b>{{e.t}}</b><small class="xsm">{{e.s}}</small></span></div></sc-for>
+      <sc-if value="{{noEv}}" hint-placeholder-val="{{ false }}"><p class="xsm" style="margin: 8px 0 0">Ingen planlagt</p></sc-if>
+      <button class="xlink" onClick="{{web}}" style="margin-top: 16px; width: 100%; border: 0; background: none; cursor: pointer"><i class="i i-globe" style="width: 18px; height: 18px"></i><span style="flex: 1; text-align: left; font: 600 15px/1 var(--fb)">Nettside</span><i class="i i-right" style="width: 16px; height: 16px"></i></button></div>
+    <div class="sf" style="display: flex; gap: 8px"><button class="{{cfc}}" onClick="{{cfol}}" style="flex: 1">{{cft}}</button><button class="xbtn" onClick="{{vote}}" disabled="{{cVoted}}" style="flex: 1">{{voteL}}</button></div></div></sc-if>
+<sc-if value="{{sPay}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="Neste utbetaling"><div class="gr"></div><div class="hd"><h2>Neste utbetaling</h2><button class="xib flat" onClick="{{close}}" aria-label="Lukk"><i class="i i-x"></i></button></div>
+    <p class="xsm" style="margin: 0; font-size: 15px">Partnerne våre gir en del av avtalen sin til lokale lag. Hver måned stemmer brukerne på hvem som får pengene. Én stemme per person.</p>
+    <p class="xsm" style="margin: 12px 0 0; font-size: 15px">{{payS}}</p><button class="xbtn block" style="margin-top: 16px" onClick="{{close}}">Skjønner</button></div></sc-if>
+<sc-if value="{{sTip}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="Tips om et lag"><div class="gr"></div><div class="hd"><h2>Tips om et lag</h2><button class="xib flat" onClick="{{close}}" aria-label="Lukk"><i class="i i-x"></i></button></div>
+    <label class="xlab" for="fo-n">Navn på laget</label><input aria-label="Navn på laget" id="fo-n" class="xin" value="{{tn}}" onChange="{{onTn}}" placeholder="F.eks. Strikkekafé på biblioteket">
+    <label class="xlab" for="fo-w" style="margin-top: 14px">Nettside eller kontakt (valgfritt)</label><input aria-label="Nettside eller kontakt" id="fo-w" class="xin" placeholder="F.eks. www.laget.no">
+    <button class="xbtn block" style="margin-top: 16px" onClick="{{sendTip}}" disabled="{{tnBad}}">Send tips</button></div></sc-if>
+<sc-if value="{{toast}}" hint-placeholder-val="{{ false }}"><div class="xtoast" role="status"><i class="i i-check"></i><span>{{toastT}}</span></div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 390, "height": 844}}'>
+const CL = [
+  ['c1', 'Lillehammer Skiklubb', 'idr', 'Idrett · 412 medlemmer', 'LS', 't-b', 'Ski for alle aldre. Treninger tirsdag og torsdag på Stampesletta.', [['JAN', '17', 'Nyttårsrenn', 'Stampesletta kl. 11']]],
+  ['c2', 'Nordre Ål Vel', 'vel', 'Velforening · 140 medlemmer', 'NÅ', 't-g', 'Vi drifter lekeplassen, akebakken og juletreet på Ål. Alle i området er velkomne.', [['JAN', '9', 'Juletrefest', 'Grendehuset kl. 17']]],
+  ['c3', 'Lillehammer Skolekorps', 'korps', 'Korps · 58 medlemmer', 'SK', 't-e', 'Korps for barn fra 3. klasse. Vi øver på tirsdager på Kringsjå skole.', []],
+  ['c4', 'Frivilligsentralen', 'fri', 'Frivillig · 230 frivillige', 'FS', 't-f', 'Besøksvenn, handlehjelp og turvenn. Vi kobler folk som vil hjelpe med folk som trenger det.', [['JAN', '12', 'Strikkekafé', 'Biblioteket kl. 18']]],
+  ['c5', 'FAU Kringsjå skole', 'fau', 'Skole og FAU', 'FK', 't-d', 'Foreldrene på Kringsjå skole. Vi lager skolefest, natteravn og trygg skolevei.', [['JAN', '20', 'Natteravn-møte', 'Skolen kl. 19']]]
+];
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { cat: 'all', fol: ['c2', 'c4'], vote: '', sheet: null, cur: null, tn: '', toast: '' }; const INIT = {}; Object.assign(this.state, INIT); }
+  componentWillUnmount() { clearTimeout(this._t); }
+  show(t) { clearTimeout(this._t); this.setState({ toast: t }); this._t = setTimeout(() => this.setState({ toast: '' }), 2600); }
+  renderVals() {
+    const S = this.state;
+    const CAT = [['all', 'Alle'], ['fol', 'Følger'], ['idr', 'Idrett'], ['vel', 'Velforening'], ['korps', 'Korps'], ['fri', 'Frivillig'], ['fau', 'Skole og FAU']];
+    const vis = CL.filter((c) => S.cat === 'all' || (S.cat === 'fol' ? S.fol.indexOf(c[0]) >= 0 : c[2] === S.cat));
+    const c = CL.find((x) => x[0] === S.cur) || CL[0];
+    const f = S.fol.indexOf(c[0]) >= 0;
+    const togF = (id, n) => { const on = S.fol.indexOf(id) >= 0; this.setState({ fol: on ? S.fol.filter((x) => x !== id) : S.fol.concat([id]) }); this.show(on ? 'Du følger ikke laget lenger' : 'Du følger ' + n); };
+    const vn = S.vote ? (CL.find((x) => x[0] === S.vote) || [])[1] : '';
+    return {
+      voteS: S.vote ? 'Du har stemt' : 'Stem på et lag', openPay: () => this.setState({ sheet: 'pay' }), sPay: S.sheet === 'pay', payS: S.vote ? 'Du stemte på ' + vn + '.' : 'Åpne et lag og trykk «Stem på laget».',
+      cats: CAT.map((x) => ({ t: x[1], cls: 'xchip' + (S.cat === x[0] ? ' on' : ''), sel: S.cat === x[0] ? 'true' : 'false', pick: () => this.setState({ cat: x[0] }) })),
+      clubs: vis.map((x) => { const on = S.fol.indexOf(x[0]) >= 0; return { n: x[1], k: x[3], in: x[4], lg: 'fe-lg ' + x[5], voted: S.vote === x[0], fc: 'xbtn sm' + (on ? ' soft' : ''), fp: on ? 'true' : 'false', ft: on ? 'Følger' : 'Følg', fol: () => togF(x[0], x[1]), open: () => this.setState({ sheet: 'club', cur: x[0] }) }; }),
+      empty: !vis.length, emT: S.cat === 'fol' ? 'Du følger ingen lag ennå' : 'Ingen lag her ennå', emS: S.cat === 'fol' ? 'Følg et lag for å få beskjed om det som skjer.' : 'Prøv en annen kategori.',
+      sClub: S.sheet === 'club', cn: c[1], ck: c[3], cin: c[4], clg: 'fe-lg ' + c[5], cd: c[6], cev: c[7].map((e) => ({ m: e[0], d: e[1], t: e[2], s: e[3] })), noEv: !c[7].length,
+      cfc: 'xbtn' + (f ? ' soft' : ''), cft: f ? 'Følger' : 'Følg laget', cfol: () => togF(c[0], c[1]), cVoted: S.vote === c[0], voteL: S.vote === c[0] ? 'Du har stemt' : 'Stem på laget',
+      vote: () => { this.setState({ vote: c[0] }); this.show('Takk for stemmen!'); }, web: () => this.show('Åpner nettsiden …'),
+      sTip: S.sheet === 'tip', openTip: () => this.setState({ sheet: 'tip', tn: '' }), tn: S.tn, onTn: (e) => this.setState({ tn: e.target.value }), tnBad: S.tn.trim().length < 3, sendTip: () => { this.setState({ sheet: null }); this.show('Takk for tipset!'); },
+      close: () => this.setState({ sheet: null }), toast: !!S.toast, toastT: S.toast
+    };
+  }
+}
+</script>
+</body>
+</html>

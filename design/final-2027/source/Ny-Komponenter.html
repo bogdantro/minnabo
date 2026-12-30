@@ -1,0 +1,73 @@
+<!-- title:Komponenter | w:390 h:844 -->
+<style>
+.km-s{padding:22px 20px 0}
+.km-s h2{margin:0 0 4px;font:700 21px/1.15 var(--fd)}
+.km-s > small{display:block;margin-bottom:12px;font:500 12.5px/1.3 var(--fb);color:var(--mute)}
+.km-col{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.km-col div{border-radius:14px;overflow:hidden;box-shadow:inset 0 0 0 1px var(--line)}
+.km-col span{display:block;height:54px}
+.km-col b{display:block;padding:6px 8px 0;font:600 12.5px/1.2 var(--fb)}
+.km-col small{display:block;padding:2px 8px 8px;font:500 11px/1.2 var(--fb);color:var(--mute)}
+.km-ty > *{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:8px 0;border-bottom:1px solid var(--line2)}
+.km-ty small{font:500 11.5px/1 var(--fb);color:var(--mute);white-space:nowrap}
+.km-g{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.km-st{display:flex;flex-direction:column;gap:8px}
+.km-cap{font:500 11.5px/1.2 var(--fb);color:var(--mute);margin:10px 0 6px}
+.km-tab{position:relative;height:118px;border-radius:16px;overflow:hidden;box-shadow:inset 0 0 0 1px var(--line);background:var(--bg)}
+.km-tab .xtab{position:absolute}
+</style>
+<div class="xp">
+<!--@SB-->
+<div class="xtop"><a class="xib flat" href="Ny-Meg.dc.html" aria-label="Tilbake"><i class="i i-left"></i></a><h1>Komponenter</h1><span class="xtop-r"></span></div>
+<div class="xsc" style="padding-bottom: 40px">
+  <p class="xsm" style="margin: 0 20px">Designsystemet for appen · alt ligger i mnx.css og mnx-icons.css.</p>
+  <div class="km-s"><h2>Farger</h2><small>Lime brukes som aksent, aldri som tekst på hvit.</small>
+    <div class="km-col"><div><span style="background: var(--ink)"></span><b>Ink</b><small>#0A1740</small></div><div><span style="background: var(--lime)"></span><b>Lime</b><small>#B8EE3C</small></div><div><span style="background: var(--lime-t)"></span><b>Lime lys</b><small>Flater</small></div><div><span style="background: var(--warm)"></span><b>Varm</b><small>Kort og felt</small></div><div><span style="background: var(--sand)"></span><b>Sand</b><small>Kanter</small></div><div><span style="background: var(--line2)"></span><b>Fyll</b><small>Grå flate</small></div><div><span style="background: var(--ok)"></span><b>OK</b><small>Bekreftet</small></div><div><span style="background: var(--warn)"></span><b>Varsel</b><small>Venter</small></div><div><span style="background: var(--danger)"></span><b>Fare</b><small>Slett, feil</small></div></div></div>
+  <div class="km-s"><h2>Typografi</h2><small>Bricolage Grotesque for titler og tall · Figtree for tekst</small>
+    <div class="km-ty"><div><span style="font: 700 30px/1.1 var(--fd)">God morgen</span><small>Side 30/700</small></div><div><span style="font: 700 26px/1.15 var(--fd)">Hva trenger du?</span><small>Steg 26/700</small></div><div><span style="font: 700 21px/1.15 var(--fd)">Nye i nærheten</span><small>Seksjon 21/700</small></div><div><span style="font: 600 15.5px/1.3 var(--fb)">Måke innkjørsel</span><small>Tittel 15,5/600</small></div><div><span style="font: 400 15px/1.5 var(--fb)">Brødtekst for alle</span><small>Brød 15/400</small></div><div><span class="xsm">Nordre Ål · i morgen</span><small>Meta 13,5</small></div></div></div>
+  <div class="km-s"><h2>Knapper</h2><small>Høyde 52 · liten 40 · alltid minst 44 px trykkflate</small>
+    <div class="km-st"><button class="xbtn block" onClick="{{tap}}">Primær</button><button class="xbtn soft block" onClick="{{tap}}">Myk</button><button class="xbtn ghost block" onClick="{{tap}}">Kontur</button><button class="xbtn danger block" onClick="{{tap}}">Slett</button><button class="xbtn block" disabled>Deaktivert</button><button class="xvipps" onClick="{{tap}}" aria-label="Fortsett med Vipps"><span class="tag">Offisiell Vipps-knapp</span><span>Fortsett med Vipps</span></button></div>
+    <div class="km-g" style="margin-top: 10px"><button class="xbtn sm" onClick="{{tap}}">Liten</button><button class="xbtn sm soft" onClick="{{tap}}">Liten myk</button><button class="xbtn sm ghost" onClick="{{tap}}">Liten kontur</button><button class="xib" onClick="{{tap}}" aria-label="Ikonknapp"><i class="i i-share"></i></button><button class="xib flat" onClick="{{tap}}" aria-label="Flat ikonknapp"><i class="i i-more"></i></button></div></div>
+  <div class="km-s"><h2>Chips og merker</h2><small>Chips velger · merker forteller</small>
+    <div class="km-g"><sc-for list="{{chips}}" as="c" hint-placeholder-count="3"><button class="{{c.cls}}" onClick="{{c.pick}}" aria-pressed="{{c.sel}}">{{c.t}}</button></sc-for></div>
+    <div class="km-g" style="margin-top: 10px"><span class="xpill lime">Ny</span><span class="xpill green">Godtatt</span><span class="xpill sand">Venter</span><span class="xpill warn">Til kontroll</span><span class="xpill red">Haster</span><span class="xpill blue">Forslag</span><span class="xpill ink">Ditt</span></div></div>
+  <div class="km-s"><h2>Skjema</h2><small>Feil vises under feltet, med ikon og tekst</small>
+    <label class="xlab" for="km-a">Tittel</label><input aria-label="Tittel" id="km-a" class="xin" placeholder="F.eks. Måke oppkjørselen">
+    <label class="xlab" for="km-b" style="margin-top: 12px">Med feil</label><input id="km-b" class="xin bad" value="Må"><p class="xerr"><i class="i i-alert"></i><span>Tittelen trenger minst 5 tegn.</span></p>
+    <div class="km-cap">Bryter, avkrysning og valg</div>
+    <div class="km-g"><button class="{{tg}}" onClick="{{tT}}" role="switch" aria-checked="{{tgA}}" aria-label="Bryter"></button><button class="xchk" onClick="{{tC}}" role="checkbox" aria-checked="{{ckA}}" style="margin: 0; flex: 1"><span class="{{ck}}"><i class="i i-check"></i></span><span>Jeg forstår</span></button></div>
+    <div style="margin-top: 10px"><sc-for list="{{opts}}" as="o" hint-placeholder-count="2"><button class="{{o.cls}}" onClick="{{o.pick}}" role="radio" aria-checked="{{o.sel}}"><span class="ic"><i class="{{o.ic}}"></i></span><span><b>{{o.t}}</b><small>{{o.d}}</small></span><span class="rd"></span></button></sc-for></div></div>
+  <div class="km-s"><h2>Rader og kort</h2><small>Liste · innstillinger · oppdrag</small>
+    <div class="xsetg" style="margin: 0 -20px"><a class="xset" href="Ny-Innstillinger.dc.html"><span class="ic"><i class="i i-bell"></i></span><span class="tx"><b>Innstillingsrad</b><small>Med undertekst</small></span><i class="i i-right"></i></a></div>
+    <div style="margin: 0 -20px"><a class="xjob" href="Ny-Oppdrag.dc.html"><span class="ph" style="background-image: url(@p:snomaking)"></span><span class="tx"><b>Måke innkjørsel før kl. 7</b><small>Nordre Ål · i morgen</small><span class="pr">ca. 400 kr</span></span></a></div></div>
+  <div class="km-s"><h2>Beskjeder</h2><small>Merknad · toast · tom tilstand</small>
+    <div class="xnote" style="margin: 0"><i class="i i-info"></i><span>Pris og betaling avtales direkte mellom dere. MinNabo håndterer ikke betaling.</span></div>
+    <button class="xbtn soft block" style="margin-top: 10px" onClick="{{tap}}">Vis toast</button>
+    <div class="xempty" style="padding: 24px 10px"><span class="ei"><i class="i i-search"></i></span><b class="xh3">Ingenting her ennå</b><span class="xsm">Kort forklaring og én tydelig handling.</span></div></div>
+  <div class="km-s"><h2>Ark og meny</h2><small>Bunnark med håndtak, tittel og lukk</small><button class="xbtn ghost block" onClick="{{openSheet}}">Åpne bunnark</button></div>
+  <div class="km-s"><h2>Fanemeny</h2><small>Voksen (med Legg ut) og ungdom (4 faner)</small>
+    <div class="km-cap">Voksen</div><div class="km-tab"><!--@TAB:hjem--></div>
+    <div class="km-cap">Ungdom</div><div class="km-tab"><!--@UTAB:oppd--></div></div>
+</div>
+<sc-if value="{{sSheet}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="Eksempel"><div class="gr"></div><div class="hd"><h2>Tittel på arket</h2><button class="xib flat" onClick="{{close}}" aria-label="Lukk"><i class="i i-x"></i></button></div>
+    <button class="xopt" onClick="{{close}}"><span class="ic"><i class="i i-edit"></i></span><span><b>Valg</b><small>Med forklaring</small></span></button>
+    <button class="xopt dng" onClick="{{close}}"><span class="ic" style="background: var(--danger-t); color: var(--danger)"><i class="i i-trash"></i></span><span><b style="color: var(--danger)">Farlig valg</b></span></button></div></sc-if>
+<sc-if value="{{toast}}" hint-placeholder-val="{{ false }}"><div class="xtoast" role="status" style="bottom: 40px"><i class="i i-check"></i><span>{{toastT}}</span></div></sc-if>
+</div>
+<script>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { chip: 'Alle', tg: true, ck: false, opt: 'a', sheet: null, toast: '' }; const INIT = {}; Object.assign(this.state, INIT); }
+  componentWillUnmount() { clearTimeout(this._t); }
+  renderVals() {
+    const S = this.state;
+    return {
+      tap: () => { clearTimeout(this._t); this.setState({ toast: 'Endringene er lagret' }); this._t = setTimeout(() => this.setState({ toast: '' }), 2200); },
+      chips: ['Alle', 'Snømåking', 'Hage'].map((t) => ({ t, cls: 'xchip' + (S.chip === t ? ' on' : ''), sel: S.chip === t ? 'true' : 'false', pick: () => this.setState({ chip: t }) })),
+      tg: 'xtgl' + (S.tg ? ' on' : ''), tgA: S.tg ? 'true' : 'false', tT: () => this.setState({ tg: !S.tg }), ck: 'b' + (S.ck ? ' on' : ''), ckA: S.ck ? 'true' : 'false', tC: () => this.setState({ ck: !S.ck }),
+      opts: [['a', 'Valgkort', 'Valgt', 'i i-hand'], ['b', 'Valgkort', 'Ikke valgt', 'i i-sparkle']].map((o) => ({ t: o[1], d: S.opt === o[0] ? 'Valgt' : 'Ikke valgt', ic: o[3], cls: 'lu-opt' + (S.opt === o[0] ? ' on' : ''), sel: S.opt === o[0] ? 'true' : 'false', pick: () => this.setState({ opt: o[0] }) })),
+      sSheet: S.sheet === 's', openSheet: () => this.setState({ sheet: 's' }), close: () => this.setState({ sheet: null }), toast: !!S.toast, toastT: S.toast
+    };
+  }
+}
+</script>

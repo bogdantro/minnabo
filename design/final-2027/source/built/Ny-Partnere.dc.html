@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>MinNabo – Lokale partnere</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mnx-icons.css">
+<link rel="stylesheet" href="mnx.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&amp;family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E9E7E2}
+.fe-tier{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 20px;margin:22px 0 12px}
+.fe-tier:first-of-type{margin-top:4px}
+.fe-tier .tn{font:500 12.5px/1.2 var(--fb);color:var(--mute);white-space:nowrap}
+.fe-hprail{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;padding:2px 20px 6px;scroll-snap-type:x mandatory;scroll-padding:0 20px}
+.fe-hprail::-webkit-scrollbar{display:none}
+.fe-hp{flex:none;width:340px;scroll-snap-align:start;border-radius:20px;background:#fff;overflow:hidden;box-shadow:inset 0 0 0 1px #E3E3E7}
+.fe-hp .ph{position:relative;display:block;height:164px;background-color:var(--sand)}
+.fe-hp .ph .fe-tb{position:absolute;left:12px;top:12px}
+.fe-hp .bd{padding:0 16px 16px}
+.fe-hp .id{display:flex;align-items:flex-start;gap:12px;position:relative}
+.fe-hp .id .fe-lg{width:56px;height:56px;border-radius:16px;font-size:18px;box-shadow:0 0 0 4px #fff;margin-top:-26px}
+.fe-hp .id span.nm{min-width:0;padding-top:10px}
+.fe-hp b.n{display:block;font:700 17px/1.2 var(--fd);letter-spacing:-.01em}
+.fe-hp small.v{display:flex;align-items:center;gap:5px;margin-top:4px;font:500 12.5px/1.2 var(--fb);color:var(--ok)}
+.fe-hp small.v .i{width:13px;height:13px}
+.fe-hp p{margin:12px 0 0;font:400 14px/1.45 var(--fb);color:var(--ink2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.fe-of{display:flex;align-items:center;gap:12px;margin-top:12px;padding:11px 12px;border-radius:16px;background:var(--lime-t)}
+.fe-of .ic{width:34px;height:34px;border-radius:10px;background:var(--lime);display:grid;place-items:center;flex:none}
+.fe-of .ic .i{width:17px;height:17px}
+.fe-of b{display:block;font:600 14px/1.25 var(--fb)}
+.fe-of small{display:block;margin-top:2px;font:400 12.5px/1.3 var(--fb);color:var(--ink2)}
+.fe-hp .ft{display:flex;gap:8px;margin-top:14px}
+.fe-hp .ft .xbtn{flex:1}
+.fe-dots{display:flex;justify-content:center;gap:6px;margin-top:10px}
+.fe-dots i{width:6px;height:6px;border-radius:3px;background:var(--line);transition:all .2s}
+.fe-dots i.on{width:18px;background:var(--ink)}
+.fe-ht{flex:none;width:232px;display:flex;flex-direction:column;padding:16px;border-radius:20px;background:var(--warm);box-shadow:inset 0 0 0 1px var(--sand)}
+.fe-ht .top{display:flex;align-items:center;gap:12px}
+.fe-ht .top > span:last-child{min-width:0}
+.fe-ht b{display:block;font:600 15px/1.25 var(--fb);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fe-ht small{display:block;margin-top:3px;font:400 12.5px/1.2 var(--fb);color:var(--mute)}
+.fe-ht p{flex:1;margin:12px 0 0;font:500 14px/1.45 var(--fb);color:var(--ink)}
+.fe-ht .ft{display:flex;align-items:center;justify-content:space-between;margin-top:14px;padding-top:12px;border-top:1px solid var(--sand)}
+.fe-ht .ft > span{font:500 12.5px/1 var(--fb);color:var(--mute)}
+.fe-st{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 20px}
+.fe-sp{display:flex;align-items:center;gap:10px;min-height:62px;padding:10px;border-radius:16px;box-shadow:inset 0 0 0 1px var(--line);min-width:0}
+.fe-sp > span:last-child{min-width:0}
+.fe-sp b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font:600 13.5px/1.25 var(--fb);overflow:hidden}
+.fe-sp small{display:block;margin-top:2px;font:400 12px/1.2 var(--fb);color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fe-sp.add{box-shadow:none;border:1.5px dashed var(--sand2);background:var(--warm)}
+.fe-sp.add .fe-lg{background:#fff;color:var(--ink)}
+.fe-sp.add .fe-lg .i{width:16px;height:16px}
+.fe-hp .ph.lgbg{height:92px}
+.fe-ht.add{border:1.5px dashed var(--sand2);box-shadow:none;justify-content:center;gap:8px}
+.fe-ht.add b{white-space:normal}
+.fe-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 20px}
+.fe-stat{padding:18px;border-radius:20px;background:var(--warm);box-shadow:inset 0 0 0 1px var(--sand);display:flex;flex-direction:column;gap:6px}
+.fe-stat b{font:700 30px/1 var(--fd);letter-spacing:-.03em}
+.fe-stat small{font:400 13.5px/1.35 var(--fb);color:var(--ink2)}
+.fe-stat.dk{background:var(--ink);box-shadow:none;color:#fff}
+.fe-stat.dk small{color:rgba(255,255,255,.72)}
+.fe-stat.dk b{color:var(--lime)}
+.pn-int{padding:0 20px;font:400 15px/1.45 var(--fb);color:var(--ink2)}
+.pn-stat{display:flex;align-items:center;gap:14px;margin:16px 20px 0;padding:16px;border-radius:20px;background:var(--ink);color:#fff}
+.pn-stat b{white-space:nowrap;font:700 26px/1 var(--fd);color:var(--lime);letter-spacing:-.02em}
+.pn-stat small{font:400 13.5px/1.35 var(--fb);color:rgba(255,255,255,.8)}
+.pn-cat{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:16px 20px 0}
+.pn-cat::-webkit-scrollbar{display:none}
+.pn-cat .xchip:last-child{margin-right:20px}
+.pn-pk{margin:30px 20px 0;padding:20px;border-radius:20px;background:var(--sand)}
+.pn-pk h2{margin:0;font:700 21px/1.15 var(--fd)}
+.pn-pk > p{margin:6px 0 14px;font:400 14px/1.4 var(--fb);color:var(--ink2)}
+.pn-pr{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:#fff;margin-bottom:8px}
+.pn-pr .n{width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font:700 13px/1 var(--fb);flex:none}
+.pn-pr .tx{flex:1}
+.pn-pr b{display:block;font:600 14.5px/1.2 var(--fb)}
+.pn-pr small{display:block;margin-top:2px;font:400 12.5px/1.2 var(--fb);color:var(--mute)}
+.pn-pr .p{text-align:right;font:700 14px/1.1 var(--fb);white-space:nowrap}
+.pn-pr .p small{display:block;margin-top:3px;font:400 12px/1 var(--fb);color:var(--mute)}
+</style>
+</helmet>
+<div class="xp">
+<div class="xsb"><span>9:41</span><span class="r"><i style="width:17px;height:11px;-webkit-mask:linear-gradient(90deg,#000 0 22%,transparent 22% 26%,#000 26% 48%,transparent 48% 52%,#000 52% 74%,transparent 74% 78%,#000 78%)"></i><i style="width:15px;height:11px;border-radius:50% 50% 0 0/100% 100% 0 0"></i><i style="width:25px;height:12px;border-radius:3px;box-shadow:inset 0 0 0 1px currentColor;background:linear-gradient(90deg,currentColor 0 78%,transparent 78%)"></i></span></div>
+<div class="xtop"><a class="xib flat" href="Ny-Fellesskap.dc.html" aria-label="Tilbake"><i class="i i-left"></i></a><h1>Lokale partnere</h1><span class="xtop-r"></span></div>
+<div class="xsc">
+  <p class="pn-int">Bedriftene som holder MinNabo gratis i Lillehammer.</p>
+  <div class="pn-stat"><b>43 000 kr</b><small>gitt videre til lag og foreninger i 2026</small></div>
+  <div class="pn-cat" role="radiogroup" aria-label="Kategori"><sc-for list="{{cats}}" as="c" hint-placeholder-count="6"><button class="{{c.cls}}" role="radio" aria-checked="{{c.sel}}" onClick="{{c.pick}}">{{c.t}}</button></sc-for></div>
+  <sc-if value="{{hasHp}}" hint-placeholder-val="{{ true }}"><div class="fe-tier" style="margin-top: 22px"><span class="fe-tb hp"><i class="i i-award"></i>Hovedpartnere</span><span class="tn">Maks 4 i Innlandet</span></div>
+  <div class="fe-hprail"><sc-for list="{{hps}}" as="h" hint-placeholder-count="2"><article class="fe-hp"><a class="ph" href="Ny-Partner.dc.html" aria-label="{{h.name}}" style="background-size: cover; background-position: center; {{h.bg}}"><span class="fe-tb hp"><i class="i i-award"></i>Hovedpartner</span></a><div class="bd"><a class="id" href="Ny-Partner.dc.html"><span class="{{h.lgC}}">{{h.mono}}</span><span class="nm"><b class="n">{{h.name}}</b><small class="v"><i class="i i-verified"></i><span>{{h.kind}}</span></small></span></a><div class="fe-of"><span class="ic"><i class="i i-gift"></i></span><span><b>{{h.offer}}</b><small>{{h.offerSub}}</small></span></div><div class="ft"><a class="xbtn sm" href="Ny-Partner.dc.html">Se bedriften</a><button class="{{h.tc}}" onClick="{{h.thx}}" aria-pressed="{{h.tp}}" style="height: 40px"><i class="i i-heart"></i><span>{{h.tn}}</span></button></div></div></article></sc-for></div></sc-if>
+  <sc-if value="{{hasHt}}" hint-placeholder-val="{{ true }}"><div class="fe-tier"><span class="fe-tb ht"><i class="i i-heart"></i>Lokale helter</span><span class="tn">Ekstra innsats lokalt</span></div>
+  <div class="xrail"><sc-for list="{{hts}}" as="x" hint-placeholder-count="4"><div class="fe-ht"><a class="top" href="Ny-Partner.dc.html"><span class="{{x.lgC}}">{{x.mono}}</span><span><b>{{x.name}}</b><small>{{x.meta}}</small></span></a><p>{{x.line}}</p><div class="ft"><button class="{{x.tc}}" onClick="{{x.thx}}" aria-pressed="{{x.tp}}"><i class="i i-heart"></i><span>{{x.tt}}</span></button><span>{{x.tn}}</span></div></div></sc-for></div></sc-if>
+  <sc-if value="{{hasSt}}" hint-placeholder-val="{{ true }}"><div class="fe-tier"><span class="fe-tb st"><i class="i i-verified"></i>Lokale støttespillere</span><span class="tn">{{stN}}</span></div>
+  <div class="fe-st"><sc-for list="{{sts}}" as="x" hint-placeholder-count="7"><a class="fe-sp" href="Ny-Partner.dc.html"><span class="{{x.lgC}}">{{x.mono}}</span><span><b>{{x.name}}</b><small>{{x.meta}}</small></span></a></sc-for></div></sc-if>
+  <sc-if value="{{none}}" hint-placeholder-val="{{ false }}"><div class="xempty"><span class="ei"><i class="i i-building"></i></span><b class="xh3">Ingen i denne kategorien ennå</b><button class="xbtn soft sm" onClick="{{all}}" style="margin-top: 8px">Vis alle</button></div></sc-if>
+  <div class="pn-pk"><h2>Driver du en bedrift?</h2><p>Bli synlig for naboene i kommunen – og støtt lokale lag.</p>
+    <div class="pn-pr"><span class="n">1</span><span class="tx"><b>Hovedpartner</b><small>Stort kort øverst · maks 4</small></span><span class="p">5 000 kr<small>per mnd</small></span></div>
+    <div class="pn-pr"><span class="n">2</span><span class="tx"><b>Lokale helter</b><small>Eget kort med tekst</small></span><span class="p">1 700 kr<small>per mnd</small></span></div>
+    <div class="pn-pr"><span class="n">3</span><span class="tx"><b>Lokal støttespiller</b><small>Navn og logo</small></span><span class="p">600 kr<small>per mnd</small></span></div>
+    <a class="xbtn block" href="Web-ForBedrifter.dc.html" style="margin-top: 8px">Les mer og bli partner</a></div>
+</div>
+<nav class="xtab" aria-label="Hovedmeny"><span class="bump" aria-hidden="true"></span><a href="Ny-Hjem.dc.html"><span class="ti"><i class="i i-home"></i></span><span class="tl">Hjem</span></a><a href="Ny-Fellesskap.dc.html" class="on" aria-current="page"><span class="ti"><i class="i i-users-f"></i></span><span class="tl">Fellesskap</span></a><a href="Ny-LeggUtValg.dc.html" class="plus" aria-label="Legg ut"><span class="pc"><i class="i i-plus"></i></span></a><a href="Ny-Meldinger.dc.html" aria-label="Meldinger, 3 uleste"><span class="ti"><i class="i i-msg"></i><span class="bd">3</span></span><span class="tl">Meldinger</span></a><a href="Ny-Meg.dc.html"><span class="ti"><span class="me">MH</span></span><span class="tl">Meg</span></a></nav>
+<sc-if value="{{toast}}" hint-placeholder-val="{{ false }}"><div class="xtoast" role="status"><i class="i i-check"></i><span>{{toastT}}</span></div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 390, "height": 844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { cat: 'alle', thx: { bs: true }, toast: '' }; const INIT = {}; Object.assign(this.state, INIT); }
+  componentWillUnmount() { clearTimeout(this._t); }
+  show(t) { clearTimeout(this._t); this.setState({ toast: t }); this._t = setTimeout(() => this.setState({ toast: '' }), 3000); }
+  renderVals() {
+    const S = this.state;
+    const HP = [{ id: 'fh', name: 'Fåberg Hage og Fritid', mono: 'FH', t: 'g', k: 'hage', kind: 'Verifisert · Hage', offer: 'Lån tilhengeren gratis i 3 timer', offerSub: 'Når du rydder hagen for en nabo', img: '/_blob/39d1347a287f6ca60e6faf49233272d0', n: 47 }, { id: 'fb', name: 'Fjellbygg AS', mono: 'FB', t: 'b', k: 'bygg', kind: 'Verifisert · Bygg og rehab', offer: '10 % på materialer til dugnad', offerSub: 'Si at du kommer fra MinNabo', img: '/_blob/26ce005b8271d34ebcba1ba252d94d4f', n: 31 }];
+    const HT = [{ id: 'bs', name: 'Bakeriet i Storgata', mono: 'BS', t: 'e', k: 'mat', meta: 'Bakeri · Sentrum', line: 'Spanderer boller på alle dugnadene i nabolaget.', n: 23 }, { id: 'sf', name: 'Sykkelverkstedet Fåberg', mono: 'SF', t: 'f', k: 'sport', meta: 'Sykkelverksted · Fåberg', line: 'Gratis sjekk av barnesykler hver vår.', n: 12 }, { id: 'rv', name: 'Rørlegger Vingrom', mono: 'RV', t: 'd', k: 'bygg', meta: 'Rørlegger · Vingrom', line: 'Holder vannposten på idrettsplassen i gang – gratis.', n: 8 }, { id: 'vb', name: 'Vingrom Bil og Dekk', mono: 'VB', t: 'c', k: 'tjen', meta: 'Bilverksted · Vingrom', line: 'Sjekker dekkene gratis for eldre før vinteren.', n: 15 }];
+    const ST = [['Kafé Lykkja', 'KL', 'c', 'Kafé', 'mat'], ['Hagesenteret Nordre Ål', 'HN', 'g', 'Hagesenter', 'hage'], ['Regnskaps\u00ADkontoret Søre Ål', 'RS', 'b', 'Regnskap', 'tjen'], ['Elektro Vingrom', 'EV', 'd', 'Elektriker', 'bygg'], ['Malermester Lie', 'ML', 'h', 'Maler', 'bygg'], ['Blomsterbua', 'BB', 'h', 'Blomster og gaver', 'tjen'], ['Lillehammer Sport', 'LS', 'f', 'Sportsbutikk', 'sport']];
+    const ok = (k) => S.cat === 'alle' || S.cat === k;
+    const hp = HP.filter((x) => ok(x.k)), ht = HT.filter((x) => ok(x.k)), st = ST.filter((x) => ok(x[4]));
+    const tg = (id, n, name) => { const on = !!S.thx[id]; return { tc: 'fe-thx' + (on ? ' on' : ''), tp: on ? 'true' : 'false', tt: on ? 'Takket' : 'Takk', tn: (n + (on ? 1 : 0)) ? (n + (on ? 1 : 0)) + ' takk' : 'Bli den første som takker', thx: () => { const o = Object.assign({}, S.thx); o[id] = !on; this.setState({ thx: o }); if (!on) this.show('Takk sendt til ' + name); } }; };
+    return {
+      cats: [['alle', 'Alle'], ['bygg', 'Bygg og hus'], ['hage', 'Hage'], ['mat', 'Mat og kafé'], ['sport', 'Sport og fritid'], ['tjen', 'Tjenester']].map((c) => ({ t: c[1], cls: 'xchip' + (S.cat === c[0] ? ' on' : ''), sel: S.cat === c[0] ? 'true' : 'false', pick: () => this.setState({ cat: c[0] }) })),
+      hasHp: hp.length > 0, hps: hp.map((h) => Object.assign({ bg: 'background-image: url(' + h.img + ')', lgC: 'fe-lg t-' + h.t }, h, tg(h.id, h.n, h.name))),
+      hasHt: ht.length > 0, hts: ht.map((x) => Object.assign({ lgC: 'fe-lg t-' + x.t }, x, { line: '«' + x.line + '»' }, tg(x.id, x.n, x.name))),
+      hasSt: st.length > 0, stN: st.length + (st.length === 1 ? ' bedrift' : ' bedrifter'), sts: st.map((x) => ({ name: x[0], mono: x[1], lgC: 'fe-lg sm t-' + x[2], meta: x[3] })),
+      none: !hp.length && !ht.length && !st.length, all: () => this.setState({ cat: 'alle' }), toast: !!S.toast, toastT: S.toast
+    };
+  }
+}
+</script>
+</body>
+</html>

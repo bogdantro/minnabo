@@ -1,0 +1,63 @@
+<!-- title:Sammenlign tilbud | w:390 h:844 -->
+<style>
+.sm-hd{display:grid;grid-template-columns:104px repeat(3,1fr);gap:0;padding:6px 12px 0 0;position:sticky;top:0;background:#fff;z-index:4;box-shadow:0 1px 0 var(--line)}
+.sm-hd .c{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 2px 12px;border:0;background:none;cursor:pointer;border-radius:16px 16px 0 0;color:var(--ink)}
+.sm-hd .c .xav{width:48px;height:48px;background-size:cover;background-position:center;box-shadow:0 0 0 2px #fff}
+.sm-hd .c b{font:600 14px/1 var(--fb)}
+.sm-hd .c .rd{width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 2px #8E93A2}
+.sm-hd .c.on{background:var(--lime-t)}
+.sm-hd .c.on .xav{box-shadow:0 0 0 2px var(--ink)}
+.sm-hd .c.on .rd{box-shadow:inset 0 0 0 6px var(--ink)}
+.sm-r{display:grid;grid-template-columns:104px repeat(3,1fr);padding:0 12px 0 0;border-bottom:1px solid var(--line2)}
+.sm-r .l{padding:14px 8px 14px 20px;font:500 13.5px/1.3 var(--fb);color:var(--mute)}
+.sm-r .v{padding:14px 4px;text-align:center;font:600 14.5px/1.3 var(--fb)}
+.sm-r .v small{display:block;margin-top:3px;font:400 12px/1.25 var(--fb);color:var(--mute)}
+.sm-r .v.on{background:var(--lime-t)}
+.sm-r .v .best{display:inline-block;margin-top:5px;padding:2px 6px;border-radius:6px;background:var(--ok-t);color:var(--ok);font:700 10.5px/1.2 var(--fb)}
+.sm-bar{position:absolute;left:0;right:0;bottom:0;z-index:30;display:flex;align-items:center;gap:12px;padding:14px 20px 30px;background:#fff;box-shadow:0 -1px 0 var(--line)}
+.sm-bar .tx{flex:1;min-width:0}
+.sm-bar b{display:block;font:700 16px/1.2 var(--fb)}
+.sm-bar small{display:block;margin-top:2px;font:400 13px/1.2 var(--fb);color:var(--mute)}
+</style>
+<div class="xp">
+<!--@SB-->
+<div class="xtop"><a class="xib flat" href="Ny-MottatteTilbud.dc.html" aria-label="Tilbake"><i class="i i-left"></i></a><h1>Sammenlign tilbud</h1><span class="xtop-r"></span></div>
+<div class="xsc" style="padding-bottom: 130px">
+  <p class="xsm" style="margin: 0 20px 8px">Måke innkjørsel · trykk på en nabo for å velge</p>
+  <div class="sm-hd" role="radiogroup" aria-label="Velg tilbud"><span></span><sc-for list="{{cols}}" as="c" hint-placeholder-count="3"><button class="{{c.cls}}" role="radio" aria-checked="{{c.sel}}" onClick="{{c.pick}}"><span class="xav" style="{{c.av}}"></span><b>{{c.n}}</b><span class="rd"></span></button></sc-for></div>
+  <sc-for list="{{rows}}" as="r" hint-placeholder-count="6"><div class="sm-r"><span class="l">{{r.l}}</span><sc-for list="{{r.v}}" as="v" hint-placeholder-count="3"><span class="{{v.c}}"><span>{{v.t}}</span><small>{{v.s}}</small><sc-if value="{{v.best}}" hint-placeholder-val="{{ false }}"><span class="best">{{v.bt}}</span></sc-if></span></sc-for></div></sc-for>
+  <div class="xnote"><i class="i i-info"></i><span>Pris og betaling avtales direkte mellom dere. MinNabo håndterer ikke betaling.</span></div>
+</div>
+<div class="sm-bar"><span class="tx"><b>{{barT}}</b><small>{{barS}}</small></span><button class="{{goC}}" onClick="{{openAcc}}" aria-disabled="{{goD}}">{{goT}}</button></div>
+<sc-if value="{{sAcc}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="Godta tilbudet"><div class="gr"></div>
+    <sc-if value="{{accForm}}" hint-placeholder-val="{{ true }}"><div class="hd"><h2>Godta tilbudet fra {{selN}}?</h2><button class="xib flat" onClick="{{close}}" aria-label="Lukk"><i class="i i-x"></i></button></div>
+      <p class="xsm" style="margin: 0">De andre får beskjed om at du har valgt en annen.</p>
+      <button class="td-chk" onClick="{{tChk}}" role="checkbox" aria-checked="{{chkA}}" style="display: flex; gap: 12px; align-items: flex-start; width: 100%; margin-top: 14px; padding: 14px; border-radius: 14px; border: 0; background: var(--warm); box-shadow: inset 0 0 0 1px var(--sand); text-align: left; cursor: pointer; font: 400 14px/1.4 var(--fb); color: var(--ink)"><span class="{{chkC}}"><i class="i i-check"></i></span><span>Jeg forstår at pris og betaling avtales direkte med {{selN}}.</span></button>
+      <sc-if value="{{chkErr}}" hint-placeholder-val="{{ false }}"><span class="xerr"><i class="i i-alert"></i>Kryss av for å gå videre</span></sc-if>
+      <button class="xbtn block" onClick="{{accept}}" style="margin-top: 16px">Godta tilbud</button></sc-if>
+    <sc-if value="{{accDone}}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px"><span style="width: 72px; height: 72px; border-radius: 50%; background: var(--lime); display: grid; place-items: center"><i class="i i-check" style="width: 34px; height: 34px"></i></span><h2 class="xh2">Avtalen er klar</h2><p class="xsm" style="margin: 0">{{selN}} har fått beskjed.</p><a class="xbtn block" href="Ny-Avtale.dc.html" style="margin-top: 8px">Se avtalen</a></div></sc-if></div></sc-if>
+</div>
+<script>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { sel: '', sheet: null, chk: false, tried: false, done: false }; const INIT = {}; Object.assign(this.state, INIT); }
+  renderVals() {
+    const S = this.state;
+    const C = [{ id: 's', n: 'Sander', av: '@p:sander', p: 350, ph: 'ca. 350 kr', d: 'søn 27. des', t: 'kl. 07:30', r: '4,6', rs: '2 omtaler', j: '2', js: 'Ny her', m: '–', ms: 'For få avtaler', f: 'Tar med sand', dur: 'ca. 1,5 t' },
+      { id: 'j', n: 'Jonas', av: '@a:jonas', p: 450, ph: 'ca. 450 kr', d: 'søn 27. des', t: 'kl. 09:00', r: '4,9', rs: '18 omtaler', j: '23', js: '', m: '100 %', ms: '', f: 'Strøsand fra deg', dur: 'ca. 1 t' },
+      { id: 't', n: 'Thea', av: '@a:thea', p: 500, ph: 'ca. 500 kr', d: 'lør 26. des', t: 'kl. 14:00', r: '4,8', rs: '9 omtaler', j: '12', js: '', m: '96 %', ms: '', f: 'Ingen', dur: 'ca. 1,5 t' }];
+    const on = (c) => S.sel === c.id;
+    const v = (c, t, s, best, bt) => ({ c: 'v' + (on(c) ? ' on' : ''), t, s: s || '', best: !!best, bt: bt || '' });
+    const sc = C.find((c) => c.id === S.sel);
+    return {
+      cols: C.map((c) => ({ n: c.n, av: 'background-image: url(' + c.av + ')', cls: 'c' + (on(c) ? ' on' : ''), sel: on(c) ? 'true' : 'false', pick: () => this.setState({ sel: c.id }) })),
+      rows: [{ l: 'Pris', v: C.map((c) => v(c, c.ph, '', c.id === 's', 'Lavest')) }, { l: 'Tidspunkt', v: C.map((c) => v(c, c.d, c.t, c.id === 't', 'Tidligst')) }, { l: 'Varighet', v: C.map((c) => v(c, c.dur)) },
+        { l: 'Vurdering', v: C.map((c) => v(c, '★ ' + c.r, c.rs, c.id === 'j', 'Best')) }, { l: 'Fullførte jobber', v: C.map((c) => v(c, c.j, c.js)) }, { l: 'Møter opp', v: C.map((c) => v(c, c.m, c.ms)) }, { l: 'Forbehold', v: C.map((c) => v(c, c.f)) }, { l: 'Bekreftet med Vipps', v: C.map((c) => v(c, '✓')) }],
+      barT: sc ? sc.n + ' · ' + sc.ph : 'Velg ett tilbud', barS: sc ? sc.d + ' ' + sc.t : 'Trykk på en nabo over', goC: 'xbtn' + (sc ? '' : ' dis'), goD: sc ? 'false' : 'true', goT: sc ? 'Godta' : 'Godta',
+      sAcc: S.sheet === 'acc', openAcc: () => { if (sc) this.setState({ sheet: 'acc', chk: false, tried: false, done: false }); }, close: () => this.setState({ sheet: null }), selN: sc ? sc.n : '',
+      accForm: !S.done, accDone: S.done, tChk: () => this.setState({ chk: !S.chk }), chkA: S.chk ? 'true' : 'false', chkC: S.chk ? 'b on' : 'b', chkErr: S.tried && !S.chk,
+      accept: () => { if (!S.chk) { this.setState({ tried: true }); return; } this.setState({ done: true }); }
+    };
+  }
+}
+</script>

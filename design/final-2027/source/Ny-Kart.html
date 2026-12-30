@@ -1,0 +1,80 @@
+<!-- title:Kart | w:390 h:844 -->
+<style>
+.km{position:absolute;inset:0;background:#E8EDE4;overflow:hidden}
+.km .lake{position:absolute;left:-60px;top:380px;width:260px;height:520px;border-radius:50%;background:#CFE0EA;transform:rotate(-18deg)}
+.km .rd{position:absolute;background:#fff}
+.km .lb{position:absolute;font:600 11px/1 var(--fb);color:#6F7B6A;letter-spacing:.02em}
+.km .lk{position:absolute;font:600 13px/1 var(--fb);color:#46647A;font-style:italic}
+.km-ar{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:4px;border:0;background:none;cursor:pointer;padding:0}
+.km-ar .z{width:76px;height:76px;border-radius:50%;background:rgba(10,23,64,.08);box-shadow:inset 0 0 0 1.5px rgba(10,23,64,.18);position:absolute;top:50%;left:50%;transform:translate(-50%,-62%)}
+.km-ar .c{position:relative;min-width:40px;height:32px;padding:0 10px;border-radius:16px;background:#fff;box-shadow:0 2px 6px rgba(10,23,64,.18);display:grid;place-items:center;font:700 14px/1 var(--fb);color:var(--ink)}
+.km-ar .n{position:relative;font:600 12px/1 var(--fb);color:var(--ink);background:rgba(255,255,255,.85);padding:3px 6px;border-radius:6px}
+.km-ar.on .c{background:var(--ink);color:#fff}
+.km-ar.on .z{background:rgba(184,238,60,.3);box-shadow:inset 0 0 0 2px var(--lime-d)}
+.km-top{position:absolute;left:0;right:0;top:47px;z-index:5;padding:6px 16px 0;display:flex;flex-direction:column;gap:10px}
+.km-top .r1{display:flex;gap:8px;align-items:center}
+.km-top .xib{background:#fff;box-shadow:0 1px 4px rgba(10,23,64,.12);width:48px;height:48px}
+.km-top .q{flex:1;display:flex;align-items:center;gap:10px;height:48px;padding:0 16px;border-radius:24px;background:#fff;box-shadow:0 1px 4px rgba(10,23,64,.12);border:0;cursor:pointer;text-align:left}
+.km-top .q .i{width:18px;height:18px}
+.km-top .q b{display:block;font:600 14px/1.2 var(--fb)}
+.km-top .q small{display:block;font:400 12px/1.2 var(--fb);color:var(--mute)}
+.km-top .ch{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px 4px}
+.km-top .ch .xchip:last-child{margin-right:16px}
+.km-top .ch::-webkit-scrollbar{display:none}
+.km-top .ch .xchip{box-shadow:0 1px 4px rgba(10,23,64,.12)}
+.km-priv{position:absolute;left:50%;top:206px;transform:translateX(-50%);z-index:4;display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 12px;border-radius:14px;background:rgba(255,255,255,.92);font:500 12px/1 var(--fb);color:var(--ink2);white-space:nowrap}
+.km-priv .i{width:13px;height:13px}
+.km-sh{position:absolute;left:0;right:0;bottom:86px;z-index:20;background:#fff;border-radius:24px 24px 0 0;box-shadow:0 -1px 0 var(--line),0 -6px 18px rgba(10,23,64,.06);padding:8px 0 34px}
+.km-sh .gr{width:38px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 10px}
+.km-sh .hd{display:flex;align-items:center;justify-content:space-between;padding:0 20px 10px}
+.km-sh .hd b{font:700 17px/1.2 var(--fb)}
+.km-sh .hd small{display:block;font:400 13px/1.2 var(--fb);color:var(--mute);margin-top:2px}
+.km-card{display:flex;gap:12px;align-items:center;width:270px;padding:10px;border-radius:16px;box-shadow:inset 0 0 0 1px #E3E3E7;background:#fff}
+.km-card .ph{width:64px;height:64px;border-radius:12px;background-size:cover;background-position:center;background-color:var(--warm);flex:none;display:grid;place-items:center;color:#B9A98E}
+.km-card .ph .i{width:24px;height:24px}
+.km-card b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font:600 14px/1.3 var(--fb)}
+.km-card small{display:block;margin-top:3px;font:400 12.5px/1.3 var(--fb);color:var(--mute)}
+</style>
+<div class="xp">
+<div class="km" aria-hidden="false">
+  <span class="lake"></span><span class="lk" style="left: 40px; top: 640px">Mjøsa</span>
+  <span class="rd" style="left: 0; right: 0; top: 330px; height: 9px; transform: rotate(-8deg)"></span><span class="rd" style="left: 0; right: 0; top: 520px; height: 7px; transform: rotate(6deg)"></span>
+  <span class="rd" style="top: 120px; bottom: 0; left: 210px; width: 8px; transform: rotate(10deg)"></span><span class="rd" style="top: 120px; bottom: 0; left: 300px; width: 6px; transform: rotate(-14deg)"></span>
+  <sc-for list="{{areas}}" as="a" hint-placeholder-count="9"><button class="{{a.cls}}" style="left: 0; {{a.pos}}" onClick="{{a.pick}}" aria-label="{{a.al}}" aria-pressed="{{a.sel}}"><span class="z"></span><span class="c">{{a.n}}</span><span class="n">{{a.t}}</span></button></sc-for>
+</div>
+<div style="position: relative; z-index: 6"><!--@SB-->
+<h1 class="xvh">Kart</h1></div>
+<div class="km-top"><div class="r1"><a class="xib" href="Ny-Hjem.dc.html" aria-label="Tilbake"><i class="i i-left"></i></a><button class="q" onClick="{{openArea}}"><i class="i i-search"></i><span><b>{{modeT}}</b><small>{{areaT}}</small></span></button></div>
+  <div class="ch"><sc-for list="{{modes}}" as="m" hint-placeholder-count="3"><button class="{{m.cls}}" aria-pressed="{{m.sel}}" onClick="{{m.pick}}">{{m.t}}</button></sc-for></div></div>
+<span class="km-priv"><i class="i i-lock"></i>Bare omtrentlige områder – aldri adresser</span>
+<div class="km-sh"><div class="gr"></div><div class="hd"><span><b>{{shT}}</b><small>{{shS}}</small></span><a class="xbtn sm soft" href="Ny-SeAlle.dc.html"><i class="i i-list"></i>Liste</a></div>
+  <div class="xrail"><sc-for list="{{items}}" as="x" hint-placeholder-count="3"><a class="km-card" href="{{x.href}}"><span class="ph" style="{{x.bg}}"><sc-if value="{{x.noImg}}" hint-placeholder-val="{{ false }}"><i class="{{x.ic}}"></i></sc-if></span><span style="min-width: 0"><b>{{x.t}}</b><small>{{x.s}}</small></span></a></sc-for></div></div>
+<!--@TAB:hjem-->
+<sc-if value="{{sArea}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="Område"><div class="gr"></div><div class="hd"><h2>Vis på kartet</h2><button class="xib flat" onClick="{{close}}" aria-label="Lukk"><i class="i i-x"></i></button></div>
+    <sc-for list="{{reach}}" as="r" hint-placeholder-count="3"><button class="{{r.cls}}" role="radio" aria-checked="{{r.sel}}" onClick="{{r.pick}}"><span class="ic"><i class="{{r.ic}}"></i></span><span><b>{{r.t}}</b><small>{{r.d}}</small></span><span class="rd"></span></button></sc-for></div></sc-if>
+</div>
+<script>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { mode: 'need', area: 'Fåberg', reach: 'naer', sheet: null }; const INIT = {}; Object.assign(this.state, INIT); }
+  renderVals() {
+    const S = this.state;
+/*@DATA*/
+    const POS = { 'Tretten': [330, 268], 'Follebu': [80, 280], 'Fåberg': [175, 300], 'Nordre Ål': [292, 352], 'Sentrum': [200, 400], 'Stampesletta': [318, 450], 'Kanten': [84, 420], 'Vingrom': [130, 500], 'Søre Ål': [250, 508] };
+    const GIVE = [['Barnesykkel 16 tommer', 'Gis bort · Fåberg', 'Fåberg'], ['Funnet: nøkler ved Strandtorget', 'Funnet · Sentrum', 'Sentrum'], ['Mistet: blå votter i akebakken', 'Mistet · Nordre Ål', 'Nordre Ål'], ['Juletrefot og lysslynge', 'Gis bort · Vingrom', 'Vingrom']];
+    const pool = S.mode === 'need' ? JOBS.map((j) => ({ a: j.a, t: j.t, s: j.a + ' · ' + j.p, img: j.img, c: j.c, href: 'Ny-Oppdrag.dc.html' })) : S.mode === 'offer' ? HELPERS.map((h) => ({ a: h.a, t: h.s, s: h.n + ' · ' + h.p, img: h.img, c: h.c, href: 'TjenesteDetaljer.dc.html' })) : GIVE.map((g) => ({ a: g[2], t: g[0], s: g[1], img: '', c: 'gift', href: 'Oppslagstavle.dc.html' }));
+    const cnt = {}; pool.forEach((x) => { cnt[x.a] = (cnt[x.a] || 0) + 1; });
+    const inArea = pool.filter((x) => x.a === S.area);
+    const REACH = [['kom', 'Bare Lillehammer', 'Din kommune', 'i i-home'], ['naer', 'Lillehammer + nabokommuner', 'Øyer, Gausdal og Ringsaker', 'i i-map'], ['inn', 'Hele Innlandet', 'Alle kommuner i fylket', 'i i-globe']];
+    return {
+      areas: Object.keys(POS).filter((k) => cnt[k]).map((k) => ({ t: k, n: String(cnt[k]), pos: 'left: ' + POS[k][0] + 'px; top: ' + POS[k][1] + 'px', cls: 'km-ar' + (S.area === k ? ' on' : ''), sel: S.area === k ? 'true' : 'false', al: k + ', ' + cnt[k] + ' treff', pick: () => this.setState({ area: k }) })),
+      modeT: S.mode === 'need' ? 'Alle oppdrag' : S.mode === 'offer' ? 'Naboer som tilbyr hjelp' : 'Gis bort og funnet', areaT: REACH.find((r) => r[0] === S.reach)[1],
+      modes: [['need', 'Trenger hjelp'], ['offer', 'Tilbyr hjelp'], ['give', 'Gis bort og funnet']].map((m) => ({ t: m[1], cls: 'xchip' + (S.mode === m[0] ? ' on' : ''), sel: S.mode === m[0] ? 'true' : 'false', pick: () => { const first = (m[0] === 'need' ? JOBS : m[0] === 'offer' ? HELPERS : [{ a: 'Fåberg' }])[0].a; this.setState({ mode: m[0], area: first }); } })),
+      shT: S.area, shS: inArea.length ? inArea.length + ' i dette området · ' + (pool.length - inArea.length) + ' andre steder' : 'Ingen her nå',
+      items: inArea.map((x) => ({ t: x.t, s: x.s, href: x.href, bg: x.img ? 'background-image: url(' + x.img + ')' : 'background-image: none', noImg: !x.img, ic: 'i i-' + x.c })),
+      sArea: S.sheet === 'area', openArea: () => this.setState({ sheet: 'area' }), close: () => this.setState({ sheet: null }),
+      reach: REACH.map((r) => ({ t: r[1], d: r[2], ic: r[3], cls: 'xopt' + (S.reach === r[0] ? ' on' : ''), sel: S.reach === r[0] ? 'true' : 'false', pick: () => this.setState({ reach: r[0], sheet: null }) }))
+    };
+  }
+}
+</script>

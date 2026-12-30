@@ -1,0 +1,73 @@
+<!-- title:Ung · Meg | w:390 h:844 -->
+<style>
+.up-h{display:flex;flex-direction:column;align-items:center;text-align:center;padding:8px 20px 0}
+.up-h .xav{width:88px;height:88px;font-size:26px;background:var(--blue-t);position:relative;overflow:visible;border:0;cursor:pointer;background-size:cover;background-position:center}
+.up-h .xav .cam{position:absolute;right:-2px;bottom:-2px;width:30px;height:30px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;box-shadow:0 0 0 3px #fff}
+.up-h .xav .cam .i{width:14px;height:14px}
+.up-h h1{margin:12px 0 2px;font:700 26px/1.1 var(--fd)}
+.up-st{display:grid;grid-template-columns:repeat(3,1fr);margin:16px 20px 0;padding:14px 0;border-radius:20px;background:var(--warm)}
+.up-st > *{text-align:center;border:0;background:none;color:var(--ink);cursor:pointer;padding:0}
+.up-st b{display:block;font:700 22px/1 var(--fd)}
+.up-st small{display:block;margin-top:5px;font:500 12.5px/1 var(--fb);color:var(--ink2)}
+.up-st > * + *{border-left:1px solid var(--sand)}
+</style>
+<div class="xp">
+<!--@SB-->
+<div class="xsc">
+  <div class="up-h"><button class="xav" style="{{avBg}}" onClick="{{openPh}}" aria-label="Endre profilbilde"><span>{{avIn}}</span><span class="cam"><i class="i i-camera"></i></span></button><h1>Emil Bakken</h1><span class="xsm">16 år · Lillehammer</span><span class="uh-badge" style="display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 10px; border-radius: 13px; background: var(--blue-t); color: var(--blue); font: 700 12px/1 var(--fb); margin-top: 8px"><i class="i i-shield" style="width: 13px; height: 13px"></i>Ungdomskonto</span></div>
+  <div class="up-st"><a href="Ny-MineAvtaler.dc.html"><b>3</b><small>jobber</small></a><button onClick="{{openRev}}"><b>5,0</b><small>vurdering</small></button><a href="Ny-UngMineTilbud.dc.html"><b>4</b><small>tilbud</small></a></div>
+  <div class="xseth">Mitt</div><div class="xsetg">
+    <a class="xset" href="Ny-UngMineTilbud.dc.html"><span class="ic"><i class="i i-tag"></i></span><span class="tx"><b>Mine tilbud</b><small>2 venter</small></span><i class="i i-right"></i></a>
+    <a class="xset" href="Ny-UngMineTilbud.dc.html"><span class="ic"><i class="i i-sparkle"></i></span><span class="tx"><b>Det jeg tilbyr</b><small>1 aktiv</small></span><i class="i i-right"></i></a>
+    <button class="xset" onClick="{{openRev}}"><span class="ic"><i class="i i-star"></i></span><span class="tx"><b>Vurderinger</b><small>1 til kontroll</small></span><i class="i i-right"></i></button>
+    <a class="xset" href="Ny-Lagrede.dc.html"><span class="ic"><i class="i i-bookmark"></i></span><span class="tx"><b>Lagrede søk</b></span><i class="i i-right"></i></a>
+    <a class="xset" href="Ny-Utlan.dc.html"><span class="ic"><i class="i i-repeat"></i></span><span class="tx"><b>Utlån</b><small>Lån ut én ting</small></span><i class="i i-right"></i></a>
+    <button class="xset" onClick="{{pdf}}" disabled="{{pdfBusy}}"><span class="ic"><i class="{{pdfI}}"></i></span><span class="tx"><b>Attest fra MinNabo</b><small>{{pdfS}}</small></span><i class="i i-right"></i></button></div>
+  <div class="xseth">Trygghet</div><div class="xsetg">
+    <button class="xset" onClick="{{openFor}}"><span class="ic"><i class="i i-users"></i></span><span class="tx"><b>Foresatt</b><small>{{forS}}</small></span><i class="i i-right"></i></button>
+    <a class="xset" href="Ny-Sikkerhet.dc.html"><span class="ic"><i class="i i-shield"></i></span><span class="tx"><b>Sikkerhet og rapportering</b></span><i class="i i-right"></i></a>
+    <a class="xset" href="Ny-Personvern.dc.html"><span class="ic"><i class="i i-lock"></i></span><span class="tx"><b>Personvern</b></span><i class="i i-right"></i></a>
+    <button class="xset" onClick="{{openLock}}"><span class="ic"><i class="i i-lock"></i></span><span class="tx"><b>Låst til 18</b><small>Se hva</small></span><i class="i i-right"></i></button></div>
+  <div class="xsetg" style="margin-top: 22px"><a class="xset" href="LoggInn.dc.html"><span class="ic"><i class="i i-logout"></i></span><span class="tx"><b>Logg ut</b></span></a></div>
+</div>
+<!--@UTAB:meg-->
+<!--@UNGLOCK-->
+<sc-if value="{{sPh}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="Profilbilde"><div class="gr"></div><div class="hd"><h2>Profilbilde</h2></div>
+    <button class="xopt" onClick="{{pick}}"><span class="ic"><i class="i i-camera"></i></span><span><b>Ta bilde</b></span></button><button class="xopt" onClick="{{pick}}"><span class="ic"><i class="i i-image"></i></span><span><b>Velg fra bilder</b></span></button>
+    <sc-if value="{{hasAv}}" hint-placeholder-val="{{ false }}"><button class="xopt dng" onClick="{{rmPh}}"><span class="ic" style="background: var(--danger-t); color: var(--danger)"><i class="i i-trash"></i></span><span><b style="color: var(--danger)">Fjern bildet</b></span></button></sc-if></div></sc-if>
+<sc-if value="{{sRev}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet full" role="dialog" aria-modal="true" aria-label="Vurderinger"><div class="sh"><div class="gr"></div><div class="hd"><h2>Vurderinger</h2><button class="xib flat" onClick="{{close}}" aria-label="Lukk"><i class="i i-x"></i></button></div></div>
+    <div class="sb"><div class="xnote" style="margin: 0 0 8px"><i class="i i-shield"></i><span>Vurderinger for ungdomskontoer sjekkes av MinNabo før de vises.</span></div>
+      <sc-for list="{{revs}}" as="r" hint-placeholder-count="3"><div style="padding: 12px 0; border-bottom: 1px solid var(--line2)"><div style="display: flex; justify-content: space-between; align-items: center"><b style="font: 600 14.5px/1.2 var(--fb)">{{r.n}}</b><span class="{{r.pc}}">{{r.st}}</span></div><small class="xsm">{{r.j}}</small><p style="margin: 6px 0 0; font: 400 14.5px/1.45 var(--fb)">{{r.t}}</p></div></sc-for></div></div></sc-if>
+<sc-if value="{{sFor}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="Foresatt"><div class="gr"></div><div class="hd"><h2>Foresatt</h2><button class="xib flat" onClick="{{close}}" aria-label="Lukk"><i class="i i-x"></i></button></div>
+    <sc-if value="{{hasFor}}" hint-placeholder-val="{{ true }}"><div class="xopt"><span class="ic" style="background: var(--lime-t)">MH</span><span><b>Mari Haugen</b><small>Får beskjed om avtalene dine</small></span></div><button class="xbtn ghost block" style="margin-top: 12px" onClick="{{rmFor}}">Fjern koblingen</button></sc-if>
+    <sc-if value="{{noFor}}" hint-placeholder-val="{{ false }}"><p class="xsm" style="margin: 0 0 12px">Ingen koblet til. Lag en kode som en forelder skriver inn.</p>
+      <sc-if value="{{hasCode}}" hint-placeholder-val="{{ false }}"><div style="text-align: center; padding: 14px; border-radius: 14px; background: var(--warm); font: 700 28px/1 var(--fd); letter-spacing: .2em">ABC 234</div></sc-if>
+      <button class="xbtn block" style="margin-top: 12px" onClick="{{mkCode}}">{{codeL}}</button></sc-if></div></sc-if>
+<sc-if value="{{cfOn}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{cfNo}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="{{cfT}}"><div class="gr"></div><div class="hd"><h2>{{cfT}}</h2></div><p class="xsm" style="margin: 0 0 16px; font-size: 15px">{{cfB}}</p>
+    <div style="display: flex; gap: 8px"><button class="xbtn ghost" onClick="{{cfNo}}" style="flex: 1">Avbryt</button><button class="xbtn danger" onClick="{{cfYes}}" style="flex: 1">{{cfL}}</button></div></div></sc-if>
+<sc-if value="{{toast}}" hint-placeholder-val="{{ false }}"><div class="xtoast" role="status"><i class="i i-check"></i><span>{{toastT}}</span></div></sc-if>
+</div>
+<script>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { av: '', pdf: 'idle', guard: true, code: false, sheet: null, toast: '' }; const INIT = {}; Object.assign(this.state, INIT); }
+  componentWillUnmount() { clearTimeout(this._t); clearTimeout(this._p); }
+  show(t) { clearTimeout(this._t); this.setState({ toast: t }); this._t = setTimeout(() => this.setState({ toast: '' }), 2600); }
+  renderVals() {
+    const S = this.state;
+    return { cfOn: !!S.cf, cfT: S.cf ? S.cf.t : '', cfB: S.cf ? S.cf.b : '', cfL: S.cf ? S.cf.l : '', cfNo: () => this.setState({ cf: null }), cfYes: () => { const g = S.cf && S.cf.go; this.setState({ cf: null }); if (g) g(); }, 
+      avBg: S.av ? 'background-image: url(' + S.av + ')' : '', avIn: S.av ? '' : 'EB', hasAv: !!S.av, sPh: S.sheet === 'ph', openPh: () => this.setState({ sheet: 'ph' }),
+      pick: () => { this.setState({ av: '@p:sander', sheet: null }); this.show('Profilbildet er lagret'); }, rmPh: () => { this.setState({ av: '', sheet: null }); this.show('Bildet er fjernet'); },
+      pdf: () => { this.setState({ pdf: 'busy' }); this._p = setTimeout(() => { this.setState({ pdf: 'ok' }); this.show('Attesten er klar (PDF)'); }, 1000); }, pdfBusy: S.pdf === 'busy', pdfS: S.pdf === 'busy' ? 'Lager PDF …' : 'PDF til CV eller søknad', pdfI: S.pdf === 'ok' ? 'i i-check' : 'i i-file',
+      sRev: S.sheet === 'rev', openRev: () => this.setState({ sheet: 'rev' }),
+      revs: [['Grete Nilsen', 'Skriver og wifi · i går', 'Emil var rask og forklarte alt så jeg forsto det. Tusen takk!', 'Til kontroll', 'xpill warn'], ['Kari Holm', 'Måke trapp · 19. des', 'Kom presis, jobbet godt og ryddet etter seg.', '★ 5', 'xpill green'], ['Jonas Lie', 'Bære ved · 12. des', 'Supert! Spør gjerne igjen.', '★ 5', 'xpill green']].map((r) => ({ n: r[0], j: r[1], t: r[2], st: r[3], pc: r[4] })),
+      forS: S.guard ? 'Mari Haugen får beskjed' : 'Ingen koblet til', sFor: S.sheet === 'for', openFor: () => this.setState({ sheet: 'for' }), hasFor: S.guard, noFor: !S.guard, hasCode: S.code,
+      rmFor: () => this.setState({ sheet: null, cf: { t: 'Fjerne koblingen til foresatt?', b: 'Mari Haugen får ikke lenger beskjed om avtalene dine. Hun får vite at koblingen er fjernet.', l: 'Fjern', go: () => { this.setState({ guard: false, sheet: null }); this.show('Koblingen er fjernet'); } } }), codeL: S.code ? 'Lag ny kode' : 'Lag kode til en forelder', mkCode: () => { this.setState({ code: true }); this.show('Koden er klar'); },
+      sLock: S.sheet === 'lock', openLock: () => this.setState({ sheet: 'lock' }), close: () => this.setState({ sheet: null }), toast: !!S.toast, toastT: S.toast
+    };
+  }
+}
+</script>

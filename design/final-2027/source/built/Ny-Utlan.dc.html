@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>MinNabo – Utlån</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mnx-icons.css">
+<link rel="stylesheet" href="mnx.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&amp;family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E9E7E2}
+.ul-g{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:14px 20px 0}
+.ul-it{display:flex;flex-direction:column;border:0;padding:0;background:none;text-align:left;cursor:pointer;color:var(--ink)}
+.ul-it .ph{position:relative;aspect-ratio:1;border-radius:16px;background-size:cover;background-position:center;background-color:var(--warm);display:grid;place-items:center}
+.ul-it .ph > .i{width:34px;height:34px;color:var(--ink2)}
+.ul-it .ph .xpill{position:absolute;left:8px;top:8px}
+.ul-it b{display:block;margin-top:8px;font:600 15px/1.25 var(--fb)}
+.ul-it small{display:block;margin-top:2px;font:400 13px/1.3 var(--fb);color:var(--mute)}
+.ul-it.out .ph{opacity:.6}
+.ul-det .ph{height:200px;border-radius:16px;background-size:cover;background-position:center;background-color:var(--warm);display:grid;place-items:center}
+.ul-det .ph .i{width:44px;height:44px;color:var(--ink2)}
+.ul-det h3{margin:14px 0 2px;font:700 22px/1.2 var(--fd)}
+.ul-own{display:flex;align-items:center;gap:10px;margin-top:12px}
+.ul-own .xav{width:36px;height:36px;font-size:12px;background-size:cover;background-position:center}
+.ul-own b{display:block;font:600 14.5px/1.2 var(--fb)}.ul-own small{display:block;font:400 12.5px/1.2 var(--fb);color:var(--mute)}
+.ul-dts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ul-dts label{display:flex;flex-direction:column;gap:6px;font:600 13px/1 var(--fb)}
+.ul-rq{padding:14px 20px;border-bottom:1px solid var(--line2)}
+.ul-rq .tp{display:flex;align-items:center;gap:12px}
+.ul-rq .xav{width:40px;height:40px;font-size:13px;background-size:cover;background-position:center}
+.ul-rq .tx{flex:1;min-width:0}
+.ul-rq b{display:block;font:600 15px/1.25 var(--fb)}
+.ul-rq small{display:block;font:400 13px/1.3 var(--fb);color:var(--mute);margin-top:2px}
+.ul-rq .msg{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:var(--line2);font:400 14px/1.4 var(--fb);color:var(--ink2)}
+.ul-rq .ac{display:flex;gap:8px;margin-top:10px}
+.ul-rq .ac .xbtn{flex:1}
+.ul-mine{display:flex;align-items:center;gap:12px;padding:12px 20px;border-bottom:1px solid var(--line2)}
+.ul-mine .ph{width:56px;height:56px;border-radius:12px;background-size:cover;background-position:center;background-color:var(--warm);display:grid;place-items:center;flex:none}
+.ul-mine .ph .i{width:24px;height:24px}
+.ul-mine .tx{flex:1;min-width:0}
+.ul-mine b{display:block;font:600 15px/1.25 var(--fb)}
+.ul-mine small{display:block;font:400 13px/1.3 var(--fb);color:var(--mute);margin-top:2px}
+</style>
+</helmet>
+<div class="xp">
+<div class="xsb"><span>9:41</span><span class="r"><i style="width:17px;height:11px;-webkit-mask:linear-gradient(90deg,#000 0 22%,transparent 22% 26%,#000 26% 48%,transparent 48% 52%,#000 52% 74%,transparent 74% 78%,#000 78%)"></i><i style="width:15px;height:11px;border-radius:50% 50% 0 0/100% 100% 0 0"></i><i style="width:25px;height:12px;border-radius:3px;box-shadow:inset 0 0 0 1px currentColor;background:linear-gradient(90deg,currentColor 0 78%,transparent 78%)"></i></span></div>
+<div class="xtop"><a class="xib flat" href="Ny-Fellesskap.dc.html" aria-label="Tilbake"><i class="i i-left"></i></a><h1>Utlån</h1><button class="xib flat" onClick="{{openAdd}}" aria-label="Lån ut noe"><i class="i i-plus"></i></button></div>
+<div class="xsc">
+  <div class="xtabs" role="tablist"><sc-for list="{{tabs}}" as="t" hint-placeholder-count="3"><button class="{{t.cls}}" role="tab" aria-selected="{{t.sel}}" onClick="{{t.pick}}"><span>{{t.t}}</span><sc-if value="{{t.hasN}}" hint-placeholder-val="{{ false }}"><span class="n">{{t.n}}</span></sc-if></button></sc-for></div>
+
+  <sc-if value="{{tLan}}" hint-placeholder-val="{{ true }}">
+    <div class="xfl"><sc-for list="{{cats}}" as="c" hint-placeholder-count="6"><button class="{{c.cls}}" onClick="{{c.pick}}" aria-pressed="{{c.sel}}">{{c.t}}</button></sc-for></div>
+    <div class="ul-g"><sc-for list="{{items}}" as="it" hint-placeholder-count="6"><button class="{{it.cls}}" onClick="{{it.open}}"><span class="ph" style="{{it.bg}}"><sc-if value="{{it.noImg}}" hint-placeholder-val="{{ false }}"><i class="{{it.ic}}"></i></sc-if><span class="{{it.pc}}">{{it.st}}</span></span><b>{{it.t}}</b><small>{{it.o}}</small></button></sc-for></div>
+    <sc-if value="{{noItems}}" hint-placeholder-val="{{ false }}"><div class="xempty"><span class="ei"><i class="i i-search"></i></span><b class="xh3">Fant ingenting</b><span class="xsm">Prøv en annen kategori, eller velg «Alle».</span></div></sc-if>
+  </sc-if>
+
+  <sc-if value="{{tMine}}" hint-placeholder-val="{{ false }}">
+    <sc-for list="{{mine}}" as="m" hint-placeholder-count="1"><div class="ul-mine"><span class="ph" style="{{m.bg}}"></span><span class="tx"><b>{{m.t}}</b><small>{{m.s}}</small></span><button class="{{m.tc}}" onClick="{{m.tog}}" role="switch" aria-checked="{{m.ta}}" aria-label="{{m.tl}}"></button></div></sc-for>
+    <sc-if value="{{noMine}}" hint-placeholder-val="{{ false }}"><div class="xempty"><span class="ei"><i class="i i-key"></i></span><b class="xh3">Du låner ikke ut noe ennå</b><span class="xsm">Stige, tilhenger eller vaffeljern? Naboene spør i appen.</span></div></sc-if>
+    <div class="xpad" style="padding-top: 16px"><button class="xbtn ghost block" onClick="{{openAdd}}"><i class="i i-plus"></i><span>Lån ut noe</span></button></div>
+  </sc-if>
+
+  <sc-if value="{{tReq}}" hint-placeholder-val="{{ false }}">
+    <div class="xgh" style="margin: 16px 20px 0">Til deg</div>
+    <sc-for list="{{inReq}}" as="r" hint-placeholder-count="1"><div class="ul-rq"><div class="tp"><span class="xav" style="{{r.av}}"></span><span class="tx"><b>{{r.t}}</b><small>{{r.s}}</small></span><span class="{{r.pc}}">{{r.st}}</span></div><p class="msg">{{r.m}}</p>
+      <sc-if value="{{r.pend}}" hint-placeholder-val="{{ true }}"><div class="ac"><button class="xbtn sm ghost" onClick="{{r.no}}">Si nei</button><button class="xbtn sm" onClick="{{r.yes}}">Godta</button></div></sc-if>
+      <sc-if value="{{r.acc}}" hint-placeholder-val="{{ false }}"><div class="ac"><a class="xbtn sm soft" href="Ny-Chat.dc.html">Chat med Sander</a></div></sc-if></div></sc-for>
+    <div class="xgh" style="margin: 20px 20px 0">Du har spurt</div>
+    <sc-for list="{{outReq}}" as="r" hint-placeholder-count="2"><div class="ul-rq"><div class="tp"><span class="xav" style="{{r.av}}">{{r.ini}}</span><span class="tx"><b>{{r.t}}</b><small>{{r.s}}</small></span><span class="{{r.pc}}">{{r.st}}</span></div><sc-if value="{{r.hasM}}" hint-placeholder-val="{{ false }}"><p class="msg">{{r.m}}</p></sc-if>
+      <sc-if value="{{r.pend}}" hint-placeholder-val="{{ true }}"><div class="ac"><button class="xbtn sm ghost" onClick="{{r.cancel}}">Trekk forespørselen</button></div></sc-if></div></sc-for>
+  </sc-if>
+  <div class="xnote" style="margin-top: 18px"><i class="i i-info"></i><span>Utlån er gratis. Avtal henting og tilbakelevering i chatten.</span></div>
+</div>
+<nav class="xtab" aria-label="Hovedmeny"><span class="bump" aria-hidden="true"></span><a href="Ny-Hjem.dc.html"><span class="ti"><i class="i i-home"></i></span><span class="tl">Hjem</span></a><a href="Ny-Fellesskap.dc.html" class="on" aria-current="page"><span class="ti"><i class="i i-users-f"></i></span><span class="tl">Fellesskap</span></a><a href="Ny-LeggUtValg.dc.html" class="plus" aria-label="Legg ut"><span class="pc"><i class="i i-plus"></i></span></a><a href="Ny-Meldinger.dc.html" aria-label="Meldinger, 3 uleste"><span class="ti"><i class="i i-msg"></i><span class="bd">3</span></span><span class="tl">Meldinger</span></a><a href="Ny-Meg.dc.html"><span class="ti"><span class="me">MH</span></span><span class="tl">Meg</span></a></nav>
+<sc-if value="{{sItem}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet full" role="dialog" aria-modal="true" aria-label="{{cur.t}}"><div class="sh"><div class="gr"></div><div class="hd"><h2>{{cur.t}}</h2><button class="xib flat" onClick="{{close}}" aria-label="Lukk"><i class="i i-x"></i></button></div></div>
+    <div class="sb ul-det"><span class="ph" style="{{cur.bg}}"><sc-if value="{{cur.noImg}}" hint-placeholder-val="{{ false }}"><i class="{{cur.ic}}"></i></sc-if></span>
+      <p style="margin: 14px 0 0; font: 400 15px/1.5 var(--fb)">{{cur.d}}</p>
+      <a class="ul-own" href="Ny-Profil.dc.html"><span class="xav" style="{{cur.av}}">{{cur.ini}}</span><span><b>Lånes ut av {{cur.on}}</b><small>{{cur.a}}</small></span></a>
+      <sc-if value="{{cur.free}}" hint-placeholder-val="{{ true }}"><div style="margin-top: 20px"><span class="xlab">Når vil du låne?</span><div class="ul-dts"><label>Fra<input class="xin" value="{{from}}" onChange="{{onFrom}}" placeholder="F.eks. I morgen"></label><label>Til<input class="xin" value="{{to}}" onChange="{{onTo}}" placeholder="F.eks. Søndag"></label></div>
+        <label class="xlab" for="ul-m" style="margin-top: 14px">Melding til {{cur.on}}</label><textarea aria-label="Melding" id="ul-m" class="xin" rows="2" onChange="{{onMsg}}" placeholder="Hva skal du bruke den til?">{{msg}}</textarea><p class="xsm" style="margin: 6px 0 0">Du kan låne i opptil 30 dager.</p></div></sc-if>
+      <sc-if value="{{cur.out}}" hint-placeholder-val="{{ false }}"><div class="xnote" style="margin: 18px 0 0"><i class="i i-clock"></i><span>Den er utlånt til 3. jan. Du får beskjed når den er ledig.</span></div></sc-if>
+    </div>
+    <div class="sf"><sc-if value="{{cur.free}}" hint-placeholder-val="{{ true }}"><button class="xbtn block" onClick="{{send}}" disabled="{{sendDis}}">{{sendL}}</button></sc-if><sc-if value="{{cur.out}}" hint-placeholder-val="{{ false }}"><button class="xbtn soft block" onClick="{{notify}}">Si fra når den er ledig</button></sc-if></div></div></sc-if>
+<sc-if value="{{sAdd}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet full" role="dialog" aria-modal="true" aria-label="Lån ut noe"><div class="sh"><div class="gr"></div><div class="hd"><h2>Lån ut noe</h2><button class="xib flat" onClick="{{close}}" aria-label="Lukk"><i class="i i-x"></i></button></div></div>
+    <div class="sb"><button class="fe-pic" onClick="{{addPh}}" style="display: flex; align-items: center; gap: 8px; height: 52px; padding: 0 16px; border-radius: 26px; border: 0; background: #fff; box-shadow: inset 0 0 0 1px #CFD1D8; font: 600 14px/1 var(--fb); cursor: pointer"><i class="i i-camera" style="width: 20px; height: 20px"></i><span>{{phL}}</span></button>
+      <label class="xlab" for="ul-n" style="margin-top: 16px">Hva låner du ut?</label><input aria-label="Hva låner du ut?" id="ul-n" class="{{nCls}}" value="{{nn}}" onChange="{{onNn}}" placeholder="F.eks. Stige 3 meter">
+      <sc-if value="{{nErr}}" hint-placeholder-val="{{ false }}"><p class="xerr"><i class="i i-alert"></i><span>Skriv hva det er.</span></p></sc-if>
+      <span class="xlab" style="margin-top: 16px">Kategori</span><div class="wz-chips"><sc-for list="{{acats}}" as="c" hint-placeholder-count="6"><button class="{{c.cls}}" onClick="{{c.pick}}" aria-pressed="{{c.sel}}">{{c.t}}</button></sc-for></div>
+      <label class="xlab" for="ul-h" style="margin-top: 16px">Hvor og når kan den hentes?</label><input aria-label="Hvor og når kan den hentes?" id="ul-h" class="xin" placeholder="F.eks. Hentes i garasjen etter kl. 17.">
+      <p class="xsm" style="margin: 10px 0 0">Naboene kan se den og spørre. Du bestemmer hvem som får låne.</p></div>
+    <div class="sf"><button class="xbtn block" onClick="{{addItem}}">Legg ut</button></div></div></sc-if>
+<sc-if value="{{sNo}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="Si nei"><div class="gr"></div><div class="hd"><h2>Si nei til Sander?</h2></div>
+    <label class="xlab" for="ul-r">Kort grunn (valgfritt)</label><input aria-label="Kort grunn (valgfritt)" id="ul-r" class="xin" placeholder="F.eks. Den er på hytta den helgen.">
+    <div style="display: flex; gap: 8px; margin-top: 16px"><button class="xbtn ghost" onClick="{{close}}" style="flex: 1">Avbryt</button><button class="xbtn" onClick="{{doNo}}" style="flex: 1">Si nei</button></div></div></sc-if>
+<sc-if value="{{toast}}" hint-placeholder-val="{{ false }}"><div class="xtoast" role="status"><i class="i i-check"></i><span>{{toastT}}</span></div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 390, "height": 844}}'>
+const IT = [
+  ['i1', 'Stige 3 meter', 'tool', 'Jonas', 'Nordre Ål', '', 'Aluminiumsstige, tåler 150 kg. Hentes i garasjen.', '/_blob/8ecde11325a9239a937af97b7e69fada', 'snekring'],
+  ['i2', 'Tilhenger 750 kg', 'trans', 'Arne', 'Nordre Ål', '/_blob/6c6e60c07979233e5abf4572e72c88a7', 'Med presenning og lysbrett. Vanlig førerkort holder.', '/_blob/770302841dde0fee749ab260560e7e13', 'transport', true],
+  ['i3', 'Høytrykksspyler', 'tool', 'Jonas', 'Nordre Ål', '', 'Med terrassebørste.', '/_blob/8ecde11325a9239a937af97b7e69fada', 'rengjoring'],
+  ['i4', 'Løvblåser', 'hage', 'Ola', 'Søre Ål', '', 'Batteri, to ladde batterier følger med.', '', 'hage'],
+  ['i5', 'Telt for fire', 'fri', 'Thea', 'Stampesletta', '', 'Lett telt med to absider.', '/_blob/a474b42715ed053c4ef6df3b15310dc4', 'umbrella'],
+  ['i6', 'Vaffeljern', 'kjok', 'Nora', 'Nordre Ål', '', 'Dobbelt hjertejern.', '/_blob/c92c333df8596d83bd900090f87d988e', 'matlaging', true],
+  ['i7', 'Partytelt 3 × 6 m', 'fri', 'Grete', 'Søre Ål', '', 'Med sidevegger. To personer trengs for å sette det opp.', '/_blob/31d5ace4d5a9aeade1b908460e3b7d6a', 'arrangement']
+];
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { tab: 'lan', cat: 'all', sheet: null, cur: null, from: '', to: '', msg: '', asked: [], notif: [], mine: [['Kjøkkenmaskin', 'Ledig · 2 har lånt', true]], inSt: 'pend', outSt: 'pend', nn: '', ac: 'kjok', ph: false, tried: false, toast: '' }; const INIT = {}; Object.assign(this.state, INIT); }
+  componentWillUnmount() { clearTimeout(this._t); clearTimeout(this._s); }
+  show(t) { clearTimeout(this._t); this.setState({ toast: t }); this._t = setTimeout(() => this.setState({ toast: '' }), 2600); }
+  renderVals() {
+    const S = this.state;
+    const CAT = [['all', 'Alle'], ['tool', 'Verktøy'], ['hage', 'Hage'], ['fri', 'Fritid'], ['kjok', 'Kjøkken'], ['trans', 'Transport']];
+    const vis = IT.filter((i) => S.cat === 'all' || i[2] === S.cat);
+    const c = IT.find((i) => i[0] === S.cur);
+    const asked = c && S.asked.indexOf(c[0]) >= 0;
+    const pendIn = S.inSt === 'pend' ? 1 : 0;
+    const ST = { pend: ['Venter', 'xpill sand'], acc: ['Godtatt', 'xpill green'], dec: ['Avslått', 'xpill sand'], can: ['Trukket', 'xpill sand'] };
+    return {
+      tabs: [['lan', 'Lån', 0], ['mine', 'Mine ting', 0], ['req', 'Forespørsler', pendIn]].map((t) => ({ t: t[1], n: String(t[2]), hasN: t[2] > 0, cls: S.tab === t[0] ? 'on' : '', sel: S.tab === t[0] ? 'true' : 'false', pick: () => this.setState({ tab: t[0] }) })),
+      tLan: S.tab === 'lan', tMine: S.tab === 'mine', tReq: S.tab === 'req',
+      cats: CAT.map((x) => ({ t: x[1], cls: 'xchip' + (S.cat === x[0] ? ' on' : ''), sel: S.cat === x[0] ? 'true' : 'false', pick: () => this.setState({ cat: x[0] }) })),
+      items: vis.map((i) => ({ t: i[1], o: i[3] + ' · ' + i[4], bg: i[5] ? 'background-image: url(' + i[5] + ')' : 'background-image: none', noImg: !i[5], ic: 'i i-' + i[8], st: i[9] ? 'Utlånt' : S.asked.indexOf(i[0]) >= 0 ? 'Du har spurt' : 'Ledig', pc: i[9] ? 'xpill sand' : S.asked.indexOf(i[0]) >= 0 ? 'xpill lime' : 'xpill green', cls: 'ul-it' + (i[9] ? ' out' : ''), open: () => this.setState({ sheet: 'item', cur: i[0], from: '', to: '', msg: '' }) })),
+      noItems: !vis.length,
+      sItem: S.sheet === 'item' && !!c, cur: c ? { t: c[1], d: c[6], on: c[3], a: c[4] + ' · svarer som regel samme dag', av: c[7] ? 'background-image: url(' + c[7] + ')' : 'background: var(--sand)', ini: c[7] ? '' : c[3].slice(0, 1) + (c[3] === 'Ola' ? 'B' : ''), bg: c[5] ? 'background-image: url(' + c[5] + ')' : 'background-image: none', noImg: !c[5], ic: 'i i-' + c[8], free: !c[9], out: !!c[9] } : { t: '', d: '', on: '', a: '', av: '', ini: '', bg: '', noImg: true, ic: '', free: false, out: false },
+      from: S.from, to: S.to, msg: S.msg, onFrom: (e) => this.setState({ from: e.target.value }), onTo: (e) => this.setState({ to: e.target.value }), onMsg: (e) => this.setState({ msg: e.target.value }),
+      sendDis: asked || !S.from.trim(), sendL: asked ? 'Du har spurt' : S.from.trim() ? 'Send forespørsel' : 'Velg når du vil låne',
+      send: () => { this.setState({ asked: S.asked.concat([c[0]]), sheet: null }); this.show('Forespørselen er sendt'); },
+      notify: () => { this.setState({ sheet: null }); this.show('Du får beskjed når ' + c[1].toLowerCase() + ' er ledig'); },
+      mine: S.mine.map((m, i) => ({ t: m[0], s: m[2] ? m[1] : 'Skjult – ingen kan spørre nå', bg: 'background-image: url(/_blob/3c4ac07dcb1f7f7b41928029b4622bd7)', tc: 'xtgl' + (m[2] ? ' on' : ''), ta: m[2] ? 'true' : 'false', tl: 'Synlig for naboene', tog: () => { this.setState({ mine: S.mine.map((x, j) => j === i ? [x[0], x[1], !x[2]] : x) }); this.show(m[2] ? 'Skjult for naboene' : 'Synlig igjen'); } })),
+      noMine: !S.mine.length,
+      inReq: [{ t: 'Sander Berg vil låne kjøkkenmaskin', s: 'Fre 1.–søn 3. jan', m: 'Skal bake til nyttårsselskapet. Kan jeg hente fredag kveld?', av: 'background-image: url(/_blob/3920dcc0f8ed3d16bd5efbf98e5356db)', st: ST[S.inSt][0], pc: ST[S.inSt][1], pend: S.inSt === 'pend', acc: S.inSt === 'acc', no: () => this.setState({ sheet: 'no' }), yes: () => { this.setState({ inSt: 'acc' }); this.show('Godtatt – naboen får beskjed'); } }],
+      outReq: [{ t: 'Tilhenger 750 kg', s: 'Arne Bakken · lør 9. jan', m: '', hasM: false, av: 'background-image: url(/_blob/770302841dde0fee749ab260560e7e13)', ini: '', st: ST[S.outSt][0], pc: ST[S.outSt][1], pend: S.outSt === 'pend', cancel: () => { this.setState({ outSt: 'can' }); this.show('Forespørselen er trukket'); } }, { t: 'Partytelt 3 × 6 m', s: 'Grete Nilsen · 12. des', m: 'Den er på hytta den helgen, beklager!', hasM: true, av: 'background-image: url(/_blob/31d5ace4d5a9aeade1b908460e3b7d6a)', ini: '', st: 'Avslått', pc: 'xpill sand', pend: false, cancel: () => {} }],
+      sNo: S.sheet === 'no', doNo: () => { this.setState({ inSt: 'dec', sheet: null }); this.show('Avslått – naboen får beskjed'); },
+      sAdd: S.sheet === 'add', openAdd: () => this.setState({ sheet: 'add', nn: '', tried: false, ph: false }), phL: S.ph ? 'Bilde lagt til' : 'Legg til bilde', addPh: () => this.setState({ ph: true }),
+      nn: S.nn, onNn: (e) => this.setState({ nn: e.target.value }), nErr: S.tried && S.nn.trim().length < 2, nCls: 'xin' + (S.tried && S.nn.trim().length < 2 ? ' bad' : ''),
+      acats: CAT.slice(1).concat([['annet', 'Annet']]).map((x) => ({ t: x[1], cls: 'xchip' + (S.ac === x[0] ? ' on' : ''), sel: S.ac === x[0] ? 'true' : 'false', pick: () => this.setState({ ac: x[0] }) })),
+      addItem: () => { if (S.nn.trim().length < 2) { this.setState({ tried: true }); return; } this.setState({ mine: S.mine.concat([[S.nn.trim(), 'Ledig · lagt ut nå', true]]), sheet: null, tab: 'mine' }); this.show('Lagt ut – naboene kan spørre nå'); },
+      close: () => this.setState({ sheet: null }), toast: !!S.toast, toastT: S.toast
+    };
+  }
+}
+</script>
+</body>
+</html>

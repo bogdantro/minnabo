@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>MinNabo – Året ditt 2026</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mnx-icons.css">
+<link rel="stylesheet" href="mnx.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&amp;family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E9E7E2}
+.ad{position:absolute;inset:0;display:flex;flex-direction:column;transition:background .4s}
+.ad-prog{display:flex;gap:4px;padding:52px 14px 0}
+.ad-prog i{flex:1;height:3px;border-radius:2px;background:rgba(127,127,127,.35);overflow:hidden}
+.ad-prog i.on{background:currentColor}
+.ad-top{display:flex;align-items:center;justify-content:space-between;padding:12px 10px 0 16px}
+.ad-top .lg{display:flex;align-items:center;gap:8px;font:700 14px/1 var(--fb)}
+.ad-top .lg img{width:26px;height:26px}
+.ad-top .xib{background:transparent;box-shadow:none;color:inherit}
+.ad-top .xib .i{color:currentColor}
+.ad-body{flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 28px}
+.ad-body b{display:block;font:700 128px/.9 var(--fd);letter-spacing:-.05em}
+.ad-body p{margin:18px 0 0;font:600 26px/1.2 var(--fd);letter-spacing:-.01em;max-width:300px}
+.ad-tap{position:absolute;top:120px;bottom:160px;width:40%;border:0;background:none;cursor:pointer;z-index:2}
+.ad-tap.l{left:0}.ad-tap.r{right:0}
+.ad-foot{padding:0 20px 40px;display:flex;flex-direction:column;gap:10px}
+.ad-card{padding:22px;border-radius:24px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+.ad-card .row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.12);font:500 16px/1.2 var(--fb)}
+.ad-card .row:last-child{border-bottom:0}
+.ad-card .row b{font:700 18px/1 var(--fd);color:var(--lime)}
+</style>
+</helmet>
+<div class="xp" style="background: var(--ink)">
+<div class="ad" style="{{bg}}">
+  <div style="position: relative; z-index: 3"><div class="xsb"><span>9:41</span><span class="r"><i style="width:17px;height:11px;-webkit-mask:linear-gradient(90deg,#000 0 22%,transparent 22% 26%,#000 26% 48%,transparent 48% 52%,#000 52% 74%,transparent 74% 78%,#000 78%)"></i><i style="width:15px;height:11px;border-radius:50% 50% 0 0/100% 100% 0 0"></i><i style="width:25px;height:12px;border-radius:3px;box-shadow:inset 0 0 0 1px currentColor;background:linear-gradient(90deg,currentColor 0 78%,transparent 78%)"></i></span></div></div>
+  <div class="ad-prog" style="padding-top: 6px" aria-label="{{pageT}}"><sc-for list="{{segs}}" as="s" hint-placeholder-count="7"><i class="{{s}}"></i></sc-for></div>
+  <div class="ad-top"><span class="lg" role="heading" aria-level="1"><img src="/_blob/ee4558ecc2a3ad54421b35d5f7a709bb" alt="">Året ditt</span><span style="display: flex"><button class="xib" onClick="{{tPause}}" aria-label="{{pauseL}}"><i class="{{pauseI}}"></i></button><a class="xib" href="Ny-Meg.dc.html" aria-label="Lukk"><i class="i i-x"></i></a></span></div>
+  <sc-if value="{{notLast}}" hint-placeholder-val="{{ true }}"><div class="ad-body"><b>{{big}}</b><p>{{line}}</p></div><button class="ad-tap l" onClick="{{prev}}" aria-label="Forrige"></button><button class="ad-tap r" onClick="{{next}}" aria-label="Neste"></button>
+    <div class="ad-foot"><span style="font: 500 13px/1 var(--fb); opacity: .7; text-align: center">Trykk til høyre for neste</span></div></sc-if>
+  <sc-if value="{{last}}" hint-placeholder-val="{{ false }}"><div class="ad-body" style="justify-content: flex-start; padding-top: 30px"><p style="margin: 0 0 16px; font-size: 30px; color: #fff">Takk for 2026, Mari</p><div class="ad-card"><div class="row"><span>Jobber for naboer</span><b>14</b></div><div class="row"><span>Naboer hjalp deg</span><b>3</b></div><div class="row"><span>Nye naboer</span><b>11</b></div><div class="row"><span>Takkekort</span><b>5</b></div></div></div>
+    <div class="ad-foot"><button class="xbtn lime block" onClick="{{share}}"><i class="i i-share"></i><span>{{shareT}}</span></button><button class="xbtn block" onClick="{{replay}}" style="background: transparent; color: #fff; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.5)"><i class="i i-refresh"></i>Spill av igjen</button></div></sc-if>
+</div>
+<sc-if value="{{toast}}" hint-placeholder-val="{{ false }}"><div class="xtoast" role="status" style="bottom: 40px; background: #fff; color: var(--ink)"><i class="i i-check"></i><span>{{toastT}}</span></div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 390, "height": 844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { i: 0, paused: false, busy: false, toast: '' }; const INIT = {}; Object.assign(this.state, INIT); }
+  componentDidMount() { this._k = '0-false'; this.tick(); }
+  componentDidUpdate() { const k = this.state.i + '-' + this.state.paused; if (k !== this._k) { this._k = k; this.tick(); } }
+  componentWillUnmount() { clearTimeout(this._a); clearTimeout(this._t); }
+  tick() { clearTimeout(this._a); if (this.state.paused || this.state.i >= 6) return; this._a = setTimeout(() => this.setState({ i: this.state.i + 1 }), 5000); }
+  renderVals() {
+    const S = this.state;
+    const N = '#0A1740', L = '#B8EE3C', W = '#FFFFFF';
+    const SL = [[N, W, L, '2026', 'Året ditt på MinNabo, Mari'], [L, N, N, '14', 'jobber du gjorde for naboer'], [W, N, N, '3', 'ganger naboer hjalp deg'], [N, W, L, '11', 'nye naboer du møtte'], [L, N, N, '6', 'av jobbene var snømåking'], [W, N, N, '5', 'takkekort fra naboer'], [N, W, L, '', '']];
+    const c = SL[S.i];
+    return {
+      bg: 'background: ' + c[0] + '; color: ' + c[1], big: c[3], line: c[4], notLast: S.i < 6, last: S.i >= 6, pageT: 'Side ' + (S.i + 1) + ' av 7',
+      segs: SL.map((x, k) => (k <= S.i ? 'on' : '')), prev: () => this.setState({ i: Math.max(0, S.i - 1) }), next: () => this.setState({ i: Math.min(6, S.i + 1) }),
+      tPause: () => this.setState({ paused: !S.paused }), pauseL: S.paused ? 'Spill av' : 'Pause', pauseI: S.paused ? 'i i-play' : 'i i-pause',
+      replay: () => this.setState({ i: 0, paused: false }), shareT: S.busy ? 'Lager bildet …' : 'Del kortet',
+      share: () => { if (S.busy) return; this.setState({ busy: true }); this._t = setTimeout(() => { this.setState({ busy: false, toast: 'Bildet er klart til deling' }); setTimeout(() => this.setState({ toast: '' }), 2600); }, 1000); },
+      toast: !!S.toast, toastT: S.toast
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,69 @@
+<!-- title:Ungdom jeg følger | w:390 h:844 -->
+<style>
+.fs-k{margin:12px 20px 0;padding:16px;border-radius:20px;box-shadow:inset 0 0 0 1px #DCDDE3}
+.fs-k .tp{display:flex;align-items:center;gap:12px}
+.fs-k .xav{width:48px;height:48px;font-size:15px;background:var(--blue-t);background-size:cover;background-position:center}
+.fs-k .tx{flex:1;min-width:0}
+.fs-k b.n{display:block;font:600 16px/1.2 var(--fb)}
+.fs-k small{display:block;font:400 13px/1.3 var(--fb);color:var(--mute);margin-top:2px}
+.fs-tt{display:flex;align-items:center;gap:10px;margin-top:12px;padding:10px 12px;border-radius:12px;font:500 14px/1.3 var(--fb)}
+.fs-tt.on{background:var(--lime-t)}.fs-tt.off{background:var(--line2);color:var(--ink2)}
+.fs-tt .d{width:10px;height:10px;border-radius:50%;background:var(--ok);flex:none;box-shadow:0 0 0 4px rgba(43,180,92,.2)}
+.fs-tt .tx{min-width:0}.fs-tt .tx b{display:block;font:600 14px/1.3 var(--fb)}.fs-tt .tx small{display:block;margin-top:1px;font:400 12.5px/1.3 var(--fb);color:var(--ink2)}
+.fs-a{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line2)}
+.fs-a:last-child{border-bottom:0;padding-bottom:0}
+.fs-a .dt{width:44px;height:48px;border-radius:12px;background:var(--warm);display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none}
+.fs-a .dt small{font:700 11px/1 var(--fb);color:var(--danger);margin:0}.fs-a .dt b{font:700 18px/1 var(--fd);margin-top:3px}
+.fs-a b.t{display:block;font:600 14.5px/1.25 var(--fb)}
+</style>
+<div class="xp">
+<!--@SB-->
+<div class="xtop"><a class="xib flat" href="Ny-Meg.dc.html" aria-label="Tilbake"><i class="i i-left"></i></a><h1>Ungdom jeg følger</h1><button class="xib flat" onClick="{{openWhat}}" aria-label="Hva ser du?"><i class="i i-info"></i></button></div>
+<div class="xsc">
+  <p class="xsm" style="margin: 0 20px">Se avtalene deres og om de er på «Trygg tur».</p>
+  <sc-for list="{{kids}}" as="k" hint-placeholder-count="1"><div class="fs-k"><div class="tp"><span class="xav">{{k.in}}</span><span class="tx"><b class="n">{{k.n}}</b><small>{{k.s}}</small></span><button class="xib flat" onClick="{{k.menu}}" aria-label="{{k.ml}}"><i class="i i-more"></i></button></div>
+    <div class="{{k.ttC}}"><sc-if value="{{k.tt}}" hint-placeholder-val="{{ false }}"><span class="d"></span></sc-if><span class="tx"><b>{{k.ttT}}</b><sc-if value="{{k.ttS}}" hint-placeholder-val="{{ true }}"><small>{{k.ttS}}</small></sc-if></span></div>
+    <sc-if value="{{k.hasAv}}" hint-placeholder-val="{{ true }}"><div class="xgh" style="margin: 16px 0 4px">Avtalt framover</div><sc-for list="{{k.av}}" as="a" hint-placeholder-count="2"><div class="fs-a"><span class="dt"><small>{{a.w}}</small><b>{{a.d}}</b></span><span><b class="t">{{a.t}}</b><small>{{a.s}}</small></span></div></sc-for></sc-if>
+    <sc-if value="{{k.noAv}}" hint-placeholder-val="{{ false }}"><p class="xsm" style="margin: 12px 0 0">Ingen avtaler ennå.</p></sc-if></div></sc-for>
+  <sc-if value="{{empty}}" hint-placeholder-val="{{ false }}"><div class="xempty"><span class="ei"><i class="i i-users"></i></span><b class="xh3">Du følger ingen ennå</b><span class="xsm">Be ungdommen lage en kode i appen sin.</span></div></sc-if>
+  <div class="xpad" style="padding-top: 16px"><button class="xbtn ghost block" onClick="{{openAdd}}"><i class="i i-plus"></i><span>Koble til en til</span></button></div>
+  <div class="xnote" style="margin-top: 14px"><i class="i i-info"></i><span>Pris og betaling avtales direkte mellom dere. MinNabo håndterer ikke betaling.</span></div>
+</div>
+<!--@TAB:meg-->
+<sc-if value="{{sAdd}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="Koble til en ungdom"><div class="gr"></div><div class="hd"><h2>Koble til en ungdom</h2><button class="xib flat" onClick="{{close}}" aria-label="Lukk"><i class="i i-x"></i></button></div><p class="xsm" style="margin: 0 0 14px">Koden har 6 tegn, for eksempel ABC 234.</p>
+    <input spellcheck="false" autocomplete="off" autocapitalize="characters" class="xin" value="{{code}}" onChange="{{onCode}}" maxlength="7" placeholder="ABC 234" aria-label="Kode" style="{{codeSt}}">
+    <sc-if value="{{cErr}}" hint-placeholder-val="{{ false }}"><p class="xerr"><i class="i i-alert"></i><span>Koden stemmer ikke. Prøv igjen.</span></p></sc-if>
+    <button class="xbtn block" style="margin-top: 16px" onClick="{{link}}" disabled="{{cBad}}">{{linkL}}</button></div></sc-if>
+<sc-if value="{{sMenu}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="Valg"><div class="gr"></div><div class="hd"><h2 style="font-size: 18px">{{mN}}</h2></div>
+    <button class="xopt dng" onClick="{{unf}}"><span class="ic" style="background: var(--danger-t); color: var(--danger)"><i class="i i-x"></i></span><span><b style="color: var(--danger)">Slutte å følge {{mF}}</b><small>Hen får beskjed</small></span></button></div></sc-if>
+<sc-if value="{{sWhat}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="Hva ser du?"><div class="gr"></div><div class="hd"><h2>Hva ser du?</h2><button class="xib flat" onClick="{{close}}" aria-label="Lukk"><i class="i i-x"></i></button></div>
+    <p class="xsm" style="margin: 0; font-size: 15px">Du ser avtalene (hva, når og med hvem) og om ungdommen er på «Trygg tur». Du ser ikke meldinger eller tilbud som ikke er godtatt.</p><button class="xbtn block" style="margin-top: 16px" onClick="{{close}}">Skjønner</button></div></sc-if>
+<sc-if value="{{cfOn}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{cfNo}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="{{cfT}}"><div class="gr"></div><div class="hd"><h2>{{cfT}}</h2></div><p class="xsm" style="margin: 0 0 16px; font-size: 15px">{{cfB}}</p>
+    <div style="display: flex; gap: 8px"><button class="xbtn ghost" onClick="{{cfNo}}" style="flex: 1">Avbryt</button><button class="xbtn danger" onClick="{{cfYes}}" style="flex: 1">{{cfL}}</button></div></div></sc-if>
+<sc-if value="{{toast}}" hint-placeholder-val="{{ false }}"><div class="xtoast" role="status"><i class="i i-check"></i><span>{{toastT}}</span></div></sc-if>
+</div>
+<script>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { kids: ['emil'], code: '', cErr: false, busy: false, sheet: null, cur: '', toast: '' }; const INIT = {}; Object.assign(this.state, INIT); }
+  componentWillUnmount() { clearTimeout(this._t); clearTimeout(this._b); }
+  show(t) { clearTimeout(this._t); this.setState({ toast: t, sheet: null }); this._t = setTimeout(() => this.setState({ toast: '' }), 2600); }
+  renderVals() {
+    const S = this.state;
+    const K = { emil: ['Emil Bakken', 'EB', '16 år · Ungdomskonto', true, 'På «Trygg tur» til kl. 12:00', 'Sjekket inn kl. 11:52', [['LØR', '26', 'Strø trappa hos Grete', 'kl. 10:00 · Fåberg · Grete Nilsen'], ['MAN', '28', 'Koble opp skriver og wifi', 'kl. 17:00 · Stampesletta · Grete Nilsen']]], sara: ['Sara Bakken', 'SB', '15 år · Ungdomskonto', false, 'Ingen «Trygg tur» nå', '', []] };
+    const d = S.code.replace(/\s/g, '');
+    const cur = K[S.cur] || K.emil;
+    return { cfOn: !!S.cf, cfT: S.cf ? S.cf.t : '', cfB: S.cf ? S.cf.b : '', cfL: S.cf ? S.cf.l : '', cfNo: () => this.setState({ cf: null }), cfYes: () => { const g = S.cf && S.cf.go; this.setState({ cf: null }); if (g) g(); }, 
+      kids: S.kids.map((k) => { const x = K[k]; return { n: x[0], in: x[1], s: x[2], tt: x[3], ttC: 'fs-tt ' + (x[3] ? 'on' : 'off'), ttT: x[4], ttS: x[5], av: x[6].map((a) => ({ w: a[0], d: a[1], t: a[2], s: a[3] })), hasAv: x[6].length > 0, noAv: !x[6].length, ml: 'Valg for ' + x[0], menu: () => this.setState({ sheet: 'menu', cur: k }) }; }), empty: !S.kids.length,
+      sAdd: S.sheet === 'add', openAdd: () => this.setState({ sheet: 'add', code: '', cErr: false }), code: S.code, onCode: (e) => this.setState({ code: e.target.value.toUpperCase(), cErr: false }), cBad: d.length !== 6 || S.busy, cErr: S.cErr,
+      codeSt: 'text-align: center; letter-spacing: .2em; font: 700 22px/1 var(--fd)' + (S.cErr ? '; box-shadow: inset 0 0 0 1.5px var(--danger)' : ''), linkL: S.busy ? 'Kobler til …' : 'Koble til',
+      link: () => { this.setState({ busy: true }); this._b = setTimeout(() => { if (d === 'ABC234' && S.kids.indexOf('sara') < 0) { this.setState({ busy: false, kids: S.kids.concat(['sara']) }); this.show('Du får nå beskjed om Saras avtaler'); } else this.setState({ busy: false, cErr: true }); }, 700); },
+      sMenu: S.sheet === 'menu', mN: cur[0], mF: cur[0].split(' ')[0], unf: () => this.setState({ sheet: null, cf: { t: 'Slutte å følge ' + (K[S.cur] || K.emil)[0].split(' ')[0] + '?', b: 'Du får ikke lenger se avtalene eller «Trygg tur». Hen får beskjed om at koblingen er fjernet.', l: 'Slutt å følge', go: () => { this.setState({ kids: S.kids.filter((x) => x !== S.cur) }); this.show('Koblingen er fjernet'); } } }),
+      sWhat: S.sheet === 'what', openWhat: () => this.setState({ sheet: 'what' }), close: () => this.setState({ sheet: null }), toast: !!S.toast, toastT: S.toast
+    };
+  }
+}
+</script>

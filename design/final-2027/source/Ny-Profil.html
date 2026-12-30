@@ -1,0 +1,105 @@
+<!-- title:Profil | w:390 h:844 -->
+<style>
+.pf-hd{display:flex;flex-direction:column;align-items:center;text-align:center;padding:8px 20px 0}
+.pf-hd .xav{width:104px;height:104px;background-size:cover;background-position:center;position:relative;overflow:visible}
+.pf-hd .xav .v{position:absolute;right:2px;bottom:2px;width:30px;height:30px;border-radius:50%;background:var(--ok);color:#fff;display:grid;place-items:center;box-shadow:0 0 0 3px #fff}
+.pf-hd .xav .v .i{width:16px;height:16px}
+.pf-hd .xav .v::before{content:"";position:absolute;inset:-8px}
+.pf-hd h1{margin:14px 0 0;font:700 26px/1.1 var(--fd);letter-spacing:-.02em}
+.pf-hd small{display:block;margin-top:6px;font:400 14px/1.3 var(--fb);color:var(--mute)}
+.pf-bd{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.pf-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:18px 20px 0}
+.pf-sk{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.pf-off{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line2)}
+.pf-off:last-child{border-bottom:0}
+.pf-off .ph{width:60px;height:60px;border-radius:14px;background-size:cover;background-position:center;flex:none}
+.pf-off b{display:block;font:600 15px/1.25 var(--fb)}
+.pf-off small{display:block;margin-top:3px;font:400 13.5px/1.3 var(--fb);color:var(--mute)}
+.pf-pg{display:grid;grid-template-columns:1fr 1fr;gap:6px;border-radius:16px;overflow:hidden}
+.pf-pg button{position:relative;height:150px;border:0;padding:0;background-size:cover;background-position:center;cursor:zoom-in}
+.pf-pg button > span{position:absolute;left:8px;bottom:8px}
+.pf-tabs{display:flex;gap:8px;margin-bottom:14px}
+.pf-rel{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:16px;background:var(--ok-t);color:#155E35}
+.pf-rel .i{width:22px;height:22px;flex:none}
+.pf-rel b{display:block;font:600 15px/1.25 var(--fb)}
+.pf-rel small{display:block;font:400 13px/1.3 var(--fb);margin-top:2px}
+</style>
+<div class="xp">
+<!--@SB-->
+<div class="xtop"><a class="xib flat" href="Ny-TjenesteDetaljer.dc.html" aria-label="Tilbake"><i class="i i-left"></i></a><span class="xtop-t" aria-hidden="true"></span><div class="acts"><button class="xib flat" onClick="{{share}}" aria-label="Del profilen"><i class="i i-share"></i></button><button class="xib flat" onClick="{{openMenu}}" aria-label="Valg for profilen"><i class="i i-more"></i></button></div></div>
+<div class="xsc">
+  <div class="pf-hd"><span class="xav" style="background-image: url(@a:jonas)"><button class="v" onClick="{{openVer}}" aria-label="Bekreftet informasjon" style="border: 0; cursor: pointer"><i class="i i-check"></i></button></span><h1>Jonas Lie</h1><small>Søre Ål · medlem siden 2025</small>
+    <div class="pf-bd"><span class="xpill green"><i class="i i-verified"></i>Vipps</span><span class="xpill lime"><i class="i i-award"></i>Toppvurdert</span><span class="xpill sand">Møter alltid opp</span></div></div>
+  <div class="xd-stats" style="margin: 18px 20px 0"><button onClick="{{openRev}}"><b><i class="i i-star"></i>4,9</b><small>18 vurderinger</small></button><span><b>23</b><small>jobber</small></span><button onClick="{{openRel}}"><b>100 %</b><small>møter opp</small></button></div>
+  <div class="pf-acts"><a class="xbtn" href="Ny-StartSamtale.dc.html"><i class="i i-msg"></i>Send melding</a><button class="{{folC}}" onClick="{{fol}}" aria-pressed="{{folP}}" aria-label="Fast hjelper"><i class="{{folI}}"></i><span>{{folT}}</span></button></div>
+  <div style="padding: 0 20px">
+    <div class="xd-sec"><h2>Om Jonas</h2><p>{{about}}</p><button class="lnk" onClick="{{tAbout}}">{{aboutBtn}}</button><div class="pf-sk"><span class="xpill sand"><i class="i i-snomaking"></i>Snømåking · 12</span><span class="xpill sand"><i class="i i-flytting"></i>Flytting · 7</span><span class="xpill sand"><i class="i i-hage"></i>Hage · 4</span></div></div>
+    <div class="xd-sec"><h2>Jonas tilbyr</h2><a class="pf-off" href="Ny-TjenesteDetaljer.dc.html"><span class="ph" style="background-image: url(@p:snomaking)"></span><span style="flex: 1"><b>Snømåking og strøing</b><small>fra 300 kr · Søre Ål</small></span><i class="i i-right" style="width: 18px; height: 18px; color: var(--mute)"></i></a><a class="pf-off" href="Ny-TjenesteDetaljer.dc.html"><span class="ph" style="background-image: url(@p:sofa)"></span><span style="flex: 1"><b>Bæring og flytting</b><small>fra 400 kr · Søre Ål</small></span><i class="i i-right" style="width: 18px; height: 18px; color: var(--mute)"></i></a></div>
+    <div class="xd-sec"><div class="hh"><h2>Bilder fra jobber</h2><span class="xsm">4 bilder</span></div><div class="pf-pg"><sc-for list="{{pics}}" as="p" hint-placeholder-count="4"><button style="{{p.st}}" onClick="{{p.open}}" aria-label="{{p.a}}"><span class="xpill white">{{p.t}}</span></button></sc-for></div></div>
+    <div class="xd-sec"><div class="hh"><h2>Vurderinger</h2><button class="lnk" onClick="{{openRev}}" style="margin: 0">Se alle 18</button></div>
+      <div class="pf-tabs"><sc-for list="{{rt}}" as="t" hint-placeholder-count="2"><button class="{{t.cls}}" onClick="{{t.pick}}" aria-pressed="{{t.sel}}">{{t.t}}</button></sc-for></div>
+      <sc-for list="{{revs}}" as="r" hint-placeholder-count="2"><div class="xd-rev" style="width: auto; margin-bottom: 10px"><div class="h"><span class="xav">{{r.ini}}</span><span><b>{{r.n}}</b><small>{{r.m}}</small></span></div><div class="st"><sc-for list="{{r.st}}" as="s" hint-placeholder-count="5"><i class="i i-star" style="{{s}}"></i></sc-for></div><p>{{r.t}}</p><sc-if value="{{r.hasR}}" hint-placeholder-val="{{ false }}"><p style="margin-top: 8px; padding-left: 10px; border-left: 2px solid var(--lime); font-size: 13.5px">Svar fra Jonas: {{r.reply}}</p></sc-if></div></sc-for></div>
+    <div class="xd-sec"><h2>Låner ut</h2><p>Snøfreser, trillebår og stige. Spør i melding.</p></div>
+    <div class="xd-sec"><button class="xrow" onClick="{{openBadges}}" style="padding: 0"><i class="i i-award"></i><span class="tx"><b>Merker og takk</b><small>5 merker · 2 takk fra naboer</small></span><i class="i i-right ch"></i></button></div>
+  </div>
+  <div class="xnote"><i class="i i-info"></i><span>Pris og betaling avtales direkte mellom dere. MinNabo håndterer ikke betaling.</span></div>
+</div>
+<!--@TAB:hjem-->
+<sc-if value="{{sMenu}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="Valg for profilen"><div class="gr"></div>
+    <button class="xopt" onClick="{{recommend}}"><span class="ic"><i class="i i-thumb"></i></span><span><b>{{recT}}</b><small>Vis naboene at Jonas er til å stole på</small></span></button>
+    <button class="xopt" onClick="{{share}}"><span class="ic"><i class="i i-share"></i></span><span><b>Del profilen</b></span></button>
+    <a class="xopt" href="Rapporter.dc.html"><span class="ic"><i class="i i-flag"></i></span><span><b>Rapporter Jonas</b></span></a>
+    <button class="xopt dng" onClick="{{block}}"><span class="ic" style="background: var(--danger-t); color: var(--danger)"><i class="i i-ban"></i></span><span><b>{{blockT}}</b><small>Jonas kan ikke kontakte deg</small></span></button></div></sc-if>
+<sc-if value="{{sVer}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="Bekreftet informasjon"><div class="gr"></div><div class="hd"><h2>Bekreftet informasjon</h2><button class="xib flat" onClick="{{close}}" aria-label="Lukk"><i class="i i-x"></i></button></div>
+    <div class="xopt"><span class="ic" style="background: var(--ok-t); color: var(--ok)"><i class="i i-verified"></i></span><span><b>Navn bekreftet med Vipps</b><small>Jonas Lie</small></span></div>
+    <div class="xopt"><span class="ic" style="background: var(--ok-t); color: var(--ok)"><i class="i i-phone"></i></span><span><b>Telefonnummer bekreftet</b><small>Vises ikke til andre</small></span></div>
+    <div class="xopt"><span class="ic" style="background: var(--ok-t); color: var(--ok)"><i class="i i-check"></i></span><span><b>Over 18 år</b></span></div>
+    <p class="xsm" style="margin: 12px 0 0">Vi viser aldri adresse eller fødselsdato.</p></div></sc-if>
+<sc-if value="{{sRel}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="Pålitelighet"><div class="gr"></div><div class="hd"><h2>Pålitelighet</h2><button class="xib flat" onClick="{{close}}" aria-label="Lukk"><i class="i i-x"></i></button></div>
+    <div class="pf-rel"><i class="i i-check"></i><span><b>Møter opp 100 %</b><small>23 av 23 avtaler · ingen avlysninger siste 90 dager</small></span></div>
+    <p class="xsm" style="margin: 12px 0 0">Vi teller avtaler som ble gjennomført, avlyst eller der noen ikke møtte opp.</p></div></sc-if>
+<sc-if value="{{sBadges}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="Merker og takk"><div class="gr"></div><div class="hd"><h2>Merker og takk</h2><button class="xib flat" onClick="{{close}}" aria-label="Lukk"><i class="i i-x"></i></button></div>
+    <sc-for list="{{badges}}" as="b" hint-placeholder-count="5"><div class="xopt"><span class="ic" style="background: var(--lime-t); color: var(--lime-d)"><i class="{{b.ic}}"></i></span><span><b>{{b.t}}</b><small>{{b.d}}</small></span></div></sc-for></div></sc-if>
+<!--@VIEWER-->
+<sc-if value="{{sAll}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{close}}" aria-label="Lukk"></button>
+  <div class="xsheet full" role="dialog" aria-modal="true" aria-label="Alle vurderinger"><div class="sh"><div class="gr"></div><div class="hd"><h2>18 vurderinger · ★ 4,9</h2><button class="xib flat" onClick="{{close}}" aria-label="Lukk"><i class="i i-x"></i></button></div>
+    <div class="pf-tabs" style="margin-top: 4px"><sc-for list="{{rt}}" as="t" hint-placeholder-count="2"><button class="{{t.cls}}" onClick="{{t.pick}}" aria-pressed="{{t.sel}}">{{t.t}}</button></sc-for></div></div>
+    <div class="sb"><sc-for list="{{revAll}}" as="r" hint-placeholder-count="5"><div class="xd-rev" style="width: auto; margin-bottom: 10px"><div class="h"><span class="xav">{{r.ini}}</span><span><b>{{r.n}}</b><small>{{r.m}}</small></span></div><div class="st"><sc-for list="{{r.st}}" as="s" hint-placeholder-count="5"><i class="i i-star" style="{{s}}"></i></sc-for></div><p>{{r.t}}</p><sc-if value="{{r.hasR}}" hint-placeholder-val="{{ false }}"><p style="margin-top: 8px; padding-left: 10px; border-left: 2px solid var(--lime); font-size: 13.5px">Svar fra Jonas: {{r.reply}}</p></sc-if></div></sc-for></div></div></sc-if>
+<sc-if value="{{cfOn}}" hint-placeholder-val="{{ false }}"><button class="xscrim" onClick="{{cfNo}}" aria-label="Lukk"></button>
+  <div class="xsheet" role="dialog" aria-modal="true" aria-label="{{cfT}}"><div class="gr"></div><div class="hd"><h2>{{cfT}}</h2></div><p class="xsm" style="margin: 0 0 16px; font-size: 15px">{{cfB}}</p>
+    <div style="display: flex; gap: 8px"><button class="xbtn ghost" onClick="{{cfNo}}" style="flex: 1">Avbryt</button><button class="xbtn danger" onClick="{{cfYes}}" style="flex: 1">{{cfL}}</button></div></div></sc-if>
+<sc-if value="{{toast}}" hint-placeholder-val="{{ false }}"><div class="xtoast" role="status"><i class="i i-check"></i><span>{{toastT}}</span></div></sc-if>
+</div>
+<script>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { sheet: null, about: false, fol: false, rec: false, blocked: false, rt: 'h', view: -1, zoom: false, toast: '' }; const INIT = {}; Object.assign(this.state, INIT); }
+  componentWillUnmount() { clearTimeout(this._t); }
+  show(t) { clearTimeout(this._t); this.setState({ toast: t }); this._t = setTimeout(() => this.setState({ toast: '' }), 3000); }
+  renderVals() {
+    const S = this.state;
+/*@VIEWERFN*/
+    const PICS = [['@p:snomaking', 'Innkjørsel · før'], ['@p:trapp', 'Innkjørsel · etter'], ['@p:sofa', 'Flytting i Søre Ål'], ['@p:hage', 'Hagearbeid']];
+    const A = 'Student på Høgskolen i Innlandet og bor i Søre Ål. Tar gjerne snømåking, bæring og hagearbeid på kvelder og i helger.';
+    const RV = { h: [['IS', 'Ingrid Sæther', 'Jonas hjalp · 8. des 2026', 5, 'Kom tidlig om morgenen før jeg skulle på jobb. Perfekt!', ''], ['PB', 'Per Bakken', 'Jonas hjalp · 20. nov 2026', 5, 'Sterk og forsiktig, ingen riper i veggene. Bar sofaen helt opp alene.', ''], ['LH', 'Liv Haugli', 'Jonas hjalp · 2. nov 2026', 4, 'Fint gjort, men tok litt lengre tid enn avtalt.', 'Takk, Liv! Neste gang sier jeg fra underveis.']], o: [['GN', 'Grete Nilsen', 'Jonas var oppdragsgiver · okt 2026', 5, 'Hyggelig oppdragsgiver med klare beskjeder.', '']] };
+    const star = (n) => [1, 2, 3, 4, 5].map((i) => (i <= n ? 'color: var(--ink)' : 'color: var(--line)'));
+    return Object.assign(mkViewer(this, S, PICS.map((p) => p[0]), 'Bilder fra jobber', 'Jonas Lie'), { cfOn: !!S.cf, cfT: S.cf ? S.cf.t : '', cfB: S.cf ? S.cf.b : '', cfL: S.cf ? S.cf.l : '', cfNo: () => this.setState({ cf: null }), cfYes: () => { const g = S.cf && S.cf.go; this.setState({ cf: null }); if (g) g(); }, 
+      about: S.about ? A + ' Snakker norsk og engelsk.' : A, aboutBtn: S.about ? 'Vis mindre' : 'Les mer', tAbout: () => this.setState({ about: !S.about }),
+      folC: 'xbtn ' + (S.fol ? 'soft' : 'ghost'), folP: S.fol ? 'true' : 'false', folI: S.fol ? 'i i-check' : 'i i-plus', folT: S.fol ? 'Fast hjelper' : 'Legg til fast', fol: () => { this.setState({ fol: !S.fol }); this.show(S.fol ? 'Fjernet fra faste hjelpere' : 'Lagt til i faste hjelpere'); },
+      pics: PICS.map((p, i) => ({ st: 'background-image: url(' + p[0] + ')', t: p[1], a: p[1] + '. Åpne stort', open: () => openView(this, i) })),
+      rt: [['h', 'Som hjelper · 17'], ['o', 'Som oppdragsgiver · 1']].map((t) => ({ t: t[1], cls: 'xchip' + (S.rt === t[0] ? ' on' : ''), sel: S.rt === t[0] ? 'true' : 'false', pick: () => this.setState({ rt: t[0] }) })),
+      revs: RV[S.rt].map((r) => ({ ini: r[0], n: r[1], m: r[2], st: star(r[3]), t: r[4], hasR: !!r[5], reply: r[5] })),
+      openRev: () => this.setState({ sheet: 'all' }), sAll: S.sheet === 'all', revAll: (function(){ const X=[['KH','Kari H.','Jonas hjalp · 28. okt 2026',5,'Kom presis og gjorde en kjempejobb.',''],['TL','Thea L.','Jonas hjalp · 14. okt 2026',5,'Rask og hyggelig. Anbefales!',''],['OB','Ola B.','Jonas hjalp · 22. sep 2026',4,'Bra jobb, litt forsinket.','Beklager forsinkelsen – takk!'],['GN','Grete N.','Jonas hjalp · 30. aug 2026',5,'Så hjelpsom. Tusen takk!',''],['SB','Sander B.','Jonas hjalp · 12. jul 2026',5,'Sterk og effektiv.','']]; return RV[S.rt].concat(S.rt === 'h' ? X : []).map((r) => ({ ini: r[0], n: r[1], m: r[2], st: star(r[3]), t: r[4], hasR: !!r[5], reply: r[5] })); })(), sMenu: S.sheet === 'menu', openMenu: () => this.setState({ sheet: 'menu' }), close: () => this.setState({ sheet: null }),
+      sVer: S.sheet === 'ver', openVer: () => this.setState({ sheet: 'ver' }), sRel: S.sheet === 'rel', openRel: () => this.setState({ sheet: 'rel' }), sBadges: S.sheet === 'badges', openBadges: () => this.setState({ sheet: 'badges' }),
+      badges: [['i i-award', 'Toppvurdert', 'Snitt over 4,8 med minst 10 vurderinger'], ['i i-check', 'Møter alltid opp', '100 % siste 90 dager'], ['i i-snomaking', 'Vinterhelt', 'Over 10 snøjobber'], ['i i-users', 'Hjelper i nabolaget', '5 forskjellige naboer'], ['i i-heart', '2 takk', 'Fra Kari og Grete']].map((b) => ({ ic: b[0], t: b[1], d: b[2] })),
+      recT: S.rec ? 'Anbefalt ✓' : 'Anbefal Jonas', recommend: () => { this.setState({ rec: !S.rec, sheet: null }); this.show(S.rec ? 'Anbefalingen er fjernet' : 'Du anbefaler Jonas'); },
+      share: () => { this.setState({ sheet: null }); this.show('Lenke til profilen er kopiert'); },
+      blockT: S.blocked ? 'Opphev blokkering' : 'Blokker Jonas', block: () => this.setState({ sheet: null, cf: { t: S.blocked ? 'Oppheve blokkeringen?' : 'Blokkere Jonas?', b: S.blocked ? 'Jonas kan se profilen din og skrive til deg igjen.' : 'Dere kan ikke sende meldinger til hverandre. Jonas får ikke beskjed.', l: S.blocked ? 'Opphev' : 'Blokker', go: () => { this.setState({ blocked: !S.blocked, sheet: null }); this.show(S.blocked ? 'Blokkeringen er opphevet' : 'Jonas er blokkert'); } } }),
+      toast: !!S.toast, toastT: S.toast
+    });
+  }
+}
+</script>
