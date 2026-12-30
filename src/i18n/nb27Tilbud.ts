@@ -155,7 +155,7 @@ const tb27 = {
     kvWhen: 'Tid',
     kvPlace: 'Sted',
     kvCaveats: 'Forbehold',
-    ack: (first: string) => `Jeg forstår at pris og betaling avtales direkte med ${first}`,
+    ack: (first: string) => `Jeg forstår at pris og betaling avtales direkte med ${first}.`,
     ackErr: 'Kryss av for å bekrefte.',
     othersTold: 'De andre tilbudene får beskjed automatisk.',
     confirm: 'Bekreft og godta',

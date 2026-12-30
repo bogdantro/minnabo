@@ -17,6 +17,7 @@ import felles27 from './nb27Felles';
 import ui from './nbXUi';
 import xFelles from './nbXFelles';
 import xStart from './nbXStart';
+import xo from './nbXOppdrag';
 
 const nb = {
   app: {
@@ -3735,6 +3736,7 @@ const nb = {
   xFelles,
   // Final 2027 Kom i gang (Start, Logg inn, Oppsett, Suspendert)
   xStart,
+  xo,
 } as const;
 
 export default nb;

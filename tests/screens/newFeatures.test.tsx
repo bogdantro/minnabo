@@ -12,6 +12,7 @@ import { fitMap, mapClusters, MAX_ZOOM, mergeNearby, project } from '@/domain/ma
 import { kommuneCentre } from '@/data/kommuner';
 import type { Listing } from '@/domain/types';
 import { extras } from '@mocks/mockClient';
+import { profileRepository } from '@mocks/data/profileRepository';
 import { renderWithProviders } from '../testUtils';
 
 const HOUR = 60 * 60 * 1000;
@@ -33,72 +34,72 @@ const listing = (over: Partial<Listing> = {}) =>
 beforeEach(() => extras.reset());
 
 describe('Spørsmål fra naboer', () => {
-  const open = async () => fireEvent.press(await screen.findByTestId('questions-row'));
+  const props = { meId: 'me', isOwner: false, youth: false };
+  const ago = () => new Date(Date.now() - 2 * 24 * HOUR).toISOString();
 
-  test('the row counts the questions: «Ingen ennå» before the first', async () => {
-    await renderWithProviders(<ListingQuestions listing={listing()} meId="me" isOwner={false} youth={false} onContact={jest.fn()} />);
+  test('before the first question the page says so and offers «Still et spørsmål»', async () => {
+    await renderWithProviders(<ListingQuestions listing={listing()} {...props} />);
     expect(await screen.findByText('Spørsmål fra naboer')).toBeTruthy();
-    expect(screen.getByText('Ingen ennå')).toBeTruthy();
-  });
-
-  test('a neighbour can ask, and the question shows for everyone', async () => {
-    await renderWithProviders(<ListingQuestions listing={listing()} meId="me" isOwner={false} youth={false} onContact={jest.fn()} />);
-    await open();
     expect(screen.getByText('Ingen spørsmål ennå.')).toBeTruthy();
-    await fireEvent.press(screen.getByText('Still et spørsmål'));
-    await fireEvent.press(await screen.findByText('Still et offentlig spørsmål'));
-    await fireEvent.changeText(screen.getByPlaceholderText('F.eks. Strør du også trappa?'), 'Har du med eget utstyr?');
-    await fireEvent.press(screen.getByRole('checkbox'));
-    await fireEvent.press(screen.getByText('Send spørsmålet'));
-    expect(await screen.findByText('Har du med eget utstyr?')).toBeTruthy();
-    expect(screen.getByText('Venter på svar')).toBeTruthy();
-    expect(await screen.findByText('1 spørsmål')).toBeTruthy();
+    expect(screen.getByText('Still et spørsmål')).toBeTruthy();
   });
 
-  test('a question is not sent until the person has ticked that it is public', async () => {
-    await renderWithProviders(<ListingQuestions listing={listing()} meId="me" isOwner={false} youth={false} onContact={jest.fn()} />);
-    await open();
-    await fireEvent.press(screen.getByText('Still et spørsmål'));
-    await fireEvent.press(await screen.findByText('Still et offentlig spørsmål'));
-    await fireEvent.changeText(screen.getByPlaceholderText('F.eks. Strør du også trappa?'), 'Hei, kan du komme på lørdag?');
-    await fireEvent.press(screen.getByText('Send spørsmålet'));
-    expect(await screen.findByText('Kryss av for å gå videre.')).toBeTruthy();
+  test('the page previews an answered question beside its answer, and counts them all', async () => {
+    extras.questions = [
+      { id: 'q1', listingId: 'l-test', authorId: 'u1', body: 'Har du rake?', createdAt: ago() },
+      { id: 'q2', listingId: 'l-test', authorId: 'u2', body: 'Kan du komme før kl. 7?', answer: 'Ja, fra kl. 06:30.', answeredAt: ago(), createdAt: ago() },
+    ];
+    await renderWithProviders(<ListingQuestions listing={listing()} {...props} />);
+    expect(await screen.findByText('Kan du komme før kl. 7?')).toBeTruthy();
+    expect(screen.getByText('Ja, fra kl. 06:30.')).toBeTruthy();
+    expect(screen.getByText(/^Svar fra Kari · /)).toBeTruthy();
+    expect(screen.getByText('2 spørsmål')).toBeTruthy();
+  });
+
+  test('a neighbour asks from the field at the bottom of the sheet: the key says «Send» and it publishes at once', async () => {
+    await renderWithProviders(<ListingQuestions listing={listing()} {...props} meId={profileRepository.currentUserId} />);
+    await fireEvent.press(await screen.findByText('Still et spørsmål'));
+    expect(screen.getByText('Spørsmål og svar er synlige for alle. Personlige ting tar dere i meldinger.')).toBeTruthy();
+    const field = screen.getByPlaceholderText('Spør Kari om noe …');
+    expect(field.props.returnKeyType).toBe('send');
+    await fireEvent.changeText(field, 'Har du med eget utstyr?');
+    await fireEvent(field, 'submitEditing');
+    await waitFor(() => expect(extras.questions).toHaveLength(1));
+    expect((await screen.findAllByText('Har du med eget utstyr?')).length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Du spurte nå · Kari får varsel').length).toBeGreaterThan(0);
+  });
+
+  test('«Send» stays off under three characters, so an empty question is never published', async () => {
+    await renderWithProviders(<ListingQuestions listing={listing()} {...props} />);
+    await fireEvent.press(await screen.findByText('Still et spørsmål'));
+    await fireEvent.changeText(screen.getByPlaceholderText('Spør Kari om noe …'), 'Hi');
+    await fireEvent.press(screen.getByTestId('question-send'));
     expect(extras.questions).toHaveLength(0);
-  });
-
-  test('the first step offers the private chat, and that opens it instead of a question', async () => {
-    const contact = jest.fn();
-    await renderWithProviders(<ListingQuestions listing={listing()} meId="me" isOwner={false} youth={false} onContact={contact} />);
-    await open();
-    await fireEvent.press(screen.getByText('Still et spørsmål'));
-    expect(await screen.findByText('Spørsmål her kan alle lese. Jobben avtaler dere privat.')).toBeTruthy();
-    await fireEvent.press(screen.getByText('Kontakt Kari'));
-    expect(contact).toHaveBeenCalled();
   });
 
   test('a youth account reads but is not offered to ask', async () => {
     extras.questions = [{ id: 'q1', listingId: 'l-test', authorId: 'u1', body: 'Har du rake?', answer: 'Ja.', createdAt: new Date().toISOString() }];
-    await renderWithProviders(<ListingQuestions listing={listing()} meId="me" isOwner={false} youth onContact={jest.fn()} />);
-    await open();
-    expect(await screen.findByText('Har du rake?')).toBeTruthy();
+    await renderWithProviders(<ListingQuestions listing={listing()} {...props} youth />);
+    await fireEvent.press(await screen.findByTestId('questions-row'));
+    expect((await screen.findAllByText('Har du rake?')).length).toBeGreaterThan(0);
     expect(screen.queryByText('Still et spørsmål')).toBeNull();
+    expect(screen.queryByPlaceholderText('Spør Kari om noe …')).toBeNull();
   });
 
-  test('the owner answers from the same list', async () => {
+  test('the owner answers from the same sheet', async () => {
     extras.questions = [{ id: 'q1', listingId: 'l-test', authorId: 'u1', body: 'Har du rake?', createdAt: new Date().toISOString() }];
-    await renderWithProviders(<ListingQuestions listing={listing()} meId="u-owner" isOwner youth={false} onContact={jest.fn()} />);
-    await open();
+    await renderWithProviders(<ListingQuestions listing={listing()} meId="u-owner" isOwner youth={false} />);
+    await fireEvent.press(await screen.findByTestId('questions-row'));
     await fireEvent.press(await screen.findByText('Svar'));
     await fireEvent.changeText(screen.getByPlaceholderText('Skriv svaret ditt'), 'Ja, den står i garasjen.');
     await fireEvent.press(screen.getByText('Publiser svar'));
-    expect(await screen.findByText('Ja, den står i garasjen.')).toBeTruthy();
+    expect((await screen.findAllByText('Ja, den står i garasjen.')).length).toBeGreaterThan(0);
   });
 
   test('the owner is never offered to ask on their own post', async () => {
-    await renderWithProviders(<ListingQuestions listing={listing()} meId="u-owner" isOwner youth={false} onContact={jest.fn()} />);
-    await open();
-    expect(screen.getByText('Ingen spørsmål ennå.')).toBeTruthy();
-    await waitFor(() => expect(screen.queryByText('Still et spørsmål')).toBeNull());
+    await renderWithProviders(<ListingQuestions listing={listing()} meId="u-owner" isOwner youth={false} />);
+    expect(await screen.findByText('Ingen spørsmål ennå.')).toBeTruthy();
+    expect(screen.queryByText('Still et spørsmål')).toBeNull();
   });
 });
 

@@ -84,7 +84,7 @@ export function useListings(filter?: ListingFilter, sort?: ListingSort, enabled 
   });
 }
 
-/** «14 naboer har sett oppdraget»: only the owner gets a number (0099). */
+/** «14 har sett det»: a bare count, readable by every signed-in neighbour (0099, opened up in 0131). */
 export function useListingViewCount(id: string, enabled: boolean) {
   return useQuery({
     queryKey: ['listing-views', id],

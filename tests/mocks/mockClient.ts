@@ -1269,7 +1269,8 @@ export class MockApiClient extends MockOppdrag implements ApiClient {
   async listingViewCount(listingId: string): Promise<number | null> {
     await delay(20);
     const l = repositories.listings.get(listingId);
-    if (!l || l.owner.id !== profileRepository.currentUserId) return null;
+    // like 0131: a bare count for anything out in the open; drafts only for the owner
+    if (!l || (l.owner.id !== profileRepository.currentUserId && (l.status === 'DRAFT' || l.status === 'REMOVED'))) return null;
     return extras.views[listingId] ?? 0;
   }
 

@@ -327,6 +327,17 @@ Legend: 🔴 blocks real use · 🟠 design element hidden until data exists · 
 | Start (final 2027) | Jonas Lie / Thea Lund show initials instead of sample photos; «Under 18? Ungdomskonto» opens Logg inn (no youth info sheet); pages start paused under «Reduce motion» | No sample photos in the app; Vipps decides the age | – |
 | Oppsett (final 2027) | Reach selector, tips toggle, free-text waiting-list sheet and the oppdrag counter are gone; a «kommer snart» kommune saves Lillehammer as home area + joins the waiting list; the photo is picked from a «Ta bilde / Velg fra bilder» menu | Not on the board (questions/G1.md 10–14) | – |
 | Suspendert (final 2027) | «Saken er opprettet» has a date and «Tror du det er feil?» can be sent only when the app saw the suspension happen (AccountGuard fetched the case before signing out). Opened cold, the date is left out and «Kontakt oss» opens Hjelp | A signed-out person has no session; the one-time case token covers the normal path | A90 |
+| Oppdrag (final 2027) | The other tilbud's price range («ca. 450–650 kr») is not shown to a helper; the facts say «{n} tilbud» | Other people's amounts are private to the owner (RLS on `proposals`) | – |
+| Oppdrag (final 2027) | «Send melding til {navn}» moved from a button into the ⋯ menu (adults only, before a tilbud) | The design has no message button; the feature stays reachable | – |
+| Oppdrag (final 2027) | «Rapporter» opens the «Hva er galt?» sheet on the page; the full Rapporter screen is still used from chats and profiles | As drawn | – |
+| Oppdrag (final 2027) | The solid strip under the status bar is gone: the photo now runs under the clock, with light status-bar text until the page is scrolled | The design's hero sits under the status bar | – |
+| Oppdrag (final 2027) | «{n} har sett det» is now shown to helpers too (count only, never who) | Needed by the design; 0131 opens the bare number for published oppdrag | Apply 0131 |
+| Gi tilbud (final 2027) | «Omtrentlig / Fast pris» is saved with a second call after the tilbud is sent (0130); if that call fails the tilbud stays «ca.» | `send_proposal`/`edit_proposal` were left as they are so the other groups' migrations don't clash | Apply 0130 |
+| Tjenestedetaljer (final 2027) | The price section has one row (the post's price); the design's three rows («Vanlig innkjørsel», «Timepris», «Tak og større jobber») need a price list per post | A «Tilbyr hjelp» post has one price and price type | Say if offers should get their own price list (a small migration like the partner price list in 0070) |
+| Tjenestedetaljer (final 2027) | Asking a question publishes straight from the field at the bottom of the sheet; the old two steps («Snakke med {navn}?» and the «alle kan lese dette» tick) are gone | As drawn: the sheet says «Spørsmål og svar er synlige for alle»; a private chat is «Spør om hjelp» | – |
+| Tjenestedetaljer (final 2027) | The «Område» map section is gone; the area is the fact «{sted} og nærområdet · Kommer til deg» | Not in the design | – |
+| Tilbud du har sendt (final 2027) | No bottom tab bar on this page, like every other page opened from Meg; the design draws the Meg tab | Pages opened from a tab are stack pages in the app | – |
+| Tilbud du har sendt (final 2027) | The «Det jeg tilbyr» tab of the source file is not built (the design's tab row is switched off); «Tilbyr hjelp» posts are managed in Mine oppføringer | The board only shows «Tilbud sendt» | – |
 ---
 
 ## 4. Screens not finished yet

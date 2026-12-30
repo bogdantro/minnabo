@@ -423,6 +423,8 @@ export type Listing = {
 // Proposals (tilbud) and agreements
 // ---------------------------------------------------------------------------
 
+export type ProposalPriceKind = 'APPROX' | 'FIXED';
+
 export type Proposal = {
   id: string;
   listingId: string;
@@ -432,6 +434,8 @@ export type Proposal = {
   /** who can accept/decline it */
   toProfileId: string;
   price: Price;
+  /** «Omtrentlig pris» (default) or «Fast pris» (0130): «ca. 550 kr» vs «550 kr» */
+  priceKind?: ProposalPriceKind;
   message?: string;
   scheduledText?: string;
   caveats?: string;

@@ -154,6 +154,8 @@ export type ListingEditData = { wizard: unknown | null; privateEstimateMinor: nu
 /** Fields the sender can change on an open tilbud. */
 export type EditProposalPatch = {
   priceAmountMinor: number;
+  /** «Omtrentlig pris» / «Fast pris» (0130); left out = unchanged */
+  priceKind?: 'APPROX' | 'FIXED';
   scheduledText?: string;
   /** ISO, or null when the offer has no fixed day */
   scheduledAt?: string | null;
@@ -328,6 +330,8 @@ export type SendProposalInput = {
   conversationId: string;
   listingId: string;
   priceAmountMinor: number;
+  /** «Omtrentlig pris» (default) / «Fast pris» (0130) */
+  priceKind?: 'APPROX' | 'FIXED';
   message?: string;
   scheduledText?: string;
   /** ISO, or null when the offer has no fixed day */

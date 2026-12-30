@@ -28,9 +28,8 @@ test('«Gi tilbud» on the helper\'s own offer uses the post\'s price, not the o
   await renderWithProviders(
     <GiTilbudSheet listing={offer} visible onClose={() => {}} recipient={profiles.emma} conversationId="c-test" />,
   );
-  expect(await screen.findByText('I innlegget: 500 kr')).toBeTruthy();
-  expect(screen.getByText('Pris')).toBeTruthy();
-  expect(screen.queryByText(/Budsjett/)).toBeNull();
+  expect(await screen.findByText(/· oppført pris 500 kr$/)).toBeTruthy();
+  expect(screen.getByText('Oppført pris')).toBeTruthy();
+  expect(screen.queryByText(/[Bb]udsjett/)).toBeNull();
   expect(screen.queryByText('Oppdrag')).toBeNull();
-  expect(screen.getByText('Som i innlegget')).toBeTruthy();
 });

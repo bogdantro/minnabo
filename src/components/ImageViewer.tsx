@@ -29,7 +29,9 @@ import { Image } from '@/components/ui/Image';
 import nb from '@/i18n/nb';
 import { haptics } from '@/lib/haptics';
 import { colors, motion, radius, text } from '@/theme/theme';
-import { Icon, IconButton } from './ui';
+import { Button, Icon, IconButton } from './ui';
+
+export type ViewerCta = { title: string; sub?: string; label: string; onPress: () => void };
 
 const THUMB = 58;
 const MAX_ZOOM = 4;
@@ -48,6 +50,8 @@ export function ImageViewer({
   index = 0,
   caption,
   subtitle,
+  onShare,
+  cta,
   onClose,
 }: {
   uri?: string | null;
@@ -56,6 +60,10 @@ export function ImageViewer({
   caption?: string;
   /** a second line under the caption, e.g. the place */
   subtitle?: string;
+  /** a share button top right (the listing detail) */
+  onShare?: () => void;
+  /** a row under the photos with the price and the main action, so the viewer never hides it */
+  cta?: ViewerCta;
   onClose: () => void;
 }) {
   const list = images ?? (uri ? [uri] : []);
@@ -64,13 +72,29 @@ export function ImageViewer({
       <StatusBar style="light" />
       {/* a Modal is outside the app's root view, so gestures need their own root here */}
       <GestureHandlerRootView style={styles.flex}>
-        {list.length ? <Viewer key={index} list={list} start={Math.min(index, list.length - 1)} caption={caption} subtitle={subtitle} onClose={onClose} /> : null}
+        {list.length ? <Viewer key={index} list={list} start={Math.min(index, list.length - 1)} caption={caption} subtitle={subtitle} onShare={onShare} cta={cta} onClose={onClose} /> : null}
       </GestureHandlerRootView>
     </Modal>
   );
 }
 
-function Viewer({ list, start, caption, subtitle, onClose }: { list: string[]; start: number; caption?: string; subtitle?: string; onClose: () => void }) {
+function Viewer({
+  list,
+  start,
+  caption,
+  subtitle,
+  onShare,
+  cta,
+  onClose,
+}: {
+  list: string[];
+  start: number;
+  caption?: string;
+  subtitle?: string;
+  onShare?: () => void;
+  cta?: ViewerCta;
+  onClose: () => void;
+}) {
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
   const ref = useRef<FlatList<string>>(null);
@@ -125,7 +149,11 @@ function Viewer({ list, start, caption, subtitle, onClose }: { list: string[]; s
               <Text style={styles.counterText}>{nb.detail.imageN(i + 1, n)}</Text>
             </View>
           ) : null}
-          <View style={styles.side} />
+          {onShare ? (
+            <IconButton icon="share" variant="glass" accessibilityLabel={nb.xo.task.share} onPress={onShare} />
+          ) : (
+            <View style={styles.side} />
+          )}
         </Animated.View>
       ) : null}
 
@@ -144,7 +172,7 @@ function Viewer({ list, start, caption, subtitle, onClose }: { list: string[]; s
         </>
       ) : null}
 
-      {chrome && (caption || n > 1) ? (
+      {chrome && (caption || n > 1 || cta) ? (
         <Animated.View entering={FadeInDown.delay(60).duration(240)} style={[styles.bottom, { paddingBottom: insets.bottom + 14 }, bars]} pointerEvents="box-none">
           {caption ? (
             <View style={styles.caption}>
@@ -182,6 +210,21 @@ function Viewer({ list, start, caption, subtitle, onClose }: { list: string[]; s
             />
           ) : null}
           <Text style={styles.hint}>{nb.detail.viewerHint}</Text>
+          {cta ? (
+            <View style={styles.cta}>
+              <View style={styles.ctaText}>
+                <Text style={styles.ctaTitle} numberOfLines={1}>
+                  {cta.title}
+                </Text>
+                {cta.sub ? (
+                  <Text style={styles.ctaSub} numberOfLines={1}>
+                    {cta.sub}
+                  </Text>
+                ) : null}
+              </View>
+              <Button label={cta.label} variant="lime" onPress={cta.onPress} testID="viewer-cta" />
+            </View>
+          ) : null}
         </Animated.View>
       ) : null}
     </Animated.View>
@@ -366,4 +409,8 @@ const styles = StyleSheet.create({
   thumbOn: { borderColor: colors.lime, opacity: 1 },
   thumbImg: { flex: 1, borderRadius: 12 },
   hint: { ...text.small, textAlign: 'center', color: colors.onInk55 },
+  cta: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginHorizontal: 20, paddingTop: 14, borderTopWidth: 1, borderTopColor: colors.onInk16b },
+  ctaText: { flex: 1, minWidth: 0 },
+  ctaTitle: { ...text.odBarB, color: colors.white },
+  ctaSub: { ...text.odBarSmall, marginTop: 2, color: colors.onInk55 },
 });

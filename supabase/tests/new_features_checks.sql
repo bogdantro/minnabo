@@ -668,7 +668,10 @@ begin
   perform as_user(j);
   perform record_listing_view(v);
   perform record_listing_view(v);
-  assert listing_view_count(v) is null, 'W1: only the owner sees the count';
+  -- 0131: the bare count is public on open listings; drafts and removed ones still answer null to neighbours
+  assert listing_view_count(v) is not distinct from
+           (case when (select status from listings where id = v) in ('DRAFT', 'REMOVED') then null else 1 end),
+         'W1: neighbours see only the bare count, and only on an open listing';
   perform as_user(a);
   perform record_listing_view(v);
   assert listing_view_count(v) = 1, 'W2: one neighbour, counted once, owner not counted';
@@ -2057,6 +2060,71 @@ begin
   assert tok2 is not null and tok2 <> tok, 'SA6b: a new case, a new token';
   perform as_admin();
   update profiles set suspended_at = null where id = s;
+end $$;
+
+-- 0130: «Omtrentlig pris / Fast pris» on a tilbud – only the sender, only while it waits
+-- A fresh helper: the shared helpers have reviews pending from earlier checks, which blocks new tilbud.
+insert into auth.users (id, email) values ('00000000-0000-4000-8000-0000000130a2', 'pristype@test.invalid');
+update profiles set municipality = 'Lillehammer', display_name = 'Pia Pristype', onboarded_at = now()
+ where id = '00000000-0000-4000-8000-0000000130a2';
+do $$
+declare
+  l uuid; p uuid; r proposals;
+  helper uuid := '00000000-0000-4000-8000-0000000130a2';
+  stranger uuid := '00000000-0000-4000-8000-0000000000a4';
+begin
+  perform as_admin();
+  -- earlier checks leave the owner with a review to give, which blocks new listings (same trick as 33b)
+  create temp table cc_keep0130 on commit drop as select * from completion_confirmations;
+  delete from completion_confirmations;
+  l := make_listing('Pristype på tilbud', 'annet');
+  insert into completion_confirmations select * from cc_keep0130;
+  p := give_tilbud(helper, l, 'g3-kind');
+  assert (select price_kind from proposals where id = p) = 'APPROX', '0130a: a new tilbud is approximate by default';
+
+  perform as_user(helper);
+  r := set_proposal_price_kind(p, 'FIXED');
+  assert r.price_kind = 'FIXED', '0130b: the sender can make it a fixed price';
+  begin perform set_proposal_price_kind(p, 'CHEAP'); assert false, '0130c: only APPROX or FIXED';
+  exception when invalid_parameter_value then null; end;
+
+  perform as_user(stranger);
+  begin perform set_proposal_price_kind(p, 'APPROX'); assert false, '0130d: nobody else changes it';
+  exception when insufficient_privilege then null; end;
+
+  perform as_user(helper);
+  perform respond_to_proposal(p, 'WITHDRAW', 'PROPOSER');
+  begin perform set_proposal_price_kind(p, 'APPROX'); assert false, '0130e: not after it is withdrawn';
+  exception when raise_exception then null; end;
+  perform as_admin();
+  assert (select price_kind from proposals where id = p) = 'FIXED', '0130f: the stored kind is untouched by refused calls';
+end $$;
+
+-- 0131: the view count is a bare number every signed-in neighbour may read (never for drafts)
+do $$
+declare
+  l uuid; d uuid;
+  owner uuid := '00000000-0000-4000-8000-0000000000a1';
+  helper uuid := '00000000-0000-4000-8000-0000000000a2';
+  stranger uuid := '00000000-0000-4000-8000-0000000000a4';
+begin
+  perform as_admin();
+  create temp table cc_keep0131 on commit drop as select * from completion_confirmations;
+  delete from completion_confirmations;
+  l := make_listing('Telles visninger', 'annet');
+  perform as_user(helper);
+  perform record_listing_view(l);
+  perform as_user(stranger);
+  assert listing_view_count(l) = 1, '0131a: a neighbour reads the count of a published oppdrag';
+  perform as_user(owner);
+  assert listing_view_count(l) = 1, '0131b: the owner still reads it';
+  perform as_admin();
+  d := make_listing('Utkast', 'annet');
+  insert into completion_confirmations select * from cc_keep0131;
+  update listings set status = 'DRAFT' where id = d;
+  perform as_user(stranger);
+  assert listing_view_count(d) is null, '0131c: nobody else gets a number for a draft';
+  perform as_admin();
 end $$;
 
 \echo ALL CHECKS PASSED
