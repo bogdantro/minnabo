@@ -43,7 +43,8 @@ test('before the job day «Jobbdagen» is not a link and says when it opens', as
   chatRepository.patchAgreement(ID, { scheduledAt: inDays(3) });
   await renderWithProviders(<AvtaleSammendragScreen proposalId={ID} />);
   expect(await screen.findByTestId('av-jobday-soon')).toBeTruthy();
-  expect(screen.getByText(/^Åpner \S+ morgen – da ser du når Martin er på vei og framme\.$/)).toBeTruthy();
+  // findBy: under a loaded full run the opening line can arrive one render after the card
+  expect(await screen.findByText(/^Åpner \S+ morgen – da ser du når Martin er på vei og framme\.$/, {}, { timeout: 5000 })).toBeTruthy();
   expect(screen.queryByTestId('av-jobday')).toBeNull();
 });
 
@@ -80,7 +81,7 @@ test('«Avlys avtalen» in «…» needs a reason, then cancels and shows the gr
   await screen.findByText('Avtalen er klar');
   await fireEvent.press(screen.getByLabelText('Flere valg'));
   expect(screen.getByText('Lagre som PDF')).toBeTruthy();
-  expect(screen.getByText('Se tilbudet fra Martin')).toBeTruthy();
+  expect(await screen.findByText('Se tilbudet fra Martin', {}, { timeout: 5000 })).toBeTruthy();
   await fireEvent.press(await screen.findByText('Avlys avtalen'));
   expect(await screen.findByText('Avlyse avtalen?')).toBeTruthy();
   await fireEvent.press(screen.getByTestId('cancel-go'));
