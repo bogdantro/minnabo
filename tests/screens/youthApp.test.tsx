@@ -5,7 +5,7 @@ import { repositories } from '@mocks/data/repositories';
 import { extras } from '@mocks/mockClient';
 import { apiClient } from '@/api/client';
 import nb from '@/i18n/nb';
-import { renderWithProviders } from '../testUtils';
+import { renderWithProviders, levelOneHeaders } from '../testUtils';
 
 beforeEach(() => {
   jest
@@ -29,7 +29,7 @@ test('youth bar (final 2027): Oppdrag · Fellesskap · Meldinger · Meg – no r
   expect(screen.queryByLabelText('Legg ut')).toBeNull();
   expect(screen.getAllByText('Ungdomskonto').length).toBeGreaterThan(0);
   // the greeting is the one header on Hjem
-  expect(screen.getAllByRole('header')).toHaveLength(1);
+  expect(levelOneHeaders()).toHaveLength(1);
 });
 
 test('tapping an oppdrag opens its own page, not a popup', async () => {
@@ -69,7 +69,7 @@ test('a sent tilbud shows under Mine tilbud and is withdrawn after one confirm',
   await openMeg();
   await fireEvent.press(screen.getAllByText('Mine tilbud').at(-1)!);
   expect(await screen.findByText('Klippe plen')).toBeTruthy();
-  expect(screen.getAllByRole('header')).toHaveLength(1);
+  expect(levelOneHeaders()).toHaveLength(1);
   const withdraw = jest.spyOn(apiClient, 'respondToProposal');
   const id = (await apiClient.listSentProposals())[0].id;
   await fireEvent.press(screen.getByTestId(`youth-withdraw-${id}`));
@@ -143,7 +143,7 @@ test('Meg: the name is the one header; Mitt and Trygghet hold the rows; Lagrede 
   const { router } = jest.requireMock('expo-router');
   await renderWithProviders(<YouthAppScreen />);
   await openMeg();
-  expect(screen.getAllByRole('header')).toHaveLength(1);
+  expect(levelOneHeaders()).toHaveLength(1);
   for (const r of ['Mine tilbud', 'Det jeg tilbyr', 'Vurderinger', 'Lagrede søk', 'Utlån', 'Foresatt', 'Personvern', 'Logg ut']) {
     expect(screen.getAllByText(r).length).toBeGreaterThan(0);
   }

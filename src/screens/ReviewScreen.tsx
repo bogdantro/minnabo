@@ -34,6 +34,7 @@ import {
   Sheet,
   SubHeader,
 } from '@/components/ui';
+import { HEADING_2 } from '@/lib/a11yLevel';
 
 const t = nb.xEtter.vu;
 /** Photos on one review: the design takes two (`canPh: ph.length < 2`); the server allows up to 4 (0099). */
@@ -152,7 +153,7 @@ export function ReviewScreen({ proposalId, initialRating = 0 }: { proposalId: st
           <View>
             <FadeUp style={styles.hd}>
               <Avatar initials={other?.initials ?? '·'} uri={other?.avatarUrl} seed={counterpartId} size={84} />
-              <Text style={[text.flowTitle, styles.center, styles.mt14]}>{t.question}</Text>
+              <Text style={[text.flowTitle, styles.center, styles.mt14]} {...HEADING_2}>{t.question}</Text>
               {ctx ? <Text style={[text.vuLead, styles.center, styles.mt6]}>{ctx}</Text> : null}
             </FadeUp>
 
@@ -203,7 +204,7 @@ export function ReviewScreen({ proposalId, initialRating = 0 }: { proposalId: st
                 ))}
               </View>
 
-              <Sec2 title={t.comment} light={t.optional} />
+              <Sec2 title={t.comment} light={t.optional} heading />
               <Input
                 value={comment}
                 onChangeText={(v) => setComment(v.slice(0, COMMENT_MAX))}
@@ -214,7 +215,7 @@ export function ReviewScreen({ proposalId, initialRating = 0 }: { proposalId: st
                 style={styles.textarea}
               />
 
-              <Sec2 title={t.photo} light={t.optional} />
+              <Sec2 title={t.photo} light={t.optional} heading />
               <PhotoTiles photos={photos} max={MAX_REVIEW_PHOTOS} userId={me.id} onChange={setPhotos} testID="review-photos" />
             </View>
           </View>

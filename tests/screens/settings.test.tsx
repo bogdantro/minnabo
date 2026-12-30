@@ -3,12 +3,12 @@ import { SettingsScreen } from '@/screens/SettingsScreen';
 import { NotificationPrefsScreen } from '@/screens/NotificationPrefsScreen';
 import { settingsStore } from '@mocks/data/settingsStore';
 import { profileRepository } from '@mocks/data/profileRepository';
-import { renderWithProviders } from '../testUtils';
+import { renderWithProviders, levelOneHeaders } from '../testUtils';
 
 test('Innstillinger shows account data and saves the push channel switch', async () => {
   await renderWithProviders(<SettingsScreen />);
   expect(await screen.findByText('marius.b@epost.no')).toBeTruthy();
-  expect(screen.getAllByRole('header')).toHaveLength(1);
+  expect(levelOneHeaders()).toHaveLength(1);
   expect(screen.getByText('Lillehammer')).toBeTruthy();
 
   await fireEvent.press(screen.getByLabelText('Push-varsler'));
@@ -52,7 +52,7 @@ test('Innstillinger Tekststørrelse row uses the «T» icon and opens the previe
 
 test('Varslinger: a group channel and each type switch save the push/e-post pair, and the master pause', async () => {
   await renderWithProviders(<NotificationPrefsScreen />);
-  expect(screen.getAllByRole('header')).toHaveLength(1);
+  expect(levelOneHeaders()).toHaveLength(1);
   expect(await screen.findByText('4 av 4 typer er på')).toBeTruthy();
 
   // «Samtaler og tilbud» is open: «Begge» sends nye meldinger by e-post too

@@ -56,6 +56,7 @@ import {
   TextLink,
 } from '@/components/ui';
 import type { ChecklistItem, JobParty, JobPhotoPhase, MaterialPayer } from '@/domain/types';
+import { HEADING_2 } from '@/lib/a11yLevel';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 /** Where the day stands, as the step that is «nå» in the timeline: Avtalt, På vei, Framme, Ferdig. */
@@ -317,7 +318,7 @@ export function JobbdagScreen({ proposalId }: { proposalId: string }) {
         {/* `.jd-hero` */}
         <View style={styles.hero} testID="jd-hero">
           <Text style={text.xaJdSmall}>{iAmHelper ? t.jobLineHelper(jobTitle, first, timeText) : t.jobLine(jobTitle, timeText)}</Text>
-          <Text style={[text.xaHeroTitle, styles.mt8]}>{hero[0]}</Text>
+          <Text style={[text.xaHeroTitle, styles.mt8]} {...HEADING_2}>{hero[0]}</Text>
           <Text style={[text.xaHeroP, styles.heroP, styles.mt6]}>{hero[1]}</Text>
           {/* `.jd-tl` – four steps with a line behind them */}
           <View style={styles.tl} accessibilityRole="list" accessibilityLabel={t.stepsAria}>

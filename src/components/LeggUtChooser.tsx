@@ -6,6 +6,7 @@ import { haptics } from '@/lib/haptics';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { colors, radius, shadow, sizes, text } from '@/theme/theme';
 import { Button, FadeUp, Icon, IconButton, NoteBox, PaymentNote, PressableScale, Sheet, type IconName } from './ui';
+import { HEADING_2 } from '@/lib/a11yLevel';
 
 export type PostKind = 'need' | 'offer';
 
@@ -71,7 +72,7 @@ export function LeggUtChooser({ visible, onClose, onPick, youth }: { visible: bo
         <View>
           <View style={styles.howHead}>
             <IconButton icon="back" variant="fill" iconSize={18} accessibilityLabel={nb.a11y.back} onPress={() => setView('pick')} />
-            <Text style={[text.sheetTitle, styles.flex]} accessibilityRole="header">
+            <Text style={[text.sheetTitle, styles.flex]} {...HEADING_2}>
               {t.how}
             </Text>
           </View>

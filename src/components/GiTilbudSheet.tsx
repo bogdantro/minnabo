@@ -36,6 +36,7 @@ import {
   VerifiedBadge,
   formatAmount,
 } from '@/components/ui';
+import { HEADING_2 } from '@/lib/a11yLevel';
 
 // `.od-amt`: ± 50 kr, never below 50 or above 20 000
 const STEP = 50;
@@ -516,7 +517,7 @@ export function GiTilbudSheet({ listing, visible, onClose, onSent, onOpenChat, e
             <DrawnCheck size={72} bg={colors.lime} tickColor={colors.ink} tickSize={34} />
           </ScaleIn>
           <FadeUp delay={120}>
-            <Text style={[text.sectionTitle, styles.center]}>{editing ? xg.doneEdited : xg.doneTitle}</Text>
+            <Text style={[text.sectionTitle, styles.center]} {...HEADING_2}>{editing ? xg.doneEdited : xg.doneTitle}</Text>
           </FadeUp>
           <FadeUp delay={180}>
             <Text style={[text.meta, styles.center]}>{xg.doneBody(first)}</Text>
@@ -555,7 +556,7 @@ function PauseView({ until, onClose }: { until: string; onClose: () => void }) {
         <View style={styles.ei}>
           <Icon name="pause" size={26} color={colors.ink} />
         </View>
-        <Text style={[text.sectionTitle, styles.center]}>{g.pauseTitle}</Text>
+        <Text style={[text.sectionTitle, styles.center]} {...HEADING_2}>{g.pauseTitle}</Text>
         <Text style={[text.body, styles.muteCenter]}>{g.pauseBody(new Date(until).toLocaleDateString('nb-NO', { day: 'numeric', month: 'long' }))}</Text>
         {why ? <Text style={[text.tSmall, styles.muteCenter]}>{g.whyBody}</Text> : <TextLink label={g.why} icon="info" onPress={() => setWhy(true)} />}
         <Button label={g.close} variant="fill" block onPress={onClose} style={styles.mt8} />

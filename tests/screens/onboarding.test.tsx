@@ -8,7 +8,7 @@ import { supabase } from '@/lib/supabase';
 import { apiClient } from '@/api/client';
 import { YouthAccountScreen } from '@/screens/Onboarding/YouthAccountScreen';
 import nb from '@/i18n/nb';
-import { renderWithProviders } from '../testUtils';
+import { renderWithProviders, levelOneHeaders } from '../testUtils';
 
 const YOUTH = { vipps: true, youth: true, age: 16, birthYear: 2010, fullName: 'Emil Nygård', phoneMasked: '+47 ••• •• 518' };
 
@@ -32,7 +32,7 @@ test('Ungdomskonto unlocks only after all three boxes are ticked', async () => {
   jest.spyOn(apiClient, 'getMyAccount').mockResolvedValue(YOUTH);
   await renderWithProviders(<YouthAccountScreen />);
   expect(await screen.findByText('Hei, Emil')).toBeTruthy();
-  expect(screen.getAllByRole('header')).toHaveLength(1);
+  expect(levelOneHeaders()).toHaveLength(1);
   expect(screen.getByText('Steg 1 av 3')).toBeTruthy();
   await fireEvent.press(screen.getByText('Neste'));
   // step 2 is optional: without a code the button reads «Hopp over»

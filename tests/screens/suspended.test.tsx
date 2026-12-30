@@ -8,7 +8,7 @@ import { apiClient } from '@/api/client';
 import { suspensionCase } from '@/lib/suspension';
 import { toast } from '@/lib/toast';
 import { SuspendedScreen } from '@/screens/SuspendedScreen';
-import { renderWithProviders } from '../testUtils';
+import { renderWithProviders, levelOneHeaders } from '../testUtils';
 
 const push = router.push as jest.Mock;
 const replace = router.replace as jest.Mock;
@@ -26,7 +26,7 @@ afterEach(() => {
 test('shows the case as three steps with the day it was opened; the title is the one header', async () => {
   await renderWithProviders(<SuspendedScreen />);
   expect(screen.getByRole('header', { name: 'Kontoen er suspendert' })).toBeTruthy();
-  expect(screen.getAllByRole('header')).toHaveLength(1);
+  expect(levelOneHeaders()).toHaveLength(1);
   expect(screen.getByText('Du kan ikke logge inn mens vi ser på saken. Vi har fått en rapport om noe som kan bryte vilkårene.')).toBeTruthy();
   expect(screen.getByText('Saken er opprettet')).toBeTruthy();
   expect(screen.getByText('23. des')).toBeTruthy();

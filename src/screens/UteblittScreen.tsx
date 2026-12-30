@@ -172,7 +172,7 @@ function OwnerForm({ proposalId }: { proposalId: string }) {
           </View>
           {tried && !reason ? <ErrorText>{t.pickErr}</ErrorText> : null}
 
-          <Sec2 title={t.nextTitle} />
+          <Sec2 title={t.nextTitle} heading />
           <View style={styles.steps}>
             <Step n={1} title={t.step1(first)} />
             {offerPost ? <Step n={2} title={t.step2Offer} /> : <Step n={2} title={t.step2} sub={t.step2Sub} />}

@@ -6,6 +6,7 @@
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import nb from '@/i18n/nb';
+import { HEADING_2 } from '@/lib/a11yLevel';
 import type { Listing, PublicProfile, Review } from '@/domain/types';
 import { categoryArtId } from '@/domain/categories';
 import { useListingsByIds, useProfile } from '@/api/queries';
@@ -25,7 +26,7 @@ export const firstName = (name: string) => name.split(' ')[0] || name;
 export const ratingText = (avg: number) => avg.toLocaleString('nb-NO', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
 // ------------------------------------------------------------------
-// `.xd-sec` – a section with a Bricolage heading and a line under it
+// `.xd-sec` – a section with a Bricolage level-2 heading and a line under it
 // ------------------------------------------------------------------
 
 export function XdSection({ title, side, children, last = false, style, testID }: { title?: string; side?: ReactNode; children: ReactNode; last?: boolean; style?: StyleProp<ViewStyle>; testID?: string }) {
@@ -33,7 +34,9 @@ export function XdSection({ title, side, children, last = false, style, testID }
     <View style={[styles.sec, !last && styles.secLine, style]} testID={testID}>
       {title ? (
         <View style={styles.hh}>
-          <Text style={[text.sectionTitle, styles.flex]}>{title}</Text>
+          <Text style={[text.sectionTitle, styles.flex]} {...HEADING_2}>
+            {title}
+          </Text>
           {side}
         </View>
       ) : null}

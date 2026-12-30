@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { colors, fonts, radius, screenPadding, text } from '@/theme/theme';
+import { HEADING_2 } from '@/lib/a11yLevel';
 import { Icon, type IconName } from './Icon';
 
 export type SectionHeaderProps = {
@@ -22,7 +23,8 @@ export type SectionHeaderProps = {
 
 /**
  * `.xsec` (final 2027) – Bricolage 21 section title, optional 13.5 mute subtitle, and an underlined «Se alle» link
- * (600 14, invisible 44 pt hit area). The title is a secondary heading, not the screen's header.
+ * (600 14, invisible 44 pt hit area). The title is a level-2 heading (the design's `h2.xh2`); the screen title stays the
+ * only level-1 header.
  */
 export function SectionHeader({
   title,
@@ -45,7 +47,7 @@ export function SectionHeader({
           </View>
         ) : null}
         <View style={styles.titles}>
-          <Text style={text.sectionTitle} numberOfLines={2} textBreakStrategy="balanced">
+          <Text style={text.sectionTitle} numberOfLines={2} textBreakStrategy="balanced" {...HEADING_2}>
             {title}
           </Text>
           {subtitle ? <Text style={[text.meta, styles.sub]}>{subtitle}</Text> : null}

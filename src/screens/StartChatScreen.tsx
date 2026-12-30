@@ -14,6 +14,7 @@ import { colors, fonts, radius, screenPadding } from '@/theme/theme';
 import { listingPrice } from '@/components/OppdragCard';
 import { Image } from '@/components/ui/Image';
 import { Avatar, Button, Chip, ErrorState, FadeUp, Icon, PaymentNote, RowSkeleton, ScaleIn, SubHeader, type IconName } from '@/components/ui';
+import { HEADING_2 } from '@/lib/a11yLevel';
 
 type Sent = { text: string; status: 'sending' | 'sent' | 'failed' };
 
@@ -135,7 +136,7 @@ export function StartChatScreen({ listingId }: { listingId: string }) {
           <ScaleIn>
             <Avatar initials={owner.initials} uri={owner.avatarUrl} seed={owner.id} size={84} />
           </ScaleIn>
-          <Text style={styles.hello}>{sent ? x.sentTo(first) : x.sayHi(first)}</Text>
+          <Text style={styles.hello} {...HEADING_2}>{sent ? x.sentTo(first) : x.sayHi(first)}</Text>
           <View style={styles.vline}>
             <Icon name="verified" filled={false} size={14} color={colors.ok} />
             <Text style={styles.small}>{rating ? `${x.vipps} · ${rating}` : x.vipps}</Text>

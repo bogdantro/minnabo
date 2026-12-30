@@ -7,7 +7,7 @@ import { CompletionScreen } from '@/screens/CompletionScreen';
 import { ReviewScreen } from '@/screens/ReviewScreen';
 import { profileRepository } from '@mocks/data/profileRepository';
 import { chatRepository } from '@mocks/data/chatRepository';
-import { renderWithProviders } from '../testUtils';
+import { renderWithProviders, levelOneHeaders } from '../testUtils';
 import { apiClient } from '@/api/client';
 
 afterEach(() => jest.restoreAllMocks());
@@ -69,12 +69,13 @@ test('the review count is the same number in the stats, «Se alle» and the shee
   expect(await screen.findByText(new RegExp(`^${n} vurderinger · ★`))).toBeTruthy();
 });
 
-test('the name is the only header; the empty top-bar title is not one', async () => {
+test('the name is the only level-1 header, the sections are level 2; the empty top-bar title is not one', async () => {
   await renderWithProviders(<ProfileScreen profileId="u-andreas" />);
   await waitFor(() => expect(screen.getByText('Andreas')).toBeTruthy());
-  const headers = screen.getAllByRole('header');
+  const headers = levelOneHeaders();
   expect(headers).toHaveLength(1);
   expect(headers[0].props.children).toBe('Andreas');
+  expect(screen.getByRole('header', { name: 'Om Andreas' }).props['aria-level']).toBe(2);
 });
 
 test('the numbers open «Alle vurderinger» and «Pålitelighet»; «Merker og takk» is an info sheet with ✕', async () => {

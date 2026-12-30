@@ -5,7 +5,7 @@ import { MineTilbudScreen, sentStatus } from '@/screens/MineTilbudScreen';
 import { chatRepository } from '@mocks/data/chatRepository';
 import { repositories } from '@mocks/data/repositories';
 import type { Proposal } from '@/domain/types';
-import { renderWithProviders } from '../testUtils';
+import { renderWithProviders, levelOneHeaders } from '../testUtils';
 
 beforeEach(() => {
   jest.restoreAllMocks();
@@ -56,7 +56,7 @@ describe('Tilbud du har sendt', () => {
     jest.spyOn(apiClient, 'listSentProposals').mockResolvedValue(four());
     await renderWithProviders(<MineTilbudScreen />);
     expect(await screen.findByTestId('sent-row-p1')).toBeTruthy();
-    expect(screen.getAllByRole('header')).toHaveLength(1);
+    expect(levelOneHeaders()).toHaveLength(1);
     expect(screen.getByText('Tilbud du har gitt på andres oppdrag.')).toBeTruthy();
     const row = within(screen.getByTestId('sent-row-p1'));
     expect(row.getByText('Venter')).toBeTruthy();

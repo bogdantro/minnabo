@@ -10,7 +10,7 @@ import { EventScreen } from '@/screens/EventScreen';
 import { toast } from '@/lib/toast';
 import { safePush } from '@/lib/nav';
 import nb from '@/i18n/nb';
-import { renderWithProviders } from '../testUtils';
+import { renderWithProviders, levelOneHeaders } from '../testUtils';
 
 jest.mock('@/lib/nav', () => ({ safePush: jest.fn(), safeNavigate: jest.fn() }));
 
@@ -58,7 +58,7 @@ describe('the Fellesskap tab', () => {
     await renderWithProviders(<FellesskapScreen />);
     const line = t.areaLine(nab.place, nab.memberCount);
     expect(await screen.findByText(line)).toBeTruthy();
-    expect(screen.getAllByRole('header')).toHaveLength(1);
+    expect(levelOneHeaders()).toHaveLength(1);
     await fireEvent.press(screen.getByTestId('felles-area'));
     expect(await screen.findByText(t.areaNabSub(nab.memberCount))).toBeTruthy();
     // «Hele Lillehammer» and «Vis innlegg» switch the line
@@ -194,7 +194,7 @@ describe('the event page', () => {
     const post = makeEvent();
     await renderWithProviders(<EventScreen noticeId={post.id} />);
     expect(await screen.findByText('Kommer du?')).toBeTruthy();
-    expect(screen.getAllByRole('header')).toHaveLength(1);
+    expect(levelOneHeaders()).toHaveLength(1);
 
     await fireEvent.press(screen.getByTestId('event-rsvp-GOING'));
     expect(await screen.findByText('Du kommer! Du er med i gruppechatten.')).toBeTruthy();

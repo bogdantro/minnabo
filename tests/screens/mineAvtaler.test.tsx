@@ -2,7 +2,7 @@ import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import { MineAvtalerScreen } from '@/screens/MineAvtalerScreen';
 import { chatRepository } from '@mocks/data/chatRepository';
-import { renderWithProviders } from '../testUtils';
+import { renderWithProviders, levelOneHeaders } from '../testUtils';
 
 beforeEach(() => chatRepository._reset());
 
@@ -17,7 +17,7 @@ test('an upcoming agreement without a date asks to agree a time in the chat', as
   await renderWithProviders(<MineAvtalerScreen />);
   // p-martin-flytting: Martin helps me with "Hjelp med flytting" ("Lørdag kl. 10:00" – no date)
   expect(await screen.findByText('Hjelp med flytting')).toBeTruthy();
-  expect(screen.getAllByRole('header')).toHaveLength(1);
+  expect(levelOneHeaders()).toHaveLength(1);
   expect(await screen.findByText('Martin hjelper deg')).toBeTruthy();
   expect(screen.getByText('Avtal tid i chatten')).toBeTruthy();
   expect(screen.getByText(/MinNabo håndterer ikke betaling/)).toBeTruthy();

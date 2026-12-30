@@ -10,6 +10,7 @@ import { colors, radius, screenPadding, shadow, text, type CategoryId } from '@/
 import { SeasonArt, seasonOf } from './art/Scenes';
 import { LeggUtChooser } from './LeggUtChooser';
 import { Icon, PressableScale } from './ui';
+import { HEADING_2 } from '@/lib/a11yLevel';
 
 const MONTHS = ['januar', 'februar', 'mars', 'april', 'mai', 'juni', 'juli', 'august', 'september', 'oktober', 'november', 'desember'];
 const CARD_W = 164;
@@ -31,7 +32,7 @@ export function SeasonalRow({ style }: { style?: StyleProp<ViewStyle> }) {
   return (
     <View style={style} testID="seasonal-row">
       <View style={styles.head}>
-        <Text style={styles.title} accessibilityRole="header">
+        <Text style={styles.title} {...HEADING_2}>
           {nb.seasonal.title(month)}
         </Text>
         <Text style={text.meta}>{nb.seasonal.sub}</Text>

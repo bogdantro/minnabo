@@ -8,7 +8,7 @@ import { ForMegScreen } from '@/screens/ForMegScreen';
 import { dismissedLeads } from '@/lib/dismissedLeads';
 import { locationScope } from '@/lib/locationScope';
 import { toast } from '@/lib/toast';
-import { renderWithProviders } from '../testUtils';
+import { renderWithProviders, levelOneHeaders } from '../testUtils';
 
 // what a test hid is also written to storage – start every test from an empty phone
 beforeEach(async () => {
@@ -26,7 +26,7 @@ const progress = () => screen.getByText(/^\d+ av \d+ forslag$/).props.children a
 test('one header, the basis line, «Passer …», the progress and the short payment note', async () => {
   await renderWithProviders(<ForMegScreen />);
   await waitFor(() => expect(screen.getByText(TOP)).toBeTruthy());
-  expect(screen.getAllByRole('header')).toHaveLength(1);
+  expect(levelOneHeaders()).toHaveLength(1);
   expect(screen.getByText('Forslag til deg')).toBeTruthy();
   expect(screen.getByText('Basert på hage, montering og flytting/bæring · ')).toBeTruthy();
   expect(screen.getByText('Endre')).toBeTruthy();

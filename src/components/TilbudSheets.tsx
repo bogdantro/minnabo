@@ -4,6 +4,7 @@ import nb from '@/i18n/nb';
 import { colors, radius, shadow, text } from '@/theme/theme';
 import { PayTick } from '@/components/avtale/Xa';
 import { Avatar, Button, Chip, DrawnCheck, Field, Input, OptionRow, ScaleIn, Sheet } from '@/components/ui';
+import { HEADING_2 } from '@/lib/a11yLevel';
 
 /**
  * The sheets behind «Godta tilbud», «Avslå» and «Be om endring» (design/final-2027/source/Ny-TilbudDetaljer.html;
@@ -74,7 +75,7 @@ export function GodtaSheet({
           <ScaleIn>
             <DrawnCheck size={72} bg={colors.lime} tickColor={colors.ink} ring={shadow.none} tickSize={34} />
           </ScaleIn>
-          <Text style={[text.sectionTitle, styles.center]}>{t.doneTitle}</Text>
+          <Text style={[text.sectionTitle, styles.center]} {...HEADING_2}>{t.doneTitle}</Text>
           <Text style={[text.meta, styles.center]}>{context ? t.doneBody(first) : t.doneBodyShort(first)}</Text>
           {onChat ? (
             <View style={styles.okBtns}>

@@ -4,7 +4,7 @@ import { router } from 'expo-router';
 import { OppdragScreen } from '@/screens/OppdragScreen';
 import { setFlagOverride } from '@/config/featureFlags';
 import { apiClient } from '@/api/client';
-import { renderWithProviders } from '../testUtils';
+import { renderWithProviders, levelOneHeaders } from '../testUtils';
 
 const { repositories } = require('@mocks/data/repositories');
 const { profileRepository } = require('@mocks/data/profileRepository');
@@ -20,11 +20,13 @@ afterEach(() => {
 const byTitle = (title: string) =>
   repositories.listings.list({ type: 'TASK_REQUEST' }, 'NEWEST').find((l: { title: string }) => l.title === title);
 
-test('has one hidden header «Hjem», the kind toggle, map, bell and the search pill with the area', async () => {
+test('has one hidden header «Hjem» with the sections as level-2 headings, the kind toggle, map, bell and the search pill with the area', async () => {
   await renderWithProviders(<OppdragScreen />);
-  // no visible title: screen readers get «Hjem», and it is the only header (change log › a11y headers)
-  expect(screen.getAllByRole('header')).toHaveLength(1);
+  // no visible title: screen readers get «Hjem», and it is the only level-1 header (change log › a11y headers)
+  expect(levelOneHeaders()).toHaveLength(1);
   expect(screen.getByRole('header', { name: 'Hjem' })).toBeTruthy();
+  // the sections under it are level 2 (change log › Section headings)
+  expect(screen.getByRole('header', { name: 'Nye i nærheten' }).props['aria-level']).toBe(2);
   expect(screen.getByLabelText('Kart')).toBeTruthy();
   expect(screen.getByLabelText(/^Varsler/)).toBeTruthy();
   expect(screen.getAllByText('Trenger hjelp').length).toBeGreaterThan(0);

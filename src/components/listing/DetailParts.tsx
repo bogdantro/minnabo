@@ -11,6 +11,7 @@ import { colors, radius, safeTopExtra, screenPadding, shadow, text } from '@/the
 import { useListingViewCount } from '@/api/queries';
 import { AreaMap } from '@/components/AreaMap';
 import { Avatar, Button, Card, Icon, IconButton, ListGroup, ListRow, Pill, PhotoSlot, Sheet, StatusTag, Tile, type IconName, type StatusTagTone } from '@/components/ui';
+import { HEADING_2 } from '@/lib/a11yLevel';
 
 /**
  * Shared pieces of the two 2027 detail pages, Oppdragsdetaljer and TjenesteDetaljer
@@ -198,7 +199,7 @@ export function Facts({ items, style }: { items: Fact[]; style?: StyleProp<ViewS
 export function SecTitle({ title, action, onAction, style }: { title: string; action?: string; onAction?: () => void; style?: StyleProp<ViewStyle> }) {
   return (
     <View style={[styles.sec, style]}>
-      <Text style={text.sectionTitle} accessibilityRole="header">
+      <Text style={text.sectionTitle} {...HEADING_2}>
         {title}
       </Text>
       {action && onAction ? (

@@ -48,6 +48,7 @@ import {
   Sheet,
   SubHeader,
 } from '@/components/ui';
+import { HEADING_2 } from '@/lib/a11yLevel';
 
 const t = nb.xEtter.ff;
 // the action bar sits over the bottom of the page: toasts go above it
@@ -172,7 +173,7 @@ export function CompletionScreen({ proposalId }: { proposalId: string }) {
             <View style={styles.ok}>
               <DrawnCheck size={84} bg={colors.lime} tickColor={colors.ink} ring={shadow.none} tickSize={40} />
               <FadeUp delay={100}>
-                <Text style={[text.flowTitle, styles.center, styles.mt18]}>{t.doneTitle}</Text>
+                <Text style={[text.flowTitle, styles.center, styles.mt18]} {...HEADING_2}>{t.doneTitle}</Text>
               </FadeUp>
               <FadeUp delay={150}>
                 <Text style={[text.ffLead, styles.center, styles.mt8]}>
@@ -209,7 +210,7 @@ export function CompletionScreen({ proposalId }: { proposalId: string }) {
                 iconSize={36}
                 style={styles.photo}
               />
-              <Text style={[text.flowTitle, styles.center, styles.mt16]}>{t.question}</Text>
+              <Text style={[text.flowTitle, styles.center, styles.mt16]} {...HEADING_2}>{t.question}</Text>
               {sub ? <Text style={[text.ffLead, styles.center, styles.mt6]}>{sub}</Text> : null}
             </FadeUp>
 

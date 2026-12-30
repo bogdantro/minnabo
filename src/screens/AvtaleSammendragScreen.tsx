@@ -65,6 +65,7 @@ import {
   pullRefreshControl,
   usePullRefresh,
 } from '@/components/ui';
+import { HEADING_2 } from '@/lib/a11yLevel';
 
 type SheetKind = 'more' | 'share' | 'move' | 'repeat' | 'again' | 'cancel' | null;
 
@@ -450,7 +451,7 @@ export function AvtaleSammendragScreen({ proposalId, answerYes, afterJob }: { pr
             <Icon name={pill.icon} size={13} color={cancelled ? colors.danger : colors.ink} />
             <Text style={[text.xaHeroPill, cancelled && styles.stOffText]}>{pill.label}</Text>
           </View>
-          <Text style={[text.xaHeroTitle, styles.mt12, cancelled && styles.inkText]}>{heroTitle}</Text>
+          <Text style={[text.xaHeroTitle, styles.mt12, cancelled && styles.inkText]} {...HEADING_2}>{heroTitle}</Text>
           {heroSub ? <Text style={[text.xaHeroP, styles.mt6, cancelled && styles.ink2Text]}>{heroSub}</Text> : null}
         </View>
 

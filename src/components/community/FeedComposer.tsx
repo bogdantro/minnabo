@@ -21,6 +21,7 @@ import { colors, fonts, radius, MIN_TOUCH } from '@/theme/theme';
 import { Avatar, Button, ErrorText, Icon, IconButton, OptionRow, Sheet, Spinner, type IconName } from '@/components/ui';
 import { Image } from '@/components/ui/Image';
 import type { Me } from '@/components/noticeboard/NoticeSheets';
+import { HEADING_2 } from '@/lib/a11yLevel';
 
 const t = nb.xFelles;
 export type ComposeType = 'post' | 'ev' | 'lend' | 'ask';
@@ -219,7 +220,7 @@ export function FeedComposer({
     <Sheet visible={visible} onClose={close} hideClose scroll heightRatio={0.94} footer={footer} testID="composer-form">
       <View style={styles.hd}>
         <IconButton icon="left" variant="flat" accessibilityLabel={t.backToPick} onPress={() => setStep('pick')} />
-        <Text style={styles.hdT} accessibilityRole="header" numberOfLines={1}>
+        <Text style={styles.hdT} {...HEADING_2} numberOfLines={1}>
           {typeText.head}
         </Text>
         <IconButton icon="x" variant="flat" accessibilityLabel={nb.common.close} onPress={close} />

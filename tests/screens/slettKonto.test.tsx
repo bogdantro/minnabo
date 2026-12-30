@@ -2,11 +2,11 @@ import { screen, waitFor, fireEvent } from '@testing-library/react-native';
 import { DeleteAccountScreen } from '@/screens/DeleteAccountScreen';
 import { apiClient } from '@/api/client';
 import { profileRepository } from '@mocks/data/profileRepository';
-import { renderWithProviders } from '../testUtils';
+import { renderWithProviders, levelOneHeaders } from '../testUtils';
 
 test('Slett konto: what is deleted → active avtaler → reason + «Jeg forstår» → done', async () => {
   await renderWithProviders(<DeleteAccountScreen />);
-  expect(screen.getAllByRole('header')).toHaveLength(1);
+  expect(levelOneHeaders()).toHaveLength(1);
   expect(screen.getByText('Dette blir slettet')).toBeTruthy();
   expect(screen.getByText('Andre ser «Slettet bruker»')).toBeTruthy();
   expect(screen.getByText('Steg 1 av 3')).toBeTruthy();

@@ -4,7 +4,7 @@ import { apiClient } from '@/api/client';
 import type { AppNotification } from '@/domain/types';
 import { toast } from '@/lib/toast';
 import { NotificationsScreen } from '@/screens/NotificationsScreen';
-import { renderWithProviders } from '../testUtils';
+import { renderWithProviders, levelOneHeaders } from '../testUtils';
 
 const HOUR = 60 * 60 * 1000;
 const ago = (h: number) => new Date(Date.now() - h * HOUR).toISOString();
@@ -24,15 +24,17 @@ const midnight = () => {
 
 afterEach(() => jest.restoreAllMocks());
 
-test('one header, today under «Nye», older under «Tidligere» with four rows before «Vis eldre»', async () => {
+test('one header, today under the level-2 «Nye», older under «Tidligere» with four rows before «Vis eldre»', async () => {
   jest.spyOn(apiClient, 'listNotifications').mockResolvedValue([
     note('a', { title: 'Nytt tilbud fra Emma Larsen', kind: 'NEW_OFFER', read: false, createdAt: midnight() }),
     ...[1, 2, 3, 4, 5, 6].map((d) => note(`o${d}`, { createdAt: ago(24 * d + 30) })),
   ]);
   await renderWithProviders(<NotificationsScreen />);
   await waitFor(() => expect(screen.getByText('Nye')).toBeTruthy());
-  expect(screen.getAllByRole('header')).toHaveLength(1);
-  expect(screen.getByText('Tidligere')).toBeTruthy();
+  expect(levelOneHeaders()).toHaveLength(1);
+  // «Nye» and «Tidligere» are level-2 headings (change log › Section headings)
+  expect(screen.getByRole('header', { name: 'Nye' }).props['aria-level']).toBe(2);
+  expect(screen.getByRole('header', { name: 'Tidligere' }).props['aria-level']).toBe(2);
   expect(screen.getByText('Nytt tilbud fra Emma Larsen')).toBeTruthy();
   expect(screen.getByText('Varsel o4')).toBeTruthy();
   expect(screen.queryByText('Varsel o5')).toBeNull();

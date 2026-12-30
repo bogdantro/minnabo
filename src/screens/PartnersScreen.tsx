@@ -19,6 +19,7 @@ import { partnerLine, splitOffer } from '@/components/community/PartnerTile';
 import { usePartnerImpressions } from '@/components/community/usePartnerImpressions';
 import { Image } from '@/components/ui/Image';
 import { Button, Chip, EmptyState, ErrorState, Icon, RowGroupSkeleton, Screen, SectionHeader, SubHeader } from '@/components/ui';
+import { HEADING_2 } from '@/lib/a11yLevel';
 
 const t = nb.felles27.partners;
 const x = nb.xProfil.partners;
@@ -188,7 +189,7 @@ export function PartnersScreen() {
       {/* `.pn-pk` – businesses become partners on the website (packages and payment live there, never in the app); not for youth */}
       {!me.isYouth ? (
         <View style={styles.pk} testID="partner-cta">
-          <Text style={styles.pkTitle}>{t.joinTitle}</Text>
+          <Text style={styles.pkTitle} {...HEADING_2}>{t.joinTitle}</Text>
           <Text style={styles.pkBody}>{t.joinBody}</Text>
           {t.tiers.map((tier, i) => (
             <View key={tier.name} style={styles.tier}>

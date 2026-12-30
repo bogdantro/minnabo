@@ -33,6 +33,7 @@ import {
   Skeleton,
   SubHeader,
 } from '@/components/ui';
+import { HEADING_2 } from '@/lib/a11yLevel';
 
 type Sort = 'rec' | 'low' | 'best' | 'early';
 type SheetName = 'menu' | 'jobs' | 'sort' | 'how' | 'more' | null;
@@ -263,7 +264,7 @@ export function MottatteTilbudScreen({ listingId }: { listingId?: string }) {
 
                 {closed.length ? (
                   <>
-                    <Text style={[text.xaGh, styles.gh]}>{t.ended}</Text>
+                    <Text style={[text.xaGh, styles.gh]} {...HEADING_2}>{t.ended}</Text>
                     {closed.map((p) => (
                       <ClosedRow key={p.id} p={p} from={profiles[p.fromProfileId]} group={group!} />
                     ))}
