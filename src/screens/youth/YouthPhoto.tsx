@@ -6,19 +6,28 @@ import { serverMessage } from '@/lib/errors';
 import { haptics } from '@/lib/haptics';
 import { toast } from '@/lib/toast';
 import { pickAndUpload } from '@/lib/uploads';
-import { colors, radius, text } from '@/theme/theme';
-import { Avatar, Icon, Sheet, Spinner, type IconName } from '@/components/ui';
+import { colors, fonts } from '@/theme/theme';
+import { Icon, OptionRow, Sheet, Spinner } from '@/components/ui';
+import { Image } from '@/components/ui/Image';
+
+const t = nb.xUng.meg;
+/** `.up-h .xav` – 88 pt face with a 30 pt ink camera badge in its corner, ringed 3 pt in white. */
+const FACE = 88;
+const CAM = 30;
+const CAM_RING = 3;
+const CAM_BOX = CAM + CAM_RING * 2;
 
 /**
- * The youth account's profile picture on Profil. A tap opens camera, album or «Fjern bilde», and the
+ * The youth account's profile picture on Meg (Ny-UngProfil). A tap opens «Profilbilde» with the same two choices
+ * as for adults, «Ta bilde» and «Velg fra bilder» (change log §2), plus «Fjern bildet» when there is one. The
  * choice is saved at once: the youth app has no «Rediger profil» page with a save button.
  */
-export function YouthPhoto({ userId, initials, uri }: { userId: string; initials: string; uri?: string }) {
+export function YouthPhoto({ userId, initials, uri }: { userId: string; initials: string; uri?: string | null }) {
   const update = useUpdateProfile();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
 
-  const save = (avatarPath: string | null, done: string, icon: IconName) =>
+  const save = (avatarPath: string | null, done: string, icon: 'camera' | 'image' | 'trash') =>
     update.mutate(
       { avatarPath },
       {
@@ -41,7 +50,7 @@ export function YouthPhoto({ userId, initials, uri }: { userId: string; initials
         setBusy(false);
         return;
       }
-      save(res.path, source === 'camera' ? nb.youth.photoTaken : nb.youth.photoPicked, source === 'camera' ? 'camera' : 'image');
+      save(res.path, t.photoSaved, source === 'camera' ? 'camera' : 'image');
     } catch (e) {
       setBusy(false);
       toast.error(serverMessage(e, nb.toast.avatarFailed));
@@ -51,60 +60,47 @@ export function YouthPhoto({ userId, initials, uri }: { userId: string; initials
   const remove = () => {
     setOpen(false);
     setBusy(true);
-    save(null, nb.editProfile.photoRemovedToast, 'trash');
+    save(null, t.photoRemoved, 'trash');
   };
 
   return (
     <>
-      <Pressable accessibilityRole="button" accessibilityLabel={nb.editProfile.changePhoto} onPress={() => setOpen(true)} disabled={busy} style={styles.wrap}>
-        <Avatar initials={initials} uri={uri} colorKey="b" size={88} />
-        <View style={styles.badge}>{busy ? <Spinner size={16} color={colors.ink} /> : <Icon name="camera" size={16} color={colors.ink} />}</View>
+      <Pressable accessibilityRole="button" accessibilityLabel={t.changePhoto} onPress={() => setOpen(true)} disabled={busy} style={styles.face}>
+        {uri ? (
+          <Image source={{ uri }} style={styles.img} accessibilityIgnoresInvertColors />
+        ) : (
+          <Text style={styles.ini} maxFontSizeMultiplier={1.2}>
+            {initials.slice(0, 2).toUpperCase()}
+          </Text>
+        )}
+        <View style={styles.cam}>{busy ? <Spinner size={14} color={colors.white} /> : <Icon name="camera" size={14} color={colors.white} />}</View>
       </Pressable>
-      {!uri ? <Text style={[text.link, styles.add]} onPress={() => setOpen(true)}>{nb.youth.addPhoto}</Text> : null}
 
-      <Sheet visible={open} onClose={() => setOpen(false)} title={nb.editProfile.photoSheetTitle} titleSize="h2">
-        <Text style={[text.meta, styles.sub]}>{nb.youth.photoHint}</Text>
-        <View style={styles.rows}>
-          <Row icon="camera" bg={colors.limeTint} fg={colors.limeDeep} label={nb.editProfile.takePhoto} onPress={() => void pick('camera')} />
-          <Row icon="image" bg={colors.cyanTint} fg={colors.cyanDeep} label={nb.editProfile.pickAlbum} onPress={() => void pick('library')} />
-          {uri ? <Row icon="trash" bg={colors.dangerTint} fg={colors.danger} label={nb.editProfile.removePhoto} onPress={remove} /> : null}
-        </View>
+      {/* a picker: no ✕, it closes on a choice or a tap outside (change log › sheets) */}
+      <Sheet visible={open} onClose={() => setOpen(false)} title={t.photoTitle} kind="menu" testID="youth-photo-sheet">
+        <OptionRow icon="camera" title={t.takePhoto} onPress={() => void pick('camera')} />
+        <OptionRow icon="image" title={t.pickPhoto} onPress={() => void pick('library')} last={!uri} />
+        {uri ? <OptionRow icon="trash" title={t.removePhoto} danger onPress={remove} last /> : null}
       </Sheet>
     </>
   );
 }
 
-function Row({ icon, bg, fg, label, onPress }: { icon: IconName; bg: string; fg: string; label: string; onPress: () => void }) {
-  return (
-    <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
-      <View style={[styles.rowIcon, { backgroundColor: bg }]}>
-        <Icon name={icon} size={20} color={fg} />
-      </View>
-      <Text style={[text.label, styles.flex, fg === colors.danger && { color: colors.danger }]}>{label}</Text>
-    </Pressable>
-  );
-}
-
 const styles = StyleSheet.create({
-  flex: { flex: 1 },
-  wrap: { width: 96, height: 96, alignItems: 'center', justifyContent: 'center' },
-  badge: {
+  face: { width: FACE, height: FACE, borderRadius: FACE / 2, backgroundColor: colors.blueT, alignItems: 'center', justifyContent: 'center' },
+  img: { width: FACE, height: FACE, borderRadius: FACE / 2 },
+  ini: { fontFamily: fonts.display, fontSize: 26, color: colors.ink2 },
+  cam: {
     position: 'absolute',
-    right: 0,
-    bottom: 2,
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    borderWidth: 3,
-    borderColor: colors.bg,
-    backgroundColor: colors.lime,
+    right: -2 - CAM_RING,
+    bottom: -2 - CAM_RING,
+    width: CAM_BOX,
+    height: CAM_BOX,
+    borderRadius: CAM_BOX / 2,
+    backgroundColor: colors.ink,
+    borderWidth: CAM_RING,
+    borderColor: colors.white,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  add: { fontSize: 14 },
-  sub: { marginBottom: 14 },
-  rows: { gap: 8 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingHorizontal: 12, borderRadius: radius.card, backgroundColor: colors.surface2 },
-  rowIcon: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
-  pressed: { opacity: 0.8 },
 });

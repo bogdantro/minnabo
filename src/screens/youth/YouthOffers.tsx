@@ -1,340 +1,294 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useQueryClient } from '@tanstack/react-query';
 import nb from '@/i18n/nb';
-import { postedAgo } from '@/lib/datetime';
+import type { Listing, ListingStatus } from '@/domain/types';
+import { formatProposalPrice } from '@/domain/price';
+import { useConversations, useListingsByIds, useMyListings, useRespondToProposal, useSentProposals, useSetListingStatus } from '@/api/queries';
+import { sentStatus, type SentRow } from '@/screens/MineTilbudScreen';
+import { listingPlace } from '@/components/OppdragCard';
+import { homePrice } from '@/components/oppdrag/HomeParts';
+import { serverMessage } from '@/lib/errors';
 import { safePush } from '@/lib/nav';
-import { colors, radius, shadow, text, type CategoryId } from '@/theme/theme';
-import { Button, CategoryArt, FadeUp, Icon, Pill, ScaleIn, Sheet, type IconName } from '@/components/ui';
+import { toast } from '@/lib/toast';
+import { colors, fonts, radius, screenPadding, text } from '@/theme/theme';
+import {
+  Button,
+  Chip,
+  ConfirmSheet,
+  EmptyState,
+  ErrorState,
+  IconButton,
+  PaymentNote,
+  Pill,
+  Sheet,
+  Skeleton,
+  SubHeader,
+  Tabs,
+  Toggle,
+  type PillTone,
+} from '@/components/ui';
 
-export type OfferStatus = 'sendt' | 'venter' | 'godtatt' | 'trukket' | 'avslatt';
-export type Offer = {
-  id: string;
-  /** set for offers stored on the backend → the row opens the real chat */
-  conversationId?: string;
-  listingId: string;
-  category: CategoryId;
-  title: string;
-  who: string;
-  price: string;
-  message: string;
-  status: OfferStatus;
-  sentAt: string;
-  whenText?: string;
+const t = nb.xUng.offers;
+const FILTERS = ['all', 'pend', 'acc', 'end'] as const;
+type Filter = (typeof FILTERS)[number];
+export type OffersTab = 'sent' | 'off';
+const SKELETON_ROWS = 3;
+const PILL: Record<SentRow['status'], PillTone> = { acc: 'green', pend: 'sand', dec: 'sand', wd: 'sand', exp: 'sand', done: 'green', cancelled: 'sand' };
+/** «Det jeg tilbyr»: the offers that can be switched on and off (ended and removed ones live on Mine oppføringer). */
+const SWITCHABLE: ListingStatus[] = ['PUBLISHED', 'ACTIVE', 'RECEIVING_OFFERS', 'PAUSED'];
+
+export type YouthSent = {
+  rows: SentRow[];
+  loading: boolean;
+  error: boolean;
+  offline: boolean;
+  retrying: boolean;
+  refetch: () => void;
 };
 
-type Filter = keyof typeof nb.youth.filters;
-
-const STATUS_TONE: Record<OfferStatus, 'dark' | 'warn' | 'ok' | 'neutral'> = {
-  sendt: 'dark',
-  venter: 'warn',
-  godtatt: 'ok',
-  trukket: 'neutral',
-  avslatt: 'neutral',
-};
-const isOpen = (o: Offer) => o.status === 'sendt' || o.status === 'venter';
-const MATCHES: Record<Filter, (o: Offer) => boolean> = {
-  ALL: () => true,
-  OPEN: isOpen,
-  WON: (o) => o.status === 'godtatt',
-  CLOSED: (o) => o.status === 'trukket' || o.status === 'avslatt',
-};
-/** How far along the offer has come: Sendt → Sett → Svar. */
-const STEP: Record<OfferStatus, number> = { sendt: 0, venter: 1, godtatt: 2, avslatt: 2, trukket: 0 };
-
-/** Mine tilbud on /ung (redesigned 2026-11-10): a summary, the filters, and one card per tilbud with where it stands. */
-export function YouthOffers({
-  offers,
-  onFind,
-  onOpenJob,
-  onWithdraw,
-}: {
-  offers: Offer[];
-  onFind: () => void;
-  onOpenJob: (listingId: string) => void;
-  onWithdraw: (o: Offer) => Promise<void>;
-}) {
-  const [filter, setFilter] = useState<Filter>('ALL');
-  const [leaving, setLeaving] = useState<Offer | null>(null);
+/**
+ * Every tilbud this youth gave on someone else's oppdrag, newest first, with its group (Venter · Godtatt ·
+ * Avsluttet). One source for «Mine tilbud», the «{n} venter» lines on Hjem and Meg, «{n} tilbud» and the
+ * «Tilbud sendt» tags (change log §3).
+ */
+export function useYouthSent(enabled: boolean): YouthSent {
+  const sent = useSentProposals(enabled);
+  const convs = useConversations();
+  const listings = useListingsByIds([...new Set((sent.data ?? []).map((p) => p.listingId))]);
   const [now] = useState(() => new Date());
-  const shown = offers.filter(MATCHES[filter]);
-  const stats: { n: number; label: string; icon: IconName }[] = [
-    { n: offers.filter(isOpen).length, label: nb.youth.statsWaiting, icon: 'hourglass' },
-    { n: offers.filter(MATCHES.WON).length, label: nb.youth.statsWon, icon: 'check' },
-    { n: offers.length, label: nb.youth.statsAll, icon: 'tag' },
-  ];
-
-  return (
-    <View style={styles.stack}>
-      <FadeUp style={styles.head}>
-        <Text style={text.h1} accessibilityRole="header">
-          {nb.youth.myOffers}
-        </Text>
-        <Text style={[text.meta, styles.sub]}>{nb.youth.myOffersSub}</Text>
-      </FadeUp>
-
-      {offers.length === 0 ? (
-        <FadeUp delay={60} style={[styles.emptyCard, shadow.card]}>
-          {/* the base design: blobs, a ring-framed disc and two floating chips */}
-          <View style={styles.emptyArt} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-            <View style={[styles.blob, styles.blobL]} />
-            <View style={[styles.blob, styles.blobR]} />
-            <View style={styles.emptyRing} />
-            <View style={[styles.emptyDisc, shadow.medium]}>
-              <Icon name="tag" size={30} color={colors.cyanDeep} />
-            </View>
-            <View style={[styles.chip, styles.chipL, shadow.card]}>
-              <View style={styles.chipTick}>
-                <Icon name="check" size={11} color={colors.white} />
-              </View>
-              <Text style={styles.chipText}>{nb.youth.emptyChipSent}</Text>
-            </View>
-            <View style={[styles.chip, styles.chipR, styles.chipDark]}>
-              <Text style={[styles.chipText, styles.white]}>{nb.youth.emptyChipSay}</Text>
-            </View>
-            <View style={[styles.dot, styles.dot1]} />
-            <View style={[styles.dot, styles.dot2]} />
-          </View>
-          <View style={styles.emptyBody}>
-            <Text style={[text.h3, styles.center]}>{nb.youth.noOffers}</Text>
-            <Text style={[text.meta, styles.center]}>{nb.youth.noOffersBody}</Text>
-            <Button label={nb.youth.findMore} icon="search" onPress={onFind} style={styles.stretch} />
-          </View>
-        </FadeUp>
-      ) : (
-        <>
-          <FadeUp delay={50} style={[styles.stats, shadow.medium]}>
-            <View style={styles.statsBlob} />
-            {stats.map((s, i) => (
-              <View key={s.label} style={[styles.stat, i > 0 && styles.statLine]}>
-                <View style={styles.statIcon}>
-                  <Icon name={s.icon} size={14} color={colors.ink} />
-                </View>
-                <Text style={styles.statNum}>{s.n}</Text>
-                <Text style={styles.statLabel}>{s.label}</Text>
-              </View>
-            ))}
-          </FadeUp>
-          <FadeUp delay={90}>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filters} accessibilityLabel={nb.youth.filtersA11y}>
-              {(Object.keys(nb.youth.filters) as Filter[]).map((k) => {
-                const on = filter === k;
-                const n = offers.filter(MATCHES[k]).length;
-                return (
-                  <Pressable key={k} accessibilityRole="button" accessibilityState={{ selected: on }} onPress={() => setFilter(k)} style={[styles.fchip, on && styles.fchipOn]}>
-                    <Text style={[styles.fchipText, on && styles.white]}>{nb.youth.filters[k]}</Text>
-                    <View style={[styles.fcount, on && styles.fcountOn]}>
-                      <Text style={[styles.fcountText, on && styles.inkText]}>{n}</Text>
-                    </View>
-                  </Pressable>
-                );
-              })}
-            </ScrollView>
-          </FadeUp>
-          {shown.length === 0 ? <Text style={[text.body, styles.none]}>{nb.youth.noneHere}</Text> : null}
-          {shown.map((o, i) => (
-            <FadeUp key={o.id} delay={Math.min(i, 6) * 40}>
-              <OfferCard offer={o} now={now} onOpenJob={() => onOpenJob(o.listingId)} onWithdraw={() => setLeaving(o)} />
-            </FadeUp>
-          ))}
-          <Button label={nb.youth.findMore} icon="search" variant="white" onPress={onFind} />
-        </>
-      )}
-
-      {/* a new key per offer, so the second step never stays open for the next one */}
-      <WithdrawSheet key={leaving?.id ?? 'none'} offer={leaving} onClose={() => setLeaving(null)} onConfirm={onWithdraw} />
-    </View>
+  const rows = useMemo<SentRow[]>(
+    () =>
+      (sent.data ?? [])
+        .filter((p) => p.status !== 'DRAFT')
+        .map((p) => ({ p, conv: (convs.data ?? []).find((c) => c.id === p.conversationId), l: listings[p.listingId] }))
+        // only tilbud on other people's oppdrag: on the youth's own «Tilbyr hjelp» the tilbud is sent from the chat
+        .filter(({ conv, l }) => (conv?.listing.type ?? l?.type ?? 'TASK_REQUEST') === 'TASK_REQUEST')
+        .map(({ p, conv, l }) => ({
+          id: p.id,
+          listingId: p.listingId,
+          conversationId: p.conversationId,
+          title: conv?.listing.title ?? l?.title ?? '',
+          who: conv?.counterpart.displayName ?? l?.owner.displayName ?? '',
+          amount: formatProposalPrice(p),
+          message: p.message?.trim() ?? '',
+          createdAt: p.createdAt,
+          ...sentStatus(p, now),
+        }))
+        .sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
+    [sent.data, convs.data, listings, now],
   );
-}
-
-/** The colour that says where a tilbud stands, on the card's left edge. */
-const EDGE: Record<OfferStatus, string> = {
-  sendt: colors.cyan,
-  venter: colors.warn,
-  godtatt: colors.lime,
-  trukket: colors.line,
-  avslatt: colors.line,
-};
-
-function OfferCard({ offer: o, now, onOpenJob, onWithdraw }: { offer: Offer; now: Date; onOpenJob: () => void; onWithdraw: () => void }) {
-  const open = isOpen(o);
-  const closed = o.status === 'trukket' || o.status === 'avslatt';
-  return (
-    <View style={[styles.card, shadow.card, closed && styles.cardClosed]}>
-      <View style={[styles.edge, { backgroundColor: EDGE[o.status] }]} />
-      <View style={styles.top}>
-        <CategoryArt category={o.category} width={56} height={56} radius={16} iconSize={24} />
-        <View style={styles.flex}>
-          <Text style={[text.cardTitle, styles.title]} numberOfLines={2}>
-            {o.title}
-          </Text>
-          <Text style={text.meta} numberOfLines={1}>
-            {`${o.who} · ${postedAgo(o.sentAt, now)}`}
-          </Text>
-        </View>
-        <Pill label={nb.youth.status[o.status]} tone={STATUS_TONE[o.status]} size="sm" />
-      </View>
-
-      <View style={styles.row}>
-        <Text style={[text.num, styles.price]}>{o.price}</Text>
-        {o.whenText ? (
-          <View style={styles.when}>
-            <Icon name="cal" size={13} color={colors.cyanDeep} />
-            <Text style={styles.whenText} numberOfLines={1}>
-              {o.whenText}
-            </Text>
-          </View>
-        ) : null}
-      </View>
-
-      {o.status !== 'trukket' ? <Steps status={o.status} /> : null}
-
-      {o.message ? (
-        <View style={styles.quote}>
-          <Text style={styles.quoteBy}>{nb.youth.yourMessage}</Text>
-          <Text style={styles.quoteText} numberOfLines={2}>
-            {o.message}
-          </Text>
-        </View>
-      ) : null}
-
-      <View style={styles.actions}>
-        {o.status === 'godtatt' ? <Button label={nb.youth.finish} icon="star" size="sm" onPress={() => safePush(`/fullfor/${o.id}`)} style={styles.flex} /> : null}
-        {o.conversationId && !closed ? (
-          <Button label={nb.youth.openChat} icon="msg" variant="ink" size="sm" onPress={() => safePush(`/chat/${o.conversationId}`)} style={styles.flex} />
-        ) : null}
-        {closed || open ? <Button label={nb.youth.seeJob} variant="white" size="sm" onPress={onOpenJob} style={closed ? styles.flex : styles.shrink} block={closed} /> : null}
-      </View>
-      {open ? <Button label={nb.youth.withdraw} variant="dangerGhost" size="sm" accessibilityLabel={nb.youth.withdrawingA11y(o.title)} onPress={onWithdraw} /> : null}
-    </View>
-  );
-}
-
-/** Sendt → Sett → Svar as three dots on a line, the reached ones in lime. */
-function Steps({ status }: { status: OfferStatus }) {
-  const at = STEP[status];
-  return (
-    <View style={styles.steps}>
-      <View style={styles.stepLineBg} />
-      <View style={[styles.stepLineFill, { width: `${(at / (nb.youth.steps.length - 1)) * (100 - 100 / nb.youth.steps.length)}%` }]} />
-      {nb.youth.steps.map((s, i) => (
-        <View key={s} style={styles.step}>
-          <View style={[styles.stepDot, i <= at && styles.stepDotOn]}>{i <= at ? <Icon name="check" size={10} color={colors.ink} /> : null}</View>
-          <Text style={[styles.stepText, i <= at && styles.stepTextOn]}>{s}</Text>
-        </View>
-      ))}
-    </View>
-  );
-}
-
-/** Two steps on purpose: withdrawing can't be undone, and the neighbour is told. */
-function WithdrawSheet({ offer, onClose, onConfirm }: { offer: Offer | null; onClose: () => void; onConfirm: (o: Offer) => Promise<void> }) {
-  const [sure, setSure] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const finish = async () => {
-    if (!offer) return;
-    setBusy(true);
-    await onConfirm(offer);
-    setBusy(false);
-    onClose();
+  return {
+    rows,
+    loading: sent.isLoading,
+    error: sent.isError,
+    offline: sent.isPaused && !sent.data,
+    retrying: sent.isFetching,
+    refetch: () => void sent.refetch(),
   };
+}
+
+/** The youth's own «Tilbyr hjelp» posts that can be paused or switched back on. */
+export function useYouthOffers() {
+  const mine = useMyListings('SERVICE_OFFER');
+  const offers = (mine.data ?? []).filter((l) => SWITCHABLE.includes(l.status));
+  return { offers, active: offers.filter((l) => l.status !== 'PAUSED').length, query: mine };
+}
+
+/**
+ * Ung · Mine tilbud (design/final-2027/source/Ny-UngMineTilbud.html): «Tilbud sendt» with Alle · Venter · Godtatt
+ * · Avsluttet and their counts, a waiting one can be withdrawn (asks first), an accepted one opens its avtale; and
+ * «Det jeg tilbyr», where each «Tilbyr hjelp» post is switched on or off. Inside /ung, so the youth bar stays.
+ */
+export function YouthOffers({ sent, tab, onTab, onBack, onFind }: { sent: YouthSent; tab: OffersTab; onTab: (t: OffersTab) => void; onBack: () => void; onFind: () => void }) {
+  const qc = useQueryClient();
+  const [filter, setFilter] = useState<Filter>('all');
+  const [how, setHow] = useState(false);
+  const [withdrawing, setWithdrawing] = useState<SentRow | null>(null);
+  const respond = useRespondToProposal(withdrawing?.conversationId ?? '');
+  const { offers, query } = useYouthOffers();
+  const setStatus = useSetListingStatus();
+  const rows = sent.rows;
+  const count = (f: Filter) => rows.filter((r) => f === 'all' || r.group === f).length;
+  const shown = rows.filter((r) => filter === 'all' || r.group === filter);
+
+  const doWithdraw = async () => {
+    if (!withdrawing) return;
+    try {
+      await respond.mutateAsync({ proposalId: withdrawing.id, event: 'WITHDRAW', actor: 'PROPOSER' });
+      void qc.invalidateQueries({ queryKey: ['proposals'] });
+      void qc.invalidateQueries({ queryKey: ['offer-count'] });
+      setWithdrawing(null);
+      toast.success(t.withdrawn, { icon: 'check' });
+    } catch (e) {
+      toast.error(serverMessage(e, nb.toast.genericError));
+    }
+  };
+
+  const toggle = (l: Listing) => {
+    const on = l.status !== 'PAUSED';
+    setStatus.mutate(
+      { id: l.id, status: on ? 'PAUSED' : 'PUBLISHED' },
+      {
+        onSuccess: () => toast.success(on ? t.paused : t.activeAgain, { icon: 'check' }),
+        onError: (e) => toast.error(serverMessage(e, nb.toast.genericError)),
+      },
+    );
+  };
+
   return (
-    <Sheet visible={!!offer} onClose={onClose}>
-      {offer ? (
-        <View style={styles.leave}>
-          <ScaleIn style={[styles.leaveIcon, sure && styles.leaveIconSure]}>
-            <Icon name={sure ? 'alert' : 'undo'} size={28} color={sure ? colors.danger : colors.ink} />
-          </ScaleIn>
-          <Text style={[text.h2, styles.center]}>{sure ? nb.youth.withdrawSureTitle : nb.youth.withdrawTitle}</Text>
-          <Text style={[text.body, styles.center, styles.leaveBody]}>{sure ? nb.youth.withdrawSureBody : nb.youth.withdrawBody(offer.who)}</Text>
-          <View style={styles.leaveJob}>
-            <CategoryArt category={offer.category} width={44} height={44} radius={14} iconSize={20} />
-            <View style={styles.flex}>
-              <Text style={text.label} numberOfLines={1}>
-                {offer.title}
-              </Text>
-              <Text style={text.meta}>{offer.price}</Text>
+    <View style={styles.flex}>
+      <SubHeader title={t.title} onBack={onBack} right={<IconButton icon="info" variant="flat" accessibilityLabel={t.how} onPress={() => setHow(true)} testID="youth-offers-how" />} />
+      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        <Tabs tabs={[{ value: 'sent', label: t.tabs.sent }, { value: 'off', label: t.tabs.off }]} value={tab} onChange={onTab} />
+
+        {tab === 'sent' ? (
+          <>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filters}>
+              {FILTERS.map((f) => (
+                <Chip
+                  key={f}
+                  label={t.filters[f]}
+                  count={sent.loading ? undefined : count(f)}
+                  size="sm"
+                  selected={filter === f}
+                  onPress={() => setFilter(f)}
+                  testID={`youth-filter-${f}`}
+                />
+              ))}
+            </ScrollView>
+            {sent.loading ? (
+              <View style={styles.px} accessibilityLabel={t.loading}>
+                {Array.from({ length: SKELETON_ROWS }, (_, i) => (
+                  <Skeleton key={i} height={150} radius={radius.m} style={styles.mt14} />
+                ))}
+              </View>
+            ) : sent.error ? (
+              <ErrorState onRetry={sent.refetch} retrying={sent.retrying} />
+            ) : sent.offline ? (
+              <ErrorState title={nb.state.offlineTitle} body={nb.state.offline} onRetry={sent.refetch} retrying={sent.retrying} />
+            ) : shown.length ? (
+              shown.map((r) => <SentRowView key={r.id} row={r} onWithdraw={() => setWithdrawing(r)} />)
+            ) : (
+              <EmptyState icon="tag" title={t.emptyTitle} body={t.emptyBody} actionLabel={t.find} onAction={onFind} compact ink />
+            )}
+          </>
+        ) : (
+          <>
+            {query.isLoading ? (
+              <View style={styles.px}>
+                <Skeleton height={64} radius={radius.m} style={styles.mt14} />
+              </View>
+            ) : query.isError ? (
+              <ErrorState onRetry={() => void query.refetch()} retrying={query.isFetching} />
+            ) : offers.length ? (
+              offers.map((l) => <OfferRow key={l.id} listing={l} onToggle={() => toggle(l)} />)
+            ) : (
+              <EmptyState icon="sparkle" title={t.noOffersTitle} body={t.noOffersBody} compact />
+            )}
+            <View style={styles.newWrap}>
+              <Button label={t.offerNew} icon="plus" variant="outline" onPress={() => safePush('/legg-ut/tilbyr')} />
             </View>
-          </View>
-          {sure ? (
-            <Button label={nb.youth.withdrawFinal} variant="danger" size="lg" loading={busy} onPress={() => void finish()} />
-          ) : (
-            <Button label={nb.youth.withdrawYes} variant="dangerGhost" size="lg" onPress={() => setSure(true)} />
-          )}
-          <Button label={nb.youth.withdrawKeep} variant="ink" size="lg" onPress={onClose} />
-        </View>
-      ) : null}
-    </Sheet>
+          </>
+        )}
+
+        <PaymentNote divider style={styles.note} />
+      </ScrollView>
+
+      <ConfirmSheet
+        visible={!!withdrawing}
+        onClose={() => setWithdrawing(null)}
+        title={t.wdTitle}
+        body={t.wdBody}
+        confirmLabel={t.wdConfirm}
+        confirmVariant="danger"
+        cancelLabel={nb.xUng.cancel}
+        loading={respond.isPending}
+        onConfirm={doWithdraw}
+      />
+      <Sheet visible={how} onClose={() => setHow(false)} title={t.how} testID="youth-offers-how-sheet">
+        <Text style={styles.howBody}>{t.howBody}</Text>
+        <Button label={nb.xUng.ok} onPress={() => setHow(false)} style={styles.mt16} />
+      </Sheet>
+    </View>
   );
 }
 
-const STEP_SIDE = `${100 / 6}%` as const;
+/** `.um-r` – the oppdrag (opens it), the status, who and the amount, my message, and what I can do now. */
+function SentRowView({ row, onWithdraw }: { row: SentRow; onWithdraw: () => void }) {
+  return (
+    <View style={styles.row} testID={`youth-sent-${row.id}`}>
+      <View style={styles.top}>
+        <Pressable
+          accessibilityRole="link"
+          accessibilityLabel={t.open(row.title)}
+          onPress={() => safePush(`/oppdrag/${row.listingId}`)}
+          hitSlop={{ top: 12, bottom: 12 }}
+          style={({ pressed }) => [styles.flex, pressed && styles.dim]}
+        >
+          <Text style={text.umTitle} numberOfLines={2}>
+            {row.title}
+          </Text>
+        </Pressable>
+        <Pill label={nb.xo.sent.status[row.status]} tone={PILL[row.status]} />
+      </View>
+      <Text style={[text.umSub, styles.mt3]} numberOfLines={1}>
+        {t.rowSub(row.who, row.amount)}
+      </Text>
+      {row.message ? <Text style={[text.umMsg, styles.msg]}>{row.message}</Text> : null}
+      {row.group === 'acc' ? (
+        <View style={styles.acts}>
+          <Button label={t.seeAgreement} size="sm" block={false} onPress={() => safePush(`/avtale/${row.id}`)} />
+          <Button label={t.chat} size="sm" variant="fill" block={false} onPress={() => safePush(`/chat/${row.conversationId}`)} />
+        </View>
+      ) : row.group === 'pend' ? (
+        <View style={styles.acts}>
+          <Button label={t.chat} size="sm" variant="fill" block={false} onPress={() => safePush(`/chat/${row.conversationId}`)} />
+          <Button label={t.withdraw} size="sm" variant="outline" block={false} onPress={onWithdraw} testID={`youth-withdraw-${row.id}`} />
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+/** `.um-of` – title and «area · price» (or «Pauset – skjult fra søk»), the switch on the right as a sibling. */
+function OfferRow({ listing: l, onToggle }: { listing: Listing; onToggle: () => void }) {
+  const on = l.status !== 'PAUSED';
+  const sub = on ? `${listingPlace(l)} · ${homePrice(l)}` : t.pausedSub;
+  return (
+    <View style={styles.of} testID={`youth-offer-${l.id}`}>
+      <Pressable accessibilityRole="link" accessibilityLabel={t.openOffer(l.title)} onPress={() => safePush(`/oppdrag/${l.id}`)} style={({ pressed }) => [styles.flex, pressed && styles.dim]}>
+        <Text style={styles.ofTitle} numberOfLines={2}>
+          {l.title}
+        </Text>
+        <Text style={[text.umSub, styles.mt3]} numberOfLines={1}>
+          {sub}
+        </Text>
+      </Pressable>
+      <Toggle value={on} onValueChange={onToggle} accessibilityLabel={t.toggleA11y(l.title)} tone="ok" />
+    </View>
+  );
+}
 
 const styles = StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
-  shrink: { flexShrink: 0 },
-  stretch: { alignSelf: 'stretch' },
-  center: { textAlign: 'center' },
-  white: { color: colors.white },
-  inkText: { color: colors.ink },
-  stack: { gap: 12, paddingTop: 10 },
-  head: { gap: 4 },
-  sub: { fontSize: 14 },
-  none: { color: colors.mute, paddingVertical: 12, textAlign: 'center' },
-  emptyCard: { borderRadius: radius.listingCard, backgroundColor: colors.white, overflow: 'hidden', marginTop: 6 },
-  emptyArt: { height: 170, backgroundColor: colors.cyanTint, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
-  blob: { position: 'absolute', borderRadius: 999 },
-  blobL: { width: 200, height: 200, left: -70, bottom: -110, backgroundColor: colors.limeTint },
-  blobR: { width: 180, height: 180, right: -60, top: -80, backgroundColor: colors.white, opacity: 0.6 },
-  emptyRing: { position: 'absolute', width: 124, height: 124, borderRadius: 62, borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.cyan },
-  emptyDisc: { width: 88, height: 88, borderRadius: 44, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' },
-  chip: { position: 'absolute', flexDirection: 'row', alignItems: 'center', gap: 6, height: 32, paddingHorizontal: 12, borderRadius: radius.pill, backgroundColor: colors.white },
-  chipL: { left: 18, bottom: 22, transform: [{ rotate: '-6deg' }], paddingLeft: 5 },
-  chipR: { right: 16, top: 26, transform: [{ rotate: '5deg' }] },
-  chipDark: { backgroundColor: colors.ink },
-  chipTick: { width: 22, height: 22, borderRadius: 11, backgroundColor: colors.ok, alignItems: 'center', justifyContent: 'center' },
-  chipText: { fontFamily: text.label.fontFamily, fontSize: 12.5, color: colors.okText },
-  dot: { position: 'absolute', borderRadius: 99 },
-  dot1: { width: 10, height: 10, left: 40, top: 30, backgroundColor: colors.lime },
-  dot2: { width: 7, height: 7, right: 60, bottom: 30, backgroundColor: colors.cyan },
-  emptyBody: { padding: 18, gap: 8, alignItems: 'center' },
-  stats: { flexDirection: 'row', borderRadius: radius.listingCard, backgroundColor: colors.ink, paddingVertical: 16, overflow: 'hidden' },
-  statsBlob: { position: 'absolute', right: -60, top: -70, width: 180, height: 180, borderRadius: 90, backgroundColor: colors.onInk16b },
-  stat: { flex: 1, alignItems: 'center', gap: 2 },
-  statLine: { borderLeftWidth: 1, borderLeftColor: colors.onInk16b },
-  statIcon: { width: 26, height: 26, borderRadius: 13, backgroundColor: colors.lime, alignItems: 'center', justifyContent: 'center', marginBottom: 4 },
-  statNum: { fontFamily: text.h1.fontFamily, fontSize: 26, lineHeight: 30, color: colors.white },
-  statLabel: { fontFamily: text.label.fontFamily, fontSize: 12, color: colors.onInk78 },
-  filters: { gap: 8, paddingRight: 8 },
-  fchip: { flexDirection: 'row', alignItems: 'center', gap: 7, height: 40, paddingLeft: 14, paddingRight: 6, borderRadius: radius.pill, backgroundColor: colors.white, borderWidth: 1, borderColor: colors.line },
-  fchipOn: { backgroundColor: colors.ink, borderColor: colors.ink },
-  fchipText: { fontFamily: text.label.fontFamily, fontSize: 13.5, color: colors.ink },
-  fcount: { minWidth: 26, height: 26, borderRadius: 13, paddingHorizontal: 7, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center' },
-  fcountOn: { backgroundColor: colors.lime },
-  fcountText: { fontFamily: text.label.fontFamily, fontSize: 12, color: colors.ink2 },
-  card: { padding: 14, paddingLeft: 18, gap: 12, borderRadius: radius.listingCard, backgroundColor: colors.surface, overflow: 'hidden' },
-  cardClosed: { opacity: 0.75 },
-  edge: { position: 'absolute', left: 0, top: 0, bottom: 0, width: 5 },
-  top: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  title: { fontSize: 16, lineHeight: 20 },
-  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
-  price: { fontSize: 22, lineHeight: 26 },
-  when: { flexShrink: 1, flexDirection: 'row', alignItems: 'center', gap: 5, height: 28, paddingHorizontal: 10, borderRadius: radius.pill, backgroundColor: colors.cyanTint },
-  whenText: { flexShrink: 1, fontFamily: text.label.fontFamily, fontSize: 12.5, color: colors.cyanDeep },
-  steps: { flexDirection: 'row', paddingTop: 2 },
-  stepLineBg: { position: 'absolute', top: 10, left: STEP_SIDE, right: STEP_SIDE, height: 3, borderRadius: 2, backgroundColor: colors.progressTrack },
-  stepLineFill: { position: 'absolute', top: 10, left: STEP_SIDE, height: 3, borderRadius: 2, backgroundColor: colors.lime2 },
-  step: { flex: 1, alignItems: 'center', gap: 5 },
-  stepDot: { width: 22, height: 22, borderRadius: 11, backgroundColor: colors.white, borderWidth: 2, borderColor: colors.progressTrack, alignItems: 'center', justifyContent: 'center' },
-  stepDotOn: { backgroundColor: colors.lime, borderColor: colors.lime },
-  stepText: { fontFamily: text.label.fontFamily, fontSize: 11.5, color: colors.mute },
-  stepTextOn: { color: colors.limeDeep },
-  quote: { padding: 11, borderRadius: 16, borderBottomLeftRadius: 6, backgroundColor: colors.bg, gap: 2 },
-  quoteBy: { fontFamily: text.label.fontFamily, fontSize: 12, color: colors.mute },
-  quoteText: { ...text.body, fontSize: 14, lineHeight: 19, color: colors.ink2 },
-  actions: { flexDirection: 'row', gap: 8 },
-  leave: { alignItems: 'stretch', gap: 12, paddingTop: 8, paddingBottom: 4 },
-  leaveIcon: { alignSelf: 'center', width: 68, height: 68, borderRadius: 34, backgroundColor: colors.neutralPill, alignItems: 'center', justifyContent: 'center' },
-  leaveIconSure: { backgroundColor: colors.dangerTint },
-  leaveBody: { color: colors.ink2 },
-  leaveJob: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10, borderRadius: radius.m, backgroundColor: colors.surface2 },
+  content: { paddingBottom: 140 },
+  px: { paddingHorizontal: screenPadding },
+  dim: { opacity: 0.7 },
+  mt3: { marginTop: 3 },
+  mt14: { marginTop: 14 },
+  mt16: { marginTop: 16 },
+  // `.xfl`
+  filters: { gap: 8, paddingHorizontal: screenPadding, paddingTop: 14, paddingBottom: 4 },
+  // `.um-r`
+  row: { paddingVertical: 14, paddingHorizontal: screenPadding, borderBottomWidth: 1, borderBottomColor: colors.line2 },
+  top: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  msg: { marginTop: 8, paddingVertical: 10, paddingHorizontal: 12, borderRadius: radius.s, backgroundColor: colors.line2 },
+  acts: { flexDirection: 'row', gap: 8, marginTop: 10 },
+  // `.um-of`
+  of: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, paddingHorizontal: screenPadding, borderBottomWidth: 1, borderBottomColor: colors.line2 },
+  ofTitle: { fontFamily: fonts.bodySemi, fontSize: 15.5, lineHeight: 19.4, color: colors.ink },
+  newWrap: { paddingTop: 16, paddingHorizontal: screenPadding },
+  note: { marginHorizontal: screenPadding, marginTop: 16 },
+  howBody: { fontFamily: fonts.body, fontSize: 15, lineHeight: 21, color: colors.mute },
 });

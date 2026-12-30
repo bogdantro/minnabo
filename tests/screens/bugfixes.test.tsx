@@ -158,6 +158,8 @@ test('a youth account can choose which kommune to see oppdrag in', async () => {
     .spyOn(apiClient, 'getMyAccount')
     .mockResolvedValue({ vipps: true, youth: true, age: 16, birthYear: 2010, fullName: 'Emil Nygård', phoneMasked: '+47 ••• •• 518' });
   await renderWithProviders(<YouthAppScreen />);
-  await fireEvent.press(await screen.findByLabelText('Velg hvilken kommune du vil se oppdrag i', {}, { timeout: 5000 }));
+  // final 2027: the area switcher on Hjem, then «Bytt kommune» in its sheet
+  await fireEvent.press(await screen.findByLabelText(/Endre område/, {}, { timeout: 5000 }));
+  await fireEvent.press(await screen.findByText('Bytt kommune'));
   expect(await screen.findByText('Vis oppdrag', {}, { timeout: 5000 })).toBeTruthy();
 });

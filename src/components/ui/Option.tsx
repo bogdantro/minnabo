@@ -10,7 +10,10 @@ export type OptionRowProps = {
   sub?: string;
   /** 20 px icon in the 40 px warm tile. */
   icon?: IconName;
-  onPress: () => void;
+  /** Anything in place of the icon tile (e.g. initials on a coloured tile). */
+  leading?: ReactNode;
+  /** Without it the row is plain information (`div.xopt`, e.g. the «Låst til 18» list), not a button. */
+  onPress?: () => void;
   /** Single choice: shows the radio on the right and reads out as a radio. */
   selected?: boolean;
   /** Anything else on the right (e.g. a decorative `Toggle`). */
@@ -27,8 +30,30 @@ export type OptionRowProps = {
  * `.xopt` (final 2027) – a sheet option row: 40 px warm icon tile (radius 12), title 15.5/600, sub 13.5 mute,
  * line2 divider, radio or a control on the right. Tall enough (≥ 48 pt) to need no extra hit area.
  */
-export function OptionRow({ title, sub, icon, onPress, selected, right, danger = false, last = false, accessibilityLabel, testID }: OptionRowProps) {
+export function OptionRow({ title, sub, icon, leading, onPress, selected, right, danger = false, last = false, accessibilityLabel, testID }: OptionRowProps) {
   const radio = selected != null;
+  const content = (
+    <>
+      {leading ?? (icon ? (
+        <View style={[styles.ic, danger && styles.icDanger]}>
+          <Icon name={icon} size={20} color={danger ? colors.danger : colors.ink} />
+        </View>
+      ) : null)}
+      <View style={styles.tx}>
+        <Text style={[text.optTitle, danger && styles.danger]}>{title}</Text>
+        {sub ? <Text style={[text.optSub, styles.sub]}>{sub}</Text> : null}
+      </View>
+      {right}
+      {radio ? <Radio selected={!!selected} /> : null}
+    </>
+  );
+  if (!onPress) {
+    return (
+      <View testID={testID} style={[styles.row, !last && styles.divider]} accessible accessibilityLabel={accessibilityLabel ?? (sub ? `${title}, ${sub}` : title)}>
+        {content}
+      </View>
+    );
+  }
   return (
     <Pressable
       testID={testID}
@@ -38,17 +63,7 @@ export function OptionRow({ title, sub, icon, onPress, selected, right, danger =
       onPress={onPress}
       style={({ pressed }) => [styles.row, !last && styles.divider, pressed && styles.pressed]}
     >
-      {icon ? (
-        <View style={[styles.ic, danger && styles.icDanger]}>
-          <Icon name={icon} size={20} color={danger ? colors.danger : colors.ink} />
-        </View>
-      ) : null}
-      <View style={styles.tx}>
-        <Text style={[text.optTitle, danger && styles.danger]}>{title}</Text>
-        {sub ? <Text style={[text.optSub, styles.sub]}>{sub}</Text> : null}
-      </View>
-      {right}
-      {radio ? <Radio selected={!!selected} /> : null}
+      {content}
     </Pressable>
   );
 }

@@ -245,15 +245,23 @@ if (bank) Object.assign(bank, { helperOffer: 'Gratis kaffe i kundesenteret' });
 extras.partnerCodes = { 'p-main-2': 'NABO15', 'p-main-1': 'KAFFE' };
 // the adult test person follows one youth, so «Ungdom jeg følger» shows in Meny
 if (testPerson.get() !== 'youth') extras.guardian = { ...extras.guardian, youths: [{ id: 'link-1', name: 'Ola N.', age: 16 }] };
+// the youth test person (G14) has a foresatt, so Meg › Foresatt and «Fjern koblingen» can be tried
+if (testPerson.get() === 'youth') extras.guardian = { ...extras.guardian, youth: true, guardians: [{ id: 'link-g1', name: 'Frida Nordmann' }] };
 extras.guardianYouths = [
   {
     id: 'u-ola',
+    linkId: 'link-1',
     name: 'Ola Nordmann',
     age: 16,
-    agreements: [{ title: 'Måke snø i oppkjørselen', with: 'Kari Holm', scheduledAt: hours(26), place: 'Nordre Ål' }],
-    trip: { startedAt: hours(-1), dueAt: hours(1) },
+    agreements: [
+      { title: 'Måke snø i oppkjørselen', with: 'Kari Holm', scheduledAt: hours(26), place: 'Nordre Ål' },
+      { title: 'Koble opp skriver og wifi', with: 'Kari Holm', scheduledAt: hours(74), place: 'Stampesletta' },
+    ],
+    trip: { startedAt: hours(-0.2), dueAt: hours(1) },
   },
 ];
+// a review about the youth that waits for a moderator: Meg › Vurderinger shows «Til kontroll» without the words
+extras.pendingReviews = [{ id: 'rv-wait-1', fromProfileId: 'u-emma', listingId: 'l-klippe-plen', createdAt: hours(-3) }];
 // «Vis på norsk»: a message in English from Emma
 const english = chatRepository.sendMessage('c-emma', 'Hi! I can bring my own lawn mower if that helps. Is Saturday morning okay?');
 english.authorProfileId = 'u-emma';

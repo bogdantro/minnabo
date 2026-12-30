@@ -79,6 +79,8 @@ export function GuardianSheet({ visible, onClose }: { visible: boolean; onClose:
               placeholder="ABC 234"
               autoCapitalize="characters"
               autoCorrect={false}
+              spellCheck={false}
+              autoComplete="off"
               accessibilityLabel={t.enterCode}
               style={styles.codeInput}
             />
