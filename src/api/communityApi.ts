@@ -55,6 +55,10 @@ export interface CommunityApi {
   listOrganisations(municipality: string): Promise<Organisation[]>;
   /** The lag / foreninger I may post arrangementer for (set in Admin). */
   myOrganisations(): Promise<Organisation[]>;
+  /** «Følg» on Lag og foreninger (0175): the ids of the lag I follow. */
+  listFollowedOrganisationIds(): Promise<string[]>;
+  /** Follow (on) or stop following (off); returns the ids I follow after the change. */
+  followOrganisation(organisationId: string, on: boolean): Promise<string[]>;
   supportVoteState(municipality: string): Promise<SupportVoteState>;
   voteSupport(organisationId: string): Promise<void>;
 

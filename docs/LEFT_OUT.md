@@ -486,3 +486,20 @@ Mine oppføringer, Lagrede, Rediger profil and Husstand. What differs from the b
 | 🟡 | Legg ut: km slider and private price estimate for «Ønsker tilbud» | Not on the final 2027 wizard; the distance comes from the profile default. Older oppdrag keep their saved values. |
 | 🟠 | Legg ut: reach number and faces on Se over / Publisert | Needs **migration 0165** (`post_reach`). Until it is applied the line reads «Naboer i nærheten får beskjed» without a number. |
 | 🟠 | «Tilbyr hjelp»: editing with a 10–19 character description | Needs **migration 0166** (`update_offer` 10 characters). Until it is applied, saving such an edit is refused with «minst 20 tegn». |
+
+## Final 2027 – Fellesskap undersider (group G12)
+
+What the final boards dropped or changed, and where it went. Decisions: `design/final-2027/questions/G12.md`.
+
+| Prio | What | Where it is now / why |
+|------|------|-----------------------|
+| 🟠 | «Følg» on Lag og foreninger | Needs **migration 0175** (`organisation_followers` + `follow_organisation`). Until it is applied, tapping «Følg» shows an error toast and nothing is followed. |
+| 🟠 | Ukas bilde: one photo a week | Needs **migration 0176** (one per rolling 7 days instead of two). Until it is applied the server still accepts a second photo; the app already shows «Du har sendt inn denne uka». |
+| 🟠 | Nabolag hero photo, member «Ble med i {år}», Nabolaget «Vert siden {år}» | No data for these; flat ink hero and only «Vert» shown. |
+| 🟠 | Lag og foreninger: «{n} medlemmer» and «Neste utbetaling · {dato}» | No member counts or payout date in the data. |
+| 🟠 | Prosjekter: supporter avatar stack | Supporters are private; only the count is shown. |
+| 🟡 | Oppslagstavla in-board search, «Mer i nabolaget» menu | Not on the final board; search via «Søk i Fellesskap», «Vis på kart» in the scope sheet. |
+| 🟡 | Utlån search and the free-text note on Naboskap | Not on the final boards. |
+| 🟡 | Søk i Fellesskap popular words and «Vis alle» | Not on the final board. |
+| 🟡 | Nabolaget «Presenter deg» max 160 | Database limit is 140; the app counts to 140. |
+

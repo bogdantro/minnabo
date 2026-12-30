@@ -164,7 +164,7 @@ export function EventPanel({
 }
 
 // ------------------------------------------------------------------
-// Avstemning: bars with the share of votes; tap again to take it back
+// Avstemning (`.ot-poll`): bars with the share of votes once I have voted; tap again to take it back
 // ------------------------------------------------------------------
 export function PollPanel({ post, now }: { post: NoticeboardPost; now: number }) {
   const { data } = useNoticePoll(post.id, !!post.pollOptions?.length);
@@ -174,87 +174,99 @@ export function PollPanel({ post, now }: { post: NoticeboardPost; now: number })
   const closed = !!post.doneAt || (!!post.pollClosesAt && Date.parse(post.pollClosesAt) < now);
   const total = data?.total ?? 0;
   const mine = data?.mine ?? null;
-  const t = nb.poll;
+  const voted = mine !== null && mine !== undefined;
+  // the shares show once I have voted (or it is closed), so the poll doesn't push the first voters
+  const showShares = (voted || closed) && total > 0;
+  const b = nb.xFelles2.board;
+  // «fre 1. jan»: a weekday mid-line is lowercase (copy standard)
+  const ends = post.pollClosesAt ? shortDate(post.pollClosesAt).toLocaleLowerCase('nb-NO') : '';
+  const line = closed ? b.pollClosed(total) : voted ? b.pollVoted(total, ends) : b.pollLine(total, ends);
   return (
-    <PostBox style={styles.gap8}>
-      <View style={styles.row6} accessibilityRole="radiogroup" accessibilityLabel={t.title}>
-        <Icon name="chart" size={16} color={colors.mute} />
-        <Text style={text.hint}>{closed ? `${t.votes(total)} · ${nb.felles27.post.pollClosed}` : t.votes(total)}</Text>
+    <View style={styles.pollWrap}>
+      <View style={styles.poll} accessibilityRole="radiogroup" accessibilityLabel={nb.poll.title}>
+        {options.map((label, i) => {
+          const n = data?.counts[i] ?? 0;
+          const pct = total ? Math.round((n / total) * 100) : 0;
+          const on = mine === i;
+          return (
+            <Pressable
+              key={`${i}-${label}`}
+              accessibilityRole="radio"
+              accessibilityState={{ selected: on, disabled: closed }}
+              accessibilityLabel={nb.poll.voteA11y(label, pct, on)}
+              disabled={closed || vote.isPending}
+              onPress={() => {
+                haptics.select();
+                vote.mutate(on ? null : i, { onError: fail });
+              }}
+              style={({ pressed }) => [styles.option, showShares ? styles.optionVoted : shadow.ringPoll, pressed && styles.pressed]}
+              testID={`poll-${post.id}-${i}`}
+            >
+              {showShares ? <View style={[styles.optionFill, on && styles.optionFillMine, { width: `${pct}%` }]} /> : null}
+              <Text style={styles.optionText} numberOfLines={2}>
+                {label}
+              </Text>
+              {showShares ? <Text style={styles.optionText}>{`${pct} %`}</Text> : null}
+            </Pressable>
+          );
+        })}
       </View>
-      {options.map((label, i) => {
-        const n = data?.counts[i] ?? 0;
-        const pct = total ? Math.round((n / total) * 100) : 0;
-        const on = mine === i;
-        return (
-          <Pressable
-            key={`${i}-${label}`}
-            accessibilityRole="radio"
-            accessibilityState={{ selected: on, disabled: closed }}
-            accessibilityLabel={t.voteA11y(label, pct, on)}
-            disabled={closed || vote.isPending}
-            onPress={() => {
-              haptics.select();
-              vote.mutate(on ? null : i, { onError: fail });
-            }}
-            style={({ pressed }) => [styles.option, on ? shadow.focus : shadow.inputLine, pressed && styles.pressed]}
-          >
-            {/* the bar shows only once someone has voted, so an empty poll doesn't look decided */}
-            {total ? <View style={[styles.optionFill, { width: `${pct}%` }]} /> : null}
-            <Text style={[styles.optionText, on && styles.optionTextOn]} numberOfLines={2}>
-              {label}
-            </Text>
-            {total ? <Text style={[styles.optionText, on && styles.optionTextOn]}>{`${pct} %`}</Text> : null}
-          </Pressable>
-        );
-      })}
-    </PostBox>
+      <Text style={styles.pollLine}>{line}</Text>
+    </View>
   );
 }
 
 // ------------------------------------------------------------------
-// «Jeg vil ha den»: a queue on «Gis bort»
+// «Jeg vil ha den»: a queue on «Gis bort» (`.ot-q` + the button)
 // ------------------------------------------------------------------
+function QueueLine({ children }: { children: ReactNode }) {
+  return (
+    <View style={styles.q}>
+      <Icon name="users" size={16} color={colors.ink2} />
+      <Text style={styles.qText}>{children}</Text>
+    </View>
+  );
+}
+
 export function QueuePanel({ post, mine, authorFirst, onReply }: { post: NoticeboardPost; mine: boolean; authorFirst: string; onReply: () => void }) {
   const q = useNoticeQueue(post.id, !mine);
   const list = useNoticeReservations(post.id, mine);
   const reserve = useReserveNotice(post.id);
   const settle = useSettleReservation(post.id);
   const t = nb.queue;
+  const b = nb.xFelles2.board;
 
   if (mine) {
     const waiting = (list.data ?? []).filter((r) => r.status === 'QUEUED' || r.status === 'OFFERED');
     const front = waiting.find((r) => r.status === 'OFFERED');
     if (post.doneAt) return null;
-    if (!front) {
-      return (
-        <PostBox row>
-          <Text style={[text.hint, styles.flex]}>{t.waiting(waiting.length)}</Text>
-        </PostBox>
-      );
-    }
     return (
-      <PostBox>
-        <Text style={text.hint}>{t.waiting(waiting.length)}</Text>
-        <FrontRow
-          profileId={front.profileId}
-          busy={settle.isPending}
-          onTaken={() =>
-            settle.mutate(true, {
-              onSuccess: () => {
-                haptics.success();
-                toast.success(t.takenToast, { icon: 'check', bottom: BOTTOM });
-              },
-              onError: fail,
-            })
-          }
-          onNoShow={() =>
-            settle.mutate(false, {
-              onSuccess: () => toast.info(t.nextToast, { icon: 'users', bottom: BOTTOM }),
-              onError: fail,
-            })
-          }
-        />
-      </PostBox>
+      <>
+        <QueueLine>{t.waiting(waiting.length)}</QueueLine>
+        {front ? (
+          <View style={styles.acts}>
+            <FrontRow
+              profileId={front.profileId}
+              busy={settle.isPending}
+              onTaken={() =>
+                settle.mutate(true, {
+                  onSuccess: () => {
+                    haptics.success();
+                    toast.success(t.takenToast, { icon: 'check', bottom: BOTTOM });
+                  },
+                  onError: fail,
+                })
+              }
+              onNoShow={() =>
+                settle.mutate(false, {
+                  onSuccess: () => toast.info(t.nextToast, { icon: 'users', bottom: BOTTOM }),
+                  onError: fail,
+                })
+              }
+            />
+          </View>
+        ) : null}
+      </>
     );
   }
 
@@ -265,35 +277,28 @@ export function QueuePanel({ post, mine, authorFirst, onReply }: { post: Noticeb
     reserve.mutate(!inQueue, {
       onSuccess: (place) => {
         haptics.success();
-        if (inQueue) toast.info(t.leftToast, { icon: 'x', bottom: BOTTOM });
-        else toast.success(t.joinedToast(place), { icon: 'gift', bottom: BOTTOM });
+        if (inQueue) toast.info(b.queueLeft, { icon: 'x', bottom: BOTTOM });
+        else toast.success(b.queueJoined(place), { icon: 'gift', bottom: BOTTOM });
       },
       onError: fail,
     });
-  const line = myStatus === 'OFFERED' ? t.first : myStatus === 'QUEUED' ? t.place(q.data?.position ?? 0) : t.waiting(q.data?.waiting ?? 0);
+  const line = myStatus === 'OFFERED' ? b.queueFirst(authorFirst) : myStatus === 'QUEUED' ? b.queueMine(q.data?.position ?? 0, authorFirst) : b.queueLine(q.data?.waiting ?? 0);
   return (
-    <PostBox row={myStatus !== 'OFFERED'}>
-      {myStatus === 'OFFERED' ? (
-        <View>
-          <Text style={text.label}>{line}</Text>
-          <Text style={text.hint}>{t.firstSub(authorFirst)}</Text>
-        </View>
-      ) : (
-        <Text style={[text.hint, styles.flex]}>{line}</Text>
-      )}
-      <View style={myStatus === 'OFFERED' ? styles.two : styles.btnRow}>
-        {myStatus === 'OFFERED' ? <Button label={t.write} icon="msg" variant="ink" size="sm" block={false} onPress={onReply} style={styles.grow} /> : null}
+    <>
+      <QueueLine>{line}</QueueLine>
+      <View style={styles.acts}>
+        {myStatus === 'OFFERED' ? <Button label={t.write} icon="msg" variant="ink" size="sm" block={false} onPress={onReply} /> : null}
         <Button
-          label={inQueue ? t.leave : t.join}
-          variant={inQueue ? 'white' : 'ink'}
+          label={inQueue ? b.queueLeave : b.queueJoin}
+          variant={inQueue ? 'outline' : 'ink'}
           size="sm"
           block={false}
           loading={reserve.isPending}
           onPress={toggle}
-          style={myStatus === 'OFFERED' ? styles.grow : undefined}
+          testID={`queue-${post.id}`}
         />
       </View>
-    </PostBox>
+    </>
   );
 }
 
@@ -369,10 +374,19 @@ const styles = StyleSheet.create({
   choiceOn: { backgroundColor: colors.ink },
   choiceText: { ...text.buttonSm, color: colors.ink },
   rowLink: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 48, paddingHorizontal: 2, paddingVertical: 4 },
-  option: { height: 46, borderRadius: radius.s, backgroundColor: colors.white, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, overflow: 'hidden' },
-  optionFill: { position: 'absolute', left: 0, top: 0, bottom: 0, backgroundColor: colors.fill2 },
-  optionText: { flexShrink: 1, flexGrow: 1, fontFamily: fonts.bodyMedium, fontSize: 14.5, color: colors.ink },
-  optionTextOn: { fontFamily: fonts.bodySemi },
+  // `.ot-po`: 46 high, a 1.5 pt ring; once voted line2 with a lime-tint bar (mine: lime)
+  pollWrap: { marginTop: 12 },
+  poll: { gap: 8 },
+  option: { minHeight: 46, borderRadius: radius.s, backgroundColor: colors.white, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, paddingHorizontal: 14, overflow: 'hidden' },
+  optionVoted: { backgroundColor: colors.line2 },
+  optionFill: { position: 'absolute', left: 0, top: 0, bottom: 0, backgroundColor: colors.limeTint },
+  optionFillMine: { backgroundColor: colors.lime },
+  optionText: { flexShrink: 1, fontFamily: fonts.bodySemi, fontSize: 14.5, color: colors.ink },
+  pollLine: { marginTop: 8, fontFamily: fonts.body, fontSize: 13.5, lineHeight: 18.9, color: colors.mute },
+  // `.ot-q`
+  q: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 12, paddingVertical: 10, paddingHorizontal: 12, borderRadius: 14, backgroundColor: colors.line2 },
+  qText: { flex: 1, fontFamily: fonts.bodyMedium, fontSize: 13.5, lineHeight: 17.55, color: colors.ink2 },
+  acts: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 },
   btnRow: { flexDirection: 'row', gap: 8 },
   grow: { flexGrow: 1, flexBasis: 0 },
   reactRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, paddingHorizontal: 16, paddingBottom: 12 },

@@ -15,6 +15,7 @@ export const fellesKeys = {
   organisations: (kommune: string) => ['organisations', kommune] as const,
   support: (kommune: string) => ['support-votes', kommune] as const,
   followedPartners: ['followed-partners'] as const,
+  followedOrgs: ['followed-organisations'] as const,
   partnerQuestions: (partnerId: string) => ['partner-questions', partnerId] as const,
   availableToday: (kommune: string) => ['available-today', kommune] as const,
   buddies: ['buddy-signups'] as const,
@@ -82,6 +83,13 @@ export function usePinNotice() {
 // --- lag og foreninger, support ---
 export function useOrganisations(kommune: string) {
   return useQuery({ queryKey: fellesKeys.organisations(kommune), queryFn: () => apiClient.listOrganisations(kommune), enabled: !!kommune });
+}
+/** «Følg» / «Følger» on Lag og foreninger (0175). */
+export function useFollowedOrganisations() {
+  return useQuery({ queryKey: fellesKeys.followedOrgs, queryFn: () => apiClient.listFollowedOrganisationIds() });
+}
+export function useFollowOrganisation() {
+  return useRefreshing(({ id, on }: { id: string; on: boolean }) => apiClient.followOrganisation(id, on), [fellesKeys.followedOrgs]);
 }
 export function useMyOrganisations(enabled = true) {
   return useQuery({ queryKey: ['my-organisations'], queryFn: () => apiClient.myOrganisations(), enabled });

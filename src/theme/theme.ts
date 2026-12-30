@@ -333,6 +333,8 @@ export const colors = {
   kmName: 'rgba(255,255,255,0.85)',     // .km-ar .n – the place name's backing
   vsUsers: '#8A6D3B',                   // .ic-users – a reply on an oppslag (Varsler badge)
   photoGlass: 'rgba(255,255,255,0.92)', // .xheart on photos
+  ubHeart: 'rgba(255,255,255,0.95)',  // Ukas bilde: the heart button on a photo (.ub-ht)
+  ubShade: 'rgba(10,23,64,0.38)',     // Ukas bilde: flat shade over the leading photo so the white title reads (the design's gradient, made flat)
   offlineBar: '#0A1740', // .ts-off offline banner (ink)
   emptyIcon: '#FBF7F0',  // .xempty .ei circle (warm)
   photoIcon: '#B9A98E',  // .xjob .ph – the category icon on a warm tile when there is no photo
@@ -983,6 +985,7 @@ export const shadow = {
   knob: sh('0 1px 3px rgba(0,0,0,.18)'),
   thumb: sh('0 3px 10px rgba(10,23,64,.25)'),
   focus: sh('inset 0 0 0 1.5px #0A1740'),
+  ringPoll: sh('inset 0 0 0 1.5px #DCDDE3'), // Oppslagstavla poll option before voting (`.ot-po`), «Presenter deg» card (`.ni-me`)
   error: sh('inset 0 0 0 1.5px #C8302A'),
   selected: sh('0 0 0 3px rgba(10,23,64,.08)'),
   offerAccepted: sh('0 0 0 4px rgba(43,143,78,.12), 0 2px 6px rgba(10,23,64,.05), 0 16px 36px -14px rgba(10,23,64,.22)'),
@@ -1032,6 +1035,7 @@ export const shadow = {
   ringInput: sh('inset 0 0 0 1px #C3C6CF'),  // .xin
   ringCard: sh('inset 0 0 0 1px #E3E3E7'),   // .xcard
   ringWarm: sh('inset 0 0 0 1px #F4EDE1'),   // .xcard.warm, .xchk
+  ringSand: sh('inset 0 0 0 1.5px #F4EDE1'), // Ukas bilde «Velg bilde» box (.ub-up)
   ringInk: sh('inset 0 0 0 1px #0A1740'),    // .xbtn.ghost
   ringInk2: sh('inset 0 0 0 2px #0A1740'),   // .xin:focus, .lu-opt.on
   hairlineTop: sh('0 -1px 0 #EBEAE6'),       // action bar top line
@@ -1071,7 +1075,7 @@ export const motion = {
 // ---------------------------------------------------------------- icons
 // All icons are the Lucide set (lucide-react-native), stroke 2, 20px default.
 export const icons = {
-  clip: 'ClipboardList', users: 'Users', plus: 'Plus', minus: 'Minus', msg: 'MessageSquare',
+  clip: 'ClipboardList', users: 'Users', plus: 'Plus', minus: 'Minus', msg: 'MessageSquare', comment: 'MessageCircle', // .i-comment
   menu: 'Menu', bell: 'Bell', belloff: 'BellOff', search: 'Search', pin: 'MapPin', clock: 'Clock', heart: 'Heart',
   star: 'Star', back: 'ArrowLeft', right: 'ChevronRight', left: 'ChevronLeft', down: 'ChevronDown',
   up: 'ChevronUp', arrow: 'ArrowRight', arrowur: 'ArrowUpRight', x: 'X', check: 'Check',

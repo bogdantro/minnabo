@@ -14,6 +14,7 @@ import lu27 from './nb27LeggUt';
 import felles27 from './nb27Felles';
 import ui from './nbXUi';
 import xFelles from './nbXFelles';
+import xFelles2 from './nbXFelles2';
 import xStart from './nbXStart';
 import xo from './nbXOppdrag';
 import main from './nbXMain';
@@ -1149,7 +1150,7 @@ const nb = {
   // Nabolag (design/screens/Nabolag.dc.html)
   neighbourhood: {
     title: 'Nabolag',
-    membersAria: (n: number) => `${n} medlemmer`,
+    membersAria: (n: number) => (n === 1 ? '1 medlem' : `${n} medlemmer`),
     join: 'Bli med',
     member: 'Medlem',
     leave: 'Forlat',
@@ -3464,7 +3465,7 @@ const nb = {
     emptyTitle: 'Ingen låner ut noe her ennå',
     empty: (kommune: string) => `Bli den første i ${kommune || 'kommunen'} – legg ut noe du kan låne bort.`,
     emptySearchTitle: 'Fant ingenting',
-    emptySearch: 'Prøv et annet ord, eller velg «Alle».',
+    emptySearch: 'Prøv en annen kategori, eller velg «Alle».',
     lentNow: 'Utlånt nå',
     free: 'Ledig',
     // a thing's page
@@ -3523,7 +3524,7 @@ const nb = {
     fromYou: 'Du har spurt',
     emptyAsksTitle: 'Ingen forespørsler ennå',
     emptyAsks: 'Når noen vil låne noe av deg, eller du spør om å låne, ser du det her.',
-    status: { PENDING: 'Venter på svar', ACCEPTED: 'Godtatt', DECLINED: 'Avslått', CANCELLED: 'Trukket' } as Record<string, string>,
+    status: { PENDING: 'Venter', ACCEPTED: 'Godtatt', DECLINED: 'Avslått', CANCELLED: 'Trukket' } as Record<string, string>,
     accept: 'Godta',
     decline: 'Avslå',
     cancel: 'Trekk',
@@ -3554,11 +3555,11 @@ const nb = {
     audienceLabel: 'Hvem kan låne den?',
     // on the board (0107): a «Lån ut» oppslag is the same thing as on Utlån
     wantCount: (n: number) => (n === 1 ? '1 vil låne den' : `${n} vil låne den`),
-    name: 'Hva er det?',
+    name: 'Hva låner du ut?',
     namePh: 'F.eks. Stige 3 meter',
-    category: 'Hva slags ting?',
-    desc: 'Kort om den',
-    descPh: 'F.eks. Hentes i Sentrum. Ta den med tilbake vasket.',
+    category: 'Kategori',
+    desc: 'Hvor og når kan den hentes?',
+    descPh: 'F.eks. Hentes i garasjen etter kl. 17.',
     photo: 'Bilde',
     addPhoto: 'Legg til et bilde',
     addPhotoSub: 'Ting med bilde blir lånt oftere.',
@@ -3568,7 +3569,7 @@ const nb = {
     publish: 'Legg ut',
     saved: 'Lagret',
     published: 'Lagt ut – naboene kan spørre nå',
-    nameErr: 'Skriv hva tingen er (minst 3 tegn).',
+    nameErr: 'Skriv hva det er.',
     youthRow: 'Lån av naboene, eller lån ut noe selv',
     profileTitle: 'Ting jeg låner ut',
     profileTitleOther: (first: string) => `${first} låner ut`,
@@ -3684,6 +3685,7 @@ const nb = {
   ui,
   // Final 2027 Fellesskap tab and Arrangement (group G4)
   xFelles,
+  xFelles2,
   // Final 2027 Kom i gang (Start, Logg inn, Oppsett, Suspendert)
   xStart,
   xo,

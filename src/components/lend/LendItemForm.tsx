@@ -46,7 +46,8 @@ export function LendItemForm({
   const [photo, setPhoto] = useState<{ path: string; url: string } | null>(item?.imagePath ? { path: item.imagePath, url: item.imageUrl ?? '' } : null);
   const [busy, setBusy] = useState(false);
   const [tried, setTried] = useState(false);
-  const bad = title.trim().length < 3;
+  // «Skriv hva det er.» under two letters (Ny-Utlan «Lån ut noe»)
+  const bad = title.trim().length < 2;
 
   const addPhoto = async () => {
     if (busy || !userId) return;

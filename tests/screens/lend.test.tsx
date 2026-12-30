@@ -92,7 +92,7 @@ describe('the screen', () => {
     await fireEvent.changeText(await screen.findByLabelText('Svar'), 'Hentes i garasjen etter kl. 17');
     await fireEvent.press(screen.getByText('Godta og send'));
     await waitFor(() => expect(extras.lendRequests[0]).toMatchObject({ status: 'ACCEPTED', reply: 'Hentes i garasjen etter kl. 17' }));
-    expect(await screen.findByText('Hentes i garasjen etter kl. 17')).toBeTruthy();
+    expect(await screen.findByText(/Hentes i garasjen etter kl\. 17/)).toBeTruthy();
   });
 
   test('busy days show only the dates, and a cancelled loan frees them', async () => {
@@ -113,7 +113,7 @@ describe('the screen', () => {
     extras.lendItems = [item()];
     await renderWithProviders(<LendScreen />);
     expect(await screen.findByText('Mine ting')).toBeTruthy();
-    expect(screen.getAllByLabelText('Legg til noe du kan låne ut').length).toBeGreaterThan(0);
+    expect(screen.getAllByLabelText('Lån ut noe').length).toBeGreaterThan(0);
     expect(screen.queryByText(/ikke låne ut/)).toBeNull();
     spy.mockRestore();
   });
@@ -124,4 +124,44 @@ test('item names in the two-column grid keep their size with large text, so a lo
   await renderWithProviders(<LendScreen />);
   const title = (await screen.findAllByText(item().title))[0];
   expect(title.props.maxFontSizeMultiplier).toBe(1.1);
+});
+
+// ------------------------------------------------------------
+// Final 2027 (Ny-Utlan)
+// ------------------------------------------------------------
+describe('final 2027', () => {
+  test('a thing I have asked for says «Du har spurt»; an empty kind says «Fant ingenting»', async () => {
+    const me = profileRepository.currentUserId;
+    extras.lendItems = [item()];
+    extras.lendRequests = [
+      { id: 'lr-9', itemId: 'li-1', itemTitle: 'Stige 3 meter', ownerId: 'u-emma', borrowerId: me, fromDate: '2026-12-01', toDate: '2026-12-01', status: 'PENDING', createdAt: new Date().toISOString() },
+    ];
+    await renderWithProviders(<LendScreen />);
+    expect(await screen.findByText('Du har spurt')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('lend-cat-KJOKKEN'));
+    expect(await screen.findByText('Fant ingenting')).toBeTruthy();
+    expect(screen.getByText('Prøv en annen kategori, eller velg «Alle».')).toBeTruthy();
+  });
+
+  test('«Si nei» asks «Si nei til …?» with «Kort grunn (valgfritt)», «Avbryt» and «Si nei»', async () => {
+    const me = profileRepository.currentUserId;
+    extras.lendItems = [item({ ownerId: me, id: 'li-mine', title: 'Vaffeljern', category: 'KJOKKEN' })];
+    extras.lendRequests = [
+      { id: 'lr-1', itemId: 'li-mine', itemTitle: 'Vaffeljern', ownerId: me, borrowerId: 'u-jonas', fromDate: '2026-12-01', toDate: '2026-12-02', status: 'PENDING', createdAt: new Date().toISOString() },
+    ];
+    await renderWithProviders(<LendScreen startTab="asks" />);
+    await fireEvent.press(await screen.findByTestId('lend-req-no-lr-1'));
+    expect(await screen.findByText(/^Si nei til /)).toBeTruthy();
+    await fireEvent.changeText(screen.getByLabelText('Kort grunn (valgfritt)'), 'Den er på hytta');
+    expect(screen.getByText('Avbryt')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('lend-decline-send'));
+    await waitFor(() => expect(extras.lendRequests[0]).toMatchObject({ status: 'DECLINED', reply: 'Den er på hytta' }));
+  });
+
+  test('a hidden thing of mine says «Skjult – ingen kan spørre nå»', async () => {
+    const me = profileRepository.currentUserId;
+    extras.lendItems = [item({ ownerId: me, id: 'li-mine', title: 'Vaffeljern', active: false })];
+    await renderWithProviders(<LendScreen startTab="mine" />);
+    expect(await screen.findByText('Skjult – ingen kan spørre nå')).toBeTruthy();
+  });
 });

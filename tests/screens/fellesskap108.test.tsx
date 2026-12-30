@@ -8,7 +8,6 @@ import { moreRows } from '@/components/community/FellesTop';
 import { safePush } from '@/lib/nav';
 import { apiClient } from '@/api/client';
 import { OrganisationsScreen } from '@/screens/felles/OrganisationsScreen';
-import nb from '@/i18n/nb';
 import { renderWithProviders } from '../testUtils';
 
 jest.mock('@/lib/nav', () => ({ safePush: jest.fn() }));
@@ -65,23 +64,28 @@ describe('the Fellesskap tab', () => {
     expect(screen.queryByText('Ditt år i Fellesskap')).toBeNull();
   });
 
-  test('Oppslagstavla keeps «Mer i nabolaget» behind ⋯: Utlån, Ukas bilde, lag and the rest', async () => {
+  test('Oppslagstavla (final 2027): the search opens Søk i Fellesskap, the map sits in «Vis oppslag fra»', async () => {
+    // Utlån, Ukas bilde, lag and the rest are on Fellesskap's shortcut rail (the old ⋯ «Mer i nabolaget» is gone)
     await renderWithProviders(<NoticeboardScreen />);
-    await fireEvent.press(await screen.findByTestId('tavle-more'));
-    expect(await screen.findByText('Ting naboene låner ut')).toBeTruthy();
-    expect(screen.getByText('Ukas bilde')).toBeTruthy();
-    expect(screen.getByText('Lag og foreninger')).toBeTruthy();
-    await fireEvent.press(screen.getByText('Ting naboene låner ut'));
-    expect(safePush).toHaveBeenCalledWith('/utlan');
+    await fireEvent.press(await screen.findByLabelText('Søk i Fellesskap'));
+    expect(safePush).toHaveBeenCalledWith('/fellesskap-sok');
+    await fireEvent.press(screen.getByTestId('tavle-scope'));
+    await fireEvent.press(await screen.findByText('Vis på kart'));
+    expect(safePush).toHaveBeenCalledWith('/kart?mode=notice');
   });
 
   test('a vote for a lag counts once, and moving it moves the one vote (on Lag og foreninger since 2027)', async () => {
     await renderWithProviders(<OrganisationsScreen />);
-    await fireEvent.press(within(await screen.findByTestId('org-org-lil-il')).getByText(nb.felles.support.vote));
-    await waitFor(() => expect(within(screen.getByTestId('org-org-lil-il')).getByText('13 stemmer')).toBeTruthy());
-    await fireEvent.press(within(screen.getByTestId('org-org-lil-korps')).getByText(nb.felles.support.vote));
-    await waitFor(() => expect(within(screen.getByTestId('org-org-lil-korps')).getByText('10 stemmer')).toBeTruthy());
-    expect(within(screen.getByTestId('org-org-lil-il')).getByText('12 stemmer')).toBeTruthy();
+    await fireEvent.press(await screen.findByLabelText('Lillehammer IL, Idrett'));
+    await fireEvent.press(await screen.findByTestId('org-sheet-vote'));
+    await waitFor(() => expect(within(screen.getByTestId('org-org-lil-il')).getByText('Din stemme')).toBeTruthy());
+    expect(within(screen.getByTestId('org-sheet-vote')).getByText('Du har stemt')).toBeTruthy();
+    expect((await apiClient.supportVoteState('Lillehammer')).counts['org-lil-il']).toBe(13);
+    await fireEvent.press(screen.getByLabelText('Nordre Ål skolekorps, Korps'));
+    await fireEvent.press(await screen.findByTestId('org-sheet-vote'));
+    await waitFor(() => expect(within(screen.getByTestId('org-org-lil-korps')).getByText('Din stemme')).toBeTruthy());
+    const counts = (await apiClient.supportVoteState('Lillehammer')).counts;
+    expect([counts['org-lil-il'], counts['org-lil-korps']]).toEqual([12, 10]);
   });
 
   test('the menu rows: a youth gets no sesongsjekk', () => {

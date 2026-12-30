@@ -46,8 +46,8 @@ function tintFor(id: string) {
   return partnerTints[Math.abs(h) % partnerTints.length];
 }
 
-/** `.fe-lg`: the logo, or the monogram on the partner's tint. */
-export function PartnerMono({ partner, size, radius: r, font, style }: { partner: Partner; size: number; radius: number; font: number; style?: StyleProp<ViewStyle> }) {
+/** `.fe-lg`: the logo, or the monogram on the partner's tint (also a lag on Lag og foreninger). */
+export function PartnerMono({ partner, size, radius: r, font, style }: { partner: { id: string; name: string; logoUrl?: string | null }; size: number; radius: number; font: number; style?: StyleProp<ViewStyle> }) {
   const tint = tintFor(partner.id);
   return (
     <View

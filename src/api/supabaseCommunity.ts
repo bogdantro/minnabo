@@ -189,6 +189,16 @@ export class SupabaseCommunity implements CommunityApi {
     await rpc('vote_support', { p_org: organisationId });
   }
 
+  async listFollowedOrganisationIds(): Promise<string[]> {
+    const { data, error } = await supabase.from('organisation_followers').select('organisation_id');
+    if (error) return [];
+    return ((data ?? []) as { organisation_id: string }[]).map((r) => r.organisation_id);
+  }
+
+  async followOrganisation(organisationId: string, on: boolean): Promise<string[]> {
+    return (await rpc<string[] | null>('follow_organisation', { p_organisation: organisationId, p_on: on })) ?? [];
+  }
+
   async listFollowedPartnerIds(): Promise<string[]> {
     const { data, error } = await supabase.from('partner_follows').select('partner_id');
     if (error) return [];
