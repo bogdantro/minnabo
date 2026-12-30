@@ -2,7 +2,7 @@
  * Copy for the Fellesskap tab and the event page (final 2027 design, group G4: Ny-Fellesskap and its variants,
  * Ny-Arrangement). Included in nb.ts as `nb.xFelles`. Text is exactly as on the boards.
  */
-const plural = (n: number, one: string, many: string) => (n === 1 ? `1 ${one}` : `${n} ${many}`);
+import { plural } from './plural';
 
 const xFelles = {
   // ---------------------------------------------------------------- the top
@@ -44,7 +44,7 @@ const xFelles = {
     season: 'Sesong',
     buddies: 'Naboskap',
   },
-  scNew: (label: string, n: number) => `${label}, ${n} nye`,
+  scNew: (label: string, n: number) => `${label}, ${plural(n, 'ny', 'nye')}`,
 
   // ---------------------------------------------------------------- Lokale partnere
   partnersTitle: 'Lokale partnere',
@@ -252,7 +252,7 @@ const xFelles = {
     yours: 'Dette er arrangementet ditt',
     you: (name: string) => `${name} (deg)`,
     attGoing: 'Kommer',
-    attGoingN: (n: number) => `Kommer · ${n} personer`,
+    attGoingN: (n: number) => `Kommer · ${plural(n, 'person', 'personer')}`,
     attMaybe: 'Kanskje',
     attHost: 'Arrangør · kommer',
     save: 'Lagre',
@@ -263,9 +263,9 @@ const xFelles = {
     toBoard: 'Til Fellesskap',
     today: 'I dag',
     tomorrow: 'I morgen',
-    inDays: (n: number) => `Om ${n} dager`,
+    inDays: (n: number) => `Om ${plural(n, 'dag', 'dager')}`,
     inWeek: (weekday: string) => `${weekday} om en uke`,
-    inWeeks: (n: number) => `Om ${n} uker`,
+    inWeeks: (n: number) => `Om ${plural(n, 'uke', 'uker')}`,
     passed: 'Har vært',
   },
 };

@@ -3,7 +3,7 @@
  * Ny-TjenesteDetaljer), the Gi tilbud sheet and the new adult screen «Tilbud du har sendt» (Ny-MineTilbud).
  * Included in nb.ts as `nb.xo`.
  */
-const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
+import { pluralWord as plural } from './plural';
 
 const xo = {
   // ---- shared by both detail pages ----

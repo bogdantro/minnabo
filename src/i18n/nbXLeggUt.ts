@@ -5,7 +5,7 @@
  */
 import type { CategoryId } from '@/theme/theme';
 
-const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
+import { pluralWord as plural } from './plural';
 
 const xLeggUt = {
   // ---- Ny-LeggUtValg ----

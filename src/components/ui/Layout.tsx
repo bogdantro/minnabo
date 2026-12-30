@@ -24,6 +24,7 @@ import { colors, fonts, safeTopExtra, screenPadding, sizes, text } from '@/theme
 import { Avatar } from './Avatar';
 import { IconButton } from './IconButton';
 import { KommuneBanner } from '../KommuneBanner';
+import { plural } from '@/i18n/plural';
 import nb from '@/i18n/nb';
 
 const logo = require('../../../assets/logo-icon.png');
@@ -242,7 +243,7 @@ export type MainHeaderProps = {
 /** `.topbar` – logo + "MinNabo" left; bell (dot) and avatar right. */
 export function MainHeader({ initials, avatarUri, unread, unreadCount, dotTestID, onBell, onAvatar, onLogo }: MainHeaderProps) {
   const insets = useSafeAreaInsets();
-  const bellLabel = unreadCount ? `Varsler, ${unreadCount} uleste` : 'Varsler';
+  const bellLabel = unreadCount ? `Varsler, ${plural(unreadCount, 'ulest', 'uleste')}` : 'Varsler';
   return (
     <View style={[styles.topbar, { paddingTop: insets.top + safeTopExtra }]}>
       <Pressable

@@ -3,7 +3,7 @@
  * Ny-Sammenlign, Ny-Avtale, Ny-Jobbdag (+ Hjelper). Text exactly as in design/final-2027/source/*.html.
  * Included in nb.ts as `nb.xa`. Older strings these screens still share live in nb27Tilbud.ts (`nb.tb27`).
  */
-const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
+import { pluralWord as plural } from './plural';
 
 const xa = {
   // shared bits

@@ -1,4 +1,6 @@
 /** Copy for the Oppdrag tab features of migration 0110 (docs/IDEAS.md part 4). Included in nb.ts as `nb.op`. */
+import { plural } from './plural';
+
 const op = {
   greeting: {
     morning: 'God morgen',
@@ -31,7 +33,7 @@ const op = {
     nabolag: 'I nabolaget ditt',
     fast: 'Svarer raskt',
     senior: 'Hjelp for eldre',
-    duration: (min: number) => (min <= 60 ? 'Under 1 time' : min <= 240 ? `Ca. ${Math.round(min / 60)} timer` : 'Halv dag eller mer'),
+    duration: (min: number) => (min <= 60 ? 'Under 1 time' : min <= 240 ? `Ca. ${plural(Math.round(min / 60), 'time', 'timer')}` : 'Halv dag eller mer'),
     equipment: (e: string) => (/^utstyr\b/i.test(e) ? e : `Utstyr: ${e}`),
     price: (low: string, high: string) => `Typisk ${low}–${high}`,
   },

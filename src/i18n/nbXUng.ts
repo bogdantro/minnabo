@@ -3,6 +3,8 @@
  * Ny-UngMineTilbud, Ny-UngProfil, Ny-Foresatt). Included in nb.ts as `nb.xUng`. Text is exactly as on the boards.
  */
 
+import { plural } from './plural';
+
 const xUng = {
   badge: 'Ungdomskonto',
   close: 'Lukk',
@@ -70,7 +72,7 @@ const xUng = {
   home: {
     hello: (greeting: string, first: string) => (first ? `${greeting}, ${first}` : greeting),
     areaA11y: (area: string) => `Viser oppdrag i ${area}. Endre område`,
-    bell: (n: number) => (n ? `Varsler, ${n} nye` : 'Varsler'),
+    bell: (n: number) => (n ? `Varsler, ${plural(n, 'ny', 'nye')}` : 'Varsler'),
     search: 'Søk etter oppdrag',
     nextCap: (day: string, time: string) => `Neste avtale · ${day} ${time}`,
     nextNoTime: 'Neste avtale',

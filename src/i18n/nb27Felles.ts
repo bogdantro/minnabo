@@ -2,6 +2,8 @@
  * Copy for the 2027 Fellesskap group (first half): Fellesskap, Partnere, Oppslagstavle, Utlån,
  * Søk i Fellesskap and Nabolaget (design/2027/screens/*.dc.html). Copy is exactly as in the design files.
  */
+import { plural } from './plural';
+
 const nb27Felles = {
   // one post in a feed (Fellesskap «Nytt i nabolaget» and Oppslagstavla)
   post: {
@@ -14,7 +16,7 @@ const nb27Felles = {
     edited: 'redigert',
     like: 'Liker',
     comment: 'Kommenter',
-    commentAria: (n: number) => (n ? `${n} kommentarer` : 'Kommenter'),
+    commentAria: (n: number) => (n ? plural(n, 'kommentar', 'kommentarer') : 'Kommenter'),
     reply: 'Svar',
     replyAria: (n: number, title: string) => `${n} svar. Svar på ${title}`,
     shareAria: (title: string) => `Del ${title}`,
@@ -62,7 +64,7 @@ const nb27Felles = {
       season: 'Sesong',
       buddies: 'Naboskap',
     },
-    scNew: (label: string, n: number) => `${label}, ${n} nye`,
+    scNew: (label: string, n: number) => `${label}, ${plural(n, 'ny', 'nye')}`,
     composer: 'Del noe med naboene',
     levels: { yellow: 'Gult farevarsel', orange: 'Oransje farevarsel', red: 'Rødt farevarsel' },
     today: 'i dag',
@@ -117,8 +119,8 @@ const nb27Felles = {
     supCount: (n: number) => (n === 1 ? '1 bedrift' : `${n} bedrifter`),
     see: 'Se bedriften',
     thanksN: (n: number) => `${n} takk`,
-    thankA11y: (name: string, n: number) => `Takk ${name}, ${n} naboer har takket`,
-    thankedA11y: (name: string, n: number) => `Du har takket. ${name}, ${n} naboer har takket`,
+    thankA11y: (name: string, n: number) => `Takk ${name}, ${plural(n, 'nabo', 'naboer')} har takket`,
+    thankedA11y: (name: string, n: number) => `Du har takket. ${name}, ${plural(n, 'nabo', 'naboer')} har takket`,
     thanksNone: 'Bli den første som takker',
     emptyTitle: 'Ingen partnere her ennå',
     showAll: 'Vis alle',
@@ -168,7 +170,7 @@ const nb27Felles = {
     upTo: (max: number) => `Du kan være med i opptil ${max}`,
     suggest: (place: string) => `Bor du på ${place}?`,
     allIn: (kommune: string) => `Alle i ${kommune}`,
-    noHits: (q: string) => `Fant ikke «${q}».`,
+    noHits: (q: string) => `Ingen treff på «${q}»`,
     // the page of one nabolag
     where: (kommune: string) => `${kommune} kommune`,
     memberMenuA11y: 'Medlem. Valg for medlemskap',
@@ -184,7 +186,7 @@ const nb27Felles = {
     topTitle: (month: string) => `Mest hjelpsomme i ${month}`,
     optIn: 'Vil du være på lista? Slå det på i Personvern',
     you: (name: string) => `${name} (deg)`,
-    rest: (n: number) => `+ ${n} naboer til`,
+    rest: (n: number) => `+ ${plural(n, 'nabo', 'naboer')} til`,
     leave: 'Forlat nabolaget',
   },
   lend: {

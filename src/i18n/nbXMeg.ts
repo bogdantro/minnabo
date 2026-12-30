@@ -2,7 +2,7 @@
  * Copy for the final-2027 «Meg» sub-screens (design/final-2027/source: Ny-MineOppforinger, Ny-Lagrede,
  * Ny-RedigerProfil, Ny-Husstand). Included in nb.ts as `nb.xMeg`. Text is copied exactly from the design files.
  */
-const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+import { plural } from './plural';
 
 const xMeg = {
   // --- Ny-MineOppforinger ---
@@ -267,8 +267,8 @@ const xMeg = {
     haveCode: 'Jeg har en kode',
     footNote: 'Én voksen til kan være med. Dere ser hverandres oppdrag og avtaler, ikke meldinger.',
     // the code card
-    codeLabel: (hours: number) => `Invitasjonskode · gjelder i ${hours} timer`,
-    codeLabelDays: (days: number) => `Invitasjonskode · gjelder i ${days} dager`,
+    codeLabel: (hours: number) => `Invitasjonskode · gjelder i ${plural(hours, 'time', 'timer')}`,
+    codeLabelDays: (days: number) => `Invitasjonskode · gjelder i ${plural(days, 'dag', 'dager')}`,
     codeA11y: (code: string) => `Koden er ${code.split('').join(' ')}`,
     codeHelp: 'Den du bor med skriver den inn i sin app.',
     copy: 'Kopier',

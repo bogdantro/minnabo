@@ -3,6 +3,7 @@
  * Keep every string the user can see in this file.
  */
 
+import { plural } from './plural';
 import felles from './nbFelles';
 import innboks from './nbInnboks';
 import op from './nbOppdrag';
@@ -413,7 +414,7 @@ const nb = {
     seeOffer: 'Se tilbudet',
     shareListing: 'Del oppdraget',
     broadcast: 'Send til aktuelle hjelpere',
-    broadcastDone: (n: number) => `Varslet ${n} hjelpere i nærheten som matcher oppdraget.`,
+    broadcastDone: (n: number) => `Varslet ${plural(n, 'hjelper', 'hjelpere')} i nærheten som matcher oppdraget.`,
     toMyListings: 'Gå til mine oppdrag',
     publishedReminder: 'Husk å avtale pris, tidspunkt og betalingsmåte i chatten. MinNabo håndterer ikke betaling.',
     viewListing: 'Se oppføringen',
@@ -525,7 +526,7 @@ const nb = {
     home: 'Om hjemmet',
     equipment: 'Utstyr',
     postedBy: 'Lagt ut av',
-    ratings: (n: number) => `(${n} vurderinger)`,
+    ratings: (n: number) => `(${plural(n, 'vurdering', 'vurderinger')})`,
     memberSince: (y: string) => `Medlem siden ${y}`,
     profile: 'Profil',
     vipps: 'Bekreftet med Vipps',
@@ -629,7 +630,7 @@ const nb = {
     previewTitle: 'Se over tilbudet',
     seenAs: (first: string) => `Slik ser ${first} tilbudet`,
     isNew: 'Ny',
-    jobs: (n: number) => `${n} jobber`,
+    jobs: (n: number) => plural(n, 'jobb', 'jobber'),
     vipps: 'Vipps-bekreftet',
     price: 'Pristilbud',
     caveatsShort: 'Forbehold:',
@@ -824,7 +825,7 @@ const nb = {
     areaSearch: 'Søk etter område',
     areaSearchPh: 'Søk etter område, f.eks. Nordre Ål',
     wholeKommune: (k: string) => `Hele ${k}`,
-    areaNone: (q: string, k: string) => `Fant ikke «${q}» i ${k}. Velg «Hele ${k}» om området ditt mangler.`,
+    areaNone: (q: string, k: string) => `Ingen treff på «${q}». Velg «Hele ${k}» om området ditt mangler.`,
     areaMore: (n: number) => `${n} områder – søk for å finne ditt.`,
     optional: 'Valgfritt',
     portSheetTitle: 'Legg til',
@@ -863,7 +864,7 @@ const nb = {
 
   jobWorkspace: {
     // Jobbdag.dc.html
-    timerA11y: (h: number, m: number) => `Arbeidstid ${h} timer ${m} minutter`,
+    timerA11y: (h: number, m: number) => `Arbeidstid ${plural(h, 'time', 'timer')} ${plural(m, 'minutt', 'minutter')}`,
     buys: (name: string) => `${name} kjøper`,
     brings: (name: string) => `${name} tar med`,
     paysOut: (name: string) => `${name} legger ut`,
@@ -1356,13 +1357,13 @@ const nb = {
     nabolagCardTitle: 'Bli med i nabolaget ditt',
     nabolagMine: (places: string[]) => places.join(', '),
     nabolagCount: (n: number, max: number) => `${n} av ${max} nabolag · trykk for å endre`,
-    members: (n: number) => `${n} medlemmer`,
+    members: (n: number) => plural(n, 'medlem', 'medlemmer'),
     joinHint: 'Bli med og få varsel om oppslag fra naboene',
     changeNabolag: 'Endre nabolag',
     addNabolag: 'Legg til eller endre nabolag',
     oppslag: 'Oppslagstavle',
     oppslagTitle: (k: string) => (k ? `Nye oppslag i ${k}` : 'Nye oppslag'),
-    newCount: (n: number) => `${n} nye`,
+    newCount: (n: number) => plural(n, 'ny', 'nye'),
     noNew: 'Se oppslagene',
     oppslagOpen: 'Åpne oppslagstavla',
     oppslagEmpty: 'Gi bort, lån ut eller si fra om noe som skjer. Bli den første til å skrive.',
@@ -1562,7 +1563,7 @@ const nb = {
     hello: (hello: string, first: string) => (first ? `${hello}, ${first}` : hello),
     areaA11y: (place: string, reach: string) => `${place}, ${reach}. Endre område`,
     map: 'Kart',
-    bell: (n: number) => (n ? `Varsler, ${n} nye` : 'Varsler'),
+    bell: (n: number) => (n ? `Varsler, ${plural(n, 'ny', 'nye')}` : 'Varsler'),
     searchNeed: 'Søk etter oppdrag',
     searchOffer: 'Søk etter en nabo som kan hjelpe',
     kindLabel: 'Hva vil du se',
@@ -1635,7 +1636,7 @@ const nb = {
     seeAll: 'Se alle oppdrag',
     forMe: 'Oppdrag for meg',
     forMeSub: 'Småjobber som passer det du kan',
-    newCount: (n: number) => `${n} nye`,
+    newCount: (n: number) => plural(n, 'ny', 'nye'),
     reach: [
       // a kommune in a group (Lillehammer, Øyer og Gausdal) sees the whole group here
       { short: 'Min kommune', name: 'Bare min kommune', desc: (k: string) => (k.includes(' og ') ? `Kun ${k}` : `Kun ${k} kommune`) },
@@ -1659,7 +1660,7 @@ const nb = {
     groupNote: (names: string) => `${names} regnes som ett område – du ser oppdrag fra alle.`,
     coverLabel: 'Du ser oppdrag fra:',
     withKommuner: (names: string) => `med ${names}`,
-    alongCount: (n: number) => `+${n} kommuner`,
+    alongCount: (n: number) => `+${plural(n, 'kommune', 'kommuner')}`,
     coverAll: 'alle kommunene i Innlandet.',
     coverMore: (names: string, n: number) => `${names} og ${n} til.`,
     apply: 'Vis oppdrag',
@@ -1682,7 +1683,7 @@ const nb = {
     tiles: {
       listings: 'Mine oppføringer',
       listingsSub: (offers: number, active: number) =>
-        offers ? `${offers} ${offers === 1 ? 'nytt tilbud' : 'nye tilbud'}` : `${active} aktive`,
+        offers ? `${offers} ${offers === 1 ? 'nytt tilbud' : 'nye tilbud'}` : plural(active, 'aktiv', 'aktive'),
       agreements: 'Mine avtaler',
       agreementsSub: (next?: string) => next ?? 'Ingen kommende',
       saved: 'Lagrede',
@@ -2093,7 +2094,7 @@ const nb = {
     municipalityLabel: 'Kommune',
     placeLabel: 'Sted',
     finish: 'Fullfør',
-    socialProof: (n: number, place: string) => `${n} naboer i ${place} er allerede med`,
+    socialProof: (n: number, place: string) => `${plural(n, 'nabo', 'naboer')} i ${place} er allerede med`,
   },
 
 
@@ -2295,7 +2296,7 @@ const nb = {
     edit: 'Rediger oppdraget',
   },
   helpers: {
-    title: (taken: number, needed: number) => `${taken} av ${needed} hjelpere avtalt`,
+    title: (taken: number, needed: number) => `${taken} av ${plural(needed, 'hjelper', 'hjelpere')} avtalt`,
     body: 'Oppdraget ligger ute til du har alle hjelperne.',
     pill: (left: number) => (left === 1 ? 'Trenger 1 hjelper til' : `Trenger ${left} hjelpere`),
     close: 'Jeg trenger ikke flere',
@@ -2714,7 +2715,7 @@ const nb = {
     calSub: 'Dugnader, loppemarkeder, quiz og fester fra Oppslagstavla.',
     calCount: (n: number) => (n === 1 ? '1 arrangement de neste ukene' : `${n} arrangementer de neste ukene`),
     calSeeAll: 'Se alle',
-    inDays: (n: number) => `Om ${n} dager`,
+    inDays: (n: number) => `Om ${plural(n, 'dag', 'dager')}`,
     join: 'Bli med',
     joinA11y: (title: string) => `Bli med på ${title}`,
     beFirst: 'Bli den første',
@@ -2935,7 +2936,7 @@ const nb = {
     title: 'Søk i samtalen',
     placeholder: 'Søk etter ord …',
     hint: 'Skriv minst to bokstaver.',
-    count: (n: number) => (n === 0 ? 'Ingen meldinger passer' : n === 1 ? '1 melding' : `${n} meldinger`),
+    count: (n: number, q: string) => (n === 0 ? `Ingen treff på «${q}»` : plural(n, 'melding', 'meldinger')),
     a11y: (name: string, date: string, body: string) => `${name}, ${date}: ${body}`,
   },
   translate: {
