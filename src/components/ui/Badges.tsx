@@ -37,7 +37,7 @@ export type VerifiedBadgeProps = {
 };
 
 /** `.vchk` + label – ink badge with a lime tick, then the text in ink (design 2027). */
-export function VerifiedBadge({ label = 'Verifisert', size = 16, onPress }: VerifiedBadgeProps) {
+export function VerifiedBadge({ label = nb.badge.verified, size = 16, onPress }: VerifiedBadgeProps) {
   const content = (
     <>
       <VerifiedIcon size={size} />

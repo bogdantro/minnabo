@@ -13,6 +13,7 @@ import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { categoryArtId } from '@/domain/categories';
 import { haptics } from '@/lib/haptics';
 import { toast } from '@/lib/toast';
+import { midLine } from '@/lib/midLine';
 import { CHIP_HIT_SLOP, colors, radius, screenPadding, shadow, sizes, text } from '@/theme/theme';
 import { Image } from '@/components/ui/Image';
 import {
@@ -499,7 +500,7 @@ export function GiTilbudSheet({ listing, visible, onClose, onSent, onOpenChat, e
             {when || duration ? (
               <View style={[styles.row12, styles.mt12]}>
                 <Icon name="cal" size={18} color={colors.ink} />
-                <Text style={[text.bodySemi, styles.flex]}>{[when, duration].filter(Boolean).join(' · ')}</Text>
+                <Text style={[text.bodySemi, styles.flex]}>{[when, when ? midLine(duration) : duration].filter(Boolean).join(' · ')}</Text>
               </View>
             ) : null}
             <View style={styles.quote}>

@@ -126,13 +126,13 @@ test('a typo still finds the oppdrag, and says so (0110)', async () => {
   );
 });
 
-test('holding a row opens the «…» choices; hiding it can be undone with «Vis igjen»', async () => {
+test('holding a row opens the «…» choices; hiding it can be undone with «vis igjen»', async () => {
   await renderWithProviders(<SeeAllScreen />);
   await waitFor(() => expect(screen.getByText('Klippe plen')).toBeTruthy());
   await fireEvent(screen.getByLabelText(/^Klippe plen, /), 'longPress');
   await fireEvent.press(await screen.findByText('Ikke vis meg dette'));
   await waitFor(() => expect(screen.queryByText('Klippe plen')).toBeNull());
-  await fireEvent.press(screen.getByText('1 skjult · Vis igjen'));
+  await fireEvent.press(screen.getByText('1 skjult · vis igjen'));
   expect(await screen.findByText('Klippe plen')).toBeTruthy();
 });
 

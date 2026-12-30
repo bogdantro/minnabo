@@ -23,7 +23,7 @@ export type ListingCardProps = {
   owner?: { id: string; initials: string; avatarUrl?: string };
   /** «3 t siden», right of the pills */
   posted?: string;
-  /** Small green "Verifisert" mark after the owner (search results). */
+  /** Small green «Bekreftet med Vipps» mark after the owner (search results). */
   verified?: boolean;
   /** Approximate area only, e.g. "Nordre Ål · 1,2 km". Never an address. */
   place?: string;

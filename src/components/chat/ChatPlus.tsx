@@ -281,7 +281,7 @@ export function AboutChatSheet({
   const files = alive.filter((m) => m.attachmentKind === 'FILE');
   const first = messages[0];
   return (
-    <Sheet visible={visible} onClose={onClose} title={t.about} subtitle={first ? t.aboutStarted(shortDate(first.createdAt)) : undefined} scroll heightRatio={0.85}>
+    <Sheet visible={visible} onClose={onClose} title={t.about} subtitle={first ? t.aboutStarted(shortDate(first.createdAt).toLocaleLowerCase('nb-NO')) : undefined} scroll heightRatio={0.85}>
       <View style={styles.gap14}>
         <ListGroup>
           {c.listing.id ? <ListRow icon="clip" title={t.aboutListing} subtitle={c.listing.title} onPress={() => safePush(`/oppdrag/${c.listing.id}`)} /> : null}

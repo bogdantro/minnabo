@@ -24,6 +24,7 @@ import {
 import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { agreedDate } from '@/lib/deviceCalendar';
 import { dayWord } from '@/lib/dayWord';
+import { midLine } from '@/lib/midLine';
 import { formatTime } from '@/lib/datetime';
 import { haptics } from '@/lib/haptics';
 import { safePush } from '@/lib/nav';
@@ -92,7 +93,7 @@ export function CompletionScreen({ proposalId }: { proposalId: string }) {
   const first = (other?.displayName ?? '').split(' ')[0];
   const jobTitle = listing?.title ?? conv?.listing.title ?? '';
   const at = agreedDate(agreement ?? proposal);
-  const when = at ? dayWord(at) : (agreement?.scheduledText ?? proposal.scheduledText);
+  const when = at ? dayWord(at) : midLine(agreement?.scheduledText ?? proposal.scheduledText);
   const sub = [jobTitle, first ? (helper ? t.atOther(first) : t.withOther(first)) : '', when].filter(Boolean).join(' · ');
   const price = agreement?.price ?? proposal.price;
   const priceKr = price.amountMinor > 0 ? String(Math.round(price.amountMinor / 100)) : '';

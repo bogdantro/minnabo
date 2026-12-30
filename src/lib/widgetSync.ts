@@ -9,6 +9,7 @@ import { requireOptionalNativeModule } from 'expo';
 import type { Listing } from '@/domain/types';
 import nb from '@/i18n/nb';
 import { listingPrice } from '@/components/OppdragCard';
+import { midLine } from '@/lib/midLine';
 import type { NewOppdragWidgetProps } from '@/widgets/types';
 
 /** «Nye» means posted within this many days. */
@@ -26,7 +27,7 @@ export function widgetProps(listings: Listing[], kommune: string | undefined, me
     empty: nb.widget.empty,
     items: open.slice(0, MAX_ITEMS).map((l) => ({
       title: l.title,
-      line: [l.location.place || l.location.municipality, listingPrice(l).value].filter(Boolean).join(' · '),
+      line: [l.location.place || l.location.municipality, midLine(listingPrice(l).value)].filter(Boolean).join(' · '),
     })),
   };
 }

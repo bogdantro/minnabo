@@ -243,7 +243,7 @@ const nbXMain = {
     /** the account's creation year (change log §3: «Medlem siden» = account creation) */
     since: (year: string) => `Siden ${year}`,
     newMember: 'Ny på MinNabo',
-    verifiedA11y: 'Verifisert med Vipps',
+    verifiedA11y: 'Bekreftet med Vipps',
     finishStart: 'Legg til bilde og fortell litt om deg',
     finishPhoto: 'Legg til et profilbilde, så sier flere ja',
     // «Tilgjengelig for småjobber»

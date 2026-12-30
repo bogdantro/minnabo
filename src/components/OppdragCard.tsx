@@ -7,6 +7,7 @@ import { isUrgent } from '@/domain/urgent';
 import { isOffer, offerAvailability } from '@/domain/offer';
 import { useAlwaysShowsUp } from './ReliableBadge';
 import { postedAgo } from '@/lib/datetime';
+import { midLine } from '@/lib/midLine';
 import { safePush } from '@/lib/nav';
 import { toast } from '@/lib/toast';
 import nb from '@/i18n/nb';
@@ -33,7 +34,7 @@ export function listingPlace(l: Listing): string {
 
 export function listingSchedule(l: Listing): string | undefined {
   if (isOffer(l)) return offerAvailability(l);
-  const parts = [l.task?.scheduledText, l.task?.durationText].filter(Boolean);
+  const parts = [l.task?.scheduledText, midLine(l.task?.durationText)].filter(Boolean);
   return parts.length ? parts.join(' · ') : undefined;
 }
 
@@ -47,7 +48,7 @@ export type OppdragCardProps = {
   listing: Listing;
   onPress?: () => void;
   statusBadge?: ListingCardProps['statusBadge'];
-  /** Show "Verifisert" when the owner has a verification (Søk). */
+  /** Show «Bekreftet med Vipps» when the owner has a verification (Søk). */
   showVerified?: boolean;
   /** Show the "Ny" pill (Se alle: posted in the last day). */
   isNew?: boolean;

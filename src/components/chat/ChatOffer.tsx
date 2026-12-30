@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { Proposal } from '@/domain/types';
 import { formatPrice } from '@/domain/price';
 import nb from '@/i18n/nb';
+import { midLine } from '@/lib/midLine';
 import { colors, fonts, radius, sizes } from '@/theme/theme';
 import { Button, Checkbox, PaymentNote, Pill, Sheet, type PillTone } from '@/components/ui';
 
@@ -50,7 +51,7 @@ export function ChatOfferCard({
         : state === 'declined'
           ? { label: O.declined, tone: 'sand' }
           : { label: pendingLabel ?? (canRespond ? O.waitingYou : O.waitingThem), tone: 'lime' };
-  const meta = [p.scheduledText, p.durationText].filter(Boolean).join(' · ');
+  const meta = [p.scheduledText, midLine(p.durationText)].filter(Boolean).join(' · ');
   return (
     <View style={[styles.card, mineSent ? styles.mine : styles.theirs]} testID="chat-offer">
       <View style={styles.head}>
@@ -97,7 +98,7 @@ export function AcceptOfferSheet({
     setShownFor(proposal?.id ?? null);
     setChecked(false);
   }
-  const summary = proposal ? [formatPrice(proposal.price), proposal.scheduledText].filter(Boolean).join(' · ') : '';
+  const summary = proposal ? [formatPrice(proposal.price), midLine(proposal.scheduledText)].filter(Boolean).join(' · ') : '';
   return (
     <Sheet visible={!!proposal} onClose={() => !busy && onClose()} title={A.title}>
       <Text style={styles.body}>{A.body(summary)}</Text>

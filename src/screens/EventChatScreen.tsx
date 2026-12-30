@@ -140,7 +140,7 @@ export function EventChatScreen({ noticeId }: { noticeId: string }) {
         }
       />
       {post ? (
-        <Pressable accessibilityRole="link" accessibilityLabel={t.evA11y(post.title, post.eventAt ? `${shortDate(post.eventAt)} ${time}` : '')} onPress={seeEvent} style={styles.pin}>
+        <Pressable accessibilityRole="link" accessibilityLabel={t.evA11y(post.title, post.eventAt ? `${shortDate(post.eventAt).toLocaleLowerCase('nb-NO')} ${time}` : '')} onPress={seeEvent} style={styles.pin}>
           <View style={styles.date}>
             {day ? (
               <>
