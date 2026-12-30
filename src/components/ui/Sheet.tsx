@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { BackHandler, Platform, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import {
   BottomSheetFooter,
   type BottomSheetFooterProps,
@@ -39,7 +39,7 @@ export type SheetProps = {
   kind?: 'info' | 'menu';
   /** Hide the close button (e.g. a flow that must be finished). Same as `kind="menu"` for the ✕. */
   hideClose?: boolean;
-  /** Tap on scrim / swipe down closes (default true). */
+  /** Tap on scrim / swipe down / the Android back button / Escape closes (default true). */
   dismissible?: boolean;
   /** Fixed height as a fraction of the screen (e.g. 0.89 for Meny). Default: size to content. */
   heightRatio?: number;
@@ -52,6 +52,27 @@ export type SheetProps = {
   children: ReactNode;
   testID?: string;
 };
+
+// Sheets that are open, newest last. The Android back button and Escape (web) act on the top one only, so a
+// confirm sheet opened from a menu closes first, and the screen under them never goes back while a sheet shows.
+const openSheets: { close: () => void; dismissible: boolean }[] = [];
+
+function closeTopSheet(): boolean {
+  const top = openSheets[openSheets.length - 1];
+  if (!top) return false;
+  // a sheet that must be answered keeps the press, so the screen under it doesn't leave either
+  if (top.dismissible) top.close();
+  return true;
+}
+
+let escapeListening = false;
+function listenForEscape() {
+  if (escapeListening || Platform.OS !== 'web' || typeof document === 'undefined') return;
+  escapeListening = true;
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && closeTopSheet()) e.preventDefault();
+  });
+}
 
 /**
  * `.xsheet` (final 2027) – bottom sheet flush with the screen edges, radius 26 on the top corners, padding 10 20 34,
@@ -122,6 +143,20 @@ export function Sheet({
     sheetState.opened();
     return () => sheetState.closed();
   }, [visible]);
+  // back / Escape close the top sheet the same way a swipe does (slide down, then onClose)
+  useEffect(() => {
+    if (!visible) return;
+    const entry = { close: () => ref.current?.dismiss(), dismissible };
+    openSheets.push(entry);
+    listenForEscape();
+    // React Native asks the newest handler first: only the top sheet answers, the rest pass the press on
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => (openSheets[openSheets.length - 1] === entry ? closeTopSheet() : false));
+    return () => {
+      sub.remove();
+      const i = openSheets.indexOf(entry);
+      if (i >= 0) openSheets.splice(i, 1);
+    };
+  }, [visible, dismissible]);
   // the fresh modal opens if the sheet is wanted
   useEffect(() => {
     if (epoch && wanted.current) {
