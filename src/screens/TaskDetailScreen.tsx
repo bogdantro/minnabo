@@ -68,6 +68,7 @@ import { colors, radius, screenPadding, text } from '@/theme/theme';
 import { listingPrice } from '@/components/OppdragCard';
 import { hourlyEstimateKr } from '@/domain/newHelper';
 import { Button, ConfirmSheet, Icon, NoteBox, PaymentNote, Sheet, type IconName } from '@/components/ui';
+import { HEADING_2 } from '@/lib/a11yLevel';
 
 const x = nb.xo;
 const t = x.task;
@@ -395,7 +396,7 @@ export function TaskDetailScreen({ listing, onBack, showTips = false }: { listin
         {similar.length ? (
           <View style={styles.simWrap}>
             <View style={styles.simHead}>
-              <Text style={[text.sectionTitle, styles.flex]}>{t.similar}</Text>
+              <Text style={[text.sectionTitle, styles.flex]} {...HEADING_2}>{t.similar}</Text>
               <PlainLink label={t.seeAll} onPress={findSimilar} small />
             </View>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.rail}>

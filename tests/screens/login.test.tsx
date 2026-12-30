@@ -6,7 +6,7 @@
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import { LoginScreen } from '@/screens/Onboarding/LoginScreen';
-import { renderWithProviders } from '../testUtils';
+import { renderWithProviders, levelOneHeaders } from '../testUtils';
 
 type Res = 'cancel' | 'returned' | { code: string; state: string };
 const mockVipps = {
@@ -69,7 +69,7 @@ test('Vipps opens by itself: «Logger inn», «Godkjenn i Vipps», the three ste
   expect(screen.getByText('Vipps brukes kun til innlogging – aldri til betaling.')).toBeTruthy();
   expect(screen.queryByText(/e-post|BankID|passord/i)).toBeNull();
   // exactly one header: the top bar title
-  expect(screen.getAllByRole('header')).toHaveLength(1);
+  expect(levelOneHeaders()).toHaveLength(1);
 });
 
 test('«Åpne Vipps igjen» closes the old Vipps window and opens Vipps again', async () => {

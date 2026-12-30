@@ -15,6 +15,7 @@ import { EventPanel, isEvent } from '@/components/noticeboard/NoticePanels';
 import { colors, fonts, radius, screenPadding, shadow, text } from '@/theme/theme';
 import { Avatar, Button, Icon, Sheet } from '@/components/ui';
 import { Image } from '@/components/ui/Image';
+import { HEADING_2 } from '@/lib/a11yLevel';
 
 /** How far ahead the calendar looks. */
 const AHEAD_DAYS = 45;
@@ -224,7 +225,7 @@ function EventSheet({ post, now, onClose }: { post: NoticeboardPost | null; now:
             <Icon name={EVENT_ICON[ev]} size={13} color={colors.limeDeep} />
             <Text style={styles.kindText}>{t.types[ev]}</Text>
           </View>
-          <Text style={text.h2} accessibilityRole="header">
+          <Text style={text.h2} {...HEADING_2}>
             {post.title}
           </Text>
 

@@ -10,6 +10,7 @@ import { router } from 'expo-router';
 import Constants from 'expo-constants';
 import Svg, { Circle } from 'react-native-svg';
 import nb from '@/i18n/nb';
+import { HEADING_2 } from '@/lib/a11yLevel';
 import { signOut } from '@/auth/session';
 import { toast } from '@/lib/toast';
 import { haptics } from '@/lib/haptics';
@@ -197,9 +198,13 @@ function MegRow({
   );
 }
 
-/** `.mg-h` – a group title (a plain heading in looks; the screen's one header is «Meg»). */
+/** `.mg-h` – a group title, a level-2 heading (the screen's one level-1 header is «Meg»). */
 function GroupTitle({ children }: { children: string }) {
-  return <Text style={styles.gh}>{children}</Text>;
+  return (
+    <Text style={styles.gh} {...HEADING_2}>
+      {children}
+    </Text>
+  );
 }
 
 export function MegScreen() {
@@ -486,7 +491,7 @@ export function MegScreen() {
             <Icon name="umbrella" size={24} color={colors.limeD} />
           </View>
           <View style={styles.rowTx}>
-            <Text style={styles.fehTitle} accessibilityRole="header">
+            <Text style={styles.fehTitle} {...HEADING_2}>
               {t.vacation}
             </Text>
             <Text style={styles.fehSub}>{x.vacationLead}</Text>

@@ -4,7 +4,7 @@ import { extras } from '@mocks/mockClient';
 import { apiClient } from '@/api/client';
 import { formatTime } from '@/lib/datetime';
 import nb from '@/i18n/nb';
-import { renderWithProviders } from '../testUtils';
+import { renderWithProviders, levelOneHeaders } from '../testUtils';
 
 const NOW = Date.parse('2026-12-26T10:30:00Z');
 const at = (iso: string) => formatTime(iso);
@@ -37,7 +37,7 @@ test('Ungdom jeg følger: one header, the card with the trip box and the avtale 
   emil();
   await renderWithProviders(<GuardianScreen />);
   expect(await screen.findByText('Emil Bakken')).toBeTruthy();
-  expect(screen.getAllByRole('header')).toHaveLength(1);
+  expect(levelOneHeaders()).toHaveLength(1);
   expect(screen.getByText('16 år · Ungdomskonto')).toBeTruthy();
   expect(within(screen.getByTestId('guardian-trip-u-emil')).getByText(/^På «Trygg tur» til kl\./)).toBeTruthy();
   expect(within(screen.getByTestId('guardian-trip-u-emil')).getByText(/^Sjekket inn kl\./)).toBeTruthy();

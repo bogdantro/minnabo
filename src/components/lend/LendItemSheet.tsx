@@ -13,6 +13,7 @@ import { toast } from '@/lib/toast';
 import { colors, fonts, radius, text } from '@/theme/theme';
 import { Avatar, Button, CategoryArt, Chip, DrawnCheck, ErrorText, Field, Icon, Input, Note, Sheet, Stars } from '@/components/ui';
 import { DateField } from '@/components/ui/DateField';
+import { HEADING_2 } from '@/lib/a11yLevel';
 
 type Step = 'view' | 'ask' | 'sent';
 type Pick = QuickPick | 'custom';
@@ -107,7 +108,7 @@ function ViewStep({ item, mine, youth, onOpenItem, onClose }: { item: LendItem; 
       </View>
 
       <View style={styles.gap6}>
-        <Text style={text.h2} accessibilityRole="header">
+        <Text style={text.h2} {...HEADING_2}>
           {item.title}
         </Text>
         {item.note ? <Text style={[text.body, styles.ink2]}>{item.note}</Text> : null}

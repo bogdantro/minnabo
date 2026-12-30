@@ -63,6 +63,7 @@ import {
   usePullRefresh,
   type IconName,
 } from '@/components/ui';
+import { HEADING_2 } from '@/lib/a11yLevel';
 
 const t = nb.xFelles;
 /** «Oppslag, 4 nye»: oppslag from the last week count as new. */
@@ -453,7 +454,7 @@ export function FellesskapScreen() {
             <View style={styles.alertPill}>
               <Text style={styles.alertPillText}>{level}</Text>
             </View>
-            <Text style={styles.alertH} accessibilityRole="header">
+            <Text style={styles.alertH} {...HEADING_2}>
               {alert.title}
             </Text>
             {alert.description ? <Text style={styles.alertD}>{alert.description}</Text> : null}

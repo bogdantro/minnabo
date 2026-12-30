@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { render } from '@testing-library/react-native';
+import { render, screen } from '@testing-library/react-native';
 
 const metrics = {
   frame: { x: 0, y: 0, width: 390, height: 844 },
@@ -18,3 +18,9 @@ export function renderWithProviders(ui: ReactElement) {
     </SafeAreaProvider>,
   );
 }
+
+/**
+ * The screen's level-1 headers. Section headings are level 2 (`aria-level` 2, change log › Section headings) and are
+ * left out, so «exactly one header per screen» stays checkable.
+ */
+export const levelOneHeaders = () => screen.getAllByRole('header').filter((h) => !h.props['aria-level']);

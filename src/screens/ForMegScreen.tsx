@@ -53,6 +53,7 @@ import {
   StateView,
   SubHeader,
 } from '@/components/ui';
+import { HEADING_2 } from '@/lib/a11yLevel';
 
 const t = nb.xUtforsk.forMeg;
 const tips = nb.tips;
@@ -570,7 +571,7 @@ function FrontCard({
             ) : null}
           </View>
           <View style={styles.bd}>
-            <Text style={styles.title}>{l.title}</Text>
+            <Text style={styles.title} {...HEADING_2}>{l.title}</Text>
             <Text style={styles.meta}>{metaLine(l)}</Text>
             <View style={styles.row}>
               <View style={styles.host}>

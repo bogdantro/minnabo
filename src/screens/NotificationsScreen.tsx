@@ -34,6 +34,7 @@ import {
   usePullRefresh,
   type IconName,
 } from '@/components/ui';
+import { HEADING_2 } from '@/lib/a11yLevel';
 
 const t = nb.xUtforsk.varsler;
 const logo = require('../../assets/logo-icon.png');
@@ -203,14 +204,14 @@ export function NotificationsScreen() {
 
       {ready && fresh.length > 0 ? (
         <FadeUp>
-          <Text style={[text.eyebrow, styles.gh, styles.ghFirst]}>{t.fresh}</Text>
+          <Text style={[text.eyebrow, styles.gh, styles.ghFirst]} {...HEADING_2}>{t.fresh}</Text>
           {fresh.map(row)}
         </FadeUp>
       ) : null}
 
       {ready && older.length > 0 ? (
         <FadeUp>
-          <Text style={[text.eyebrow, styles.gh, !fresh.length && styles.ghFirst]}>{t.older}</Text>
+          <Text style={[text.eyebrow, styles.gh, !fresh.length && styles.ghFirst]} {...HEADING_2}>{t.older}</Text>
           {olderRows.map(row)}
           {hiddenOlder > 0 ? (
             <View style={styles.olderWrap}>

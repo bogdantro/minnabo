@@ -16,6 +16,7 @@ import { Avatar, Button, ErrorText, Field, Icon, IconButton, Input, ListGroup, L
 import type { MessageTone } from '@/components/inbox/MessageRow';
 import { DateField } from '@/components/ui/DateField';
 import { Image } from '@/components/ui/Image';
+import { HEADING_2 } from '@/lib/a11yLevel';
 
 const t = nb.meld27.meldinger;
 const x = nb.main.meld;
@@ -36,7 +37,7 @@ function SheetHead({ title, onBack, children }: { title?: string; onBack?: () =>
     <View style={styles.head}>
       {onBack ? <IconButton icon="back" variant="ghost" accessibilityLabel={t.menu.back} onPress={onBack} style={styles.backBtn} /> : null}
       {title ? (
-        <Text style={[text.sheetTitle, styles.flex]} accessibilityRole="header">
+        <Text style={[text.sheetTitle, styles.flex]} {...HEADING_2}>
           {title}
         </Text>
       ) : null}
@@ -327,7 +328,7 @@ export function QuickReplySheet({
   return (
     <Sheet visible={!!target} onClose={onClose} testID="quick-reply">
       <View style={styles.quickHead}>
-        <Text style={text.sheetTitle} accessibilityRole="header">
+        <Text style={text.sheetTitle} {...HEADING_2}>
           {target?.title}
         </Text>
         <Text style={text.meta} numberOfLines={1}>

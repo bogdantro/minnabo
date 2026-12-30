@@ -12,6 +12,7 @@ import { haptics } from '@/lib/haptics';
 import { colors, fonts, text } from '@/theme/theme';
 import { Button, Icon, ListGroup, ListRow, Sheet } from '@/components/ui';
 import { PartnerTile, partnerLine } from '@/components/community/PartnerTile';
+import { HEADING_2 } from '@/lib/a11yLevel';
 
 const t = nb.felles27.partners;
 
@@ -54,7 +55,7 @@ export function PartnerSheet({ partner, kommune, onClose }: { partner: Partner |
         <>
           <View style={styles.sheetHead}>
             <PartnerTile partner={p} size={72} />
-            <Text style={[text.h2, styles.sheetName]} accessibilityRole="header">
+            <Text style={[text.h2, styles.sheetName]} {...HEADING_2}>
               {p.name}
             </Text>
             <View style={[styles.metaRow, styles.sheetKind]}>

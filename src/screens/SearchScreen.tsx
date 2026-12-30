@@ -20,6 +20,7 @@ import { LocationSheet } from '@/components/LocationSheet';
 import { stopVoiceSearch, VoiceSearchButton } from '@/components/VoiceSearchButton';
 import { colors, fonts, radius, safeTopExtra, screenPadding, shadow, text, type CategoryId } from '@/theme/theme';
 import { ActionBar, Button, Chip, FadeUp, Icon, IconButton, ListGroup, ListRow, ScaleIn, Segmented, Sheet, TextLink, Toggle } from '@/components/ui';
+import { HEADING_2 } from '@/lib/a11yLevel';
 
 /** Categories shown before «Alle N kategorier». */
 const CATS_SHOWN = 9;
@@ -468,7 +469,7 @@ function SummaryRow({ icon, label, value, onPress, divider }: { icon: 'pin' | 'c
 function SecHead({ title, action, onAction }: { title: string; action?: string; onAction?: () => void }) {
   return (
     <View style={styles.sec}>
-      <Text style={text.sectionTitle} accessibilityRole="header">
+      <Text style={text.sectionTitle} {...HEADING_2}>
         {title}
       </Text>
       {action && onAction ? <TextLink label={action} icon={null} onPress={onAction} style={styles.secLink} /> : null}

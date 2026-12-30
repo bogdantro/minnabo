@@ -6,7 +6,7 @@ import { SikkerhetScreen } from '@/screens/SikkerhetScreen';
 import { safetyStore } from '@mocks/data/safetyStore';
 import { trustedContacts } from '@/lib/trustedContacts';
 import { safeTrip } from '@/lib/safeTrip';
-import { renderWithProviders } from '../testUtils';
+import { renderWithProviders, levelOneHeaders } from '../testUtils';
 
 beforeEach(async () => {
   await AsyncStorage.clear();
@@ -19,8 +19,10 @@ test('Trygghetssenter has one header and the six tool tiles, with counts from th
   safetyStore.toggleBlock('u-emma');
   trustedContacts.add('Ola Haugen', '90012345');
   await renderWithProviders(<SikkerhetScreen />);
-  expect(screen.getAllByRole('header')).toHaveLength(1);
-  expect(screen.getByRole('header').props.children).toBe('Trygghetssenter');
+  expect(levelOneHeaders()).toHaveLength(1);
+  expect(levelOneHeaders().map((h) => h.props.children)).toEqual(['Trygghetssenter']);
+  // the sections under it are level 2 (change log › Section headings)
+  expect(screen.getByRole('header', { name: 'Verktøy' }).props['aria-level']).toBe(2);
   expect(screen.getByText('Verktøy for å møte naboer trygt.')).toBeTruthy();
   expect(await screen.findByLabelText('Blokkerte, 1')).toBeTruthy();
   expect(screen.getByLabelText('Trygge kontakter, 1')).toBeTruthy();

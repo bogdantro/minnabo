@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import nb from '@/i18n/nb';
+import { HEADING_2 } from '@/lib/a11yLevel';
 import { formatTime, shortDate } from '@/lib/datetime';
 import { colors, radius, shadow, text } from '@/theme/theme';
 import { Checkbox, ErrorText, Icon, Shake, type IconName } from '@/components/ui';
@@ -63,7 +64,7 @@ export function Facts({ items, line = true, style }: { items: Fact[]; line?: boo
 }
 
 // ------------------------------------------------------------------
-// `.xd-sec` – a section with a Bricolage heading (a secondary heading: the top bar is the screen header)
+// `.xd-sec` – a section with a Bricolage level-2 heading (the top bar is the screen's level-1 header)
 // ------------------------------------------------------------------
 
 export function Sec({ title, right, children, line = true, style }: { title?: string; right?: ReactNode; children: ReactNode; line?: boolean; style?: StyleProp<ViewStyle> }) {
@@ -71,7 +72,9 @@ export function Sec({ title, right, children, line = true, style }: { title?: st
     <View style={[styles.sec, line && styles.lineB, style]}>
       {title ? (
         <View style={styles.secHead}>
-          <Text style={[text.sectionTitle, styles.flex]}>{title}</Text>
+          <Text style={[text.sectionTitle, styles.flex]} {...HEADING_2}>
+            {title}
+          </Text>
           {right}
         </View>
       ) : null}

@@ -4,7 +4,7 @@ import { BedriftRegistreringScreen } from '@/screens/BedriftRegistreringScreen';
 import { profileRepository } from '@mocks/data/profileRepository';
 import { safetyStore } from '@mocks/data/safetyStore';
 import { _resetFlagOverrides, setFlagOverride } from '@/config/featureFlags';
-import { renderWithProviders } from '../testUtils';
+import { renderWithProviders, levelOneHeaders } from '../testUtils';
 
 afterEach(() => _resetFlagOverrides());
 
@@ -14,7 +14,7 @@ test('Verifisering shows what Vipps checked, the rating and the «Profilen din»
   profileRepository._reset();
   await renderWithProviders(<VerifiseringssenterScreen />);
   expect(await screen.findByText('Du er verifisert')).toBeTruthy();
-  expect(screen.getAllByRole('header')).toHaveLength(1);
+  expect(levelOneHeaders()).toHaveLength(1);
   expect(screen.getByText('Navn fra Vipps: Marius B.')).toBeTruthy();
   expect(screen.getByText('Over 18 år')).toBeTruthy();
   expect(screen.queryByText('BankID')).toBeNull(); // rule 3: Vipps only
@@ -82,7 +82,7 @@ test('Bedrift: org.nr is checked (length, format, Enhetsregisteret), then it is 
   }) as unknown as typeof fetch;
   try {
     await renderWithProviders(<BedriftRegistreringScreen />);
-    expect(screen.getAllByRole('header')).toHaveLength(1);
+    expect(levelOneHeaders()).toHaveLength(1);
     const field = await screen.findByLabelText('Organisasjonsnummer');
     expect(field.props.keyboardType).toBe('number-pad');
     expect(field.props.maxLength).toBe(11);

@@ -5,7 +5,7 @@
 import { act, fireEvent, screen } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import { WelcomeScreen } from '@/screens/Onboarding/WelcomeScreen';
-import { renderWithProviders } from '../testUtils';
+import { renderWithProviders, levelOneHeaders } from '../testUtils';
 
 const push = router.push as jest.Mock;
 beforeEach(() => push.mockClear());
@@ -21,7 +21,7 @@ test('shows the first page, the official Vipps button, the youth link and the le
   // Vipps is the only way in (rule 3): no other login on the first screen
   expect(screen.queryByText(/e-post|telefonnummer|BankID/i)).toBeNull();
   // one header (the MinNabo logo row); the page titles are not headers
-  expect(screen.getAllByRole('header')).toHaveLength(1);
+  expect(levelOneHeaders()).toHaveLength(1);
 });
 
 test('«Fortsett med Vipps» and «Under 18? Ungdomskonto» both go to Logg inn (Vipps tells the age)', async () => {

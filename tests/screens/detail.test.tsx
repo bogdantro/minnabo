@@ -6,7 +6,7 @@ import { TaskDetailScreen } from '@/screens/TaskDetailScreen';
 import { InnboksScreen } from '@/screens/InnboksScreen';
 import { chatRepository } from '@mocks/data/chatRepository';
 import { repositories } from '@mocks/data/repositories';
-import { renderWithProviders } from '../testUtils';
+import { renderWithProviders, levelOneHeaders } from '../testUtils';
 import { apiClient } from '@/api/client';
 import { toast } from '@/lib/toast';
 import { router } from 'expo-router';
@@ -47,8 +47,9 @@ test('task detail shows the oppdrag, the approximate area and the actions – no
   expect(screen.getByText(/Adressen deles etter avtale\./)).toBeTruthy();
   expect(screen.getByTestId('detail-host')).toBeTruthy();
   expect(screen.queryByText(/Betal nå|betal nå/)).toBeNull();
-  // exactly one header: the title
-  expect(screen.getAllByRole('header')).toHaveLength(1);
+  // exactly one level-1 header: the title; «Om oppdraget» and the other sections are level 2
+  expect(levelOneHeaders()).toHaveLength(1);
+  expect(screen.getByRole('header', { name: 'Om oppdraget' }).props['aria-level']).toBe(2);
 });
 
 test('the bar sub-line «Budsjett · Emma …» is plain text, not a link', async () => {

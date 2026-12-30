@@ -12,6 +12,7 @@ import { safePush } from '@/lib/nav';
 import { toast } from '@/lib/toast';
 import { colors, radius, shadow, text } from '@/theme/theme';
 import { Avatar, Button, Dialog, FadeUp, Icon, Pill, ScaleIn, Spinner, Stars } from '@/components/ui';
+import { HEADING_2 } from '@/lib/a11yLevel';
 
 const open = (p: Proposal) => p.status === 'SENT' || p.status === 'REVISION_PENDING';
 
@@ -42,7 +43,7 @@ export function RescuePanel({ cancelledId, listing }: { cancelledId: string; lis
       <View style={[styles.hero, shadow.hero]}>
         <View style={styles.glow} />
         <Text style={[text.eyebrow, styles.eyebrow]}>{nb.rescue.panelEyebrow}</Text>
-        <Text style={[text.h2, styles.heroTitle]} accessibilityRole="header">
+        <Text style={[text.h2, styles.heroTitle]} {...HEADING_2}>
           {nb.rescue.panelTitle}
         </Text>
         <Text style={styles.heroSub}>{nb.rescue.panelSub(others.length)}</Text>

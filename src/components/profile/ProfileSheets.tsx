@@ -4,6 +4,7 @@ import { Image } from '@/components/ui/Image';
 import type { PortfolioItem } from '@/domain/types';
 import { monthYear } from '@/lib/datetime';
 import nb from '@/i18n/nb';
+import { HEADING_2 } from '@/lib/a11yLevel';
 import { colors, fonts, radius, shadow, text } from '@/theme/theme';
 import { Button, Icon, IconButton, Segmented, Sheet, type IconName } from '@/components/ui';
 
@@ -36,7 +37,7 @@ export function VerifSheet({
   const art = VERIF_ART[k];
   return (
     <Sheet visible={!!kind} onClose={onClose}>
-      <View style={styles.head} accessibilityRole="header" accessibilityLabel={copy.title}>
+      <View style={styles.head} {...HEADING_2} accessibilityLabel={copy.title}>
         <View style={styles.headL}>
           <View style={[styles.icirc48, { backgroundColor: art.bg }]}>
             <Icon name={art.icon} size={24} color={art.fg} />

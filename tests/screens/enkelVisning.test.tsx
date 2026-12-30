@@ -4,7 +4,7 @@ import { apiClient } from '@/api/client';
 import { seniorMode } from '@/lib/seniorMode';
 import { SeniorHomeScreen } from '@/screens/SeniorHomeScreen';
 import { TabBar } from '@/components/TabBar';
-import { renderWithProviders } from '../testUtils';
+import { renderWithProviders, levelOneHeaders } from '../testUtils';
 
 beforeEach(() => {
   seniorMode._reset();
@@ -15,7 +15,7 @@ afterEach(() => jest.restoreAllMocks());
 
 test('one header and the five big buttons; Varsler counts the unread notifications', async () => {
   await renderWithProviders(<SeniorHomeScreen />);
-  expect(screen.getAllByRole('header')).toHaveLength(1);
+  expect(levelOneHeaders()).toHaveLength(1);
   expect(screen.getByText('Hva vil du gjøre?')).toBeTruthy();
   for (const label of ['Be om hjelp', 'Meldinger', 'Mine avtaler', 'Varsler', 'Hjelp']) expect(screen.getByText(label)).toBeTruthy();
   expect(screen.getByText('Naboer i nærheten svarer')).toBeTruthy();

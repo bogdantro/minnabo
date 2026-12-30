@@ -14,6 +14,7 @@ import { haptics } from '@/lib/haptics';
 import { toast } from '@/lib/toast';
 import { colors, fonts } from '@/theme/theme';
 import { Button, DrawnCheck, ErrorText, OptionRow, Sheet } from '@/components/ui';
+import { HEADING_2 } from '@/lib/a11yLevel';
 
 const t = nb.xFelles;
 
@@ -105,7 +106,7 @@ function ReportSheet({ post, onClose, onSent }: { post: NoticeboardPost; onClose
       <Sheet visible onClose={onClose} hideClose testID="report-done">
         <View style={styles.ok}>
           <DrawnCheck size={56} />
-          <Text style={styles.okT} accessibilityRole="header">
+          <Text style={styles.okT} {...HEADING_2}>
             {t.reportDoneTitle}
           </Text>
           <Text style={styles.okB}>{t.reportDoneBody}</Text>

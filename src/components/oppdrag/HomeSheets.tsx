@@ -15,6 +15,7 @@ import { colors, fonts, hitSlopFor, radius } from '@/theme/theme';
 import { Button, Chip, ErrorText, Icon, OptionRow, Sheet } from '@/components/ui';
 import { QrCode } from '@/components/ShareCards';
 import type { Reach } from '@/lib/locationScope';
+import { HEADING_2 } from '@/lib/a11yLevel';
 
 const t = nb.main.hjem;
 
@@ -257,7 +258,7 @@ export function HomeReportSheet({ listing, onClose, onReported }: { listing: Lis
           <View style={styles.okC}>
             <Icon name="check" size={30} color={colors.ok} />
           </View>
-          <Text style={styles.okTitle}>{t.reportDoneTitle}</Text>
+          <Text style={styles.okTitle} {...HEADING_2}>{t.reportDoneTitle}</Text>
           <Text style={styles.small}>{t.reportDoneBody}</Text>
           <Button label={t.reportDone} onPress={onClose} style={styles.okBtn} />
         </View>

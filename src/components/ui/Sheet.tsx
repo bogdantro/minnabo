@@ -16,6 +16,7 @@ import { colors, motion, radius, shadow, sizes, text } from '@/theme/theme';
 import { sheetState } from '@/lib/sheetState';
 import { IconButton } from './IconButton';
 import nb from '@/i18n/nb';
+import { HEADING_2 } from '@/lib/a11yLevel';
 
 export type SheetProps = {
   visible: boolean;
@@ -204,7 +205,7 @@ export function Sheet({
         {title ? (
           <View style={styles.head}>
             <View style={styles.titles}>
-              <Text style={text.sheetTitle} accessibilityRole="header" textBreakStrategy="balanced">
+              <Text style={text.sheetTitle} {...HEADING_2} textBreakStrategy="balanced">
                 {title}
               </Text>
               {subtitle ? <Text style={[text.meta, styles.sub]}>{subtitle}</Text> : null}

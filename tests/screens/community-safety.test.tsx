@@ -7,7 +7,7 @@ import { TrustedContactsScreen } from '@/screens/TrustedContactsScreen';
 import { safetyStore } from '@mocks/data/safetyStore';
 import { trustedContacts } from '@/lib/trustedContacts';
 import { chatRepository } from '@mocks/data/chatRepository';
-import { renderWithProviders } from '../testUtils';
+import { renderWithProviders, levelOneHeaders } from '../testUtils';
 
 beforeEach(() => {
   safetyStore._reset();
@@ -109,7 +109,7 @@ test('a trusted contact needs a name and a Norwegian mobile number, then is list
 test('Rapporter: three steps, then «Rapport sendt» with «Blokker …»', async () => {
   await renderWithProviders(<RapporterScreen profileId="u-emma" />);
   expect(await screen.findByText('Hva gjelder det?')).toBeTruthy();
-  expect(screen.getAllByRole('header')).toHaveLength(1);
+  expect(levelOneHeaders()).toHaveLength(1);
   expect(screen.getByText('Steg 1 av 3')).toBeTruthy();
   // only the profile can be reported here, so it is picked already
   expect(screen.getByText('En bruker')).toBeTruthy();

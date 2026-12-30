@@ -5,7 +5,7 @@ import { CompletionScreen } from '@/screens/CompletionScreen';
 import { ReviewScreen } from '@/screens/ReviewScreen';
 import { UteblittScreen } from '@/screens/UteblittScreen';
 import { chatRepository } from '@mocks/data/chatRepository';
-import { renderWithProviders } from '../testUtils';
+import { renderWithProviders, levelOneHeaders } from '../testUtils';
 
 // seeded: Martin (the helper) has confirmed, the signed-in oppdragsgiver has not
 const ID = 'p-martin-flytting';
@@ -18,7 +18,7 @@ describe('Bekreft jobben', () => {
   test('the oppdragsgiver sees who has confirmed, the agreed sum and the payment note before confirming', async () => {
     await renderWithProviders(<CompletionScreen proposalId={ID} />);
     expect(await screen.findByText('Er jobben gjort?')).toBeTruthy();
-    expect(screen.getAllByRole('header')).toHaveLength(1);
+    expect(levelOneHeaders()).toHaveLength(1);
     expect(screen.getByText('Bekreft jobben')).toBeTruthy();
     expect(await screen.findByText(/med Martin/)).toBeTruthy();
     expect(screen.getByText('Venter på deg')).toBeTruthy();
@@ -138,8 +138,8 @@ describe('Uteblitt', () => {
     const q = await screen.findByText('Hva skjedde?');
     expect(q.props.accessibilityRole).toBe('header');
     expect(q.props['aria-level']).toBe(2);
-    expect(screen.getAllByRole('header')).toHaveLength(2); // the title and the level-2 «Hva skjedde?»
-    expect(screen.getByText('Dette skjer nå')).toBeTruthy();
+    expect(levelOneHeaders()).toHaveLength(1); // the title; «Hva skjedde?» and «Dette skjer nå» are level 2
+    expect(screen.getByText('Dette skjer nå').props['aria-level']).toBe(2);
     expect(await screen.findByText('Avtalen med Andreas avlyses')).toBeTruthy();
     expect(screen.getByText('Avlyste selv')).toBeTruthy();
     await fireEvent.press(screen.getByText('Avlys avtalen'));

@@ -40,6 +40,7 @@ import {
   pullRefreshControl,
   usePullRefresh,
 } from '@/components/ui';
+import { HEADING_2 } from '@/lib/a11yLevel';
 
 const kr = (n: number) => formatPrice({ amountMinor: n * 100, currency: 'NOK' });
 
@@ -289,7 +290,7 @@ export function TilbudDetaljScreen({ proposalId, answerYes }: { proposalId: stri
           <ScaleIn key={pill.label} style={styles.start}>
             <Pill label={pill.label} tone={pill.tone} icon={pill.icon} testID="td-status" />
           </ScaleIn>
-          <Text style={[text.xaPrice, styles.mt12]}>{price}</Text>
+          <Text style={[text.xaPrice, styles.mt12]} {...HEADING_2}>{price}</Text>
           <Text style={[text.xaHeroSmall, styles.mt8]}>{budgetLine}</Text>
           {listing ? (
             <Pressable

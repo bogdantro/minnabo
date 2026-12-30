@@ -28,6 +28,7 @@ import { Button, Icon, SectionHeader, Sheet, type IconName } from '@/components/
 import { Image } from '@/components/ui/Image';
 import { PartnerSheet, usePartnerThanksFor, useSendThanks } from '@/components/community/PartnerCards';
 import { partnerLine, partnerMonogram } from '@/components/community/PartnerTile';
+import { HEADING_2 } from '@/lib/a11yLevel';
 
 const t = nb.xFelles;
 
@@ -327,7 +328,7 @@ export function FellesPartners({
           <>
             <View style={styles.call}>
               <PartnerMono partner={calling} size={64} radius={18} font={20} />
-              <Text style={styles.callName}>{calling.name}</Text>
+              <Text style={styles.callName} {...HEADING_2}>{calling.name}</Text>
               {calling.openingHours ? <Text style={styles.callHrs}>{calling.openingHours}</Text> : null}
             </View>
             <Button

@@ -24,6 +24,7 @@ import {
   TextLink,
   type IconName,
 } from '@/components/ui';
+import { HEADING_2 } from '@/lib/a11yLevel';
 
 const t = nb.xEtter.as;
 /** Skatteetaten's limit per private household per year. */
@@ -88,7 +89,7 @@ export function AgreedSumScreen({ year: thisYear }: { year: number }) {
 
           {data.people.length ? (
             <>
-              <Text style={[text.groupHead, styles.gh]} accessibilityRole="text">
+              <Text style={[text.groupHead, styles.gh]} {...HEADING_2}>
                 {t.perPerson.toUpperCase()}
               </Text>
               <View style={styles.px}>

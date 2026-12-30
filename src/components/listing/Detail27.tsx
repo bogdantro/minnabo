@@ -15,6 +15,7 @@ import Animated, { FadeIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { PublicProfile } from '@/domain/types';
 import { Image } from '@/components/ui/Image';
+import { HEADING_2 } from '@/lib/a11yLevel';
 import { useSubmitReport } from '@/api/queries';
 import nb from '@/i18n/nb';
 import { toast } from '@/lib/toast';
@@ -300,7 +301,7 @@ export function FactRows({ items, line = true, style }: { items: FactRow[]; line
 }
 
 // ------------------------------------------------------------------
-// `.od-sec` – a section with a Bricolage heading (not a screen header: the title is)
+// `.od-sec` – a section with a Bricolage level-2 heading (the title is the screen's level-1 header)
 // ------------------------------------------------------------------
 
 export function DetailSection({
@@ -322,7 +323,9 @@ export function DetailSection({
     <View style={[styles.sec, line && styles.lineB, style]} testID={testID}>
       {title ? (
         <View style={styles.secHead}>
-          <Text style={[text.sectionTitle, styles.flex]}>{title}</Text>
+          <Text style={[text.sectionTitle, styles.flex]} {...HEADING_2}>
+            {title}
+          </Text>
           {action ? <PlainLink label={action.label} onPress={action.onPress} small testID={action.testID} /> : null}
         </View>
       ) : null}
@@ -588,7 +591,7 @@ export function ReportSheet({
           <View style={styles.repOkC}>
             <Icon name="check" size={30} color={colors.ink} />
           </View>
-          <Text style={text.sectionTitle}>{x.rep.doneTitle}</Text>
+          <Text style={text.sectionTitle} {...HEADING_2}>{x.rep.doneTitle}</Text>
           <Text style={[text.meta, styles.center]}>{doneBody}</Text>
           <Button label={x.rep.done} onPress={close} style={styles.selfStretch} />
         </View>

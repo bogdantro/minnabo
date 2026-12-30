@@ -13,7 +13,7 @@ import { kommuneCentre } from '@/data/kommuner';
 import type { Listing } from '@/domain/types';
 import { extras } from '@mocks/mockClient';
 import { profileRepository } from '@mocks/data/profileRepository';
-import { renderWithProviders } from '../testUtils';
+import { renderWithProviders, levelOneHeaders } from '../testUtils';
 
 const HOUR = 60 * 60 * 1000;
 const listing = (over: Partial<Listing> = {}) =>
@@ -166,7 +166,7 @@ describe('takkekort', () => {
 describe('Hjelp', () => {
   test('the search finds an answer, hides «Søkeresultat» with no hits and says what was searched for', async () => {
     await renderWithProviders(<HelpScreen />);
-    expect(screen.getAllByRole('header')).toHaveLength(1);
+    expect(levelOneHeaders()).toHaveLength(1);
     // «Vanlige spørsmål» first; a topic tile filters
     expect(screen.getByText('VANLIGE SPØRSMÅL')).toBeTruthy();
     await fireEvent.press(screen.getByLabelText('Konto og data, 3 spørsmål'));
@@ -198,7 +198,7 @@ describe('my numbers', () => {
     };
     await renderWithProviders(<AgreedSumScreen year={2026} />);
     expect(await screen.findByText('Kari')).toBeTruthy();
-    expect(screen.getAllByRole('header')).toHaveLength(1);
+    expect(levelOneHeaders()).toHaveLength(1);
     expect(screen.getByText('Avtalt på fullførte jobber i 2026')).toBeTruthy();
     expect(screen.getByText('2 fullførte jobber · 1 oppdragsgiver')).toBeTruthy();
     expect(screen.getByText(/^4.500 kr til 6 000 kr$/)).toBeTruthy();
@@ -246,7 +246,7 @@ describe('my numbers', () => {
     await renderWithProviders(<YearRecapScreen year={2026} />);
     expect(await screen.findByText('2026')).toBeTruthy();
     // «Året ditt» in the brand row is the screen's one header
-    expect(screen.getAllByRole('header')).toHaveLength(1);
+    expect(levelOneHeaders()).toHaveLength(1);
     expect(screen.getByRole('header').props.children).toBe('Året ditt');
     expect(screen.getByText('2026').props.maxFontSizeMultiplier).toBe(1.2);
     expect(screen.getByText('Side 1 av 7')).toBeTruthy();

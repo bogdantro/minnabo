@@ -2,13 +2,13 @@ import { screen, waitFor, fireEvent } from '@testing-library/react-native';
 import { PersonvernScreen } from '@/screens/PersonvernScreen';
 import { consentStore } from '@mocks/data/consentStore';
 import { profileRepository } from '@mocks/data/profileRepository';
-import { renderWithProviders } from '../testUtils';
+import { renderWithProviders, levelOneHeaders } from '../testUtils';
 
 afterEach(() => profileRepository.updateProfile({ showOnNabolag: true }));
 
 test('Personvern shows one header and the consent log; a tips change adds a new row', async () => {
   await renderWithProviders(<PersonvernScreen />);
-  expect(screen.getAllByRole('header')).toHaveLength(1);
+  expect(levelOneHeaders()).toHaveLength(1);
   await fireEvent.press(await screen.findByLabelText(/^Samtykkelogg, \d/));
   expect(await screen.findByText('Vilkår godtatt')).toBeTruthy();
   expect(screen.getByText('Personvernerklæring lest')).toBeTruthy();

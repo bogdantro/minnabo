@@ -17,6 +17,7 @@ import { ratingText, shortName } from '@/components/oppdrag/Home27';
 import { colors, hitSlopFor, radius, screenPadding, shadow, sizes, text } from '@/theme/theme';
 import { FallbackScreen } from '@/components/FallbackScreen';
 import { Avatar, Button, Icon, Screen, SectionHeader, Sheet, SubHeader } from '@/components/ui';
+import { HEADING_2 } from '@/lib/a11yLevel';
 
 /** "+47 934 56 789" → "+47 9•• •• 789" */
 function maskPhone(phone: string): string {
@@ -77,7 +78,7 @@ export function VerifiseringssenterScreen() {
             <Icon name="verified" size={16} color={colors.white} filled={false} />
           </View>
         </View>
-        <Text style={[text.vfName, styles.mt12]}>{t.youAre}</Text>
+        <Text style={[text.vfName, styles.mt12]} {...HEADING_2}>{t.youAre}</Text>
         <Text style={text.meta}>{profile.memberSinceDate ? t.since(monthYear(profile.memberSinceDate)) : t.sinceNoDate}</Text>
         <Button label={t.seeHow} variant="outline" size="sm" block={false} onPress={() => setSheet('see')} style={styles.seeBtn} />
       </View>

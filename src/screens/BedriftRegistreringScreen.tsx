@@ -13,6 +13,7 @@ import { dayMonth } from '@/lib/datetime';
 import { haptics } from '@/lib/haptics';
 import { toast } from '@/lib/toast';
 import { Button, ErrorText, Field, Icon, Input, Note, RowSkeleton, Screen, SubHeader, type IconName } from '@/components/ui';
+import { HEADING_2 } from '@/lib/a11yLevel';
 
 const t = nb.xTrygg.bd;
 
@@ -49,7 +50,7 @@ export function BedriftRegistreringScreen() {
         <View style={styles.heroIcon}>
           <Icon name="brief" size={24} color={colors.ink} />
         </View>
-        <Text style={[text.bdHeroTitle, styles.heroTitle]}>{t.heroTitle}</Text>
+        <Text style={[text.bdHeroTitle, styles.heroTitle]} {...HEADING_2}>{t.heroTitle}</Text>
         <Text style={text.bdHeroBody}>{t.heroBody}</Text>
       </View>
 

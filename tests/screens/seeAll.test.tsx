@@ -4,7 +4,7 @@ import { apiClient } from '@/api/client';
 import { SeeAllScreen } from '@/screens/SeeAllScreen';
 import { specFromParams } from '@/domain/search';
 import { savedSearchStore } from '@mocks/data/savedSearchStore';
-import { renderWithProviders } from '../testUtils';
+import { renderWithProviders, levelOneHeaders } from '../testUtils';
 
 const settle = (ms = 500) => new Promise((r) => setTimeout(r, ms));
 
@@ -14,7 +14,7 @@ test('lists oppdrag only under «Alle oppdrag», with a count, «Nyeste først»
   expect(screen.getByText('Hjelp med flytting')).toBeTruthy();
   expect(screen.queryByText('Jeg kan klippe plenen din')).toBeNull();
   expect(screen.getByRole('header', { name: 'Alle oppdrag' })).toBeTruthy();
-  expect(screen.getAllByRole('header')).toHaveLength(1);
+  expect(levelOneHeaders()).toHaveLength(1);
   expect(screen.getByText(/^\d+ oppdrag$/)).toBeTruthy();
   expect(screen.getByLabelText('Sorter: Nyeste først')).toBeTruthy();
   expect(screen.getByText(/MinNabo håndterer ikke betaling/)).toBeTruthy();

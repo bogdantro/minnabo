@@ -8,6 +8,7 @@ import { haptics } from '@/lib/haptics';
 import { toast } from '@/lib/toast';
 import { colors, shadow, text } from '@/theme/theme';
 import { Button, Icon, ScaleIn } from '@/components/ui';
+import { HEADING_2 } from '@/lib/a11yLevel';
 
 /**
  * «Oppdraget er ledig igjen» – for someone whose tilbud is still open when the helper
@@ -56,7 +57,7 @@ export function StillAvailableCard({ proposal, ownerFirst, answerYes }: { propos
       <View style={styles.badge}>
         <Icon name="zap" size={16} color={colors.ink} />
       </View>
-      <Text style={[text.h3, styles.title]} accessibilityRole="header">
+      <Text style={[text.h3, styles.title]} {...HEADING_2}>
         {nb.rescue.stillTitle}
       </Text>
       <Text style={styles.body}>{nb.rescue.stillBody(ownerFirst)}</Text>
