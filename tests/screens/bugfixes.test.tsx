@@ -94,7 +94,9 @@ test('a saved search runs with all its filters', async () => {
 test('Se alle started from a saved search keeps its filters, and saving keeps several categories', async () => {
   await renderWithProviders(<SeeAllScreen start={specFromParams({ q: 'plen', cats: 'hage,flytting', sort: 'NEWEST' })} />);
   await settle(500);
-  expect(screen.getByLabelText('Filtre, 3 valgt')).toBeTruthy();
+  // the word and both categories stay on as chips to remove
+  expect(screen.getByLabelText('Fjern «plen»')).toBeTruthy();
+  expect(screen.getByLabelText('Fjern Hage')).toBeTruthy();
 
   await fireEvent.press(await screen.findByText('Lagre søk'));
   await settle();

@@ -16,6 +16,7 @@ import lu27 from './nb27LeggUt';
 import felles27 from './nb27Felles';
 import ui from './nbXUi';
 import xFelles from './nbXFelles';
+import xUtforsk from './nbXUtforsk';
 
 const nb = {
   app: {
@@ -4004,6 +4005,8 @@ const nb = {
   ui,
   // Final 2027 Fellesskap tab and Arrangement (group G4)
   xFelles,
+  // Final 2027 Hjem og utforsk: Alle oppdrag, Kart, Varsler, Forslag til deg, Enkel visning (group G5)
+  xUtforsk,
 } as const;
 
 export default nb;

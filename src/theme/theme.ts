@@ -309,6 +309,13 @@ export const colors = {
   tabLine: '#E3E2DE',    // .xtab top line round the notch
   tabHome: '#0A1740',    // .xtab::after – the home-indicator bar drawn in the design (iOS draws its own)
   mapLabel: '#46647A',   // map water and place labels
+  // ---- final 2027, group G5 (Ny-Kart, Ny-Varsler) ----
+  kmBase: '#E8EDE4',                    // .km – the land under the map tiles while they load
+  kmDisc: 'rgba(10,23,64,0.08)',        // .km-ar .z – an area's faint disc
+  kmDiscRing: 'rgba(10,23,64,0.18)',    // its 1.5 px ring
+  kmDiscOn: 'rgba(184,238,60,0.3)',     // .km-ar.on .z – the chosen area (lime tint, lime-d ring)
+  kmName: 'rgba(255,255,255,0.85)',     // .km-ar .n – the place name's backing
+  vsUsers: '#8A6D3B',                   // .ic-users – a reply on an oppslag (Varsler badge)
   photoGlass: 'rgba(255,255,255,0.92)', // .xheart on photos
   offlineBar: '#0A1740', // .ts-off offline banner (ink)
   emptyIcon: '#FBF7F0',  // .xempty .ei circle (warm)
@@ -655,6 +662,11 @@ export const shadow = {
   storyPaper: sh('0 18px 40px -16px rgba(10,23,64,.35)'),
   // final 2027 cards on the white page are outlined, not lifted (`.xcard`: inset 1 px #E3E3E7)
   card: sh('inset 0 0 0 1px #E3E3E7'),
+  // Kart (final 2027, G5): floating controls on the map, the count pill in an area, the bottom panel
+  kmFloat: sh('0 1px 4px rgba(10,23,64,.12)'),
+  kmCount: sh('0 2px 6px rgba(10,23,64,.18)'),
+  kmPanel: sh('0 -6px 18px rgba(10,23,64,.06)'),
+  lineBelow: sh('0 1px 0 #EBEAE6'), // .sa-hd / .xtop.line – a hairline under a sticky header
   medium: sh('0 1px 2px rgba(10,23,64,.05), 0 6px 20px rgba(10,23,64,.07)'),          // --sh
   stackFront: sh('0 2px 6px rgba(10,23,64,.05), 0 30px 60px -24px rgba(10,23,64,.35)'), // ForMeg .fcard
   large: sh('0 10px 40px rgba(10,23,64,.16)'),                                          // --sh2 (toast, floating)

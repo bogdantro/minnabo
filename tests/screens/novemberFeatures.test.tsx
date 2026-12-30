@@ -97,29 +97,23 @@ const mapProps = (items: MapItem[]) => ({
   subtitle: 'Lillehammer',
   onBack: () => undefined,
   onList: () => undefined,
-  onEditSearch: () => undefined,
+  onOpenArea: () => undefined,
 });
 
-test('«Søk i dette området» shows up once the map has moved, and limits the cards to what is in view', async () => {
+test('one area is chosen at a time and the panel lists only its posts (final 2027 Kart replaces «Søk i dette området»)', async () => {
   const list = [listing('a', 'Lillehammer', 'Lillehammer'), listing('b', 'Gjøvik', 'Gjøvik'), listing('c', 'Hamar', 'Hamar')];
   await renderWithProviders(<ListingsMap {...mapProps(list)} />);
   const map = screen.getByTestId('listings-map');
   await fireEvent(map, 'layout', { nativeEvent: { layout: { width: 390, height: 844 } } });
-  expect(screen.queryByTestId('map-search-area')).toBeNull();
-  expect(screen.getAllByRole('link', { name: /^Oppdrag [abc],/ })).toHaveLength(3);
-  // the first-time tip sits where the button goes; it waits until the tip is closed
   const tip = screen.queryByText('Skjønner');
   if (tip) await fireEvent.press(tip);
-  // zoom far in: only the middle of the picture is left in view
-  await fireEvent.press(screen.getByLabelText('Zoom inn'));
-  await fireEvent.press(screen.getByLabelText('Zoom inn'));
-  await fireEvent.press(screen.getByLabelText('Zoom inn'));
-  await fireEvent.press(await screen.findByTestId('map-search-area'));
-  expect(await screen.findByText(/i dette området$/)).toBeTruthy();
-  expect(screen.queryAllByRole('link', { name: /^Oppdrag [abc],/ }).length).toBeLessThan(3);
-  // the pill's × brings everything back
-  await fireEvent.press(screen.getByLabelText(/i dette området\. Vis alle$/));
-  await waitFor(() => expect(screen.getAllByRole('link', { name: /^Oppdrag [abc],/ })).toHaveLength(3));
+  // the first post's area is chosen: one card, «2 andre steder»
+  expect(screen.getAllByRole('link', { name: /^Oppdrag [abc],/ })).toHaveLength(1);
+  expect(screen.getByText('1 i dette området · 2 andre steder')).toBeTruthy();
+  const other = screen.getAllByLabelText(/, \d+ treff$/).find((a) => !a.props.accessibilityState?.selected)!;
+  await fireEvent.press(other);
+  await waitFor(() => expect(screen.queryByRole('link', { name: /^Oppdrag a,/ })).toBeNull());
+  expect(screen.getAllByRole('link', { name: /^Oppdrag [bc],/ }).length).toBeGreaterThan(0);
 });
 
 test('«Vis omtrent hvor jeg er» puts my own dot on the map, says only I see it, and a second tap hides it', async () => {

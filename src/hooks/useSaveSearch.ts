@@ -8,7 +8,8 @@ import { categoryLabel } from '@/domain/categories';
 import { sameSaved, specToSaved, type SearchSpec } from '@/domain/search';
 import { toast } from '@/lib/toast';
 
-export function useSaveSearch(spec: SearchSpec, kommuner: string[], fallbackName: string) {
+/** `texts` lets a screen use its own toast words (Alle oppdrag: «Lagret. Du får varsel om nye treff.»). */
+export function useSaveSearch(spec: SearchSpec, kommuner: string[], fallbackName: string, texts?: { saved: string; unsaved: string }) {
   const saved = useSavedSearches().data ?? [];
   const add = useAddSavedSearch();
   const remove = useRemoveSavedSearch();
@@ -19,7 +20,7 @@ export function useSaveSearch(spec: SearchSpec, kommuner: string[], fallbackName
     if (match) {
       const back = { name: match.name, filter: match.filter, sort: match.sort, alert: match.alert };
       remove.mutate(match.id, {
-        onSuccess: () => toast.success(nb.sokeside.unsavedToast, { icon: 'x', action: { label: nb.sokeside.undo, onPress: () => add.mutate(back) } }),
+        onSuccess: () => toast.success(texts?.unsaved ?? nb.sokeside.unsavedToast, { icon: 'x', action: { label: nb.sokeside.undo, onPress: () => add.mutate(back) } }),
         onError: () => toast.error(nb.toast.genericError),
       });
       return;
@@ -27,7 +28,7 @@ export function useSaveSearch(spec: SearchSpec, kommuner: string[], fallbackName
     const name = spec.q.trim() || spec.cats.map((c) => categoryLabel(c)).join(', ') || fallbackName;
     add.mutate(
       { name, ...mine, alert: true },
-      { onSuccess: () => toast.success(nb.sokeside.savedToast, { icon: 'bell' }), onError: () => toast.error(nb.toast.genericError) },
+      { onSuccess: () => toast.success(texts?.saved ?? nb.sokeside.savedToast, { icon: 'bell' }), onError: () => toast.error(nb.toast.genericError) },
     );
   };
 

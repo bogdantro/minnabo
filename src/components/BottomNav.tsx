@@ -174,15 +174,18 @@ export function BottomNav({
   active,
   onNavigate,
   onLeggUt,
+  tips = true,
 }: {
   active: NavTarget | 'leggUt' | null;
   onNavigate: (target: NavTarget) => void;
   onLeggUt: () => void;
+  /** false on screens opened from Hjem (Alle oppdrag, Kart …): the «Legg ut» tip belongs to Hjem itself */
+  tips?: boolean;
 }) {
   const insets = useSafeAreaInsets();
   const me = useCurrentUser();
   // the first time on Hjem: show where to post (once per phone)
-  const leggUtTip = useOnceTip('leggUt', active === 'oppdrag' && !!me.onboardedAt);
+  const leggUtTip = useOnceTip('leggUt', tips && active === 'oppdrag' && !!me.onboardedAt);
   // «Hva vil du legge ut?» – an oppdrag, or what you can help with (0076)
   const [chooseOpen, setChooseOpen] = useState(false);
   const unreadInbox = useUnreadConversationCount();
