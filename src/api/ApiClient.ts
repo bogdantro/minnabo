@@ -28,6 +28,7 @@ import type {
   NoShowReport,
   GuardianLinks,
   PriceRange,
+  PostReach,
   AppNotification,
   JobWorkspace,
   PortfolioItem,
@@ -532,6 +533,8 @@ export interface ApiClient extends OppdragApi {
   requestHelpAgain(proposalId: string, input?: { when?: string; note?: string }): Promise<string>;
   /** Null until there are enough earlier tilbud in the category. */
   getPriceGuidance(categorySlug: string): Promise<PriceRange | null>;
+  /** Se over and Publisert (0165): how many naboer hear about a new post of this type and category. */
+  postReach(type: 'TASK_REQUEST' | 'SERVICE_OFFER', categorySlug: string): Promise<PostReach>;
   getGuardianLinks(): Promise<GuardianLinks>;
   /** Youth: a new code to give to a parent. */
   createGuardianCode(): Promise<string>;

@@ -50,13 +50,18 @@ export type WizardState = {
   firstToFollowed?: boolean;
   /** «Del hjelperen med naboene» (0108): snømåking and hage only */
   sharedStreet?: boolean;
+  /** final 2027: a new form starts with no «Når» chosen; picking one clears this (old drafts never have it) */
+  whenUnset?: boolean;
+  /** final 2027: a new form starts with no price type chosen («Mangler» on Se over until one is picked) */
+  priceUnset?: boolean;
 };
 
 export const emptyWizard = (kommune = ''): WizardState => ({
   cat: null,
   title: '',
   desc: '',
-  answers: defaultAnswers('annet'),
+  // final 2027: no answers until the person picks one, so nothing they never chose ends up on the oppdrag
+  answers: {},
   helpers: 1,
   urgent: false,
   photos: [],
@@ -69,27 +74,32 @@ export const emptyWizard = (kommune = ''): WizardState => ({
   // 2027 starts on «Budsjett» with the usual price filled in when step 5 opens
   priceMode: 'budget',
   amount: '',
-  eq: { utstyr: false, materialer: false, parkering: false, dyr: false, hjemme: false, nokkel: false, strom: false, avfall: false, trapp: false },
+  eq: { utstyr: false, materialer: false, parkering: false, dyr: false, hjemme: false, nokkel: false, strom: false, avfall: false, trapp: false, kjoper: false },
   practical: '',
   who: 'alle',
   km: 10,
+  whenUnset: true,
+  priceUnset: true,
 });
 
-/** Defaults for a category's questions (numbers + yes/no; choices start empty). */
-export function defaultAnswers(cat: CategoryId): Record<string, Answer> {
-  const out: Record<string, Answer> = {};
-  for (const f of FORMS[cat].fields) {
-    if (f.kind === 'number') out[f.key] = f.def;
-    if (f.kind === 'yesno') out[f.key] = f.def ?? 'Ja';
-  }
-  return out;
-}
+/**
+ * A saved form (draft, or the form stored with an oppdrag) on top of the defaults. Forms saved before the final
+ * 2027 design have no «unset» flags: their time and price were already chosen.
+ */
+export const withDefaults = (w: Partial<WizardState>): WizardState => ({ ...emptyWizard(), whenUnset: false, priceUnset: false, ...w });
 
-/** Choosing a category resets its questions and picks sensible defaults. */
+/**
+ * Choosing a category resets its questions, the usual duration and how many helpers it usually takes (moving:
+ * two). Answers start empty (final 2027: the questions are optional chips): a default like «2 etg.» would end
+ * up on the oppdrag without the nabo ever seeing it.
+ */
 export function applyCategory(s: WizardState, cat: CategoryId): Partial<WizardState> {
   const f = FORMS[cat];
-  return { cat, answers: defaultAnswers(cat), hours: f.hours, helpers: f.helpers };
+  return { cat, answers: {}, hours: f.hours, helpers: f.helpers };
 }
+
+/** The one detail question shown as chips on «Beskriv» («Hva skal måkes?»), stored as answers.qa. */
+export const detailQuestion = (cat: CategoryId | null) => nb.xLeggUt.questions[cat ?? 'annet'];
 
 /** Rough quantities (stepped in 5s, 10s …) read "ca. 300 m²"; counts read "2 etg.". */
 export const isApprox = (f: IntakeField) => f.kind === 'number' && f.step > 1;
@@ -105,12 +115,14 @@ export function answerText(f: IntakeField, a: Answer | undefined): string | null
 /** Category answers + helpers → `task.intake` label/value pairs (urgency is its own field). */
 export function intakeOf(s: WizardState): { label: string; value: string }[] {
   const cat = s.cat ?? 'annet';
+  const qa = typeof s.answers.qa === 'string' && s.answers.qa ? [{ label: detailQuestion(cat)[0], value: s.answers.qa }] : [];
   const rows = FORMS[cat].fields
     .map((f) => {
       const v = answerText(f, s.answers[f.key]);
       return v ? { label: f.label, value: v } : null;
     })
     .filter((x): x is { label: string; value: string } => !!x);
+  rows.unshift(...qa);
   if (s.helpers > 1) rows.push({ label: 'Antall hjelpere', value: `${s.helpers} personer` });
   return rows;
 }
@@ -169,7 +181,7 @@ const dayLabel = (iso: string) => {
 /** "Uke 41 · fleksibel", "Innen fre 9. okt", "Fleksibel · 3 dager, 5.–9. okt" … */
 export function whenLabel(s: WizardState, days: DayItem[]): string {
   const sel = [...s.days].sort();
-  if (!sel.length) return s.keepWhen ?? '';
+  if (!sel.length) return s.keepWhen ?? (s.whenMode === 'flex' && !s.whenUnset ? 'Når det passer' : '');
   const a = sel[0];
   const b = sel[sel.length - 1];
   if (s.whenMode === 'fast') return dayLabel(a);
@@ -208,37 +220,41 @@ export const fmtKr = (n: number) => `${groupThousands(n)} kr`;
 
 // ---------------------------------------------------------------- validation
 
-export type WizardError = {
-  field: 'cat' | 'title' | 'desc' | 'area' | 'days' | 'amount';
-  /** under the field */
-  message: string;
-  /** on the inactive «Neste» button, so it says what is missing (LeggUt 2027) */
-  button: string;
-};
+export type WizardField = 'cat' | 'title' | 'desc' | 'when' | 'day' | 'area' | 'ptype' | 'amount';
+export type WizardError = { field: WizardField; message: string };
 
-/** The six steps of LeggUt 2027: 1 Kategori, 2 Beskriv, 3 Når, 4 Hvor, 5 Pris, 6 Se over. */
+/** The six steps of the final 2027 design: 1 Kategori, 2 Beskriv, 3 Når, 4 Hvor, 5 Pris, 6 Se over. */
 export const WIZARD_STEPS = 6;
 
-const wizErr = (field: WizardError['field'], [message, button]: readonly [string, string]): WizardError => ({ field, message, button });
+/** A day must be picked for «Innen en dato» and «Fast dato». */
+const needsDay = (s: WizardState) => !s.urgent && !s.keepWhen && (s.whenMode === 'innen' || s.whenMode === 'fast') && s.days.length === 0;
 
 /**
- * What is missing on a step, or null. The category questions («Detaljer») are optional in 2027,
- * so a missing answer never blocks – the detail page simply shows what was filled in.
+ * Every problem on a step, in screen order (design `err`): «Neste» marks them all and scrolls to the first.
+ * The category's detail chips are optional, so they never block.
  */
-export function validateStep(step: number, s: WizardState): WizardError | null {
-  const e = nb.lu27.wiz.err;
-  if (step === 1 && !s.cat) return wizErr('cat', e.cat);
+export function stepErrors(step: number, s: WizardState): WizardError[] {
+  const e = nb.xLeggUt.wz;
+  const out: WizardError[] = [];
+  if (step === 1 && !s.cat) out.push({ field: 'cat', message: e.errCat });
   if (step === 2) {
-    const l = s.title.trim().length;
-    if (l === 0) return wizErr('title', e.title);
-    if (l < 5) return wizErr('title', e.titleShort);
-    if (s.desc.trim().length < 20) return wizErr('desc', e.desc);
+    if (s.title.trim().length < 5) out.push({ field: 'title', message: e.errTitle });
+    if (s.desc.trim().length < 10) out.push({ field: 'desc', message: e.errDesc(s.desc.trim().length) });
   }
-  if (step === 3 && !s.urgent && s.days.length === 0 && !s.keepWhen) return wizErr('days', s.whenMode === 'flex' ? e.days : e.date);
-  if (step === 4 && !s.area.trim()) return wizErr('area', e.area);
-  if (step === 5 && s.priceMode !== 'offer' && !(Number(s.amount) > 0)) return wizErr('amount', e.amount);
-  return null;
+  if (step === 3) {
+    if (!s.urgent && !s.keepWhen && s.whenUnset && !s.days.length) out.push({ field: 'when', message: e.errWhen });
+    else if (needsDay(s)) out.push({ field: 'day', message: e.errDay });
+  }
+  if (step === 4 && !s.area.trim()) out.push({ field: 'area', message: e.errArea });
+  if (step === 5) {
+    if (s.priceUnset) out.push({ field: 'ptype', message: e.errPtype });
+    else if (s.priceMode !== 'offer' && !(Number(s.amount) > 0)) out.push({ field: 'amount', message: e.errAmtNeed });
+  }
+  return out;
 }
+
+/** The first problem on a step, or null. */
+export const validateStep = (step: number, s: WizardState): WizardError | null => stepErrors(step, s)[0] ?? null;
 
 /** The first step (1–5) that isn't done, with what is missing – «Publiser» goes back there. */
 export function firstInvalid(s: WizardState): { step: number; error: WizardError } | null {
@@ -315,7 +331,8 @@ const placeholderOwner: PublicProfile = {
 export function buildListing(s: WizardState, days: DayItem[]): Listing {
   const cat = s.cat ?? 'annet';
   const tod = TIMES_OF_DAY.filter((t) => s.tod.includes(t.label)).map((t) => t.label.toLowerCase());
-  const eqOn = EQUIPMENT.filter((e) => FORMS[cat].equipment.includes(e.id) && s.eq[e.id]).map((e) => e.label);
+  // final 2027 shows the same «Praktisk på stedet» chips for every category, so every chosen one counts
+  const eqOn = EQUIPMENT.filter((e) => s.eq[e.id]).map((e) => e.label);
   const amt = Number(s.amount) || 0;
   const intake = intakeOf(s);
 
@@ -386,6 +403,7 @@ export function wizardFromListing(l: Listing, privateEstimateMinor: number | nul
   let helpers = base.helpers;
   for (const row of l.task?.intake ?? []) {
     if (row.label === 'Antall hjelpere') helpers = parseInt(row.value, 10) || helpers;
+    if (row.label === detailQuestion(cat)[0]) answers.qa = row.value;
     const f = FORMS[cat].fields.find((x) => x.label === row.label);
     if (!f) continue;
     if (f.kind === 'number') {
@@ -418,6 +436,9 @@ export function wizardFromListing(l: Listing, privateEstimateMinor: number | nul
     hours: l.estimatedMinutes ? Math.max(1, Math.round(l.estimatedMinutes / 60)) : base.hours,
     who: l.offerAudience === 'VERIFIED' ? 'verif' : 'alle',
     km: l.maxDistanceKm ?? base.km,
+    // a published oppdrag already has its time and price
+    whenUnset: false,
+    priceUnset: false,
   };
 }
 
@@ -450,7 +471,7 @@ async function readDrafts(): Promise<SavedDraft[]> {
     }
     return list
       .filter((d) => d && typeof d.id === 'string' && isWizardState(d.state))
-      .map((d) => ({ ...d, state: { ...emptyWizard(), ...d.state } }))
+      .map((d) => ({ ...d, state: withDefaults(d.state) }))
       .sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt));
   } catch {
     return [];

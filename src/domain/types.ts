@@ -369,6 +369,9 @@ export type AgreementTimeProposal = {
 /** What earlier tilbud in a category usually land on, in kroner. */
 export type PriceRange = { low: number; high: number; sampleSize: number };
 
+/** «38 naboer i nærheten får beskjed» (0165): how many would hear about a new post now, and up to three faces (adults only). */
+export type PostReach = { count: number; ids: string[] };
+
 /** Foresatt ↔ ungdomskonto. */
 export type GuardianLinks = {
   /** I am a youth account */

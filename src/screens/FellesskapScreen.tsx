@@ -4,7 +4,7 @@
  * lokale helter, støttespillere); «Del noe med naboene»; «Nytt i nabolaget» as a feed; «Denne uka i {kommune}».
  * Youth get the same page under /fellesskap-ung with a back header (rule 5: they may see Fellesskap).
  */
-import { useFocusEffect, useRouter } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import nb from '@/i18n/nb';
@@ -15,7 +15,7 @@ import { YouthCorner } from '@/components/community/FellesTop';
 import { FellesPartners } from '@/components/community/FellesPartners';
 import { FeedPost } from '@/components/community/FeedPost';
 import { FeedComments } from '@/components/community/FeedComments';
-import { FeedComposer } from '@/components/community/FeedComposer';
+import { FeedComposer, type ComposeType } from '@/components/community/FeedComposer';
 import { FeedPostMenu } from '@/components/community/FeedPostMenu';
 import { usePartnerImpressions } from '@/components/community/usePartnerImpressions';
 import { photosOf } from '@/components/noticeboard/PostCard';
@@ -159,9 +159,22 @@ export function FellesskapScreen() {
   const [viewer, setViewer] = useState<{ post: NoticeboardPost; index: number } | null>(null);
   const author = { id: me.id, name: me.displayName, initials: me.initials, avatarUrl: me.avatarUrl };
   const openComposer = () => {
+    setComposeType(undefined);
     setComposeKey((n) => n + 1);
     setComposeOpen(true);
   };
+  // «Til Fellesskap» on «Hva vil du legge ut?»: /fellesskap?skriv=post|ev|lend|velg&n=<nonce> opens the composer
+  const params = useLocalSearchParams<{ skriv?: string; n?: string }>();
+  const [composeType, setComposeType] = useState<ComposeType | undefined>(undefined);
+  const [handledSkriv, setHandledSkriv] = useState('');
+  const skriv = typeof params.skriv === 'string' ? params.skriv : '';
+  const skrivKey = skriv ? `${skriv}:${params.n ?? ''}` : '';
+  if (skrivKey && skrivKey !== handledSkriv) {
+    setHandledSkriv(skrivKey);
+    setComposeType(skriv === 'post' || skriv === 'ev' || skriv === 'lend' ? skriv : undefined);
+    setComposeKey((n) => n + 1);
+    setComposeOpen(true);
+  }
 
   const save = (p: NoticeboardPost) => {
     const was = savedIds.includes(p.id);
@@ -478,6 +491,7 @@ export function FellesskapScreen() {
         place={me.place || kommune}
         nabolag={current ? { id: current.id, place: current.place } : null}
         onClose={() => setComposeOpen(false)}
+        initialType={composeType}
       />
       <ComposeSheet
         key={editing?.id ?? 'edit'}

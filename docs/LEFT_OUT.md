@@ -482,3 +482,7 @@ Mine oppføringer, Lagrede, Rediger profil and Husstand. What differs from the b
 | 🟡 | Husstand, «gjelder i 48 timer» | The backend code lasts 7 days (0101). The card counts hours when 48 or fewer are left, otherwise days («gjelder i 7 dager»). Changing the lifetime is a product decision. |
 | 🟢 | Husstand, the partner's oppdrag | Not on the board; kept (read-only list under the avtaler) because 0101 exposes it and it was part of the feature. |
 | 🟢 | Husstand, ⓘ «Slik fungerer husstand» sheet | Removed with the board; the hero and the foot note explain it. |
+| 🟡 | Legg ut: «Etter hvert snøfall» in «Gjentakende» | Drawn in the final oppdrag wizard, but recurring oppdrag only know weekly / every other week / monthly. Needs a backend frequency first. |
+| 🟡 | Legg ut: km slider and private price estimate for «Ønsker tilbud» | Not on the final 2027 wizard; the distance comes from the profile default. Older oppdrag keep their saved values. |
+| 🟠 | Legg ut: reach number and faces on Se over / Publisert | Needs **migration 0165** (`post_reach`). Until it is applied the line reads «Naboer i nærheten får beskjed» without a number. |
+| 🟠 | «Tilbyr hjelp»: editing with a 10–19 character description | Needs **migration 0166** (`update_offer` 10 characters). Until it is applied, saving such an edit is refused with «minst 20 tegn». |

@@ -21,7 +21,9 @@ export type EquipKey =
   | 'nokkel'
   | 'strom'
   | 'avfall'
-  | 'trapp';
+  | 'trapp'
+  /** «Hjelperen må kjøpe materialer» on Pris (final 2027) – the helper buys, you settle up directly */
+  | 'kjoper';
 
 export type CategoryForm = {
   fields: IntakeField[];
@@ -348,13 +350,14 @@ export const TIMES_OF_DAY: { label: string; sub: string; icon: IconKey }[] = [
 export const EQUIPMENT: { id: EquipKey; label: string; sub: string; icon: IconKey }[] = [
   { id: 'utstyr', label: 'Utstyr finnes', sub: 'Stige, verktøy og det som trengs', icon: 'montering' },
   { id: 'materialer', label: 'Materialer kjøpes av meg', sub: 'Hjelperen trenger ikke kjøpe inn', icon: 'tag' },
-  { id: 'parkering', label: 'Parkering tilgjengelig', sub: 'Plass til bil ved huset', icon: 'transport' },
+  { id: 'parkering', label: 'Parkering ved huset', sub: 'Plass til bil ved huset', icon: 'transport' },
   { id: 'dyr', label: 'Dyr i huset', sub: 'Nyttig å vite ved allergi', icon: 'dyrepass' },
-  { id: 'hjemme', label: 'Jeg er hjemme under jobben', sub: 'Du kan spørre underveis', icon: 'home' },
+  { id: 'hjemme', label: 'Jeg er hjemme', sub: 'Du kan spørre underveis', icon: 'home' },
   { id: 'nokkel', label: 'Nøkkel kan hentes', sub: 'Avtal henting i chatten', icon: 'key' },
   { id: 'strom', label: 'Strøm tilgjengelig', sub: 'Stikkontakt i nærheten', icon: 'zap' },
   { id: 'avfall', label: 'Avfall må tas med', sub: 'Hjelperen kjører bort det som blir til overs', icon: 'trash' },
   { id: 'trapp', label: 'Trapper uten heis', sub: 'Viktig ved bæring', icon: 'up' },
+  { id: 'kjoper', label: 'Hjelperen kjøper materialer', sub: 'Dere gjør opp for utlegg direkte', icon: 'tag' },
 ];
 
 export const QUICK_AMOUNTS = [500, 1000, 1500, 2000, 3000];

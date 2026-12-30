@@ -1509,6 +1509,16 @@ export function useRequestHelpAgain(proposalId: string) {
 }
 
 // --- prisveiledning ------------------------------------------------------------
+/** «38 naboer i nærheten får beskjed» on Se over and Publisert (0165). */
+export function usePostReach(type: 'TASK_REQUEST' | 'SERVICE_OFFER', categorySlug: string | undefined) {
+  return useQuery({
+    queryKey: ['post-reach', type, categorySlug] as const,
+    queryFn: () => apiClient.postReach(type, categorySlug as string),
+    enabled: !!categorySlug,
+    staleTime: 5 * 60 * 1000,
+  });
+}
+
 export function usePriceGuidance(categorySlug: string | undefined) {
   return useQuery({
     queryKey: ['price-guidance', categorySlug] as const,

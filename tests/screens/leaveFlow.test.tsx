@@ -29,7 +29,7 @@ test('«Til Hjem» also leaves the wizard behind instead of putting a new front 
   expect(router.replace).not.toHaveBeenCalled();
 });
 
-test('Publisert says «Oppdraget er ute!», what happens next and shares without the address', async () => {
+test('Publisert says «Oppdraget er ute!», what happens next and offers four ways to share', async () => {
   await renderWithProviders(<PublishedScreen listingId="l-klippe-plen" />);
   expect(await screen.findByText('Oppdraget er ute!')).toBeTruthy();
   expect(screen.getByText('Hva skjer nå?')).toBeTruthy();
@@ -37,7 +37,7 @@ test('Publisert says «Oppdraget er ute!», what happens next and shares without
   expect(screen.getByText('Pris og betaling avtales direkte mellom dere. MinNabo håndterer ikke betaling.')).toBeTruthy();
   await fireEvent.press(screen.getByText('Del oppdraget'));
   expect(screen.getByText('Kopier lenke')).toBeTruthy();
-  expect(screen.getByText('Lenken viser ikke adressen din.')).toBeTruthy();
+  for (const x of ['Melding', 'E-post', 'Mer']) expect(screen.getByText(x)).toBeTruthy();
 });
 
 test('Publisert after «Tilbyr hjelp» says «Tilbudet er ute!» and «Se alle under Mine oppføringer» leaves the flow', async () => {

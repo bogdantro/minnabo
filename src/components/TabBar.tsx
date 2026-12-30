@@ -41,7 +41,7 @@ export function TabBar({ state, navigation }: TabBarProps) {
   return (
     <BottomNav
       active={active}
-      onLeggUt={() => router.push('/legg-ut')}
+      onLeggUt={() => router.push('/legg-ut/velg')}
       onNavigate={(target) => {
         const routeName = TARGET_TO_ROUTE[target];
         const route = state.routes.find((r) => r.name === routeName);

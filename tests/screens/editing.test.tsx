@@ -69,8 +69,8 @@ test('the wizard opens in edit mode on «Se over» with the oppdrag filled in, a
   const save = jest.spyOn(apiClient, 'updateListing');
   try {
     await renderWithProviders(<LeggUtWizard />);
-    expect(await screen.findByText('Rediger oppdrag')).toBeTruthy();
-    expect(await screen.findByText('Ser alt riktig ut?')).toBeTruthy();
+    expect(await screen.findByRole('header', { name: 'Rediger oppdrag' })).toBeTruthy();
+    expect(await screen.findByText('Trykk «Endre» for å rette noe.')).toBeTruthy();
     expect((await screen.findAllByText(repositories.listings.get('l-male-gjerdet')!.title)).length).toBeGreaterThan(0);
     expect(screen.queryByText('Lagre')).toBeNull(); // no drafts while editing
     await fireEvent.press(screen.getByText('Lagre endringer'));
@@ -105,7 +105,9 @@ test('category logic: defaults, required questions and intake rows', () => {
   const desc = 'Sofa og to kommoder fra tredje etasje til henger.';
   // the category questions are optional in 2027: a missing answer never blocks «Beskriv»
   expect(validateStep(2, { ...s0, title: 'Bære sofa', desc })).toBeNull();
-  const s1 = { ...s0, desc, answers: { ...s0.answers, what: ['Møbler', 'Esker'] }, urgent: true };
+  const s1 = { ...s0, desc, answers: { ...s0.answers, what: ['Møbler', 'Esker'], floors: 2 }, urgent: true };
+  // nothing is filled in for the nabo: no answer, no row
+  expect(intakeOf(s0)).not.toContainEqual(expect.objectContaining({ label: 'Etasjer å bære' }));
   const rows = intakeOf(s1);
   expect(rows).toContainEqual({ label: 'Hva skal bæres?', value: 'Møbler, Esker' });
   expect(rows).toContainEqual({ label: 'Etasjer å bære', value: '2 etg.' });
