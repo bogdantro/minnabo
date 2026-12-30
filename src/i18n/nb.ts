@@ -6,7 +6,6 @@
 import felles from './nbFelles';
 import innboks from './nbInnboks';
 import op from './nbOppdrag';
-import hjem27 from './nb27Hjem';
 import tb27 from './nb27Tilbud';
 import etter from './nb27Etter';
 import oppf from './nb27Oppforing';
@@ -3985,8 +3984,6 @@ const nb = {
   innboks,
   // Oppdrag (0110)
   op,
-  // 2027: Varsler, Oppdrag for meg, Enkel visning
-  hjem27,
   // Tilbud og avtale 2027
   tb27,
   // Etter jobben (design 2027)

@@ -1,4 +1,6 @@
 import { router } from 'expo-router';
+import { useCurrentUser } from '@/hooks/useCurrentUser';
+import { useSeniorMode } from '@/lib/seniorMode';
 import { tabReselect } from '@/lib/tabReselect';
 import { BottomNav, type NavTarget } from './BottomNav';
 
@@ -31,6 +33,10 @@ const TARGET_TO_ROUTE: Record<NavTarget, string> = {
 export function TabBar({ state, navigation }: TabBarProps) {
   const activeRoute = state.routes[state.index]?.name;
   const active = activeRoute ? (ROUTE_TO_TARGET[activeRoute] ?? null) : null;
+  const [senior] = useSeniorMode();
+  const me = useCurrentUser();
+  // Enkel visning is its own home with five big buttons and no tab bar (Ny-Enkel); same rule as app/(tabs)/index
+  if (senior && !me.isYouth && activeRoute === 'index') return null;
 
   return (
     <BottomNav

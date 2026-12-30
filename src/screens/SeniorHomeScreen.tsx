@@ -11,35 +11,39 @@ import { formatTime } from '@/lib/datetime';
 import { haptics } from '@/lib/haptics';
 import { safePush } from '@/lib/nav';
 import { useSeniorMode } from '@/lib/seniorMode';
-import { colors, fonts, radius, safeTopExtra, screenPadding, shadow, sizes, type CategoryId } from '@/theme/theme';
-import { Avatar, FadeUp, Icon, PressableScale, Screen, Sheet, type IconName } from '@/components/ui';
+import { colors, fonts, safeTopExtra, screenPadding, sizes, type CategoryId } from '@/theme/theme';
+import { Avatar, Button, FadeUp, Icon, PressableScale, Screen, Sheet, type IconName } from '@/components/ui';
 
-const t = nb.hjem27.enkel;
+const t = nb.xUtforsk.enkel;
 
-/** The help people ask neighbours for most, first; only those the admin has switched on are shown. */
-const FIRST: CategoryId[] = ['handling', 'snomaking', 'hage', 'data', 'transport', 'montering', 'rengjoring', 'ved'];
-const CATEGORY_ROWS = 6;
-/** Far bigger than 44 pt: easy to hit with a shaky hand. */
-const TILE_MIN_H = 180;
-const ROW_MIN_H = 68;
+/** The board's five, in its order; when the admin has switched one off the next of these fills in. */
+const FIRST: CategoryId[] = ['snomaking', 'handling', 'transport', 'data', 'montering', 'hage', 'rengjoring', 'ved'];
+/** Five categories and «Noe annet»: three rows of two. */
+const CATEGORY_TILES = 5;
+/** `.en-b` – far bigger than 44 pt: easy to hit with a shaky hand. */
+const BUTTON_MIN_H = 84;
+/** `.en-cat .en-cb` */
+const CAT_MIN_H = 112;
+/** `.en-sw` and the sheet buttons */
+const BIG_BUTTON_H = 58;
 
 const sameDay = (a: Date, b: Date) => a.toDateString() === b.toDateString();
 
-/** «Lør kl. 10», «I dag kl. 14:30», «I morgen kl. 9» – a whole hour without «:00». */
-function whenLabel(iso: string, now: Date): string {
+/** «Lør kl. 10:00 · Måke innkjørsel», «I dag kl. 14:30 · …» */
+function nextLabel(iso: string, title: string, now: Date): string {
   const at = new Date(iso);
-  const time = formatTime(iso).replace(/^0/, '').replace(/:00$/, '');
   const day = sameDay(at, now)
     ? t.today
     : sameDay(at, new Date(now.getTime() + 86_400_000))
       ? t.tomorrow
       : at.toLocaleDateString('nb-NO', { weekday: 'short' }).replace('.', '').replace(/^./, (c) => c.toUpperCase()).slice(0, 3);
-  return t.when(day, time);
+  return t.next(day, formatTime(iso), title);
 }
 
 /**
- * «Enkel visning» (design/2027/screens/EnkelVisning.dc.html): six big tiles instead of Hjem, for adults who
- * turned it on in Innstillinger. «Be om hjelp» asks for the category, then starts the normal oppdrag wizard.
+ * «Enkel visning» (design/final-2027/source/Ny-Enkel.html): five big buttons instead of Hjem, for adults who turned
+ * it on. «Be om hjelp» asks for the category, then starts the normal oppdrag wizard. The counts are the same ones as
+ * the Meldinger tab badge and the bell (change log §3).
  */
 export function SeniorHomeScreen() {
   const me = useCurrentUser();
@@ -50,108 +54,131 @@ export function SeniorHomeScreen() {
   const unreadNotifications = useUnreadNotificationCount();
   const [now] = useState(() => new Date());
   const next = nextAgreement(useMyAgreements().data, now);
-  const [helpOpen, setHelpOpen] = useState(false);
-  const cats = FIRST.filter((c) => active.includes(c)).slice(0, CATEGORY_ROWS);
+  const [sheet, setSheet] = useState<'help' | 'normal' | null>(null);
+  const cats = FIRST.filter((c) => active.includes(c)).slice(0, CATEGORY_TILES);
   const first = me.displayName.split(' ')[0];
 
   const start = (cat?: CategoryId) => {
     haptics.light();
-    setHelpOpen(false);
+    setSheet(null);
     safePush(cat ? `/legg-ut?kategori=${cat}` : '/legg-ut');
   };
 
+  const toNormal = () => {
+    setSheet(null);
+    setSenior(false);
+  };
+
+  const tiles: { key: string; icon: IconName; label: string; cat?: CategoryId }[] = [
+    ...cats.map((c) => ({ key: c, icon: c as IconName, label: categoryLabel(c), cat: c })),
+    { key: 'other', icon: 'annet' as IconName, label: t.other },
+  ];
+
   return (
-    <Screen scroll spacer="nav" contentStyle={{ paddingTop: insets.top + safeTopExtra + 8 }}>
+    <Screen scroll contentStyle={{ paddingTop: insets.top + safeTopExtra + 10, paddingBottom: 40 }}>
       <View style={styles.px}>
         <View style={styles.helloRow}>
-          <Text style={styles.hello} accessibilityRole="header" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
+          <Text style={styles.hello} accessibilityRole="header">
             {t.hello(first)}
           </Text>
-          {/* rule 9: the avatar goes to the profile on every main screen */}
+          {/* rule 9: the avatar goes to the profile on every main screen (not on the board) */}
           <Pressable accessibilityRole="button" accessibilityLabel={t.profile} onPress={() => safePush('/profil')} hitSlop={4}>
             <Avatar initials={me.initials} uri={me.avatarUrl} me size={sizes.minTouch} />
           </Pressable>
         </View>
         <Text style={styles.ask}>{t.ask}</Text>
-      </View>
 
-      <FadeUp style={[styles.px, styles.grid]}>
-        <View accessibilityRole="menu" accessibilityLabel={t.ask} style={styles.gridInner}>
-          <Tile icon="hand" label={t.help} ink onPress={() => setHelpOpen(true)} />
-          <Tile icon="msg" label={t.messages} count={unreadMessages} a11y={t.messagesA11y(unreadMessages)} onPress={() => safePush('/innboks')} />
-          <Tile icon="cal" label={t.agreements} sub={next?.scheduledAt ? whenLabel(next.scheduledAt, now) : undefined} onPress={() => safePush('/avtaler')} />
-          <Tile
+        <FadeUp>
+          <BigButton icon="plus" label={t.help} sub={t.helpSub} primary onPress={() => setSheet('help')} />
+          <BigButton
+            icon="msg"
+            label={t.messages}
+            sub={t.fresh(unreadMessages)}
+            count={unreadMessages}
+            a11y={t.countA11y(t.messages, unreadMessages)}
+            onPress={() => safePush('/innboks')}
+          />
+          <BigButton
+            icon="cal"
+            label={t.agreements}
+            sub={next?.scheduledAt ? nextLabel(next.scheduledAt, next.listingTitle, now) : t.agreementsNone}
+            onPress={() => safePush('/avtaler')}
+          />
+          <BigButton
             icon="bell"
             label={t.notifications}
+            sub={t.fresh(unreadNotifications)}
             count={unreadNotifications}
-            a11y={t.notificationsA11y(unreadNotifications)}
+            a11y={t.countA11y(t.notifications, unreadNotifications)}
             onPress={() => safePush('/varsler')}
           />
-          <Tile icon="info" label={t.helpCentre} onPress={() => safePush('/hjelp')} />
-          <Tile icon="grid" label={t.normal} a11y={t.normalA11y} onPress={() => setSenior(false)} />
-        </View>
-      </FadeUp>
+          <BigButton icon="info" label={t.helpCentre} sub={t.helpCentreSub} onPress={() => safePush('/hjelp')} />
+        </FadeUp>
 
-      <Sheet visible={helpOpen} onClose={() => setHelpOpen(false)} title={t.sheetTitle} testID="enkel-help">
-        <View style={styles.group} accessibilityLabel={t.sheetA11y}>
-          {[...cats.map((c) => ({ key: c as string, icon: c as IconName, label: categoryLabel(c), cat: c as CategoryId | undefined })), { key: 'other', icon: 'plus' as IconName, label: t.other, cat: undefined }].map(
-            (row, i) => (
-              <Pressable
-                key={row.key}
-                accessibilityRole="link"
-                onPress={() => start(row.cat)}
-                style={({ pressed }) => [styles.row, i > 0 && styles.rowLine, pressed && styles.pressed]}
-              >
-                <Icon name={row.icon} size={26} color={colors.ink} />
-                <Text style={styles.rowText} numberOfLines={2}>
-                  {row.label}
-                </Text>
-                <Icon name="right" size={22} color={colors.mute} />
-              </Pressable>
-            ),
-          )}
+        <Pressable accessibilityRole="button" onPress={() => setSheet('normal')} style={({ pressed }) => [styles.sw, pressed && styles.pressed]}>
+          <Icon name="eye" size={20} color={colors.ink} />
+          <Text style={styles.swText}>{t.toNormal}</Text>
+        </Pressable>
+      </View>
+
+      <Sheet visible={sheet === 'help'} onClose={() => setSheet(null)} title={t.sheetTitle} testID="enkel-help">
+        <View style={styles.cats}>
+          {tiles.map((c) => (
+            <Pressable key={c.key} accessibilityRole="link" onPress={() => start(c.cat)} style={({ pressed }) => [styles.cat, pressed && styles.pressed]}>
+              <Icon name={c.icon} size={32} color={colors.ink} />
+              <Text style={styles.catText}>{c.label}</Text>
+            </Pressable>
+          ))}
         </View>
+      </Sheet>
+
+      <Sheet visible={sheet === 'normal'} onClose={() => setSheet(null)} kind="menu" title={t.normalTitle} testID="enkel-normal">
+        <Text style={styles.normalBody}>{t.normalBody}</Text>
+        <Button label={t.normalYes} onPress={toNormal} style={styles.big} />
+        <Button label={t.normalNo} variant="fill" onPress={() => setSheet(null)} style={[styles.big, styles.mt10]} />
       </Sheet>
     </Screen>
   );
 }
 
-/** `.ev-tile` – icon top-left, label at the bottom, a red count top-right; the first one is ink. */
-function Tile({
+/** `.en-b` – a full-width button with a 52 px icon tile, a 21 px label and a red count; the first is ink. */
+function BigButton({
   icon,
   label,
   sub,
-  count,
-  ink = false,
+  count = 0,
+  primary = false,
   a11y,
   onPress,
 }: {
   icon: IconName;
   label: string;
-  sub?: string;
+  sub: string;
   count?: number;
-  ink?: boolean;
+  primary?: boolean;
   a11y?: string;
   onPress: () => void;
 }) {
   return (
     <PressableScale
       accessibilityRole="button"
-      accessibilityLabel={a11y ?? (sub ? `${label}, ${sub}` : label)}
+      accessibilityLabel={a11y ?? `${label}, ${sub}`}
       onPress={onPress}
-      scaleTo={0.97}
-      style={[styles.tile, ink ? styles.tileInk : shadow.card]}
+      scaleTo={0.98}
+      style={[styles.btn, primary && styles.btnPri]}
     >
-      <Icon name={icon} size={32} color={ink ? colors.lime : colors.ink} />
-      {count ? (
+      <View style={[styles.ic, primary && styles.icPri]}>
+        <Icon name={icon} size={28} color={colors.ink} />
+      </View>
+      <View style={styles.tx}>
+        <Text style={[styles.label, primary && styles.white]}>{label}</Text>
+        <Text style={[styles.sub, primary && styles.subPri]}>{sub}</Text>
+      </View>
+      {count > 0 ? (
         <View style={styles.count}>
           <Text style={styles.countText}>{count > 99 ? '99+' : count}</Text>
         </View>
       ) : null}
-      <View>
-        <Text style={[styles.tileLabel, ink && styles.white]}>{label}</Text>
-        {sub ? <Text style={styles.tileSub}>{sub}</Text> : null}
-      </View>
     </PressableScale>
   );
 }
@@ -159,43 +186,60 @@ function Tile({
 const styles = StyleSheet.create({
   px: { paddingHorizontal: screenPadding },
   helloRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 8 },
-  // `.t-hero` at 44 px
-  hello: { flex: 1, minWidth: 0, fontFamily: fonts.display, fontSize: 44, lineHeight: 45, letterSpacing: -1.76, color: colors.ink },
-  ask: { fontFamily: fonts.bodyMedium, fontSize: 21, lineHeight: 27.3, color: colors.mute, marginTop: 10 },
-  grid: { marginTop: 28 },
-  gridInner: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
-  tile: {
-    // two columns with the 12 px gap between them
-    width: '47.9%',
-    flexGrow: 1,
-    minHeight: TILE_MIN_H,
-    paddingVertical: 20,
+  hello: { flex: 1, minWidth: 0, fontFamily: fonts.display, fontSize: 34, lineHeight: 37.4, letterSpacing: -1.02, color: colors.ink },
+  ask: { fontFamily: fonts.body, fontSize: 19, lineHeight: 25.65, color: colors.ink2, marginTop: 6, marginBottom: 22 },
+  btn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 16,
+    minHeight: BUTTON_MIN_H,
+    paddingVertical: 16,
     paddingHorizontal: 18,
-    borderRadius: radius.xl - 4,
+    marginBottom: 12,
+    borderRadius: 20,
+    borderWidth: 2,
+    borderColor: colors.ink,
     backgroundColor: colors.white,
-    justifyContent: 'space-between',
-    gap: 12,
   },
-  tileInk: { backgroundColor: colors.ink },
-  tileLabel: { fontFamily: fonts.bodySemi, fontSize: 22, lineHeight: 25.3, letterSpacing: -0.33, color: colors.ink },
-  tileSub: { fontFamily: fonts.body, fontSize: 16, lineHeight: 20.8, color: colors.mute, marginTop: 6 },
+  btnPri: { backgroundColor: colors.ink },
+  ic: { width: 52, height: 52, borderRadius: 16, backgroundColor: colors.warm, alignItems: 'center', justifyContent: 'center' },
+  icPri: { backgroundColor: colors.lime },
+  tx: { flex: 1, minWidth: 0 },
+  label: { fontFamily: fonts.bodyBold, fontSize: 21, lineHeight: 25.2, color: colors.ink },
+  sub: { marginTop: 4, fontFamily: fonts.bodyMedium, fontSize: 16, lineHeight: 19.2, color: colors.mute },
+  subPri: { color: colors.onInk75 },
   white: { color: colors.white },
   count: {
-    position: 'absolute',
-    top: 18,
-    right: 18,
-    minWidth: 30,
-    height: 30,
-    paddingHorizontal: 9,
-    borderRadius: 15,
-    backgroundColor: colors.red,
+    minWidth: 34,
+    height: 34,
+    paddingHorizontal: 10,
+    borderRadius: 17,
+    backgroundColor: colors.danger,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  countText: { fontFamily: fonts.bodyBold, fontSize: 16, lineHeight: 20, color: colors.white },
-  group: { borderRadius: radius.l, borderWidth: 1, borderColor: colors.line, overflow: 'hidden', backgroundColor: colors.white },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 16, minHeight: ROW_MIN_H, paddingHorizontal: 18 },
-  rowLine: { borderTopWidth: 1, borderTopColor: colors.line2 },
-  rowText: { flex: 1, fontFamily: fonts.bodySemi, fontSize: 19, lineHeight: 23.75, color: colors.ink },
+  countText: { fontFamily: fonts.bodyBold, fontSize: 17, lineHeight: 20, color: colors.white },
+  sw: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 20, minHeight: 56, borderRadius: 12 },
+  swText: { fontFamily: fonts.bodySemi, fontSize: 17, lineHeight: 20.4, color: colors.ink, textDecorationLine: 'underline' },
   pressed: { backgroundColor: colors.fill },
+  cats: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 10 },
+  cat: {
+    // two columns with the 10 px gap between them
+    width: '48%',
+    flexGrow: 1,
+    minHeight: CAT_MIN_H,
+    paddingVertical: 14,
+    paddingHorizontal: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 10,
+    borderRadius: 20,
+    backgroundColor: colors.warm,
+    borderWidth: 1.5,
+    borderColor: colors.sand2,
+  },
+  catText: { fontFamily: fonts.bodyBold, fontSize: 17, lineHeight: 20.4, color: colors.ink, textAlign: 'center' },
+  normalBody: { fontFamily: fonts.body, fontSize: 17, lineHeight: 24.65, color: colors.ink2, marginBottom: 18 },
+  big: { minHeight: BIG_BUTTON_H },
+  mt10: { marginTop: 10 },
 });
