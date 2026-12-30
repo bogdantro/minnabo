@@ -17,7 +17,7 @@ Migrations: each group has its own number range (below) so files never clash. Th
 - ☑ 5. Backend changes the design needs (migrations listed under each group)
 - ☑ 6. Change-log pass (133 of 139 ☑; the 6 open rows are website rows in minnaboweb, QUESTIONS 2)
 - ☑ 7. Accessibility and robustness pass (tests/a11y: every route, 99 runs; styleRules static check)
-- ☐ 8. Stress-test rounds 1 ☐ · 2 ☐ · 3 ☐ · 4 ☐ (STRESS_TESTS.md)
+- ☐ 8. Stress-test rounds 1 ☑ · 2 ☐ · 3 ☐ · 4 ☐ (STRESS_TESTS.md)
 - ☐ 9. REPORT.md
 
 ## Groups → boards → code
@@ -40,7 +40,7 @@ Migrations: each group has its own number range (below) so files never clash. Th
 | G13 Trygghet + Innstillinger | Ny-Sikkerhet, Ny-Rapporter, Ny-TryggeKontakter, Ny-Blokkerte, Ny-Personvern, Ny-Verifisering, Ny-Innstillinger, Ny-Varslinger, Ny-Vilkar, Ny-SlettKonto, Ny-Hjelp, Ny-Bedrift (+Venter, Godkjent, Avvist) | Sikkerhet, Rapporter, TrustedContacts, BlockedList, Personvern, Verifiseringssenter, Settings, NotificationPrefs, Vilkar, DeleteAccount, Help, BedriftRegistrering | nbXTrygg | 0180–0184 |
 | G14 Ungdom | Ny-Ungdomskonto, Ny-UngHjem, Ny-UngMineTilbud, Ny-UngProfil, Ny-Foresatt | YouthAccountScreen, youth/*, GuardianScreen | nbXUng | 0185–0189 |
 
-Running: step 8 stress round 1.
+Running: step 8 stress round 2.
 
 ## Screen checklist (ticked when merged, typecheck + lint + tests green)
 

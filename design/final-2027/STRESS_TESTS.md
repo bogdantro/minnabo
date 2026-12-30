@@ -1,0 +1,45 @@
+# Stress tests – final design 2027
+
+Four rounds over the whole app. Each round: `npm run typecheck`, `npm run lint`, `npm test` (full jest),
+`bash scripts/test-migrations.sh`, screenshots of every group's boards and states at 390 pt, 360 pt and a 130 % text
+stand-in, the main journeys (the screenshot scripts walk them: log in, Hjem → oppdrag → gi tilbud, Legg ut, chat,
+avtale → jobbdag → fullføring → vurdering, Fellesskap, Meg, Trygghet, the youth account), and a re-check of the ☑ rows.
+
+How the screenshots are made: `npm run test-login` (web preview with demo data) and one Playwright script per group,
+run by a round script, for the adult and the youth account. The scripts also log nested buttons and the level-1 headers
+of every screen.
+- **130 % text:** React Native web text ignores the browser's text size. A 300 pt wide viewport (390 / 1.3) gives the
+  same layout pressure, and `tests/a11y/styleRules.test.ts` checks that text-holding rows use minHeight (QUESTIONS 341).
+- **`npm run test:backend`** is not run: it checks the live hosted project with the production secrets in `.env`,
+  which the build prompt rules out (QUESTIONS 340). The migrations are checked locally by `scripts/test-migrations.sh`.
+
+## Round 1 – 2026-12-30
+
+Code: `design-2027-final` after step 6 (e493503). Screenshots: 239 at 390 pt, 239 at 360 pt, 240 at 300 pt.
+
+| Check | Result |
+|---|---|
+| typecheck | 0 errors |
+| lint | 0 errors. The one warning (unreachable code in `HomeTabBar.tsx`) was a real bug, fixed |
+| jest | 1195 / 1197. Two `avtale.test.tsx` checks ran one render early under load; they now wait (76519ac) |
+| test-migrations | ALL MIGRATIONS LOADED · ALL CHECKS PASSED (0120–0185) |
+| nested buttons | none |
+| screenshots vs boards | layouts, copy and states match. Differences come from real demo data, not the build (e.g. no recent searches for a new user) |
+
+Found and fixed:
+1. **Fellesskap sub-pages lit up the Hjem tab.** A merge had left two return lines in `HomeTabBar.tsx`. Fixed (8cb037a),
+   with a test that fails on the old code.
+2. **Ny samtale could end on «Noe gikk galt».** It followed a conversation from the saved query cache that no longer
+   existed. It now waits for the list fetched on this visit (8b5c7a3), with a test that fails on the old code.
+3. **Preview data:** the offer page showed «12 vurderinger · 0 jobber» after the one-source change. Demo job counts
+   are now on the profiles (895f14a, preview only).
+4. **Screenshot scripts** (not the app): G12's arguments were rewritten by Git Bash; G4 and G7 reloaded the page and
+   lost the demo ids; Bedrift sits behind a feature flag that is off. The preview now has `__previewIds` and
+   `?previewFlags=` (787d984). Youth passes were added to the round script.
+
+Known and explained:
+- The Vipps wordmark file has its own #FF6633 background on the #FF5B24 button, so a faint box shows behind «vipps»
+  (QUESTIONS 339; needs Vipps' official button file).
+- The preview server ran with file watching off (`CI=1`), so fixes 1–3 show in the screenshots from round 2.
+
+Change-log rows re-checked: 133 ☑. The 6 ☐ rows are website work in `minnaboweb` (QUESTIONS 2).
