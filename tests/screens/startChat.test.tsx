@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { chatKeys } from '@/api/queries';
@@ -73,8 +73,8 @@ test('an offer shows offer openers and links back to the offer', async () => {
 test('a conversation that is only in the saved cache does not send you away from Ny samtale', async () => {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: 0, gcTime: Infinity } } });
   const listing = repositories.listings.get('l-vaskehjelp')!;
-  const gone = { ...chatRepository.listConversations()[0], id: 'c-gone', listing: { ...chatRepository.listConversations()[0].listing, id: listing.id }, lastMessagePreview: 'Hei!' };
-  qc.setQueryData(chatKeys.conversations(undefined, undefined), [gone]);
+  const first = chatRepository.listConversations()[0];
+  const gone = { ...first, id: 'c-gone', listing: { ...first.listing, id: listing.id }, lastMessagePreview: 'Hei!' };
   render(
     <SafeAreaProvider initialMetrics={{ frame: { x: 0, y: 0, width: 390, height: 844 }, insets: { top: 47, left: 0, right: 0, bottom: 34 } }}>
       <QueryClientProvider client={qc}>
@@ -82,7 +82,11 @@ test('a conversation that is only in the saved cache does not send you away from
       </QueryClientProvider>
     </SafeAreaProvider>,
   );
+  // like PersistQueryClientProvider: the saved list arrives after mount, with the time it was saved
+  await act(async () => {
+    qc.setQueryData(chatKeys.conversations(undefined, undefined), [gone], { updatedAt: Date.now() - 60 * 60 * 1000 });
+  });
   await waitFor(() => expect(screen.getByText('Si hei til Emma')).toBeTruthy());
-  await waitFor(() => expect(qc.getQueryState(chatKeys.conversations(undefined, undefined))?.dataUpdateCount).toBeGreaterThan(1));
+  await waitFor(() => expect(qc.getQueryState(chatKeys.conversations(undefined, undefined))?.dataUpdatedAt).toBeGreaterThan(Date.now() - 10 * 1000));
   expect(router.replace).not.toHaveBeenCalledWith('/chat/c-gone');
 });

@@ -50,8 +50,10 @@ export function StartChatScreen({ listingId }: { listingId: string }) {
 
   // Already talking about this post → go straight to that conversation. Only from a list fetched on this visit: the
   // saved cache can still hold a conversation that is gone (deleted, or new ids after a reload), and following it ends
-  // on «Noe gikk galt» instead of letting the person write.
-  const fresh = conversations.isFetchedAfterMount ? conversations.data : undefined;
+  // on «Noe gikk galt» instead of letting the person write. The saved cache is restored after mount (so
+  // isFetchedAfterMount is already true for it) but keeps its old time, so compare the time instead.
+  const [openedAt] = useState(() => Date.now());
+  const fresh = conversations.dataUpdatedAt >= openedAt && !conversations.isPlaceholderData ? conversations.data : undefined;
   const existing = (fresh ?? []).find((c) => c.listing.id === listingId && c.lastMessagePreview);
   useEffect(() => {
     if (existing && !sent) router.replace(`/chat/${existing.id}`);
