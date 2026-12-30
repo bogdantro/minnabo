@@ -6,7 +6,6 @@
 import felles from './nbFelles';
 import innboks from './nbInnboks';
 import op from './nbOppdrag';
-import hjem27 from './nb27Hjem';
 import tb27 from './nb27Tilbud';
 import etter from './nb27Etter';
 import oppf from './nb27Oppforing';
@@ -21,6 +20,7 @@ import xo from './nbXOppdrag';
 import main from './nbXMain';
 import xa from './nbXAvtale';
 import xProfil from './nbXProfil';
+import xUtforsk from './nbXUtforsk';
 
 const nb = {
   app: {
@@ -3671,8 +3671,6 @@ const nb = {
   innboks,
   // Oppdrag (0110)
   op,
-  // 2027: Varsler, Oppdrag for meg, Enkel visning
-  hjem27,
   // Tilbud og avtale 2027
   tb27,
   // Etter jobben (design 2027)
@@ -3700,6 +3698,8 @@ const nb = {
   xa,
   // Final 2027 profiles, Ny samtale and partner pages (group G6)
   xProfil,
+  // Final 2027 Hjem og utforsk: Alle oppdrag, Kart, Varsler, Forslag til deg, Enkel visning (group G5)
+  xUtforsk,
 } as const;
 
 export default nb;

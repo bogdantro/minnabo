@@ -1,6 +1,14 @@
 import type { AppNotification, Review } from '@/domain/types';
 import { profiles } from './seed';
 
+/** The person a notification is from (0140), as the Supabase join returns it. */
+export const actorOf = (p: { id: string; displayName: string; initials: string; avatarUrl?: string }) => ({
+  id: p.id,
+  name: p.displayName,
+  initials: p.initials,
+  avatarUrl: p.avatarUrl,
+});
+
 export const notificationsSeed: AppNotification[] = [
   {
     id: 'n1',
@@ -10,6 +18,7 @@ export const notificationsSeed: AppNotification[] = [
     createdAt: '2026-08-27T12:46:00Z',
     read: false,
     route: '/chat/c-emma',
+    actor: actorOf(profiles.emma),
   },
   {
     id: 'n2',
@@ -19,6 +28,7 @@ export const notificationsSeed: AppNotification[] = [
     createdAt: '2026-08-26T18:31:00Z',
     read: false,
     route: '/chat/c-martin',
+    actor: actorOf(profiles.martin),
   },
   {
     id: 'n3',
@@ -37,6 +47,7 @@ export const notificationsSeed: AppNotification[] = [
     createdAt: '2026-08-20T09:00:00Z',
     read: true,
     route: '/profil',
+    actor: actorOf(profiles.jonas),
   },
 ];
 

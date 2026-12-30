@@ -1526,6 +1526,7 @@ export type Database = {
       }
       notifications: {
         Row: {
+          actor_id: string | null
           body: string
           created_at: string
           id: string
@@ -1536,6 +1537,7 @@ export type Database = {
           title: string
         }
         Insert: {
+          actor_id?: string | null
           body: string
           created_at?: string
           id?: string
@@ -1546,6 +1548,7 @@ export type Database = {
           title: string
         }
         Update: {
+          actor_id?: string | null
           body?: string
           created_at?: string
           id?: string
@@ -1556,6 +1559,13 @@ export type Database = {
           title?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "notifications_actor_id_fkey"
+            columns: ["actor_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "notifications_profile_id_fkey"
             columns: ["profile_id"]

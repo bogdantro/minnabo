@@ -974,6 +974,16 @@ export class MockApiClient extends MockOppdrag implements ApiClient {
     profileRepository.markNotificationRead(id);
   }
 
+  async deleteNotification(id: string): Promise<void> {
+    await delay(40);
+    profileRepository.deleteNotification(id);
+  }
+
+  async restoreNotification(n: AppNotification): Promise<void> {
+    await delay(40);
+    profileRepository.restoreNotification(n);
+  }
+
   async markNotificationsUnread(ids: string[]): Promise<void> {
     await delay(40);
     profileRepository.markNotificationsUnread(ids);

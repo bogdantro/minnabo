@@ -871,6 +871,34 @@ export function useSetNotificationsRead() {
   });
 }
 
+/**
+ * «Fjern varselet»: the row leaves the list (and the bell count) at once; «Angre» puts the same row back.
+ * On a failure the list is fetched again, so it never shows a state the server doesn't have.
+ */
+export function useRemoveNotification() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (n: AppNotification) => apiClient.deleteNotification(n.id),
+    onMutate: (n) => {
+      qc.setQueryData<AppNotification[]>(profileKeys.notifications, (old) => old?.filter((x) => x.id !== n.id));
+    },
+    onError: () => qc.invalidateQueries({ queryKey: profileKeys.notifications }),
+  });
+}
+
+export function useRestoreNotification() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (n: AppNotification) => apiClient.restoreNotification(n),
+    onMutate: (n) => {
+      qc.setQueryData<AppNotification[]>(profileKeys.notifications, (old) =>
+        old && !old.some((x) => x.id === n.id) ? [...old, n].sort((a, b) => b.createdAt.localeCompare(a.createdAt)) : old,
+      );
+    },
+    onSettled: () => qc.invalidateQueries({ queryKey: profileKeys.notifications }),
+  });
+}
+
 export function useReviews(profileId: string) {
   return useQuery({
     queryKey: profileKeys.reviews(profileId),

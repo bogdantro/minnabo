@@ -7,6 +7,8 @@ import type { MyAccount } from '../../src/api/ApiClient';
 import { chatRepository } from '../../tests/mocks/data/chatRepository';
 import { noticeboardStore } from '../../tests/mocks/data/noticeboardStore';
 import { profileRepository } from '../../tests/mocks/data/profileRepository';
+import { profiles } from '../../tests/mocks/data/seed';
+import { actorOf } from '../../tests/mocks/data/seedProfile';
 import { repositories } from '../../tests/mocks/data/repositories';
 import { MockApiClient, extras } from '../../tests/mocks/mockClient';
 import { partners } from '../../tests/mocks/data/seedCommunity';
@@ -271,10 +273,11 @@ chatDrafts.set('c-sara', 'Ja, jeg har drill og vater');
 
 // --- Varsler 2027: something from today, so «Nye» shows ---
 profileRepository.addNotifications([
-  { id: 'n-t1', kind: 'NEW_MESSAGE', title: 'Ny melding fra Emma Larsen', body: '«Jeg er på vei, er der om 10 min»', createdAt: hours(-0.5), read: false, route: '/chat/c-emma' },
+  { id: 'n-t1', kind: 'NEW_MESSAGE', title: 'Ny melding fra Emma Larsen', body: '«Jeg er på vei, er der om 10 min»', createdAt: hours(-0.5), read: false, route: '/chat/c-emma', actor: actorOf(profiles.emma) },
+  { id: 'n-t4', kind: 'NEW_OFFER', title: 'Nytt tilbud fra Emma Larsen', body: 'Emma har sendt et tilbud på «Klippe plen».', createdAt: hours(-1), read: false, route: '/tilbud/p-emma-klippe', actor: actorOf(profiles.emma) },
   { id: 'n-t2', kind: 'NEW_MATCH', title: 'Nytt oppdrag som passer deg', body: '«Klippe plen» i Nordre Ål', createdAt: hours(-1.5), read: false, route: '/oppdrag/l-klippe-plen' },
   { id: 'n-t3', kind: 'JOB_DAY', title: 'I morgen er det jobbdag', body: 'Hjelp med flytting kl. 10:00', createdAt: hours(-2), read: true, route: '/avtaler' },
-  { id: 'n-y1', kind: 'COMPLETION_REQUESTED', title: 'Bekreft at jobben er gjort', body: 'Martin Solberg ba deg bekrefte «Hjelp med flytting».', createdAt: hours(-26), read: false, route: '/avtaler' },
+  { id: 'n-y1', kind: 'COMPLETION_REQUESTED', title: 'Bekreft at jobben er gjort', body: 'Martin Solberg ba deg bekrefte «Hjelp med flytting».', createdAt: hours(-26), read: false, route: '/avtaler', actor: actorOf(profiles.martin) },
   { id: 'n-y2', kind: 'MODERATION', title: 'Oppføringen din er godkjent', body: '', createdAt: hours(-30), read: true, route: '/mine' },
 ]);
 

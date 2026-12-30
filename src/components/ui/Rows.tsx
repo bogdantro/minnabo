@@ -282,6 +282,8 @@ export type JobRowProps = {
   onToggleSave?: () => void;
   saveLabel?: string;
   onPress?: () => void;
+  /** Hold for more choices (Alle oppdrag: save, share, hide, report). */
+  onLongPress?: () => void;
   accessibilityLabel?: string;
   testID?: string;
 };
@@ -290,13 +292,14 @@ export type JobRowProps = {
  * `.xjob` (final 2027) – 104 px photo (radius 16, warm with the category icon when there is none), title
  * 15.5/600 on up to two lines, mute meta, bold price, optional pills; the heart is a sibling of the row's button.
  */
-export function JobRow({ title, meta, price, icon, photoUri, tags, saved, onToggleSave, saveLabel, onPress, accessibilityLabel, testID }: JobRowProps) {
+export function JobRow({ title, meta, price, icon, photoUri, tags, saved, onToggleSave, saveLabel, onPress, onLongPress, accessibilityLabel, testID }: JobRowProps) {
   return (
     <View style={styles.jobWrap} testID={testID}>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={accessibilityLabel ?? [title, meta, price].filter(Boolean).join(', ')}
         onPress={onPress}
+        onLongPress={onLongPress}
         style={({ pressed }) => [styles.job, onToggleSave && styles.jobRoom, pressed && styles.pressed]}
       >
         <View style={styles.jobPh}>

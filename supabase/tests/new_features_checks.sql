@@ -2151,4 +2151,41 @@ begin
   assert (select not paused and paused_until is null from profiles where id = a1), '0125e: the job lifts an ended pause';
 end $$;
 
+-- 0140: who a notification is from (Varsler avatars)
+do $$
+declare
+  o uuid := '00000000-0000-4000-8000-0000000000a1'; h uuid := '00000000-0000-4000-8000-0000000000a3';
+  e uuid; n uuid; j json;
+begin
+  insert into noticeboard_posts (author_id, kind, title, body, municipality, event_type, event_at)
+    values (o, 'GENERAL', 'Kaffe i gata', 'Vi tar med kaffe', 'Lillehammer', 'DUGNAD', now() + interval '3 days') returning id into e;
+  perform as_user(h);
+  j := set_event_rsvp(e, 'GOING');
+  perform as_user(o);
+  select id into n from notifications where profile_id = o and route = '/arrangement/' || e;
+  assert n is not null, 'NA1: the organiser got the notification';
+  assert (select actor_id from notifications where id = n) = h, 'NA2: it is from the neighbour who answered';
+  assert (select p.display_name from notifications x join profiles p on p.id = x.actor_id where x.id = n) is not null,
+    'NA3: the recipient can read the actor''s name';
+  delete from notifications where id = n;
+  assert (select count(*) from notifications where id = n) = 0, 'NA4: «Fjern varselet» deletes my own row';
+  insert into notifications (id, profile_id, kind, title, body, route, actor_id)
+    values (n, o, 'NOTICE_REPLY', 'Kommer', 'Per kommer', '/arrangement/' || e, h);
+  assert (select actor_id from notifications where id = n) = h, 'NA5: «Angre» brings it back with the same actor';
+  insert into notifications (profile_id, kind, title, body) values (o, 'NOTICE_REPLY', 'Notat', 'til meg selv');
+  assert (select actor_id from notifications where profile_id = o and title = 'Notat') is null, 'NA6: never from yourself';
+  begin
+    insert into notifications (profile_id, kind, title, body) values (h, 'NOTICE_REPLY', 'Falsk', 'fra o');
+    assert false, 'NA7: nobody can write a notification to someone else';
+  exception when insufficient_privilege then null;
+  end;
+  perform as_user(h);
+  assert (select count(*) from notifications where id = n) = 0, 'NA8: others never see my notifications';
+  perform as_admin();
+  insert into notifications (profile_id, kind, title, body, actor_id) values (o, 'MODERATION', 'Godkjent', '', h);
+  assert (select actor_id from notifications where profile_id = o and title = 'Godkjent') is null, 'NA9: MinNabo''s own kinds have no actor';
+  delete from notifications where profile_id = o and title in ('Notat', 'Godkjent', 'Kommer');
+  delete from noticeboard_posts where id = e;
+end $$;
+
 \echo ALL CHECKS PASSED

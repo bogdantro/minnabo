@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { Easing, runOnJS, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -31,12 +31,13 @@ export function ToastHost() {
   const pathname = usePathname();
   const [item, setItem] = useState<ToastItem | null>(null);
   const [sheetOpen, setSheetOpen] = useState(sheetState.count() > 0);
-  const [screenOffset, setScreenOffset] = useState<number | null>(toastOffset.current());
+  // an external store, not state + effect: a screen opened by a deep link registers its offset before this root
+  // component's effects run, and a subscribe-in-effect missed it (the toast then sat on «Hopp over», 2026-12-30)
+  const screenOffset = useSyncExternalStore(toastOffset.subscribe, toastOffset.current, toastOffset.current);
   const p = useSharedValue(0);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => sheetState.subscribe((n) => setSheetOpen(n > 0)), []);
-  useEffect(() => toastOffset.subscribe(setScreenOffset), []);
 
   const dismiss = useCallback(() => {
     if (timer.current) clearTimeout(timer.current);

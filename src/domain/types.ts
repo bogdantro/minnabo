@@ -703,6 +703,8 @@ export type AppNotification = {
   read: boolean;
   /** deep-link target within the app */
   route?: string;
+  /** the person it is from (0140); undefined for MinNabo's own notifications, which show the logo */
+  actor?: { id: string; name: string; initials: string; avatarUrl?: string };
 };
 
 export type Conversation = {

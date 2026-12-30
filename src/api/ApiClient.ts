@@ -569,6 +569,10 @@ export interface ApiClient extends OppdragApi {
   markNotificationRead(id: string): Promise<void>;
   /** Varsler «Merk som ulest», and Angre after «Merk alle som lest». */
   markNotificationsUnread(ids: string[]): Promise<void>;
+  /** «Fjern varselet» on Varsler */
+  deleteNotification(id: string): Promise<void>;
+  /** «Angre» after «Fjern varselet»: puts the same notification back */
+  restoreNotification(n: AppNotification): Promise<void>;
   listReviews(profileId: string): Promise<Review[]>;
   /** The reviewed person's public answer ("Svar fra …"). */
   replyToReview(reviewId: string, reply: string): Promise<Review>;
