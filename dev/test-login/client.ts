@@ -51,6 +51,12 @@ class TestClient extends MockApiClient {
     }
   }
 
+  /** As the server (0165): a youth sees how many naboer hear about it, never their faces. */
+  async postReach(type: 'TASK_REQUEST' | 'SERVICE_OFFER', categorySlug: string) {
+    const r = await super.postReach(type, categorySlug);
+    return testPerson.get() === 'youth' ? { ...r, ids: [] } : r;
+  }
+
   async getMyAccount(): Promise<MyAccount> {
     const youth = testPerson.get() === 'youth';
     return {

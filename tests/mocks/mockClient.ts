@@ -9,6 +9,7 @@ import type {
   AgreementTimeProposal,
   GuardianLinks,
   PriceRange,
+  PostReach,
   AppNotification,
   JobWorkspace,
   CompletionConfirmation,
@@ -127,6 +128,8 @@ export const extras = {
   time: [] as AgreementTimeProposal[],
   again: [] as { proposalId: string; when?: string; note?: string }[],
   price: {} as Record<string, PriceRange>,
+  /** post_reach (0165); null = every other demo profile */
+  reach: null as PostReach | null,
   guardian: { youth: false, guardians: [], youths: [] } as GuardianLinks,
   waitlist: [] as string[],
   settings: { ...DEFAULT_APP_SETTINGS } as AppSettings,
@@ -261,7 +264,7 @@ export class MockApiClient extends MockOppdrag implements ApiClient {
     const cur = repositories.listings.get(listingId);
     if (!cur || cur.owner.id !== profileRepository.currentUserId || cur.type !== 'SERVICE_OFFER') throw new UserError('Ikke tilgang.');
     if (listing.title.trim().length < 5) throw new UserError('Tittelen må ha minst 5 tegn.');
-    if ((listing.offer?.about ?? '').trim().length < 20) throw new UserError('Fortell litt mer om hva du kan hjelpe med (minst 20 tegn).');
+    if ((listing.offer?.about ?? '').trim().length < 10) throw new UserError('Fortell litt mer om hva du kan hjelpe med (minst 10 tegn).');
     const next: Listing = {
       ...cur,
       title: listing.title.trim(),
@@ -787,6 +790,13 @@ export class MockApiClient extends MockOppdrag implements ApiClient {
   async getPriceGuidance(categorySlug: string): Promise<PriceRange | null> {
     await delay(20);
     return extras.price[categorySlug] ?? null;
+  }
+
+  async postReach(_type: 'TASK_REQUEST' | 'SERVICE_OFFER', _categorySlug: string): Promise<PostReach> {
+    await delay(20);
+    if (extras.reach) return { ...extras.reach, ids: [...extras.reach.ids] };
+    const others = profileRepository.allProfiles().filter((p) => p.id !== profileRepository.currentUserId);
+    return { count: others.length, ids: others.slice(0, 3).map((p) => p.id) };
   }
 
   async getGuardianLinks(): Promise<GuardianLinks> {

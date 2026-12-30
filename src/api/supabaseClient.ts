@@ -28,6 +28,7 @@ import type {
   NoShowReport,
   GuardianLinks,
   PriceRange,
+  PostReach,
   AppNotification,
   JobWorkspace,
   CompletionConfirmation,
@@ -958,6 +959,13 @@ export class SupabaseApiClient extends SupabaseOppdrag implements ApiClient {
     if (error || !data) return null;
     const r = data as unknown as PriceRange;
     return r.low > 0 && r.high >= r.low ? r : null;
+  }
+
+  async postReach(type: 'TASK_REQUEST' | 'SERVICE_OFFER', categorySlug: string): Promise<PostReach> {
+    const { data, error } = await supabase.rpc('post_reach', { p_type: type, p_category_slug: categorySlug });
+    if (error) throw error;
+    const d = (data ?? {}) as { count?: number; ids?: string[] | null };
+    return { count: Math.max(0, d.count ?? 0), ids: (d.ids ?? []).slice(0, 3) };
   }
 
   async getGuardianLinks(): Promise<GuardianLinks> {

@@ -2188,4 +2188,87 @@ begin
   delete from noticeboard_posts where id = e;
 end $$;
 
+-- 0165: post_reach – how many naboer hear about a new post (Se over, Publisert)
+do $$
+declare
+  me uuid := '00000000-0000-4000-8000-000000016501';
+  h_sno uuid := '00000000-0000-4000-8000-000000016502';  -- helps with snømåking
+  h_off uuid := '00000000-0000-4000-8000-000000016503';  -- «Tilgjengelig for småjobber» off
+  h_all uuid := '00000000-0000-4000-8000-000000016504';  -- no categories chosen = all
+  y uuid := '00000000-0000-4000-8000-000000016505';      -- youth
+  blk uuid := '00000000-0000-4000-8000-000000016506';    -- blocked by me
+  away uuid := '00000000-0000-4000-8000-000000016507';   -- another kommune
+  hol uuid := '00000000-0000-4000-8000-000000016508';    -- on holiday
+  j json; v_youth int;
+begin
+  perform as_admin();
+  insert into auth.users (id, email) values
+    (me, 'reach-me@test.invalid'), (h_sno, 'reach-sno@test.invalid'), (h_off, 'reach-off@test.invalid'),
+    (h_all, 'reach-all@test.invalid'), (y, 'reach-youth@test.invalid'), (blk, 'reach-blk@test.invalid'),
+    (away, 'reach-away@test.invalid'), (hol, 'reach-hol@test.invalid');
+  -- a kommune of their own, so the other checks' users never change the numbers
+  update profiles set municipality = 'Rekkevik', display_name = 'Rekke Nabo', onboarded_at = now()
+   where id in (me, h_sno, h_off, h_all, y, blk, hol);
+  update profiles set municipality = 'Annenvik', display_name = 'Borte Nabo', onboarded_at = now() where id = away;
+  update profiles set category_slugs = '{snomaking}' where id = h_sno;
+  update profiles set available_for_jobs = false where id = h_off;
+  update profiles set paused = true where id = hol;
+  insert into profile_private (profile_id, birth_date) values (y, current_date - interval '16 years')
+    on conflict (profile_id) do update set birth_date = excluded.birth_date;
+  insert into blocks (by_profile_id, blocked_profile_id) values (me, blk);
+  v_youth := case when youth_offer_category('snomaking') then 1 else 0 end;
+
+  perform as_user(me);
+  j := post_reach('TASK_REQUEST', 'snomaking');
+  assert (j->>'count')::int = 2 + v_youth, '0165a: an oppdrag reaches the helpers for the category and those who help with everything';
+  assert json_array_length(j->'ids') = 2 + v_youth, '0165b: up to three faces for an adult';
+  assert not (j->'ids')::jsonb ? blk::text, '0165c: someone I blocked is never counted or shown';
+  j := post_reach('TASK_REQUEST', 'hage');
+  assert (j->>'count')::int = 1 + case when youth_offer_category('hage') then 1 else 0 end,
+    '0165d: a helper for another category doesn''t hear about it';
+  j := post_reach('SERVICE_OFFER', 'snomaking');
+  assert (j->>'count')::int = 3, '0165e: a «Tilbyr hjelp» reaches every adult nabo, also with småjobber off, never a youth';
+  begin
+    perform post_reach('LOAN', 'snomaking');
+    assert false, '0165f: an unknown type is refused';
+  exception when invalid_parameter_value then null;
+  end;
+
+  perform as_user(y);
+  j := post_reach('SERVICE_OFFER', 'snomaking');
+  assert json_array_length(j->'ids') = 0, '0165g: a youth sees the number but never other helpers'' faces';
+
+  perform as_admin();
+  assert not has_function_privilege('anon', 'post_reach(text, text)', 'execute'), '0165h: not for anyone signed out';
+  delete from blocks where by_profile_id = me;
+end $$;
+
+-- 0166: update_offer – a «Tilbyr hjelp» description needs 10 characters, as in the wizard
+do $$
+declare
+  me uuid := '00000000-0000-4000-8000-000000016601';
+  v uuid;
+begin
+  perform as_admin();
+  insert into auth.users (id, email) values (me, 'about10@test.invalid');
+  update profiles set municipality = 'Rekkevik', display_name = 'Kort Tekst', onboarded_at = now() where id = me;
+  insert into listings (type, owner_id, title, category_slug, price_mode, municipality, place, status)
+    values ('SERVICE_OFFER', me, 'Måker snø', 'snomaking', 'BY_AGREEMENT', 'Rekkevik', 'Sentrum', 'PUBLISHED')
+    returning id into v;
+  insert into service_offer_details (listing_id, about, services) values (v, 'Måker snø.', array['Snømåking']);
+
+  perform as_user(me);
+  perform update_offer(v, 'Måker snø tidlig', 'snomaking', 'BY_AGREEMENT', null, 'Rekkevik', 'Sentrum',
+    'Måker tidlig', array['Snømåking'], null, array[1,2], null, null, 3, null);
+  assert (select title from listings where id = v) = 'Måker snø tidlig', '0166a: a 12-character description saves';
+  begin
+    perform update_offer(v, 'Måker snø tidlig', 'snomaking', 'BY_AGREEMENT', null, 'Rekkevik', 'Sentrum',
+      'Måker', array['Snømåking'], null, array[1,2], null, null, 3, null);
+    assert false, '0166b: under 10 characters is refused';
+  exception when raise_exception then
+    assert sqlerrm like '%minst 10 tegn%', '0166b: the message says 10 characters';
+  end;
+  perform as_admin();
+end $$;
+
 \echo ALL CHECKS PASSED
