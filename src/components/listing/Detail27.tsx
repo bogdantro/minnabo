@@ -603,7 +603,7 @@ export function ReportSheet({
           {details ? (
             <>
               <Text style={[text.label, styles.mt12, styles.mb6]}>{x.rep.moreLabel}</Text>
-              <Input value={more} onChangeText={(v) => setMore(v.slice(0, 500))} multiline placeholder={x.rep.morePh} accessibilityLabel={x.rep.moreA11y} style={styles.repBox} />
+              <Input value={more} onChangeText={(v) => setMore(v.slice(0, 500))} multiline placeholder={x.rep.morePh} accessibilityLabel={x.rep.moreLabel} style={styles.repBox} />
             </>
           ) : null}
           {tried && !reason ? <ErrorText>{x.rep.pick}</ErrorText> : null}

@@ -35,7 +35,6 @@ const xo = {
     reasonsOffer: ['Ser ut som svindel', 'Ber om betaling på forhånd', 'Upassende innhold', 'Feil kategori', 'Annet'],
     reasonLabel: 'Grunn',
     moreLabel: 'Fortell mer (valgfritt)',
-    moreA11y: 'Fortell mer',
     morePh: 'Hva skjedde?',
     pick: 'Velg en grunn',
     send: 'Send rapport',
