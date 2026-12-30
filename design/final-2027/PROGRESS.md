@@ -10,9 +10,9 @@ Migrations: each group has its own number range (below) so files never clash. Th
 `bash scripts/test-migrations.sh` after each merge (it uses one shared local database, so helpers can't run it at the same time).
 
 ## Steps
-- ☐ 1. Read and plan (this file)
-- ☐ 2. Tokens and assets (`src/theme`, `theme.icons`, fonts) – group F
-- ☐ 3. Components (`src/components/ui/`, boards Ny-Komponenter + Ny-Tilstander) – group F
+- ☑ 1. Read and plan (this file)
+- ☑ 2. Tokens and assets (`src/theme`, `theme.icons`, fonts) – group F
+- ☑ 3. Components (`src/components/ui/`, boards Ny-Komponenter + Ny-Tilstander) – group F
 - ☐ 4. Screens – groups G1–G14 below
 - ☐ 5. Backend changes the design needs (migrations listed under each group)
 - ☐ 6. Change-log pass (every ☐ in DESIGN_CHANGES_LOG.md → ☑)
@@ -40,10 +40,12 @@ Migrations: each group has its own number range (below) so files never clash. Th
 | G13 Trygghet + Innstillinger | Ny-Sikkerhet, Ny-Rapporter, Ny-TryggeKontakter, Ny-Blokkerte, Ny-Personvern, Ny-Verifisering, Ny-Innstillinger, Ny-Varslinger, Ny-Vilkar, Ny-SlettKonto, Ny-Hjelp, Ny-Bedrift (+Venter, Godkjent, Avvist) | Sikkerhet, Rapporter, TrustedContacts, BlockedList, Personvern, Verifiseringssenter, Settings, NotificationPrefs, Vilkar, DeleteAccount, Help, BedriftRegistrering | nbXTrygg | 0180–0184 |
 | G14 Ungdom | Ny-Ungdomskonto, Ny-UngHjem, Ny-UngMineTilbud, Ny-UngProfil, Ny-Foresatt | YouthAccountScreen, youth/*, GuardianScreen | nbXUng | 0185–0189 |
 
+Running: G1 wt-a · G2 wt-b · G3 wt-c · G4 wt-d (branches grp-G1..G4).
+
 ## Screen checklist (ticked when merged, typecheck + lint + tests green)
 
 ### F Foundation
-- ☐ Tokens (colours, type, radius, spacing, shadows, easing) · ☐ icons (.i-* → Lucide, «T» icon) · ☐ components · ☐ Komponenter · ☐ Tilstander
+- ☑ Tokens · ☑ icons (126, «T» icon) · ☑ components · ☑ Komponenter · ☑ Tilstander (940559e; full jest 165/165 suites, 987 tests; tsc clean)
 
 ### Screens
 G1 ☐ Main ☐ LoggInn (5 states) ☐ Oppsett ☐ Suspendert
