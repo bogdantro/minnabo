@@ -10,8 +10,8 @@ import { safePush } from '@/lib/nav';
 import { toast } from '@/lib/toast';
 import nb from '@/i18n/nb';
 import { colors, text } from '@/theme/theme';
-import { Button, Input, Sheet, TextLink } from '@/components/ui';
-import { DetailSection } from '@/components/listing/Detail27';
+import { Button, Input, Sheet } from '@/components/ui';
+import { DetailSection, PlainLink } from '@/components/listing/Detail27';
 
 const MAX_QUESTION = 300;
 const MAX_ANSWER = 500;
@@ -237,8 +237,8 @@ function QuestionActions({ listing, item, meId, isOwner, onAnswer }: { listing: 
   return (
     <View style={styles.acts}>
       {!item.answer && isOwner ? <Button label={nb.questions.answer} variant="ink" size="sm" block={false} onPress={onAnswer} /> : null}
-      {isOwner || mine ? <TextLink label={nb.questions.delete} icon={null} onPress={() => void askRemove()} /> : null}
-      {!mine && !isOwner ? <TextLink label={nb.questions.report} icon={null} onPress={() => safePush(`/rapporter?listing=${listing.id}`)} /> : null}
+      {isOwner || mine ? <PlainLink label={nb.questions.delete} onPress={() => void askRemove()} small color={colors.mute} /> : null}
+      {!mine && !isOwner ? <PlainLink label={nb.questions.report} onPress={() => safePush(`/rapporter?listing=${listing.id}`)} small color={colors.mute} /> : null}
     </View>
   );
 }

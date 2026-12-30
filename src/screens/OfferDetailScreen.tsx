@@ -203,7 +203,7 @@ export function OfferDetailScreen({ listing, onBack }: { listing: Listing; onBac
 
           {off?.about ? (
             <DetailSection title={o.about} style={styles.lineT}>
-              <FoldPara testID="offer-about">{off.about.trim()}</FoldPara>
+              <FoldPara testID="offer-about" chevron={false}>{off.about.trim()}</FoldPara>
             </DetailSection>
           ) : null}
           {services.length ? (

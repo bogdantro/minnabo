@@ -247,7 +247,7 @@ export function GiTilbudSheet({ listing, visible, onClose, onSent, onOpenChat, e
       title={step === 'form' ? (editing ? xg.editTitle : xg.title(first)) : undefined}
       hideClose={step === 'done'}
       scroll
-      heightRatio={step === 'done' ? undefined : 0.88}
+      heightRatio={step === 'done' ? undefined : 0.92}
       dismissible={!sending}
       footer={footer}
       testID="gi-tilbud"

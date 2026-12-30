@@ -363,7 +363,8 @@ export function PlainLink({
 }
 
 /** A paragraph that folds after three lines, with «Les mer ›». */
-export function FoldPara({ children, testID }: { children: string; testID?: string }) {
+/** `chevron`: «Les mer ›» on Oppdrag; Tjenestedetaljer's link has no arrow. */
+export function FoldPara({ children, testID, chevron = true }: { children: string; testID?: string; chevron?: boolean }) {
   const [open, setOpen] = useState(false);
   const [long, setLong] = useState(false);
   const LINES = 3;
@@ -380,7 +381,7 @@ export function FoldPara({ children, testID }: { children: string; testID?: stri
         {children}
       </Text>
       {long || children.length > LINES * 55 ? (
-        <PlainLink label={open ? x.readLess : x.readMore} onPress={() => setOpen(!open)} chevron style={styles.mt10} />
+        <PlainLink label={open ? x.readLess : x.readMore} onPress={() => setOpen(!open)} chevron={chevron} style={styles.mt10} />
       ) : null}
     </View>
   );
