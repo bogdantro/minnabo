@@ -3,32 +3,34 @@ import { StyleSheet, Text, View } from 'react-native';
 import type { LendItem, LendRequest } from '@/domain/types';
 import nb from '@/i18n/nb';
 import { useProfile, useRespondLend } from '@/api/queries';
-import { LEND_ART, dateOf, loanDays } from '@/domain/lend';
+import { dateOf } from '@/domain/lend';
 import { shortDate } from '@/lib/datetime';
 import { serverMessage } from '@/lib/errors';
 import { haptics } from '@/lib/haptics';
 import { toast } from '@/lib/toast';
-import { colors, fonts, radius, shadow, text } from '@/theme/theme';
-import { Avatar, Button, CategoryArt, Field, Icon, Input, Pill, Sheet, type PillTone } from '@/components/ui';
+import { colors, fonts, radius, screenPadding } from '@/theme/theme';
+import { Avatar, Button, Field, Icon, Input, Pill, Sheet, type PillTone } from '@/components/ui';
 
 const REPLY_MAX = 300;
 const day = (d: string) => shortDate(dateOf(d).toISOString());
-const TONE: Record<LendRequest['status'], PillTone> = { PENDING: 'warn', ACCEPTED: 'ok', DECLINED: 'neutral', CANCELLED: 'neutral' };
+const TONE: Record<LendRequest['status'], PillTone> = { PENDING: 'sand', ACCEPTED: 'green', DECLINED: 'sand', CANCELLED: 'sand' };
 
 /**
- * One request on «Forespørsler»: the thing, who, which days and how many, the message, the owner's reply,
- * and what can be done now. `item` is known for my own things (for the photo); others show the category tile.
+ * One request on «Forespørsler» (final 2027 `.ul-rq`): the other person's face, «Sander Berg vil låne kjøkkenmaskin»
+ * and the days (or, for my own request, the thing and «Arne Bakken · lør 9. jan»), the status pill, the message and
+ * the owner's reply, then «Si nei» / «Godta» or «Trekk forespørselen».
  */
-export function LendRequestCard({ r, meId, item }: { r: LendRequest; meId: string; item?: LendItem }) {
+export function LendRequestCard({ r, meId }: { r: LendRequest; meId: string; item?: LendItem }) {
   const t = nb.lend;
+  const x = nb.xFelles2.lend;
   const iOwn = r.ownerId === meId;
   const other = useProfile(iOwn ? r.borrowerId : r.ownerId).data;
   const ownerFirst = iOwn ? '' : (other?.displayName ?? '').split(' ')[0];
   const otherFirst = (other?.displayName ?? '').split(' ')[0];
   const respond = useRespondLend();
   const [answer, setAnswer] = useState<'ACCEPTED' | 'DECLINED' | null>(null);
-  const days = loanDays(r.fromDate, r.toDate);
   const open = r.status === 'PENDING' || r.status === 'ACCEPTED';
+  const period = t.period(day(r.fromDate), day(r.toDate));
 
   const cancel = () =>
     respond.mutate(
@@ -43,51 +45,36 @@ export function LendRequestCard({ r, meId, item }: { r: LendRequest; meId: strin
     );
 
   return (
-    <View style={[styles.card, shadow.card, !open && styles.closed]}>
-      <View style={styles.head}>
-        <CategoryArt category={item ? LEND_ART[item.category] : 'annet'} uri={item?.imageUrl} width={52} height={52} radius={16} iconSize={22} />
-        <View style={styles.flex}>
-          <Text style={text.label} numberOfLines={1}>
-            {r.itemTitle}
+    <View style={styles.row} testID={`lend-req-${r.id}`}>
+      <View style={styles.tp}>
+        <Avatar initials={other?.initials ?? '·'} uri={other?.avatarUrl} seed={other?.id ?? r.id} size={40} ring={false} />
+        <View style={styles.tx}>
+          <Text style={styles.b} numberOfLines={2}>
+            {iOwn ? x.wantsTo(other?.displayName ?? '', r.itemTitle.toLocaleLowerCase('nb-NO')) : r.itemTitle}
           </Text>
-          <View style={styles.who}>
-            <Avatar initials={other?.initials ?? '·'} uri={other?.avatarUrl} seed={other?.id ?? r.id} size={20} ring={false} />
-            <Text style={styles.whoText} numberOfLines={1}>
-              {iOwn ? t.askFrom(other?.displayName ?? '') : t.askMine(ownerFirst)}
-            </Text>
-          </View>
+          <Text style={styles.small} numberOfLines={1}>
+            {iOwn ? period : [other?.displayName, day(r.fromDate).toLocaleLowerCase('nb-NO')].filter(Boolean).join(' · ')}
+          </Text>
         </View>
-        <Pill label={t.status[r.status]} tone={TONE[r.status]} size="sm" />
+        <Pill label={t.status[r.status]} tone={TONE[r.status]} />
       </View>
-
-      <View style={styles.period}>
-        <Icon name="cal" size={15} color={colors.limeDeep} />
-        <Text style={styles.periodText}>{t.period(day(r.fromDate), day(r.toDate))}</Text>
-        <View style={styles.daysPill}>
-          <Text style={styles.daysText}>{t.days(days)}</Text>
-        </View>
-      </View>
-
-      {r.note ? (
-        <View style={styles.bubble}>
-          <Text style={styles.bubbleLabel}>{t.theirNote}</Text>
-          <Text style={styles.bubbleText}>{r.note}</Text>
-        </View>
-      ) : null}
+      {r.note ? <Text style={styles.msg}>{r.note}</Text> : null}
       {r.reply ? (
-        <View style={[styles.bubble, styles.reply]}>
-          <Text style={[styles.bubbleLabel, styles.replyLabel]}>{iOwn ? t.yourReply : t.ownerReply(ownerFirst)}</Text>
-          <Text style={[styles.bubbleText, styles.replyText]}>{r.reply}</Text>
-        </View>
+        <Text style={styles.msg}>
+          <Text style={styles.replyLabel}>{`${iOwn ? t.yourReply : t.ownerReply(ownerFirst)}: `}</Text>
+          {r.reply}
+        </Text>
       ) : null}
 
       {r.status === 'PENDING' && iOwn ? (
-        <View style={styles.btns}>
-          <Button label={t.decline} variant="white" size="sm" block={false} onPress={() => setAnswer('DECLINED')} style={styles.grow} />
-          <Button label={t.accept} icon="check" size="sm" block={false} onPress={() => setAnswer('ACCEPTED')} style={styles.grow} />
+        <View style={styles.ac}>
+          <Button label={x.decline} variant="outline" size="sm" block={false} onPress={() => setAnswer('DECLINED')} style={styles.grow} testID={`lend-req-no-${r.id}`} />
+          <Button label={t.accept} size="sm" block={false} onPress={() => setAnswer('ACCEPTED')} style={styles.grow} testID={`lend-req-yes-${r.id}`} />
         </View>
       ) : open && !iOwn ? (
-        <Button label={r.status === 'ACCEPTED' ? t.cancelLoan : t.cancel} icon="x" variant="white" size="sm" loading={respond.isPending} onPress={cancel} />
+        <View style={styles.ac}>
+          <Button label={r.status === 'ACCEPTED' ? t.cancelLoan : x.cancel} variant="outline" size="sm" block={false} loading={respond.isPending} onPress={cancel} style={styles.grow} />
+        </View>
       ) : null}
 
       {answer ? <AnswerSheet r={r} status={answer} otherFirst={otherFirst} onClose={() => setAnswer(null)} /> : null}
@@ -126,33 +113,42 @@ function AnswerSheet({ r, status, otherFirst, onClose }: { r: LendRequest; statu
           <Icon name="cal" size={15} color={colors.limeDeep} />
           <Text style={styles.periodText}>{`${r.itemTitle} · ${t.period(day(r.fromDate), day(r.toDate))}`}</Text>
         </View>
-        <Field label={t.replyLabel} hint={`${reply.length}/${REPLY_MAX}`}>
-          <Input value={reply} onChangeText={setReply} placeholder={yes ? t.replyPhAccept : t.replyPhDecline} maxLength={REPLY_MAX} multiline accessibilityLabel={t.replyLabel} />
+        <Field label={yes ? t.replyLabel : nb.xFelles2.lend.reason} hint={`${reply.length}/${REPLY_MAX}`}>
+          <Input
+            value={reply}
+            onChangeText={setReply}
+            placeholder={yes ? t.replyPhAccept : t.replyPhDecline}
+            maxLength={REPLY_MAX}
+            multiline={yes}
+            accessibilityLabel={yes ? t.replyLabel : nb.xFelles2.lend.reason}
+          />
         </Field>
-        <Button label={yes ? t.confirmAccept : t.confirmDecline} icon={yes ? 'check' : 'x'} variant={yes ? 'lime' : 'ink'} size="lg" loading={respond.isPending} onPress={send} />
+        {yes ? (
+          <Button label={t.confirmAccept} icon="check" size="lg" loading={respond.isPending} onPress={send} />
+        ) : (
+          // «Avbryt» + «Si nei» side by side (`.xsheet` «Si nei til Sander?»)
+          <View style={styles.ac}>
+            <Button label={nb.xFelles2.lend.cancelSheet} variant="outline" block={false} onPress={onClose} style={styles.grow} />
+            <Button label={nb.xFelles2.lend.decline} block={false} loading={respond.isPending} onPress={send} style={styles.grow} testID="lend-decline-send" />
+          </View>
+        )}
       </View>
     </Sheet>
   );
 }
 
 const styles = StyleSheet.create({
-  card: { padding: 14, borderRadius: radius.card, backgroundColor: colors.white, gap: 12 },
-  closed: { opacity: 0.72 },
-  flex: { flex: 1, minWidth: 0, gap: 4 },
-  head: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  who: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  whoText: { ...text.meta, fontSize: 12.5, flex: 1 },
+  // `.ul-rq`
+  row: { paddingVertical: 14, paddingHorizontal: screenPadding, borderBottomWidth: 1, borderBottomColor: colors.line2 },
+  tp: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  tx: { flex: 1, minWidth: 0 },
+  b: { fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 18.75, color: colors.ink },
+  small: { marginTop: 2, fontFamily: fonts.body, fontSize: 13, lineHeight: 16.9, color: colors.mute },
+  msg: { marginTop: 10, paddingVertical: 10, paddingHorizontal: 12, borderRadius: radius.s, backgroundColor: colors.line2, fontFamily: fonts.body, fontSize: 14, lineHeight: 19.6, color: colors.ink2 },
+  replyLabel: { fontFamily: fonts.bodySemi, color: colors.ink },
+  ac: { flexDirection: 'row', gap: 8, marginTop: 10 },
+  grow: { flexGrow: 1, flexBasis: 0 },
   period: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 40, paddingHorizontal: 12, borderRadius: 14, backgroundColor: colors.limeTint },
   periodText: { flex: 1, fontFamily: fonts.bodyBold, fontSize: 13.5, color: colors.ink },
-  daysPill: { height: 24, paddingHorizontal: 9, borderRadius: radius.pill, backgroundColor: colors.white, justifyContent: 'center' },
-  daysText: { fontFamily: fonts.bodyBold, fontSize: 11.5, color: colors.limeDeep },
-  bubble: { padding: 12, borderRadius: 16, borderBottomLeftRadius: 6, backgroundColor: colors.surface2, gap: 3 },
-  bubbleLabel: { ...text.meta, fontSize: 11.5 },
-  bubbleText: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.ink },
-  reply: { backgroundColor: colors.ink, borderBottomLeftRadius: 16, borderBottomRightRadius: 6, alignSelf: 'flex-end', maxWidth: '92%' },
-  replyLabel: { color: colors.lime },
-  replyText: { color: colors.white },
-  btns: { flexDirection: 'row', gap: 8 },
-  grow: { flexGrow: 1, flexBasis: 0 },
   answer: { gap: 14 },
 });

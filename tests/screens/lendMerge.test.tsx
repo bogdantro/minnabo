@@ -62,8 +62,8 @@ describe('the screens', () => {
     await fireEvent.press((await screen.findAllByLabelText('Nytt oppslag'))[0]);
     await fireEvent.press(await screen.findByRole('radio', { name: 'Lån ut' }));
     expect(await screen.findByText('Lån ut noe')).toBeTruthy();
-    expect(screen.getByText('Hva slags ting?')).toBeTruthy();
-    await fireEvent.changeText(screen.getByLabelText('Hva er det?'), 'Partytelt 3x6');
+    expect(screen.getByText('Kategori')).toBeTruthy();
+    await fireEvent.changeText(screen.getByLabelText('Hva låner du ut?'), 'Partytelt 3x6');
     await fireEvent.press(screen.getByText('Legg ut'));
     await waitFor(async () => expect((await lendItems()).some((i) => i.title === 'Partytelt 3x6')).toBe(true));
     expect((await board()).some((p) => p.title === 'Partytelt 3x6')).toBe(true);
@@ -100,8 +100,8 @@ describe('the screens', () => {
 
   test('a thing added on Utlån appears on the board', async () => {
     await renderWithProviders(<LendScreen />);
-    await fireEvent.press((await screen.findAllByLabelText('Legg til noe du kan låne ut'))[0]);
-    await fireEvent.changeText(await screen.findByLabelText('Hva er det?'), 'Vaffeljern');
+    await fireEvent.press((await screen.findAllByLabelText('Lån ut noe'))[0]);
+    await fireEvent.changeText(await screen.findByLabelText('Hva låner du ut?'), 'Vaffeljern');
     await fireEvent.press(screen.getByText('Legg ut'));
     await waitFor(async () => expect((await board()).some((p) => p.title === 'Vaffeljern')).toBe(true));
   });

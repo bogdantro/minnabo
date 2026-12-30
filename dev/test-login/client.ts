@@ -200,7 +200,7 @@ extras.queues[sofa.id] = [
 ];
 extras.lendItems = [
   { id: 'li-1', ownerId: 'u-emma', title: 'Stige 3 meter', category: 'VERKTOY', note: 'Aluminium. Hentes på Stampesletta.', imageUrl: 'https://images.unsplash.com/photo-1597484661643-2f5fef640dd1?w=600', municipality: 'Lillehammer', active: true, createdAt: hours(-50) },
-  { id: 'li-2', ownerId: 'u-martin', title: 'Tilhenger', category: 'TRANSPORT', note: 'Vanlig 750 kg-henger.', municipality: 'Lillehammer', active: true, createdAt: hours(-80) },
+  { id: 'li-2', ownerId: 'u-martin', title: 'Tilhenger 750 kg', category: 'TRANSPORT', note: 'Med presenning og lysbrett. Vanlig førerkort holder.', municipality: 'Lillehammer', active: true, createdAt: hours(-80) },
   { id: 'li-3', ownerId: 'u-andreas', title: 'Høytrykksspyler', category: 'HAGE', municipality: 'Lillehammer', active: true, createdAt: hours(-90) },
   { id: 'li-4', ownerId: 'u-emma', title: 'Telt for fire', category: 'FRITID', municipality: 'Lillehammer', active: true, createdAt: hours(-100) },
   { id: 'li-5', ownerId: TEST_USER_ID, title: 'Vaffeljern', category: 'KJOKKEN', note: 'Hjerteformet. Ta det med tilbake rent.', municipality: 'Lillehammer', active: true, createdAt: hours(-40) },
@@ -210,7 +210,7 @@ extras.lendRequests = [
   // my own loan of Emma's ladder: accepted, with where to pick it up (0104)
   { id: 'lr-2', itemId: 'li-1', itemTitle: 'Stige 3 meter', ownerId: 'u-emma', borrowerId: TEST_USER_ID, fromDate: day(2), toDate: day(3), note: 'Skal rense takrennene.', status: 'ACCEPTED', reply: 'Hentes i garasjen etter kl. 17. Den står til venstre for døra.', createdAt: hours(-20) },
   // the trailer is out today
-  { id: 'lr-3', itemId: 'li-2', itemTitle: 'Tilhenger', ownerId: 'u-martin', borrowerId: 'u-andreas', fromDate: day(0), toDate: day(1), status: 'ACCEPTED', createdAt: hours(-30) },
+  { id: 'lr-3', itemId: 'li-2', itemTitle: 'Tilhenger 750 kg', ownerId: 'u-martin', borrowerId: 'u-andreas', fromDate: day(0), toDate: day(1), status: 'ACCEPTED', createdAt: hours(-30) },
   // asked on the board: a «Lån ut» oppslag is a thing on Utlån too (0107)
   { id: 'lr-4', itemId: `li-${tool.id}`, itemTitle: tool.title, ownerId: TEST_USER_ID, borrowerId: 'u-emma', fromDate: day(5), toDate: day(7), note: 'Skal male gjerdet', status: 'PENDING', createdAt: hours(-1) },
 ];

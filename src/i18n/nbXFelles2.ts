@@ -54,7 +54,7 @@ const xFelles2 = {
     // «Jeg vil ha den» on «Gis bort»
     queueLine: (n: number) => `${n} i kø · første i køen får spørsmål først`,
     queueMine: (place: number, first: string) => `Du er nr. ${place} i køen. ${first} sier fra i chatten.`,
-    queueFirst: (first: string) => `Du står først i køen. ${first} sier fra i chatten.`,
+    queueFirst: (first: string) => `Du står først i køen. Svar på oppslaget, så avtaler du og ${first} henting.`,
     queueJoin: 'Jeg vil ha den',
     queueLeave: 'Gå ut av køen',
     queueJoined: (n: number) => `Du er nr. ${n} i køen`,
@@ -72,6 +72,29 @@ const xFelles2 = {
     // mistet og funnet
     itsMine: 'Det er min',
     itsMinePrefill: 'Det er min! ',
+  },
+
+  // ---------------------------------------------------------------- Utlån (Ny-Utlan)
+  lend: {
+    title: 'Utlån',
+    addA11y: 'Lån ut noe',
+    out: 'Utlånt',
+    asked: 'Du har spurt',
+    emptyFilterTitle: 'Fant ingenting',
+    emptyFilterBody: 'Prøv en annen kategori, eller velg «Alle».',
+    mineEmptyTitle: 'Du låner ikke ut noe ennå',
+    mineEmptyBody: 'Stige, tilhenger eller vaffeljern? Naboene spør i appen.',
+    hiddenSub: 'Skjult – ingen kan spørre nå',
+    visibleA11y: 'Synlig for naboene',
+    shownToast: 'Synlig igjen',
+    hiddenToast: 'Skjult for naboene',
+    // there is no chat for utlån: pickup is agreed in the owner's answer (docs/LEFT_OUT.md, questions G12)
+    note: 'Utlån er gratis. Avtal henting og tilbakelevering i svaret på forespørselen.',
+    wantsTo: (name: string, thing: string) => `${name} vil låne ${thing}`,
+    decline: 'Si nei',
+    cancel: 'Trekk forespørselen',
+    cancelSheet: 'Avbryt',
+    reason: 'Kort grunn (valgfritt)',
   },
 };
 
