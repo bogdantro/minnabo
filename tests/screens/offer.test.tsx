@@ -331,10 +331,17 @@ describe('the offer page', () => {
     const o = anOffer();
     const { default: Route } = jest.requireActual('../../app/oppdrag/[id]');
     expoRouter.useLocalSearchParams = () => ({ id: o.id });
-    (router.canGoBack as jest.Mock).mockReturnValueOnce(false);
-    await renderWithProviders(<Route />);
-    await fireEvent.press((await screen.findAllByLabelText('Tilbake'))[0]);
-    expect(router.replace).toHaveBeenCalledWith('/');
+    // for the whole test, not once: renders before the press may ask canGoBack too
+    const canGoBack = router.canGoBack as jest.Mock;
+    const before = canGoBack.getMockImplementation();
+    canGoBack.mockImplementation(() => false);
+    try {
+      await renderWithProviders(<Route />);
+      await fireEvent.press((await screen.findAllByLabelText('Tilbake'))[0]);
+      expect(router.replace).toHaveBeenCalledWith('/');
+    } finally {
+      canGoBack.mockImplementation(before ?? (() => true));
+    }
   });
 });
 
