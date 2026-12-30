@@ -80,7 +80,7 @@ Status column: ☐ = not done in code yet. Tick it when it's built.
 | ☑ | Fellesskap header «Nordre Ål nabolag · 142 naboer» | One line; on narrow phones it ends with «…» before the chevron (it wrapped into a centred two-line block). The same pin icon as Oppslagstavla's switcher (that one used a different pin). ☑ (G4) one line, numberOfLines 1 + «…» before the chevron, `mappin` 14 pt: `src/screens/FellesskapScreen.tsx` |
 | ☐ | Rediger profil → Område, Legg ut → Velg område | The list shows **all areas** at once (it was a small scroll box that cut off after 7, so Follebu and Segalstad bru were easy to miss). |
 | ☐ | Rediger profil, «Lagret» state of the save button | Text colour = mute `#61667A` (was too pale to read). |
-| ☐ | Kart, water/place labels | Colour `#46647A` (was below 4.5 : 1 contrast). |
+| ☑ | Kart, water/place labels | Colour `#46647A` (was below 4.5 : 1 contrast). ☑ (G5) token `colors.mapLabel` `#46647A`; the app's Kart is a real tile map whose water and place names are drawn by the tiles, so the board's drawn water/place labels have no RN counterpart; the app's own text on the map (area names, counts, privacy pill) is ink/ink2 on white: `src/components/ListingsMap.tsx` |
 | ☐ | Meg for a new user (no completed jobs) | «Året ditt» is a **neutral, locked tile** (not the dark highlight, not tappable) with «Klar etter første jobb». It opens once the first job is completed. |
 | ☐ | Plurals | «1 kommentar» / «{n} kommentarer» (Fellesskap, Oppslagstavla). Avtalt sum: «1 fullført jobb» / «{n} fullførte jobber», «1 oppdragsgiver» / «{n} oppdragsgivere». (G4: Fellesskap «1 kommentar / {n} kommentarer» done in `nb.xFelles.comments`, `src/components/community/FeedComments.tsx`) |
 
@@ -133,7 +133,7 @@ Tested with all text at 130 %. The app must follow the phone's text size **and**
 
 | | Where | Rule / change |
 |---|---|---|
-| ☑ | All text containers | Use **min-height**, never a fixed height, for anything that holds text (fields, rows, buttons with two lines), so text grows instead of spilling out. Example fixed: Alle oppdrag area field («Lillehammer + nabokommuner / Øyer, Gausdal og Ringsaker»). ☑ (component) minHeight in `Button.tsx`, `Chip.tsx`, `Pill.tsx`, `Field.tsx`, `SearchField.tsx`, `Segmented.tsx`, `Layout.tsx` SubHeader, `List.tsx` |
+| ☑ | All text containers | Use **min-height**, never a fixed height, for anything that holds text (fields, rows, buttons with two lines), so text grows instead of spilling out. Example fixed: Alle oppdrag area field («Lillehammer + nabokommuner / Øyer, Gausdal og Ringsaker»). ☑ (G5) Alle oppdrag area field `minHeight` 52 with a test: `src/screens/SeeAllScreen.tsx`, `tests/screens/seeAll.test.tsx`. ☑ (component) minHeight in `Button.tsx`, `Chip.tsx`, `Pill.tsx`, `Field.tsx`, `SearchField.tsx`, `Segmented.tsx`, `Layout.tsx` SubHeader, `List.tsx` |
 | ☑ | Lagrede tabs | When the four tabs don't fit (large text or a narrow phone), the tab row **scrolls sideways**; the cut-off tab at the edge shows there is more. ☑ (component) `Tabs scrollable` in `src/components/ui/Segmented.tsx` |
 | ☑ | Hjem «Trenger hjelp / Tilbyr hjelp» toggle | Labels **never wrap**. Cap the label at `maxFontSizeMultiplier={1.2}` so both fit. ☑ (component) `Segmented` caps labels at 1.2 in `src/components/ui/Segmented.tsx` |
 | ☑ | Caps for fixed UI chrome | `maxFontSizeMultiplier`: tab bar labels 1.2, segmented toggles 1.2, small badges/pills on photos 1.2, the big «Året ditt» numbers 1.2. Body text, titles, list rows and buttons are **not** capped. ☑ (component) tab bar `src/components/BottomNav.tsx`, `Segmented.tsx`, `Pill onPhoto` in `Pill.tsx`; «Året ditt» numbers are the Meg group's |
@@ -170,7 +170,7 @@ In the code: `FellesskapScreen` / `NoticeboardScreen` save with `useToggleSavedN
 | | Where | Rule |
 |---|---|---|
 | ☑ | Default | Above the tab bar (bottom 124 pt incl. home indicator). ☑ (component) `src/components/ToastHost.tsx` (tab routes: navHeight + 38 + home indicator) |
-| ☑ | Screens with a fixed action bar or quick replies | The toast sits **above** them: Chat (above the quick-reply chips, bottom 132), For meg (above «Hopp over» / «Se og gi tilbud», bottom 208), MinNabo (above the input). ☑ (component) `useToastOffset(bottom)` in `src/lib/toast.ts`, read by `ToastHost.tsx`; each screen passes its own offset |
+| ☑ | Screens with a fixed action bar or quick replies | The toast sits **above** them: Chat (above the quick-reply chips, bottom 132), For meg (above «Hopp over» / «Se og gi tilbud», bottom 208), MinNabo (above the input). ☑ (component) `useToastOffset(bottom)` in `src/lib/toast.ts`, read by `ToastHost.tsx`; each screen passes its own offset. ☑ (G5) For meg `useToastOffset(208)` in `src/screens/ForMegScreen.tsx`; `ToastHost.tsx` now reads the offset with `useSyncExternalStore`, so a screen opened by a deep link is not missed (`tests/components/toastHost.test.tsx`) |
 | ☑ | While a sheet is open | The toast shows at the **top** of the screen, over the status bar, so it never covers the sheet's buttons. ☑ (component) `src/lib/sheetState.ts` + `ToastHost.tsx` (top while a `Sheet` is open) |
 
 ### Destructive actions: always confirm or offer undo
@@ -214,7 +214,7 @@ button), **or** carries out the action at once and shows a toast with **«Angre�
 | ☑ | Every screen | Exactly **one** element has `accessibilityRole="header"` as the screen title. Where there is a top bar title, that is the header. Big titles in the content below it (Avtale «Jonas hjelper deg …», Jobbdag «Jonas er på vei», Tilbud «ca. 450 kr», Bekreft jobben, Gi vurdering) are secondary headings. ☑ (component) `SectionHeader` and `StateView` titles are no longer headers; `SubHeader titleIsHeader` (`SectionHeader.tsx`, `States.tsx`, `Layout.tsx`); per-screen checks are the screen groups' |
 | ☐ | Profil | The empty top bar title is not a header. The name («Jonas Lie») is the screen header. |
 | ☐ | Chat, event chat, MinNabo chat, Året ditt | The name in the header bar is the screen header. |
-| ☐ | Hjem, Kart, Søk i Fellesskap | These have no visible title, so give the screen a hidden header label: «Hjem», «Kart», «Søk i Fellesskap». |
+| ☐ | Hjem, Kart, Søk i Fellesskap | These have no visible title, so give the screen a hidden header label: «Hjem», «Kart», «Søk i Fellesskap». (G5: Kart done – hidden `accessibilityRole="header"` «Kart» in `src/components/ListingsMap.tsx`, test in `tests/screens/kart.test.tsx`; Hjem and Søk i Fellesskap are their groups') |
 | ☐ | Section headings | Sections directly under the screen title are level 2 (Vurdering «Hva var bra?», Uteblitt «Hva skjedde?», Vilkår sections, Prosjekter and Oppslagstavla card titles, Søk-sections). |
 
 ### Navigation: back targets (for a deep link with no history)
@@ -232,8 +232,8 @@ These numbers didn't match between screens in the design. In code, each one must
 |---|---|---|---|
 | ☐ | Saved items | Meg «Lagrede» tile, Lagrede tabs | Meg = **total** of Oppføringer + **Innlegg** + Søk + Hjelpere (design: 6 + 3 + 3 + 3 = «15 lagret»). |
 | ☐ | My listings | Meg «Mine oppføringer» tile | The sub-line = number of **active** listings («7 aktive»). The red «{n} nye» pill = **new offers**. Don't show the same number twice. |
-| ☐ | Unread notifications | Enkel visning «Varsler» badge, Varsler «Uleste · n», bell dot | The same unread count everywhere. |
-| ☐ | Unread conversations | Meldinger tab badge, «Uleste» chip, Enkel visning «Meldinger» | The same count (threads, not messages). The design's tab badge was a fixed «3», also for a new user with 1 unread. |
+| ☑ | Unread notifications | Enkel visning «Varsler» badge, Varsler «Uleste · n», bell dot | The same unread count everywhere. ☑ (G5) all three read the one `notifications` query: bell dot `useUnreadNotificationCount`, Varsler «Uleste · n» counts unread rows of `useNotifications` (same query key), Enkel «Varsler» uses `useUnreadNotificationCount`: `src/api/queries.ts`, `src/screens/NotificationsScreen.tsx`, `src/screens/SeniorHomeScreen.tsx` |
+| ☐ | Unread conversations | Meldinger tab badge, «Uleste» chip, Enkel visning «Meldinger» | The same count (threads, not messages). The design's tab badge was a fixed «3», also for a new user with 1 unread. (G5: Enkel visning «Meldinger» uses `useUnreadConversationCount`, the same hook as the tab badge in `src/components/BottomNav.tsx`: `src/screens/SeniorHomeScreen.tsx`; the «Uleste» chip is Meldinger's group) |
 | ☑ | Members of a neighbourhood | Fellesskap header, Nabolag, Nabolagsinfo, «Bytt nabolag» sheet | The same count. ☑ (G4) Fellesskap header and «Vis innlegg fra» sheet both read `NabolagSummary.memberCount` of the same row: `src/screens/FellesskapScreen.tsx`; Nabolag / Nabolagsinfo are their groups' |
 | ☐ | A user's rating, review count, job count | Profile, offer cards, Sammenlign, chat header, Hjem helper cards | The same values everywhere. «Vurderinger» = number of reviews. «jobber» = completed jobs. |
 | ☐ | «Medlem siden» | Meg, Profil | = account creation year. It must not be later than the Vipps verification date. |
@@ -247,9 +247,9 @@ These numbers didn't match between screens in the design. In code, each one must
 | ☑ | Payment note, short (sheet footers) | «Pris og betaling avtales direkte mellom dere.» ☑ (component) `PAYMENT_NOTE_SHORT` / `PaymentNote short` in `src/components/ui/Chat.tsx` |
 | ☐ | Payment consent checkbox | «Jeg forstår at pris og betaling avtales direkte med {navn}.» |
 | ☐ | Vipps identity | Always **«Bekreftet med Vipps»** (sentence case mid-line: «★ 4,9 · bekreftet med Vipps»). Never «Vipps-verifisert». |
-| ☐ | Text after «·» | Lowercase, except proper nouns. Examples: «Trenger hjelp · lør 9. jan · ca. 300 kr», «Lillehammer · bare min kommune», «Søre Ål · innen ons 30. des». |
-| ☐ | Weekdays | Capital letter only at the start of a line («Lør 2. jan»), lowercase mid-line («Nordre Ål · lør 26. des»). |
-| ☐ | Time | «kl. HH:MM», 24 h, with a leading zero («kl. 06:30», never «kl. 6.30»). Ranges use an en dash: «11:00–14:00». |
+| ☐ | Text after «·» | Lowercase, except proper nouns. Examples: «Trenger hjelp · lør 9. jan · ca. 300 kr», «Lillehammer · bare min kommune», «Søre Ål · innen ons 30. des». (G5: Alle oppdrag, Kart, Forslag til deg meta lines use the shared `homeMeta` / `listingSchedule`) |
+| ☐ | Weekdays | Capital letter only at the start of a line («Lør 2. jan»), lowercase mid-line («Nordre Ål · lør 26. des»). (G5: Enkel visning «Lør kl. 10:00 · Måke innkjørsel» starts the line with a capital, `src/screens/SeniorHomeScreen.tsx`) |
+| ☐ | Time | «kl. HH:MM», 24 h, with a leading zero («kl. 06:30», never «kl. 6.30»). Ranges use an en dash: «11:00–14:00». (G5: Enkel visning now «kl. 10:00», was «kl. 10»; Varsler times «13:48» / «I går 21:10»: `SeniorHomeScreen.tsx`, `NotificationsScreen.tsx`) |
 | ☐ | Prices | «ca. 450 kr», «fra 300 kr», «etter avtale». Thousands use a space: «1 200 kr». |
 | ☐ | Language lists | «Norsk, engelsk» (only the first word capitalised). |
 | ☐ | Delete-account path (Vilkår) | «Meg → Innstillinger → Slett konto». |

@@ -322,6 +322,12 @@ Legend: 🔴 blocks real use · 🟠 design element hidden until data exists · 
 | Fellesskap (final 2027) | No «Prosjekter, 1 ny» badge in the shortcut rail; only «Oppslag» counts new posts | No API for new projects since last visit | Add a «new projects» count to the API |
 | Arrangement (final 2027) | No end time («11:00–14:00»), no distance («1,2 km fra deg») and no free-text «Barn er velkomne» line | Oppslag have a start time only; distance would need an exact address (rule 6) | Add `event_ends_at` / an audience note to noticeboard_posts if wanted |
 | Fellesskap (final 2027) | «Rapporter innlegget» is filed against the author (target USER) with the post named in the details | Reports have no NOTICE target type | Add a NOTICE target type to reports |
+| Alle oppdrag (final 2027) | The «Filtre» sheet is gone. Categories, «Fra … kr» and words set on Søk show as chips you can remove; the area sheet has «Flere filtre» → Søk for the rest. The card menu (skjul, del, rapporter) opens on a long press | Ny-SeAlle has the area field, mode/time chips and «Sorter» only | – |
+| Kart (final 2027) | «Søk i dette området» and «{n} til lenger unna» are gone; one area is always selected and the panel lists its oppdrag. The search pill opens «Vis på kartet» (reach) instead of Søk. The zoom/my-position buttons and the map credit stay | Ny-Kart has no such controls; the real tile map needs zoom and the credit | – |
+| Varsler (final 2027) | The «Vis» filters per type (Tilbud, Meldinger, Avtaler, Annet) are gone: only «Alle» / «Uleste · n». The row's «…» button is a long press (and the screen reader's long-press action) | Ny-Varsler draws two chips and a context menu | – |
+| Varsler (final 2027) | Notifications created before migration 0140 have no sender, so they show the MinNabo logo instead of a face | `actor_id` is filled in from now on only | – |
+| Forslag til deg (final 2027) | The list view («Én om gangen» / «Liste»), the «Lagre» heart button and «Rediger profil» link are gone from the screen and the sheet. Swiping right still saves; at most eight suggestions per visit | Ny-ForMeg draws one card with «Hopp over» / «Se og gi tilbud» and a sheet with skills and reach | Say if the list view should come back |
+| Enkel visning (final 2027) | No tab bar on Enkel visning; the avatar (top right) still opens the profile | Ny-Enkel has no tab bar; rule 9 keeps the avatar | – |
 ---
 
 ## 4. Screens not finished yet
