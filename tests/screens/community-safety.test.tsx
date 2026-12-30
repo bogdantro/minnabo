@@ -38,13 +38,13 @@ test('a hovedpartner opens its own page; a lokal helt opens the short sheet', as
   adminStore.setHero('p-main-2', true);
   try {
     await renderWithProviders(<PartnersScreen />);
-    await fireEvent.press(await screen.findByLabelText(/^Innlandet Sparebank, hovedpartner/));
+    await fireEvent.press((await screen.findAllByLabelText('Innlandet Sparebank'))[0]);
     expect(push).toHaveBeenCalledWith('/partner/p-main-1');
 
     expect(screen.getAllByText('Lokale helter').length).toBeGreaterThan(0);
-    await fireEvent.press(screen.getByLabelText(/^Fjellbygg AS, lokal helt/));
+    await fireEvent.press(screen.getByLabelText('Fjellbygg AS'));
     expect(await screen.findByText('Lokal helt')).toBeTruthy();
-    expect(screen.getByText('Takk')).toBeTruthy();
+    expect(screen.getAllByText('Takk').length).toBeGreaterThan(0);
     expect(push).toHaveBeenCalledTimes(1);
   } finally {
     adminStore._reset();

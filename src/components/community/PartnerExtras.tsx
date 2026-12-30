@@ -1,35 +1,40 @@
+/**
+ * Parts of a hovedpartner's page (final 2027, design/final-2027/source/Ny-Partner.html): «Følg», the
+ * «Arrangementer» rows (`.pt-ev`), «Spør fagfolk» (the preview on the page and the sheet), and the
+ * «Støtter nabolaget» card with «Takk» (`.pt-thx`).
+ */
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import nb from '@/i18n/nb';
 import type { Partner } from '@/domain/types';
+import type { PartnerQuestion } from '@/domain/community';
 import { useAskPartner, useFollowedPartners, usePartnerQuestions, useToggleFollowPartner } from '@/api/communityQueries';
 import { useNoticeboard, usePartnerThanks, useThankPartner } from '@/api/queries';
 import { serverMessage } from '@/lib/errors';
 import { toast } from '@/lib/toast';
 import { haptics } from '@/lib/haptics';
 import { safePush } from '@/lib/nav';
-import { colors, radius, screenPadding, text } from '@/theme/theme';
-import { SecTitle } from '@/components/listing/DetailParts';
-import { Button, Field, Icon, Input, ListGroup, Sheet, StatusTag } from '@/components/ui';
+import { colors, fonts } from '@/theme/theme';
+import { Button, Icon, Input, Sheet, StatusTag } from '@/components/ui';
 
 const ASK_MAX = 400;
-/** The server wants a real question: fewer letters than this keeps «Send spørsmålet» off. */
+/** The server wants a real question: fewer letters than this keeps «Send spørsmål» off. */
 const ASK_MIN = 5;
-const t = nb.oppf.part;
+const t = nb.xProfil.part;
 
-/** «Følg» on a partner page (0108): a push when they post an offer or an arrangement. */
-export function FollowPartnerButton({ partner }: { partner: Partner }) {
+/** «Følg» on a partner page (0108): a push when they post an offer or an arrangement. Følg = primary, Følger = soft grey. */
+export function FollowPartnerButton({ partner, style }: { partner: Partner; style?: object }) {
   const followed = useFollowedPartners().data ?? [];
   const toggle = useToggleFollowPartner();
   const on = followed.includes(partner.id);
   return (
     <Button
-      label={on ? nb.felles.partner.following : nb.felles.partner.follow}
-      variant={on ? 'fill' : 'white'}
+      label={on ? t.following : t.follow}
+      variant={on ? 'fill' : 'ink'}
       icon={on ? 'check' : 'bell'}
-      block={false}
-      accessibilityLabel={nb.felles.partner.followA11y(partner.name)}
+      accessibilityLabel={t.followA11y(partner.name)}
       loading={toggle.isPending}
+      style={style}
       onPress={() =>
         toggle.mutate(partner.id, {
           onSuccess: () => {
@@ -44,50 +49,71 @@ export function FollowPartnerButton({ partner }: { partner: Partner }) {
   );
 }
 
-/** «Arrangementer»: the partner's coming events on Oppslagstavla, soonest first, with a date badge (`.pa-date`). Nothing when none. */
-export function PartnerEvents({ partner }: { partner: Partner }) {
+/** The partner's coming arrangements on Oppslagstavla, soonest first. */
+export function usePartnerEvents(partnerId: string) {
   const [now] = useState(() => Date.now());
-  const events = (useNoticeboard().data ?? [])
-    .filter((p) => p.partnerId === partner.id && p.eventAt && Date.parse(p.eventAt) > now && !p.doneAt)
+  return (useNoticeboard().data ?? [])
+    .filter((p) => p.partnerId === partnerId && p.eventAt && Date.parse(p.eventAt) > now && !p.doneAt)
     .sort((a, b) => Date.parse(a.eventAt!) - Date.parse(b.eventAt!));
-  if (!events.length) return null;
+}
+
+/** `.pt-ev` rows: a date tile («LØR 13»), the title and «13. februar · i butikken». */
+export function PartnerEventRows({ events }: { events: ReturnType<typeof usePartnerEvents> }) {
   return (
-    <View style={styles.sec}>
-      <SecTitle title={t.events} />
-      <ListGroup style={styles.px}>
-      {events.map((e) => {
+    <View>
+      {events.map((e, i) => {
         const at = new Date(e.eventAt!);
         const day = at.toLocaleDateString('nb-NO', { weekday: 'short' }).replace('.', '').toUpperCase();
+        const date = at.toLocaleDateString('nb-NO', { day: 'numeric', month: 'long' });
         return (
           <Pressable
             key={e.id}
             accessibilityRole="link"
+            accessibilityLabel={`${e.title}, ${t.eventSub(date, e.place)}`}
             onPress={() => safePush(`/oppslagstavle?oppslag=${e.id}`)}
-            style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+            style={({ pressed }) => [styles.ev, i < events.length - 1 && styles.evLine, pressed && styles.dim]}
           >
-            <View style={styles.date} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-              <Text style={styles.dateDay}>{day}</Text>
-              <Text style={text.title}>{at.getDate()}</Text>
+            <View style={styles.dt}>
+              <Text style={styles.dtDay} maxFontSizeMultiplier={1.2}>
+                {day}
+              </Text>
+              <Text style={styles.dtNum} maxFontSizeMultiplier={1.2}>
+                {at.getDate()}
+              </Text>
             </View>
             <View style={styles.flex}>
-              <Text style={text.rowTitle}>{e.title}</Text>
-              <Text style={styles.sub}>{at.toLocaleDateString('nb-NO', { day: 'numeric', month: 'long' })}</Text>
+              <Text style={styles.evB}>{e.title}</Text>
+              <Text style={styles.evSmall}>{t.eventSub(date, e.place)}</Text>
             </View>
-            <Icon name="right" size={18} color={colors.mute} />
           </Pressable>
         );
       })}
-      </ListGroup>
     </View>
   );
 }
 
-/** How many questions the partner has answered – the «Spør fagfolk» row's line. */
-export function useAnsweredCount(partnerId: string): number {
-  return (usePartnerQuestions(partnerId).data ?? []).filter((q) => q.answer).length;
+/** Answered questions, newest first – the count next to «Spør fagfolk» and the one shown on the page. */
+export function useAnswered(partnerId: string): PartnerQuestion[] {
+  return (usePartnerQuestions(partnerId).data ?? [])
+    .filter((q) => q.answer)
+    .sort((a, b) => (b.answeredAt ?? b.createdAt).localeCompare(a.answeredAt ?? a.createdAt));
 }
 
-/** «Spør fagfolk» sheet: answered questions for everyone, mine while I wait, and a field to ask (3 a day). */
+/** `.td-qa` – a question and the partner's answer under a lime line. */
+export function PartnerQa({ q }: { q: PartnerQuestion }) {
+  return (
+    <View style={styles.qa}>
+      <Text style={styles.qaB}>{q.body}</Text>
+      {q.answer ? (
+        <Text style={styles.qaA}>{q.answer}</Text>
+      ) : (
+        <StatusTag label={t.askWaiting} tone="warn" style={styles.tag} />
+      )}
+    </View>
+  );
+}
+
+/** «Spør fagfolk» sheet: the field first (3 a day on the server), then the questions already asked. */
 export function AskPartnerSheet({ partner, visible, onClose }: { partner: Partner; visible: boolean; onClose: () => void }) {
   const questions = usePartnerQuestions(partner.id).data ?? [];
   const ask = useAskPartner(partner.id);
@@ -98,91 +124,99 @@ export function AskPartnerSheet({ partner, visible, onClose }: { partner: Partne
         haptics.success();
         toast.success(t.askSent);
         setBody('');
+        onClose();
       },
       onError: (e) => toast.error(serverMessage(e, nb.toast.genericError)),
     });
   return (
     <Sheet visible={visible} onClose={onClose} title={t.ask} scroll testID="ask-partner">
-      <Text style={styles.sub}>{t.askPublic}</Text>
-      {questions.map((q) => (
-        <View key={q.id} style={styles.q}>
-          <Text style={text.title}>{q.body}</Text>
-          {q.answer ? (
-            <View style={styles.answer}>
-              <Text style={text.bodySemi}>{t.askAnswer}</Text>
-              <Text style={[text.tSmall, styles.ink2]}>{q.answer}</Text>
-            </View>
-          ) : (
-            <StatusTag label={nb.felles.partner.askWaiting} tone="warn" style={styles.tag} />
-          )}
-        </View>
-      ))}
-      <Field label={t.askLabel} hint={t.askHint} style={styles.mt8}>
-        <Input
-          value={body}
-          onChangeText={(v) => setBody(v.slice(0, ASK_MAX))}
-          maxLength={ASK_MAX}
-          multiline
-          placeholder={nb.felles.partner.askPh}
-          accessibilityLabel={t.askLabel}
-          style={styles.area}
-        />
-      </Field>
-      <Button label={nb.felles.partner.askSend} variant="ink" disabled={body.trim().length < ASK_MIN} loading={ask.isPending} onPress={send} style={styles.mt16} />
+      <Text style={styles.sub}>{t.askSub}</Text>
+      <Input
+        value={body}
+        onChangeText={(v) => setBody(v.slice(0, ASK_MAX))}
+        maxLength={ASK_MAX}
+        multiline
+        placeholder={t.askPh}
+        accessibilityLabel={t.askLabel}
+      />
+      <Button label={t.askSend} variant="ink" disabled={body.trim().length < ASK_MIN} loading={ask.isPending} onPress={send} style={styles.mt14} />
+      {questions.length ? (
+        <>
+          <Text style={styles.earlier}>{t.askEarlier}</Text>
+          {questions.map((q) => (
+            <PartnerQa key={q.id} q={q} />
+          ))}
+        </>
+      ) : null}
     </Sheet>
   );
 }
 
-/** `.pa-thanks`: «Støtter nabolaget», the count, and «Takk» – once per person per partner. */
-export function PartnerThanksRow({ partner }: { partner: Pick<Partner, 'id' | 'name'> }) {
+/** `.pt-thx`: «Støtter nabolaget», «47 naboer har takket» and «Takk» – once per person per partner. */
+export function PartnerThanksCard({ partner }: { partner: Pick<Partner, 'id' | 'name'> }) {
   const data = usePartnerThanks().data?.[partner.id];
   const count = data?.count ?? 0;
   const mine = !!data?.mine;
   const thank = useThankPartner();
+  const press = () => {
+    // thanks are counted once per person, so a second press does nothing
+    if (mine || thank.isPending) return;
+    thank.mutate(partner.id, {
+      onSuccess: () => {
+        haptics.success();
+        toast.success(t.thankSent, { icon: 'heart' });
+      },
+      onError: () => toast.error(nb.fellesskap.thanksFailed),
+    });
+  };
   return (
-    <View style={styles.thanks}>
-      <Icon name="heart" size={22} color={colors.ink} />
+    <View style={styles.thx}>
       <View style={styles.flex}>
-        <Text style={text.rowTitle}>{t.supports}</Text>
-        <Text style={styles.sub}>{count ? nb.fellesskap.thanksCount(count) : t.noThanks}</Text>
+        <Text style={styles.thxB}>{t.supports}</Text>
+        <Text style={styles.thxSmall}>{t.thanksN(count)}</Text>
       </View>
-      <Button
-        label={mine ? t.thanked : t.thank}
-        variant={mine ? 'fill' : 'white'}
-        size="sm"
-        block={false}
-        loading={thank.isPending}
-        onPress={() => {
-          if (mine) return;
-          thank.mutate(partner.id, {
-            onSuccess: () => {
-              haptics.success();
-              toast.success(t.thankSent, { icon: 'heart' });
-            },
-            onError: () => toast.error(nb.fellesskap.thanksFailed),
-          });
-        }}
-      />
+      <Pressable
+        accessibilityRole="button"
+        accessibilityState={{ selected: mine }}
+        onPress={press}
+        hitSlop={5}
+        style={({ pressed }) => [styles.thxBtn, mine && styles.thxOn, pressed && styles.dim]}
+        testID="partner-thank"
+      >
+        <Icon name={mine ? 'heartf' : 'heart'} size={15} color={mine ? colors.danger : colors.ink} />
+        <Text style={[styles.thxBtnText, mine && styles.thxOnText]} numberOfLines={1}>
+          {mine ? t.thanked : t.thank}
+        </Text>
+      </Pressable>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
-  sec: { marginTop: 32 },
-  px: { marginHorizontal: screenPadding },
-  ink2: { color: colors.ink2 },
-  mt8: { marginTop: 8 },
-  mt16: { marginTop: 16 },
-  pressed: { backgroundColor: colors.fill },
-  sub: { ...text.tSmall, color: colors.mute, marginTop: 2 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 64, paddingHorizontal: 16, paddingVertical: 12 },
-  // `.pa-date`
-  date: { width: 44, height: 44, borderRadius: radius.rowIcon, backgroundColor: colors.fill, alignItems: 'center', justifyContent: 'center' },
-  dateDay: { ...text.cap, color: colors.mute },
-  q: { paddingVertical: 14, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.line2 },
-  answer: { marginTop: 10, padding: 12, borderRadius: radius.s, backgroundColor: colors.fill, gap: 2 },
+  dim: { opacity: 0.75 },
+  mt14: { marginTop: 14 },
+  // `.pt-ev`
+  ev: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 12 },
+  evLine: { borderBottomWidth: 1, borderBottomColor: colors.line2 },
+  dt: { width: 54, height: 58, borderRadius: 14, backgroundColor: colors.warm, borderWidth: 1, borderColor: colors.sand, alignItems: 'center', justifyContent: 'center' },
+  dtDay: { fontFamily: fonts.bodyBold, fontSize: 11, lineHeight: 11, letterSpacing: 0.66, color: colors.danger },
+  dtNum: { marginTop: 4, fontFamily: fonts.display, fontSize: 22, lineHeight: 22, color: colors.ink },
+  evB: { fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 19.5, color: colors.ink },
+  evSmall: { marginTop: 3, fontFamily: fonts.body, fontSize: 13, lineHeight: 16.9, color: colors.mute },
+  // `.td-qa`
+  qa: { paddingBottom: 12 },
+  qaB: { fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 20.25, color: colors.ink },
+  qaA: { marginTop: 6, paddingLeft: 12, borderLeftWidth: 2, borderLeftColor: colors.lime, fontFamily: fonts.body, fontSize: 14.5, lineHeight: 21.75, color: colors.ink2 },
   tag: { marginTop: 8, alignSelf: 'flex-start' },
-  area: { minHeight: 96 },
-  thanks: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16, paddingVertical: 14 },
+  sub: { marginBottom: 10, fontFamily: fonts.body, fontSize: 13.5, lineHeight: 18.9, color: colors.mute },
+  earlier: { marginTop: 24, marginBottom: 10, fontFamily: fonts.bodySemi, fontSize: 13.5, lineHeight: 17, color: colors.mute },
+  // `.pt-thx`
+  thx: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16, borderRadius: 20, backgroundColor: colors.warm, borderWidth: 1, borderColor: colors.sand },
+  thxB: { fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 19.5, color: colors.ink },
+  thxSmall: { marginTop: 2, fontFamily: fonts.body, fontSize: 13, lineHeight: 16.9, color: colors.ink2 },
+  thxBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 34, paddingHorizontal: 14, borderRadius: 17, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.sand2 },
+  thxOn: { backgroundColor: colors.feHeroBg, borderColor: colors.feHeroBg },
+  thxBtnText: { fontFamily: fonts.bodySemi, fontSize: 13, color: colors.ink },
+  thxOnText: { color: colors.feHeroInk },
 });

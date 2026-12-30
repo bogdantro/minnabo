@@ -43,3 +43,31 @@ const styles = StyleSheet.create({
   img: { width: '80%', height: '80%' },
   mono: { fontFamily: fonts.display, letterSpacing: -0.4 },
 });
+
+/**
+ * The partner's «Til naboene» text as a bold line and a quiet one: the first line is the offer, the rest
+ * explains it. 'Lån tilhengeren gratis\nNår du rydder hagen' -> { title: 'Lån tilhengeren gratis', sub: 'Når du rydder hagen' }.
+ */
+export function splitOffer(offer: string): { title: string; sub: string } {
+  const [title, ...rest] = offer.trim().split(/\r?\n/);
+  return { title: title.trim(), sub: rest.join(' ').replace(/\s+/g, ' ').trim() };
+}
+
+/**
+ * Opening hours (free text from the partner portal, one line per day group) as label/value rows.
+ * 'Man–fre 09–17\nLør: 10–15\nSøn etter avtale' -> Man–fre | 09–17, Lør | 10–15, Søn | etter avtale
+ */
+export function hoursRows(hours: string): { label: string; value: string }[] {
+  return hours
+    .split(/\r?\n|;/)
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .map((line) => {
+      const colon = line.indexOf(':');
+      if (colon > 0 && !/^\d/.test(line.slice(colon - 1))) return { label: line.slice(0, colon).trim(), value: line.slice(colon + 1).trim() };
+      // no colon: the value starts at the first clock time ('Man–fre 09–17'), else after the first word ('Lør etter avtale')
+      const time = line.search(/\s\d/);
+      const cut = time > 0 ? time : line.indexOf(' ');
+      return cut > 0 ? { label: line.slice(0, cut).trim(), value: line.slice(cut + 1).trim() } : { label: line, value: '' };
+    });
+}

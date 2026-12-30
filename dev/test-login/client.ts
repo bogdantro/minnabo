@@ -193,7 +193,22 @@ extras.categoryJobs['u-andreas'] = [
   { categorySlug: 'maling', jobs: 5 },
 ];
 const fjellbygg = partners.find((p) => p.id === 'p-main-2');
-if (fjellbygg) Object.assign(fjellbygg, { helperOffer: '15 % på verktøy og maling for naboer som hjelper', helperOfferUntil: day(45) });
+// the hovedpartner page (final 2027) shows its offer, about text, prices, hours and address
+if (fjellbygg) Object.assign(fjellbygg, {
+  helperOffer: '15 % på verktøy og maling for naboer som hjelper',
+  helperOfferUntil: day(45),
+  offer: '10 % på arbeid for MinNabo-brukere\nVis appen når du bestiller. Gjelder ut året.',
+  about: 'Vi er et lite byggfirma fra Lillehammer som tar alt fra terrasser og tilbygg til små reparasjoner. Vi har fagbrev, gir fast pris før jobben starter og rydder etter oss.',
+  address: 'Storgata 12, 2609 Lillehammer',
+  phone: '+4761234567',
+  email: 'post@fjellbygg.no',
+  openingHours: 'Man–fre 07–16\nLør etter avtale',
+  prices: [
+    { name: 'Befaring', price: 'Gratis' },
+    { name: 'Timepris snekker', price: '750 kr' },
+    { name: 'Terrasse per m²', price: 'fra 2 400 kr' },
+  ],
+});
 const bank = partners.find((p) => p.id === 'p-main-1');
 if (bank) Object.assign(bank, { helperOffer: 'Gratis kaffe i kundesenteret' });
 extras.partnerCodes = { 'p-main-2': 'NABO15', 'p-main-1': 'KAFFE' };
@@ -240,7 +255,12 @@ community.items[lopp.id] = [
   { id: 'ei-3', label: 'Skjøteledning', needed: null, createdBy: 'u-emma', takers: [], takersIds: [] },
 ];
 const neighbourOffer = partners.find((p) => p.id === 'p-main-2');
-if (neighbourOffer) Object.assign(neighbourOffer, { offer: '10 % på maling og beis for alle naboer i november.' });
+if (neighbourOffer) Object.assign(neighbourOffer, { offer: '10 % på maling og beis for alle naboer i november.\nSi at du kommer fra MinNabo.' });
+// «Lokale partnere» (final 2027): lines of business make the category chips, and one lokal helt shows the middle rail
+const partnerCats: Record<string, string> = { 'p-main-1': 'annet', 'p-main-2': 'montering', 'p-local-1': 'snekring', 'p-local-2': 'hage', 'p-local-3': 'transport', 'p-local-4': 'snekring' };
+partners.forEach((p) => Object.assign(p, { categorySlug: partnerCats[p.id] ?? null }));
+const hero = partners.find((p) => p.id === 'p-local-2');
+if (hero) Object.assign(hero, { localHero: true });
 
 // --- Innboks (0109) ---
 inbox.flags['c-fjellbygg'] = { pinnedAt: hours(-1) };
