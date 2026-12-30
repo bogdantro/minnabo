@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
@@ -68,8 +69,12 @@ const SWIPE_VELOCITY = 900;
 /** `.fm-card .ph` */
 const PHOTO_H = 300;
 const REACHES: Reach[] = [0, 1, 2];
-/** The board's toast sits above «Hopp over» / «Se og gi tilbud» (change log › toast position). */
+/**
+ * The toast sits above «Hopp over» / «Se og gi tilbud» (change log › toast position): the board's 208 pt,
+ * or higher when a taller card pushes the buttons up into that space (measured), never under the tab bar's.
+ */
 const TOAST_BOTTOM = 208;
+const TOAST_GAP = 8;
 
 /** «Nordre Ål · lør 26. des, kl. 07:00» – the area only, never an address. */
 function metaLine(l: Listing): string {
@@ -109,7 +114,16 @@ function rank(list: Listing[] | undefined, meId: string | undefined, skills: Cat
  */
 export function ForMegScreen() {
   useCategoryCatalog(); // labels follow the website's settings
-  useToastOffset(TOAST_BOTTOM);
+  const win = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const [toastBottom, setToastBottom] = useState(TOAST_BOTTOM);
+  useToastOffset(toastBottom);
+  const acts = useRef<View>(null);
+  const measureActs = () =>
+    acts.current?.measureInWindow((_x, y) => {
+      if (!y) return;
+      setToastBottom(Math.max(TOAST_BOTTOM, Math.round(win.height - y - insets.bottom + TOAST_GAP)));
+    });
   const router = useRouter();
   const me = useCurrentUser();
   const { userId } = useSession();
@@ -361,7 +375,11 @@ export function ForMegScreen() {
               body={tips.forMegBody}
               okLabel={tips.ok}
               hints={{ left: tips.swipeSkip, right: tips.swipeSave }}
-              onDone={swipeTip.done}
+              onDone={() => {
+                swipeTip.done();
+                // the buttons move up when the tip goes; on the web onLayout doesn't report a move
+                setTimeout(measureActs, 50);
+              }}
               style={styles.tip}
               testID="tip-for-meg"
             />
@@ -373,8 +391,9 @@ export function ForMegScreen() {
             leaving={leaving}
             onSwipe={(dir) => commit(top, dir)}
             onPress={() => open(top.listing)}
+            onLayout={measureActs}
           />
-          <View style={styles.acts}>
+          <View ref={acts} onLayout={measureActs} style={styles.acts}>
             <Button label={t.skip} variant="outline" icon="x" onPress={() => skip(top)} style={styles.act} />
             <Button label={t.seeAndOffer} onPress={() => open(top.listing)} style={styles.act} />
           </View>
@@ -441,12 +460,15 @@ function FrontCard({
   leaving,
   onSwipe,
   onPress,
+  onLayout,
 }: {
   s: Suggestion;
   mode: 'rise' | 'backL' | 'backR';
   leaving: Dir | null;
   onSwipe: (dir: Dir) => void;
   onPress: () => void;
+  /** each new card can have another height, which moves the buttons (and so the toast) */
+  onLayout: () => void;
 }) {
   const reduced = useReducedMotion();
   const l = s.listing;
@@ -524,7 +546,7 @@ function FrontCard({
 
   return (
     <GestureDetector gesture={pan}>
-      <Animated.View style={[styles.card, style]}>
+      <Animated.View style={[styles.card, style]} onLayout={onLayout}>
         <Pressable accessibilityRole="link" accessibilityLabel={`${l.title}, ${metaLine(l)}, ${price}`} onPress={onPress}>
           <View style={styles.ph}>
             <CategoryArt category={s.cat} uri={photo} width="100%" height={PHOTO_H} iconSize={48} />
