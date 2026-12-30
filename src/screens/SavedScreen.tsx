@@ -1,14 +1,16 @@
 /**
- * Lagrede (design/2027/screens/Lagrede.dc.html): three tabs – saved posts (with a «Vis» type filter),
- * saved searches (a «…» sheet with the alert switch, «Slett søket» and «Kjør søket») and the helpers I follow.
- * Every removal shows a toast with «Angre». «Kjør søket» opens the search through `savedToHref`.
+ * Lagrede (design/final-2027/source/Ny-Lagrede.html): four tabs – Oppføringer · Innlegg · Søk · Hjelpere – each
+ * as wide as its label, scrolling sideways when they don't fit. The counts use the very same sources as Meg's
+ * «Lagrede» tile (saved listing ids, saved notice ids, saved searches, followed helpers), so the numbers match.
+ * Every removal acts at once with «Angre» in the toast. The one-line intro hides when a list is empty (the empty
+ * state explains it), and the payment note shows only on «Oppføringer».
  */
-import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useState, type ReactNode } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useQueries } from '@tanstack/react-query';
 import Animated, { FadeOut, LinearTransition } from 'react-native-reanimated';
-import type { Listing } from '@/domain/types';
+import type { Listing, NoticeboardPost } from '@/domain/types';
 import type { SavedSearchRecord } from '@/api/ApiClient';
 import { savedToHref } from '@/domain/search';
 import { apiClient } from '@/api/client';
@@ -17,255 +19,356 @@ import {
   useAddSavedSearch,
   useFollowedProfileIds,
   useMarkSavedSearchRun,
+  useNoticeboard,
   useProfile,
   useRemoveSavedSearch,
   useSavedListingIds,
+  useSavedNoticeIds,
   useSavedSearches,
   useSetSavedSearchAlert,
   useToggleFollow,
   useToggleSavedListing,
+  useToggleSavedNotice,
 } from '@/api/queries';
 import { categoryArtId, categoryBySlug } from '@/domain/categories';
 import { isOpenListing, isTakenListing } from '@/domain/editing';
 import { isOffer } from '@/domain/offer';
 import nb from '@/i18n/nb';
-import { dayMonth } from '@/lib/datetime';
+import { shortDate } from '@/lib/datetime';
 import { haptics } from '@/lib/haptics';
 import { safePush } from '@/lib/nav';
 import { toast } from '@/lib/toast';
-import { homeMeta, homePrice } from '@/components/oppdrag/HomeParts';
-import { colors, fonts, radius, screenPadding, text } from '@/theme/theme';
+import { homePrice } from '@/components/oppdrag/HomeParts';
+import { ratingText, shortName } from '@/components/oppdrag/Home27';
+import { eventTypeOf, noticeLook } from '@/components/community/noticeKinds';
+import { postKindLabel } from '@/components/noticeboard/PostCard';
+import { LrRow } from '@/components/meg/MegRows';
+import { colors, meaningIcons, radius, screenPadding, sizes, text } from '@/theme/theme';
 import {
   Avatar,
   Button,
+  Chip,
   EmptyState,
   ErrorState,
   FadeUp,
   Icon,
   IconButton,
-  ListGroup,
-  ListingRow,
-  ListRow,
-  OptionCard,
+  OptionRow,
   PaymentNote,
-  Radio,
   RowGroupSkeleton,
   Screen,
   Sheet,
-  StatusTag,
   SubHeader,
   Tabs,
   Toggle,
+  type IconName,
 } from '@/components/ui';
 
-const t = nb.meg27.saved;
+const t = nb.xMeg.saved;
 
-type Tab = 'list' | 'search' | 'helpers';
+type Tab = 'jobs' | 'posts' | 'search' | 'helpers';
 type Kind = 'alle' | 'need' | 'offer';
+const TABS: Tab[] = ['jobs', 'posts', 'search', 'helpers'];
 const KINDS: Kind[] = ['alle', 'need', 'offer'];
 /** No sticky footer here: toasts sit low (design `bottom: 30px`). */
 const TOAST_BOTTOM = 30;
 
 export function SavedScreen() {
   const router = useRouter();
-  const [tab, setTab] = useState<Tab>('list');
+  const [tab, setTab] = useState<Tab>('jobs');
   const [kind, setKind] = useState<Kind>('alle');
-  const [kindOpen, setKindOpen] = useState(false);
   const [searchId, setSearchId] = useState<string | null>(null);
 
+  // the four sources Meg's «Lagrede» tile adds up (change log §3)
   const idsQ = useSavedListingIds();
+  const noticeIdsQ = useSavedNoticeIds();
   const searchesQ = useSavedSearches();
   const followedQ = useFollowedProfileIds();
   const savedIds = idsQ.data ?? [];
+  const noticeIds = noticeIdsQ.data ?? [];
   const searches = searchesQ.data ?? [];
   const followedIds = followedQ.data ?? [];
-  const toggleSaved = useToggleSavedListing();
 
   const listingQueries = useQueries({
     queries: savedIds.map((id) => ({ queryKey: listingKeys.detail(id), queryFn: () => apiClient.getListing(id), retry: false })),
   });
   const listings = listingQueries.map((q) => q.data).filter((l): l is Listing => !!l);
   const listLoading = idsQ.isLoading || (listingQueries.some((q) => q.isLoading) && !listings.length);
-  const shown = listings.filter((l) => kind === 'alle' || (kind === 'offer') === isOffer(l));
+  const shownJobs = listings.filter((l) => kind === 'alle' || (kind === 'offer') === isOffer(l));
 
-  const back = () => (router.canGoBack() ? router.back() : router.replace('/'));
+  // saved posts: the oppslag I can see, in the order I saved them
+  const boardQ = useNoticeboard();
+  const byId = new Map((boardQ.data ?? []).map((p) => [p.id, p]));
+  const posts = noticeIds.map((id) => byId.get(id)).filter((p): p is NoticeboardPost => !!p);
+  const postsLoading = noticeIdsQ.isLoading || (noticeIds.length > 0 && boardQ.isLoading);
 
-  const unsave = (l: Listing) => {
-    haptics.light();
-    toggleSaved.mutate(l.id);
-    toast.success(t.removed, { icon: 'heart', bottom: TOAST_BOTTOM, action: { label: t.undo, onPress: () => toggleSaved.mutate(l.id) } });
-  };
-
+  const counts: Record<Tab, number> = { jobs: savedIds.length, posts: noticeIds.length, search: searches.length, helpers: followedIds.length };
+  const back = () => (router.canGoBack() ? router.back() : router.replace('/meg'));
   const sel = searches.find((s) => s.id === searchId);
 
   return (
-    <Screen
-      scroll
-      spacer="none"
-      header={
-        <SubHeader
-          title={t.title}
-          onBack={back}
-          right={<IconButton icon="search" variant="ghost" accessibilityLabel={t.searchLabel} onPress={() => safePush('/sok')} />}
-        />
-      }
-    >
+    <Screen scroll header={<SubHeader title={t.title} onBack={back} />}>
       <Tabs
-        style={styles.mt4}
+        scrollable
+        small
         value={tab}
         onChange={setTab}
-        tabs={(['list', 'search', 'helpers'] as const).map((v) => ({ value: v, label: t.tabs[v] }))}
+        tabs={TABS.map((v) => ({ value: v, label: t.tabs[v], count: counts[v] || undefined }))}
       />
 
-      {tab === 'list' ? (
-        idsQ.isError ? (
-          <View style={styles.state}>
+      {tab === 'jobs' ? (
+        <>
+          {/* `.xfl` – the type filter */}
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.filterRow} contentContainerStyle={styles.filters} accessibilityLabel={t.kindGroup}>
+            {KINDS.map((k) => (
+              <Chip key={k} label={t.kinds[k]} size="sm" selected={kind === k} onPress={() => setKind(k)} testID={`saved-kind-${k}`} />
+            ))}
+          </ScrollView>
+          {idsQ.isError ? (
             <ErrorState onRetry={() => void idsQ.refetch()} />
-          </View>
-        ) : listLoading ? (
-          <View style={[styles.px, styles.mt18]}>
-            <RowGroupSkeleton count={4} />
-          </View>
-        ) : (
+          ) : listLoading ? (
+            <Loading />
+          ) : shownJobs.length ? (
+            <FadeUp>
+              {shownJobs.map((l) => (
+                <Animated.View key={l.id} exiting={FadeOut.duration(300)} layout={LinearTransition.duration(300)}>
+                  <SavedJobRow listing={l} />
+                </Animated.View>
+              ))}
+            </FadeUp>
+          ) : (
+            <EmptyState
+              icon={meaningIcons.savedListing}
+              title={kind === 'alle' ? t.empty.jobsAll : t.empty.jobsKind}
+              body={t.empty.jobs}
+              actionLabel={t.explore}
+              onAction={() => safePush('/oppdrag-liste')}
+            />
+          )}
+          <PaymentNote style={styles.note} />
+        </>
+      ) : tab === 'posts' ? (
+        noticeIdsQ.isError || boardQ.isError ? (
+          <ErrorState
+            onRetry={() => {
+              void noticeIdsQ.refetch();
+              void boardQ.refetch();
+            }}
+          />
+        ) : postsLoading ? (
+          <Loading />
+        ) : posts.length ? (
           <>
-            {listings.length ? (
-              <View style={[styles.px, styles.countRow]}>
-                <Text style={text.tSmall}>{t.count(shown.length)}</Text>
-                <Pressable accessibilityRole="button" accessibilityLabel={t.kindAria(t.kinds[kind])} onPress={() => setKindOpen(true)} style={styles.more}>
-                  <Text style={styles.moreText}>{t.kinds[kind]}</Text>
-                  <Icon name="down" size={16} color={colors.ink} />
-                </Pressable>
-              </View>
-            ) : null}
-            {shown.length ? (
-              <>
-                <FadeUp style={[styles.px, styles.mt4]}>
-                  <ListGroup>
-                    {shown.map((l) => (
-                      <Animated.View key={l.id} exiting={FadeOut.duration(300)} layout={LinearTransition.duration(300)}>
-                        <SavedRow listing={l} onRemove={() => unsave(l)} />
-                      </Animated.View>
-                    ))}
-                  </ListGroup>
-                </FadeUp>
-                <PaymentNote style={[styles.px, styles.mt22]} />
-              </>
-            ) : (
-              <View style={styles.state}>
-                <EmptyState icon="heart" title={t.emptyList[kind]} body={t.emptyListText} actionLabel={t.explore} onAction={() => safePush('/')} />
-              </View>
-            )}
-          </>
-        )
-      ) : tab === 'search' ? (
-        searchesQ.isError ? (
-          <View style={styles.state}>
-            <ErrorState onRetry={() => void searchesQ.refetch()} />
-          </View>
-        ) : searchesQ.isLoading ? (
-          <View style={[styles.px, styles.mt18]}>
-            <RowGroupSkeleton count={3} />
-          </View>
-        ) : searches.length ? (
-          <>
-            <Text style={[text.tSmall, styles.px, styles.intro]}>{t.searchIntro}</Text>
-            <FadeUp style={styles.px}>
-              <ListGroup>
-                {searches.map((s) => (
-                  <Animated.View key={s.id} exiting={FadeOut.duration(300)} layout={LinearTransition.duration(300)}>
-                    <SearchRow search={s} onMore={() => setSearchId(s.id)} />
-                  </Animated.View>
-                ))}
-              </ListGroup>
+            <Text style={[text.meta, styles.intro]}>{t.intro.posts}</Text>
+            <FadeUp>
+              {posts.map((p) => (
+                <Animated.View key={p.id} exiting={FadeOut.duration(300)} layout={LinearTransition.duration(300)}>
+                  <SavedPostRow post={p} />
+                </Animated.View>
+              ))}
             </FadeUp>
           </>
         ) : (
-          <View style={styles.state}>
-            <EmptyState icon="bookmark" title={t.emptySearchTitle} body={t.emptySearchText} actionLabel={t.goSearch} onAction={() => safePush('/sok')} />
-          </View>
+          <EmptyState icon={meaningIcons.savedPost} title={t.empty.postsTitle} body={t.empty.posts} actionLabel={t.goFelles} onAction={() => safePush('/fellesskap')} />
+        )
+      ) : tab === 'search' ? (
+        searchesQ.isError ? (
+          <ErrorState onRetry={() => void searchesQ.refetch()} />
+        ) : searchesQ.isLoading ? (
+          <Loading />
+        ) : searches.length ? (
+          <>
+            <Text style={[text.meta, styles.intro]}>{t.intro.search}</Text>
+            <FadeUp>
+              {searches.map((s) => (
+                <Animated.View key={s.id} exiting={FadeOut.duration(300)} layout={LinearTransition.duration(300)}>
+                  <SearchRow search={s} onMore={() => setSearchId(s.id)} />
+                </Animated.View>
+              ))}
+            </FadeUp>
+          </>
+        ) : (
+          <EmptyState icon="search" title={t.empty.searchTitle} body={t.empty.search} actionLabel={t.explore} onAction={() => safePush('/oppdrag-liste')} />
         )
       ) : followedQ.isError ? (
-        <View style={styles.state}>
-          <ErrorState onRetry={() => void followedQ.refetch()} />
-        </View>
+        <ErrorState onRetry={() => void followedQ.refetch()} />
       ) : followedQ.isLoading ? (
-        <View style={[styles.px, styles.mt18]}>
-          <RowGroupSkeleton count={2} />
-        </View>
+        <Loading />
       ) : followedIds.length ? (
         <>
-          <Text style={[text.tSmall, styles.px, styles.intro]}>{t.helpersIntro}</Text>
-          <FadeUp style={styles.px}>
-            <ListGroup>
-              {followedIds.map((id) => (
-                <FollowedRow key={id} profileId={id} />
-              ))}
-            </ListGroup>
+          <Text style={[text.meta, styles.intro]}>{t.intro.helpers}</Text>
+          <FadeUp>
+            {followedIds.map((id) => (
+              <FollowedRow key={id} profileId={id} />
+            ))}
           </FadeUp>
         </>
       ) : (
-        <View style={styles.state}>
-          <EmptyState icon="users" title={t.noHelpersTitle} body={t.noHelpersText} />
-        </View>
+        <EmptyState icon="users" title={t.empty.helpersTitle} body={t.empty.helpers} actionLabel={t.explore} onAction={() => safePush('/')} />
       )}
 
       <View style={styles.bottom} />
 
-      <Sheet visible={kindOpen} onClose={() => setKindOpen(false)} title={t.kindSheet}>
-        <View style={styles.opts} accessibilityRole="radiogroup" accessibilityLabel={t.kindGroup}>
-          {KINDS.map((k) => (
-            <OptionCard
-              key={k}
-              selected={kind === k}
-              accessibilityLabel={t.kinds[k]}
-              onPress={() => {
-                setKind(k);
-                setKindOpen(false);
-              }}
-            >
-              <Radio selected={kind === k} />
-              <Text style={[text.optionName, styles.flex]}>{t.kinds[k]}</Text>
-            </OptionCard>
-          ))}
-        </View>
-      </Sheet>
-
-      <Sheet visible={!!sel} onClose={() => setSearchId(null)} title={sel ? `«${queryOf(sel)}»` : ''}>
+      <Sheet visible={!!sel} onClose={() => setSearchId(null)} kind="menu" title={sel ? queryOf(sel) : ''}>
         {sel ? <SearchSheetBody search={sel} close={() => setSearchId(null)} /> : null}
       </Sheet>
     </Screen>
   );
 }
 
-/** `.li` – tile or photo, title, area · when, then the price and the type tag on one line, red heart right. */
-function SavedRow({ listing: l, onRemove }: { listing: Listing; onRemove: () => void }) {
-  const open = isOpenListing(l.status);
-  const tag = open ? (isOffer(l) ? t.kinds.offer : t.kinds.need) : isTakenListing(l.status) ? t.taken : t.unavailable;
-  const price = homePrice(l);
+function Loading() {
   return (
-    <ListingRow
+    <View style={styles.skel}>
+      <RowGroupSkeleton count={3} />
+    </View>
+  );
+}
+
+// ------------------------------------------------------------------
+// Oppføringer
+// ------------------------------------------------------------------
+
+/** `.xlr` – photo, title, «area · when» (or «helper · area»), the price in bold and the type, red heart right. */
+function SavedJobRow({ listing: l }: { listing: Listing }) {
+  const toggleSaved = useToggleSavedListing();
+  const open = isOpenListing(l.status);
+  const offer = isOffer(l);
+  const kindLabel = offer ? t.kinds.offer : t.kinds.need;
+  const place = l.location.place || l.location.municipality;
+  const when = l.task?.scheduledText;
+  const sub = offer ? `${shortName(l.owner.displayName)} · ${place}` : when ? `${place} · ${when.charAt(0).toLowerCase()}${when.slice(1)}` : place;
+  // the listing's own price, the same words as on Hjem and the oppdrag (round 14: one price per job)
+  const price = open ? homePrice(l) : isTakenListing(l.status) ? t.taken : t.unavailable;
+  const remove = () => {
+    haptics.light();
+    toggleSaved.mutate(l.id);
+    toast.success(t.removed, { icon: meaningIcons.savedListing, bottom: TOAST_BOTTOM, action: { label: t.undo, onPress: () => toggleSaved.mutate(l.id) } });
+  };
+  return (
+    <LrRow
       title={l.title}
-      meta={homeMeta(l)}
+      sub={sub}
       icon={categoryArtId(l.category.slug)}
       photoUri={l.images[0]?.url}
-      saved
-      onToggleSave={onRemove}
-      saveLabel={t.removeA11y(l.title)}
-      accessibilityLabel={t.rowA11y(l.title, tag.toLowerCase(), price)}
+      off={!open}
+      accessibilityLabel={t.rowA11y(l.title, sub, price, kindLabel)}
       onPress={() => safePush(`/oppdrag/${l.id}`)}
-      tag={
-        <View style={styles.pl}>
-          <Text style={styles.plPrice}>{price}</Text>
-          <StatusTag label={tag} tone={open ? (isOffer(l) ? 'offer' : 'need') : 'plain'} />
+      status={
+        <View style={styles.priceRow}>
+          <Text style={text.lgPrice} numberOfLines={1}>
+            {price}
+          </Text>
+          <Text style={[text.lgKind, styles.shrink]} numberOfLines={1}>{`· ${kindLabel}`}</Text>
         </View>
+      }
+      right={
+        <IconButton
+          icon="heart"
+          iconFilled
+          iconColor={colors.heart}
+          variant="flat"
+          accessibilityLabel={t.removeA11y(l.title)}
+          onPress={remove}
+        />
       }
     />
   );
 }
 
+// ------------------------------------------------------------------
+// Innlegg (saved posts)
+// ------------------------------------------------------------------
+
+/** Event → the arrangement page; a loan → that neighbour's things on Utlån; anything else → the oppslag. */
+function postHref(p: NoticeboardPost): string {
+  if (eventTypeOf(p)) return `/arrangement/${p.id}`;
+  if (p.kind === 'TOOL_LEND') return `/utlan?profil=${p.authorProfileId}`;
+  return `/oppslagstavle?oppslag=${p.id}`;
+}
+
+function postLook(p: NoticeboardPost): { icon: IconName; type: string } {
+  if (eventTypeOf(p)) return { icon: 'party', type: t.postEvent };
+  if (p.kind === 'TOOL_LEND') return { icon: meaningIcons.lend, type: t.postLend };
+  return { icon: noticeLook(p).icon, type: postKindLabel(p) };
+}
+
+/** `.lg-ss` – type icon, title, «{type} · {forfatter} · {sted/dato}», a filled bookmark that removes it. */
+function SavedPostRow({ post: p }: { post: NoticeboardPost }) {
+  const toggle = useToggleSavedNotice();
+  const author = useProfile(p.authorProfileId).data?.displayName ?? '';
+  const look = postLook(p);
+  const place = p.place || p.municipality;
+  const last = eventTypeOf(p) && p.eventAt ? shortDate(p.eventAt) : p.kind !== 'TOOL_LEND' && p.replies ? t.replies(p.replies) : place;
+  const sub = [look.type, author, last].filter(Boolean).join(' · ');
+  const remove = () => {
+    haptics.light();
+    toggle.mutate(p.id);
+    toast.success(t.removed, { icon: meaningIcons.savedPost, bottom: TOAST_BOTTOM, action: { label: t.undo, onPress: () => toggle.mutate(p.id) } });
+  };
+  return (
+    <SsRow
+      icon={look.icon}
+      title={p.title}
+      sub={sub}
+      onPress={() => safePush(postHref(p))}
+      right={
+        <IconButton
+          icon={meaningIcons.savedPost}
+          iconFilled
+          iconColor={colors.ink}
+          variant="flat"
+          accessibilityLabel={t.removeA11y(p.title)}
+          onPress={remove}
+        />
+      }
+    />
+  );
+}
+
+/** `.lg-ss` – a 44 pt warm icon tile, title and a quiet line, one button right; a hairline under it. */
+function SsRow({
+  icon,
+  title,
+  sub,
+  extra,
+  onPress,
+  a11y,
+  right,
+}: {
+  icon: IconName;
+  title: string;
+  sub: string;
+  extra?: ReactNode;
+  onPress: () => void;
+  a11y?: string;
+  right: ReactNode;
+}) {
+  return (
+    <View style={styles.ss}>
+      <Pressable accessibilityRole="link" accessibilityLabel={a11y ?? `${title}, ${sub}`} onPress={onPress} style={({ pressed }) => [styles.ssMain, pressed && styles.pressed]}>
+        <View style={styles.ssIc}>
+          <Icon name={icon} size={20} color={colors.ink} />
+        </View>
+        <View style={styles.flex}>
+          <Text style={text.lrTitle} numberOfLines={2}>
+            {title}
+          </Text>
+          <Text style={[text.lgSub, styles.mt2]}>{sub}</Text>
+          {extra}
+        </View>
+      </Pressable>
+      {right}
+    </View>
+  );
+}
+
+// ------------------------------------------------------------------
+// Søk
+// ------------------------------------------------------------------
+
 const queryOf = (s: SavedSearchRecord) => s.filter.query?.trim() || s.name;
 
-/** «Trenger hjelp · Lillehammer + nabokommuner · Nyeste først» – what the saved search filters on. */
+/** «Trenger hjelp · Nabokommuner · Nyeste først» – what the saved search filters on. */
 function filtersOf(s: SavedSearchRecord): string {
   const f = s.filter;
   const out: string[] = [];
@@ -274,7 +377,7 @@ function filtersOf(s: SavedSearchRecord): string {
   for (const slug of slugs) out.push(categoryBySlug(slug).label);
   const m = f.municipalities ?? [];
   if (m.length === 1) out.push(m[0]);
-  else if (m.length > 1) out.push(t.neighbours(m[0]));
+  else if (m.length > 1) out.push(t.neighbours);
   if (typeof f.maxDistanceKm === 'number') out.push(t.distance(f.maxDistanceKm));
   if (f.verifiedOnly) out.push(t.verifiedOnly);
   if (s.sort === 'NEWEST') out.push(t.newest);
@@ -300,27 +403,34 @@ function useRunSearch() {
   };
 }
 
-/** `.li` – search tile, «query», the filters, «N nye treff» (bold when there are any) and a «…» button. */
+/** `.lg-ss` – search tile, the word, the filters and the alert state, a lime «N nye treff» pill, a ⋯ button. */
 function SearchRow({ search: s, onMore }: { search: SavedSearchRecord; onMore: () => void }) {
   const fresh = useFreshHits(s);
   const run = useRunSearch();
   const q = queryOf(s);
-  const filters = filtersOf(s);
+  const sub = [filtersOf(s), t.alertState(!!s.alert)].filter(Boolean).join(' · ');
   return (
-    <ListingRow
-      title={`«${q}»`}
-      meta={filters || undefined}
+    <SsRow
       icon="search"
-      accessibilityLabel={t.runA11y(q)}
+      title={q}
+      sub={sub.charAt(0).toUpperCase() + sub.slice(1)}
+      a11y={t.runA11y(q)}
       onPress={() => run(s)}
-      onMore={onMore}
-      moreLabel={t.searchMore(q)}
-      tag={<Text style={[styles.hits, !fresh && styles.hitsNone]}>{t.hits(fresh, !!s.alert)}</Text>}
+      extra={
+        fresh ? (
+          <View style={styles.newPill}>
+            <Text style={text.lgNew} numberOfLines={1}>
+              {t.hits(fresh)}
+            </Text>
+          </View>
+        ) : null
+      }
+      right={<IconButton icon="more" variant="flat" accessibilityLabel={t.searchMore(q)} onPress={onMore} />}
     />
   );
 }
 
-/** The «…» sheet of a saved search: the alert switch, «Slett søket» and «Kjør søket». */
+/** The ⋯ sheet of a saved search: «Kjør søket», the alert switch, «Slett søket» (acts at once, with «Angre»). */
 function SearchSheetBody({ search: s, close }: { search: SavedSearchRecord; close: () => void }) {
   const remove = useRemoveSavedSearch();
   const add = useAddSavedSearch();
@@ -329,7 +439,6 @@ function SearchSheetBody({ search: s, close }: { search: SavedSearchRecord; clos
   // optimistic switch, falls back to the stored value if saving fails
   const [local, setLocal] = useState<boolean | null>(null);
   const on = local ?? !!s.alert;
-  const meta = [filtersOf(s), t.savedOn(dayMonth(s.createdAt))].filter(Boolean).join(' · ');
 
   const toggle = (next: boolean) => {
     haptics.light();
@@ -337,7 +446,6 @@ function SearchSheetBody({ search: s, close }: { search: SavedSearchRecord; clos
     setAlert.mutate(
       { id: s.id, alert: next },
       {
-        onSuccess: () => toast.success(next ? t.alertOn : t.alertOff, { icon: next ? 'bell' : 'x', bottom: TOAST_BOTTOM }),
         onError: () => {
           setLocal(null);
           toast.error(nb.toast.genericError, { bottom: TOAST_BOTTOM });
@@ -358,31 +466,48 @@ function SearchSheetBody({ search: s, close }: { search: SavedSearchRecord; clos
 
   return (
     <View>
-      <Text style={[text.tSmall, styles.sqMeta]}>{meta}</Text>
-      <View style={styles.sqGroup}>
-        <ListRow icon="bell" title={t.alertRow} chevron={false} right={<Toggle value={on} onValueChange={toggle} accessibilityLabel={t.alertRow} />} />
-        <View style={styles.hair} />
-        <ListRow icon="trash" title={t.deleteSearch} danger chevron={false} onPress={del} />
-      </View>
-      <Button
-        label={t.run}
-        variant="ink"
-        style={styles.mt18}
+      <OptionRow
+        icon="search"
+        title={t.run}
         onPress={() => {
           close();
           run(s);
         }}
       />
+      <OptionRow
+        icon="bell"
+        title={t.alertRow}
+        sub={on ? t.alertOn : t.alertOff}
+        onPress={() => toggle(!on)}
+        right={<Toggle value={on} onValueChange={toggle} accessibilityLabel={t.alertRow} />}
+      />
+      <OptionRow icon="trash" title={t.deleteSearch} danger last onPress={del} />
     </View>
   );
 }
 
-/** A helper I follow: avatar with the Vipps tick, name, rating and jobs, and «Følger» to stop following. */
+// ------------------------------------------------------------------
+// Hjelpere
+// ------------------------------------------------------------------
+
+/** «Snømåking og hage» – the first two things the helper says they can do. */
+function skillsOf(slugs: string[] | undefined): string {
+  const labels = (slugs ?? []).slice(0, 2).map((s) => categoryBySlug(s).label);
+  return labels.map((l, i) => (i ? l.toLowerCase() : l)).join(' og ');
+}
+
+/**
+ * `.lg-h` – a helper I follow: photo, name, «what they help with · area» and «★ 4,9 · 23 jobber», with «Følger» to
+ * stop following. Everything comes from the person's own profile record, the same numbers as on Profil (§3).
+ */
 function FollowedRow({ profileId }: { profileId: string }) {
   const { data: p } = useProfile(profileId);
   const toggleFollow = useToggleFollow();
   const name = p?.displayName ?? '…';
-  const rating = p?.rating?.count ? p.rating.average.toFixed(1).replace('.', ',') : null;
+  const rating = p ? ratingText(p) : null;
+  const place = p ? p.location.place || p.location.municipality : '';
+  const sub = [skillsOf(p?.categorySlugs), place].filter(Boolean).join(' · ');
+  const facts = p ? (rating || p.completedTasks ? t.helperFacts(rating, p.completedTasks ?? 0) : t.newHelper) : '';
   const unfollow = () => {
     haptics.light();
     toggleFollow.mutate(profileId);
@@ -393,56 +518,64 @@ function FollowedRow({ profileId }: { profileId: string }) {
     });
   };
   return (
-    <View style={styles.fRow}>
+    <View style={styles.h}>
       <Pressable
         accessibilityRole="link"
-        accessibilityLabel={name}
+        accessibilityLabel={[name, sub, facts].filter(Boolean).join(', ')}
         onPress={() => safePush(`/profil/${profileId}`)}
-        style={({ pressed }) => [styles.fMain, pressed && styles.pressed]}
+        style={({ pressed }) => [styles.hMain, pressed && styles.pressed]}
       >
-        <Avatar uri={p?.avatarUrl} initials={p?.initials ?? '?'} seed={profileId} size={48} verified />
+        <Avatar uri={p?.avatarUrl} initials={p?.initials ?? '?'} seed={profileId} size={sizes.lgHelperAv} />
         <View style={styles.flex}>
-          <Text style={styles.fName} numberOfLines={1}>
+          <Text style={text.lrTitle} numberOfLines={1}>
             {name}
           </Text>
-          <View style={styles.fMeta}>
-            {rating ? <Icon name="star" size={14} color={colors.ink} filled /> : null}
-            <Text style={text.meta} numberOfLines={1}>
-              {t.helperMeta(rating, p?.completedTasks ?? 0)}
-            </Text>
-          </View>
+          {sub ? <Text style={[text.lgSub, styles.mt2]}>{sub}</Text> : null}
+          {facts ? (
+            <View style={styles.rate}>
+              {rating ? <Icon name="star" size={13} color={colors.ink} /> : null}
+              <Text style={text.lgRate} numberOfLines={1}>
+                {facts}
+              </Text>
+            </View>
+          ) : null}
         </View>
       </Pressable>
-      <Button label={t.following} variant="fill" size="sm" block={false} accessibilityLabel={t.unfollowA11y(name)} onPress={unfollow} style={styles.fBtn} />
+      <Button label={t.following} variant="outline" size="sm" block={false} accessibilityLabel={t.unfollowA11y(name)} onPress={unfollow} style={styles.centerSelf} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
-  px: { paddingHorizontal: screenPadding },
-  mt4: { marginTop: 4 },
-  mt18: { marginTop: 18 },
-  mt22: { marginTop: 22 },
-  bottom: { height: 80 },
-  state: { paddingTop: 8 },
-  intro: { marginTop: 18, marginBottom: 12 },
-  countRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 14, minHeight: 44 },
-  more: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 4 },
-  moreText: { fontFamily: fonts.bodySemi, fontSize: 14, color: colors.ink },
-  opts: { gap: 8 },
-  pl: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 2 },
-  plPrice: { fontFamily: fonts.bodySemi, fontSize: 14, lineHeight: 18.2, color: colors.ink },
-  hits: { fontFamily: fonts.bodySemi, fontSize: 14, lineHeight: 18.2, color: colors.ink, marginTop: 2 },
-  hitsNone: { fontFamily: fonts.body, fontSize: 13.5, color: colors.mute },
-  sqMeta: { marginTop: -8, marginBottom: 14 },
-  // `.group` with an inset 1 px line instead of the shadow (inside a white sheet)
-  sqGroup: { borderRadius: radius.l, borderWidth: 1, borderColor: colors.line, overflow: 'hidden' },
-  hair: { height: 1, backgroundColor: colors.line2 },
-  fRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.white, paddingRight: 16 },
-  fMain: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16 },
-  fName: { fontFamily: fonts.bodySemi, fontSize: 16, lineHeight: 20.8, letterSpacing: -0.16, color: colors.ink },
-  fMeta: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 4 },
-  fBtn: { flexShrink: 0 },
-  pressed: { backgroundColor: colors.fill },
+  shrink: { flexShrink: 1 },
+  // Button block={false} sits at the top of its row; the design centres it (.lg-h align-items:center)
+  centerSelf: { alignSelf: 'center' },
+  mt2: { marginTop: 2 },
+  pressed: { opacity: 0.7 },
+  // a sideways row must not grow: next to a flex:1 empty state RN-web stretched the chips tall
+  filterRow: { flexGrow: 0, flexShrink: 0 },
+  filters: { gap: 8, paddingHorizontal: screenPadding, paddingTop: 14, paddingBottom: 4, alignItems: 'center' },
+  skel: { paddingHorizontal: screenPadding, paddingTop: 14 },
+  // `.xsm` intro, `margin:14px 20px 4px`
+  intro: { marginTop: 14, marginBottom: 4, marginHorizontal: screenPadding },
+  note: { marginTop: 16, marginHorizontal: screenPadding },
+  bottom: { height: 60 },
+  priceRow: { flexDirection: 'row', alignItems: 'baseline', gap: 6 },
+  // `.lg-ss{padding:14px 8px 14px 20px;box-shadow:0 1px 0 line2}`
+  ss: { flexDirection: 'row', alignItems: 'center', paddingRight: 8, borderBottomWidth: 1, borderBottomColor: colors.line2 },
+  ssMain: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, paddingLeft: screenPadding },
+  ssIc: {
+    width: sizes.lgSearchIcon,
+    height: sizes.lgSearchIcon,
+    borderRadius: radius.lr,
+    backgroundColor: colors.warm,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  newPill: { alignSelf: 'flex-start', marginTop: 5, height: 22, paddingHorizontal: 9, borderRadius: radius.pill, backgroundColor: colors.lime, justifyContent: 'center' },
+  // `.lg-h{padding:12px 8px 12px 20px;gap:12px}` – the «Følger» button sits right, 20 from the edge
+  h: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingRight: screenPadding },
+  hMain: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingLeft: screenPadding },
+  rate: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4 },
 });

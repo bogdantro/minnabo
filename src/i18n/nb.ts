@@ -9,7 +9,7 @@ import op from './nbOppdrag';
 import tb27 from './nb27Tilbud';
 import oppf from './nb27Oppforing';
 import meld27 from './nb27Meldinger';
-import meg27 from './nb27Meg';
+import xMeg from './nbXMeg';
 import lu27 from './nb27LeggUt';
 import felles27 from './nb27Felles';
 import ui from './nbXUi';
@@ -3677,7 +3677,7 @@ const nb = {
   // 2027: Meldinger, Chat, MinNabo, ArrangementChat
   meld27,
   // Meg 2027: Mine oppføringer, Lagrede, Rediger profil, Husstand
-  meg27,
+  xMeg,
   // Legg ut 2027
   lu27,
   // Fellesskap 2027 (Fellesskap, Partnere, Oppslagstavle, Utlån, Søk i Fellesskap, Nabolaget)

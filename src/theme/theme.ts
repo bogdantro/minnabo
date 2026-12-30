@@ -100,7 +100,8 @@ export const colors = {
   rateStarOff: '#C9CBD1',    // Vurdering 2027: an unpicked big star (.vu-star)
   rateStarDim: '#D5D6DA',    // Vurdering 2027: an empty star in «Slik vises den» (.vu-rs .off)
   dotIdle: '#C9CFD8',        // portfolio viewer dots
-  lockChipText: '#B23A0E',   // Rediger profil "Fra Vipps" chip (bg vippsIdBg)
+  lockChipText: '#B23A0E',
+  dotMute: '#B4B8C3',        // Mine oppføringer: the grey status dot of a paused / ended row (.xlr .st .d)   // Rediger profil "Fra Vipps" chip (bg vippsIdBg)
   coverBg: '#E3F2D0',        // Nabolag cover art
   coverHillLime: 'rgba(155,221,44,0.35)',
   coverHillCyan: 'rgba(25,184,238,0.22)',
@@ -588,6 +589,35 @@ export const text = {
   xdQaP: { fontFamily: fonts.body, fontSize: 14.5, lineHeight: 21.75, color: colors.ink2 }, // .td-qa p
   umTitle: { fontFamily: fonts.bodySemi, fontSize: 15.5, lineHeight: 19.4, color: colors.ink }, // .um-r .tp b
   umSub: { fontFamily: fonts.body, fontSize: 13, lineHeight: 16.9, color: colors.mute }, // .um-r small
+  // G11 Meg sub-screens (Ny-MineOppforinger, Ny-Lagrede, Ny-RedigerProfil, Ny-Husstand)
+  lrTitle: { fontFamily: fonts.bodySemi, fontSize: 15.5, lineHeight: 19.4, color: colors.ink }, // .xlr .tx b
+  lrSub: { fontFamily: fonts.body, fontSize: 13.5, lineHeight: 17.55, color: colors.mute }, // .xlr .tx small
+  lrStatus: { fontFamily: fonts.bodySemi, fontSize: 13, lineHeight: 15.6, color: colors.ink2 }, // .xlr .tx .st
+  lgPrice: { fontFamily: fonts.bodyBold, fontSize: 14, lineHeight: 16.8, color: colors.ink }, // .lg-pr
+  lgKind: { fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 15.6, color: colors.mute }, // «· Trenger hjelp» after the price
+  lgSub: { fontFamily: fonts.body, fontSize: 13, lineHeight: 16.9, color: colors.mute }, // .lg-ss small, .lg-h small
+  lgNew: { fontFamily: fonts.bodyBold, fontSize: 11.5, lineHeight: 22, color: colors.ink }, // .lg-ss .new
+  lgRate: { fontFamily: fonts.bodySemi, fontSize: 13, lineHeight: 13, color: colors.ink }, // .lg-h .r
+  rpHead: { fontFamily: fonts.bodySemi, fontSize: 17, lineHeight: 17, color: colors.ink }, // .rp-hd h1
+  rpSave: { fontFamily: fonts.bodySemi, fontSize: 14, lineHeight: 14 }, // .rp-hd .sv
+  rpPct: { fontFamily: fonts.bodySemi, fontSize: 14, lineHeight: 14, color: colors.ink }, // .rp-pc .t
+  rpMiss: { fontFamily: fonts.bodySemi, fontSize: 12.5, lineHeight: 12.5, color: colors.ink }, // .rp-pc .ms button
+  rpLocked: { fontFamily: fonts.bodyMedium, fontSize: 16, lineHeight: 19, color: colors.ink2 }, // .rp-ro
+  rpVerified: { fontFamily: fonts.bodySemi, fontSize: 12.5, lineHeight: 15, color: colors.ok }, // .rp-ro .v
+  rpHint: { fontFamily: fonts.body, fontSize: 12.5, lineHeight: 16.9, color: colors.mute }, // .rp-ro + small
+  rpCount: { fontFamily: fonts.bodyMedium, fontSize: 12.5, lineHeight: 15, color: colors.mute }, // the «98 / 400» next to a label
+  rpSeg: { fontFamily: fonts.bodyMedium, fontSize: 15.5, lineHeight: 18.6, color: colors.ink }, // .rp-seg button
+  rpLinkTitle: { fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 18, color: colors.ink }, // .rp-link b
+  rpLinkSub: { fontFamily: fonts.body, fontSize: 13, lineHeight: 16.9, color: colors.mute }, // .rp-link small
+  rpTag: { fontFamily: fonts.bodyBold, fontSize: 10, lineHeight: 18, color: colors.white }, // «Før» / «Etter» on a portfolio photo
+  rpPfTitle: { fontFamily: fonts.bodySemi, fontSize: 13, lineHeight: 16.25, color: colors.ink }, // .rp-pf .it b, .rp-pf .add
+  hsHeroTitle: { fontFamily: fonts.display, fontSize: 19, lineHeight: 22.8, color: colors.ink }, // .hs-hero b
+  hsHeroSub: { fontFamily: fonts.body, fontSize: 14, lineHeight: 18.9, color: colors.ink2 }, // .hs-hero small
+  hsDay: { fontFamily: fonts.bodyBold, fontSize: 11, lineHeight: 11, letterSpacing: 0.55, color: colors.danger }, // .hs-row .dt small
+  hsDate: { fontFamily: fonts.display, fontSize: 19, lineHeight: 19, color: colors.ink }, // .hs-row .dt b
+  hsWho: { fontFamily: fonts.bodySemi, fontSize: 11.5, lineHeight: 22, color: colors.ink }, // .hs-who
+  hsCode: { fontFamily: fonts.display, fontSize: 26, lineHeight: 26, color: colors.ink }, // .hs-code span
+  hsCodeInput: { fontFamily: fonts.display, fontSize: 22, lineHeight: 26, letterSpacing: 6.6, color: colors.ink }, // the join field
   umMsg: { fontFamily: fonts.body, fontSize: 14, lineHeight: 19.6, color: colors.ink2 }, // .um-r p
   tLabel: { fontFamily: fonts.bodySemi, fontSize: 13, lineHeight: 13, color: colors.mute },
   sheetTitle: { fontFamily: fonts.display, fontSize: 20, lineHeight: 24, letterSpacing: -0.4, color: colors.ink }, // .xsheet .hd h2
@@ -785,6 +815,9 @@ export const radius = {
   // G8 Etter jobben: the job photo on Bekreft jobben (`.ff-hd .ph` 24), review photos (`.vu-ph` 14),
   // the date tile on Mine avtaler (`.ma-row .dt` 14), the Uteblitt result list (`.ub-line` 18)
   ffPhoto: 24, vuPhoto: 14, maDate: 14, ubLine: 18,
+  // G11 Meg sub-screens: list photos and search tiles (`.xlr .ph`, `.lg-ss .ic` 14), Rediger profil groups and
+  // portfolio cards (`.rp-seg`, `.rp-pf .it`, `.rp-ba` 14), the Husstand hero icon (`.hs-hero .ic` 16)
+  lr: 14, rpGroup: 14, hsHeroIcon: 16,
 } as const;
 
 export const sizes = {
@@ -813,6 +846,11 @@ export const sizes = {
   msgFace: 56, msgThumb: 26, msgFaceRow: 60, msgOnline: 14, msgBadge: 20,
   // Meg (final 2027): the four tiles' least height (.mg-card min-height)
   megTile: 118,
+  // G11 Meg sub-screens: `.xlr .ph` 64, Lagrede helper face 52 and search tile 44, Mine «Se tilbudene» button 36,
+  // Rediger profil face 96 / camera 34 / save pill 40, Husstand faces 48, hero icon 52, code cells 44 × 56
+  lrPhoto: 64, lgHelperAv: 52, lgSearchIcon: 44, moAction: 36, rpAvatar: 96, rpCam: 34, rpSave: 40, rpPfPhoto: 90, rpPfAdd: 130, rpPick: 120,
+  rpBio: 121, // Om meg: textarea rows="4" (4 × 23.2 line + 28 padding)
+  hsAvatar: 48, hsHeroIcon: 52, hsCodeW: 44, hsCodeH: 56, hsDateW: 48, hsDateH: 52,
 } as const;
 
 export const avatarSizes = { 28: 28, 32: 32, 40: 40, 44: 44, 48: 48, 56: 56, 64: 64, 88: 88 } as const;

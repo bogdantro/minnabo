@@ -19,8 +19,8 @@ test('saving without touching the days leaves them out of the update', async () 
 
 test('tick lørdag and søndag in Rediger profil → the profile says «Ledig helg»', async () => {
   const edit = await renderWithProviders(<EditProfileScreen />);
-  // 2027: the days sit in the «Mer om deg» sheet
-  await fireEvent.press(await screen.findByText('Mer om deg'));
+  // final 2027: the days sit behind «Bil og når du er ledig» under «Mer om deg»
+  await fireEvent.press(await screen.findByText('Bil og når du er ledig'));
   await fireEvent.press(await screen.findByRole('checkbox', { name: 'lørdag' }));
   await fireEvent.press(screen.getByRole('checkbox', { name: 'søndag' }));
   await fireEvent.press(screen.getByRole('button', { name: 'Lagre' }));

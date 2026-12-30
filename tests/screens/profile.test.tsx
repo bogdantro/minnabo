@@ -103,18 +103,18 @@ test('edit profile hydrates with the current values; save is enabled only when d
   await renderWithProviders(<EditProfileScreen />);
   await waitFor(() => expect(screen.getByLabelText('Visningsnavn').props.value).toBe('Marius B.'));
   expect(screen.getByText('Bekreftet med Vipps')).toBeTruthy();
-  expect(screen.getByText('Alt er lagret')).toBeTruthy();
-  expect(screen.getByRole('button', { name: 'Lagre' })).toBeDisabled();
+  // final 2027: the top-bar pill reads «Lagret» (grey, mute text) until something changes
+  expect(screen.getByRole('button', { name: 'Lagret' })).toBeDisabled();
 
   await fireEvent.changeText(screen.getByLabelText('Om meg'), 'Hjelper gjerne med hagen.');
-  expect(screen.getByText('Ulagrede endringer')).toBeTruthy();
-  // 2027: Område opens «Hvor bor du?» with the kommune and its nabolag as chips
+  expect(screen.getByRole('button', { name: 'Lagre' })).toBeEnabled();
+  // Område opens a sheet with every area of the kommune at once (round 11)
   await fireEvent.press(screen.getByLabelText(/^Område: /));
   await fireEvent.press(await screen.findByRole('radio', { name: 'Søre Ål' }));
   expect(screen.getAllByText('Søre Ål, Lillehammer').length).toBeGreaterThan(0);
 
   await fireEvent.press(screen.getByRole('button', { name: 'Lagre' }));
-  await waitFor(() => expect(screen.getByText('Alt er lagret')).toBeTruthy());
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Lagret' })).toBeTruthy());
   const me = profileRepository.getProfile(profileRepository.currentUserId);
   expect(me?.presentation).toBe('Hjelper gjerne med hagen.');
   expect(me?.location.place).toBe('Søre Ål');
@@ -140,7 +140,10 @@ test('edit profile blocks saving a blank display name', async () => {
   await fireEvent.press(screen.getByRole('button', { name: 'Lagre' }));
   expect(profileRepository.getProfile(meId)?.displayName).toBe(before);
 
-  await fireEvent.press(screen.getByText('Forkast'));
+  // leaving with changes asks first; «Forkast endringene» puts everything back
+  await fireEvent.press(screen.getByLabelText('Tilbake'));
+  expect(await screen.findByText('Lagre endringene?')).toBeTruthy();
+  await fireEvent.press(screen.getByText('Forkast endringene'));
   expect(screen.getByLabelText('Visningsnavn').props.value).toBe('Marius B.');
 });
 
@@ -150,11 +153,11 @@ test('with a Vipps name, Rediger profil only offers that name and its short form
     .mockResolvedValue({ vipps: true, youth: false, age: 30, birthYear: 1996, fullName: 'Marius Berg', phoneMasked: '' });
   const meId = profileRepository.currentUserId;
   await renderWithProviders(<EditProfileScreen />);
-  expect(await screen.findByRole('tab', { name: 'Marius B.', selected: true })).toBeTruthy();
-  expect(screen.getByRole('tab', { name: 'Marius Berg' })).toBeTruthy();
+  expect(await screen.findByRole('radio', { name: 'Marius B.', checked: true })).toBeTruthy();
+  expect(screen.getByRole('radio', { name: 'Marius Berg' })).toBeTruthy();
   expect(screen.queryByPlaceholderText('F.eks. Mari H.')).toBeNull();
 
-  await fireEvent.press(screen.getByRole('tab', { name: 'Marius' }));
+  await fireEvent.press(screen.getByRole('radio', { name: 'Marius' }));
   await fireEvent.press(screen.getByRole('button', { name: 'Lagre' }));
   await waitFor(() => expect(profileRepository.getProfile(meId)?.displayName).toBe('Marius'));
 });
@@ -165,8 +168,8 @@ test('an old visningsnavn from before the rule stays selectable until the person
     .mockResolvedValue({ vipps: true, youth: false, age: 30, birthYear: 1996, fullName: 'Marius Bakken Olsen', phoneMasked: '' });
   await renderWithProviders(<EditProfileScreen />);
   // the saved name «Marius B.» isn't one of «Marius Bakken Olsen», «Marius O.», «Marius»
-  expect(await screen.findByRole('tab', { name: 'Marius B.', selected: true })).toBeTruthy();
-  expect(screen.getByRole('tab', { name: 'Marius O.' })).toBeTruthy();
+  expect(await screen.findByRole('radio', { name: 'Marius B.', checked: true })).toBeTruthy();
+  expect(screen.getByRole('radio', { name: 'Marius O.' })).toBeTruthy();
 });
 
 test('pausing the profile shows the paused banner and hides own listings', async () => {
@@ -306,4 +309,26 @@ test('Rediger profil never fills in a kommune the person did not choose', async 
   await waitFor(() => expect(update).toHaveBeenCalled());
   expect(update.mock.calls[0][0]).not.toHaveProperty('municipality', 'Lillehammer');
   expect(update.mock.calls[0][0].municipality).toBeUndefined();
+});
+
+test('Rediger profil: Om meg stops at 400 characters and the field names equal their labels', async () => {
+  await renderWithProviders(<EditProfileScreen />);
+  const bio = await screen.findByLabelText('Om meg');
+  expect(bio.props.maxLength).toBe(400);
+  await fireEvent.press(screen.getByLabelText(/^Hjemmenotater, /));
+  expect(await screen.findByLabelText('Hjemmenotater')).toBeTruthy();
+  // a phone number in the notes is caught before saving
+  await fireEvent.changeText(screen.getByLabelText('Hjemmenotater'), 'Ring 91234567');
+  expect(screen.getByText('Ikke skriv telefonnummer her. Del det i chatten.')).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Ferdig' })).toBeDisabled();
+});
+
+test('Rediger profil: the Område sheet lists every area at once and picking one closes it', async () => {
+  await renderWithProviders(<EditProfileScreen />);
+  await fireEvent.press(await screen.findByLabelText(/^Område: /));
+  const radios = await screen.findAllByRole('radio');
+  // more than the old 7-row scroll box showed
+  expect(radios.length).toBeGreaterThan(7);
+  await fireEvent.press(screen.getByRole('radio', { name: 'Vingrom' }));
+  expect(await screen.findByText('Vingrom, Lillehammer')).toBeTruthy();
 });
