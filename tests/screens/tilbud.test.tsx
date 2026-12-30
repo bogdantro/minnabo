@@ -14,55 +14,83 @@ const settle = () => new Promise((r) => setTimeout(r, 400));
 test('Mottatte tilbud opens on the oppdrag with new tilbud and lists them with the payment note', async () => {
   await renderWithProviders(<MottatteTilbudScreen />);
   await settle();
-  expect(screen.getAllByText('Mottatte tilbud').length).toBeGreaterThan(0);
+  expect(screen.getByText('Mottatte tilbud')).toBeTruthy();
   expect(screen.getByText('Male gjerdet')).toBeTruthy();
   expect(screen.getByText('3 tilbud · 3 nye')).toBeTruthy();
-  expect(screen.getByText('Velg to eller tre for å sammenligne.')).toBeTruthy();
+  expect(screen.getByText('Sortert: anbefalt')).toBeTruthy();
   expect(await screen.findByLabelText(/^Tilbud fra Martin.*nytt$/)).toBeTruthy();
+  expect(screen.getAllByText('Nytt').length).toBe(3);
+  expect(screen.getByText('Anbefalt')).toBeTruthy();
   expect(screen.getByText(/MinNabo håndterer ikke betaling/)).toBeTruthy();
 });
 
-test('Mottatte tilbud: ticking two tilbud shows the compare bar, which opens Sammenlign with just those', async () => {
+test('Mottatte tilbud: «Sammenlign» turns on ticking, and two ticked open Sammenlign with just those', async () => {
   const { router } = jest.requireMock('expo-router');
   await renderWithProviders(<MottatteTilbudScreen listingId="l-male-gjerdet" />);
   await settle();
-  await fireEvent.press(screen.getByLabelText(/^Sammenlign Martin/));
-  expect(screen.getByText('1 valgt')).toBeTruthy();
-  expect(screen.getByText('Velg én til')).toBeTruthy();
-  await fireEvent.press(screen.getByLabelText(/^Sammenlign Emma/));
+  await fireEvent.press(screen.getByTestId('mt-cmp-toggle'));
+  expect(screen.getByText('Velg to eller tre tilbud')).toBeTruthy();
+  expect(screen.getByText('Velg to eller tre')).toBeTruthy();
+  await fireEvent.press(screen.getByLabelText(/^Velg Martin/));
+  expect(screen.getByText('1 valgt · velg én til')).toBeTruthy();
+  await fireEvent.press(screen.getByTestId('mt-cmp-go'));
+  expect(router.push).not.toHaveBeenCalledWith(expect.stringMatching(/sammenlign/));
+  await fireEvent.press(screen.getByLabelText(/^Velg Emma/));
   expect(screen.getByText('2 valgt')).toBeTruthy();
-  await fireEvent.press(screen.getByText('Sammenlign 2'));
+  await fireEvent.press(screen.getByTestId('mt-cmp-go'));
   expect(router.push).toHaveBeenCalledWith(expect.stringMatching(/^\/tilbud\/sammenlign\/l-male-gjerdet\?valgt=p-gjerde-martin,p-gjerde-emma$/));
 });
 
-test('Mottatte tilbud: «Lavest pris» puts the cheapest tilbud first, and «Nye» with none new shows «Vis alle»', async () => {
+test('Mottatte tilbud: «Lavest pris» puts the cheapest tilbud first', async () => {
   await renderWithProviders(<MottatteTilbudScreen listingId="l-male-gjerdet" />);
   await settle();
-  await fireEvent.press(screen.getByLabelText('Sorter, nå Anbefalt'));
+  await fireEvent.press(screen.getByLabelText('Sorter: Anbefalt'));
+  expect(screen.getByText('Sorter tilbudene')).toBeTruthy();
   await fireEvent.press(screen.getByLabelText('Lavest pris'));
+  expect(screen.getByText('Sortert: lavest pris')).toBeTruthy();
   const rows = screen.getAllByLabelText(/^Tilbud fra /).map((r) => r.props.accessibilityLabel as string);
   expect(rows[0]).toMatch(/Martin/);
   expect(rows[rows.length - 1]).toMatch(/Emma/);
-  await fireEvent.press(screen.getByRole('tab', { name: 'Besvart' }));
-  expect(screen.getByText('Ingen besvarte tilbud')).toBeTruthy();
-  await fireEvent.press(screen.getByText('Vis alle'));
-  expect(screen.getAllByLabelText(/^Tilbud fra /)).toHaveLength(3);
 });
 
-test('Mottatte tilbud: «Bytt oppdrag» in the menu switches to another of my oppdrag', async () => {
+test('Mottatte tilbud: the oppdrag card switches to another of my oppdrag', async () => {
   const gjerde = repositories.listings.get('l-male-gjerdet')!;
   repositories.listings.add({ ...gjerde, id: 'l-test-ved', title: 'Bære inn ved', status: 'PUBLISHED' });
   await renderWithProviders(<MottatteTilbudScreen listingId="l-male-gjerdet" />);
   await settle();
-  await fireEvent.press(screen.getByLabelText('Flere valg'));
-  await fireEvent.press(screen.getByText('Bytt oppdrag'));
+  await fireEvent.press(screen.getByLabelText('Bytt oppdrag. Nå: Male gjerdet'));
   expect(screen.getByText('Dine oppdrag')).toBeTruthy();
-  const rows = screen.getAllByLabelText(/, (\d+ tilbud|Ingen tilbud ennå|Fullført)/);
-  expect(rows.length).toBeGreaterThan(1);
   await fireEvent.press(screen.getByLabelText('Bære inn ved, Ingen tilbud ennå'));
   expect(screen.queryByText('Male gjerdet')).toBeNull();
   expect(screen.getByText('Ingen tilbud ennå')).toBeTruthy();
-  expect(screen.getByText('Få flere tilbud')).toBeTruthy();
+  await fireEvent.press(screen.getByText('Få flere tilbud'));
+  expect(screen.getByText('Gjør det til hasteoppdrag')).toBeTruthy();
+  expect(screen.getByText('Del oppdraget')).toBeTruthy();
+  expect(screen.getByText('Spør en nabo direkte')).toBeTruthy();
+});
+
+test('Mottatte tilbud: «Gjør det til hasteoppdrag» puts the oppdrag on top for the rest of today', async () => {
+  const gjerde = repositories.listings.get('l-male-gjerdet')!;
+  repositories.listings.add({ ...gjerde, id: 'l-test-haste', title: 'Rake løv', status: 'PUBLISHED', urgentUntil: undefined });
+  await renderWithProviders(<MottatteTilbudScreen listingId="l-test-haste" />);
+  await settle();
+  await fireEvent.press(screen.getByLabelText('Flere valg'));
+  await fireEvent.press(screen.getByLabelText('Få flere tilbud, Del oppdraget eller gjør det til hasteoppdrag'));
+  await fireEvent.press(screen.getByText('Gjør det til hasteoppdrag'));
+  await waitFor(() => expect(repositories.listings.get('l-test-haste')?.urgentUntil).toBeTruthy());
+});
+
+test('Mottatte tilbud: back goes to Mine oppføringer when there is no history, and «Slik fungerer tilbud» has a ✕', async () => {
+  const { router } = jest.requireMock('expo-router');
+  router.canGoBack.mockReturnValueOnce(false);
+  await renderWithProviders(<MottatteTilbudScreen listingId="l-male-gjerdet" />);
+  await settle();
+  await fireEvent.press(screen.getByLabelText('Tilbake'));
+  expect(router.replace).toHaveBeenCalledWith('/mine');
+  await fireEvent.press(screen.getByLabelText('Flere valg'));
+  await fireEvent.press(screen.getByText('Slik fungerer tilbud'));
+  expect(screen.getByText('1. Naboer gir tilbud')).toBeTruthy();
+  expect(screen.getByLabelText('Lukk')).toBeTruthy();
 });
 
 test('Sammenlign shows the open tilbud side by side and marks the lowest price, the earliest time and the best rating', async () => {
