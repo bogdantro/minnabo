@@ -960,7 +960,7 @@ export const motion = {
 // ---------------------------------------------------------------- icons
 // All icons are the Lucide set (lucide-react-native), stroke 2, 20px default.
 export const icons = {
-  clip: 'ClipboardList', users: 'Users', plus: 'Plus', minus: 'Minus', msg: 'MessageSquare',
+  clip: 'ClipboardList', users: 'Users', plus: 'Plus', minus: 'Minus', msg: 'MessageSquare', comment: 'MessageCircle', // .i-comment
   menu: 'Menu', bell: 'Bell', belloff: 'BellOff', search: 'Search', pin: 'MapPin', clock: 'Clock', heart: 'Heart',
   star: 'Star', back: 'ArrowLeft', right: 'ChevronRight', left: 'ChevronLeft', down: 'ChevronDown',
   up: 'ChevronUp', arrow: 'ArrowRight', arrowur: 'ArrowUpRight', x: 'X', check: 'Check',
