@@ -61,7 +61,7 @@ test('an owed review has no way back, needs stars but no text, and is no longer 
   // no stars: pressing «Send vurdering» sends nothing
   await fireEvent.press(screen.getByText('Send vurdering'));
   expect(profileRepository.hasReviewed('p-emma-klippe', profileRepository.currentUserId)).toBe(false);
-  await fireEvent.press(screen.getByLabelText('4 stjerner, bra'));
+  await fireEvent.press(screen.getByLabelText('4 stjerner – Bra'));
   await fireEvent.press(screen.getByText('Send vurdering'));
   await waitFor(() => expect(profileRepository.hasReviewed('p-emma-klippe', profileRepository.currentUserId)).toBe(true));
   expect(reviewDutyStore.list()).toHaveLength(0);

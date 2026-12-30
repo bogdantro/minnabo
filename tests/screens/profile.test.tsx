@@ -1,4 +1,5 @@
 import { screen, waitFor, fireEvent } from '@testing-library/react-native';
+import { router } from 'expo-router';
 import { ProfileScreen } from '@/screens/ProfileScreen';
 import { EditProfileScreen } from '@/screens/EditProfileScreen';
 import { NotificationsScreen } from '@/screens/NotificationsScreen';
@@ -209,24 +210,22 @@ test('notifications list can be marked all read', async () => {
 test('the counterpart has confirmed; confirming completes the job and offers the review', async () => {
   // seed: Martin has already confirmed p-martin-flytting
   await renderWithProviders(<CompletionScreen proposalId="p-martin-flytting" />);
-  await waitFor(() => expect(screen.getByText('Bekreft')).toBeTruthy());
+  await waitFor(() => expect(screen.getByText('Bekreft at jobben er gjort')).toBeTruthy());
   expect(screen.getByText('Venter på deg')).toBeTruthy();
   // who confirmed loads after the button – wait instead of racing it
   expect(await screen.findByText(/^Bekreftet \d/)).toBeTruthy();
-  expect(screen.queryByText('Gi vurdering')).toBeNull();
+  expect(screen.queryByText('Gi Martin en vurdering')).toBeNull();
 
-  await fireEvent.press(screen.getByText('Bekreft'));
+  await fireEvent.press(screen.getByText('Bekreft at jobben er gjort'));
   await waitFor(() => expect(screen.getByText('Jobben er fullført')).toBeTruthy());
-  expect(screen.getByText('Gi vurdering')).toBeTruthy();
+  expect(screen.getByText('Gi Martin en vurdering')).toBeTruthy();
 });
 
-test('"Noe er ikke i orden?" offers chat and report', async () => {
+test('"Noe er ikke i orden?" opens «Noe gikk galt» for the oppdragsgiver while it is open', async () => {
   await renderWithProviders(<CompletionScreen proposalId="p-martin-flytting" />);
   await waitFor(() => expect(screen.getByText('Noe er ikke i orden?')).toBeTruthy());
   await fireEvent.press(screen.getByText('Noe er ikke i orden?'));
-  expect(await screen.findByText('Skriv til Martin')).toBeTruthy();
-  expect(screen.getByText('Rapporter et problem')).toBeTruthy();
-  expect(screen.getByText(/kan ikke holde igjen penger/)).toBeTruthy();
+  expect(router.push).toHaveBeenCalledWith('/uteblitt/ny?avtale=p-martin-flytting');
 });
 
 test('submitting a review needs stars, records tags and «Anbefales» as a recommendation, then shows the preview', async () => {
@@ -235,7 +234,7 @@ test('submitting a review needs stars, records tags and «Anbefales» as a recom
   expect(await screen.findByText(/Emma hjalp deg/)).toBeTruthy();
   expect(screen.getByText('Trykk på en stjerne')).toBeTruthy();
 
-  await fireEvent.press(screen.getByLabelText('5 stjerner, fantastisk'));
+  await fireEvent.press(screen.getByLabelText('5 stjerner – Fantastisk'));
   expect(screen.getByText('Fantastisk')).toBeTruthy();
   await fireEvent.press(screen.getByLabelText('Punktlig'));
   await fireEvent.press(screen.getByLabelText('Anbefales'));
@@ -249,9 +248,7 @@ test('submitting a review needs stars, records tags and «Anbefales» as a recom
     .find((r) => r.agreementProposalId === 'p-emma-klippe');
   expect(mine?.rating).toBe(5);
   expect(mine?.tags).toEqual(expect.arrayContaining(['Punktlig', 'Anbefales']));
-  expect(await screen.findByText('Takk!')).toBeTruthy();
-  expect(screen.getByText('Slik vises den')).toBeTruthy();
-  expect(screen.getByText('Punktlig · Anbefales')).toBeTruthy();
+  expect(await screen.findByText('Vurdering sendt')).toBeTruthy();
   expect(screen.getByText('Vurderingen vises på profilen til Emma.')).toBeTruthy();
 });
 

@@ -1,17 +1,17 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import nb from '@/i18n/nb';
 import { serverMessage } from '@/lib/errors';
 import { toast } from '@/lib/toast';
 import { pickAndUpload, type UploadBucket } from '@/lib/uploads';
-import { colors, radius, sizes } from '@/theme/theme';
-import { Button, Icon } from '@/components/ui';
+import { colors, radius, sizes, text } from '@/theme/theme';
+import { Icon } from '@/components/ui';
 import { Image } from '@/components/ui/Image';
 
 export type UploadedPhoto = { path: string; url: string };
 
 /**
- * A row of small photos with «Legg til» at the end, for forms (a review's photos, 2026-11-09).
+ * A row of photos with a dashed «Legg til» tile at the end, for forms (a review's photos, 2026-11-09).
  * Uploads to the person's own folder, which the server checks (0099). Each photo has an × to take it out.
  */
 export function PhotoTiles({
@@ -60,26 +60,52 @@ export function PhotoTiles({
         </View>
       ))}
       {photos.length < max ? (
-        <Button
-          label={busy ? nb.photoTiles.busy : photos.length ? nb.photoTiles.more : nb.photoTiles.add}
-          icon={busy ? 'hourglass' : 'camera'}
-          variant="white"
-          size="sm"
-          block={false}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={busy ? nb.photoTiles.busy : nb.photoTiles.add}
+          accessibilityState={{ busy }}
           onPress={() => void add()}
-        />
+          style={({ pressed }) => [styles.add, pressed && styles.pressed]}
+        >
+          <Icon name={busy ? 'hourglass' : 'camera'} size={22} color={colors.ink2} />
+          <Text style={text.vuAdd}>{busy ? nb.photoTiles.busy : nb.xEtter.vu.addPhoto}</Text>
+        </Pressable>
       ) : null}
     </View>
   );
 }
 
-/** `.vu-ph` (Vurdering.dc.html) – 64 px photo; the × sits in a 44 px touch area over the corner. */
-const SIZE = 64;
+/** `.vu-ph` (final 2027 Ny-Vurdering) – 84 px photos, radius 14; the 26 px ✕ sits in a 44 px touch area over the corner. */
+const SIZE = 84;
+const X_SIZE = 26;
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 12 },
+  row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, paddingTop: 6 },
   tile: { width: SIZE, height: SIZE },
-  img: { width: SIZE, height: SIZE, borderRadius: radius.m, overflow: 'hidden', backgroundColor: colors.fill },
-  x: { position: 'absolute', top: -10, right: -10, width: sizes.minTouch, height: sizes.minTouch, alignItems: 'center', justifyContent: 'center' },
-  xDot: { width: 22, height: 22, borderRadius: 11, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
+  img: { width: SIZE, height: SIZE, borderRadius: radius.vuPhoto, overflow: 'hidden', backgroundColor: colors.fill },
+  x: { position: 'absolute', top: -15, right: -15, width: sizes.minTouch, height: sizes.minTouch, alignItems: 'center', justifyContent: 'center' },
+  xDot: {
+    width: X_SIZE,
+    height: X_SIZE,
+    borderRadius: X_SIZE / 2,
+    backgroundColor: colors.ink,
+    borderWidth: 2,
+    borderColor: colors.white,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  // `.vu-ph .add` – dashed «Legg til» tile
+  add: {
+    width: SIZE,
+    height: SIZE,
+    borderRadius: radius.vuPhoto,
+    borderWidth: 1.5,
+    borderStyle: 'dashed',
+    borderColor: colors.ringInput,
+    backgroundColor: colors.white,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 4,
+  },
+  pressed: { opacity: 0.7 },
 });

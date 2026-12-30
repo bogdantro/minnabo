@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useRef, useState } from 'react';
+import { Platform, Pressable, Share, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { serverMessage } from '@/lib/errors';
 import nb from '@/i18n/nb';
@@ -9,17 +9,19 @@ import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { dayMonth } from '@/lib/datetime';
 import { haptics } from '@/lib/haptics';
 import { leaveFlow } from '@/lib/nav';
+import { captureViewAsFile, shareImageFile } from '@/lib/share';
 import { toast } from '@/lib/toast';
-import { colors, radius, screenPadding, text } from '@/theme/theme';
+import { colors, radius, screenPadding, shadow, text } from '@/theme/theme';
 import { FallbackScreen } from '@/components/FallbackScreen';
 import { PhotoTiles, type UploadedPhoto } from '@/components/PhotoTiles';
-import { JobDoneShareSheet } from '@/components/ShareCards';
+import { Sec2 } from '@/components/etter/Sec2';
 import {
   ActionBar,
   Avatar,
   Button,
-  Card,
   Chip,
+  DrawnCheck,
+  ErrorText,
   FadeUp,
   Icon,
   Input,
@@ -29,17 +31,17 @@ import {
   Pill,
   ScaleIn,
   Screen,
-  SectionHeader,
+  Sheet,
   SubHeader,
 } from '@/components/ui';
 
-const t = nb.etter.vu;
-/** Photos on one review (0099 allows 4). */
-const MAX_REVIEW_PHOTOS = 4;
+const t = nb.xEtter.vu;
+/** Photos on one review: the design takes two (`canPh: ph.length < 2`); the server allows up to 4 (0099). */
+const MAX_REVIEW_PHOTOS = 2;
 const COMMENT_MAX = 400;
 const TOAST_BOTTOM = 112;
 
-/** Gi vurdering (design/2027/screens/Vurdering.dc.html). `initialRating` – stars chosen on the reminder's star button (PushBridge), 1–5. */
+/** Gi vurdering (design/final-2027/source/Ny-Vurdering.html). `initialRating` – stars chosen on the reminder's star button (PushBridge), 1–5. */
 export function ReviewScreen({ proposalId, initialRating = 0 }: { proposalId: string; initialRating?: number }) {
   const router = useRouter();
   const me = useCurrentUser();
@@ -53,6 +55,7 @@ export function ReviewScreen({ proposalId, initialRating = 0 }: { proposalId: st
   const pending = usePendingReviews();
   const required = !!pending.data?.some((p) => p.proposalId === proposalId);
   const [rating, setRating] = useState(initialRating >= 1 && initialRating <= 5 ? Math.round(initialRating) : 0);
+  const [tried, setTried] = useState(false);
   const [tags, setTags] = useState<string[]>([]);
   const [comment, setComment] = useState('');
   // photos of the finished job (0099): the server only takes ones from my own folder
@@ -63,14 +66,13 @@ export function ReviewScreen({ proposalId, initialRating = 0 }: { proposalId: st
   const [waiting, setWaiting] = useState(false);
 
   if (!proposal) {
-    return <FallbackScreen status={isError ? 'error' : isLoading ? 'loading' : 'empty'} onRetry={() => refetch()} title={t.formTitle} />;
+    return <FallbackScreen status={isError ? 'error' : isLoading ? 'loading' : 'empty'} onRetry={() => refetch()} title={t.title} />;
   }
 
   const first = (other?.displayName ?? '').split(' ')[0];
   const iAmHelper = proposal.fromProfileId === me.id;
   const already = !done && agenda.data?.find((a) => a.proposalId === proposalId)?.myRating != null;
   const ctx = [first ? (iAmHelper ? t.ctxHelper(first) : t.ctxClient(first)) : '', listing?.title].filter(Boolean).join(' · ');
-  const canSend = rating > 0 && !already;
   const toggleTag = (tag: string) => setTags((cur) => (cur.includes(tag) ? cur.filter((x) => x !== tag) : [...cur, tag]));
   // the next finished job still waiting for my stars
   const next = (pending.data ?? []).find((p) => p.proposalId !== proposalId);
@@ -81,10 +83,15 @@ export function ReviewScreen({ proposalId, initialRating = 0 }: { proposalId: st
       : already
         ? { icon: 'check' as const, tone: 'ok' as const, text: t.alreadyNote }
         : null;
-  const leave = () => (router.canGoBack() ? router.back() : router.replace('/avtaler'));
+  // «Gi vurdering» comes after «Bekreft jobben» (one job, change log round 14)
+  const leave = () => (router.canGoBack() ? router.back() : router.replace(`/fullfor/${proposalId}`));
 
   const send = () => {
-    if (!canSend || submit.isPending || !counterpartId) return;
+    if (submit.isPending || !counterpartId || already) return;
+    if (!rating) {
+      setTried(true);
+      return;
+    }
     submit.mutate(
       {
         agreementProposalId: proposalId,
@@ -113,76 +120,43 @@ export function ReviewScreen({ proposalId, initialRating = 0 }: { proposalId: st
 
   return (
     <View style={styles.flex}>
-      <Screen scroll header={<SubHeader title={done ? t.doneTitle : t.formTitle} onBack={done || required ? undefined : leave} />}>
+      <Screen scroll header={<SubHeader title={t.title} onBack={done || required ? undefined : leave} />}>
         {done ? (
-          <View>
-            <View style={[styles.px, styles.doneHero]}>
-              <ScaleIn>
-                <View style={styles.doneBadge}>
-                  <Icon name="star" size={40} color={colors.lime} filled />
-                </View>
-              </ScaleIn>
-              <FadeUp delay={100}>
-                <Text style={[text.h1, styles.center, styles.mt22]} accessibilityRole="header">
-                  {t.thanks}
-                </Text>
-              </FadeUp>
-              <FadeUp delay={150}>
-                <Text style={[text.body, styles.muted, styles.center, styles.mt8]}>{waiting ? t.youthThanks : t.thanksSub(first)}</Text>
-              </FadeUp>
-            </View>
-
-            <FadeUp delay={200} style={styles.mt30}>
-              <SectionHeader title={t.howShown} />
-              <View style={styles.px}>
-                <Card pad>
-                  <View style={styles.row12}>
-                    <Avatar initials={me.initials} uri={me.avatarUrl} me size={40} />
-                    <View style={styles.flex1}>
-                      <Text style={text.title}>{shortName(me.displayName)}</Text>
-                      <Text style={text.tSmall}>{[me.place || me.municipality, dayMonth(new Date().toISOString())].filter(Boolean).join(' · ')}</Text>
-                    </View>
-                    {waiting ? <Pill label={t.pendingPill} tone="warn" /> : null}
-                  </View>
-                  <View style={[styles.row10, styles.mt14]}>
-                    <View style={styles.rs} accessible accessibilityRole="image" accessibilityLabel={t.starsAria(rating)}>
-                      {[1, 2, 3, 4, 5].map((n) => (
-                        <Icon key={n} name="star" size={16} color={n <= rating ? colors.ink : colors.rateStarDim} filled />
-                      ))}
-                    </View>
-                    <Text style={[text.tSmall, styles.word]}>{t.words[rating]}</Text>
-                  </View>
-                  {comment.trim() ? <Text style={[text.body, styles.mt10]}>{comment.trim()}</Text> : null}
-                  {tags.length ? <Text style={[text.tSmall, styles.mt10]}>{tags.join(' · ')}</Text> : null}
-                </Card>
-              </View>
+          <View style={styles.ok}>
+            <DrawnCheck size={84} bg={colors.lime} tickColor={colors.ink} ring={shadow.none} tickSize={40} />
+            <FadeUp delay={100}>
+              <Text style={[text.flowTitle, styles.center, styles.mt18]}>{t.doneTitle}</Text>
             </FadeUp>
-
-            <FadeUp delay={250} style={[styles.px, styles.mt12]}>
-              <ListGroup>
-                {next ? (
+            <FadeUp delay={150} style={styles.okText}>
+              <Text style={[text.ffLead, styles.center]}>{waiting ? t.youthDone : t.doneSub(first)}</Text>
+              {waiting ? <Pill label={t.pendingPill} tone="warn" /> : null}
+            </FadeUp>
+            <FadeUp delay={200} style={styles.okBtns}>
+              <Button label={t.share} icon="share" variant="outline" onPress={() => setShareOpen(true)} />
+              <Button label={t.finish} onPress={() => leaveFlow(me.isYouth ? '/ung' : '/')} />
+            </FadeUp>
+            {next ? (
+              <FadeUp delay={250} style={styles.nextWrap}>
+                <ListGroup>
                   <ListRow
                     leading={<Avatar initials={initialsOf(next.otherName)} seed={next.otherId} size={32} />}
                     title={t.reviewAlso(next.otherName.split(' ')[0])}
                     subtitle={[next.listingTitle, dayMonth(next.completedAt)].filter(Boolean).join(' · ')}
                     onPress={() => router.replace(`/vurder/${next.proposalId}`)}
                   />
-                ) : null}
-                <ListRow icon="share" title={t.share} onPress={() => setShareOpen(true)} />
-              </ListGroup>
-            </FadeUp>
+                </ListGroup>
+              </FadeUp>
+            ) : null}
           </View>
         ) : (
           <View>
-            <FadeUp style={[styles.px, styles.who]}>
-              <Avatar initials={other?.initials ?? '·'} uri={other?.avatarUrl} seed={counterpartId} size={64} verified={!!other?.verifications?.length} />
-              <Text style={[text.h1, styles.center, styles.mt18]} accessibilityRole="header">
-                {t.question}
-              </Text>
-              {ctx ? <Text style={[text.body, styles.muted, styles.center, styles.mt8]}>{ctx}</Text> : null}
+            <FadeUp style={styles.hd}>
+              <Avatar initials={other?.initials ?? '·'} uri={other?.avatarUrl} seed={counterpartId} size={84} />
+              <Text style={[text.flowTitle, styles.center, styles.mt14]}>{t.question}</Text>
+              {ctx ? <Text style={[text.vuLead, styles.center, styles.mt6]}>{ctx}</Text> : null}
             </FadeUp>
 
-            <FadeUp delay={50} style={[styles.px, styles.mt26]}>
+            <FadeUp delay={50}>
               <View style={styles.stars} accessibilityRole="radiogroup" accessibilityLabel={t.starsLabel}>
                 {[1, 2, 3, 4, 5].map((n) => {
                   const on = n <= rating;
@@ -199,95 +173,111 @@ export function ReviewScreen({ proposalId, initialRating = 0 }: { proposalId: st
                       style={({ pressed }) => [styles.star, pressed && styles.pressed]}
                     >
                       <ScaleIn key={on ? `on-${rating}` : 'off'} delay={on ? (n - 1) * 40 : 0}>
-                        <Icon name="star" size={46} color={on ? colors.ink : colors.rateStarOff} filled={on} />
+                        <Icon name="star" size={40} color={on ? colors.vuStarOn : colors.vuStarOff} filled />
                       </ScaleIn>
                     </Pressable>
                   );
                 })}
               </View>
-              <View style={styles.wordRow} accessibilityLiveRegion="polite">
-                <Text style={rating ? styles.wordOn : styles.wordOff}>{t.words[rating]}</Text>
+              <View style={styles.word} accessibilityLiveRegion="polite">
+                <Text style={[text.vuWord, !rating && styles.hint]}>{t.words[rating]}</Text>
               </View>
+              {tried && !rating ? (
+                <View style={styles.errCenter}>
+                  <ErrorText>{t.starErr}</ErrorText>
+                </View>
+              ) : null}
             </FadeUp>
 
-            {note ? (
-              <View style={[styles.px, styles.mt22]}>
-                <NoteBox icon={note.icon} tone={note.tone}>{note.text}</NoteBox>
-              </View>
-            ) : null}
+            <View style={styles.px}>
+              {note ? (
+                <NoteBox icon={note.icon} tone={note.tone} style={styles.note}>
+                  {note.text}
+                </NoteBox>
+              ) : null}
 
-            <FadeUp delay={100} style={[styles.px, styles.mt30]}>
-              <View style={styles.lab}>
-                <Text style={styles.labTitle}>{t.whatGood}</Text>
-                <Text style={text.hint}>{t.pickMany}</Text>
-              </View>
+              <Sec2 title={t.whatGood} help={t.pickMany} heading />
               <View style={styles.tags}>
                 {t.tags.map((tag) => (
                   <Chip key={tag} label={tag} selected={tags.includes(tag)} accessibilityLabel={tag} onPress={() => toggleTag(tag)} />
                 ))}
               </View>
-            </FadeUp>
 
-            <FadeUp delay={150} style={[styles.px, styles.mt30]}>
-              <View style={styles.lab}>
-                <Text style={styles.labTitle}>{t.comment}</Text>
-                <Text style={text.hint}>{comment.length ? t.counter(comment.length, COMMENT_MAX) : t.optional}</Text>
-              </View>
+              <Sec2 title={t.comment} light={t.optional} />
               <Input
                 value={comment}
                 onChangeText={(v) => setComment(v.slice(0, COMMENT_MAX))}
                 multiline
                 maxLength={COMMENT_MAX}
-                placeholder={t.commentPh}
+                placeholder={t.commentPh(first)}
                 accessibilityLabel={t.comment}
                 style={styles.textarea}
               />
-              <View style={styles.mt14}>
-                <PhotoTiles photos={photos} max={MAX_REVIEW_PHOTOS} userId={me.id} onChange={setPhotos} testID="review-photos" />
-              </View>
-            </FadeUp>
+
+              <Sec2 title={t.photo} light={t.optional} />
+              <PhotoTiles photos={photos} max={MAX_REVIEW_PHOTOS} userId={me.id} onChange={setPhotos} testID="review-photos" />
+            </View>
           </View>
         )}
-        <View style={styles.bottom} />
+        <View style={done ? styles.endDone : styles.end} />
       </Screen>
 
-      <ActionBar>
-        <View style={styles.flex}>
-          {done ? (
-            <Button label={t.finish} size="lg" onPress={() => leaveFlow(me.isYouth ? '/ung' : '/avtaler')} />
-          ) : (
-            <Button
-              label={already ? t.alreadyBtn : t.send}
-              size="lg"
-              inactive={!canSend}
-              loading={submit.isPending}
-              loadingLabel={t.sending}
-              onPress={send}
-            />
-          )}
-        </View>
-      </ActionBar>
+      {done ? null : (
+        <ActionBar>
+          <View style={styles.flex}>
+            <Button label={already ? t.alreadyBtn : t.send} inactive={already} loading={submit.isPending} loadingLabel={t.sending} onPress={send} />
+          </View>
+        </ActionBar>
+      )}
 
       {done ? (
-        <JobDoneShareSheet
+        <ShareSheet
           visible={shareOpen}
           onClose={() => setShareOpen(false)}
-          title={listing?.title ?? ''}
-          category={listing?.category.slug ?? 'annet'}
-          place={listing?.location.place || listing?.location.municipality}
+          line={(iAmHelper ? t.shareHelper : t.shareClient)(first, listing?.title ?? '')}
           rating={rating}
-          photo={photos[0]?.url ?? listing?.images[0]?.url}
         />
       ) : null}
     </View>
   );
 }
 
-/** "Mari Haugen" → "Mari H." (how reviews are signed). */
-function shortName(name: string): string {
-  const [f, ...rest] = name.trim().split(/\s+/);
-  const last = rest.at(-1);
-  return last ? `${f} ${last[0]}.` : f ?? '';
+/**
+ * «Del at jobben er gjort» (a menu-style sheet in the design: no ✕) – the lime card as a picture. On the web
+ * preview there is no picture module, so the line is shared as text.
+ */
+function ShareSheet({ visible, onClose, line, rating }: { visible: boolean; onClose: () => void; line: string; rating: number }) {
+  const card = useRef<View>(null);
+  const [busy, setBusy] = useState(false);
+  const stars = '★'.repeat(rating);
+  const message = `${t.shareHead}\n${line} ${stars}`;
+  const share = async () => {
+    if (busy) return;
+    setBusy(true);
+    try {
+      if (Platform.OS !== 'web' && card.current) {
+        const file = await captureViewAsFile(card.current);
+        await shareImageFile(file, { title: t.share, message });
+      } else {
+        await Share.share({ title: t.share, message });
+      }
+      onClose();
+      toast.success(t.shareReady, { icon: 'check' });
+    } catch {
+      toast.error(nb.toast.genericError);
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <Sheet visible={visible} onClose={onClose} title={t.share} kind="menu">
+      <View ref={card} collapsable={false} style={styles.shareCard}>
+        <Text style={[text.shareHead, styles.center]}>{t.shareHead}</Text>
+        <Text style={[text.shareLine, styles.center, styles.mt6]}>{`${line} ${stars}`}</Text>
+      </View>
+      <Button label={t.shareBtn} loading={busy} onPress={() => void share()} style={styles.mt14} />
+    </Sheet>
+  );
 }
 
 /** "Grete Nilsen" → "GN". */
@@ -303,34 +293,31 @@ function initialsOf(name: string): string {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  flex1: { flex: 1, minWidth: 0 },
   px: { paddingHorizontal: screenPadding },
   center: { textAlign: 'center' },
-  muted: { color: colors.mute },
-  mt8: { marginTop: 8 },
-  mt10: { marginTop: 10 },
-  mt12: { marginTop: 12 },
+  mt6: { marginTop: 6 },
   mt14: { marginTop: 14 },
   mt18: { marginTop: 18 },
-  mt22: { marginTop: 22 },
-  mt26: { marginTop: 26 },
-  mt30: { marginTop: 30 },
-  row10: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  row12: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  who: { alignItems: 'center', paddingTop: 10 },
-  stars: { flexDirection: 'row', justifyContent: 'center', gap: 4 },
-  star: { width: 60, height: 60, alignItems: 'center', justifyContent: 'center' },
-  pressed: { transform: [{ scale: 0.88 }] },
-  wordRow: { height: 24, marginTop: 10, alignItems: 'center', justifyContent: 'center' },
-  wordOn: { ...text.title },
-  wordOff: { ...text.tSmall },
-  lab: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 8, marginBottom: 12 },
-  labTitle: { ...text.title },
+  // `.vu-hd`
+  hd: { alignItems: 'center', paddingTop: 8, paddingHorizontal: screenPadding },
+  // `.vu-st`
+  stars: { flexDirection: 'row', justifyContent: 'center', gap: 6, marginTop: 20 },
+  star: { width: 52, height: 52, alignItems: 'center', justifyContent: 'center' },
+  pressed: { transform: [{ scale: 0.9 }] },
+  // `.vu-lb`
+  // `p.vu-lb` keeps the paragraph's 1em bottom margin in the design
+  word: { minHeight: 20, marginTop: 6, marginBottom: 15, alignItems: 'center', justifyContent: 'center', paddingHorizontal: screenPadding },
+  hint: { color: colors.mute },
+  errCenter: { alignItems: 'center' },
+  note: { marginTop: 16 },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  textarea: { minHeight: 104, textAlignVertical: 'top' },
-  doneHero: { paddingTop: 20, alignItems: 'center' },
-  doneBadge: { width: 88, height: 88, borderRadius: radius.pill, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
-  rs: { flexDirection: 'row', gap: 2 },
-  word: { fontFamily: text.title.fontFamily, color: colors.ink },
-  bottom: { height: 140 },
+  textarea: { minHeight: 96, textAlignVertical: 'top' },
+  // done (`.ff-ok` look)
+  ok: { alignItems: 'center', paddingTop: 30, paddingHorizontal: screenPadding },
+  okText: { alignItems: 'center', gap: 10, marginTop: 8 },
+  okBtns: { alignSelf: 'stretch', gap: 10, marginTop: 24 },
+  nextWrap: { alignSelf: 'stretch', marginTop: 16 },
+  shareCard: { padding: 20, borderRadius: radius.card, backgroundColor: colors.lime },
+  end: { height: 130 },
+  endDone: { height: 40 },
 });
