@@ -328,6 +328,16 @@ export const colors = {
   offlineBar: '#0A1740', // .ts-off offline banner (ink)
   emptyIcon: '#FBF7F0',  // .xempty .ei circle (warm)
   photoIcon: '#B9A98E',  // .xjob .ph – the category icon on a warm tile when there is no photo
+
+  // ---- G8 Etter jobben (Ny-Vurdering, Ny-MineAvtaler, Ny-AretDitt) ----
+  vuStarOff: '#D2D4DA',  // .vu-st button – an unpicked big star
+  vuStarOn: '#F2B300',   // .vu-st button.on – a picked star (the only gold star in the app)
+  liveHalo: 'rgba(184,238,60,0.25)', // .ma-live .d – the lime ring round the «Pågår» dot
+  adTrack: 'rgba(127,127,127,0.35)', // .ad-prog i – an unseen page in Året ditt (on every page colour)
+  onInk80: 'rgba(255,255,255,0.8)', // .ff-prev small – the line on the takkekort preview
+  adCard: 'rgba(255,255,255,0.08)',  // .ad-card – the numbers card on the last Året ditt page
+  adCardLine: 'rgba(255,255,255,0.12)', // .ad-card .row divider
+  adGhostRing: 'rgba(255,255,255,0.5)', // «Spill av igjen» ring on navy
 } as const;
 
 /**
@@ -638,6 +648,46 @@ export const text = {
   pbStTitle: { fontFamily: fonts.bodySemi, fontSize: 15.5, lineHeight: 20, color: colors.ink },
   pbStSub: { fontFamily: fonts.body, fontSize: 13.5, lineHeight: 18.2, color: colors.mute, marginTop: 2 },
   pbShare: { fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 16.25, color: colors.ink },
+  // ---- G8 Etter jobben (Ny-Fullforing, Ny-Vurdering, Ny-Uteblitt, Ny-MineAvtaler, Ny-AvtaltSum, Ny-AretDitt) ----
+  ffLead: { fontFamily: fonts.body, fontSize: 15, lineHeight: 21, color: colors.mute }, // .ff-hd p, .ff-ok p
+  ffName: { fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 18, color: colors.ink }, // .ff-pp b
+  ffSumSmall: { fontFamily: fonts.body, fontSize: 12.5, lineHeight: 16.25, color: colors.mute }, // .ff-sum small
+  ffSumInput: { fontFamily: fonts.bodyBold, fontSize: 20, lineHeight: 24, color: colors.ink }, // .ff-sum input
+  ffCardTitle: { fontFamily: fonts.display, fontSize: 22, lineHeight: 26.4, color: colors.lime }, // .ff-prev b
+  ffCardSub: { fontFamily: fonts.body, fontSize: 13.5, lineHeight: 18.9, color: colors.onInk80 }, // .ff-prev small
+  vuLead: { fontFamily: fonts.body, fontSize: 14.5, lineHeight: 20.3, color: colors.mute }, // .vu-hd p
+  vuWord: { fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 19.5, color: colors.ink }, // .vu-lb
+  sec2: { fontFamily: fonts.bodyBold, fontSize: 16, lineHeight: 20, color: colors.ink }, // .xsec2 h2
+  sec2Light: { fontFamily: fonts.body, fontSize: 16, lineHeight: 20, color: colors.mute }, // «· valgfritt» after a .xsec2 h2
+  sec2Help: { fontFamily: fonts.body, fontSize: 13.5, lineHeight: 18.9, color: colors.mute }, // .xsec2 p
+  vuAdd: { fontFamily: fonts.bodySemi, fontSize: 12, lineHeight: 12, color: colors.ink2 }, // .vu-ph .add
+  shareHead: { fontFamily: fonts.display, fontSize: 20, lineHeight: 24, color: colors.ink }, // the lime share card title
+  shareLine: { fontFamily: fonts.body, fontSize: 14, lineHeight: 19.6, color: colors.ink }, // the lime share card line
+  ubCtxSmall: { fontFamily: fonts.body, fontSize: 13, lineHeight: 16.9, color: colors.mute }, // .ub-ctx small, .ub-steps small
+  ubStep: { fontFamily: fonts.body, fontSize: 15, lineHeight: 21, color: colors.ink }, // .ub-steps div
+  ubStepNum: { fontFamily: fonts.bodyBold, fontSize: 13, lineHeight: 13, color: colors.white }, // .ub-steps .n
+  ubTgSmall: { fontFamily: fonts.body, fontSize: 13, lineHeight: 16.9, color: colors.ink2 }, // .ub-tg small
+  ubLine: { fontFamily: fonts.body, fontSize: 14.5, lineHeight: 19.6, color: colors.ink }, // .ub-line div
+  maDateWd: { fontFamily: fonts.bodyBold, fontSize: 11, lineHeight: 11, letterSpacing: 0.66, color: colors.danger }, // .ma-row .dt small
+  maDateNum: { fontFamily: fonts.display, fontSize: 23, lineHeight: 23, color: colors.ink }, // .ma-row .dt b
+  maTitle: { fontFamily: fonts.bodySemi, fontSize: 15.5, lineHeight: 19.4, color: colors.ink }, // .ma-row .tx b, .ma-live b
+  maSub: { fontFamily: fonts.body, fontSize: 13.5, lineHeight: 17.55, color: colors.mute }, // .ma-row .tx small
+  maLiveSmall: { fontFamily: fonts.body, fontSize: 13, lineHeight: 16.9, color: colors.onInk75 }, // .ma-live small
+  asHeroLabel: { fontFamily: fonts.bodyMedium, fontSize: 13.5, lineHeight: 16, color: colors.ink2 }, // .as-hero small
+  asHeroValue: { fontFamily: fonts.display, fontSize: 44, lineHeight: 46, letterSpacing: -1.32, color: colors.ink }, // .as-hero b
+  asHeroSub: { fontFamily: fonts.body, fontSize: 14, lineHeight: 19.6, color: colors.mute }, // .as-hero p
+  asName: { fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 18, color: colors.ink }, // .as-p b
+  asSmall: { fontFamily: fonts.body, fontSize: 12.5, lineHeight: 15.6, color: colors.mute }, // .as-p small
+  asValue: { fontFamily: fonts.bodyBold, fontSize: 15, lineHeight: 18, color: colors.ink }, // .as-p .v
+  asJob: { fontFamily: fonts.body, fontSize: 13.5, lineHeight: 17.55, color: colors.ink2 }, // .as-jobs div
+  groupHead: { fontFamily: fonts.bodyBold, fontSize: 13, lineHeight: 15, letterSpacing: 0.65, color: colors.mute }, // .xgh (uppercase)
+  adBrand: { fontFamily: fonts.bodyBold, fontSize: 14, lineHeight: 16 }, // .ad-top .lg
+  adBig: { fontFamily: fonts.display, fontSize: 128, lineHeight: 118, letterSpacing: -6.4 }, // .ad-body b
+  adLine: { fontFamily: fonts.displaySemi, fontSize: 26, lineHeight: 31.2, letterSpacing: -0.26 }, // .ad-body p
+  adThanks: { fontFamily: fonts.displaySemi, fontSize: 30, lineHeight: 36, letterSpacing: -0.3, color: colors.white }, // «Takk for 2026, Mari»
+  adHint: { fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 15 }, // «Trykk til høyre for neste»
+  adRow: { fontFamily: fonts.bodyMedium, fontSize: 16, lineHeight: 19.2, color: colors.white }, // .ad-card .row
+  adRowNum: { fontFamily: fonts.display, fontSize: 18, lineHeight: 20, color: colors.lime }, // .ad-card .row b
 } satisfies Record<string, TextStyle>;
 
 // ---------------------------------------------------------------- layout
@@ -671,6 +721,9 @@ export const radius = {
   homePhoto: 18, // Hjem rail and «Nye i nærheten» photos (.hj-card .ph)
   homeMini: 14, // Hjem «Fint vær» mini photos and search result thumbs
   msgThumb: 8, // Meldinger: the oppdrag photo in a face's corner (.ms-row .th)
+  // G8 Etter jobben: the job photo on Bekreft jobben (`.ff-hd .ph` 24), review photos (`.vu-ph` 14),
+  // the date tile on Mine avtaler (`.ma-row .dt` 14), the Uteblitt result list (`.ub-line` 18)
+  ffPhoto: 24, vuPhoto: 14, maDate: 14, ubLine: 18,
 } as const;
 
 export const sizes = {
@@ -829,7 +882,7 @@ export const motion = {
     stepSlide: 400,   // wizard steps slide left/right
     storyPage: 6500,  // Velkommen story: one page
     storyTrack: 550,  // story track slides between pages
-    recapSlide: 6000, // Året ditt: one page of the story
+    recapSlide: 5000, // Året ditt: one page of the story (Ny-AretDitt tick: 5 s)
   },
   fadeUpDistance: 16,
 } as const;

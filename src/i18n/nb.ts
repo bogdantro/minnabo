@@ -8,7 +8,6 @@ import innboks from './nbInnboks';
 import op from './nbOppdrag';
 import hjem27 from './nb27Hjem';
 import tb27 from './nb27Tilbud';
-import etter from './nb27Etter';
 import oppf from './nb27Oppforing';
 import meld27 from './nb27Meldinger';
 import meg27 from './nb27Meg';
@@ -19,6 +18,7 @@ import xFelles from './nbXFelles';
 import xStart from './nbXStart';
 import xo from './nbXOppdrag';
 import main from './nbXMain';
+import xEtter from './nbXEtter';
 
 const nb = {
   app: {
@@ -1253,7 +1253,6 @@ const nb = {
   },
   photoTiles: {
     add: 'Legg til bilde',
-    more: 'Ett bilde til',
     busy: 'Laster opp …',
     remove: (n: number) => `Fjern bilde ${n}`,
   },
@@ -3719,8 +3718,6 @@ const nb = {
   hjem27,
   // Tilbud og avtale 2027
   tb27,
-  // Etter jobben (design 2027)
-  etter,
   // Oppføringer 2027 (Oppdragsdetaljer, TjenesteDetaljer, StartSamtale, Profil, Partner)
   oppf,
   // 2027: Meldinger, Chat, MinNabo, ArrangementChat
@@ -3740,6 +3737,8 @@ const nb = {
   xo,
   // Final 2027 main tabs: Hjem, Meldinger, Meg
   main,
+  // Final 2027 Etter jobben: Bekreft jobben, Gi vurdering, Noe gikk galt, Mine avtaler, Avtalt sum, Året ditt (group G8)
+  xEtter,
 } as const;
 
 export default nb;
