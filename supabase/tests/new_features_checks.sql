@@ -1059,11 +1059,12 @@ begin
   perform post_event_message(e, 'Jeg tar med kaffe');
   perform post_event_message(e, 'Og kake');
   perform as_admin();
-  assert (select count(*) from notifications where profile_id = o and route = '/arrangement/' || e) = 1, 'NF1: the organiser is told, once';
-  assert (select count(*) from notifications where profile_id = s and route = '/arrangement/' || e and body = 'Hanne: Jeg tar med kaffe') = 0
-      or (select count(*) from notifications where profile_id = s and route = '/arrangement/' || e) = 1, 'NF2: the one coming is told, once';
-  assert (select count(*) from notifications where profile_id = h and route = '/arrangement/' || e) = 0, 'NF3: not the one who wrote';
-  assert (select count(*) from notifications where profile_id = y and route = '/arrangement/' || e) = 0, 'NF4: never youth';
+  -- (0135: the push opens the chat itself)
+  assert (select count(*) from notifications where profile_id = o and route = '/arrangement/' || e || '/chat') = 1, 'NF1: the organiser is told, once';
+  assert (select count(*) from notifications where profile_id = s and route = '/arrangement/' || e || '/chat' and body = 'Hanne: Jeg tar med kaffe') = 0
+      or (select count(*) from notifications where profile_id = s and route = '/arrangement/' || e || '/chat') = 1, 'NF2: the one coming is told, once';
+  assert (select count(*) from notifications where profile_id = h and route = '/arrangement/' || e || '/chat') = 0, 'NF3: not the one who wrote';
+  assert (select count(*) from notifications where profile_id = y and route = '/arrangement/' || e || '/chat') = 0, 'NF4: never youth';
 
   -- the day-before reminder for an arrangement, once
   perform send_feature_reminders();
@@ -1920,6 +1921,54 @@ begin
     assert sqlerrm like '%bare med Vipps%', 'SEC10: refused by the Vipps rule, not something else: ' || sqlerrm;
   end;
   reset role;
+end $$;
+
+-- 0135: event replies «Kommer» / «Kanskje» / «Kan ikke» and «Hvor mange kommer dere?»
+do $$
+declare
+  o uuid := '00000000-0000-4000-8000-0000000000a1'; h uuid := '00000000-0000-4000-8000-0000000000a3';
+  s uuid := '00000000-0000-4000-8000-0000000000a4';
+  e uuid; j json;
+begin
+  insert into noticeboard_posts (author_id, kind, title, body, municipality, event_type, event_at)
+    values (o, 'GENERAL', 'Dugnad på skøytebanen', 'Ta med skuffe', 'Lillehammer', 'DUGNAD', now() + interval '5 days') returning id into e;
+  perform as_user(h);
+  j := set_event_rsvp(e, 'GOING');
+  assert (j->>'people')::int = 1, 'ER1: one person comes';
+  assert set_event_party(e, 3) = 3, 'ER2: «Hvor mange kommer dere?» counts people';
+  begin
+    perform set_event_party(e, 9);
+    assert false, 'ER3: at most 8';
+  exception when raise_exception then null;
+  end;
+  perform as_user(s);
+  begin
+    perform set_event_party(e, 2);
+    assert false, 'ER4: no party size without «Kommer»';
+  exception when raise_exception then null;
+  end;
+  j := set_event_rsvp(e, 'NOT_GOING');
+  assert (j->>'going')::int = 1 and (j->>'maybe')::int = 0, 'ER5: «Kan ikke» is not counted';
+  assert (select count(*) from notice_signups where notice_id = e and profile_id = s) = 0, 'ER6: «Kan ikke» is not in the signups';
+  assert (select count(*) from notice_declines where notice_id = e) = 1, 'ER7: I see my own «Kan ikke»';
+  assert not can_use_event_chat(e), 'ER8: «Kan ikke» is not in the group chat';
+  perform as_user(h);
+  assert (select count(*) from notice_declines where notice_id = e) = 0, 'ER9: nobody else sees who can''t come';
+  perform as_user(s);
+  j := set_event_rsvp(e, 'MAYBE');
+  assert can_use_event_chat(e), 'ER10: «Kanskje» is in the group chat';
+  assert (select count(*) from notice_declines where notice_id = e) = 0, 'ER11: a new answer replaces «Kan ikke»';
+  perform as_user(h);
+  j := set_event_rsvp(e, 'MAYBE');
+  assert (select party_size from notice_signups where notice_id = e and profile_id = h) = 1, 'ER12: «Kanskje» is one person';
+  begin
+    perform set_event_rsvp(e, 'SKAL');
+    assert false, 'ER13: unknown answers are refused';
+  exception when raise_exception then null;
+  end;
+  perform as_admin();
+  assert (select count(*) from notifications where profile_id = o and route = '/arrangement/' || e) = 1, 'ER14: the organiser hears «kommer» once, on the event page';
+  delete from noticeboard_posts where id = e;
 end $$;
 
 \echo ALL CHECKS PASSED

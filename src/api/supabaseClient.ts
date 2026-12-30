@@ -2300,19 +2300,33 @@ export class SupabaseApiClient extends SupabaseOppdrag implements ApiClient {
 
   async eventRsvps(noticeId: string): Promise<EventRsvps> {
     const me = await myId();
-    const { data, error } = await supabase.from('notice_signups').select('profile_id, status').eq('notice_id', noticeId);
-    if (error) fail(error);
-    const rows = (data ?? []) as { profile_id: string; status: RsvpStatus | null }[];
-    const status = (r: { status: RsvpStatus | null }) => r.status ?? 'GOING';
+    const [signups, declined] = await Promise.all([
+      supabase.from('notice_signups').select('profile_id, status, party_size, created_at').eq('notice_id', noticeId).order('created_at'),
+      // RLS only shows my own «Kan ikke» (0135)
+      supabase.from('notice_declines').select('profile_id').eq('notice_id', noticeId),
+    ]);
+    if (signups.error) fail(signups.error);
+    if (declined.error) fail(declined.error);
+    const rows = (signups.data ?? []) as { profile_id: string; status: 'GOING' | 'MAYBE' | null; party_size?: number | null }[];
+    const answers = rows.map((r) => ({ profileId: r.profile_id, status: r.status ?? 'GOING', party: r.status === 'MAYBE' ? 1 : Math.max(1, r.party_size ?? 1) }));
+    const mineRow = answers.find((a) => a.profileId === me);
+    const declinedByMe = ((declined.data ?? []) as { profile_id: string }[]).some((r) => r.profile_id === me);
+    const going = answers.filter((a) => a.status === 'GOING');
     return {
-      going: rows.filter((r) => status(r) === 'GOING').length,
-      maybe: rows.filter((r) => status(r) === 'MAYBE').length,
-      mine: (() => {
-        const m = rows.find((r) => r.profile_id === me);
-        return m ? status(m) : null;
-      })(),
-      goingIds: rows.filter((r) => status(r) === 'GOING').map((r) => r.profile_id),
+      going: going.length,
+      maybe: answers.filter((a) => a.status === 'MAYBE').length,
+      mine: mineRow ? mineRow.status : declinedByMe ? 'NOT_GOING' : null,
+      goingIds: going.map((a) => a.profileId),
+      people: going.reduce((sum, a) => sum + a.party, 0),
+      myParty: mineRow?.party ?? 1,
+      answers,
     };
+  }
+
+  async setEventParty(noticeId: string, size: number): Promise<number> {
+    const { data, error } = await supabase.rpc('set_event_party', { p_notice: noticeId, p_size: size });
+    if (error) fail(error);
+    return Number(data ?? 0);
   }
 
   async voteNoticePoll(noticeId: string, option: number | null): Promise<void> {

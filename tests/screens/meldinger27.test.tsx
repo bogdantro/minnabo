@@ -90,7 +90,7 @@ test('the arrangement I made has its group chat under «Grupper», with its last
   expect(await screen.findByText('Dugnad: skøytebane')).toBeTruthy();
   expect(await screen.findByText('Du: Kan noen ta med en ekstra spade?')).toBeTruthy();
   await fireEvent.press(screen.getByLabelText(/^Dugnad: skøytebane, /));
-  expect(safePush).toHaveBeenCalledWith(`/arrangement/${post.id}`);
+  expect(safePush).toHaveBeenCalledWith(`/arrangement/${post.id}/chat`);
 });
 
 test('with no group chats, «Grupper» says how to join one', async () => {

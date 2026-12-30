@@ -225,6 +225,15 @@ export const colors = {
   heroDash: 'rgba(10,23,64,0.16)',
   logoDash: '#BFC6D2',
   comingBg: 'rgba(255,255,255,0.5)',
+  // Fellesskap final 2027 (Ny-Fellesskap `.fe-alert`, `.fe-tb.ht`, `.fe-imgs .cnt`)
+  feAlertBg: '#FFF6D6',    // the farevarsel card
+  feAlertTile: '#F7C948',  // its icon tile and the «Gult farevarsel» pill
+  feAlertInk: '#4A3600',   // its title and icon
+  feAlertSub: '#6B5410',   // its sub line and chevron
+  feHeroBg: '#F6E7D3',     // «Lokale helter» tier pill and «Takket»
+  feHeroInk: '#7A4A12',
+  feHeroIcon: '#C26A12',
+  fePhotoCount: 'rgba(10,23,64,0.62)', // «1/2» on a feed photo
 
   // ---- design 2027 «Stille» (design/2027/screens/mn27.css) ----
   card: '#FFFFFF',       // cards, groups, sheets, inputs
@@ -305,6 +314,20 @@ export const colors = {
   emptyIcon: '#FBF7F0',  // .xempty .ei circle (warm)
   photoIcon: '#B9A98E',  // .xjob .ph – the category icon on a warm tile when there is no photo
 } as const;
+
+/**
+ * Partner monogram tiles on Fellesskap (`.t-g` … `.t-h` in Ny-Fellesskap): a soft tint and a deep text colour.
+ * A partner without a logo gets one of these by its id, so the same business always has the same colour.
+ */
+export const partnerTints = [
+  { bg: '#E3EAD9', fg: '#33461F' },
+  { bg: '#DCE6EE', fg: '#1F3C55' },
+  { bg: '#EDE7D6', fg: '#4F4320' },
+  { bg: '#DBE8E4', fg: '#1E463D' },
+  { bg: '#E6E2F0', fg: '#3B3160' },
+  { bg: '#EEE3DA', fg: '#5A3A24' },
+  { bg: '#F2DEDF', fg: '#6B2B31' },
+] as const;
 
 /** Category tiles (stand-in for listing photos). Design 2027: every tile is neutral – fill bg, ink icon (.th). */
 export const categoryColors = {

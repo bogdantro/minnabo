@@ -737,6 +737,8 @@ export interface ApiClient extends OppdragApi {
   settleReservation(noticeId: string, taken: boolean): Promise<void>;
   setEventRsvp(noticeId: string, status: RsvpStatus | null): Promise<void>;
   eventRsvps(noticeId: string): Promise<EventRsvps>;
+  /** «Hvor mange kommer dere?» on my own «Kommer», 1–8 (0135). Returns the people coming now. */
+  setEventParty(noticeId: string, size: number): Promise<number>;
   voteNoticePoll(noticeId: string, option: number | null): Promise<void>;
   noticePoll(noticeId: string): Promise<NoticePoll | null>;
   listNoticeReactions(noticeId: string): Promise<NoticeReaction[]>;

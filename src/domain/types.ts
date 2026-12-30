@@ -755,8 +755,25 @@ export type ListingSort = 'RELEVANCE' | 'DISTANCE' | 'NEWEST' | 'PRICE';
 
 // ---------------------------------------------------------------- 0101 expansion
 export type EventType = 'DUGNAD' | 'LOPPEMARKED' | 'QUIZ' | 'FEST' | 'MOTE' | 'TUR' | 'ANNET';
-export type RsvpStatus = 'GOING' | 'MAYBE';
-export type EventRsvps = { going: number; maybe: number; mine: RsvpStatus | null; goingIds: string[] };
+/** «Kommer» / «Kanskje» / «Kan ikke» (0135). Only GOING and MAYBE are in the group chat and the counts. */
+export type RsvpStatus = 'GOING' | 'MAYBE' | 'NOT_GOING';
+/** One answer on an arrangement: «Kan ikke» is never listed (only your own is known, as `mine`). */
+export type EventAnswer = { profileId: string; status: 'GOING' | 'MAYBE'; party: number };
+export type EventRsvps = {
+  /** answers «Kommer» (one per person who answered) */
+  going: number;
+  maybe: number;
+  mine: RsvpStatus | null;
+  goingIds: string[];
+  /** «{n} kommer»: people coming, with «Hvor mange kommer dere?» counted in (0135) */
+  people: number;
+  /** my own «Hvor mange kommer dere?» (1 when I haven't said) */
+  myParty: number;
+  /** everyone who answered «Kommer» or «Kanskje», in the order they answered */
+  answers: EventAnswer[];
+};
+/** «Kommer» and «Kanskje» are in the arrangement's group chat; «Kan ikke» is not. */
+export const inEventChat = (status: RsvpStatus | null | undefined): boolean => status === 'GOING' || status === 'MAYBE';
 export type NoticePoll = { counts: number[]; total: number; mine: number | null };
 export type NoticeQueue = { waiting: number; mine: '' | 'QUEUED' | 'OFFERED' | 'TAKEN' | 'SKIPPED'; position: number };
 export type NoticeReservation = { profileId: string; status: 'QUEUED' | 'OFFERED' | 'TAKEN' | 'SKIPPED'; createdAt: string };

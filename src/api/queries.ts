@@ -20,6 +20,7 @@ import type {
   SkillEndorsement,
   ThankCardKind,
   RsvpStatus,
+  EventRsvps,
   NoticeReactionEmoji,
   AppNotification,
 } from '@/domain/types';
@@ -1758,11 +1759,39 @@ export function useSetEventRsvp(noticeId: string) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (status: RsvpStatus | null) => apiClient.setEventRsvp(noticeId, status),
+    // the chosen answer shows at once (the three buttons on Arrangement, the chips in the feed); rolled back on error
+    onMutate: async (status) => {
+      await qc.cancelQueries({ queryKey: expansionKeys.rsvps(noticeId) });
+      const prev = qc.getQueryData<EventRsvps>(expansionKeys.rsvps(noticeId));
+      if (prev) qc.setQueryData<EventRsvps>(expansionKeys.rsvps(noticeId), { ...prev, mine: status });
+      return { prev };
+    },
+    onError: (_e, _s, ctx) => {
+      if (ctx?.prev) qc.setQueryData(expansionKeys.rsvps(noticeId), ctx.prev);
+    },
     onSettled: () => {
       qc.invalidateQueries({ queryKey: expansionKeys.rsvps(noticeId) });
       qc.invalidateQueries({ queryKey: noticeExtraKeys.signups(noticeId) });
       qc.invalidateQueries({ queryKey: expansionKeys.eventChatOpen(noticeId) });
     },
+  });
+}
+
+/** «Hvor mange kommer dere?» (0135): the stepper under «Kommer» on Arrangement. */
+export function useSetEventParty(noticeId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (size: number) => apiClient.setEventParty(noticeId, size),
+    onMutate: async (size) => {
+      await qc.cancelQueries({ queryKey: expansionKeys.rsvps(noticeId) });
+      const prev = qc.getQueryData<EventRsvps>(expansionKeys.rsvps(noticeId));
+      if (prev) qc.setQueryData<EventRsvps>(expansionKeys.rsvps(noticeId), { ...prev, people: prev.people - prev.myParty + size, myParty: size });
+      return { prev };
+    },
+    onError: (_e, _s, ctx) => {
+      if (ctx?.prev) qc.setQueryData(expansionKeys.rsvps(noticeId), ctx.prev);
+    },
+    onSettled: () => qc.invalidateQueries({ queryKey: expansionKeys.rsvps(noticeId) }),
   });
 }
 

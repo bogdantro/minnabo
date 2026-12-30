@@ -239,7 +239,7 @@ export function InnboksScreen() {
     if (it.kind === 'conv') open(it.c.id);
     else {
       inboxLocal.setUnread(it.key, false);
-      safePush(it.kind === 'official' ? '/minnabo' : `/arrangement/${it.chat.post.id}`);
+      safePush(it.kind === 'official' ? '/minnabo' : `/arrangement/${it.chat.post.id}/chat`);
     }
   };
 
