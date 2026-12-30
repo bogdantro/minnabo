@@ -537,6 +537,7 @@ export function SetupScreen({ start = 2 }: { start?: 1 | 2 }) {
                 variant="fill"
                 size="sm"
                 block={false}
+                align="center"
                 loading={uploading}
                 onPress={togglePhoto}
               />
