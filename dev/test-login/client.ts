@@ -262,12 +262,13 @@ english.authorProfileId = 'u-emma';
 // the test person is in Sentrum, and is a vert there, so «Nye naboer», husregler and «Fest» can be tried
 neighbourhoodStore.joinById('nb-1', TEST_USER_ID);
 community.hosts['nb-1'] = [TEST_USER_ID, 'u-emma'];
-community.rules['nb-1'] = 'Hold det vennlig og lokalt. Ingen reklame. Del aldri full adresse i et oppslag.';
+community.rules['nb-1'] = 'Hold det vennlig og lokalt. Ingen reklame.\nDel aldri full adresse – skriv omtrentlig område.\nHunder i bånd rundt lekeplassen.';
 community.intros['nb-1'] = {
   'u-jonas': { intro: 'Jonas, flyttet hit i oktober med kona og to katter.', showAsNew: true, joinedAt: hours(-5 * 24) },
   'u-andreas': { intro: 'Andreas – snekker, hjelper gjerne med små reparasjoner.', showAsNew: true, joinedAt: hours(-12 * 24) },
 };
 community.myOrgs = ['org-lil-il'];
+community.followedOrgs = ['org-lil-vel'];
 const pet = noticeboardStore.create({ kind: 'GENERAL', topic: 'PET', title: 'Grå katt savnet ved Søre Ål', body: 'Pus har vært borte siden i går kveld. Grå med hvit pote, veldig snill.', place: 'Søre Ål', municipality: 'Lillehammer' });
 Object.assign(pet, { authorProfileId: 'u-emma', createdAt: hours(-2) });
 const outage = noticeboardStore.create({ kind: 'GENERAL', topic: 'OUTAGE', title: 'Strømmen er borte på Nordre Ål', body: 'Gikk for en halvtime siden. Noen andre?', place: 'Nordre Ål', municipality: 'Lillehammer' });
