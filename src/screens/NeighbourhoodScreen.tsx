@@ -1,22 +1,37 @@
 import { useState } from 'react';
-import { Pressable, Share, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import * as Clipboard from 'expo-clipboard';
 import * as Linking from 'expo-linking';
 import type { NoticeboardPost } from '@/domain/types';
+import { MAX_NABOLAG } from '@/domain/nabolag';
 import nb from '@/i18n/nb';
-import { useListings, useNeighbourhoodInfo, useNoticeboard, useProfile, useToggleNeighbourhood } from '@/api/queries';
+import {
+  useListings,
+  useMySettings,
+  useNabolagList,
+  useNeighbourhoodInfo,
+  useNoticeboard,
+  useProfile,
+  useToggleNeighbourhood,
+  useUpdateNotificationPrefs,
+} from '@/api/queries';
+import { useNabolagDetails } from '@/api/communityQueries';
+import { withDefaultPrefs } from '@/api/ApiClient';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { useLocationScope } from '@/lib/locationScope';
-import { agoShort, monthYear } from '@/lib/datetime';
+import { agoShort } from '@/lib/datetime';
 import { haptics } from '@/lib/haptics';
 import { safePush } from '@/lib/nav';
 import { toast } from '@/lib/toast';
 import { serverMessage } from '@/lib/errors';
+import { HomeTabBar } from '@/components/HomeTabBar';
 import { NabolagList } from '@/components/community/NabolagList';
 import { NeighbourhoodHighlights } from '@/components/NeighbourhoodHighlights';
 import { noticeLook } from '@/components/community/noticeKinds';
 import { postKindLabel } from '@/components/noticeboard/PostCard';
-import { colors, fonts, screenPadding, text } from '@/theme/theme';
+import { colors, fonts, radius, screenPadding, shadow, text } from '@/theme/theme';
 import {
   Avatar,
   Button,
@@ -24,15 +39,14 @@ import {
   ErrorState,
   Icon,
   IconButton,
-  ListGroup,
-  ListRow,
+  OptionRow,
   RowGroupSkeleton,
   Screen,
   Sheet,
   Skeleton,
   SubHeader,
   Tabs,
-  Tile,
+  Toggle,
   pullRefreshControl,
   usePullRefresh,
 } from '@/components/ui';
@@ -42,11 +56,13 @@ type Tab = 'oppslag' | 'om' | 'members';
 const PREVIEW = 4;
 /** Faces in the small stack next to the member count. */
 const STACK = 3;
+/** `.nb-hero` is 200 high in the design, 44 of which is the status bar. */
+const HERO_BELOW_STATUS = 156;
 
 /**
- * Nabolag (Nabolag.dc.html, 2027). Without `?place=` it is «Velg nabolag», the kommune's nabolag where you pick up
- * to three; with it, the page of that one nabolag: name, members, Bli med / Medlem, and the tabs Oppslag, Om and
- * Medlemmer.
+ * Nabolag (Ny-Nabolag). Without `?place=` it is «Velg nabolag», the kommune's nabolag where you pick up to three;
+ * with it, the page of that one nabolag: name, members, Skriv oppslag / Medlem (or Bli med), and the tabs Oppslag,
+ * Om and Medlemmer.
  */
 export function NeighbourhoodScreen() {
   const { place, kommune } = useLocalSearchParams<{ place?: string; kommune?: string }>();
@@ -60,15 +76,21 @@ export function NeighbourhoodScreen() {
 function NabolagPage({ place, kommuneParam }: { place: string; kommuneParam?: string }) {
   const pull = usePullRefresh();
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const me = useCurrentUser();
   const scope = useLocationScope();
   const t = nb.felles27.nabolag;
+  const x = nb.xFelles2.nabolag;
   // the nabolag's own kommune when the link has it (it can differ from mine after a move)
   const kommune = kommuneParam || me.municipality || scope.municipality || '';
   const { data: info, isFetched, isError, refetch } = useNeighbourhoodInfo(kommune, place);
   const toggle = useToggleNeighbourhood(kommune, place, me.id);
+  const hoods = useNabolagList(kommune).data ?? [];
+  const details = useNabolagDetails(info?.id ?? undefined).data;
+  const settings = useMySettings().data;
+  const savePrefs = useUpdateNotificationPrefs();
   const [tab, setTab] = useState<Tab>('oppslag');
-  const [menu, setMenu] = useState(false);
+  const [sheet, setSheet] = useState<'member' | 'switch' | null>(null);
   const [now] = useState(() => Date.now());
 
   const tasks = useListings(kommune ? { type: 'TASK_REQUEST', municipalities: [kommune] } : undefined, 'NEWEST');
@@ -79,42 +101,48 @@ function NabolagPage({ place, kommuneParam }: { place: string; kommuneParam?: st
 
   const name = info?.name ?? `${place} nabolag`;
   const joined = !!info?.isMember;
+  // one count everywhere: the server's member count, also in «Bytt nabolag»
   const count = info?.memberCount ?? 0;
   const others = (info?.memberIds ?? []).filter((id) => id !== me.id);
   const rest = Math.max(0, count - others.length - (joined ? 1 : 0));
+  const hostIds = new Set((details?.hosts ?? []).map((h) => h.id));
+  const prefs = withDefaultPrefs(settings?.notificationPrefs);
+  const notifOn = prefs.push.board;
 
   const back = () => (router.canGoBack() ? router.back() : router.replace('/fellesskap'));
-  const invite = async () => {
-    setMenu(false);
+  const copyInvite = async () => {
+    setSheet(null);
+    const link = Linking.createURL('/nabolag', { queryParams: { place, kommune } });
     try {
-      const link = Linking.createURL('/nabolag', { queryParams: { place, kommune } });
-      await Share.share({ message: `${nb.neighbourhood.inviteText(name)}\n${link}`, url: link });
+      await Clipboard.setStringAsync(`${nb.neighbourhood.inviteText(name)}\n${link}`);
+      toast.success(x.copied, { icon: 'check' });
     } catch {
-      /* the share sheet was closed */
+      toast.error(nb.toast.genericError);
     }
   };
   const setJoined = (on: boolean) => {
     haptics.light();
-    setMenu(false);
+    setSheet(null);
     toggle.mutate(on, {
       onSuccess: () =>
         on
-          ? toast.success(nb.neighbourhood.joinedToast(name), { icon: 'users' })
-          : toast.success(nb.neighbourhood.leftToast(name), {
-              icon: 'logout',
-              action: { label: nb.neighbourhood.undo, onPress: () => toggle.mutate(true) },
-            }),
+          ? toast.success(x.joined(place), { icon: 'check' })
+          : // leaving happens at once; «Angre» joins again
+            toast.success(x.left(place), { icon: 'check', action: { label: nb.neighbourhood.undo, onPress: () => toggle.mutate(true) } }),
       onError: (e) => toast.error(serverMessage(e, nb.toast.genericError)),
     });
   };
+  const toggleNotif = () => {
+    savePrefs.mutate(
+      { ...prefs, push: { ...prefs.push, board: !notifOn } },
+      { onError: (e) => toast.error(serverMessage(e, nb.toast.genericError)) },
+    );
+  };
   const write = () => (info?.id ? safePush(`/oppslagstavle?ny=1&nabolag=${info.id}`) : undefined);
-  const header = (
-    <SubHeader
-      title=""
-      onBack={back}
-      right={<IconButton icon="list" variant="ghost" accessibilityLabel={nb.neighbourhood.allNabolag} onPress={() => safePush('/nabolag')} />}
-    />
-  );
+  const pickHood = (p: string) => {
+    setSheet(null);
+    if (p !== place) router.replace(`/nabolag?place=${encodeURIComponent(p)}&kommune=${encodeURIComponent(kommune)}`);
+  };
 
   if (!kommune) {
     return (
@@ -125,7 +153,7 @@ function NabolagPage({ place, kommuneParam }: { place: string; kommuneParam?: st
   }
   if (isError && !info) {
     return (
-      <Screen header={header}>
+      <Screen header={<SubHeader title={nb.neighbourhood.title} onBack={back} />}>
         <ErrorState onRetry={() => void refetch()} />
       </Screen>
     );
@@ -139,51 +167,66 @@ function NabolagPage({ place, kommuneParam }: { place: string; kommuneParam?: st
   }
 
   return (
-    <Screen scroll spacer="none" scrollProps={{ refreshControl: pullRefreshControl(pull) }} header={header}>
-      <View style={[styles.px, styles.head]}>
-        <Text style={text.meta}>{t.where(kommune)}</Text>
-        <Text style={[text.h1, styles.mt6]} accessibilityRole="header">
-          {name}
-        </Text>
-        {!isFetched ? (
-          <Skeleton width={140} height={20} style={styles.mt14} />
-        ) : (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={nb.neighbourhood.membersAria(count)}
-            onPress={() => setTab('members')}
-            style={styles.countRow}
-          >
-            <View style={styles.stack}>
-              {(joined ? [me.id, ...others] : others).slice(0, STACK).map((id, i) => (
-                <View key={id} style={i > 0 ? styles.stackOverlap : null}>
-                  <MemberAvatar id={id} size={28} />
-                </View>
-              ))}
-            </View>
-            <Text style={styles.countText}>{nb.neighbourhood.rowMembers(count)}</Text>
-          </Pressable>
-        )}
-        {joined ? (
-          <View style={styles.actions}>
-            <Button label={nb.neighbourhood.write} icon="edit" onPress={write} style={styles.flex} />
-            <Button
-              label={nb.neighbourhood.member}
-              icon="check"
-              iconRight="down"
-              variant="white"
-              accessibilityLabel={t.memberMenuA11y}
-              onPress={() => setMenu(true)}
-              style={styles.flex}
-            />
-          </View>
-        ) : isFetched ? (
-          <>
-            <Button label={nb.neighbourhood.join} icon="plus" block onPress={() => setJoined(true)} style={styles.mt18} />
-            <Text style={[text.cap, styles.free]}>{t.free}</Text>
-          </>
-        ) : null}
+    <Screen
+      scroll
+      white
+      spacer="nav"
+      scrollProps={{ refreshControl: pullRefreshControl(pull) }}
+      footer={me.isYouth ? undefined : <HomeTabBar active="fellesskap" />}
+    >
+      {/* `.nb-hero`: flat ink (no area photos in the data, and no gradients) */}
+      <View style={[styles.hero, { height: insets.top + HERO_BELOW_STATUS }]}>
+        <View style={[styles.heroBar, { top: insets.top + 10 }]}>
+          <IconButton icon="left" variant="glass" accessibilityLabel={nb.common.back} onPress={back} testID="nabolag-back" />
+          <IconButton icon="more" variant="glass" accessibilityLabel={x.moreA11y} onPress={() => setSheet('switch')} testID="nabolag-more" />
+        </View>
+        <View style={styles.heroText}>
+          <Text style={styles.heroSmall}>{t.where(kommune)}</Text>
+          <Text style={styles.heroTitle} accessibilityRole="header" numberOfLines={2}>
+            {name}
+          </Text>
+        </View>
       </View>
+
+      {!isFetched ? (
+        <Skeleton width={160} height={28} style={styles.skel} />
+      ) : (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={nb.neighbourhood.membersAria(count)}
+          onPress={() => setTab('members')}
+          style={styles.countRow}
+          testID="nabolag-count"
+        >
+          <View style={styles.stack}>
+            {(joined ? [me.id, ...others] : others).slice(0, STACK).map((id, i) => (
+              <View key={id} style={i > 0 ? styles.stackOverlap : null}>
+                <MemberAvatar id={id} size={28} />
+              </View>
+            ))}
+          </View>
+          <Text style={styles.countText}>{nb.neighbourhood.rowMembers(count)}</Text>
+        </Pressable>
+      )}
+      {joined ? (
+        <View style={styles.actions}>
+          {/* Button labels are one line (numberOfLines 1), so these never wrap at 360 pt (change log round 11) */}
+          <Button label={nb.neighbourhood.write} icon="edit" onPress={write} style={styles.flex} testID="nabolag-write" />
+          <Button
+            label={nb.neighbourhood.member}
+            icon="check"
+            variant="white"
+            accessibilityLabel={x.memberA11y}
+            onPress={() => setSheet('member')}
+            style={styles.flex}
+            testID="nabolag-member"
+          />
+        </View>
+      ) : isFetched ? (
+        <View style={styles.actions}>
+          <Button label={nb.neighbourhood.join} onPress={() => setJoined(true)} style={styles.flex} testID="nabolag-join" />
+        </View>
+      ) : null}
 
       <Tabs
         value={tab}
@@ -197,131 +240,182 @@ function NabolagPage({ place, kommuneParam }: { place: string; kommuneParam?: st
       />
 
       {tab === 'oppslag' ? (
-        <View style={[styles.px, styles.pt20]}>
-          {!joined ? (
-            <EmptyState icon="lock" title={t.onlyMembers} body={t.onlyMembersSub} />
-          ) : notices.isPending ? (
-            <RowGroupSkeleton count={3} />
-          ) : (
-            <>
-              {localPosts.length ? (
-                <ListGroup>
-                  {localPosts.slice(0, PREVIEW).map((p) => (
-                    <PostRow key={p.id} post={p} now={now} />
-                  ))}
-                </ListGroup>
+        !joined ? (
+          <EmptyState icon="lock" title={t.onlyMembers} body={t.onlyMembersSub} />
+        ) : (
+          <>
+            <Pressable
+              accessibilityRole="link"
+              accessibilityLabel={`${nb.neighbourhood.openTasks(openTasks)}. ${t.tasksSub}`}
+              onPress={() => safePush('/oppdrag-liste')}
+              style={({ pressed }) => [styles.job, pressed && styles.pressed]}
+              testID="nabolag-tasks"
+            >
+              <View style={styles.flex}>
+                <Text style={styles.jobTitle}>{nb.neighbourhood.openTasks(openTasks)}</Text>
+                <Text style={styles.jobSub}>{t.tasksSub}</Text>
+              </View>
+              <Icon name="right" size={18} color={colors.ink} />
+            </Pressable>
+            <View style={styles.posts}>
+              {notices.isPending ? (
+                <View style={styles.px}>
+                  <RowGroupSkeleton count={3} />
+                </View>
+              ) : localPosts.length ? (
+                localPosts.slice(0, PREVIEW).map((p) => <PostRow key={p.id} post={p} now={now} />)
               ) : (
                 <EmptyState icon="pinned" title={nb.neighbourhood.noPosts} body={nb.neighbourhood.noPostsSub} />
               )}
-              <Button label={nb.neighbourhood.openBoard} variant="white" block onPress={() => safePush('/oppslagstavle')} style={styles.mt14} />
-              <ListGroup style={styles.mt26}>
-                <ListRow
-                  icon="brief"
-                  title={nb.neighbourhood.openTasks(openTasks)}
-                  subtitle={t.tasksSub}
-                  chevron
-                  onPress={() => safePush('/oppdrag-liste')}
-                />
-              </ListGroup>
-            </>
-          )}
-        </View>
-      ) : tab === 'om' ? (
-        <View style={[styles.px, styles.pt22]}>
-          <Text style={[text.body, styles.ink2]}>{nb.neighbourhood.aboutBody(place)}</Text>
-          <Text style={[text.cap, styles.mt8]}>{t.aboutMeta(info?.createdAt ? monthYear(info.createdAt) : null)}</Text>
-          <Text style={styles.label}>{nb.neighbourhood.rulesEyebrow}</Text>
-          {t.rules.map((r) => (
-            <View key={r} style={styles.rule}>
-              <Icon name="check" size={16} color={colors.ink} />
-              <Text style={styles.ruleText}>{r}</Text>
             </View>
-          ))}
-          <ListGroup style={styles.mt22}>
-            {joined && info?.id ? <ListRow icon="map" title={t.areaTitle} subtitle={t.areaSub} chevron onPress={() => safePush(`/nabolag-info/${info.id}`)} /> : null}
-            <ListRow icon="flag" title={nb.neighbourhood.report} danger chevron onPress={() => safePush('/rapporter')} />
-          </ListGroup>
+            <View style={[styles.px, styles.pt16]}>
+              <Button label={nb.neighbourhood.openBoard} variant="white" block onPress={() => safePush('/oppslagstavle')} testID="nabolag-board" />
+            </View>
+          </>
+        )
+      ) : tab === 'om' ? (
+        <View style={[styles.px, styles.pt16]}>
+          <Text style={styles.about}>{x.aboutBody(place)}</Text>
+          {joined && info?.id ? (
+            <LinkRow icon="info" label={x.infoLink} onPress={() => safePush(`/nabolag-info/${info.id}`)} testID="nabolag-info-link" />
+          ) : null}
+          <LinkRow icon="flag" label={nb.neighbourhood.report} onPress={() => safePush('/rapporter')} />
         </View>
       ) : (
-        <View style={[styles.px, styles.pt4]}>
-          <NeighbourhoodHighlights kommune={kommune} />
-          <Text style={styles.label}>{nb.neighbourhood.facesTitle}</Text>
-          {joined || others.length ? (
-            <ListGroup>
-              {joined ? (
-                <ListRow leading={<Avatar initials={me.initials} uri={me.avatarUrl} seed={me.id} size={40} ring={false} />} title={t.you(me.displayName)} onPress={() => safePush('/profil')} />
-              ) : null}
-              {others.map((id) => (
-                <FaceRow key={id} id={id} />
-              ))}
-            </ListGroup>
-          ) : null}
+        <View style={styles.pt8}>
+          {joined ? <MemberRow id={me.id} name={t.you(me.displayName)} host={hostIds.has(me.id)} onPress={() => safePush('/profil')} /> : null}
+          {others.map((id) => (
+            <MemberRow key={id} id={id} host={hostIds.has(id)} onPress={() => safePush(`/profil/${id}`)} />
+          ))}
           {rest > 0 ? <Text style={[text.meta, styles.rest]}>{t.rest(rest)}</Text> : null}
+          <View style={styles.px}>
+            <NeighbourhoodHighlights kommune={kommune} />
+          </View>
         </View>
       )}
-      <View style={styles.bottom} />
 
-      <Sheet visible={menu} onClose={() => setMenu(false)} subtitle={name}>
-        <ListGroup>
-          <ListRow icon="users" title={nb.neighbourhood.invite} onPress={() => void invite()} />
-          <ListRow icon="logout" title={t.leave} danger onPress={() => setJoined(false)} />
-        </ListGroup>
+      <Sheet visible={sheet === 'member'} onClose={() => setSheet(null)} title={x.memberTitle}>
+        <OptionRow
+          icon="bell"
+          title={x.notif}
+          sub={notifOn ? x.notifOn : x.notifOff}
+          onPress={toggleNotif}
+          right={<Toggle value={notifOn} onValueChange={toggleNotif} accessibilityLabel={x.notif} />}
+          testID="nabolag-notif"
+        />
+        <OptionRow icon="share" title={x.invite} sub={x.inviteSub} onPress={() => void copyInvite()} testID="nabolag-invite" />
+        <OptionRow icon="logout" title={x.leave(place)} danger last onPress={() => setJoined(false)} testID="nabolag-leave" />
+      </Sheet>
+
+      <Sheet visible={sheet === 'switch'} onClose={() => setSheet(null)} title={x.switchTitle} subtitle={x.switchSub(MAX_NABOLAG)}>
+        {hoods.map((h, i) => (
+          <OptionRow
+            key={h.id}
+            title={h.place}
+            sub={x.hoodSub(h.memberCount, h.isMember)}
+            selected={h.place === place}
+            last={i === hoods.length - 1}
+            onPress={() => pickHood(h.place)}
+            testID={`nabolag-pick-${h.place}`}
+          />
+        ))}
       </Sheet>
     </Screen>
   );
 }
 
-function MemberAvatar({ id, size }: { id: string; size: 28 | 40 }) {
+function MemberAvatar({ id, size }: { id: string; size: 28 | 44 }) {
   const { data: p } = useProfile(id);
   return <Avatar initials={p?.initials ?? '·'} uri={p?.avatarUrl} seed={id} size={size} ring={size === 28} />;
 }
 
-/** One neighbour in «Naboene her»; opens the profile. */
-function FaceRow({ id }: { id: string }) {
+/** `.nb-m`: one neighbour in Medlemmer; opens the profile. */
+function MemberRow({ id, name, host, onPress }: { id: string; name?: string; host: boolean; onPress: () => void }) {
   const { data: p } = useProfile(id);
-  const name = p?.displayName ?? '';
-  return <ListRow leading={<MemberAvatar id={id} size={40} />} title={name} chevron accessibilityLabel={name} onPress={() => safePush(`/profil/${id}`)} />;
+  const shown = name ?? p?.displayName ?? '';
+  return (
+    <Pressable accessibilityRole="link" accessibilityLabel={host ? `${shown}, ${nb.xFelles2.nabolag.host}` : shown} onPress={onPress} style={({ pressed }) => [styles.member, pressed && styles.pressed]}>
+      <MemberAvatar id={id} size={44} />
+      <View style={styles.flex}>
+        <Text style={styles.memberName} numberOfLines={1}>
+          {shown}
+        </Text>
+        {host ? <Text style={styles.memberSub}>{nb.xFelles2.nabolag.host}</Text> : null}
+      </View>
+    </Pressable>
+  );
 }
 
-/** One of the group's oppslag: the kind's tile, the title and «Kind · who · when». */
+/** `.xlink`: a ringed row with an icon, a label and a chevron. */
+function LinkRow({ icon, label, onPress, testID }: { icon: 'info' | 'flag'; label: string; onPress: () => void; testID?: string }) {
+  return (
+    <Pressable accessibilityRole="link" accessibilityLabel={label} onPress={onPress} style={({ pressed }) => [styles.link, pressed && styles.pressed]} testID={testID}>
+      <Icon name={icon} size={18} color={colors.ink} />
+      <Text style={styles.linkText} numberOfLines={1}>
+        {label}
+      </Text>
+      <Icon name="right" size={16} color={colors.ink} />
+    </Pressable>
+  );
+}
+
+/** `.nb-p`: one of the group's oppslag – the kind's tile, the title and «Kind · who · when». */
 function PostRow({ post, now }: { post: NoticeboardPost; now: number }) {
   const { data: author } = useProfile(post.authorProfileId);
   const meta = [postKindLabel(post), author?.displayName, agoShort(post.createdAt, new Date(now))].filter(Boolean).join(' · ');
   return (
-    <ListRow
-      leading={<Tile icon={noticeLook(post).icon} />}
-      title={post.title}
-      subtitle={meta}
-      accessibilityLabel={post.title}
+    <Pressable
+      accessibilityRole="link"
+      accessibilityLabel={`${post.title}, ${meta}`}
       onPress={() => safePush(`/oppslagstavle?oppslag=${post.id}`)}
-    />
+      style={({ pressed }) => [styles.post, pressed && styles.pressed]}
+    >
+      <View style={styles.postIc}>
+        <Icon name={noticeLook(post).icon} size={20} color={colors.ink} />
+      </View>
+      <View style={styles.flex}>
+        <Text style={styles.postTitle}>{post.title}</Text>
+        <Text style={styles.postSub}>{meta}</Text>
+      </View>
+    </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   px: { paddingHorizontal: screenPadding },
   flex: { flex: 1, minWidth: 0 },
-  head: { paddingTop: 10 },
-  mt6: { marginTop: 6 },
-  mt8: { marginTop: 8 },
-  mt14: { marginTop: 14 },
-  mt18: { marginTop: 18 },
-  mt22: { marginTop: 22 },
-  mt26: { marginTop: 26 },
-  pt4: { paddingTop: 4 },
-  pt20: { paddingTop: 20 },
-  pt22: { paddingTop: 22 },
-  ink2: { color: colors.ink2 },
-  bottom: { height: 60 },
-  countRow: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 48, paddingTop: 14, alignSelf: 'flex-start' },
+  pt8: { paddingTop: 8 },
+  pt16: { paddingTop: 16 },
+  pressed: { backgroundColor: colors.line2 },
+  hero: { backgroundColor: colors.ink, justifyContent: 'flex-end' },
+  heroBar: { position: 'absolute', left: 8, right: 8, flexDirection: 'row', justifyContent: 'space-between' },
+  heroText: { paddingHorizontal: screenPadding, paddingBottom: 16 },
+  heroSmall: { fontFamily: fonts.bodySemi, fontSize: 13, lineHeight: 16, color: colors.onInk86 },
+  heroTitle: { fontFamily: fonts.display, fontSize: 26, lineHeight: 28.6, letterSpacing: -0.52, color: colors.white, marginTop: 6 },
+  skel: { marginTop: 14, marginHorizontal: screenPadding },
+  countRow: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44, paddingTop: 14, paddingHorizontal: screenPadding, alignSelf: 'flex-start' },
   stack: { flexDirection: 'row' },
   stackOverlap: { marginLeft: -8 },
-  countText: { ...text.label, fontSize: 15 },
-  actions: { flexDirection: 'row', gap: 8, marginTop: 18 },
-  free: { textAlign: 'center', marginTop: 10 },
-  tabs: { marginTop: 22 },
-  label: { ...text.glabel, marginTop: 26, marginBottom: 10, marginHorizontal: 2 },
-  rule: { flexDirection: 'row', gap: 12, alignItems: 'flex-start', paddingVertical: 7 },
-  ruleText: { flex: 1, fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.ink2 },
-  rest: { paddingTop: 12, paddingHorizontal: 2 },
+  countText: { fontFamily: fonts.bodyMedium, fontSize: 14, lineHeight: 17, color: colors.ink2 },
+  actions: { flexDirection: 'row', gap: 8, paddingTop: 14, paddingHorizontal: screenPadding },
+  tabs: { marginTop: 18 },
+  // `.nb-job`
+  job: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 16, marginHorizontal: screenPadding, padding: 14, borderRadius: radius.card, backgroundColor: colors.limeTint },
+  jobTitle: { fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 18, color: colors.ink },
+  jobSub: { fontFamily: fonts.body, fontSize: 13, lineHeight: 17, color: colors.ink2, marginTop: 2 },
+  posts: { marginTop: 6 },
+  // `.nb-p`
+  post: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: screenPadding, borderBottomWidth: 1, borderBottomColor: colors.line2 },
+  postIc: { width: 44, height: 44, borderRadius: radius.tile, backgroundColor: colors.warm, alignItems: 'center', justifyContent: 'center' },
+  postTitle: { fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 19, color: colors.ink },
+  postSub: { fontFamily: fonts.body, fontSize: 13, lineHeight: 17, color: colors.mute, marginTop: 2 },
+  about: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22.5, color: colors.ink },
+  // `.xlink`
+  link: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 52, paddingLeft: 16, paddingRight: 12, borderRadius: radius.thumb, marginTop: 16, ...shadow.ringInput },
+  linkText: { flex: 1, minWidth: 0, fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 18, color: colors.ink },
+  // `.nb-m`
+  member: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, paddingHorizontal: screenPadding },
+  memberName: { fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 18, color: colors.ink },
+  memberSub: { fontFamily: fonts.body, fontSize: 13, lineHeight: 17, color: colors.mute, marginTop: 2 },
+  rest: { paddingTop: 12, paddingHorizontal: screenPadding },
 });

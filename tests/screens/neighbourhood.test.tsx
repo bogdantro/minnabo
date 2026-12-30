@@ -60,25 +60,47 @@ test('the page of one nabolag shows its members and lets me join and leave', asy
   const before = neighbourhoodStore.info('Lillehammer', 'Vingnes', me()).memberCount;
   await renderWithProviders(<NeighbourhoodScreen />);
   expect(await screen.findByText('Vingnes nabolag')).toBeTruthy();
-  await waitFor(() => expect(screen.getByLabelText(`${before} medlemmer`)).toBeTruthy());
-  expect(screen.getByText('Gratis · du kan forlate når du vil')).toBeTruthy();
+  await waitFor(() => expect(screen.getByLabelText(nb.neighbourhood.rowMembers(before))).toBeTruthy());
 
   await fireEvent.press(screen.getByText('Bli med'));
   await waitFor(() => expect(mine()).toEqual(['Vingnes']));
-  expect(await screen.findByLabelText(`${before + 1} medlemmer`)).toBeTruthy();
-  // a member leaves from the «Medlem ▾» menu
+  expect(await screen.findByLabelText(nb.neighbourhood.rowMembers(before + 1))).toBeTruthy();
+  // a member leaves from «Medlem» › «Forlat Vingnes» at once; the toast's «Angre» joins again
+  const ok = jest.spyOn(toast, 'success');
   await fireEvent.press(screen.getByLabelText('Medlem. Valg for medlemskap'));
-  await fireEvent.press(await screen.findByText('Forlat nabolaget'));
+  expect(await screen.findByText('Medlemskap')).toBeTruthy();
+  await fireEvent.press(await screen.findByText('Forlat Vingnes'));
   await waitFor(() => expect(mine()).toEqual([]));
+  const call = ok.mock.calls.find((c) => c[0] === 'Du har forlatt Vingnes');
+  expect(call).toBeTruthy();
+  const opts = call![1] as { action: { label: string; onPress: () => void } };
+  expect(opts.action.label).toBe('Angre');
+  opts.action.onPress();
+  await waitFor(() => expect(mine()).toEqual(['Vingnes']));
 });
 
-test('the oppslag of a nabolag are for members only, and Om has the rules', async () => {
+test('«Bytt nabolag» lists the kommune\'s nabolag with the same member count as the page', async () => {
+  jest.spyOn(expoRouter, 'useLocalSearchParams').mockReturnValue({ place: 'Vingnes' });
+  const count = neighbourhoodStore.info('Lillehammer', 'Vingnes', me()).memberCount;
+  await renderWithProviders(<NeighbourhoodScreen />);
+  const label = nb.neighbourhood.rowMembers(count);
+  await waitFor(() => expect(screen.getByLabelText(label)).toBeTruthy());
+  await fireEvent.press(screen.getByLabelText('Bytt nabolag'));
+  expect(await screen.findByText('Du kan være med i opptil 3 nabolag.')).toBeTruthy();
+  expect(screen.getByRole('radio', { name: `Vingnes, ${label}` }).props.accessibilityState).toEqual({ checked: true });
+  const replace = jest.spyOn(router, 'replace');
+  await fireEvent.press(screen.getByTestId('nabolag-pick-Sentrum'));
+  expect(replace).toHaveBeenCalledWith('/nabolag?place=Sentrum&kommune=Lillehammer');
+});
+
+test('the oppslag of a nabolag are for members only, and Om says who it is for', async () => {
   jest.spyOn(expoRouter, 'useLocalSearchParams').mockReturnValue({ place: 'Vingnes' });
   await renderWithProviders(<NeighbourhoodScreen />);
   expect(await screen.findByText('Bare for medlemmer')).toBeTruthy();
   await fireEvent.press(screen.getByRole('tab', { name: 'Om' }));
-  expect(screen.getByText('Enkle regler')).toBeTruthy();
-  expect(screen.getByText('Ingen reklame.')).toBeTruthy();
+  expect(screen.getByText(/^For alle som bor i og rundt Vingnes\./)).toBeTruthy();
+  // husregler and verter are on «Om nabolaget», for members
+  expect(screen.queryByText('Husregler, verter og nye naboer')).toBeNull();
 });
 
 test('an area that is not a nabolag says so instead of making one', async () => {
@@ -174,7 +196,7 @@ describe('after moving to another kommune', () => {
     expect(await screen.findByText('Vingnes nabolag')).toBeTruthy();
     expect(screen.queryByText('Fant ikke nabolaget.')).toBeNull();
     await fireEvent.press(await screen.findByLabelText('Medlem. Valg for medlemskap'));
-    await fireEvent.press(await screen.findByText('Forlat nabolaget'));
+    await fireEvent.press(await screen.findByText('Forlat Vingnes'));
     await waitFor(() => expect(mine()).toEqual([]));
   });
 });

@@ -1148,7 +1148,7 @@ const nb = {
   // Nabolag (design/screens/Nabolag.dc.html)
   neighbourhood: {
     title: 'Nabolag',
-    membersAria: (n: number) => `${n} medlemmer`,
+    membersAria: (n: number) => (n === 1 ? '1 medlem' : `${n} medlemmer`),
     join: 'Bli med',
     member: 'Medlem',
     leave: 'Forlat',
