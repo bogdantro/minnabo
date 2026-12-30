@@ -269,6 +269,14 @@ afterEach(() => {
   _resetFlagOverrides();
 });
 
+// Load every route module before the first test. The first require pulls in most of the app and can take longer
+// than one test's 20 s on a busy machine; a run that timed out kept rendering into the next ones and left them empty.
+const ROUTE_LOAD_MS = 5 * 60 * 1000;
+beforeAll(() => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  new Set(runs.map((r) => r.route)).forEach((route) => require(`../../app/${route}`));
+}, ROUTE_LOAD_MS);
+
 describe.each(runs)('$route ($who)', ({ route, params, who, noHeader, flags }) => {
   test('one level-1 header, a label on every icon-only button and 44 pt touch targets', async () => {
     flags?.forEach((f) => setFlagOverride(f, true));
