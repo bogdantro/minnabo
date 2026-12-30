@@ -49,7 +49,7 @@ export const TERMS_SECTIONS: TermsSection[] = [
           'Ved innlogging får vi navn, telefonnummer, fødselsdato og e-postadresse fra Vipps for å bekrefte hvem du er og hvor gammel du er.',
           'Kontoen er personlig. Du kan bare ha én konto, og du kan ikke la andre bruke den.',
           'Du er selv ansvarlig for at det du skriver i profilen din, er riktig.',
-          'Du kan når som helst slette kontoen i appen under Meny → Innstillinger → Slett konto.',
+          'Du kan når som helst slette kontoen i appen under Meg → Innstillinger → Slett konto.',
           'Vipps brukes bare til innlogging og identitet – aldri til betaling i MinNabo.',
         ],
       },

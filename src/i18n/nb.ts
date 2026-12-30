@@ -2349,22 +2349,6 @@ const nb = {
   // Innstillinger (design/screens/Innstillinger.dc.html)
 
 
-  // Vilkår (design/screens/Vilkar.dc.html) – the terms text itself is in src/content/terms.ts
-  vilkar: {
-    title: 'Vilkår for bruk',
-    owner: (name: string, orgNr: string) => `Eies og drives av ${name} · org.nr. ${orgNr}`,
-    share: 'Del vilkårene',
-    progress: 'Lesefremdrift',
-    version: (v: string) => `Versjon ${v}`,
-    current: (n: number, title: string, pct: number) => `${n} · ${title} · ${pct} %`,
-    meta: (updated: string, min: number) => `Sist oppdatert ${updated} · Lesetid ca. ${min} min`,
-    summaryTitle: 'Kort fortalt',
-    toc: 'Innhold',
-    jur: '[Endelig juridisk tekst settes inn av jurist]',
-    acceptedPre: 'Du godtok vilkårene ',
-    acceptedPost: ' da du opprettet kontoen. Nye versjoner varsles i appen.',
-    toTop: 'Til toppen',
-  },
 
   // Slett konto (design/screens/SlettKonto.dc.html)
   slettKonto: {

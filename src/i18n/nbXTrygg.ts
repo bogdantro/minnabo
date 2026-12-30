@@ -424,6 +424,19 @@ const xTrygg = {
     testSent: 'Testvarsel sendt til telefonen din',
     testUnavailable: 'Testvarsel virker bare i appen på telefonen, med varsler slått på.',
   },
+  /** Vilkår for bruk (Ny-Vilkar). The terms text itself is in src/content/terms.ts. */
+  vk: {
+    title: 'Vilkår for bruk',
+    toc: 'Innhold',
+    share: 'Del',
+    progress: 'Lesefremdrift',
+    meta: (v: string, date: string, min: number) => `Versjon ${v} · ${date} · ca. ${min} min`,
+    owner: (name: string, orgNr: string) => `${name} · org.nr. ${orgNr}`,
+    summary: 'Kort fortalt',
+    sectionA11y: (n: number, title: string) => `${n}. ${title}`,
+    accepted: (date: string) => `Du godtok vilkårene ${date} da du opprettet kontoen. Nye versjoner varsles i appen.`,
+    jur: '[Endelig juridisk tekst settes inn av jurist]',
+  },
 } as const;
 
 export default xTrygg;

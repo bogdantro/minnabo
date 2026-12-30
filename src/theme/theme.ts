@@ -805,6 +805,14 @@ export const text = {
   pvSee: { fontFamily: fonts.bodyMedium, fontSize: 14.5, lineHeight: 18.85, color: colors.ink }, // .pv-see > div
   pvRetTitle: { fontFamily: fonts.bodySemi, fontSize: 14.5, lineHeight: 17.4, color: colors.ink }, // .pv-ret b
   pvRetBody: { fontFamily: fonts.body, fontSize: 13, lineHeight: 17.55, color: colors.ink2 }, // .pv-ret small
+  vkSumTitle: { fontFamily: fonts.display, fontSize: 16, lineHeight: 19.2, color: colors.ink, marginBottom: 8 }, // .vk-sum b
+  vkSum: { fontFamily: fonts.bodyMedium, fontSize: 14, lineHeight: 19.6, color: colors.ink }, // .vk-sum div
+  vkH2: { fontFamily: fonts.display, fontSize: 18, lineHeight: 22.5, color: colors.ink }, // .vk-s h2
+  vkH3: { fontFamily: fonts.display, fontSize: 16, lineHeight: 20, color: colors.ink }, // sub-heading inside a section
+  vkNum: { fontFamily: fonts.display, fontSize: 13, lineHeight: 15, color: colors.ink }, // .vk-s h2 .nm
+  vkNumSmall: { fontFamily: fonts.display, fontSize: 12.5, lineHeight: 15, color: colors.ink }, // .vk-toc .nm
+  vkP: { fontFamily: fonts.body, fontSize: 15, lineHeight: 23.25, color: colors.ink2 }, // .vk-s p
+  vkToc: { fontFamily: fonts.bodyMedium, fontSize: 15, lineHeight: 18, color: colors.ink }, // .vk-toc button
   vsAll: { fontFamily: fonts.bodySemi, fontSize: 16, lineHeight: 19.2, color: colors.ink }, // .vs-all b
   vsAllSub: { fontFamily: fonts.body, fontSize: 13, lineHeight: 16.9, color: colors.ink2 }, // .vs-all small
   vsGroup: { fontFamily: fonts.bodySemi, fontSize: 15.5, lineHeight: 19.4, color: colors.ink }, // .vs-g > button b
@@ -871,6 +879,7 @@ export const radius = {
   // G13 Trygghet + Innstillinger: Trygg tur icon (`.sk-tt .ic` 14), its strip (`.sk-live` 14), tip tiles (`.sk-tip .ic` 10)
   skIcon: 14, skLive: 14, skTip: 10,
   rpShot: 14, // Rapporter «Legg ved skjermbilde» (`.rp-shot`)
+  vkSum: 20, vkNum: 8, // Vilkår «Kort fortalt» card (`.vk-sum`), section number tile (`.nm`)
   vsAll: 20, // Varslinger «Alle varsler» card (`.vs-all`)
   inMe: 20, inPrev: 14, // Innstillinger: profile card (`.in-me`), text-size preview (`.in-prev`)
   vfCard: 20, vfSee: 16, vfBar: 3, // Verifisering: rating + «Profilen din» cards (`.vf-rv`, `.vf-tr` 20), «Slik ser naboene deg» card 16, progress bar 3
@@ -910,6 +919,7 @@ export const sizes = {
   // G13 Trygghet + Innstillinger: Trygg tur icon 44 / time buttons 44 / faces 30, tool badge 22, tip tile 36, live dot 10
   skIcon: 44, skTime: 44, skFace: 30, skBadge: 22, skTip: 36, skDot: 10,
   rpDone: 76, rpDoneIcon: 34, rpShot: 52, // Rapporter: the lime «Rapport sendt» circle and its tick, the screenshot button
+  vkNum: 26, vkProgress: 3, // Vilkår section number tile, reading-progress line
   inAvatar: 52, // Innstillinger profile card face
   inPreviewSizes: [14, 16, 18.5, 21], // Tekststørrelse preview: Liten / Standard / Stor / Størst
   vfAvatar: 84, vfBadge: 30, vfIcon: 36, vfCheck: 22, vfBar: 6, // Verifisering: hero face, its green badge, check rows, checklist circles, progress bar
