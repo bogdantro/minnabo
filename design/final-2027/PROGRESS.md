@@ -40,7 +40,7 @@ Migrations: each group has its own number range (below) so files never clash. Th
 | G13 Trygghet + Innstillinger | Ny-Sikkerhet, Ny-Rapporter, Ny-TryggeKontakter, Ny-Blokkerte, Ny-Personvern, Ny-Verifisering, Ny-Innstillinger, Ny-Varslinger, Ny-Vilkar, Ny-SlettKonto, Ny-Hjelp, Ny-Bedrift (+Venter, Godkjent, Avvist) | Sikkerhet, Rapporter, TrustedContacts, BlockedList, Personvern, Verifiseringssenter, Settings, NotificationPrefs, Vilkar, DeleteAccount, Help, BedriftRegistrering | nbXTrygg | 0180–0184 |
 | G14 Ungdom | Ny-Ungdomskonto, Ny-UngHjem, Ny-UngMineTilbud, Ny-UngProfil, Ny-Foresatt | YouthAccountScreen, youth/*, GuardianScreen | nbXUng | 0185–0189 |
 
-Running: G14 wt-a · G13 wt-d (branches grp-G1..G4).
+Running: G13 wt-d (branches grp-G1..G4).
 
 ## Screen checklist (ticked when merged, typecheck + lint + tests green)
 
@@ -61,7 +61,7 @@ G10 ☑ LeggUtValg ☑ LeggUt (5) ☑ LeggUtTilbyr (2) ☑ Publisert (2) (merged
 G11 ☑ MineOppforinger ☑ Lagrede ☑ RedigerProfil ☑ Husstand (2) (merged; no migration)
 G12 ☑ Oppslagstavle ☑ Utlan ☑ FellesskapSok ☑ Nabolag ☑ NabolagInfo ☑ Foreninger ☑ Prosjekter ☑ UkasBilde ☑ Naboskap ☑ Sesongsjekk (merged; migrations 0175, 0176)
 G13 ☐ Sikkerhet ☐ Rapporter ☐ TryggeKontakter ☐ Blokkerte ☐ Personvern ☐ Verifisering ☐ Innstillinger ☐ Varslinger ☐ Vilkar ☐ SlettKonto ☐ Hjelp ☐ Bedrift (4)
-G14 ☐ Ungdomskonto ☐ UngHjem ☐ UngMineTilbud ☐ UngProfil ☐ Foresatt
+G14 ☑ Ungdomskonto ☑ UngHjem ☑ UngMineTilbud ☑ UngProfil ☑ Foresatt (merged; migration 0185)
 
 ## Change-log items → group
 §1 Product rules: LeggUt min 10 → G10 · Prosjekter min 10 → G12 · Filtre «Nullstill» → G2 · scroll to first error → G10 · date chips from today → G10
