@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Clipboard from 'expo-clipboard';
@@ -58,6 +58,8 @@ const PREVIEW = 4;
 const STACK = 3;
 /** `.nb-hero` is 200 high in the design, 44 of which is the status bar. */
 const HERO_BELOW_STATUS = 156;
+/** Below this window width «Skriv oppslag» gets the wider half of the action row. */
+const NARROW_WIDTH = 380;
 
 /**
  * Nabolag (Ny-Nabolag). Without `?place=` it is «Velg nabolag», the kommune's nabolag where you pick up to three;
@@ -77,6 +79,9 @@ function NabolagPage({ place, kommuneParam }: { place: string; kommuneParam?: st
   const pull = usePullRefresh();
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  // On a 360 pt phone two equal halves leave «Skriv oppslag» too little room (it was cut to «Skriv opps…»),
+  // so the longer label gets more of the row there; at 390 pt they stay equal as in the design.
+  const narrow = useWindowDimensions().width < NARROW_WIDTH;
   const me = useCurrentUser();
   const scope = useLocationScope();
   const t = nb.felles27.nabolag;
@@ -211,7 +216,7 @@ function NabolagPage({ place, kommuneParam }: { place: string; kommuneParam?: st
       {joined ? (
         <View style={styles.actions}>
           {/* Button labels are one line (numberOfLines 1), so these never wrap at 360 pt (change log round 11) */}
-          <Button label={nb.neighbourhood.write} icon="edit" onPress={write} style={styles.flex} testID="nabolag-write" />
+          <Button label={nb.neighbourhood.write} icon="edit" onPress={write} style={narrow ? styles.writeNarrow : styles.flex} testID="nabolag-write" />
           <Button
             label={nb.neighbourhood.member}
             icon="check"
@@ -384,6 +389,7 @@ function PostRow({ post, now }: { post: NoticeboardPost; now: number }) {
 const styles = StyleSheet.create({
   px: { paddingHorizontal: screenPadding },
   flex: { flex: 1, minWidth: 0 },
+  writeNarrow: { flex: 1.35, minWidth: 0 },
   pt8: { paddingTop: 8 },
   pt16: { paddingTop: 16 },
   pressed: { backgroundColor: colors.line2 },
