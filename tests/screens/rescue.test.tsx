@@ -76,9 +76,9 @@ describe('owner: «Hjelperen kom ikke»', () => {
     expect(await screen.findByText('Hva skjedde?')).toBeTruthy();
     // nothing happens before a reason is chosen
     await fireEvent.press(screen.getByText('Avlys avtalen'));
-    expect(await screen.findByText('Velg hva som skjedde først.')).toBeTruthy();
+    expect(await screen.findByText('Velg hva som skjedde')).toBeTruthy();
     expect(chatRepository.getAgreement('p-gjerde-andreas')?.cancelledAt).toBeFalsy();
-    await fireEvent.press(screen.getByLabelText('Kom ikke'));
+    await fireEvent.press(screen.getByText('Kom ikke'));
     expect(screen.getByText('Dette skjer nå')).toBeTruthy();
 
     await fireEvent.press(screen.getByText('Avlys avtalen'));
