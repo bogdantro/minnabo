@@ -482,3 +482,9 @@ Mine oppføringer, Lagrede, Rediger profil and Husstand. What differs from the b
 | 🟡 | Husstand, «gjelder i 48 timer» | The backend code lasts 7 days (0101). The card counts hours when 48 or fewer are left, otherwise days («gjelder i 7 dager»). Changing the lifetime is a product decision. |
 | 🟢 | Husstand, the partner's oppdrag | Not on the board; kept (read-only list under the avtaler) because 0101 exposes it and it was part of the feature. |
 | 🟢 | Husstand, ⓘ «Slik fungerer husstand» sheet | Removed with the board; the hero and the foot note explain it. |
+| 🟢 | Ung · Meg, Søk / Oppslagstavle / Nabolag rows | Not on the final board. Oppslagstavle and Utlån are reached through Fellesskap and «Ditt»; Nabolag is locked for youth; search is on Hjem. |
+| 🟢 | Ung · Meg, «Det jeg tilbyr» → /mine | Now opens the «Det jeg tilbyr» tab in Mine tilbud (pause/switch on). Editing or deleting an offer is still on the offer's own page; /mine still exists. |
+| 🟢 | Ung · Hjem, the big illustrated hero, the «Tilby hjelp» card and the safety card | Replaced by the board's greeting, next avtale and «Ditt» tiles; Sikkerhet is in Meg › Trygghet. |
+| 🟢 | Ung · reviews waiting for a moderator | Shown as «Til kontroll» without words or stars (the board shows the text); the words stay hidden until approved (0185 `my_pending_reviews`). |
+| 🟡 | Ungdom jeg følger, adult tab bar | The board draws it; the app keeps the sub-screen without a tab bar like the other Meg sub-pages. |
+| 🟢 | Ung · Meldinger | Kept the youth-only inbox inside /ung instead of the adult Meldinger board, so a youth never sees actions they can't take. |

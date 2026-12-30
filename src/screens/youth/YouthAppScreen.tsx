@@ -5,7 +5,6 @@ import { useActiveCategories } from '@/hooks/useCategories';
 import { LocationSheet } from '@/components/LocationSheet';
 import { YouthLockSheet } from '@/components/youth/YouthParts';
 import { NavFrame, NavItem } from '@/components/BottomNav';
-import { townLabel } from '@/lib/places';
 import nb from '@/i18n/nb';
 import { categoryArtId } from '@/domain/categories';
 import type { CategoryId } from '@/theme/theme';
@@ -76,7 +75,8 @@ export function YouthAppScreen() {
   // A youth only sees oppdrag, so every chat on a «Tilbyr hjelp» is one a nabo started on the youth's own post (0084)
   const offerChats = (convs.data ?? []).filter((c) => c.listing.type === 'SERVICE_OFFER' && !chats.some((r) => r.conversationId === c.id));
 
-  const kommune = municipality ? townLabel(town, municipality) : '';
+  // the design shows the bare name («Lillehammer», «Moelv»), not «Lillehammer kommune»
+  const kommune = town ?? municipality ?? '';
   const areaLabel = !municipality ? t.pickKommune : reach === 0 ? kommune : t.reachShort[reach];
   const pickReach = (r: Reach) => {
     setAreaOpen(false);
