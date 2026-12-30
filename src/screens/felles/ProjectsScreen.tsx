@@ -118,8 +118,8 @@ function ProjectCard({ project: p, mine, onOpen }: { project: CommunityProject; 
   return (
     <View style={styles.card} testID={`project-${p.id}`}>
       <View style={styles.top}>
-        <Pill label={nb.felles.projects.kinds[p.kind]} tone={proposal ? 'blue' : 'lime'} size="sm" />
-        {p.sentAt ? <Pill label={nb.felles.projects.sent} tone="green" size="sm" /> : null}
+        <Pill label={nb.felles.projects.kinds[p.kind]} tone={proposal ? 'blue' : 'lime'} />
+        {p.sentAt ? <Pill label={nb.felles.projects.sent} tone="green" /> : null}
       </View>
       <Pressable accessibilityRole="button" accessibilityLabel={`${p.title}, ${by}`} onPress={onOpen} testID={`project-open-${p.id}`}>
         <Text style={styles.title} {...HEADING_2}>
@@ -137,9 +137,9 @@ function ProjectCard({ project: p, mine, onOpen }: { project: CommunityProject; 
       <View style={styles.ft}>
         <Text style={[styles.count, styles.flex]}>{nb.felles.projects.supporters(count)}</Text>
         {mine ? (
-          <Pill label={x.mine} tone="ink" size="sm" testID={`project-mine-${p.id}`} />
+          <Pill label={x.mine} tone="ink" testID={`project-mine-${p.id}`} />
         ) : ended ? (
-          <Pill label={x.done} tone="sand" icon="check" size="sm" testID={`project-done-${p.id}`} />
+          <Pill label={x.done} tone="sand" icon="check" testID={`project-done-${p.id}`} />
         ) : (
           <Button
             label={support?.mine ? x.supporting : x.support}
@@ -205,7 +205,7 @@ function ProjectSheet({ project: p, mine, kommune, onClose }: { project?: Commun
   return (
     <Sheet visible onClose={onClose} title={p.title} scroll heightRatio={0.89} footer={footer} testID="project-sheet">
       <View style={styles.sheetPill}>
-        <Pill label={nb.felles.projects.kinds[p.kind]} tone={proposal ? 'blue' : 'lime'} size="sm" />
+        <Pill label={nb.felles.projects.kinds[p.kind]} tone={proposal ? 'blue' : 'lime'} />
       </View>
       {p.body ? <Text style={styles.body}>{p.body}</Text> : null}
       {p.steps.length ? (

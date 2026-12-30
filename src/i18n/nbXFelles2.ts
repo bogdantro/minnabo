@@ -273,6 +273,45 @@ const xFelles2 = {
     emptyBody: 'Send inn det første!',
     untitled: 'Uten tittel',
   },
+  // Ny-Naboskap
+  buddies: {
+    title: 'Naboskap',
+    howA11y: 'Slik fungerer det',
+    heading: 'Bli kjent med en nabo',
+    lead: 'Vi finner en som passer. Påmeldingen er privat.',
+    sprakTitle: 'Språkvenn',
+    sprakBody: 'Øv på norsk over en kaffe – eller hjelp noen med det.',
+    vennTitle: 'Vennetjeneste',
+    vennBody: 'En nabo ser innom når det er kaldt eller glatt.',
+    waiting: 'Du er påmeldt. Vi leter etter en nabo.',
+    paired: 'Vi har funnet en nabo',
+    leave: 'Meld av',
+    leaveA11y: (program: string) => `Meld av ${program}`,
+    signup: 'Meld meg på',
+    signupA11y: (program: string) => `Meld meg på ${program}`,
+    safety: 'Møt første gang et offentlig sted.',
+    howTitle: 'Slik fungerer det',
+    howBody: 'Du melder deg på, så finner vi en nabo i nærheten som passer. Ingen ser at du er påmeldt. Når vi har funnet noen, får dere en chat. Frivilligsentralen hjelper oss med å koble.',
+    ok: 'Skjønner',
+    left: 'Du er meldt av',
+    signed: 'Du er påmeldt. Vi tar kontakt.',
+  },
+  // Ny-Sesongsjekk
+  season: {
+    title: 'Sesongsjekk',
+    heroTitle: (season: string, place: string) => (place ? `${season} i ${place}` : season),
+    ready: (season: string) => `Huset er klart for ${season}`,
+    progress: (a: number, b: number) => `${a} av ${b} gjort`,
+    now: 'Lurt å gjøre nå',
+    later: (season: string) => `Lurt å gjøre om ${season}`,
+    allDone: 'Alt er gjort. Godt jobbet!',
+    getHelp: 'Få hjelp',
+    getHelpA11y: (task: string) => `Få hjelp: ${task}`,
+    foot: '«Få hjelp» fyller ut et oppdrag for deg i Legg ut.',
+    // «Vinteren i …» and «klart for vinteren»
+    the: { VAR: 'våren', SOMMER: 'sommeren', HOST: 'høsten', VINTER: 'vinteren' },
+    The: { VAR: 'Våren', SOMMER: 'Sommeren', HOST: 'Høsten', VINTER: 'Vinteren' },
+  },
 };
 
 export default xFelles2;

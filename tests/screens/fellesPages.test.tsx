@@ -4,7 +4,6 @@ import { toast } from '@/lib/toast';
 import { apiClient } from '@/api/client';
 import { community } from '@mocks/mockCommunity';
 import { noticeboardStore } from '@mocks/data/noticeboardStore';
-import { FellesskapScreen } from '@/screens/FellesskapScreen';
 import { ProjectsScreen } from '@/screens/felles/ProjectsScreen';
 import { BuddiesScreen } from '@/screens/felles/BuddiesScreen';
 import { SeasonScreen } from '@/screens/felles/SeasonScreen';
@@ -12,8 +11,7 @@ import { FellesSearchScreen } from '@/screens/felles/FellesSearchScreen';
 import { OrganisationsScreen } from '@/screens/felles/OrganisationsScreen';
 import { SharedStreetCard } from '@/components/SharedStreetCard';
 import { levelOf, pickAlert } from '@/lib/metAlerts';
-import { seasonOf } from '@/content/seasonChecklist';
-import { SEASON_TASKS } from '@/content/seasonChecklist';
+import { SEASON_TASKS, seasonOf } from '@/content/seasonChecklist';
 import { safePush } from '@/lib/nav';
 import type { Listing } from '@/domain/types';
 import { renderWithProviders } from '../testUtils';
@@ -91,10 +89,25 @@ describe('Språkvenn og vennetjeneste', () => {
     expect(screen.getByTestId('buddy-SPRAKVENN')).toBeTruthy();
   });
 
-  test('signing up shows that MinNabo is looking for a match', async () => {
+  test('«Meld meg på» asks which side you are on first, then shows that we are looking for a nabo', async () => {
     await renderWithProviders(<BuddiesScreen />);
-    await fireEvent.press((await screen.findAllByText('Meld meg på'))[0]);
-    expect(await screen.findByText('MinNabo leter etter en nabo som passer')).toBeTruthy();
+    await fireEvent.press(await screen.findByTestId('buddy-open-SPRAKVENN'));
+    // no side picked yet: the sheet's button waits
+    expect(screen.getByTestId('buddy-signup').props.accessibilityState?.disabled).toBe(true);
+    await fireEvent.press(screen.getByTestId('buddy-role-GIVES'));
+    await fireEvent.press(screen.getByTestId('buddy-signup'));
+    expect(await screen.findByText('Du er påmeldt. Vi leter etter en nabo.')).toBeTruthy();
+    expect(screen.getByTestId('buddy-status-SPRAKVENN')).toBeTruthy();
+  });
+
+  test('«Meld av» signs you off at once', async () => {
+    await renderWithProviders(<BuddiesScreen />);
+    await fireEvent.press(await screen.findByTestId('buddy-open-VENNETJENESTE'));
+    await fireEvent.press(screen.getByTestId('buddy-role-WANTS'));
+    await fireEvent.press(screen.getByTestId('buddy-signup'));
+    await fireEvent.press(await screen.findByLabelText('Meld av Vennetjeneste'));
+    await waitFor(() => expect(screen.queryByTestId('buddy-status-VENNETJENESTE')).toBeNull());
+    expect(screen.getByTestId('buddy-open-VENNETJENESTE')).toBeTruthy();
   });
 });
 
@@ -102,7 +115,7 @@ describe('Sesongsjekk', () => {
   test('«Få hjelp» opens Legg ut with the category and the task as the title', async () => {
     await renderWithProviders(<SeasonScreen />);
     const first = SEASON_TASKS[seasonOf(new Date())][0];
-    await fireEvent.press(await screen.findByLabelText(`Få hjelp med ${first.title}`));
+    await fireEvent.press(await screen.findByLabelText(`Få hjelp: ${first.title}`));
     expect(safePush).toHaveBeenCalledWith(`/legg-ut?kategori=${first.category}&tittel=${encodeURIComponent(first.title)}`);
   });
 
@@ -119,6 +132,17 @@ describe('Sesongsjekk', () => {
     let row = col?.parent;
     while (row && StyleSheet.flatten(row.props.style)?.flexDirection !== 'row') row = row.parent;
     expect(StyleSheet.flatten(row?.props.style).flexWrap).toBe('wrap');
+  });
+
+  test('ticking every task of a season says the house is ready, and the ring counts along', async () => {
+    await renderWithProviders(<SeasonScreen />);
+    const tasks = SEASON_TASKS[seasonOf(new Date())];
+    for (const t of tasks) await fireEvent.press(await screen.findByTestId(`season-check-${t.id}`));
+    expect(await screen.findByText(`${tasks.length} av ${tasks.length} gjort`)).toBeTruthy();
+    expect(screen.getByText('Alt er gjort. Godt jobbet!')).toBeTruthy();
+    expect(screen.getByText(/^Huset er klart for /)).toBeTruthy();
+    // a ticked task no longer offers «Få hjelp»
+    expect(screen.queryByLabelText(`Få hjelp: ${tasks[0].title}`)).toBeNull();
   });
 
   test('the seasons follow the months', () => {

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useRouter } from 'expo-router';
 import nb from '@/i18n/nb';
 import type { AreaPhoto } from '@/domain/community';
@@ -24,6 +24,8 @@ const PREVIEW = 4;
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 /** «Send inn» waits for a title of three letters. */
 const TITLE_MIN = 3;
+/** `.ub-g` gap between the two columns. */
+const GRID_GAP = 12;
 
 /**
  * «Ukas bilde» (Ny-UkasBilde): the leading photo, this week's photos by hearts or newest, «Vis {rest} til», and
@@ -44,6 +46,8 @@ export function AreaPhotosScreen() {
   const [picked, setPicked] = useState<{ path: string; url: string } | null>(null);
   const [caption, setCaption] = useState('');
   const [busy, setBusy] = useState(false);
+  // two equal columns, also when the week has an odd number of photos (a lone one must not stretch full width)
+  const cell = (useWindowDimensions().width - screenPadding * 2 - GRID_GAP) / 2;
 
   // the server lists the week with the most hearts first; that one leads
   const lead = photos[0];
@@ -111,7 +115,7 @@ export function AreaPhotosScreen() {
           <Image source={{ uri: lead.url }} style={StyleSheet.absoluteFill} resizeMode="cover" accessibilityLabel={lead.caption || x.untitled} />
           <View style={styles.shade} pointerEvents="none" />
           <View style={styles.leadTag}>
-            <Pill label={x.leading} tone="lime" size="sm" />
+            <Pill label={x.leading} tone="lime" />
           </View>
           <View style={styles.leadText}>
             <Text style={styles.leadTitle} numberOfLines={2}>
@@ -140,7 +144,7 @@ export function AreaPhotosScreen() {
           <View style={styles.grid}>
             {shown.map((p) => (
               // `.ub-it`
-              <View key={p.id} style={styles.item} testID={`photo-${p.id}`}>
+              <View key={p.id} style={{ width: cell }} testID={`photo-${p.id}`}>
                 <View style={styles.ph}>
                   <Image source={{ uri: p.url }} style={StyleSheet.absoluteFill} resizeMode="cover" accessibilityLabel={p.caption || x.untitled} />
                   <Heart photo={p} onPress={() => heart(p)} />
@@ -241,8 +245,7 @@ const styles = StyleSheet.create({
   chips: { gap: 8, paddingTop: 14, paddingBottom: 4, paddingHorizontal: screenPadding },
   chip: { minHeight: 34 },
   // `.ub-g`: two columns
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, paddingTop: 12, paddingHorizontal: screenPadding },
-  item: { width: '47.5%', flexGrow: 1 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: GRID_GAP, paddingTop: 12, paddingHorizontal: screenPadding },
   ph: { aspectRatio: 4 / 5, borderRadius: radius.thumb, overflow: 'hidden', backgroundColor: colors.warm },
   itemTitle: { fontFamily: fonts.bodySemi, fontSize: 14, lineHeight: 17.5, color: colors.ink, marginTop: 8 },
   itemBy: { fontFamily: fonts.body, fontSize: 12.5, lineHeight: 15, color: colors.mute, marginTop: 2 },
