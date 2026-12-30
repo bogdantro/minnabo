@@ -466,6 +466,7 @@ export const text = {
   // ---- design 2027 final type scale (design/final-2027/DESIGN_SYSTEM.md › Type) ----
   pageTitle: { fontFamily: fonts.display, fontSize: 30, lineHeight: 32.4, letterSpacing: -1.05, color: colors.ink }, // tab-root titles (Hjem, Fellesskap, Meldinger, Meg)
   flowTitle: { fontFamily: fonts.display, fontSize: 26, lineHeight: 29.9, letterSpacing: -0.78, color: colors.ink }, // flow and detail titles
+  startLead: { fontFamily: fonts.body, fontSize: 15.5, lineHeight: 22.5, color: colors.ink2 }, // Kom i gang: the line under a 26 title (`.li p`, `.su > p`, `.op-done p`)
   heroTitle: { fontFamily: fonts.display, fontSize: 24, lineHeight: 27.6, letterSpacing: -0.6, color: colors.ink }, // hero card titles
   sectionHead: { fontFamily: fonts.display, fontSize: 21, lineHeight: 24.15, letterSpacing: -0.525, color: colors.ink }, // .xh2 section headings
   cardHead: { fontFamily: fonts.display, fontSize: 19, lineHeight: 22.8, letterSpacing: -0.38, color: colors.ink }, // card titles (Bricolage 19)
@@ -580,6 +581,7 @@ export const radius = {
   luTile: 20, luSlot: 20, luPhoto: 16, luUrg: 22, luBox: 24, pvThumb: 14, pvCard: 20, luOpt: 18, // Legg ut 2027 wizards
   // 2027 Fellesskap: partner cards, «gitt videre» and «Driver du en bedrift?» (`.pt-hc`, `.pt-give`, `.pt-join`)
   partner: 24,
+  startTrust: 14, // Start (Ny-Main): the two trust rows on the third intro panel (`.mn-tr`)
 } as const;
 
 export const sizes = {
@@ -626,6 +628,9 @@ export function hitSlopFor(width: number, height: number = width) {
 const sh = (css: string): ViewStyle => ({ boxShadow: css });
 
 export const shadow = {
+  // Start (final 2027 Ny-Main): the white cards and the chat bubbles on the warm intro panels (`.mn-c`, `.mn-sum`, `.mn-bb`, `.mn-tr`)
+  startCard: sh('0 6px 18px rgba(10,23,64,.08)'),
+  startBubble: sh('0 4px 12px rgba(10,23,64,.06)'),
   // story cards lifted off their stage (Main.dc.html)
   storyNavy: sh('0 18px 40px -16px rgba(0,0,0,.5)'),
   storyLime: sh('0 18px 40px -18px rgba(10,23,64,.45)'),

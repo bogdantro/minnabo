@@ -76,6 +76,7 @@ import type {
   ApiClient,
   ListConversationsParams,
   AccountStatus,
+  SuspensionCase,
   EditProposalPatch,
   ListingEditData,
   ListingExtras,
@@ -324,6 +325,20 @@ export class MockApiClient extends MockOppdrag implements ApiClient {
   async getMyAccountStatus(): Promise<AccountStatus> {
     await delay(40);
     return { suspended: adminStore.isSuspended(profileRepository.currentUserId), deleted: false };
+  }
+
+  async getMySuspension(): Promise<SuspensionCase | null> {
+    await delay(40);
+    const id = profileRepository.currentUserId;
+    if (!adminStore.isSuspended(id)) return null;
+    return { since: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(), appealToken: `mock-case-${id}` };
+  }
+
+  async sendSuspensionAppeal(token: string, message: string): Promise<void> {
+    await delay(300);
+    // the same rules as send_suspension_appeal (0120)
+    if (!token.startsWith('mock-case-')) throw new Error('Saken er ikke åpen lenger.');
+    if (message.trim().length < 10) throw new Error('Skriv litt mer, minst 10 tegn.');
   }
 
   async listMyListings(type?: ListingType): Promise<Listing[]> {

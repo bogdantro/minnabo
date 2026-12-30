@@ -1,7 +1,10 @@
 import { useEffect } from 'react';
 import { router } from 'expo-router';
+import { apiClient } from '@/api/client';
 import { useSession, signOut } from '@/auth/session';
 import { useMyAccountStatus } from '@/api/queries';
+import { reportError } from '@/lib/reporting';
+import { suspensionCase } from '@/lib/suspension';
 
 /**
  * Signs a suspended account out and shows /suspendert. The backend already
@@ -16,7 +19,13 @@ export function AccountGuard() {
 
   useEffect(() => {
     if (!suspended) return;
-    void signOut().finally(() => router.replace('/suspendert'));
+    // The case (its date and the «Tror du det er feil?» token) can only be fetched while still signed in.
+    // A failure here must never keep a suspended account signed in.
+    void apiClient
+      .getMySuspension()
+      .then((c) => suspensionCase.set(c))
+      .catch((e: unknown) => reportError(e, { where: 'AccountGuard.suspension' }))
+      .finally(() => void signOut().finally(() => router.replace('/suspendert')));
   }, [suspended]);
 
   return null;

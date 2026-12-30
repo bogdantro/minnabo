@@ -1922,4 +1922,92 @@ begin
   reset role;
 end $$;
 
+-- 0120: suspension appeal («Tror du det er feil?» on Suspendert)
+insert into auth.users (id, email) values ('00000000-0000-4000-8000-0000000012a1', 'suspendert@test.invalid');
+update profiles set municipality = 'Lillehammer', display_name = 'Sander Suspendert', onboarded_at = now()
+ where id = '00000000-0000-4000-8000-0000000012a1';
+do $$
+declare
+  s uuid := '00000000-0000-4000-8000-0000000012a1'; other uuid := '00000000-0000-4000-8000-0000000000a4';
+  j json; tok uuid; tok2 uuid; n int; ok boolean;
+begin
+  -- SA1: not suspended → no case
+  perform as_user(s);
+  assert my_suspension() is null, 'SA1: no case while the account is fine';
+
+  perform as_admin();
+  update profiles set suspended_at = now() - interval '2 days' where id = s;
+
+  -- SA2: suspended → the case with its date and a token; asking again keeps the token
+  perform as_user(s);
+  j := my_suspension();
+  tok := (j->>'appealToken')::uuid;
+  assert tok is not null, 'SA2a: a token';
+  assert (j->>'since')::timestamptz < now() - interval '1 day', 'SA2b: the date the case started';
+  assert (my_suspension()->>'appealToken')::uuid = tok, 'SA2c: the same token the second time';
+
+  -- SA3: the token is never readable by app users
+  ok := false;
+  begin
+    perform 1 from suspension_cases limit 1;
+  exception when insufficient_privilege then ok := true;
+  end;
+  assert ok, 'SA3: suspension_cases is closed to app users';
+
+  -- SA4: without a login: too short is refused, a real message is stored, at most 3
+  perform set_config('request.jwt.claims', '', false);
+  perform set_config('role', 'anon', false);
+  begin
+    perform send_suspension_appeal(tok, 'kort');
+    assert false, 'SA4a: under 10 characters is refused';
+  exception when raise_exception then
+    assert sqlerrm like '%minst 10 tegn%', 'SA4a: refused for being short: ' || sqlerrm;
+  end;
+  begin
+    perform send_suspension_appeal(gen_random_uuid(), 'Jeg tror dette er en feil.');
+    assert false, 'SA4b: a made-up token is refused';
+  exception when insufficient_privilege then null;
+  end;
+  perform send_suspension_appeal(tok, 'Jeg tror dette er en feil.');
+  perform send_suspension_appeal(tok, 'Jeg vil gjerne forklare hva som skjedde.');
+  perform send_suspension_appeal(tok, 'En siste melding om saken.');
+  begin
+    perform send_suspension_appeal(tok, 'En fjerde melding om saken.');
+    assert false, 'SA4c: at most 3 per case';
+  exception when raise_exception then
+    assert sqlerrm like '%fått meldingene%', 'SA4c: refused by the limit: ' || sqlerrm;
+  end;
+  ok := false;
+  begin
+    select count(*) into n from suspension_appeals;
+    ok := n = 0;
+  exception when insufficient_privilege then ok := true;
+  end;
+  assert ok, 'SA4d: anon never reads the messages';
+
+  -- SA5: another user sees nothing; an admin reads all three
+  perform as_user(other);
+  select count(*) into n from suspension_appeals;
+  assert n = 0, 'SA5a: other users see no appeals';
+  perform as_admin();
+  select count(*) into n from suspension_appeals where profile_id = s;
+  assert n = 3, 'SA5b: the three messages are stored';
+
+  -- SA6: lifted → the old token stops working; a new suspension gets a new token
+  update profiles set suspended_at = null where id = s;
+  perform set_config('role', 'anon', false);
+  begin
+    perform send_suspension_appeal(tok, 'Jeg tror dette er en feil.');
+    assert false, 'SA6a: a closed case takes no messages';
+  exception when insufficient_privilege then null;
+  end;
+  perform as_admin();
+  update profiles set suspended_at = now() where id = s;
+  perform as_user(s);
+  tok2 := (my_suspension()->>'appealToken')::uuid;
+  assert tok2 is not null and tok2 <> tok, 'SA6b: a new case, a new token';
+  perform as_admin();
+  update profiles set suspended_at = null where id = s;
+end $$;
+
 \echo ALL CHECKS PASSED
