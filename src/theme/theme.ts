@@ -801,6 +801,10 @@ export const text = {
   tkName: { fontFamily: fonts.bodySemi, fontSize: 15.5, lineHeight: 18.6, color: colors.ink }, // .tk-c b, .bl-r b
   tkCount: { fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 13, color: colors.mute }, // .tk-h span
   blInitials: { fontFamily: fonts.display, fontSize: 14, lineHeight: 17, color: colors.mute }, // .bl-r .xav
+  pvRowTitle: { fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 18.75, color: colors.ink }, // .pv-r b, .pv-t b
+  pvSee: { fontFamily: fonts.bodyMedium, fontSize: 14.5, lineHeight: 18.85, color: colors.ink }, // .pv-see > div
+  pvRetTitle: { fontFamily: fonts.bodySemi, fontSize: 14.5, lineHeight: 17.4, color: colors.ink }, // .pv-ret b
+  pvRetBody: { fontFamily: fonts.body, fontSize: 13, lineHeight: 17.55, color: colors.ink2 }, // .pv-ret small
 } satisfies Record<string, TextStyle>;
 
 // ---------------------------------------------------------------- layout

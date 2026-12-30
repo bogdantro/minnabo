@@ -1152,6 +1152,7 @@ export class SupabaseApiClient extends SupabaseOppdrag implements ApiClient {
     if (patch.availabilityText !== undefined) row.availability_text = patch.availabilityText.trim() || null;
     if (patch.portfolio !== undefined) row.portfolio = patch.portfolio;
     if (patch.highlightOptIn !== undefined) row.highlight_opt_in = patch.highlightOptIn;
+    if (patch.showOnNabolag !== undefined) row.show_on_nabolag = patch.showOnNabolag;
     if (patch.availableWeekdays !== undefined) row.available_weekdays = patch.availableWeekdays.length ? patch.availableWeekdays : null;
 
     if (patch.homeNotes !== undefined) {

@@ -363,6 +363,8 @@ export type UpdateProfilePatch = {
   availableWeekdays?: number[];
   /** Personvern: show me in «Mest hjelpsomme denne måneden» on Nabolag */
   highlightOptIn?: boolean;
+  /** Personvern: «Vis meg på Nabolag» (0180) */
+  showOnNabolag?: boolean;
 };
 
 /** «Mest hjelpsomme denne måneden»: a helper who opted in and how many jobs they finished this month. */
