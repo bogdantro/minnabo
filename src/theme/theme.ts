@@ -352,6 +352,10 @@ export const colors = {
   adCard: 'rgba(255,255,255,0.08)',  // .ad-card – the numbers card on the last Året ditt page
   adCardLine: 'rgba(255,255,255,0.12)', // .ad-card .row divider
   adGhostRing: 'rgba(255,255,255,0.5)', // «Spill av igjen» ring on navy
+  // ---- G13 Trygghet + Innstillinger og hjelp (values from each design/final-2027/source board) ----
+  skLive: 'rgba(184,238,60,0.14)',  // .sk-live – the «vet hvor du er» strip on the Trygg tur card
+  onInk85: 'rgba(255,255,255,0.85)', // .sk-who – «Ola og Nora får SMS»
+  rpBusy: 'rgba(255,255,255,0.92)', // Rapporter «Sender …» cover (`.lu-busy`)
 } as const;
 
 /**
@@ -776,6 +780,24 @@ export const text = {
   adHint: { fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 15 }, // «Trykk til høyre for neste»
   adRow: { fontFamily: fonts.bodyMedium, fontSize: 16, lineHeight: 19.2, color: colors.white }, // .ad-card .row
   adRowNum: { fontFamily: fonts.display, fontSize: 18, lineHeight: 20, color: colors.lime }, // .ad-card .row b
+  // ---- G13 Trygghet + Innstillinger og hjelp ----
+  skCardTitle: { fontFamily: fonts.display, fontSize: 19, lineHeight: 22.8, color: colors.white }, // .sk-tt b.t
+  skCardSub: { fontFamily: fonts.body, fontSize: 13.5, lineHeight: 18.2, color: colors.onInk75 }, // .sk-tt small
+  skLabel: { fontFamily: fonts.bodySemi, fontSize: 12.5, lineHeight: 12.5, color: colors.onInk70 }, // .sk-tt .lb
+  skTime: { fontFamily: fonts.bodySemi, fontSize: 14.5, lineHeight: 17, color: colors.white }, // .sk-tm button
+  skWho: { fontFamily: fonts.bodyMedium, fontSize: 13.5, lineHeight: 16.2, color: colors.onInk85 }, // .sk-who
+  skLive: { fontFamily: fonts.bodyMedium, fontSize: 14, lineHeight: 18.2, color: colors.white }, // .sk-live span
+  skTile: { fontFamily: fonts.bodySemi, fontSize: 14.5, lineHeight: 17.4, color: colors.ink }, // .sk-g a
+  skBadge: { fontFamily: fonts.bodyBold, fontSize: 12, lineHeight: 22, color: colors.ink }, // .sk-g .n
+  skTipTitle: { fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 18.75, color: colors.ink }, // .sk-tip b
+  skTipBody: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20.3, color: colors.ink2 }, // .sk-tp
+  skSos: { fontFamily: fonts.bodyBold, fontSize: 15.5, lineHeight: 18.6, color: colors.danger }, // .sk-112 b
+  wzHeadTitle: { fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 18, color: colors.ink }, // .wz-hd .c b
+  wzHeadStep: { fontFamily: fonts.bodyMedium, fontSize: 12, lineHeight: 14.4, color: colors.mute }, // .wz-hd .c small
+  wzSub: { fontFamily: fonts.body, fontSize: 15, lineHeight: 21, color: colors.mute }, // .wz-b > .sub
+  rpCtxTitle: { fontFamily: fonts.bodySemi, fontSize: 14.5, lineHeight: 18.1, color: colors.ink }, // .rp-ctx b
+  rpCtxSub: { fontFamily: fonts.body, fontSize: 13, lineHeight: 16.9, color: colors.mute }, // .rp-ctx small
+  luOptSub: { fontFamily: fonts.body, fontSize: 13, lineHeight: 16.9, color: colors.mute }, // .lu-opt small
 } satisfies Record<string, TextStyle>;
 
 // ---------------------------------------------------------------- layout
@@ -818,6 +840,9 @@ export const radius = {
   // G11 Meg sub-screens: list photos and search tiles (`.xlr .ph`, `.lg-ss .ic` 14), Rediger profil groups and
   // portfolio cards (`.rp-seg`, `.rp-pf .it`, `.rp-ba` 14), the Husstand hero icon (`.hs-hero .ic` 16)
   lr: 14, rpGroup: 14, hsHeroIcon: 16,
+  // G13 Trygghet + Innstillinger: Trygg tur icon (`.sk-tt .ic` 14), its strip (`.sk-live` 14), tip tiles (`.sk-tip .ic` 10)
+  skIcon: 14, skLive: 14, skTip: 10,
+  rpShot: 14, // Rapporter «Legg ved skjermbilde» (`.rp-shot`)
 } as const;
 
 export const sizes = {
@@ -851,6 +876,9 @@ export const sizes = {
   lrPhoto: 64, lgHelperAv: 52, lgSearchIcon: 44, moAction: 36, rpAvatar: 96, rpCam: 34, rpSave: 40, rpPfPhoto: 90, rpPfAdd: 130, rpPick: 120,
   rpBio: 121, // Om meg: textarea rows="4" (4 × 23.2 line + 28 padding)
   hsAvatar: 48, hsHeroIcon: 52, hsCodeW: 44, hsCodeH: 56, hsDateW: 48, hsDateH: 52,
+  // G13 Trygghet + Innstillinger: Trygg tur icon 44 / time buttons 44 / faces 30, tool badge 22, tip tile 36, live dot 10
+  skIcon: 44, skTime: 44, skFace: 30, skBadge: 22, skTip: 36, skDot: 10,
+  rpDone: 76, rpDoneIcon: 34, rpShot: 52, // Rapporter: the lime «Rapport sendt» circle and its tick, the screenshot button
 } as const;
 
 export const avatarSizes = { 28: 28, 32: 32, 40: 40, 44: 44, 48: 48, 56: 56, 64: 64, 88: 88 } as const;

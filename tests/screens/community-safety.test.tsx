@@ -93,38 +93,53 @@ test('a trusted contact needs a name and 8 digits, then is listed with its relat
   await waitFor(() => expect(trustedContacts.list()).toHaveLength(0));
 });
 
-test('Rapporter: 3 steps, then a case number; svindel pre-selects "Blokker også"', async () => {
+test('Rapporter: three steps, then «Rapport sendt» with «Blokker …»', async () => {
   await renderWithProviders(<RapporterScreen profileId="u-emma" />);
-  expect(await screen.findByText('Hva vil du rapportere?')).toBeTruthy();
-  expect(await screen.findByText('Emma Larsen')).toBeTruthy();
+  expect(await screen.findByText('Hva gjelder det?')).toBeTruthy();
+  expect(screen.getAllByRole('header')).toHaveLength(1);
+  expect(screen.getByText('Steg 1 av 3')).toBeTruthy();
+  // only the profile can be reported here, so it is picked already
+  expect(screen.getByText('En bruker')).toBeTruthy();
   await fireEvent.press(screen.getByText('Neste'));
 
-  expect(screen.getByText('Hva er galt?')).toBeTruthy();
-  await fireEvent.press(screen.getByRole('radio', { name: 'Svindel eller krav om forhåndsbetaling' }));
+  expect(screen.getByText('Hva skjedde?')).toBeTruthy();
+  await fireEvent.press(screen.getByText('Neste'));
+  expect(screen.getByText('Velg ett alternativ.')).toBeTruthy();
+  await fireEvent.press(screen.getByRole('radio', { name: 'Svindel' }));
+  expect(screen.queryByText('Velg ett alternativ.')).toBeNull();
   await fireEvent.press(screen.getByText('Neste'));
 
   expect(screen.getByText('Fortell litt mer')).toBeTruthy();
-  expect(screen.getByLabelText('Blokker også brukeren').props.accessibilityState).toMatchObject({ checked: true });
+  expect(screen.getByText('Valgfritt, men det hjelper oss.')).toBeTruthy();
+  expect(screen.getByText('Er du i akutt fare, ring 112.')).toBeTruthy();
   await fireEvent.press(screen.getByText('Send rapport'));
 
-  expect(await screen.findByText('Takk – vi ser på saken')).toBeTruthy();
-  expect(screen.getByText(/^Saksnr\. MN-/)).toBeTruthy();
-  expect(safetyStore.listReports()[0]).toMatchObject({ targetType: 'USER', targetId: 'u-emma', reason: 'Svindel eller krav om forhåndsbetaling' });
+  expect(await screen.findByText('Rapport sendt')).toBeTruthy();
+  expect(safetyStore.listReports()[0]).toMatchObject({ targetType: 'USER', targetId: 'u-emma', reason: 'Svindel' });
+  expect(safetyStore.isBlocked('u-emma')).toBe(false);
+  await fireEvent.press(screen.getByText('Blokker Emma Larsen'));
   await waitFor(() => expect(safetyStore.isBlocked('u-emma')).toBe(true));
+  expect(await screen.findByText('Emma Larsen er blokkert')).toBeTruthy();
 });
 
-test('Rapporter: "Annet" and general reports need details', async () => {
+test('Rapporter: a general report asks what it is about and needs a few words', async () => {
   const before = safetyStore.listReports().length;
   await renderWithProviders(<RapporterScreen />);
-  expect(await screen.findByText(/Velg hva rapporten gjelder/)).toBeTruthy();
+  expect(await screen.findByText('Hva gjelder det?')).toBeTruthy();
+  for (const k of ['En oppføring', 'En melding', 'En bruker', 'Et tilbud', 'En vurdering']) expect(screen.getByText(k)).toBeTruthy();
   await fireEvent.press(screen.getByText('Neste'));
-  await fireEvent.press(screen.getByRole('radio', { name: 'Annet' }));
+  expect(screen.getByText('Velg ett alternativ.')).toBeTruthy();
+  await fireEvent.press(screen.getByText('En oppføring'));
+  await fireEvent.press(screen.getByText('Neste'));
+  await fireEvent.press(screen.getByRole('radio', { name: 'Noe annet' }));
   await fireEvent.press(screen.getByText('Neste'));
   await fireEvent.press(screen.getByText('Send rapport'));
-  expect(screen.getByText('Beskriv kort hva som skjedde')).toBeTruthy();
+  expect(screen.getByText('Skriv minst 10 tegn, så vi vet hvem eller hva det gjelder.')).toBeTruthy();
   expect(safetyStore.listReports()).toHaveLength(before);
 
-  await fireEvent.changeText(screen.getByLabelText('Detaljer'), 'Noen deler falske oppdrag i nabolaget.');
+  await fireEvent.changeText(screen.getByLabelText('Hva skjedde?'), 'Noen deler falske oppdrag i nabolaget.');
   await fireEvent.press(screen.getByText('Send rapport'));
-  expect(await screen.findByText('Takk – vi ser på saken')).toBeTruthy();
+  expect(await screen.findByText('Rapport sendt')).toBeTruthy();
+  expect(screen.queryByText(/^Blokker/)).toBeNull();
 });
+

@@ -21,6 +21,7 @@ import xa from './nbXAvtale';
 import xProfil from './nbXProfil';
 import xUtforsk from './nbXUtforsk';
 import xEtter from './nbXEtter';
+import xTrygg from './nbXTrygg';
 
 const nb = {
   app: {
@@ -2702,70 +2703,10 @@ const nb = {
     deleteSub: 'Sletter profilen og dataene dine',
   },
 
-  // Rapporter (design/screens/Rapporter.dc.html)
+  // Rapporter: the type names (Trygghetssenter › Mine rapporter) and Profil's «Rapporter vurderingen»; the wizard's copy is in nbXTrygg
   rapporter: {
-    shot: 'Skjermbilde',
-    shotAdd: 'Legg ved skjermbilde',
-    shotBusy: 'Laster opp …',
-    shotName: 'Skjermbilde',
-    shotMeta: (kb: number | null) => (kb ? `${kb} kB · lagt ved` : 'lagt ved'),
-    shotRemove: 'Fjern skjermbilde',
-    title: 'Rapporter',
-    prev: 'Forrige steg',
-    cancel: 'Avbryt rapportering',
-    step: (n: number) => `Steg ${n} av 3`,
-    s1Title: 'Hva vil du rapportere?',
-    s1Sub: 'Den du rapporterer får ikke vite at det var deg.',
-    typeLabel: 'Type',
     types: { USER: 'Bruker', LISTING: 'Oppføring', PROPOSAL: 'Tilbud', MESSAGE: 'Melding', REVIEW: 'Vurdering', COMMENT: 'Svar på oppslag' },
-    youReport: 'Du rapporterer',
-    offerOn: (title: string) => `Tilbud på «${title}»`,
-    reviewedYou: (name: string) => `${name} vurderte deg`,
-    reviewTitle: 'Vurdering',
     reportReview: 'Rapporter vurderingen',
-    memberSince: (since: string, place: string) => [`Medlem siden ${since}`, place].filter(Boolean).join(' · '),
-    verified: 'Verifisert',
-    notVerified: 'Ikke verifisert',
-    oppdrag: 'Oppdrag',
-    // matches the chips above it: they pick what kind of thing it is (it said «gjelder ikke én bestemt bruker» under a chosen «Bruker», 2026-11-17)
-    general: 'Velg hva rapporten gjelder, og beskriv i steg 3 hvem eller hva det er. Tips: Du kan også rapportere direkte fra en profil, et oppdrag eller en chat.',
-    s2Title: 'Hva er galt?',
-    s2Sub: 'Velg det som passer best. Du kan forklare mer i neste steg.',
-    reasonLabel: 'Årsak',
-    reasons: [
-      { id: 'svindel', label: 'Svindel eller krav om forhåndsbetaling', sub: 'Ber om penger før jobben er gjort, eller lenker til betaling' },
-      { id: 'upassende', label: 'Upassende innhold', sub: 'Støtende tekst eller bilder' },
-      { id: 'trakassering', label: 'Trakassering', sub: 'Truer, presser eller plager deg' },
-      { id: 'falsk', label: 'Falsk profil', sub: 'Utgir seg for å være noen andre' },
-      { id: 'farlig', label: 'Farlig oppdrag', sub: 'Jobben kan skade noen eller er ulovlig' },
-      { id: 'annet', label: 'Annet', sub: 'Noe annet som bryter reglene' },
-    ],
-    s3Title: 'Fortell litt mer',
-    details: 'Detaljer',
-    required: 'Påkrevd for «Annet»',
-    requiredGeneral: 'Påkrevd',
-    optional: 'Valgfritt',
-    detailsPh: 'Hva skjedde? Når? Skrev personen noe i chatten?',
-    detailsErr: 'Beskriv kort hva som skjedde',
-    count: (n: number) => `${n} / 500`,
-    alsoBlock: (name: string) => `Blokker også ${name}`,
-    alsoBlockSub: 'Dere kan ikke se hverandres oppføringer eller sende meldinger',
-    alsoBlockAria: 'Blokker også brukeren',
-    confidential: 'Rapporten behandles fortrolig av MinNabo. Misbruk av rapportering kan føre til utestengelse.',
-    next: 'Neste',
-    send: 'Send rapport',
-    sending: 'Sender …',
-    doneTitle: 'Takk – vi ser på saken',
-    doneBody: 'Du får varsel i appen når saken er avgjort. Du trenger ikke gjøre noe mer nå.',
-    caseNo: (no: string) => `Saksnr. ${no}`,
-    received: 'Mottatt',
-    receivedAt: (t: string) => `I dag kl. ${t}`,
-    reviewing: 'Under behandling',
-    reviewingSub: 'Vi går gjennom rapporten og eventuelle meldinger',
-    decided: 'Avgjort',
-    decidedSub: 'Du får beskjed om utfallet',
-    blockedNote: (name: string) => `${name} er blokkert. Du finner blokkeringen under Sikkerhet.`,
-    done: 'Ferdig',
   },
 
   // Sikkerhet (design/screens/Sikkerhet.dc.html)
@@ -3699,6 +3640,8 @@ const nb = {
   xUtforsk,
   // Final 2027 Etter jobben: Bekreft jobben, Gi vurdering, Noe gikk galt, Mine avtaler, Avtalt sum, Året ditt (group G8)
   xEtter,
+  // Final 2027 Trygghet + Innstillinger og hjelp (group G13)
+  xTrygg,
 } as const;
 
 export default nb;
