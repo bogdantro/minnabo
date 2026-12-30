@@ -10,3 +10,365 @@ The build run adds one numbered entry per open question here (question · what w
    in this run (the prompt covers this app only); they stay ☐ with a note. · Where: DESIGN_CHANGES_LOG.md §6.
 3. **Disk space.** The run needed room for several copies of the app: the npm download cache (10.6 GB, re-downloadable) was cleared,
    and helper copies use hard-linked node_modules (no extra disk). Nothing else outside the repo was touched. · Where: none (machine).
+
+## Group F (Foundation)
+
+4. Which icon set: Lucide or the design's own `.i-*` masks? · The design glyphs, regenerated from `source/mnx-icons.css` (126 icons, 5 new: bookmarkf, home-f, msg-f, type, users-f); Lucide only as a fallback for names the set lacks · `scripts/gen-icons-2027.py`, `src/components/ui/icons2027.ts`, `Icon.tsx`
+5. `Button variant="white"` vs the design's `.ghost` · `.ghost` (white + 1 px ink ring) = new `outline`; `white` is an alias of it; `ghost` stays transparent because many screens use it for quiet «Avbryt» · `src/components/ui/Button.tsx`
+6. Sheet with or without ✕ by default · Default `kind="info"` (has ✕) so no existing information sheet loses its close; menus, pickers and confirms pass `kind="menu"` · `Sheet.tsx`
+7. Confirm dialogs · `Dialog` is now a confirm sheet (`.xconfirm`) on `Sheet kind="menu"`, «Avbryt» outline + red button; the icon is dropped; `ConfirmSheet` is an alias · `Dialog.tsx`
+8. Card shadow · Cards use a 1 px inset ring (#E3E3E7) like mnx.css; `lift` gives the --sh shadow · `theme.ts` `shadow.card`, `Card.tsx`
+9. Where the offline strip sits · Full width directly under the 52 pt top bar (`.ts-off` sits under `.xtop`) · `src/components/OfflineBanner.tsx`
+10. Vipps button content · «Fortsett med» as text + the official negative `VippsWordmark` (never redrawn), 44 pt, radius 12, no press effect · `VippsButton.tsx`
+11. Avatar default size · 44 (the `.xav` default) · `Avatar.tsx`
+12. Underline tabs width · Equal widths by default; `scrollable` gives content width + horizontal scroll (Lagrede) · `Segmented.tsx` `Tabs`
+13. The `blue` token · Changed to the final #1F5FA8 / #18467E / #E8F0FA in place (no parallel token) · `theme.ts`
+14. Section titles and empty-state titles as headers · Neither has `accessibilityRole="header"` any more, so the top bar title is the one header per screen · `SectionHeader.tsx`, `States.tsx`
+15. SectionHeader link chevron · Off by default (`.xsec a` is an underlined word, no arrow); `actionChevron` brings it back · `SectionHeader.tsx`
+16. Two old tests had stale copy («Del sted» lock label/toast) from the Meldinger 2027 copy change · Updated to the current strings, same intent · `tests/components/moreFeatures.test.tsx`
+
+## Group G1 (Kom i gang: Start, Logg inn, Oppsett, Suspendert)
+
+17. Waiting tile on Logg inn: the board's phone icon or the real Vipps icon? · The real `VippsIcon` (change log round 14); the board's phone was a stand-in · `src/screens/Onboarding/LoginView.tsx`
+18. What the wait state says once Vipps has said yes and the app is finishing the login (the design has only «Åpner Vipps …» and «Venter på deg i Vipps») · A third line «Logger inn …», step 3 lights up, and «Åpne Vipps igjen» is disabled then (opening Vipps again would only start over) · `LoginView.tsx`, `src/i18n/nbXStart.ts` `login.signing`
+19. «Ikke deg? Avbryt» on the success state is gone from the design · Back (‹) on a finished login signs out again, so nobody is left half logged in · `src/screens/Onboarding/LoginScreen.tsx` `back`
+20. «Hva henter vi fra Vipps?» sheet, the slow-Vipps hint line and the «Velkommen tilbake» toast are not in the design · Dropped (the hint line is removed by the change log; the others are not on any board) · `LoginScreen.tsx`
+21. Text on «Det gikk ikke» · The real reason when Vipps or our server gave one in Norwegian (e.g. «Kontoen din er suspendert …»), else the design's «Vi fikk ikke kontakt med Vipps. Prøv igjen om litt.» · `LoginScreen.tsx` `finish`
+22. Success button while the Vipps name is still loading · Disabled with a spinner in place of the identity card until the account has loaded or failed to; an account without a name still gets in · `LoginScreen.tsx`, `LoginView.tsx`
+23. Photos of Jonas Lie / Thea Lund on Start · Initials on the warm avatar disc instead: sample photos are not shipped and must not look like real users · `src/screens/Onboarding/WelcomeScreen.tsx`
+24. Start pages under «Reduce motion» · Start paused (play button shows «Spill av»); otherwise they turn every 4.5 s and loop, as in the design · `WelcomeScreen.tsx`
+25. «Under 18? Ungdomskonto» on Start · Goes to Logg inn like the design's link; the old youth info sheet is dropped – Vipps decides the age · `WelcomeScreen.tsx`
+26. Oppsett «Hvor bor du?» for a kommune that is not open yet («kommer snart») · The profile is saved with Lillehammer as home area and the person joins the waiting list for their own kommune; the done page says «MinNabo kommer snart til X. Imens kan du se hva som skjer i Lillehammer.» · `src/screens/Onboarding/SetupScreen.tsx` `save`
+27. Oppsett items the design no longer has: reach selector, tips toggle, free-text waiting-list sheet, oppdrag counter · Dropped; reach is set to the default (1) on save · `SetupScreen.tsx`
+28. Interests list · The design's 12 fixed choices with short labels, stored as slugs (snomaking, ved, flytting, montering, handling, data, dyrepass, barnevakt, leksehjelp, hage, rengjoring, transport) · `nbXStart.ts` `setup.interests`
+29. How the big avatar on Oppsett step 5 picks a photo · A menu sheet «Ta bilde» / «Velg fra bilder» (the design toggles a sample photo); tapping again removes it at once with a toast · `SetupScreen.tsx`
+30. Kommune list on Oppsett · Launch kommuner first, then the rest of Innlandet with «Innlandet · kommer snart», in a list that scrolls inside the step (max 300 pt) · `SetupScreen.tsx`
+31. How a suspended person (already signed out) can write «Tror du det er feil?» · A one-time case token is fetched while the old session still works (new `my_suspension()`), kept in memory, and sent with `send_suspension_appeal(token, message)` which works without a session; max 3 messages per case, 10–2000 characters. Without a token «Kontakt oss» opens Hjelp · `supabase/migrations/0120_suspension_appeal.sql`, `src/components/AccountGuard.tsx`, `src/lib/suspension.ts`, `src/screens/SuspendedScreen.tsx`
+32. «Saken er opprettet» date · The date the suspension started (from the case); the line has no date when the app was opened cold on /suspendert · `SuspendedScreen.tsx`
+33. Where admins read suspension appeals · Not built yet (table `suspension_appeals` with an admin-only read policy); listed in LEFT_OUT · –
+
+## Group G2 (Hjem, Meldinger, Meg, tab bar)
+
+34. How many «Nye i nærheten» cards, and what «Vis flere» does · 3 cards, «Vis flere» shows 14 (your 2026-11-12 ask), then «Se alle N oppdrag» opens the list · `src/screens/OppdragScreen.tsx` (NEAR_FIRST, NEAR_MORE)
+35. The kommune row in Filtre › Område · Opens the existing LocationSheet (the design only showed a toast «Bytt kommune under Meg › Profil») · `HomeSheets.tsx` `onPickKommune`, `OppdragScreen.tsx`
+36. «Del» in the card ⋯ menu (not on the board) · Kept, so sharing an oppdrag stays one tap away · `HomeSheets.tsx` `HomeMenuSheet`
+37. Reporting an oppdrag from Hjem · Done inline in a sheet through the normal report call; the oppdrag is hidden for me afterwards · `HomeSheets.tsx` `HomeReportSheet`
+38. Voice search in Hjem › Søk · The mic stays inside the field while it is empty (existing feature); the ✕ replaces it once there is text · `src/screens/HomeSearchScreen.tsx`
+39. Categories in Søk · All active categories (the board drew 8) · `HomeSearchScreen.tsx`
+40. The old search builder · Still reachable at `/sok?edit=1` (used by «Se alle»'s filter pill) · `app/sok.tsx`
+41. The count on «Vis N oppdrag» in Filtre · Counts with the drafted når/pris, not the reach (same as the design's pendN) · `OppdragScreen.tsx`
+42. «Naboer som kan hjelpe» · Built from «Tilbyr hjelp» listings; «Månedens hjelper» = the owner is one of the top 3 in the neighbourhood highlights; rating and jobs read the person's own profile (change log §3) · `Home27.tsx` `HelperCard`, `HelperRow`
+43. «Har hjulpet deg før» tile · Oppdrag posted by someone I have helped before; the tile is hidden when there is none · `Home27.tsx` `ForYouTiles`
+44. Invite box photo · A sand disc instead of the photo (graphics follow the base design, no drawn scenes) · `Home27.tsx` `InviteBox`
+45. Meldinger «…» sheet · The board's five rows first, then «Ny samtale», «Mapper» and «Innstillinger» from the 2027 inbox · `InboxExtras.tsx` `MoreSheet`
+46. Meldinger row sheet extras · Demp / Minn meg på / Sammenlign / Slett one step in under «Flere valg» (see LEFT_OUT §6) · `InboxExtras.tsx` `RowMenuSheet`
+47. Reporting a conversation · Reported as the person (`USER`) with «Samtale {id}» in the details so a moderator knows which messages to read; there is no conversation report type · `InboxExtras.tsx` `ReportChatSheet`
+48. Blocking · Confirm sheet first; «Rapporter også» opens the report sheet after the block; otherwise a toast with «Angre» (blocking toggles, so Angre unblocks) · `InnboksScreen.tsx` `blockNow`
+49. Unread count source · Tab badge and «Uleste» both count unread conversation threads, without MinNabo's row, archived or snoozed ones; the app-icon badge still counts MinNabo · `src/api/queries.ts` `useUnreadConversationCount`, `PushBridge.tsx`
+50. «Tilgjengelig for småjobber» on Meg · Always shown (the board shows it for everyone; before it was only for people with a «Tilbyr hjelp») · `MegScreen.tsx`
+51. «Året ditt» outside December/January · With at least one job: the ink tile with «Så langt i {år}»; with no jobs: the locked tile «Klar etter første jobb» · `MegScreen.tsx`
+52. «Fullfør profilen» line · No photo and no bio: «Legg til bilde og fortell litt om deg»; no photo: «Legg til et profilbilde, så sier flere ja»; otherwise the first missing step's own tip · `MegScreen.tsx`
+53. Feriemodus end date · New column `profiles.paused_until` + cron (migration 0125); «visible again» is the morning after the last day · `supabase/migrations/0125_holiday_mode_until.sql`, `MegScreen.tsx`
+54. Enkel visning on Meg · A switch: on → the preview sheet, then the simple start page; off → straight back to the normal view with a toast · `MegScreen.tsx`
+55. «Tilbud du har sendt» route · `/tilbud-sendt` (group G3's screen) · `MegScreen.tsx`
+56. Demo data for the preview · An urgent oppdrag and a MinNabo message in the test login, so «Haster nå» and MinNabo's row show · `dev/test-login/client.ts`
+
+## Group G3 (listing detail, Gi tilbud, Tilbud du har sendt)
+
+57. Route for «Tilbud du har sendt»: the brief said `app/tilbud.tsx`, but `/tilbud` is «Mottatte tilbud» (G7) and many screens link to it · New route `/tilbud-sendt`; the Meg row (G2) should link there · `app/tilbud-sendt.tsx`, `src/screens/MineTilbudScreen.tsx`
+58. «Omtrentlig pris / Fast pris» in Gi tilbud had nowhere to be stored · Migration 0130 adds `proposals.price_kind` (APPROX default) and `set_proposal_price_kind`; the app calls it right after send/edit, so `send_proposal`/`edit_proposal` stay untouched for the other groups · `supabase/migrations/0130_proposal_price_kind.sql`, `src/api/supabaseClient.ts` `withKind`
+59. «{n} har sett det» for helpers needed the view count, which was owner-only (0099) · Migration 0131 returns the bare number for published oppdrag to anyone signed in (drafts/removed stay owner-only); until it is applied the line is hidden for helpers · `0131_public_view_count.sql`, `TaskDetailScreen.tsx`
+60. The design shows the other tilbud's range («ca. 450–650 kr») to a helper · Left out: other people's amounts are private; the fact reads «{n} tilbud» · `TaskDetailScreen.tsx` facts
+61. «To personer – du hjelper til selv» is sample copy · The duration sub-line uses the real «Antall hjelpere» (`helpersNeeded`): «{n} hjelpere trengs» / «{n} hjelpere – du trenger flere» · `TaskDetailScreen.tsx`
+62. «{Kari} kan være fleksibel med tiden» · Shown only when the owner picked more than one day (`scheduledDays`) · `TaskDetailScreen.tsx`
+63. The design dropped «Send melding til {navn}» · Kept in the ⋯ menu for adults before a tilbud (LEFT_OUT row) · `TaskDetailScreen.tsx` menu
+64. «Sett på pause eller avslutt» in the owner's ⋯ menu · Opens Mine oppføringer, where pause/close already lives (sub-line «I Mine oppføringer») · `TaskDetailScreen.tsx`
+65. Which tilbud are «Avsluttet» · Withdrawn, declined, cancelled, and an unanswered tilbud past `expiresAt` («Utløpt»); «Venter» = SENT/REVISION_PENDING; drafts are not listed · `MineTilbudScreen.tsx` `sentStatus`
+66. «Tilbud du har sendt» on my own «Tilbyr hjelp» posts (where I also send the tilbud) · Left out: the screen is «Tilbud du har gitt på andres oppdrag» · `MineTilbudScreen.tsx`
+67. Back from «Tilbud du har sendt» with no history · Meg (`/meg`) · `MineTilbudScreen.tsx`
+68. Tjenestedetaljer price rows · One row with the post's own price (there is no per-post price list), wrapped right-aligned by `KeyValueRow` · `OfferDetailScreen.tsx`
+69. Questions to a helper: the old two-step gate and «alle kan lese dette» tick · Replaced by the design's field in the sheet footer with `returnKeyType="send"` and the note «Spørsmål og svar er synlige for alle…»; the owner answers in the same footer · `src/components/ListingQuestions.tsx`
+70. Image viewer: the design's bottom CTA («Gi tilbud» / «Spør om hjelp») and share button · Added as optional `cta` / `onShare` props on the shared `ImageViewer`, so other screens are unchanged · `src/components/ImageViewer.tsx`
+71. Status-bar strip on the oppdrag page (2026-11-18 Android fix) · Removed: the photo runs under the status bar as drawn; `StatusBar` switches light/dark as the page scrolls and the collapsed white top bar appears · `TaskDetailScreen.tsx`, `Detail27.tsx`
+72. Payment consent copy «… avtales direkte med {navn}.» · Added the missing full stop in the shared string (used in Godta tilbudet) · `src/i18n/nb27Tilbud.ts`
+73. Bottom tab bar on «Tilbud du har sendt» · Not drawn (stack page, like all pages from Meg); LEFT_OUT row · `app/tilbud-sendt.tsx`
+
+## Group G4 (Fellesskap + Arrangement)
+
+74. Where does the event page live, now that /arrangement/:id was the group chat? · The event page (Ny-Arrangement) is /arrangement/:id; the chat moved to /arrangement/:id/chat. Every link (Innboks, Oppslagstavla panel, event chat «Se arrangementet», the event-message push in 0135) points at the new routes · `app/arrangement/[id]/index.tsx`, `app/arrangement/[id]/chat.tsx`, `src/screens/InnboksScreen.tsx`, `src/components/noticeboard/NoticePanels.tsx`, `src/screens/EventChatScreen.tsx`, `supabase/migrations/0135_event_replies.sql`
+75. How is «Kan ikke» stored? · Its own table `notice_declines` (own rows readable only), so every older count of `notice_signups` (dugnad list, chat access, «X kommer» push) stays right; `set_event_rsvp` takes `NOT_GOING`. API function names are unchanged · `0135_event_replies.sql`, `src/api/supabaseClient.ts`, `tests/mocks/mockClient.ts`
+76. «Hvor mange kommer dere?» · `notice_signups.party_size` 1–8 via `set_event_party`; «{n} kommer» counts people (party sizes), «{m} kanskje» counts answers; Kanskje resets the party to 1 · `0135_event_replies.sql`, `useSetEventParty` in `src/api/queries.ts`
+77. Counts copy when I answered Kanskje (design: «… · du kanskje») · Always «{n} kommer · {n} kanskje» – the change log wins over the board · `src/components/community/FeedPost.tsx`, `src/screens/EventScreen.tsx`
+78. Takk to a lokal helt can't be taken back in the backend · «Takket» stays (one-way), as on the partner pages · `src/components/community/FellesPartners.tsx`
+79. «Denne uka» cards · Dark card → /aret-ditt, kr card (sum of donations) → /foreninger as on the board; the old «Støtte til lag» and «Denne uka» sheets are dropped from Fellesskap (still reachable via /foreninger and /aret-ditt) – row in docs/LEFT_OUT.md · `src/screens/FellesskapScreen.tsx`
+80. «Rapporter innlegget» has no NOTICE report target · The report goes in as `targetType USER` (the author) with the reason and «Innlegg i Fellesskap: «title» (id)» in details; the post is hidden for me afterwards · `src/components/community/FeedPostMenu.tsx`
+81. Event detail data the API doesn't have (end time, distance, «Barn er velkomne») · Start time only («Lør 2. jan · 11:00» + «I dag / I morgen / Om n dager / Lørdag om en uke»), the place with the kommune under it (no distance – approximate location rule), «Åpent for alle» / «For {sted} nabolag» from neighbourhoodId · `src/screens/EventScreen.tsx`
+82. Organiser line · «Arrangør · {lag name}» when posted by a lag, else the nabolag or the post's place · `EventScreen.tsx`
+83. «Vis innlegg fra» scopes · Default = my first nabolag (posts with no nabolag or that nabolag), or «Hele {kommune}» = every post I may read; the members count in the header and the sheet come from the same `NabolagSummary.memberCount` · `FellesskapScreen.tsx`
+84. «Spørsmål» in the composer · GENERAL + topic RECOMMEND (likes on answers, 0108). «Låne ut noe» · a TOOL_LEND oppslag; the database makes it a thing on Utlån (0107). «Arrangement» · GENERAL + eventAt; type DUGNAD when the title says «dugnad», else ANNET · `src/components/community/FeedComposer.tsx`
+85. Dato / Klokkeslett in the composer · Dato is a menu sheet with the next 28 days; Klokkeslett is typed («18:00», optional, 10:00 when empty, «Skriv klokkeslett som 18:00» when wrong); Sted, if typed, becomes the post's place · `FeedComposer.tsx`
+86. The bell dot · Red dot when there are unread varsler; only «Oppslag» in the shortcut rail has a «nye» badge (no data for new projects) · `FellesskapScreen.tsx`
+87. Comments on any post can be liked (the board shows likes on all) · `useCommentLikes` / `toggle_comment_like` (0108) for every post, not only «Anbefalinger»; delete / report a comment by long press or the small ⋯ (kept from the old sheet) · `src/components/community/FeedComments.tsx`
+88. Farevarsel «Skjul varselet» · Remembered on the device per alert (title + until), so a new alert shows again · `FellesskapScreen.tsx`
+89. Youth on Fellesskap · Same page with the back header from /fellesskap-ung (no big title, so one header); no bell, no «Legg ut oppdrag» in the farevarsel sheet, no group chat · `FellesskapScreen.tsx`, `FeedPost.tsx`, `EventScreen.tsx`
+90. «Jeg tar med» on the event page · Taking something also answers «Kommer» when you hadn't answered (as on the board) · `EventScreen.tsx`
+91. Editing an existing post · The old compose sheet (`ComposeSheet` editing) and the Utlån form stay for «Rediger»; the new composer is for new posts only · `FellesskapScreen.tsx`
+
+## Group G5 (Hjem og utforsk)
+
+92. The boards draw the tab bar (Hjem active) on Alle oppdrag, Kart, Varsler and Forslag til deg, but these are stack screens · A shared `HomeTabBar` (BottomNav, Hjem active, no coach tip) is rendered on all four; a tab goes back down to the tabs with `router.dismissTo`, toasts sit above it · `src/components/HomeTabBar.tsx`, `src/components/BottomNav.tsx` (`tips` prop)
+93. Alle oppdrag has no «Filtre» sheet on the board · Dropped; categories, «Fra … kr» and words from Søk show as removable chips; the area sheet has «Flere filtre» → `/sok?edit=1&…`; the card menu opens on long press · `src/screens/SeeAllScreen.tsx`
+94. Default sort on Alle oppdrag · «Nyeste først» (the board's first); «Færrest tilbud først» is sorted on the phone from the tilbud counts · `SeeAllScreen.tsx`
+95. «Bare Lillehammer» sub-line when the kommune is in a group (Lillehammer, Øyer og Gausdal count as one area) · The sub-line names the group, because that is what is searched · `src/lib/reachLabels.ts`
+96. Kart: real tile map or the board's drawn map · Real map (tiles, pinch/zoom, my position, credit). The board's water/place label colour `#46647A` is the `mapLabel` token; the tiles draw their own labels · `src/components/ListingsMap.tsx`
+97. Kart: «Søk i dette området» / «lenger unna» · Dropped (not on the board); one area is always selected and the panel shows it · `ListingsMap.tsx`
+98. Kart: payment note · Kept as the short note under the cards (product rule 4), not for «Gis bort og funnet» · `ListingsMap.tsx`
+99. Kart: «Alle» mode chip · Shown only when Kart was opened with mode=all; otherwise Trenger hjelp / Tilbyr hjelp / Gis bort og funnet (youth: no Tilbyr hjelp) · `src/screens/MapScreen.tsx`
+100. Varsler avatars need «who it is from», which notifications didn't store · Migration 0140 adds `notifications.actor_id`, set by a before-insert trigger from `auth.uid()`; no actor for MinNabo's own kinds (MODERATION, NEW_MATCH, JOB_DAY, NO_SHOW), for admins and for yourself · `supabase/migrations/0140_notification_actor.sql`
+101. Varsler text: the board writes «**Jonas Lie** skrev: …», the data is title + body · Bold title + «: » + body, as before · `src/screens/NotificationsScreen.tsx`
+102. Varsler «Fjern varselet» · Deletes the row (RLS already allows own rows); «Angre» inserts the same row again with id, time and sender · `deleteNotification` / `restoreNotification` in `src/api/supabaseClient.ts`, `useRemoveNotification` / `useRestoreNotification` in `src/api/queries.ts`
+103. Varsler payment note (not on the board) · Shown short at the bottom only when an offer notification is in the list (rule 4) · `NotificationsScreen.tsx`
+104. Varsler «Nye» vs «Tidligere» · Today = «Nye», older = «Tidligere» (4 rows, then «Vis eldre (n)» shows the rest) · `NotificationsScreen.tsx`
+105. Forslag til deg: swipe · Kept: left skips, right saves («Lagret» + «Se lagrede»); the board's buttons are «Hopp over» / «Se og gi tilbud» · `src/screens/ForMegScreen.tsx`
+106. Forslag til deg: empty (nothing matches at all) · «Ingen forslag nå» with «Endre» and «Alle oppdrag» · `ForMegScreen.tsx`
+107. Forslag til deg: toast position · `useToastOffset(208)`; found that `ToastHost` missed offsets registered before it subscribed (deep links) and fixed it with `useSyncExternalStore` · `src/components/ToastHost.tsx`, `tests/components/toastHost.test.tsx`
+108. Enkel visning: tab bar · Hidden on Enkel visning (the board has none); `TabBar` returns nothing on the index route in senior mode (same rule as `app/(tabs)/index.tsx`) · `src/components/TabBar.tsx`
+109. Enkel visning: avatar · Kept top right → /profil (rule 9), though not on the board · `src/screens/SeniorHomeScreen.tsx`
+110. Enkel visning: categories in «Be om hjelp» · The board's five (Snømåking, Handling og ærender, Transport, Datahjelp, Montering) with real catalog labels; one the admin switched off is replaced by the next of Hage, Rengjøring, Ved · `SeniorHomeScreen.tsx`
+111. Enkel visning: «Lør kl. 10» on the board · «Lør kl. 10:00 · {title}» (copy standard kl. HH:MM); «1 ny» / «2 nye» · `SeniorHomeScreen.tsx`, `src/i18n/nbXUtforsk.ts`
+112. Copy file · The old 2027 Hjem copy (`nb27Hjem.ts`) was used only by these screens and is removed; all G5 strings are in `src/i18n/nbXUtforsk.ts` · `src/i18n/nb.ts`
+
+## Group G6 (Ny samtale, Profil, Partner, Lokale partnere)
+
+113. Ny samtale: the board has no payment note · Kept under the safety note (product rule 4: the context card shows a price) · `src/screens/StartChatScreen.tsx`
+114. Ny samtale: the board's top-right shield · Dropped; safety tips stay in Hjelp, the warm safety note stays on the page · `StartChatScreen.tsx`
+115. Ny samtale: the board's chips are written for one post · Kept the generic openers; a chip puts «Hei!» in front of an empty field, or adds to what is typed · `StartChatScreen.tsx`, `src/i18n/nb27Oppforing.ts`
+116. Ny samtale: more than one message before the chat exists? · One message, then «Gå til samtalen» (router.replace to the chat); a failed send shows «Prøv igjen» · `StartChatScreen.tsx`
+117. Ny samtale: on the web the composer started two rows high · `rows={1}` on the web only (numberOfLines would cap native multiline inputs at one line) · `StartChatScreen.tsx`
+118. Profil: which count does «Se alle {n}» show? · The profile's rating count, same as the stat box (change log §3), even when fewer reviews are loaded · `src/screens/ProfileScreen.tsx`
+119. Profil: reviews have no role · «Som oppdragsgiver» when the review's listing is an oppdrag the person posted, else «Som hjelper»; the default tab is «Som hjelper» unless only the other has reviews · `src/components/profile/Profile27.tsx` `useReviewRoles`
+120. Profil: «Medlem siden» · Year of the earlier of account creation and the Vipps date, so it is never later than the Vipps date · `src/domain/memberSince.ts`
+121. Profil: «Anbefal {navn}» in the ⋯ menu · Endorses the main skill (endorsements are per skill), shown only when the person may endorse (after an avtale) or already did · `ProfileScreen.tsx`
+122. Profil: skill pills in «Om» · Stay tappable and open the skill sheet (old feature kept) · `ProfileScreen.tsx`
+123. Profil: «Pålitelighet» sheet without cancellation data · Shows «Møter opp» for the last 12 months; Presis/Fullfører bars dropped · `ProfileScreen.tsx`
+124. Profil: «Bekreftet informasjon» «Les mer» · Only on your own profile (it opens your own verification page) · `ProfileScreen.tsx`
+125. Profil: the old review summary, distribution and tag filters · Dropped (not on the board); review photos, replies and «Rapporter» stay in the «Se alle» sheet · `src/components/profile/ProfileReviews.tsx`
+126. Profil: the Vipps pill tick · Outline tick like the board; `Pill` got an optional `iconFilled` prop (additive) · `src/components/ui/Pill.tsx`
+127. Partner: «Følg» on the board is outlined; the change log says primary · Change log wins: «Følg» filled navy, «Følger» soft grey · `src/components/community/PartnerExtras.tsx`
+128. Partner: no founding year, structured hours or offer subtitle in the data · No migration: offer = first line title + rest; hours parsed per line (colon, first clock time, or first word); «siden 1987» and «Åpent i dag» left out · `src/components/community/PartnerTile.tsx`, `src/screens/PartnerScreen.tsx`
+129. Partner: price/hours rows · Own `.xd-price` row (ink name, bold value wrapping right-aligned); `KeyValueRow` greys the label and stacks long values · `PartnerScreen.tsx`
+130. Partner: the gallery and website link are not on the board · Gallery rail kept as «Bilder»; «Besøk nettsiden» moved into the «Kontakt» sheet with Ring and Send e-post · `PartnerScreen.tsx`
+131. Lokale partnere: «gitt videre» total · Donations of the current year (the label names the year) · `src/screens/PartnersScreen.tsx`
+132. Lokale partnere: rules ⓘ, «eks. mva», rule line · Dropped (not on the board); «Les mer og bli partner» opens the website · `PartnersScreen.tsx`
+133. Bottom tab bar on Profil / Partner / Lokale partnere · Not shown (stack pages, G3 precedent) · `docs/LEFT_OUT.md`
+134. Migrations 0145–0149 · None needed: every field the boards use exists or is derived · –
+
+## Group G7 (Tilbud og avtale)
+
+135. The tab bar drawn on Mottatte tilbud and Avtale · Not drawn: both are stack pages opened from Mine oppføringer / Mine avtaler, like every other detail page · `app/tilbud.tsx`, `app/avtale/[id].tsx`
+136. «Avslå tilbudet» and «Avlys avtalen» are drawn with a ✕ · Built as confirm sheets (`Sheet kind="menu"`, no ✕) per the shared rule; the form sheets (Godta, Ny tid, Del trygt, Gjør fast, Verktøy, Trygg tur) and the info sheets (Historikk, Slik fungerer tilbud) keep the ✕ · `src/components/TilbudSheets.tsx`, `src/screens/AvtaleSammendragScreen.tsx`, `src/screens/JobbdagScreen.tsx`
+137. «Gjør det til et hasteoppdrag» in «Få flere tilbud» needed a way for the owner to mark an oppdrag urgent after posting · No migration: a plain owner update of `listings.urgent_until` (today's deadline from `domain/urgent`), guarded by the 0071 trigger; the row is hidden when the oppdrag is already urgent. Migrations 0150–0154 stay unused · `src/api/supabaseClient.ts` `makeListingUrgent`, `src/api/queries.ts` `useMakeListingUrgent`, `MottatteTilbudScreen.tsx`
+138. Mottatte: the old «Alle / Nye / Besvart» filter and «Rediger oppdraget» in the menu · Not on the board, left out; the oppdrag is edited from its own page («Se oppdraget») · `MottatteTilbudScreen.tsx`, LEFT_OUT row
+139. Which tilbud gets «Anbefalt» · With two or more open tilbud: the best score of 0.5 × rating + 0.3 × lowest price + 0.2 × earliest time; never on a single tilbud · `MottatteTilbudScreen.tsx`
+140. «Spør flere naboer» in «Få flere tilbud» · Opens the helper list for the oppdrag's category (`/oppdrag-liste?type=tilbud&category=…`); «Del oppdraget» uses the normal share · `MottatteTilbudScreen.tsx`
+141. Back from Mottatte tilbud with no history · Mine oppføringer (`/mine`) (change log line 224) · `MottatteTilbudScreen.tsx`
+142. Tilbud: what Godta shows after accepting · The success state inside the same sheet (drawn check, «Se avtalen»); the old full-screen overlay is gone · `TilbudSheets.tsx` `GodtaSheet`
+143. Tilbud: «Avslå» reasons · One optional reason (chips), sent with the decline; the «Angre» timer is kept · `TilbudSheets.tsx` `AvslaSheet`, `TilbudDetaljScreen.tsx`
+144. Tilbud opened by the person who sent it · Kept (not on the board): the same page with «Trekk tilbudet» / «Endre» in the bar; back goes to «Tilbud du har sendt» · `TilbudDetaljScreen.tsx`
+145. Sammenlign: the sort sheet and «Flere detaljer» (svartid, bor i) · Left out; columns are sorted by price (cheapest first) and the «Lavest / Tidligst / Best» marks show the winners · `SammenlignTilbudScreen.tsx`, LEFT_OUT row
+146. Sammenlign with fewer than two open tilbud, or the oppdrag already taken · Empty state with «Til tilbudene» · `SammenlignTilbudScreen.tsx`
+147. Avtale: the cards kept from before 2027 (Bekreft at du kommer, Hjelperen kom ikke, rescue, «Etter jobben», Før og etter, «Be om igjen») · Kept under the designed blocks so no flow is lost · `AvtaleSammendragScreen.tsx`
+148. Avtale: «Avlys avtalen» reason · Required, as in the design («Velg en grunn» under the list) · `AvtaleSammendragScreen.tsx`
+149. Avtale: the safety tip has no ✕ on the board · Kept «Skjul tipset» so a person can still hide it once · `src/components/SafetyTip.tsx`
+150. Avtale: «Del trygt» · Lists the saved trusted contacts (the same list as Trygghetssenter › Trygge kontakter) + «Legg til trygg kontakt»; the tile reads «Delt» for the rest of the visit (not stored) · `src/components/avtale/AvtaleSheets.tsx` `ShareSheet`
+151. Avtale: the «Kalender» tile on a phone/browser without calendar access · Always shown; a friendly error toast explains when it can't be added · `AvtaleSammendragScreen.tsx`
+152. Avtale: the «Jobbdagen» row · A live link on the job day (and when attendance has started); before that a plain row «Åpner {ukedag} morgen – da ser du når {navn} er på vei og framme.» · `AvtaleSammendragScreen.tsx`
+153. Weather line · One line «{varsel}. Kilde: Meteorologisk institutt» (`.jd-wx`); the old advice line is gone · `src/components/WeatherNote.tsx`
+154. Jobbdag title on another day than today · «Jobbdag · søn 27. des» (the design only draws «i dag»); with no date at all «Jobbdag» · `JobbdagScreen.tsx`
+155. Jobbdag: the helper's first step · The 0074 confirmation stays: «Jobb hos {navn}» / «Bekreft at du kommer.» with «Jeg kommer», then the design's «Klar for jobben?» → «Jeg er på vei» → «Jeg er framme» (asks about sharing the place, 0078) → «Jobben er ferdig» (Fullfør, or the avtale for a fast avtale) · `JobbdagScreen.tsx`
+156. Jobbdag: when is a step «Ferdig» · When the oppdrag is COMPLETION_SENT, COMPLETED or REVIEWED; only the latest status has a time on the server, so an earlier «På vei» keeps its label without a time · `JobbdagScreen.tsx`
+157. Jobbdag: who does a task (Felles / owner / helper) and removing a task · Not on the board; moved to a long press on the task (a menu with radios and «Fjern fra lista») · `JobbdagScreen.tsx`
+158. Jobbdag: «Jeg kan ikke likevel» under the helper's button · Not on the board; the way out stays in Trygg tur («Kan du ikke komme?») and on the avtale (Avlys) · `src/components/jobbdag/TryggTurSheet.tsx`
+159. Jobbdag Verktøy: the three tabs, the progress bar, pause count and the final «Stopp» · One sheet as drawn: Arbeidstid with Start/Stopp (Stopp pauses, Start carries on), Materialer (who sorts it out on the right, the amount under the name, the payment note when there is an amount, «Legg til materialer»), the photos and «Del et bilde» (Før / Underveis / Etter) · `JobbdagScreen.tsx`
+160. Trygg tur: share with one picked contact (as drawn) or all · One picked from the saved trusted contacts (first one preselected), until one of three times; extend and «Avslutt trygg tur» while it runs; 112 always · `TryggTurSheet.tsx`
+161. Jobbdag customer quick replies «Porten er åpen / Kommer ut nå / Ingen hast» and helper «Kommer 10 min senere / Er her nå / Jeg tar med strøsand» · Used as drawn; «Jeg tar med strøsand» only on a snømåking job · `src/i18n/nbXAvtale.ts`
+
+## Group G8 (Etter jobben: Bekreft jobben, Vurdering, Uteblitt, Mine avtaler, Avtalt sum, Året ditt)
+
+162. Where the typed «Avtalt sum» is stored · In its own private table (one row per person and avtale, only the owner can read it), not on `completion_confirmations`; «Avtalt sum i år» uses it and falls back to the agreed price · `supabase/migrations/0155_agreed_sum_entries.sql`, `src/api/supabaseClient.ts` `confirmCompletion`
+163. What the sum field starts with · The saved sum, else the agreed price in whole kroner; only whole kroner (1–6 digits) are accepted, else «Skriv hele kroner, for eksempel 600.» · `src/screens/CompletionScreen.tsx`
+164. «… er lagret i Avtalt sum i år» on the done screen · Shown only to the helper: «Avtalt sum i år» counts jobs I did · `CompletionScreen.tsx`
+165. «Noe er ikke i orden?» · Opens «Noe gikk galt» (Uteblitt) when the oppdragsgiver may report (0074 window); otherwise the older sheet with chat + report · `CompletionScreen.tsx` `notRight`
+166. Fullføring «⋯» menu · The design's rows first, plus «Se avtalen» and «Bilder fra jobben» kept from before · `CompletionScreen.tsx`
+167. Takkekort preview signature · «Takk fra {my first name} for hjelpen»; the free-text message was dropped (LEFT_OUT) · `src/components/ThankCards.tsx`
+168. Review share card line · Generic «{first} hjalp meg i dag · {title}» / «Jeg hjalp {first} i dag · {title}» with the stars; never the comment · `src/screens/ReviewScreen.tsx`
+169. Review photos · At most 2 (two tiles fit the drawn row) · `ReviewScreen.tsx`, `src/components/PhotoTiles.tsx`
+170. «Ferdig» after a review · Hjem (`/`, `/ung` for youth) · `ReviewScreen.tsx`
+171. Uteblitt step 3 sub-line «før det teller på hans pålitelighet» · Without «hans» (we don't know the gender): «Før det teller på påliteligheten» · `src/i18n/nbXEtter.ts`
+172. «Avlyste selv» weight · Half, like «Kom for sent» and like an automatic helper cancellation within 24 h · migration 0156
+173. «Oppdraget vises øverst resten av dagen» on «Avtalen er avlyst» · Passed from the form as `?haste=1` (the report itself doesn't store it) · `app/uteblitt/[id].tsx`
+174. «Se andre tilbud» · Opens Mottatte tilbud for that oppdrag; on a «Tilbyr hjelp» post (nothing to reopen) «Se oppdraget» instead · `UteblittScreen.tsx` `OwnerDone`
+175. Mine avtaler pills · ≤ 1 day: «I dag»/«I morgen» (lime); helper said «Jeg kommer»: «Bekreftet» (green); else «Venter på {first}» (oppdragsgiver) / «Venter på deg» (helper) (warn); no date: «Avtal tid i chatten» (sand). Fullført: «Fullført» (sand, «· n ★» in the line when I rated), «Gi vurdering» (lime → /vurder), «Avlyst» (sand) · `src/screens/MineAvtalerScreen.tsx`
+176. Pågår · Today's jobs are the ink live card → Jobbdag (line from helperStatus: på vei / framme / kommer kl.); earlier days that still need «Bekreft» are rows → /fullfor · `MineAvtalerScreen.tsx`
+177. «Synkroniser automatisk» · A real switch kept on the phone (`useLocalSet`); while on, new dated avtaler are added when Mine avtaler opens. «Legg til alle» adds all dated upcoming ones again. On web both say the calendar is only in the app · `MineAvtalerScreen.tsx`
+178. Empty states on Mine avtaler and Avtalt sum · Kept «Finn en småjobb»; «Avtalt sum i år» / «Året ditt» rows kept under Fullført · `MineAvtalerScreen.tsx`, `AgreedSumScreen.tsx`
+179. Avtalt sum year chips · This year and last year; the job lines under a person come from the server (0155 `items`), else matched on the name from my avtaler · `AgreedSumScreen.tsx`
+180. Back targets with no history · Bekreft jobben → Jobbdag; Vurdering → Bekreft jobben; Uteblitt → Avtale; Mine avtaler, Avtalt sum, Året ditt → Meg · the screens' `onBack`
+181. Året ditt pages · A page with nothing to say (no top category, no takkekort) is skipped; the top-category page shows «{n} av jobbene var {kategori}» when 0155 gives the count, else the category as the big word. Pages turn every 5 s (`motion.durations.recapSlide`) · `src/screens/YearRecapScreen.tsx`
+182. Bottom tab bar on Mine avtaler / Avtalt sum (drawn on the boards) · Not shown: stack pages from Meg, same as G3 · LEFT_OUT row
+
+## Group G9 (Meldinger og chat: Chat, MinNabo, Arrangementchat)
+
+183. Mic tap · The board shows a toast «Hold inne for å ta opp»; the app keeps its working tap-to-record bar (cancel / send), since a hold gesture would replace a feature that works · `src/components/chat/ChatTop.tsx` `Composer`
+184. Reactions in the message sheet · The same five as Oppslagstavla (not the board's four), so a reaction given in the sheet matches the chips under the bubble and tapping a bubble still opens the quick reaction bar · `src/components/chat/MessageExtras.tsx` `MessageActionsSheet`
+185. Payment note on the tilbud card · Added under the card (short form) although the board has none: product rule 4 (near every price/offer) beats 1:1. The accept sheet's checkbox says the same in its own words · `src/components/chat/ChatOffer.tsx`
+186. «Se tilbud» in the oppdrag strip · Scrolls to the tilbud in the thread (the board opens TilbudDetaljer); «Avtale» opens the avtale as drawn · `src/screens/ChatScreen.tsx` ContextCard `onAction`
+187. «Foreslå tid» message · Still sent as «📅 Tidsforslag: …» so it renders as the time card with «Passer» / «Foreslå annen» (the board sends plain «Foreslår: X. Passer det?»). The four chips are computed from today; «I kveld kl. 18» is dropped after 17:00; a fifth chip «Eller velg selv» opens the old day + time picker · `src/components/chat/ChatSheets.tsx` `TimeSheet`, `timeSuggestions`
+188. Header line when the other person is not active · The board only shows «Aktiv nå»/«skriver …». When neither applies we show «★ 4,7 · 9 vurderinger · 12 jobber» from `useProfile` (change log: chat headers read the same record as Profil) · `ChatTop.tsx` `ChatTopBar`, `nb.xChat.chat.facts`
+189. Face + name in the header · Open the profile (board `href Ny-Profil`); before they opened the ⋯ menu · `ChatTopBar`
+190. Blocking · After «Blokker» the chat calls `onBack` (back to Meldinger, as drawn); unblocking from the bar or ⋯ asks with G6's «Oppheve blokkeringen?» copy · `ChatScreen.tsx`
+191. Decline · Confirm sheet «Avslå tilbudet?» (board) replaces the old 5 s undo toast · `ChatScreen.tsx` `confirmDecline`
+192. Extras kept (search, Bilder og filer, Sjekkliste, Oversett alltid, Demp varsler, kamera, video, PDF, beskjær, gjør uskarpt, send senere, del sted, mine hurtigsvar, forslag, pin) · After the board's rows/tiles, in the same style · `ChatSheets.tsx`, `ChatTop.tsx`
+193. Notes that used to sit in the header (away, youth, «Føles samtalen trygg?», «Spør igjen», shared addresses) · Moved to the top of the thread under the safety line, so the header is the board's bar + strip; the pinned message stays as a bar under the strip · `ChatScreen.tsx`
+194. «Lagre som hurtigsvar» · Moved from a chip under the typed text into the message sheet (board); hurtigsvar chips hide while typing (board `showQr: !txt`) · `MessageExtras.tsx`, `ChatTop.tsx`
+195. Camera button inside the empty field · Removed (not on the board); «Kamera» is a tile in «Legg til» · `ChatTop.tsx`
+196. MinNabo «Demp nyheter og tips» · Saved as `minnaboNews: false` in the notification prefs, and the server skips the varsel for NEWS/POLL broadcasts (migration 0160); account messages always arrive · `src/screens/MinNaboScreen.tsx`, `supabase/migrations/0160_minnabo_news_mute.sql`
+197. MinNabo poll footer before voting · Not shown: the thread RPC has no closing date and the total is only known after voting; after voting «Du svarte · n svar», closed «Avsluttet · n svar» · `MinNaboScreen.tsx`
+198. MinNabo safety tip · Hidden per phone with `useLocalSet` («Skjul») · `MinNaboScreen.tsx`
+199. Event chat mute · Still per phone (`useLocalSet`): group chats have no server row to hold it · `src/screens/EventChatScreen.tsx`
+200. Event chat «Om gruppen» answer buttons · Shown to guests in the chat; the host sees counts and members only. «Kan ikke» is sent as NOT_GOING (0135) and takes the person out of the chat · `EventChatScreen.tsx` `GroupSheet`
+201. Event chat names line · Host first, then the first two who answered, «og N til» from the counts · `EventChatScreen.tsx`
+202. Pre-existing: `tests/screens/chat.test.tsx` leaves an open handle so Jest does not exit by itself (also on the code before G9); run with `--forceExit`. Not fixed here.
+
+## Group G10 (Legg ut)
+
+203. «Hva vil du legge ut?» is drawn as a full page (Ny-LeggUtValg), the old one was a sheet · Built as its own route `/legg-ut/velg`; the raised «+» opens it, and the picked wizard replaces it so «Tilbake» goes to where «+» was tapped. The old sheet (`LeggUtChooser`) stays for Mine oppføringer and the seasonal row, which belong to other groups · `app/legg-ut/velg.tsx`, `src/screens/LeggUt/LeggUtValgScreen.tsx`, `src/components/BottomNav.tsx`, `HomeTabBar.tsx`, `TabBar.tsx`
+204. The quick chips inside the two big cards («Måke snø», «Snømåking» …) · Decorative only: the whole card is one button, so a chip can't be a button inside it · `LeggUtValgScreen.tsx` `BigCard`
+205. «Til Fellesskap» tiles · Open Fellesskap with `?skriv=post|ev|lend|velg` and the composer straight on that type; «Gi bort» opens the type picker, as the composer has no gift type of its own · `LeggUtValgScreen.tsx`, `src/screens/FellesskapScreen.tsx`, `src/components/community/FeedComposer.tsx`
+206. Draft card on «Hva vil du legge ut?» · Shows the newest unfinished oppdrag or «Tilbyr hjelp»; a youth only sees an offer draft (they can't finish an oppdrag). ✕ deletes it with an «Angre» toast · `LeggUtValgScreen.tsx`
+207. «Tilbyr hjelp» drafts didn't exist · One offer draft kept on the phone (AsyncStorage), saved by «Lagre» / «Lagre utkast», reopened with `?utkast=1` · `src/screens/LeggUt/offerModel.ts` `offerDraft`, `OfferWizard.tsx`
+208. The old wizard's live mini preview and auto-advance after picking a category · Removed: the final design has neither (the card shows on Se over, and «Neste» moves on) · `LeggUtWizard.tsx`
+209. The category questions (FORMS: floors, lift, helpers …) have no place in the final design · Kept behind a «Flere detaljer» row on «Beskriv» (a sheet with the same fields and the helper count), so no oppdrag data is lost; the one detail question per category is the chip row on «Beskriv». Answers start empty so nothing the nabo never saw («2 etg.») ends up on the oppdrag; the usual helper count per category (moving: 2) is kept · `NeedSteps.tsx` `MoreDetailsSheet`, `wizardModel.ts` `applyCategory`
+210. «Etter hvert snøfall» in «Gjentakende» · Left out: the backend has no such frequency (weekly / every other week / monthly only) · `NeedSteps.tsx` `StepWhen`, LEFT_OUT row
+211. «Haster» · Stored as the existing urgent deadline «tomorrow» (0071), shown «Haster · innen 24 t» · `LeggUtWizard.tsx` `pickWhen`
+212. The old km slider and private estimate for «Ønsker tilbud» · Not on the final board; the km comes from the profile default, the private estimate is no longer asked (older oppdrag keep theirs) · `LeggUtWizard.tsx`, LEFT_OUT row
+213. «Legg til» photo on a phone · Opens a small menu (Ta bilde / Velg bilder); on the web it opens the file picker directly · `LeggUtWizard.tsx`, `OfferWizard.tsx`
+214. Offer areas: the design picks several areas · Stored as one comma-separated `place` («Nordre Ål, Søre Ål»), approximate only; «Hele <kommune>» is stored as the kommune · `offerModel.ts` `offerListing` / `offerFromListing`
+215. Offer chips «Erfaring og utstyr», «Tidspunkt», «Kort varsel» · Stored in the existing `equipment_text` / `availability_text` (no migration); older free text is kept after them · `offerModel.ts`
+216. How many naboer hear about a post (Se over, Publisert) · New RPC `post_reach` (migration 0165) with the 0110 kommune rule; up to three faces for adults only, a youth sees just the number · `supabase/migrations/0165_post_reach.sql`, `src/api/queries.ts` `usePostReach`
+217. Offer description: both wizards now ask for 10 characters, but editing an offer still demanded 20 on the server · Migration 0166 lowers `update_offer` to 10 · `supabase/migrations/0166_offer_about_min_10.sql`, `tests/mocks/mockClient.ts`
+218. Publisert: confetti and the ✕ top bar of the old screen · Not on the board, removed; «Se alle under Mine oppføringer» and «Spør naboene i gata» (snømåking, hage) are kept from before · `PublishedScreen.tsx`
+219. Share sheet on Publisert · Copy / Melding / E-post / Mer as drawn; the website has no page per post yet, so the link is the front page · `PublishedScreen.tsx`
+220. Category tiles order and names · «Mest etterspurt i dag» follows the app's seasonal list and the catalogue names («Flytting/bæring»), not the design's sample list · `NeedSteps.tsx` `StepCat`, `LeggUtWizard.tsx`, `OfferWizard.tsx`
+221. Area picker, photo sheet and share sheet · `Sheet kind="menu"` (no ✕, pick or tap outside); «Slik fungerer det», «Flere detaljer» and «Forhåndsvisning» are info sheets with ✕ · `AreaSheet.tsx`, `wzKit.tsx`, `PublishedScreen.tsx`
+222. Prices on the Publisert card · No-break spaces («ca. 600 kr» never splits over two lines) · `PublishedScreen.tsx` `publishedPrice`
+
+## Group G11 (Meg – undersider)
+
+223. Saved posts need a migration? · No: «Innlegg» reads `useNoticeboard()` and keeps the ids from `useSavedNoticeIds()`; no new table or RPC · `src/screens/SavedScreen.tsx`
+224. Meg «{n} aktive» vs Mine «Aktive» count · One selector for both: `activeListingCount` (Aktive tab incl. paused and ongoing, never removed) and `isNewOffer` (pending and unseen) for the new-offers pill · `src/domain/myListings.ts`, `src/screens/MegScreen.tsx`, `src/screens/MyListingsScreen.tsx`
+225. Ended rows show «fullført 2. sep» · There is no finish date in the data; the row shows the place instead · `MyListingsScreen.tsx`
+226. Keep «Legg ut igjen» / «Merk som ledig igjen» not on the board · Kept in the ⋯ sheet; delete gets an «Angre» toast · `MyListingsScreen.tsx`
+227. Greyscale photos for off rows · Opacity .55 only · `src/components/meg/MegRows.tsx`
+228. Chip height · The shared Chip size sm (32) for `.xfl` (34 on the board); kept the kit size · `MyListingsScreen.tsx`, `SavedScreen.tsx`
+229. Lagrede helper sub line · First two categories + place from the profile record (the board's sample text is not data) · `SavedScreen.tsx` FollowedRow
+230. Where a saved loan opens · `/utlan?profil=<owner>` (no loan detail page); events open `/arrangement/<id>`, other posts `/oppslagstavle?oppslag=<id>` · `SavedScreen.tsx`
+231. Saved-search alert toggle · No toast on success (the switch shows the state), error toast on failure · `SavedScreen.tsx`
+232. Rediger profil completeness · The shared six steps, so Meg and Rediger profil agree; each «+ …» chip opens/scrolls to its part · `src/screens/EditProfileScreen.tsx`
+233. Car / weekdays / availability (not on the board) · Kept behind «Bil og når du er ledig» under «Mer om deg» · `EditProfileScreen.tsx`
+234. Portfolio add · Both photos required (board); optional «Hvor» and «Fortell litt mer» kept; ✕ removes at once with «Angre» · `src/components/profile/PortfolioManager.tsx`
+235. Husstand code lifetime (board: 48 timer, backend: 7 days) · Kept the backend; the label counts hours at 48 or fewer, otherwise days · `src/screens/HouseholdScreen.tsx` `validFor`
+236. Husstand wrong code · Shown under the field in the design's words (not the server text), cleared on typing · `HouseholdScreen.tsx`
+237. Partner's oppdrag on Husstand (not on the board) · Kept as a read-only list under the avtaler · `HouseholdScreen.tsx`
+238. Sample-data rows 125–128 in the change log (Thea Lund, Sander Berg, Nora Sand, Tilhenger) · Not in the app: Lagrede reads every helper from the profile record (row 129) · `SavedScreen.tsx`
+239. Old Husstand code tiles (`CodeCells.tsx`) · Deleted: only Husstand used them and the board uses one field + read-only cells · `src/components/household/CodeCells.tsx` (removed)
+
+## Group G12 (Fellesskap – undersider: Oppslagstavla, Utlån, Søk i Fellesskap, Nabolag, Nabolaget, Lag og foreninger, Prosjekter, Ukas bilde, Naboskap, Sesongsjekk)
+
+240. Oppslagstavla in-board search field · Removed (not on Ny-Oppslagstavle); searching goes through «Søk i Fellesskap» · `src/screens/NoticeboardScreen.tsx`
+241. «Mer i nabolaget» menu on Oppslagstavla · Removed; «Vis på kart» lives in the scope sheet · `NoticeboardScreen.tsx`
+242. Reaction picker and «Del» on a post · Moved into the post's ⋯ sheet / detail, as drawn · `src/components/noticeboard/PostCard.tsx`
+243. «Hvem tar med hva» on an event card · Only shown when the event has items · `src/components/noticeboard/NoticePanels.tsx`
+244. Event replies on the board card · «Kommer» / «Kanskje» / «Detaljer» on the card; «Kan ikke» is on the event page (three buttons do not fit a 360 pt card) · `PostCard.tsx`
+245. Utlån search field · Removed (not on Ny-Utlan) · `src/screens/LendScreen.tsx`
+246. Utlån chat · No chat thread for a loan; the note copy points to «i svaret på forespørselen» · `src/i18n/nb.ts` lend
+247. Utlån item name minimum · 2 letters («Ved» must be possible) · `src/components/lend/LendItemForm.tsx`
+248. Søk i Fellesskap popular words and «Vis alle» · Removed (not on Ny-FellesskapSok) · `src/screens/felles/FellesSearchScreen.tsx`
+249. Nabolag hero photo · Flat ink hero: there is no nabolag photo in the data, and no gradients · `src/screens/NeighbourhoodScreen.tsx`
+250. Nabolag member rows «Ble med i {år}» · Not shown (join year not available); only «Vert» is shown · `NeighbourhoodScreen.tsx`
+251. «Nabolaget i tall» highlights · Kept under the Medlemmer tab · `NeighbourhoodScreen.tsx`
+252. Nabolag Om tab · Keeps «Rapporter innhold» under the info link · `NeighbourhoodScreen.tsx`
+253. Medlemskap → «Varsel om nye oppslag» · Uses the existing push setting «Oppslag i nabolaget» (one switch for all nabolag; there is no per-nabolag setting) · `NeighbourhoodScreen.tsx`
+254. «Skriv oppslag» / «Medlem» at 360 pt · Below 380 pt «Skriv oppslag» takes the wider part of the row so it is never cut; equal halves at 390 pt as drawn · `NeighbourhoodScreen.tsx`
+255. Nabolaget «Presenter deg» length · Max 140 (the database limit), min 10; the design says 160 · `src/screens/felles/NabolagInfoScreen.tsx`
+256. Nabolaget «Vert siden {år}» · Not shown (no data) · `NabolagInfoScreen.tsx`
+257. «Følg» a lag · Now stored on the server: migration 0175 (`organisation_followers`, `follow_organisation`) · `src/screens/felles/OrganisationsScreen.tsx`
+258. Lag rows «{n} medlemmer» and «Neste utbetaling · {dato}» · Not shown (no member counts or payout date in the data) · `OrganisationsScreen.tsx`
+259. «Slik fordeles pengene» text · Says «Hvert kvartal» instead of «Hver måned»: the payout rounds are quarterly · `src/i18n/nbXFelles2.ts` orgs.payBody
+260. «Tips oss» about a missing lag · Stored as a business tip marked «Lag eller forening · {kontakt}» (no separate table) · `OrganisationsScreen.tsx`
+261. Prosjekter supporter avatars · Not shown (supporter list is private) · `src/screens/felles/ProjectsScreen.tsx`
+262. Prosjekter steps in «Start et prosjekt» · The design's default steps per type instead of typed steps; title minimum 5, description 10 · `ProjectsScreen.tsx`
+263. Ukas bilde «ett bilde i uka» · Enforced on the server by migration 0176 (rolling 7 days); the button then says «Du har sendt inn denne uka» and a toast names the weekday the next one can be sent · `src/screens/felles/AreaPhotosScreen.tsx`
+264. Ukas bilde photographer place · The photographer's place isn't public data; the lead photo shows the kommune · `AreaPhotosScreen.tsx`
+265. Ukas bilde photo shade · Flat navy shade instead of a gradient (rule 7) · `AreaPhotosScreen.tsx`
+266. Naboskap free-text note · Not on Ny-Naboskap, so removed from the page; sign-ups send an empty note (the column stays for MinNabo) · `src/screens/felles/BuddiesScreen.tsx`
+267. Naboskap for a youth account · Only Språkvenn plus «Vennetjenesten er for voksne.» (unchanged rule) · `BuddiesScreen.tsx`
+268. Sesongsjekk task copy · Follows the design exactly (Vår has four tasks now); ids kept so earlier ticks stay · `src/content/seasonChecklist.ts`
+269. Trailer owner «Arne Bakken, Nordre Ål» · The owner shown is the real owner of the lend item; only demo data uses a name, so the title «Tilhenger 750 kg» is the one shared fact · `dev/test-login/client.ts`
+
+## Group G13 (Trygghet + Innstillinger og hjelp)
+
+270. Tab bar on the sub-screens (the boards draw one) · Left out: these are stack screens opened from Meg/Innstillinger, like every other stack screen in the app · `app/_layout.tsx` (unchanged)
+271. Sikkerhet «Lås appen» tile when the phone has no Face ID / fingerprint · The tile always shows; the switch explains it when the phone can't · `src/screens/SikkerhetScreen.tsx`
+272. Rapporter: the report stages · Shown as pills from the real report status (Mottatt / Under behandling / Avsluttet) · `src/screens/RapporterScreen.tsx`
+273. Rapporter: a general report (not about a person) · Its own reason list, and the description needs at least 10 characters before «Send» works · `RapporterScreen.tsx`
+274. Rapporter: case number, timeline and «Blokker også» from the board · Left out – the backend has no case number or event timeline; blocking stays on the profile/chat (LEFT_OUT) · `RapporterScreen.tsx`
+275. Rapporter: screenshots · One screenshot per report (the backend stores one image) · `RapporterScreen.tsx`
+276. Trygge kontakter: SMS after adding · The SMS app opens with the ready-made invite after the contact is saved, not before · `src/screens/TrustedContactsScreen.tsx`
+277. Blokkerte: confirm button colour for «Opphev blokkering» · Ink (it is not destructive) · `src/screens/BlockedListScreen.tsx`
+278. Blokkerte: «blokkert siden …» · Read from the block row's date (new `listBlockedSince`) · `src/api/supabaseClient.ts`, `tests/mocks/mockClient.ts`
+279. Personvern: retention periods in the «Hvor lenge lagres data?» sheet · The real periods from the terms (not the board's sample) · `src/i18n/nbXTrygg.ts` `pv`, `PersonvernScreen.tsx`
+280. Personvern: the «Vis meg på Nabolag» switch had no backend · New column `profiles.show_on_nabolag` (migration 0180), saved with a «Lagret» toast like the other switches · `supabase/migrations/0180_show_on_nabolag.sql`
+281. Verifisering «Profilen din» checklist · Vipps + the 6 profile steps Meg uses (7 items, the board shows 6) so the numbers agree everywhere; undone = empty circle and a «Legg inn …» link · `src/screens/VerifiseringssenterScreen.tsx`
+282. Verifisering for youth · Same screen; the age row says «Ungdomskonto» · `VerifiseringssenterScreen.tsx`
+283. Innstillinger «Feriemodus» · Kept as the in-place switch (the board's chevron leads to Meg-Ferie, which is the same switch) · `src/screens/SettingsScreen.tsx`
+284. Innstillinger «Område» · Opens the shared LocationSheet (same as Rediger profil), not a separate area sheet · `SettingsScreen.tsx`
+285. Innstillinger «Tekststørrelse» · The app follows the phone's text size; the slider previews sizes, and «Åpne innstillinger på telefonen» changes it for real · `SettingsScreen.tsx`
+286. Innstillinger «Rist for å rapportere» · Only on phones (no shake on web) · `SettingsScreen.tsx`
+287. Innstillinger «For bedrifter» · Only for adults while `businessRegistration` is on · `SettingsScreen.tsx`, `app/bedrift.tsx`
+288. Varslinger: the Begge/Push/E-post control · Built as the board's `.vs-ch` radio group in the screen (white chip on line2), not the shared ink Segmented · `src/screens/NotificationPrefsScreen.tsx` `ChannelPicker`
+289. Varslinger: per-type channels · Mapped onto the existing push/e-mail matrix (Begge = both on) so the backend is unchanged · `NotificationPrefsScreen.tsx`
+290. Vilkår: «Til toppen» button · Dropped (the TOC sheet does the same); «Del» uses the phone's share sheet · `src/screens/VilkarScreen.tsx`
+291. Vilkår / terms text «Meny → Innstillinger → Slett konto» · Changed to «Meg → …» in the app; the website's copy lives outside this repo and needs the same change · `src/content/terms.ts`
+292. Slett konto: «Annet» reason · Kept, with a text field · `src/screens/DeleteAccountScreen.tsx`
+293. Slett konto: step 2 (active avtaler) with none · Skipped, so the wizard is 2 steps then · `DeleteAccountScreen.tsx`
+294. Slett konto: «Skriv til {fornavn}» · Opens the avtale (where the chat is) · `DeleteAccountScreen.tsx`
+295. Hjelp: the answers · The board's questions with real answers from the app's rules; youth accounts don't see the oppdrag topic · `src/i18n/nbXTrygg.ts` `hp`, `src/screens/HelpScreen.tsx`
+296. For bedrifter: the board's form is only the org.nr · Kept 1:1. The old form's phone, categories and «Jeg bekrefter …» checkbox are gone; the registration sends the account's name and e-mail as contact, and the org.nr is still checked against the checksum and Enhetsregisteret before sending · `src/screens/BedriftRegistreringScreen.tsx`
+297. For bedrifter: rejected – new form empty or prefilled · Empty, as on the Avvist board; the status card shows the date and the admin's reason («Grunn: …») · `BedriftRegistreringScreen.tsx`
+298. For bedrifter: «Les om partnerpakker» · Opens minnaboapp.no/for-bedrifter/ in the browser · `BedriftRegistreringScreen.tsx`, `src/config/links.ts`
+299. For bedrifter: with `businessForm` off · Hero, status and «Dette får du» only (no dead «Registrer» button any more) · `BedriftRegistreringScreen.tsx`
+300. Migration 0180 and group G12 · 0180 redefines `neighbourhood_info` / `nabolag_details` to respect the new column; if G12 changed those functions too, the orchestrator must merge them by hand before running `scripts/test-migrations.sh` · `supabase/migrations/0180_show_on_nabolag.sql`
+
+## Group G14 (Ungdom + Foresatt)
+
+301. One youth route or separate routes for Hjem / Mine tilbud / Meg · One `/ung` shell with views, like before; Mine tilbud is a view inside Meg (‹ goes back to where it was opened) so the youth tab bar stays · `src/screens/youth/YouthAppScreen.tsx`
+302. Youth tab bar · `NavFrame notch={false}`: Oppdrag (search icon), Fellesskap (→ /fellesskap-ung), Meldinger (unread count), Meg (avatar). No raised «+» (board); «Tilby hjelp» is in «Ditt» on Hjem · `YouthAppScreen.tsx`
+303. Youth Meldinger links to the adult Ny-Meldinger board · Kept a youth-only inbox inside /ung (header «Meldinger»): the adult inbox offers actions a youth may not take (start chats, Fra MinNabo pins, helper lists) · `src/screens/youth/YouthInbox.tsx`
+304. Area sheet: the board has three reach options only · Kept the three radio rows from the board (own kommune / neighbour list from `expandKommuner` / «Alle kommuner i fylket») and added a fourth row «Bytt kommune» that opens the existing kommune picker, since a youth skips Oppsett and must be able to move · `YouthAppScreen.tsx`
+305. Area label · Bare name («Lillehammer», or the town), «Nabokommuner», «Hele Innlandet» as on the board · `YouthAppScreen.tsx`
+306. Reviews about a youth that wait for a moderator (board shows «Til kontroll» rows with the text) · Shown as «Til kontroll» with who, which job and when, but **without words or stars** («Vises når MinNabo har sjekket den.»); rule 5 says youth reviews wait for moderation, and the words stay hidden until approved. New RPC `my_pending_reviews` (0185) · `src/screens/youth/YouthMeg.tsx`, `supabase/migrations/0185_youth_guardian_final.sql`
+307. «Fjern koblingen» body says «Hun/han får vite …» · Gender is not stored; uses «Hen får vite at koblingen er fjernet.» · `src/i18n/nbXUng.ts` `meg.rmBody`
+308. Both confirm sheets promise the other person «får beskjed» · Backend did not notify; 0185 `guardian_unlink` now sends the other side a message (youth → foresatt route /foresatt, foresatt → youth route /ung) · `0185_youth_guardian_final.sql`
+309. Parent code lifetime (board: 24 timer, backend: 7 days) · Changed the backend to 24 hours to match the copy · `0185_youth_guardian_final.sql`, `tests/mocks/mockClient.ts`
+310. «Sjekket inn kl. {tid}» on the Trygg tur box · Read as the time the trip started (`started_at`); `checked_in_at` means the trip is finished in our data, which shows «Kom trygt fram» / «Ferdig kl. …». A late trip shows «Har ikke sjekket ut» / «Skulle vært ferdig kl. …» in red tone · `src/screens/GuardianScreen.tsx` `tripLines`
+311. Foresatt screen shows the adult tab bar on the board · Not drawn: it is a pushed sub-screen like the other Meg sub-pages, which have no tab bar in the app · `GuardianScreen.tsx`
+312. «Slutte å følge» when the backend gives no link id (before 0185) · The ⋯ button is hidden instead of failing · `GuardianScreen.tsx`
+313. Youth Meg drops Søk, Oppslagstavle, Nabolag, «Det jeg tilbyr → /mine» rows of the old screen · Board rows only. Oppslagstavle is reached through Fellesskap; Nabolag is locked for youth; «Det jeg tilbyr» opens the offers tab in Mine tilbud (edit/delete still via the offer page, /mine still exists) · `YouthMeg.tsx`, `docs/LEFT_OUT.md`
+314. Attest with 0 completed jobs · Tapping shows an info toast «Fullfør en jobb først, så kan du lage en attest.» instead of an empty PDF · `YouthMeg.tsx`
+315. Logg ut (change log: confirm) · ConfirmSheet «Logge ut?» before signing out · `YouthMeg.tsx`
+316. Ungdomskonto step 3 · Added two small links «Les vilkårene» / «Les om personvern» under the boxes (the boxes say «godtar vilkårene» and «har lest om personvern», so the text must be reachable). The account is created by writing the three consent rows (terms, privacy, age) · `src/screens/Onboarding/YouthAccountScreen.tsx`
+317. Chip height · Kit Chip size sm (32) on Hjem filters and Mine tilbud filters (34 on the board) · `YouthHome.tsx`, `YouthOffers.tsx`
+318. Foresatt ⋯ sheet title is 18 px on the board · Kit menu sheet title size kept · `GuardianScreen.tsx`
+319. Photo sheet · «Ta bilde», «Velg fra bilder» (change log) plus a red «Fjern bildet» when a photo is set, so a photo can be removed · `src/screens/youth/YouthPhoto.tsx`
+320. Mine tilbud «Tilbud sendt» lists only tilbud on oppdrag · On the youth's own «Tilbyr hjelp» the tilbud is given from the chat (rule 1), so those are not counted · `src/screens/youth/YouthOffers.tsx`
