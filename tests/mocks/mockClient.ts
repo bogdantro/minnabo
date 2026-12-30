@@ -665,6 +665,15 @@ export class MockApiClient extends MockOppdrag implements ApiClient {
     return { urgent, others: this.askOthers(proposalId, p.listingId), reportId: id };
   }
 
+  async makeListingUrgent(listingId: string): Promise<void> {
+    await delay(100);
+    const l = repositories.listings.get(listingId);
+    if (!l || l.owner.id !== profileRepository.currentUserId) throw new UserError('Fant ikke oppdraget.');
+    if (l.type !== 'TASK_REQUEST') throw new UserError('Bare oppdrag kan merkes «Det haster».');
+    if (!isOpenListing(l.status)) throw new UserError('Oppdraget har allerede fått hjelp.');
+    if (!this.makeUrgentToday(listingId)) throw new UserError('Du har allerede et hasteoppdrag ute. Du kan ha ett om gangen.');
+  }
+
   async makeRescueUrgent(proposalId: string): Promise<void> {
     await delay(100);
     const p = chatRepository.getProposal(proposalId);

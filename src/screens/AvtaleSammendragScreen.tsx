@@ -2,10 +2,11 @@ import { categoryArtId } from '@/domain/categories';
 import { WeatherNote } from '@/components/WeatherNote';
 import { useEffect, useRef, useState } from 'react';
 import { serverMessage } from '@/lib/errors';
-import { Linking, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Linking, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import nb from '@/i18n/nb';
-import { formatPrice } from '@/domain/price';
+import { formatPrice, formatProposalPrice } from '@/domain/price';
 import {
   useAgreementByProposal,
   useAgreementTimeProposal,
@@ -14,7 +15,6 @@ import {
   useConfirmAttendance,
   useEndAgreementRepeat,
   useMarkAgreementVisit,
-  useProposalsForListing,
   useConversation,
   useListing,
   useProfile,
@@ -23,22 +23,14 @@ import {
   useRequestHelpAgain,
   useRespondAgreementTime,
 } from '@/api/queries';
-import { TimeSheet } from '@/components/chat/ChatSheets';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { dayMonth, dayMonthYear, formatTime, longDate, monthYear, weekdayLong } from '@/lib/datetime';
-import {
-  addAgreementToCalendar,
-  daysUntil,
-  deviceCalendarSupported,
-  agreedDate,
-  parseDurationHours,
-  removeCalendarEvent,
-} from '@/lib/deviceCalendar';
+import { addAgreementToCalendar, daysUntil, agreedDate, parseDurationHours, removeCalendarEvent } from '@/lib/deviceCalendar';
 import { haptics } from '@/lib/haptics';
 import { safePush } from '@/lib/nav';
-import { toast } from '@/lib/toast';
+import { toast, useToastOffset } from '@/lib/toast';
 import { useTrustedContacts } from '@/lib/trustedContacts';
-import { colors, fonts, screenPadding, shadow, sizes, text } from '@/theme/theme';
+import { colors, radius, text } from '@/theme/theme';
 import { FallbackScreen } from '@/components/FallbackScreen';
 import { AttendanceCard, showAttendance } from '@/components/rescue/AttendanceCard';
 import { NoShowEntryCard } from '@/components/rescue/NoShowEntryCard';
@@ -47,50 +39,49 @@ import { RescuePanel } from '@/components/rescue/RescuePanel';
 import { attendanceOf, canReportNoShow } from '@/domain/noShow';
 import { currentVisit, isRepeating, nextVisit } from '@/domain/repeat';
 import { RepeatSheet } from '@/components/avtale/RepeatCard';
+import { MoveSheet, ShareSheet } from '@/components/avtale/AvtaleSheets';
 import { BeforeAfterCard } from '@/components/avtale/BeforeAfterCard';
+import { BAR_SPACE, BottomBar, Facts, Row, dayAt, firstName, ratingText, type Fact } from '@/components/avtale/Xa';
 import { agreementPdfHtml } from '@/lib/agreementPdf';
 import { sharePdf } from '@/lib/pdf';
 import { isOpenListing } from '@/domain/editing';
 import {
-  ActionBar,
   Avatar,
   Button,
-  Checkbox,
-  Chip,
   Dialog,
+  ErrorText,
   Field,
   Icon,
   IconButton,
   Input,
-  ListGroup,
-  ListRow,
-  OptionCard,
+  OptionRow,
   PaymentNote,
-  Screen,
+  PhotoSlot,
   Sheet,
   Skeleton,
-  StatusTag,
   SubHeader,
   TextLink,
-  Tile,
   type IconName,
   pullRefreshControl,
   usePullRefresh,
 } from '@/components/ui';
 
-type SheetKind = 'more' | 'safe' | 'time' | 'repeat' | 'again' | null;
+type SheetKind = 'more' | 'share' | 'move' | 'repeat' | 'again' | 'cancel' | null;
 
 /**
- * Avtale (design/2027/screens/Avtale.dc.html): a calm confirmation, one summary card,
- * three quick actions and «Åpne chat». Everything else sits in the «Mer» sheet.
+ * Avtale (design/final-2027/source/Ny-Avtale.html): an ink hero («Jonas hjelper deg søndag kl. 09:00»), four tiles
+ * (Kalender, Del trygt, Ny tid, Gjør fast), the Jobbdagen row, the job, the facts, the other person with «Chat»
+ * and «Første gang med …?». PDF, the tilbud and «Avlys avtalen» sit in «…».
  *
  * `answerYes`: «Jeg kommer» tapped on the push (PushBridge) – confirm straight away.
  * `afterJob`: opened from «Alt i orden etter jobben?» (0087).
  */
 export function AvtaleSammendragScreen({ proposalId, answerYes, afterJob }: { proposalId: string; answerYes?: boolean; afterJob?: boolean }) {
-  const t = nb.tb27.ag;
+  const t = nb.xa.ag;
+  const old = nb.tb27.ag;
   const pull = usePullRefresh();
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const me = useCurrentUser();
   const { data: proposal, isLoading, isError, refetch } = useProposal(proposalId);
   const { data: agreement } = useAgreementByProposal(proposalId);
@@ -104,7 +95,6 @@ export function AvtaleSammendragScreen({ proposalId, answerYes, afterJob }: { pr
   const { data: client } = useProfile(clientId);
   const cancel = useCancelAgreement(proposalId, proposal?.conversationId ?? '');
   const confirmAttendance = useConfirmAttendance(proposalId);
-  const offers = useProposalsForListing(proposal?.listingId ?? '');
   const visits = useAgreementVisits(proposalId, !!agreement?.repeatEveryDays);
   const markVisit = useMarkAgreementVisit(proposalId);
   const endRepeat = useEndAgreementRepeat(proposalId);
@@ -118,8 +108,8 @@ export function AvtaleSammendragScreen({ proposalId, answerYes, afterJob }: { pr
     if (proposal.fromProfileId !== me.id || attendanceOf(agreement) !== 'none') return;
     answered.current = true;
     confirmAttendance.mutate(undefined, {
-      onSuccess: () => toast.success(nb.rescue.confirmed, { icon: 'check', bottom: 150 }),
-      onError: (e) => toast.error(serverMessage(e, nb.toast.genericError), { bottom: 150 }),
+      onSuccess: () => toast.success(nb.rescue.confirmed, { icon: 'check' }),
+      onError: (e) => toast.error(serverMessage(e, nb.toast.genericError)),
     });
   }, [answerYes, proposal, agreement, me.id, confirmAttendance]);
   const { data: timeProposal } = useAgreementTimeProposal(proposalId);
@@ -129,24 +119,33 @@ export function AvtaleSammendragScreen({ proposalId, answerYes, afterJob }: { pr
   const [sheet, setSheet] = useState<SheetKind>(null);
   const [againWhen, setAgainWhen] = useState('');
   const [againNote, setAgainNote] = useState('');
-  // trusted contacts picked in «Del med trygg kontakt»; null = the first one, as the design starts
-  const [picked, setPicked] = useState<string[] | null>(null);
-
-  const [dialog, setDialog] = useState<'cancel' | 'end' | null>(null);
+  // trusted contacts this avtale was shared with in this visit («Delt» on the tile)
+  const [shared, setShared] = useState<string[]>([]);
+  // the move sheet starts fresh every time it opens
+  const [moveKey, setMoveKey] = useState(0);
+  const [endOpen, setEndOpen] = useState(false);
   const [reason, setReason] = useState<string | null>(null);
+  const [reasonTried, setReasonTried] = useState(false);
   const [eventId, setEventId] = useState<string | null>(null);
   const [pdfBusy, setPdfBusy] = useState(false);
 
+  // a finished or cancelled avtale has a bar at the bottom: toasts sit above it
+  const barShown =
+    !!proposal && (proposal.status === 'CANCELLED' || !!agreement?.cancelledAt || listing?.status === 'COMPLETED' || listing?.status === 'REVIEWED');
+  useToastOffset(barShown ? BAR_SPACE : null);
+
   if (!proposal) {
     if (isLoading) return <AvtaleSkeleton />;
-    return <FallbackScreen status={isError ? 'error' : 'empty'} onRetry={() => refetch()} title={t.title} />;
+    return <FallbackScreen status={isError ? 'error' : 'empty'} onRetry={() => refetch()} title={old.title} />;
   }
 
   const cancelled = proposal.status === 'CANCELLED' || !!agreement?.cancelledAt;
   const iAmHelper = me.id === helperId;
   const other = iAmHelper ? client : helper;
-  const first = (other?.displayName ?? '').split(' ')[0];
+  const first = firstName(other?.displayName);
+  const helperFirst = firstName(helper?.displayName);
   const price = agreement?.price ?? proposal.price;
+  const priceText = formatProposalPrice({ price, priceKind: proposal.priceKind });
   const when = agreement?.scheduledText ?? proposal.scheduledText;
   const duration = agreement?.durationText ?? proposal.durationText ?? listing?.task?.durationText;
   const description = agreement?.description || listing?.task?.description || '';
@@ -155,7 +154,6 @@ export function AvtaleSammendragScreen({ proposalId, answerYes, afterJob }: { pr
   const repeating = isRepeating(agreement);
   const start = (repeating ? nextVisit(agreement, openedAt) : null) ?? agreedDate({ scheduledAt: agreement?.scheduledAt ?? proposal.scheduledAt, scheduledText: when });
   const days = start ? daysUntil(start) : null;
-  const soon = days == null || days < 0 ? null : days === 0 ? t.today : days === 1 ? t.tomorrow : t.inDays(days);
   const agreedAt = agreement?.agreedAt ?? proposal.createdAt;
 
   const ls = listing?.status;
@@ -163,12 +161,11 @@ export function AvtaleSammendragScreen({ proposalId, answerYes, afterJob }: { pr
   // the time can be moved until the job is done
   const canMoveTime = !cancelled && !finished && ls !== 'COMPLETION_SENT';
   const pendingTime = canMoveTime && timeProposal?.status === 'PENDING' ? timeProposal : null;
+  const pendingMine = !!pendingTime && pendingTime.proposedBy === me.id;
   const errorText = (e: unknown) => serverMessage(e, nb.toast.genericError);
   // the job day: owner can call in «Hjelperen kom ikke»; after a cancel the rescue panel helps on
   const canNoShow = canReportNoShow(proposal, agreement, me.id, finished || ls === 'COMPLETION_SENT');
   const offerPost = listing?.type === 'SERVICE_OFFER';
-  // on a «Tilbyr hjelp» post the other tilbud are the helper's own, to other people (0076)
-  const otherOffers = offerPost ? 0 : (offers.data ?? []).filter((p) => p.id !== proposalId && (p.status === 'SENT' || p.status === 'REVISION_PENDING')).length;
   const showRescue = cancelled && !iAmHelper && !!listing && !offerPost && isOpenListing(listing.status);
   const showDay = !cancelled && !finished && !!agreement && showAttendance(agreement);
   // the helper cancelling within 24 hours of the job counts half (0074)
@@ -177,27 +174,55 @@ export function AvtaleSammendragScreen({ proposalId, answerYes, afterJob }: { pr
   // «Fast avtale» (0101): offered, active or ended by one of them / the season
   const repeatEnded = !cancelled && !finished && !!agreement?.repeatEveryDays && !!agreement.repeatEndedAt;
   const everyShort = nb.fast.everyShort[agreement?.repeatEveryDays ?? 7];
-  const untilText = agreement?.repeatUntil ? t.until(monthYear(`${agreement.repeatUntil}T12:00:00`).split(' ')[0]) : t.noEnd;
+  const untilText = agreement?.repeatUntil ? old.until(monthYear(`${agreement.repeatUntil}T12:00:00`).split(' ')[0]) : old.noEnd;
   const canRepeat = !cancelled && !finished && ls !== 'COMPLETION_SENT' && !!agreement?.scheduledAt && !agreement.repeatEveryDays;
   const visit = repeating ? currentVisit(agreement, openedAt) : null;
   const visitDone = !!visit && (visits.data ?? []).some((v) => Math.abs(Date.parse(v) - visit.getTime()) < 60_000);
 
   const scheduledIso = agreement?.scheduledAt ?? proposal.scheduledAt;
-  const whenLong = start ? `${weekdayLong(start.toISOString())} kl. ${formatTime(start.toISOString())}` : (when ?? '');
-  const whenSoon = whenLong && soon ? t.whenSoon(whenLong, soon) : whenLong;
+  const startIso = start?.toISOString();
+  // «søndag kl. 09:00» in the hero, «Søn 27. des kl. 09:00» in the facts
+  const whenHero = startIso ? `${weekdayLong(startIso)} kl. ${formatTime(startIso)}` : (when ?? '');
+  const whenFact = startIso ? dayAt(startIso) : (when ?? '');
   const doneDate = scheduledIso ? dayMonth(scheduledIso) : dayMonth(agreedAt);
-  const subline = cancelled
-    ? t.toldFirst(first)
-    : finished
-      ? iAmHelper
-        ? t.youHelped(first, doneDate)
-        : t.helpedYou(first, doneDate)
-      : repeating
-        ? t.repeating(everyShort)
-        : iAmHelper
-          ? t.youHelp(first, whenSoon)
-          : t.helpsYou(first, whenSoon);
   const cancelledAt = agreement?.cancelledAt ?? agreedAt;
+  const upcoming = !cancelled && !finished;
+  const canReview = ls === 'COMPLETED';
+  // the Jobbdag view is live on the job day (and whenever attendance has started); before that it is only a promise
+  const jobDayLive = !start || (days != null && days <= 0) || showDay;
+
+  // ------------------------------------------------------------------
+  // hero (`.av-hero`)
+  // ------------------------------------------------------------------
+  const pill: { label: string; icon: IconName } = cancelled
+    ? { label: t.pill.off, icon: 'x' }
+    : finished
+      ? { label: t.pill.done, icon: 'check' }
+      : pendingMine
+        ? { label: t.pill.moved, icon: 'clock' }
+        : { label: t.pill.ok, icon: 'check' };
+  const heroTitle = cancelled
+    ? t.cancelledOn(dayMonth(cancelledAt))
+    : finished
+      ? (iAmHelper ? old.youHelped(first, doneDate) : old.helpedYou(first, doneDate)).replace(/\.$/, '')
+      : iAmHelper
+        ? t.youHelp(first, whenHero)
+        : t.helpsYou(first, whenHero);
+  const heroSub = cancelled
+    ? iAmHelper
+      ? t.offSubHelper(first)
+      : t.offSub(first)
+    : finished
+      ? null
+      : pendingMine && pendingTime
+        ? t.movedSub(pendingTime.scheduledText.toLowerCase(), first)
+        : repeating
+          ? old.repeating(everyShort)
+          : days === 0
+            ? t.todaySub
+            : days != null && days > 0
+              ? t.soonSub(t.inDays(days))
+              : null;
 
   const sendTime = (whenText: string, iso: string) => {
     proposeTime.mutate(
@@ -206,9 +231,9 @@ export function AvtaleSammendragScreen({ proposalId, answerYes, afterJob }: { pr
         onSuccess: () => {
           haptics.success();
           setSheet(null);
-          toast.success(t.timeSent, { icon: 'cal', bottom: 150 });
+          toast.success(t.moveToast, { icon: 'check' });
         },
-        onError: (e) => toast.error(errorText(e), { bottom: 150 }),
+        onError: (e) => toast.error(errorText(e)),
       },
     );
   };
@@ -219,10 +244,10 @@ export function AvtaleSammendragScreen({ proposalId, answerYes, afterJob }: { pr
       {
         onSuccess: (r) => {
           if (answer === 'ACCEPT') haptics.success();
-          if (answer === 'ACCEPT') toast.success(nb.avtaleSum.timeAccepted(r.scheduledText), { icon: 'cal', bottom: 150 });
-          else toast.info(answer === 'DECLINE' ? nb.avtaleSum.timeDeclined : nb.avtaleSum.timeWithdrawn, { icon: 'x', bottom: 150 });
+          if (answer === 'ACCEPT') toast.success(nb.avtaleSum.timeAccepted(r.scheduledText), { icon: 'cal' });
+          else toast.info(answer === 'DECLINE' ? nb.avtaleSum.timeDeclined : nb.avtaleSum.timeWithdrawn, { icon: 'x' });
         },
-        onError: (e) => toast.error(errorText(e), { bottom: 150 }),
+        onError: (e) => toast.error(errorText(e)),
       },
     );
   };
@@ -236,10 +261,10 @@ export function AvtaleSammendragScreen({ proposalId, answerYes, afterJob }: { pr
           setSheet(null);
           setAgainWhen('');
           setAgainNote('');
-          toast.success(t.againSent(first), { icon: 'send', bottom: 150 });
+          toast.success(old.againSent(first), { icon: 'send' });
           safePush(`/oppdrag/${newId}`);
         },
-        onError: (e) => toast.error(errorText(e), { bottom: 150 }),
+        onError: (e) => toast.error(errorText(e)),
       },
     );
   };
@@ -248,22 +273,21 @@ export function AvtaleSammendragScreen({ proposalId, answerYes, afterJob }: { pr
     if (eventId) {
       await removeCalendarEvent(eventId);
       setEventId(null);
-      toast.info(nb.avtaleSum.calRemoved, { icon: 'x', bottom: 150 });
+      toast.info(nb.avtaleSum.calRemoved, { icon: 'x' });
       return;
     }
     if (!start) return;
     const res = await addAgreementToCalendar({
-      title: jobTitle || t.title,
+      title: jobTitle || old.title,
       start,
       hours: parseDurationHours(duration),
       location: place,
-      notes: `${t.price}: ${formatPrice(price)}\n${nb.giTilbud.payNote}`,
+      notes: `${old.price}: ${formatPrice(price)}\n${nb.giTilbud.payNote}`,
     });
     if (res.ok) {
       setEventId(res.eventId);
       toast.success(nb.avtaleSum.calToast(when ?? ''), {
         icon: 'cal',
-        bottom: 150,
         action: {
           label: nb.avtaleSum.undo,
           onPress: () => {
@@ -273,16 +297,20 @@ export function AvtaleSammendragScreen({ proposalId, answerYes, afterJob }: { pr
         },
       });
     } else {
-      toast.error(res.reason === 'denied' ? nb.avtaleSum.calDenied : nb.avtaleSum.calFailed, { bottom: 150 });
+      toast.error(res.reason === 'denied' ? nb.avtaleSum.calDenied : nb.avtaleSum.calFailed);
     }
   };
 
   const confirmCancel = async () => {
+    if (!reason) {
+      setReasonTried(true);
+      return;
+    }
     try {
-      await cancel.mutateAsync(reason ?? undefined);
+      await cancel.mutateAsync(reason);
       haptics.warning();
-      setDialog(null);
-      toast.info(nb.avtaleSum.cancelledToast(first), { icon: 'ban', bottom: 150 });
+      setSheet(null);
+      toast.info(t.cancelledToast, { icon: 'check' });
     } catch {
       toast.error(nb.toast.genericError);
     }
@@ -291,10 +319,10 @@ export function AvtaleSammendragScreen({ proposalId, answerYes, afterJob }: { pr
     endRepeat.mutate(undefined, {
       onSuccess: () => {
         haptics.warning();
-        setDialog(null);
-        toast.info(nb.fast.endedToast, { icon: 'repeat', bottom: 150 });
+        setEndOpen(false);
+        toast.info(nb.fast.endedToast, { icon: 'repeat' });
       },
-      onError: (e) => toast.error(errorText(e), { bottom: 150 }),
+      onError: (e) => toast.error(errorText(e)),
     });
   };
   const doMarkVisit = () => {
@@ -302,28 +330,31 @@ export function AvtaleSammendragScreen({ proposalId, answerYes, afterJob }: { pr
     markVisit.mutate(visit.toISOString(), {
       onSuccess: () => {
         haptics.success();
-        toast.success(nb.fast.markedToast, { icon: 'check', bottom: 150 });
+        toast.success(nb.fast.markedToast, { icon: 'check' });
       },
-      onError: (e) => toast.error(errorText(e), { bottom: 150 }),
+      onError: (e) => toast.error(errorText(e)),
     });
   };
 
   const openChat = () => safePush(`/chat/${proposal.conversationId}`);
   const openCancel = () => {
-    setSheet(null);
     setReason(null);
-    setDialog('cancel');
+    setReasonTried(false);
+    setSheet('cancel');
   };
 
   const savePdf = async () => {
     if (pdfBusy) return;
     setPdfBusy(true);
     try {
-      const repeatText = agreement?.repeatEveryDays && !agreement.repeatEndedAt
-        ? [nb.fast.activeTitle(nb.fast.everyShort[agreement.repeatEveryDays]), agreement.repeatUntil ? nb.fast.until(dayMonthYear(`${agreement.repeatUntil}T12:00:00`)) : null].filter(Boolean).join(' · ')
-        : undefined;
+      const repeatText =
+        agreement?.repeatEveryDays && !agreement.repeatEndedAt
+          ? [nb.fast.activeTitle(nb.fast.everyShort[agreement.repeatEveryDays]), agreement.repeatUntil ? nb.fast.until(dayMonthYear(`${agreement.repeatUntil}T12:00:00`)) : null]
+              .filter(Boolean)
+              .join(' · ')
+          : undefined;
       const html = agreementPdfHtml({
-        title: jobTitle || t.title,
+        title: jobTitle || old.title,
         clientName: client?.displayName ?? '',
         helperName: helper?.displayName ?? '',
         price: formatPrice(price),
@@ -337,116 +368,176 @@ export function AvtaleSammendragScreen({ proposalId, answerYes, afterJob }: { pr
         madeAt: longDate(new Date().toISOString()),
         cancelled,
       });
-      await sharePdf(html, nb.avtalePdf.filename(jobTitle || t.title));
+      await sharePdf(html, nb.avtalePdf.filename(jobTitle || old.title));
       setSheet(null);
     } catch {
-      toast.error(nb.avtalePdf.failed, { bottom: 150 });
+      toast.error(nb.avtalePdf.failed);
     } finally {
       setPdfBusy(false);
     }
   };
 
-  // «Del med trygg kontakt»: who, when and the approximate area, through the phone's SMS app
-  const chosen = picked ?? contacts.slice(0, 1).map((c) => c.id);
-  const togglePick = (id: string) => setPicked(chosen.includes(id) ? chosen.filter((x) => x !== id) : [...chosen, id]);
-  const shareSafe = async () => {
-    const to = contacts.filter((c) => chosen.includes(c.id));
-    if (!to.length) return;
-    const body = t.smsBody(jobTitle || t.title, other?.displayName ?? '', when ?? '', place ?? '');
+  // «Del trygt»: who, when and the approximate area, through the phone's SMS app (never the chat)
+  const shareSafe = async (ids: string[]) => {
+    setSheet(null);
+    setShared(ids);
+    const to = contacts.filter((c) => ids.includes(c.id));
+    if (!to.length) {
+      toast.info(t.sharedToast(0), { icon: 'check' });
+      return;
+    }
+    const body = old.smsBody(jobTitle || old.title, other?.displayName ?? '', when ?? '', place ?? '');
     const sep = Platform.OS === 'ios' ? '&' : '?';
     try {
       await Linking.openURL(`sms:${to.map((c) => c.phone.replace(/\s/g, '')).join(',')}${sep}body=${encodeURIComponent(body)}`);
     } catch {
       /* no SMS app (web/simulator): the summary is still there to read out */
     }
-    setSheet(null);
-    toast.success(t.shared(to.length), { icon: 'shield', bottom: 150 });
+    toast.success(t.sharedToast(to.length), { icon: 'check' });
   };
 
-  const upcoming = !cancelled && !finished;
-  const canReview = ls === 'COMPLETED';
-  const showCal = deviceCalendarSupported && !!start;
+  // facts (`.xd-facts`)
+  const facts: Fact[] = [];
+  if (whenFact)
+    facts.push({
+      icon: 'cal',
+      title: whenFact,
+      sub: repeating ? t.fixed(everyShort, untilText.toLowerCase()) : repeatEnded ? `${old.repeatEnded} · ${old.lastTime.toLowerCase()}` : t.once,
+    });
+  if (duration) facts.push({ icon: 'clock', title: duration, sub: iAmHelper ? nb.xa.estimateMine : nb.xa.estimateOf(helperFirst) });
+  if (place) facts.push({ icon: 'mappin', title: place, sub: t.addressInChat });
+  facts.push({ icon: 'tag', title: priceText, sub: iAmHelper ? t.payFrom(first) : t.payTo(first) });
+
+  const tiles: { key: string; icon: IconName; label: string; on?: boolean; onPress: () => void }[] = upcoming
+    ? [
+        { key: 'cal', icon: 'cal', label: eventId ? t.calOn : t.cal, on: !!eventId, onPress: () => void toggleCalendar() },
+        { key: 'share', icon: 'shield', label: shared.length ? t.shareOn : t.share, on: !!shared.length, onPress: () => setSheet('share') },
+        ...(canMoveTime
+          ? [
+              {
+                key: 'move',
+                icon: 'clock' as IconName,
+                label: t.move,
+                onPress: () => {
+                  setMoveKey((k) => k + 1);
+                  setSheet('move');
+                },
+              },
+            ]
+          : []),
+        ...(canRepeat || repeating ? [{ key: 'fix', icon: 'repeat' as IconName, label: repeating ? t.fixOn : t.fix, on: repeating, onPress: () => setSheet('repeat') }] : []),
+      ]
+    : [];
+
+  const otherRating = other?.rating?.count ? ratingText(other.rating.average) : '';
+  const hasBar = finished || cancelled;
 
   return (
-    <View style={styles.flex}>
-      <Screen
-        scroll
-        spacer="foot"
-        scrollProps={{ refreshControl: pullRefreshControl(pull) }}
-        header={
-          <SubHeader
-            title={t.title}
-            onBack={() => (router.canGoBack() ? router.back() : router.replace('/avtaler'))}
-            right={<IconButton icon="more" variant="ghost" accessibilityLabel={t.more} onPress={() => setSheet('more')} />}
-          />
-        }
-        footer={
-          <ActionBar>
-            {upcoming ? <Button label={t.openChat} icon="msg" onPress={openChat} style={styles.flex} /> : null}
-            {finished ? (
-              <>
-                <Button label={t.chat} icon="msg" variant="white" block={false} accessibilityLabel={t.openChat} onPress={openChat} />
-                {canReview ? (
-                  <Button label={t.review} onPress={() => safePush(`/vurder/${proposalId}`)} style={styles.flex} />
-                ) : null}
-              </>
-            ) : null}
-            {cancelled ? (
-              <Button
-                label={iAmHelper ? t.toOppdrag : t.otherOffers}
-                onPress={() => router.replace(iAmHelper ? '/' : `/tilbud?oppdrag=${proposal.listingId}`)}
-                style={styles.flex}
-              />
-            ) : null}
-          </ActionBar>
-        }
+    <View style={styles.wrap}>
+      <SubHeader
+        title={old.title}
+        onBack={() => (router.canGoBack() ? router.back() : router.replace('/avtaler'))}
+        right={<IconButton icon="more" variant="flat" accessibilityLabel={nb.xa.more} onPress={() => setSheet('more')} />}
+      />
+      <ScrollView
+        contentContainerStyle={{ paddingBottom: (hasBar ? BAR_SPACE : 30) + insets.bottom }}
+        showsVerticalScrollIndicator={false}
+        refreshControl={pullRefreshControl(pull)}
       >
-        {/* calm confirmation */}
-        <View style={styles.hero}>
-          <View style={[styles.heroIc, cancelled ? styles.heroIcX : styles.heroIcOk]}>
-            <Icon name={cancelled ? 'ban' : 'check'} size={24} color={cancelled ? colors.danger : colors.ink} />
+        {/* `.av-hero` – ink; grey when called off */}
+        <View style={[styles.hero, cancelled && styles.heroOff]} testID="av-hero">
+          <View style={[styles.st, cancelled && styles.stOff]}>
+            <Icon name={pill.icon} size={13} color={cancelled ? colors.danger : colors.ink} />
+            <Text style={[text.xaHeroPill, cancelled && styles.stOffText]}>{pill.label}</Text>
           </View>
-          <Text style={[text.h1, styles.center]} accessibilityRole="header">
-            {cancelled ? t.cancelled : finished ? t.done : t.ready}
-          </Text>
-          <Text style={[text.body, styles.heroSub]}>{subline}</Text>
+          <Text style={[text.xaHeroTitle, styles.mt12, cancelled && styles.inkText]}>{heroTitle}</Text>
+          {heroSub ? <Text style={[text.xaHeroP, styles.mt6, cancelled && styles.ink2Text]}>{heroSub}</Text> : null}
         </View>
 
-        {/* a proposed new time waits for the other person */}
+        {/* a proposed new time: mine waits (withdraw), theirs needs an answer */}
         {pendingTime ? (
-          <View style={[styles.px, styles.mt24]}>
-            <View style={styles.timeNote}>
-              <View style={styles.row10}>
-                <Icon name="cal" size={19} color={colors.ink} />
-                <Text style={[text.bodySemi, styles.flex]}>
-                  {pendingTime.proposedBy === me.id ? t.youProposed(pendingTime.scheduledText.toLowerCase()) : t.theyPropose(first, pendingTime.scheduledText)}
-                </Text>
-              </View>
-              {pendingTime.proposedBy === me.id ? (
-                <View style={styles.timeMine}>
-                  <Text style={text.tSmall}>{t.waiting}</Text>
-                  <TextLink label={t.withdraw} icon="x" onPress={() => answerTime('WITHDRAW')} />
+          <View style={styles.timeNote}>
+            {pendingMine ? (
+              <TextLink label={old.withdraw} icon="x" onPress={() => answerTime('WITHDRAW')} />
+            ) : (
+              <>
+                <View style={styles.row10}>
+                  <Icon name="cal" size={19} color={colors.ink} />
+                  <Text style={[text.xaDayB, styles.flex]}>{old.theyPropose(first, pendingTime.scheduledText)}</Text>
                 </View>
-              ) : (
                 <View style={styles.timeBtns}>
-                  <Button label={t.decline} variant="white" size="sm" block={false} disabled={respondTime.isPending} onPress={() => answerTime('DECLINE')} style={styles.flex} />
-                  <Button label={t.accept} variant="ink" size="sm" block={false} loading={respondTime.isPending} onPress={() => answerTime('ACCEPT')} style={styles.flex} />
+                  <Button label={old.decline} variant="outline" size="sm" block={false} disabled={respondTime.isPending} onPress={() => answerTime('DECLINE')} style={styles.flex} />
+                  <Button label={old.accept} size="sm" block={false} loading={respondTime.isPending} onPress={() => answerTime('ACCEPT')} style={styles.flex} />
                 </View>
-              )}
-            </View>
+              </>
+            )}
           </View>
         ) : null}
 
         {/* the helper didn't come / cancelled: find someone else today */}
         {showRescue && listing ? (
-          <View style={[styles.px, styles.mt24]}>
+          <View style={styles.mx}>
             <RescuePanel cancelledId={proposalId} listing={listing} />
           </View>
         ) : null}
 
+        {/* `.av-qa` */}
+        {tiles.length ? (
+          <View style={styles.qa}>
+            {tiles.map((q) => (
+              <Pressable
+                key={q.key}
+                accessibilityRole="button"
+                accessibilityLabel={q.label}
+                accessibilityState={q.on != null ? { selected: q.on } : undefined}
+                onPress={q.onPress}
+                style={({ pressed }) => [styles.qaItem, pressed && styles.dim]}
+                testID={`av-tile-${q.key}`}
+              >
+                <View style={[styles.qaC, q.on && styles.qaCOn]}>
+                  <Icon name={q.icon} size={20} color={q.on ? colors.lime : colors.ink} />
+                </View>
+                <Text style={text.xaQa} numberOfLines={1}>
+                  {q.label}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
+        ) : null}
+
+        {/* `.av-day` – a promise before the job day, the live view on it */}
+        {upcoming ? (
+          jobDayLive ? (
+            <Pressable
+              accessibilityRole="link"
+              accessibilityLabel={`${t.jobDay}, ${iAmHelper ? t.jobDayLiveHelper(first) : t.jobDayLive(first)}`}
+              onPress={() => safePush(`/jobbdag/${proposalId}`)}
+              style={({ pressed }) => [styles.day, pressed && styles.dim]}
+              testID="av-jobday"
+            >
+              <Icon name="zap" size={24} color={colors.ink} />
+              <View style={styles.flex}>
+                <Text style={text.xaDayB}>{t.jobDay}</Text>
+                <Text style={[text.xaDaySmall, styles.mt2]}>{iAmHelper ? t.jobDayLiveHelper(first) : t.jobDayLive(first)}</Text>
+              </View>
+              <Icon name="right" size={18} color={colors.ink} />
+            </Pressable>
+          ) : (
+            <View style={styles.day} accessible accessibilityLabel={t.jobDay} testID="av-jobday-soon">
+              <Icon name="zap" size={24} color={colors.ink} />
+              <View style={styles.flex}>
+                <Text style={text.xaDayB}>{t.jobDay}</Text>
+                <Text style={[text.xaDaySmall, styles.mt2]}>
+                  {iAmHelper ? t.jobDaySoonHelper(weekdayLong(startIso!), first) : t.jobDaySoon(weekdayLong(startIso!), first)}
+                </Text>
+              </View>
+            </View>
+          )
+        ) : null}
+
         {/* job day: confirm, on the way, arrived */}
         {showDay && agreement ? (
-          <View style={[styles.px, styles.mt24]}>
+          <View style={styles.mx}>
             <AttendanceCard
               proposalId={proposalId}
               agreement={agreement}
@@ -454,82 +545,14 @@ export function AvtaleSammendragScreen({ proposalId, answerYes, afterJob }: { pr
               otherFirst={first}
               onWrite={openChat}
               onFindOther={canNoShow ? () => safePush(`/uteblitt/ny?avtale=${proposalId}`) : undefined}
-              onCantCome={() => {
-                setReason(null);
-                setDialog('cancel');
-              }}
+              onCantCome={openCancel}
             />
-          </View>
-        ) : null}
-
-        {/* summary */}
-        <View style={[styles.px, styles.mt28]}>
-          <View style={[styles.sum, cancelled ? styles.sumOff : shadow.sh1]} accessibilityLabel={t.title}>
-            <View style={styles.sumHead}>
-              <Tile icon={categoryArtId(listing?.category.slug ?? 'annet')} tone={cancelled ? 'white' : 'fill'} />
-              <View style={styles.grow}>
-                <Text style={text.title} numberOfLines={1}>
-                  {jobTitle || t.title}
-                </Text>
-                <Text style={text.tSmall}>{cancelled ? t.cancelledOn(dayMonth(cancelledAt), agreement?.cancelReason) : t.locked(dayMonth(agreedAt))}</Text>
-              </View>
-              {cancelled ? <StatusTag label={t.cancelledTag} tone="urgent" /> : null}
-            </View>
-            {when ? <SumRow icon="cal" label={when} value={duration} /> : null}
-            {place ? <SumRow icon="pin" label={place} value={t.addressInChat} /> : null}
-            {other ? (
-              <SumRow
-                leading={<Avatar initials={other.initials} uri={other.avatarUrl} seed={other.id} size={24} />}
-                label={other.displayName}
-                value={iAmHelper ? t.roleClient : t.roleHelper}
-                onPress={() => safePush(`/profil/${other.id}`)}
-              />
-            ) : null}
-            {repeating ? <SumRow icon="repeat" label={t.repeatEvery(everyShort)} value={untilText} /> : null}
-            {repeatEnded ? <SumRow icon="repeat" label={t.repeatEnded} value={t.lastTime} /> : null}
-            <SumRow icon="tag" label={t.price} value={formatPrice(price)} strong />
-          </View>
-          <PaymentNote style={styles.mt14} />
-        </View>
-
-        {/* quick actions */}
-        {upcoming ? (
-          <>
-            <View style={[styles.qa, styles.mt28]}>
-              {showCal ? (
-                <QuickAction icon={eventId ? 'check' : 'cal'} label={eventId ? t.calAdded : t.calendar} selected={!!eventId} onPress={() => void toggleCalendar()} />
-              ) : null}
-              <QuickAction icon="shield" label={t.safe} onPress={() => setSheet('safe')} />
-              <QuickAction icon="more" label={t.moreShort} onPress={() => setSheet('more')} />
-            </View>
-            <View style={[styles.px, styles.mt28]}>
-              <ListGroup>
-                {visit && !visitDone ? (
-                  <ListRow icon="check" title={nb.fast.markDone} onPress={doMarkVisit} />
-                ) : null}
-                <ListRow icon="clip" title={t.jobDay} subtitle={t.jobDaySub} onPress={() => safePush(`/jobbdag/${proposalId}`)} />
-              </ListGroup>
-            </View>
-          </>
-        ) : null}
-        {finished ? (
-          <View style={[styles.qa, styles.mt28]}>
-            {!iAmHelper ? <QuickAction icon="repeat" label={t.again} onPress={() => setSheet('again')} /> : null}
-            <QuickAction icon="image" label={t.photos} onPress={() => safePush(`/jobbdag/${proposalId}`)} />
-            <QuickAction icon="more" label={t.moreShort} onPress={() => setSheet('more')} />
-          </View>
-        ) : null}
-        {repeatEnded ? (
-          <View style={[styles.px, styles.mt16]}>
-            <ListGroup>
-              <ListRow icon="checks" title={t.finish} subtitle={t.finishSub} onPress={() => safePush(`/fullfor/${proposalId}`)} />
-            </ListGroup>
           </View>
         ) : null}
 
         {/* the owner, on the job day: the way out when the helper doesn't come */}
         {canNoShow && !iAmHelper && attendanceOf(agreement) !== 'arrived' ? (
-          <View style={[styles.px, styles.mt16]}>
+          <View style={styles.mx}>
             <NoShowEntryCard
               helperFirst={first}
               timeText={agreement?.scheduledAt ? `kl. ${formatTime(agreement.scheduledAt)}` : undefined}
@@ -540,167 +563,183 @@ export function AvtaleSammendragScreen({ proposalId, answerYes, afterJob }: { pr
           </View>
         ) : null}
 
+        {/* `.av-job` */}
+        <Pressable
+          accessibilityRole="link"
+          accessibilityLabel={jobTitle || old.title}
+          onPress={() => safePush(`/oppdrag/${proposal.listingId}`)}
+          style={({ pressed }) => [styles.job, pressed && styles.dim]}
+        >
+          <PhotoSlot uri={listing?.images[0]?.url} icon={categoryArtId(listing?.category.slug ?? 'annet')} width={56} height={56} rounded={radius.tile} />
+          <View style={styles.flex}>
+            <Text style={text.xaDayB} numberOfLines={1}>
+              {jobTitle || old.title}
+            </Text>
+            <Text style={[text.xaOfMeta, styles.mt3]}>{cancelled ? old.cancelledOn(dayMonth(cancelledAt), agreement?.cancelReason) : t.locked(dayMonth(agreedAt))}</Text>
+          </View>
+        </Pressable>
+
+        <View style={styles.px}>
+          <Facts items={facts} />
+          {/* `.xd-host` with «Chat» on the right (no line under it) */}
+          {other ? (
+            <View style={styles.host}>
+              <Pressable
+                accessibilityRole="link"
+                accessibilityLabel={nb.tb27.td.profileAria(other.displayName)}
+                onPress={() => safePush(`/profil/${other.id}`)}
+                style={({ pressed }) => [styles.who, pressed && styles.dim]}
+              >
+                <Avatar initials={other.initials} uri={other.avatarUrl} seed={other.id} size={56} />
+                <View style={styles.flex}>
+                  <Text style={text.odHostName} numberOfLines={1}>
+                    {other.displayName}
+                  </Text>
+                  <Text style={[text.odHostSmall, styles.mt4]}>{t.hostLine(otherRating)}</Text>
+                </View>
+              </Pressable>
+              <Button label={nb.xa.chat} icon="msg" variant="fill" size="sm" block={false} onPress={openChat} accessibilityLabel={nb.xa.openChat} />
+            </View>
+          ) : null}
+          {upcoming && other ? <SafetyTip proposalId={proposalId} counterpartId={other.id} first={first} /> : null}
+
+          {visit && !visitDone ? <Row icon="check" title={nb.fast.markDone} onPress={doMarkVisit} /> : null}
+          {repeatEnded ? <Row icon="checks" title={old.finish} sub={old.finishSub} onPress={() => safePush(`/fullfor/${proposalId}`)} /> : null}
+          {finished ? (
+            <View style={styles.mt10}>
+              {!iAmHelper ? <Row icon="repeat" title={old.again} onPress={() => setSheet('again')} /> : null}
+              <Row icon="image" title={old.photos} onPress={() => safePush(`/jobbdag/${proposalId}`)} line={false} />
+            </View>
+          ) : null}
+        </View>
+
         {/* «Alt i orden etter jobben?» (0087): damage often shows up a few days later */}
         {afterJob && other ? (
-          <View style={[styles.px, styles.mt16]}>
-            <View style={[styles.afterJob, shadow.sh1]}>
-              <Text style={text.title}>{nb.avtaleSum.afterTitle}</Text>
-              <Text style={text.tSmall}>{nb.avtaleSum.afterBody(first)}</Text>
-              <View style={styles.afterBtns}>
-                <Button label={nb.avtaleSum.afterChat(first)} icon="msg" variant="ink" size="sm" onPress={openChat} />
-                <Button label={nb.avtaleSum.afterReport} icon="flag" variant="white" size="sm" onPress={() => safePush(`/rapporter?profil=${other.id}`)} />
-              </View>
+          <View style={[styles.mx, styles.afterJob]}>
+            <Text style={text.xaDayB}>{nb.avtaleSum.afterTitle}</Text>
+            <Text style={text.meta}>{nb.avtaleSum.afterBody(first)}</Text>
+            <View style={styles.afterBtns}>
+              <Button label={nb.avtaleSum.afterChat(first)} icon="msg" size="sm" onPress={openChat} />
+              <Button label={nb.avtaleSum.afterReport} icon="flag" variant="outline" size="sm" onPress={() => safePush(`/rapporter?profil=${other.id}`)} />
             </View>
           </View>
         ) : null}
 
-        {/* kept from before 2027: weather on the day, first-job tip, «Før og etter» photos */}
+        {/* kept from before 2027: weather on the day, «Før og etter» photos */}
         {upcoming ? (
-          <WeatherNote
-            category={categoryArtId(listing?.category.slug ?? 'annet')}
-            dateISO={scheduledIso}
-            municipality={listing?.location.municipality}
-            style={[styles.px, styles.mt16]}
+          <WeatherNote category={categoryArtId(listing?.category.slug ?? 'annet')} dateISO={scheduledIso} municipality={listing?.location.municipality} style={styles.mx} />
+        ) : null}
+        {!cancelled ? <BeforeAfterCard proposalId={proposalId} style={styles.mx} /> : null}
+        <PaymentNote divider />
+      </ScrollView>
+
+      {finished ? (
+        <BottomBar>
+          <Button label={nb.xa.chat} icon="msg" variant="outline" block={false} accessibilityLabel={nb.xa.openChat} onPress={openChat} style={styles.flex} />
+          {canReview ? <Button label={old.review} block={false} onPress={() => safePush(`/vurder/${proposalId}`)} style={styles.flex2} /> : null}
+        </BottomBar>
+      ) : cancelled ? (
+        <BottomBar>
+          <Button
+            label={iAmHelper ? old.toOppdrag : old.otherOffers}
+            block={false}
+            onPress={() => router.replace(iAmHelper ? '/' : `/tilbud?oppdrag=${proposal.listingId}`)}
+            style={styles.flex}
           />
-        ) : null}
-        {upcoming && other ? (
-          <View style={[styles.px, styles.mt16]}>
-            <SafetyTip proposalId={proposalId} counterpartId={other.id} first={first} iAmHelper={iAmHelper} />
-          </View>
-        ) : null}
-        {!cancelled ? <BeforeAfterCard proposalId={proposalId} style={[styles.px, styles.mt16]} /> : null}
-      </Screen>
+        </BottomBar>
+      ) : null}
 
-      {/* more */}
-      <Sheet visible={sheet === 'more'} onClose={() => setSheet(null)}>
-        <View style={styles.bleed}>
-          {[
-            canMoveTime ? <ListRow key="time" icon="clock" title={t.newTime} onPress={() => setSheet('time')} /> : null,
-            canRepeat ? <ListRow key="rep" icon="repeat" title={t.makeRepeat} subtitle={t.makeRepeatSub} onPress={() => setSheet('repeat')} /> : null,
-            repeating ? <ListRow key="chg" icon="repeat" title={t.changeRepeat} onPress={() => setSheet('repeat')} /> : null,
-            repeating ? (
-              <ListRow
-                key="end"
-                icon="x"
-                title={t.endRepeat}
-                chevron={false}
-                onPress={() => {
-                  setSheet(null);
-                  setDialog('end');
-                }}
-              />
-            ) : null,
-            <ListRow key="pdf" icon="download" title={pdfBusy ? nb.avtalePdf.working : nb.avtalePdf.action} chevron={false} onPress={() => void savePdf()} />,
-            <ListRow
-              key="help"
-              icon="info"
-              title={t.help}
-              onPress={() => {
-                setSheet(null);
-                safePush('/hjelp');
-              }}
-            />,
-            upcoming ? <ListRow key="cancel" icon="ban" title={t.cancel} danger chevron={false} onPress={openCancel} /> : null,
-          ]
-            .filter(Boolean)
-            .map((row, i) => (
-              <View key={i}>
-                {i > 0 ? <View style={styles.line} /> : null}
-                {row}
-              </View>
-            ))}
-        </View>
-        <Text style={[text.cap, styles.mt12]}>{t.changesNote}</Text>
-      </Sheet>
-
-      {/* safe contact */}
-      <Sheet visible={sheet === 'safe'} onClose={() => setSheet(null)} title={t.safeTitle}>
-        <Text style={text.tSmall}>{t.safeSub}</Text>
-        <View style={styles.contacts}>
-          {contacts.length ? (
-            contacts.map((c) => {
-              const on = chosen.includes(c.id);
-              return (
-                <OptionCard key={c.id} role="checkbox" selected={on} accessibilityLabel={c.name} onPress={() => togglePick(c.id)}>
-                  <Avatar initials={initialsOf(c.name)} seed={c.id} size={40} />
-                  <Text style={[text.optionName, styles.flex]}>{c.name}</Text>
-                  <Checkbox checked={on} />
-                </OptionCard>
-              );
-            })
-          ) : (
-            <Text style={text.tSmall}>{t.safeNone}</Text>
-          )}
-        </View>
-        <Text style={[text.tSmall, styles.mt14]}>{iAmHelper ? t.safeTipHelper(first) : t.safeTipClient(first)}</Text>
-        <Button label={t.share} disabled={!chosen.length || !contacts.length} onPress={() => void shareSafe()} style={styles.mt18} />
-        <TextLink
-          label={t.manage}
-          icon="right"
+      {/* ⋯ – a menu: no title, no ✕ */}
+      <Sheet visible={sheet === 'more'} onClose={() => setSheet(null)} kind="menu" testID="av-menu">
+        <OptionRow icon="download" title={pdfBusy ? nb.avtalePdf.working : t.pdf} onPress={() => void savePdf()} />
+        <OptionRow
+          icon="tag"
+          title={t.seeOffer(helperFirst)}
           onPress={() => {
             setSheet(null);
-            safePush('/trygge-kontakter');
+            safePush(`/tilbud/${proposalId}`);
           }}
-          style={styles.manage}
+          last={!repeating && !upcoming}
         />
+        {repeating ? (
+          <OptionRow
+            icon="repeat"
+            title={old.endRepeat}
+            onPress={() => {
+              setSheet(null);
+              setEndOpen(true);
+            }}
+            last={!upcoming}
+          />
+        ) : null}
+        {upcoming ? <OptionRow icon="x" title={t.cancel} sub={t.cancelSub(first)} danger onPress={openCancel} last /> : null}
       </Sheet>
 
-      <TimeSheet
-        visible={sheet === 'time'}
-        onClose={() => !proposeTime.isPending && setSheet(null)}
+      <ShareSheet
+        key={`share-${sheet === 'share'}`}
+        visible={sheet === 'share'}
+        onClose={() => setSheet(null)}
+        contacts={contacts}
+        shared={shared}
+        onShare={(ids) => void shareSafe(ids)}
+        onAddContact={() => {
+          setSheet(null);
+          safePush('/trygge-kontakter');
+        }}
+      />
+      <MoveSheet
+        key={`move-${moveKey}`}
+        visible={sheet === 'move'}
+        onClose={() => setSheet(null)}
         first={first}
-        title={t.timeTitle}
-        subtitle={t.timeSub(first)}
-        cta={nb.avtaleSum.newTimeSend}
+        current={scheduledIso}
         busy={proposeTime.isPending}
         onSend={sendTime}
-        current={scheduledIso}
       />
-      {agreement ? <RepeatSheet visible={sheet === 'repeat'} onClose={() => setSheet(null)} proposalId={proposalId} agreement={agreement} /> : null}
+      {agreement ? <RepeatSheet visible={sheet === 'repeat'} onClose={() => setSheet(null)} proposalId={proposalId} agreement={agreement} first={first} /> : null}
 
-      {/* again */}
-      <Sheet visible={sheet === 'again'} onClose={() => !helpAgain.isPending && setSheet(null)} title={t.againTitle(first)}>
-        <Text style={text.tSmall}>{t.againSub(first)}</Text>
-        <View style={styles.againFields}>
-          <Field label={t.againWhen}>
-            <Input value={againWhen} onChangeText={setAgainWhen} placeholder={t.againWhenPh} maxLength={80} accessibilityLabel={t.againWhen} />
-          </Field>
-          <Field label={t.againNote}>
-            <Input value={againNote} onChangeText={setAgainNote} placeholder={t.againNotePh} maxLength={500} accessibilityLabel={t.againNote} />
-          </Field>
-        </View>
-        <Button label={t.againSend(first)} size="lg" loading={helpAgain.isPending} loadingLabel={t.againSending} onPress={sendAgain} style={styles.mt20} />
-      </Sheet>
-
-      <Dialog
-        visible={dialog === 'cancel'}
-        onClose={() => !cancel.isPending && setDialog(null)}
-        title={t.cancelTitle}
-        body={t.cancelBody(first)}
-        cancelLabel={t.keep}
-        confirmLabel={cancel.isPending ? t.cancelling : t.cancelCta}
-        onConfirm={confirmCancel}
-        loading={cancel.isPending}
-      >
-        <View style={styles.reasons}>
-          {nb.avtaleSum.reasons.map((r) => (
-            <Chip key={r} label={r} size="sm" selected={reason === r} onPress={() => setReason(reason === r ? null : r)} />
+      {/* Avlys – a confirm sheet: a reason is needed, no ✕ */}
+      <Sheet visible={sheet === 'cancel'} onClose={() => !cancel.isPending && setSheet(null)} title={t.cancelTitle} kind="menu" testID="cancel-sheet">
+        <Text style={[text.meta, styles.mb6]}>{t.cancelBody}</Text>
+        <View accessibilityRole="radiogroup">
+          {t.cancelReasons.map((r, i) => (
+            <OptionRow key={r} title={r} selected={reason === r} onPress={() => setReason(r)} last={i === t.cancelReasons.length - 1} />
           ))}
         </View>
+        {reasonTried && !reason ? <ErrorText>{t.cancelErr}</ErrorText> : null}
         {lateCancel ? (
           <View style={styles.lateNote}>
             <Icon name="alert" size={16} color={colors.warnDark} />
-            <Text style={styles.lateNoteText}>{nb.rescue.lateCancelNote}</Text>
+            <Text style={[text.meta, styles.lateNoteText]}>{nb.rescue.lateCancelNote}</Text>
           </View>
         ) : null}
-      </Dialog>
+        <View style={styles.cancelBtns}>
+          <Button label={t.keep} variant="outline" block={false} onPress={() => setSheet(null)} disabled={cancel.isPending} style={styles.flex} />
+          <Button label={t.cancelCta} variant="danger" block={false} loading={cancel.isPending} onPress={() => void confirmCancel()} style={styles.flex} testID="cancel-go" />
+        </View>
+      </Sheet>
+
+      {/* again */}
+      <Sheet visible={sheet === 'again'} onClose={() => !helpAgain.isPending && setSheet(null)} title={old.againTitle(first)}>
+        <Text style={text.meta}>{old.againSub(first)}</Text>
+        <View style={styles.againFields}>
+          <Field label={old.againWhen}>
+            <Input value={againWhen} onChangeText={setAgainWhen} placeholder={old.againWhenPh} maxLength={80} accessibilityLabel={old.againWhen} />
+          </Field>
+          <Field label={old.againNote}>
+            <Input value={againNote} onChangeText={setAgainNote} placeholder={old.againNotePh} maxLength={500} accessibilityLabel={old.againNote} />
+          </Field>
+        </View>
+        <Button label={old.againSend(first)} loading={helpAgain.isPending} loadingLabel={old.againSending} onPress={sendAgain} style={styles.mt18} />
+      </Sheet>
+
       <Dialog
-        visible={dialog === 'end'}
-        onClose={() => !endRepeat.isPending && setDialog(null)}
-        title={t.endTitle}
-        body={t.endBody}
-        cancelLabel={t.keep}
-        confirmLabel={t.endCta}
+        visible={endOpen}
+        onClose={() => !endRepeat.isPending && setEndOpen(false)}
+        title={old.endTitle}
+        body={old.endBody}
+        cancelLabel={old.keep}
+        confirmLabel={old.endCta}
         confirmVariant="ink"
         onConfirm={confirmEnd}
         loading={endRepeat.isPending}
@@ -709,122 +748,86 @@ export function AvtaleSammendragScreen({ proposalId, answerYes, afterJob }: { pr
   );
 }
 
-const initialsOf = (name: string) =>
-  name
-    .split(' ')
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((w) => w[0]?.toUpperCase() ?? '')
-    .join('');
-
-/** `.ag-r` – icon, label, muted (or bold) value; a line above every row. */
-function SumRow({
-  icon,
-  leading,
-  label,
-  value,
-  strong,
-  onPress,
-}: {
-  icon?: IconName;
-  leading?: React.ReactNode;
-  label: string;
-  value?: string;
-  strong?: boolean;
-  onPress?: () => void;
-}) {
-  const body = (
-    <>
-      {leading ?? (icon ? <Icon name={icon} size={20} color={colors.ink} /> : null)}
-      <Text style={[styles.sumLabel, styles.grow]} numberOfLines={2}>
-        {label}
-      </Text>
-      {value ? <Text style={strong ? styles.sumStrong : styles.sumValue}>{value}</Text> : null}
-    </>
-  );
-  if (!onPress) return <View style={styles.sumRow}>{body}</View>;
-  return (
-    <Pressable accessibilityRole="button" accessibilityLabel={value ? `${label}, ${value}` : label} onPress={onPress} style={({ pressed }) => [styles.sumRow, pressed && styles.pressed]}>
-      {body}
-    </Pressable>
-  );
-}
-
-/** `.ag-qa` – a 56 px white circle with the label under it. */
-function QuickAction({ icon, label, onPress, selected }: { icon: IconName; label: string; onPress: () => void; selected?: boolean }) {
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      accessibilityState={selected != null ? { selected } : undefined}
-      onPress={onPress}
-      style={({ pressed }) => [styles.qaItem, pressed && styles.pressed]}
-    >
-      <View style={[styles.qaC, shadow.sh1]}>
-        <Icon name={icon} size={22} color={colors.ink} />
-      </View>
-      <Text style={styles.qaText}>{label}</Text>
-    </Pressable>
-  );
-}
-
-/** Loading: the hero and the summary card as grey shapes. */
+/** Loading: the hero, the tiles and the job card as grey shapes. */
 function AvtaleSkeleton() {
   return (
-    <Screen header={<SubHeader title={nb.tb27.ag.title} />}>
-      <View style={styles.hero}>
-        <Skeleton width={56} height={56} radius={28} />
-        <Skeleton width={220} height={32} radius={10} style={styles.mt12} />
-        <Skeleton width={260} height={18} radius={8} style={styles.mt12} />
+    <View style={styles.wrap}>
+      <SubHeader title={nb.tb27.ag.title} />
+      <View style={styles.skel} accessibilityLabel={nb.ui.loading}>
+        <Skeleton height={130} radius={radius.l} />
+        <Skeleton height={86} radius={radius.m} />
+        <Skeleton height={80} radius={radius.l} />
+        <Skeleton height={220} radius={radius.l} />
       </View>
-      <View style={[styles.px, styles.mt28]}>
-        <Skeleton width="100%" height={300} radius={22} />
-      </View>
-    </Screen>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  flex: { flex: 1 },
-  grow: { flex: 1, minWidth: 0 },
-  center: { textAlign: 'center' },
-  px: { paddingHorizontal: screenPadding },
+  wrap: { flex: 1, backgroundColor: colors.white },
+  flex: { flex: 1, minWidth: 0 },
+  flex2: { flex: 2, minWidth: 0 },
+  dim: { opacity: 0.7 },
+  px: { paddingHorizontal: 20 },
+  mx: { marginHorizontal: 20, marginTop: 16 },
+  mt2: { marginTop: 2 },
+  mt3: { marginTop: 3 },
+  mt4: { marginTop: 4 },
+  mt6: { marginTop: 6 },
+  mt10: { marginTop: 10 },
   mt12: { marginTop: 12 },
-  mt14: { marginTop: 14 },
-  mt16: { marginTop: 16 },
   mt18: { marginTop: 18 },
-  mt20: { marginTop: 20 },
-  mt24: { marginTop: 24 },
-  mt28: { marginTop: 28 },
+  mb6: { marginBottom: 6 },
   row10: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  pressed: { opacity: 0.7 },
-  hero: { alignItems: 'center', paddingTop: 12, paddingHorizontal: 28 },
-  heroIc: { width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center', marginBottom: 18 },
-  heroIcOk: { backgroundColor: colors.lime },
-  heroIcX: { backgroundColor: colors.dangerT },
-  heroSub: { marginTop: 8, color: colors.mute, textAlign: 'center' },
-  timeNote: { borderRadius: 18, backgroundColor: colors.blueT, padding: 16, gap: 10 },
-  timeMine: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
+  skel: { gap: 16, padding: 20 },
+  // `.av-hero`: margin 4 20 0, padding 20, radius 24, ink; `.off` line2
+  hero: { marginTop: 4, marginHorizontal: 20, padding: 20, borderRadius: radius.hero, backgroundColor: colors.ink },
+  heroOff: { backgroundColor: colors.line2 },
+  // `.st`: 26 high, radius 13, lime; off = danger tint
+  st: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 6, minHeight: 26, paddingHorizontal: 10, borderRadius: 13, backgroundColor: colors.lime },
+  stOff: { backgroundColor: colors.dangerT },
+  stOffText: { color: colors.danger },
+  inkText: { color: colors.ink },
+  ink2Text: { color: colors.ink2 },
+  timeNote: { marginTop: 16, marginHorizontal: 20, borderRadius: radius.m, backgroundColor: colors.blueT, padding: 16, gap: 10 },
   timeBtns: { flexDirection: 'row', gap: 8 },
-  sum: { backgroundColor: colors.white, borderRadius: 22, paddingVertical: 6, paddingHorizontal: 18 },
-  sumOff: { backgroundColor: colors.fill },
-  sumHead: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingTop: 12, paddingBottom: 14 },
-  sumRow: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 52, paddingVertical: 10, borderTopWidth: 1, borderTopColor: colors.line2 },
-  sumLabel: { fontFamily: fonts.bodyMedium, fontSize: 15.5, lineHeight: 20, color: colors.ink },
-  sumValue: { fontFamily: fonts.body, fontSize: 14, lineHeight: 18, color: colors.mute },
-  sumStrong: { fontFamily: fonts.bodySemi, fontSize: 16, lineHeight: 21, color: colors.ink },
-  qa: { flexDirection: 'row', gap: 10, paddingHorizontal: 20 },
-  qaItem: { flex: 1, alignItems: 'center', gap: 8, paddingVertical: 4, minHeight: sizes.minTouch },
-  qaC: { width: 56, height: 56, borderRadius: 28, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' },
-  qaText: { fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 16, color: colors.ink, textAlign: 'center' },
-  afterJob: { backgroundColor: colors.white, borderRadius: 22, padding: 16, gap: 8 },
+  // `.av-qa`: four in a row, gap 8, margin 16 20 0; a tile: warm + sand ring, radius 16, padding 12 6
+  qa: { flexDirection: 'row', gap: 8, marginTop: 16, marginHorizontal: 20 },
+  qaItem: {
+    flex: 1,
+    minWidth: 0,
+    alignItems: 'center',
+    gap: 8,
+    paddingVertical: 12,
+    paddingHorizontal: 6,
+    borderRadius: radius.m,
+    backgroundColor: colors.warm,
+    borderWidth: 1,
+    borderColor: colors.sand,
+  },
+  qaC: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' },
+  qaCOn: { backgroundColor: colors.ink },
+  // `.av-day`: gap 14, margin 16 20 0, padding 16, radius 20, lime tint
+  day: { flexDirection: 'row', alignItems: 'center', gap: 14, marginTop: 16, marginHorizontal: 20, padding: 16, borderRadius: radius.l, backgroundColor: colors.limeTint },
+  // `.av-job`: gap 12, margin 16 20 0, padding 12, radius 20, #E3E3E7 ring
+  job: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    marginTop: 16,
+    marginHorizontal: 20,
+    padding: 12,
+    borderRadius: radius.l,
+    borderWidth: 1,
+    borderColor: colors.ringCard,
+  },
+  // `.xd-host`: gap 14, padding 20 0 (no line under it on Avtale)
+  host: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 20 },
+  who: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 14 },
+  afterJob: { borderRadius: radius.l, borderWidth: 1, borderColor: colors.ringCard, padding: 16, gap: 8 },
   afterBtns: { gap: 8, marginTop: 6 },
-  bleed: { marginHorizontal: -18 },
-  line: { height: 1, marginHorizontal: 18, backgroundColor: colors.line2 },
-  contacts: { gap: 8, marginTop: 16 },
-  manage: { alignSelf: 'center', marginTop: 6 },
   againFields: { gap: 14, marginTop: 16 },
-  reasons: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  lateNote: { flexDirection: 'row', gap: 8, padding: 12, borderRadius: 18, backgroundColor: colors.warnTint, marginTop: 12 },
-  lateNoteText: { ...text.meta, flex: 1, color: colors.warnDark },
+  cancelBtns: { flexDirection: 'row', gap: 8, marginTop: 16 },
+  lateNote: { flexDirection: 'row', gap: 8, padding: 12, borderRadius: radius.m, backgroundColor: colors.warnTint, marginTop: 12 },
+  lateNoteText: { flex: 1, color: colors.warnDark },
 });

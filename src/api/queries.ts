@@ -329,6 +329,19 @@ export function useReportHelperNoShow(proposalId: string) {
   });
 }
 
+/** «Gjør det til hasteoppdrag» (Mottatte tilbud): the oppdrag and every feed it shows in refresh. */
+export function useMakeListingUrgent() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (listingId: string) => apiClient.makeListingUrgent(listingId),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['listing'] });
+      void qc.invalidateQueries({ queryKey: ['listings'] });
+      void qc.invalidateQueries({ queryKey: ['myListings'] });
+    },
+  });
+}
+
 export function useMakeRescueUrgent(proposalId: string) {
   const refresh = useRefreshAgreement(proposalId);
   return useMutation({ mutationFn: () => apiClient.makeRescueUrgent(proposalId), onSuccess: refresh });

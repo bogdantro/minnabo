@@ -499,6 +499,11 @@ export interface ApiClient extends OppdragApi {
    * opens the oppdrag again, optionally makes it urgent for today, asks the other tilbud (0074).
    */
   reportHelperNoShow(proposalId: string, reason: Exclude<NoShowReason, 'HELPER_CANCELLED'>, makeUrgent: boolean): Promise<RescueResult>;
+  /**
+   * «Gjør det til hasteoppdrag» on Mottatte tilbud: my open oppdrag goes on top for the rest of today.
+   * A plain update of `urgent_until`; the 0071 trigger keeps the rules (oppdrag only, one at a time).
+   */
+  makeListingUrgent(listingId: string): Promise<void>;
   /** Make the reopened oppdrag a hasteoppdrag for today, after the avtale was cancelled. */
   makeRescueUrgent(proposalId: string): Promise<void>;
   /** «Ja, jeg kan i dag» – the sender of another tilbud says it still stands. */

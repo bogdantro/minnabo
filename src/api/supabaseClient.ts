@@ -95,6 +95,7 @@ import type {
 import { DEFAULT_APP_SETTINGS, withDefaultPrefs } from './ApiClient';
 
 import { OPEN_LISTING_STATUSES } from '@/domain/editing';
+import { urgentDeadline } from '@/domain/urgent';
 import { publicUrl } from '@/lib/storage';
 import { SupabaseOppdrag } from './supabaseOppdrag';
 import type { NoticeTopic } from '@/domain/community';
@@ -1416,6 +1417,19 @@ export class SupabaseApiClient extends SupabaseOppdrag implements ApiClient {
     if (error) fail(error);
     const r = (data ?? {}) as { urgent?: boolean; others?: number; reportId?: string | null };
     return { urgent: !!r.urgent, others: r.others ?? 0, reportId: r.reportId ?? undefined };
+  }
+
+  async makeListingUrgent(listingId: string): Promise<void> {
+    const me = await myId();
+    const { data, error } = await supabase
+      .from('listings')
+      .update({ urgent_until: urgentDeadline('today', new Date()).toISOString() })
+      .eq('id', listingId)
+      .eq('owner_id', me)
+      .select('id');
+    if (error) fail(error);
+    // RLS hides someone else's oppdrag, so nothing was updated rather than an error
+    if (!data?.length) fail('Fant ikke oppdraget.');
   }
 
   async makeRescueUrgent(proposalId: string): Promise<void> {

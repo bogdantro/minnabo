@@ -328,6 +328,13 @@ export const colors = {
   offlineBar: '#0A1740', // .ts-off offline banner (ink)
   emptyIcon: '#FBF7F0',  // .xempty .ei circle (warm)
   photoIcon: '#B9A98E',  // .xjob .ph – the category icon on a warm tile when there is no photo
+
+  // ---- G7 Tilbud og avtale (Ny-MottatteTilbud, Ny-TilbudDetaljer, Ny-Sammenlign, Ny-Avtale, Ny-Jobbdag) ----
+  xaStepDot: '#2A355A',               // .jd-tl .s .d – a Jobbdag step not reached yet (on the ink hero)
+  xaStepLine: 'rgba(255,255,255,0.2)', // .jd-tl:before – the line between the steps
+  xaStepTodo: 'rgba(255,255,255,0.55)', // .jd-tl .s – the label of a step not reached yet
+  xaHeroSub: 'rgba(255,255,255,0.8)',  // .jd-hero p
+  xaNowRing: 'rgba(184,238,60,0.5)',   // .jd-tl .s.now .d – the lime halo round the current step
 } as const;
 
 /**
@@ -638,6 +645,51 @@ export const text = {
   pbStTitle: { fontFamily: fonts.bodySemi, fontSize: 15.5, lineHeight: 20, color: colors.ink },
   pbStSub: { fontFamily: fonts.body, fontSize: 13.5, lineHeight: 18.2, color: colors.mute, marginTop: 2 },
   pbShare: { fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 16.25, color: colors.ink },
+  // ---- G7 Tilbud og avtale (values from the <style> block of each design/final-2027/source board) ----
+  xaGh: { fontFamily: fonts.bodyBold, fontSize: 13, lineHeight: 13, letterSpacing: 0.65, textTransform: 'uppercase', color: colors.mute }, // .xgh
+  xaBarB: { fontFamily: fonts.bodyBold, fontSize: 17, lineHeight: 20.4, color: colors.ink }, // .mt-bar b
+  xaBarSmall: { fontFamily: fonts.body, fontSize: 13, lineHeight: 15.6, color: colors.mute }, // .mt-bar small, .sm-bar small
+  xaOfName: { fontFamily: fonts.bodySemi, fontSize: 16, lineHeight: 19.2, color: colors.ink }, // .mt-of .r1 b
+  xaOfPrice: { fontFamily: fonts.bodyBold, fontSize: 16, lineHeight: 19.2, color: colors.ink }, // .mt-of .r1 .p
+  xaOfMeta: { fontFamily: fonts.body, fontSize: 13, lineHeight: 16.9, color: colors.mute }, // .mt-of .m, .mt-job small, .td-who small
+  xaOfMsg: { fontFamily: fonts.body, fontSize: 14.5, lineHeight: 21, color: colors.ink2 }, // .mt-of p
+  xaOldB: { fontFamily: fonts.bodyMedium, fontSize: 15, lineHeight: 18.75, color: colors.ink }, // .mt-old b
+  xaOldSmall: { fontFamily: fonts.body, fontSize: 13, lineHeight: 15.6, color: colors.mute }, // .mt-old small
+  xaPrice: { fontFamily: fonts.display, fontSize: 40, lineHeight: 42, letterSpacing: -1.2, color: colors.ink }, // .td-hero h2
+  xaHeroSmall: { fontFamily: fonts.body, fontSize: 14.5, lineHeight: 19.6, color: colors.mute }, // .td-hero small
+  xaJob: { fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 19.5, color: colors.ink }, // .td-hero .job
+  xaMsg: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22.5, color: colors.ink }, // .td-msg
+  xaChk: { fontFamily: fonts.body, fontSize: 14, lineHeight: 19.6, color: colors.ink }, // .td-chk
+  xaHist: { fontFamily: fonts.body, fontSize: 14, lineHeight: 18.9, color: colors.ink }, // .td-hist div
+  xaHistSmall: { fontFamily: fonts.body, fontSize: 12.5, lineHeight: 15, color: colors.mute }, // .td-hist small
+  xaFactB: { fontFamily: fonts.bodySemi, fontSize: 15.5, lineHeight: 20.15, color: colors.ink }, // .xd-facts b
+  xaFactSmall: { fontFamily: fonts.body, fontSize: 13.5, lineHeight: 18.2, color: colors.mute }, // .xd-facts small
+  xaRowB: { fontFamily: fonts.bodyMedium, fontSize: 16, lineHeight: 20, color: colors.ink }, // .xrow b
+  xaRowSmall: { fontFamily: fonts.body, fontSize: 13, lineHeight: 17.55, color: colors.mute }, // .xrow small
+  xaSmHd: { fontFamily: fonts.bodySemi, fontSize: 14, lineHeight: 16, color: colors.ink }, // .sm-hd .c b
+  xaSmLabel: { fontFamily: fonts.bodyMedium, fontSize: 13.5, lineHeight: 17.55, color: colors.mute }, // .sm-r .l
+  xaSmVal: { fontFamily: fonts.bodySemi, fontSize: 14.5, lineHeight: 18.85, color: colors.ink, textAlign: 'center' }, // .sm-r .v
+  xaSmSub: { fontFamily: fonts.body, fontSize: 12, lineHeight: 15, color: colors.mute, textAlign: 'center' }, // .sm-r .v small
+  xaSmBest: { fontFamily: fonts.bodyBold, fontSize: 10.5, lineHeight: 12.6, color: colors.ok }, // .sm-r .v .best
+  xaSmBarB: { fontFamily: fonts.bodyBold, fontSize: 16, lineHeight: 19.2, color: colors.ink }, // .sm-bar b
+  xaHeroPill: { fontFamily: fonts.bodyBold, fontSize: 12.5, lineHeight: 14, color: colors.ink }, // .av-hero .st
+  xaHeroTitle: { fontFamily: fonts.display, fontSize: 24, lineHeight: 28.8, letterSpacing: -0.48, color: colors.white }, // .av-hero h2, .jd-hero h2
+  xaHeroP: { fontFamily: fonts.body, fontSize: 14.5, lineHeight: 20.3, color: colors.onInk78 }, // .av-hero p
+  xaQa: { fontFamily: fonts.bodySemi, fontSize: 12, lineHeight: 14.4, color: colors.ink, textAlign: 'center' }, // .av-qa button
+  xaDayB: { fontFamily: fonts.bodySemi, fontSize: 15.5, lineHeight: 19.4, color: colors.ink }, // .av-day b, .av-job b
+  xaDaySmall: { fontFamily: fonts.body, fontSize: 13, lineHeight: 16.9, color: colors.ink2 }, // .av-day small
+  xaCtB: { fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 18, color: colors.ink }, // .av-ct b
+  xaCtSmall: { fontFamily: fonts.body, fontSize: 13, lineHeight: 15.6, color: colors.mute }, // .av-ct small
+  xaJdSmall: { fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 15.6, color: colors.onInk70 }, // .jd-hero small
+  xaStep: { fontFamily: fonts.bodySemi, fontSize: 12, lineHeight: 14.4, color: colors.white, textAlign: 'center' }, // .jd-tl .s
+  xaStepTime: { fontFamily: fonts.body, fontSize: 11, lineHeight: 13, color: colors.xaStepTodo, textAlign: 'center' }, // .jd-tl .s small
+  xaWhoB: { fontFamily: fonts.bodySemi, fontSize: 16, lineHeight: 19.2, color: colors.ink }, // .jd-who b
+  xaWhoSmall: { fontFamily: fonts.body, fontSize: 13, lineHeight: 15.6, color: colors.mute }, // .jd-who small
+  xaWx: { fontFamily: fonts.bodyMedium, fontSize: 13.5, lineHeight: 18.2, color: colors.blueD }, // .jd-wx
+  xaCk: { fontFamily: fonts.body, fontSize: 15.5, lineHeight: 20.15, color: colors.ink }, // .jd-ck
+  xaTimer: { fontFamily: fonts.display, fontSize: 28, lineHeight: 30, letterSpacing: -0.56, color: colors.ink }, // .jd-tm b
+  xaPriceL: { fontFamily: fonts.body, fontSize: 15, lineHeight: 19.5, color: colors.ink }, // .xd-price span
+  xaPriceB: { fontFamily: fonts.bodyBold, fontSize: 15, lineHeight: 19.5, color: colors.ink, textAlign: 'right' }, // .xd-price b
 } satisfies Record<string, TextStyle>;
 
 // ---------------------------------------------------------------- layout
@@ -671,6 +723,9 @@ export const radius = {
   homePhoto: 18, // Hjem rail and «Nye i nærheten» photos (.hj-card .ph)
   homeMini: 14, // Hjem «Fint vær» mini photos and search result thumbs
   msgThumb: 8, // Meldinger: the oppdrag photo in a face's corner (.ms-row .th)
+  // G7 Tilbud og avtale: the compare tick box (`.mt-of .ck` 8), the offer's message bubble (`.td-msg` 6 top-left,
+  // 20 elsewhere), the payment tick panel (`.td-chk` 14), the Ny tid day buttons (14), the «Best» badge (`.sm-r .best` 6)
+  xaCk: 8, xaMsgTail: 6, xaChkBox: 14, xaDay: 14, xaBest: 6,
 } as const;
 
 export const sizes = {

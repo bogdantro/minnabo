@@ -2,55 +2,53 @@ import { useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useQueryClient } from '@tanstack/react-query';
 import type { ProposalStatus } from '@/domain/types';
-import { formatPrice } from '@/domain/price';
+import { formatPrice, formatProposalPrice } from '@/domain/price';
 import { isOpenListing, isTakenListing } from '@/domain/editing';
+import { categoryArtId } from '@/domain/categories';
+import { budgetKr as listingBudgetKr, isNewHelper } from '@/domain/newHelper';
 import { serverMessage } from '@/lib/errors';
 import { StillAvailableCard } from '@/components/rescue/StillAvailableCard';
 import nb from '@/i18n/nb';
-import { budgetKr as listingBudgetKr, isNewHelper } from '@/domain/newHelper';
 import { GiTilbudSheet } from '@/components/GiTilbudSheet';
 import { apiClient } from '@/api/client';
 import { useListing, useProfile, useProposal, useProposalsForListing, useRespondToProposal, useReviseProposal } from '@/api/queries';
-import { useQueryClient } from '@tanstack/react-query';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
-import { dayMonth, formatTime, shortDate } from '@/lib/datetime';
+import { shortDate } from '@/lib/datetime';
 import { haptics } from '@/lib/haptics';
 import { safePush } from '@/lib/nav';
-import { toast } from '@/lib/toast';
-import { colors, fonts, motion, radius, screenPadding, shadow, sizes, text } from '@/theme/theme';
+import { toast, useToastOffset } from '@/lib/toast';
+import { colors, motion, radius, text } from '@/theme/theme';
 import { FallbackScreen } from '@/components/FallbackScreen';
-import { AcceptedOverlay, AvslaSheet, EndringSheet, GodtaSheet, type AgreementSummary } from '@/components/TilbudSheets';
+import { AvslaSheet, EndringSheet, GodtaSheet } from '@/components/TilbudSheets';
+import { BAR_SPACE, BottomBar, Facts, Row, Sec, dayAt, dayStamp, firstName, ratingText, type Fact } from '@/components/avtale/Xa';
 import {
-  ActionBar,
   Avatar,
   Button,
   Dialog,
   Icon,
   IconButton,
-  ListGroup,
-  ListRow,
-  NoteBox,
-  type NoteTone,
+  OptionRow,
   PaymentNote,
   Pill,
+  type PillTone,
   ScaleIn,
   Sheet,
   SubHeader,
-  type IconKey,
+  type IconName,
   pullRefreshControl,
   usePullRefresh,
 } from '@/components/ui';
 
 const kr = (n: number) => formatPrice({ amountMinor: n * 100, currency: 'NOK' });
-const stamp = (iso: string) => nb.tb27.td.stamp(dayMonth(iso), formatTime(iso));
 
 type SheetKind = 'godta' | 'avsla' | 'endring' | 'menu' | 'hist' | null;
 
 /**
- * Tilbud (design/2027/screens/TilbudDetaljer.dc.html) – the recipient's and the sender's view.
- * The price leads; the helper, the message and «Når og hvor» follow. Be om endring, Sammenlign and
- * Historikk sit in the «…» menu. `answerYes`: «Ja, jeg kan i dag» tapped on the «Oppdraget er ledig igjen» push (0074).
+ * Tilbud (design/final-2027/source/Ny-TilbudDetaljer.html) – the recipient's view, and the sender's own tilbud.
+ * Status pill, the price, the helper card, the message, «Når og hvor» facts, Forbehold and Historikk.
+ * `answerYes`: «Ja, jeg kan i dag» tapped on the «Oppdraget er ledig igjen» push (0074).
  */
 export function TilbudDetaljScreen({ proposalId, answerYes }: { proposalId: string; answerYes?: boolean }) {
   const pull = usePullRefresh();
@@ -63,10 +61,10 @@ export function TilbudDetaljScreen({ proposalId, answerYes }: { proposalId: stri
   const isSender = !!proposal && proposal.fromProfileId === me.id;
   const otherId = proposal ? (isSender ? proposal.toProfileId : proposal.fromProfileId) : '';
   const { data: other } = useProfile(otherId);
-  const { data: helper } = useProfile(proposal?.fromProfileId ?? '');
   const respond = useRespondToProposal(proposal?.conversationId ?? '');
   const revise = useReviseProposal();
   const qc = useQueryClient();
+  useToastOffset(BAR_SPACE);
 
   // Opening a tilbud I received marks it as seen ("Sett av …" for both sides).
   const unseenId = proposal && !isSender && !proposal.seenAt ? proposal.id : null;
@@ -82,9 +80,10 @@ export function TilbudDetaljScreen({ proposalId, answerYes }: { proposalId: stri
   const [withdrawOpen, setWithdrawOpen] = useState(false);
   const [openedAt] = useState(() => Date.now());
   const [editOpen, setEditOpen] = useState(false);
-  const [success, setSuccess] = useState(false);
+  // a change asked in this visit shows at once («Endring forespurt»), before the server says so
+  const [askedChange, setAskedChange] = useState<string | null>(null);
   // A decline is held for the toast's "Angre" window before it is sent (DECLINED is final).
-  const [pendingDecline, setPendingDecline] = useState<string[] | null>(null);
+  const [pendingDecline, setPendingDecline] = useState<string | null | undefined>(undefined);
   const declineTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const commitDecline = useRef<() => void>(() => undefined);
 
@@ -109,11 +108,10 @@ export function TilbudDetaljScreen({ proposalId, answerYes }: { proposalId: stri
     );
   }
 
-  const t = nb.tb27.td;
-  const status: ProposalStatus = pendingDecline ? 'DECLINED' : proposal.status;
-  const first = (other?.displayName ?? '').split(' ')[0];
-  const helperName = helper?.displayName ?? '';
-  const helperFirst = helperName.split(' ')[0];
+  const t = nb.xa.td;
+  const declining = pendingDecline !== undefined;
+  const status: ProposalStatus = declining ? 'DECLINED' : proposal.status;
+  const first = firstName(other?.displayName);
   const budgetValue = listing ? listingBudgetKr(listing) : null;
   const duration = proposal.durationText ?? listing?.task?.durationText;
   const place = listing?.location.place || listing?.location.municipality;
@@ -124,28 +122,19 @@ export function TilbudDetaljScreen({ proposalId, answerYes }: { proposalId: stri
   // another tilbud on this oppdrag is accepted → this one waits (it counts again if that avtale is called off)
   const onHold = !!listing && isTakenListing(listing.status) && open;
   const canRespond = !isSender && !expired && !onHold && open;
-  const when = proposal.scheduledText ?? (proposal.scheduledAt ? `${shortDate(proposal.scheduledAt)} kl. ${formatTime(proposal.scheduledAt)}` : undefined);
+  const changeAsked = status === 'REVISION_PENDING' || (!!askedChange && open);
+  const price = formatProposalPrice(proposal);
+  const when = proposal.scheduledAt ? dayAt(proposal.scheduledAt) : proposal.scheduledText;
 
-  const summary: AgreementSummary = {
-    task: listing?.title ?? '',
-    helper: helperName,
-    price: formatPrice(proposal.price),
-    when,
-    duration,
-    place,
-    caveats: proposal.caveats,
-  };
-
-  const back = () => (router.canGoBack() ? router.back() : router.replace('/tilbud'));
+  const back = () => (router.canGoBack() ? router.back() : router.replace(isSender ? '/tilbud-sendt' : `/tilbud?oppdrag=${proposal.listingId}`));
   const openChat = () => safePush(`/chat/${proposal.conversationId}`);
-  const toOffers = () => router.replace(isSender ? '/' : `/tilbud?oppdrag=${proposal.listingId}`);
+  const toOffers = () => router.replace(isSender ? '/tilbud-sendt' : `/tilbud?oppdrag=${proposal.listingId}`);
+  const toAgreement = () => router.replace(`/avtale/${proposalId}`);
 
   const accept = async () => {
     try {
       await respond.mutateAsync({ proposalId, event: 'ACCEPT', actor: 'RECIPIENT' });
       haptics.success();
-      setSheet(null);
-      setSuccess(true);
       return true;
     } catch (e) {
       // the database's own reason (a review owed, the oppdrag already taken …), not a generic error
@@ -154,48 +143,49 @@ export function TilbudDetaljScreen({ proposalId, answerYes }: { proposalId: stri
     }
   };
 
-  const decline = (reasons: string[]) => {
+  const decline = (reason: string | null) => {
     setSheet(null);
-    setPendingDecline(reasons);
+    setPendingDecline(reason);
     commitDecline.current = () => {
       declineTimer.current = undefined;
       respond.mutate(
         { proposalId, event: 'DECLINE', actor: 'RECIPIENT' },
         {
           onSuccess: () => {
-            setPendingDecline(null);
-            if (reasons.length) void apiClient.sendMessage(proposal.conversationId, `${reasons.join('. ')}.`).catch(() => undefined);
+            setPendingDecline(undefined);
+            // the reason is optional and only reaches the helper as a chat message
+            if (reason) void apiClient.sendMessage(proposal.conversationId, `${reason}.`).catch(() => undefined);
           },
           onError: () => {
-            setPendingDecline(null);
+            setPendingDecline(undefined);
             toast.error(nb.toast.genericError);
           },
         },
       );
     };
     declineTimer.current = setTimeout(() => commitDecline.current(), motion.durations.toastVisible + 400);
-    toast.info(t.declinedToast, {
-      icon: 'x',
-      bottom: 112,
+    toast.info(t.declinedToast(first), {
+      icon: 'check',
       action: {
         label: nb.tilbudDetalj.undo,
         onPress: () => {
           clearTimeout(declineTimer.current);
           declineTimer.current = undefined;
-          setPendingDecline(null);
+          setPendingDecline(undefined);
         },
       },
     });
   };
 
   const requestChange = (concerns: string[], message: string) => {
-    const body = [nb.tilbudDetalj.changeConcerns(concerns.join(', ').toLowerCase()), message].filter(Boolean).join(' ');
+    const body = [concerns.length ? nb.tilbudDetalj.changeConcerns(concerns.join(', ').toLowerCase()) : null, message].filter(Boolean).join(' ');
     revise.mutate(
       { proposalId, patch: { message: body } },
       {
         onSuccess: () => {
           setSheet(null);
-          toast.success(t.changeSentToast(first), { icon: 'send', bottom: 112 });
+          setAskedChange(new Date().toISOString());
+          toast.success(t.chgToast(first), { icon: 'check' });
         },
         onError: () => toast.error(nb.toast.genericError),
       },
@@ -206,204 +196,201 @@ export function TilbudDetaljScreen({ proposalId, answerYes }: { proposalId: stri
     try {
       await respond.mutateAsync({ proposalId, event: 'WITHDRAW', actor: 'PROPOSER' });
       setWithdrawOpen(false);
-      toast.info(t.withdrawnToast, { icon: 'undo', bottom: 112 });
+      toast.info(nb.tb27.td.withdrawnToast, { icon: 'undo' });
     } catch {
       toast.error(nb.toast.genericError);
     }
   };
 
-  // status banner (`.note`)
-  const banner: { tone: NoteTone; icon: IconKey; text: string } | null = onHold
-    ? { tone: 'fill', icon: 'hourglass', text: t.banner.onHold }
-    : expired && open
-      ? { tone: 'fill', icon: 'hourglass', text: t.banner.expired }
-      : status === 'REVISION_PENDING'
-        ? { tone: 'warn', icon: 'edit', text: isSender ? t.banner.changeThem(first) : t.banner.changeMe(first) }
-        : status === 'ACCEPTED'
-          ? { tone: 'ok', icon: 'check', text: t.banner.accepted }
-          : status === 'DECLINED'
-            ? { tone: 'fill', icon: 'x', text: isSender ? t.banner.declinedThem(first) : t.banner.declinedMe(first) }
-            : status === 'WITHDRAWN'
-              ? { tone: 'fill', icon: 'undo', text: isSender ? t.banner.withdrawnMe : t.banner.withdrawnThem(first) }
-              : null;
-
-  // Historikk
-  const steps: { title: string; sub?: string; icon: IconKey; on?: boolean }[] = [{ title: t.hist.sent, sub: stamp(proposal.createdAt), icon: 'send' }];
-  if (proposal.seenAt) steps.push({ title: isSender ? t.hist.seenThem(first) : t.hist.seenMe, sub: stamp(proposal.seenAt), icon: 'eye' });
-  if (status === 'SENT')
-    steps.push({
-      title: expired ? t.hist.expired : isSender ? t.hist.waitingThem : t.hist.waitingMe,
-      sub: !expired && proposal.expiresAt ? t.validTo(shortDate(proposal.expiresAt)) : undefined,
-      icon: 'hourglass',
-      on: true,
-    });
-  if (status === 'REVISION_PENDING') steps.push({ title: t.hist.change, icon: 'edit', on: true });
-  if (status === 'ACCEPTED') steps.push({ title: t.hist.accepted, sub: proposal.respondedAt ? stamp(proposal.respondedAt) : undefined, icon: 'check', on: true });
-  if (status === 'DECLINED') steps.push({ title: t.hist.declined, sub: proposal.respondedAt ? dayMonth(proposal.respondedAt) : undefined, icon: 'x', on: true });
-  if (status === 'WITHDRAWN') steps.push({ title: t.hist.withdrawn, sub: proposal.respondedAt ? dayMonth(proposal.respondedAt) : undefined, icon: 'undo', on: true });
-
-  // which bar sits at the bottom (mirrors footAccepted / footClosed / footSender in the design)
-  const footAccepted = !isSender && status === 'ACCEPTED';
-  const footClosed = !canRespond && !footAccepted && (status === 'DECLINED' || status === 'WITHDRAWN' || (isSender && status === 'ACCEPTED') || (!isSender && (expired || onHold)));
-  const footSender = isSender && !footClosed;
-  const closed =
-    status === 'DECLINED'
-      ? { title: isSender ? t.closed.declinedThem(first) : t.closed.declinedMe, sub: t.closed.closedSub, cta: t.toOffers, go: toOffers }
-      : status === 'WITHDRAWN'
-        ? { title: isSender ? t.closed.withdrawnMe : t.closed.withdrawnThem, sub: t.closed.withdrawnSub, cta: t.toOffers, go: toOffers }
-        : status === 'ACCEPTED'
-          ? { title: t.closed.acceptedThem(first), sub: t.closed.acceptedSub, cta: t.seeAgreement, go: () => safePush(`/avtale/${proposalId}`) }
+  // status pill (`ST` in the design: wait lime, acc green, dec sand, chg warn)
+  const pill: { tone: PillTone; icon: IconName; label: string } =
+    status === 'ACCEPTED'
+      ? { tone: 'green', icon: 'check', label: t.status.acc }
+      : status === 'DECLINED'
+        ? { tone: 'sand', icon: 'x', label: isSender ? t.status.decThem(first) : t.status.dec }
+        : status === 'WITHDRAWN'
+          ? { tone: 'sand', icon: 'undo', label: isSender ? t.status.wdMe : t.status.wdThem(first) }
           : onHold
-            ? { title: t.closed.onHold, sub: t.closed.onHoldSub, cta: t.toOffers, go: toOffers }
-            : { title: t.closed.expired, sub: t.closed.expiredSub, cta: t.openChat, go: openChat };
+            ? { tone: 'sand', icon: 'hourglass', label: t.status.onHold }
+            : expired
+              ? { tone: 'sand', icon: 'hourglass', label: t.status.expired }
+              : changeAsked
+                ? { tone: 'warn', icon: 'edit', label: t.status.chg }
+                : { tone: 'lime', icon: 'hourglass', label: isSender ? t.status.waitThem(first) : t.status.wait };
+
+  // Historikk – the sender, the first opening, then what happened last
+  const now = new Date();
+  const hist: { icon: IconName; title: string; when?: string }[] = [
+    { icon: 'send', title: isSender ? t.hist.sentMe : t.hist.sent(first), when: dayStamp(proposal.createdAt, now) },
+  ];
+  if (proposal.seenAt) hist.push({ icon: 'eye', title: isSender ? t.hist.seenThem(first) : t.hist.seenMe, when: dayStamp(proposal.seenAt, now) });
+  const at = proposal.respondedAt ? dayStamp(proposal.respondedAt, now) : undefined;
+  if (changeAsked) hist.push({ icon: 'edit', title: isSender ? t.hist.chgThem(first) : t.hist.chg, when: askedChange ? nb.xa.justNow : undefined });
+  if (status === 'ACCEPTED') hist.push({ icon: 'check', title: isSender ? t.hist.accThem(first) : t.hist.acc, when: at });
+  if (status === 'DECLINED') hist.push({ icon: 'x', title: isSender ? t.hist.decThem(first) : t.hist.dec, when: declining ? nb.xa.justNow : at });
+  if (status === 'WITHDRAWN') hist.push({ icon: 'undo', title: t.hist.wd, when: at });
+  if (open && expired) hist.push({ icon: 'hourglass', title: t.hist.expired, when: proposal.expiresAt ? dayStamp(proposal.expiresAt, now) : undefined });
+  const histSub = t.histSub(
+    dayStamp(proposal.createdAt, now, true),
+    proposal.seenAt ? (isSender ? t.seenBy(first) : t.seenByYou) : null,
+  );
+
+  const facts: Fact[] = [];
+  if (when)
+    facts.push({
+      icon: 'cal',
+      title: when,
+      sub: expired ? t.expiredSub : proposal.expiresAt ? t.validTo(shortDate(proposal.expiresAt).toLowerCase()) : undefined,
+    });
+  if (duration) facts.push({ icon: 'clock', title: duration, sub: proposal.durationText ? (isSender ? nb.xa.estimateMine : nb.xa.estimateOf(first)) : undefined });
+  if (place) facts.push({ icon: 'mappin', title: place, sub: t.addressInChat });
 
   const ratingLine = [
-    other?.rating?.count ? t.rating(other.rating.average.toFixed(1).replace('.', ','), other.rating.count) : null,
+    other?.rating?.count ? t.whoRating(ratingText(other.rating.average), other.rating.count) : null,
     other?.completedTasks ? t.jobs(other.completedTasks) : null,
+    other && isNewHelper(other, now) ? t.newHere : null,
+    other?.youthAge != null ? nb.youth.marker(other.youthAge) : null,
   ]
     .filter(Boolean)
     .join(' · ');
   const otherPlace = other?.location.place || other?.location.municipality;
+  const budgetLine = [
+    t.wholeJob,
+    budgetValue != null ? (isSender ? t.budgetOf(first, `ca. ${kr(budgetValue)}`) : t.budgetMine(`ca. ${kr(budgetValue)}`)) : null,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+
   const closeSheet = () => setSheet(null);
   const fromMenu = (go: () => void) => () => {
     setSheet(null);
     go();
   };
 
+  // which bar sits at the bottom (waiting / accepted / closed in the design; the sender keeps Trekk + Endre)
+  const barAccepted = !isSender && status === 'ACCEPTED';
+  const barSender = isSender && open;
+  const barClosed = !canRespond && !barAccepted && !barSender;
+
   return (
     <View style={styles.wrap}>
       <SubHeader
-        title={isSender ? t.titleMine : t.titleFrom(first)}
+        title={isSender ? nb.tb27.td.titleMine : nb.tb27.td.titleFrom(first)}
         onBack={back}
-        right={<IconButton icon="more" variant="ghost" accessibilityLabel={nb.tilbudDetalj.more} onPress={() => setSheet('menu')} />}
+        right={<IconButton icon="more" variant="flat" accessibilityLabel={nb.xa.more} onPress={() => setSheet('menu')} />}
       />
-      <ScrollView contentContainerStyle={{ paddingBottom: sizes.spacerFoot + insets.bottom }} showsVerticalScrollIndicator={false} refreshControl={pullRefreshControl(pull)}>
-        {/* price */}
-        <View style={[styles.px, styles.mt4]} accessibilityLabel={t.kvPrice}>
+      <ScrollView
+        contentContainerStyle={{ paddingBottom: BAR_SPACE + insets.bottom }}
+        showsVerticalScrollIndicator={false}
+        refreshControl={pullRefreshControl(pull)}
+      >
+        {/* `.td-hero` */}
+        <View style={styles.hero}>
+          <ScaleIn key={pill.label} style={styles.start}>
+            <Pill label={pill.label} tone={pill.tone} icon={pill.icon} testID="td-status" />
+          </ScaleIn>
+          <Text style={[text.xaPrice, styles.mt12]}>{price}</Text>
+          <Text style={[text.xaHeroSmall, styles.mt8]}>{budgetLine}</Text>
           {listing ? (
-            <Pressable accessibilityRole="link" onPress={() => safePush(`/oppdrag/${listing.id}`)} style={styles.job}>
-              <Text style={text.more} numberOfLines={1}>
-                {isSender && first ? t.jobAt(listing.title, first) : listing.title}
+            <Pressable
+              accessibilityRole="link"
+              accessibilityLabel={isSender && first ? nb.tb27.td.jobAt(listing.title, first) : listing.title}
+              onPress={() => safePush(`/oppdrag/${listing.id}`)}
+              style={styles.job}
+              hitSlop={6}
+            >
+              <Icon name={categoryArtId(listing.category.slug)} size={18} color={colors.ink} />
+              <Text style={[text.xaJob, styles.shrink]} numberOfLines={1}>
+                {isSender && first ? nb.tb27.td.jobAt(listing.title, first) : listing.title}
               </Text>
-              <Icon name="right" size={16} color={colors.mute} />
+              <Icon name="right" size={14} color={colors.mute} />
             </Pressable>
           ) : null}
-          <Text style={styles.price}>{formatPrice(proposal.price)}</Text>
-          <Text style={[text.tSmall, styles.mt8]}>
-            {[t.wholeJob, budgetValue != null ? (isSender && first ? t.budgetOf(first, kr(budgetValue)) : t.budget(kr(budgetValue))) : null].filter(Boolean).join(' · ')}
-          </Text>
-          <PaymentNote style={styles.mt14} />
         </View>
-
-        {banner ? (
-          <ScaleIn style={[styles.px, styles.mt18]}>
-            <NoteBox tone={banner.tone} icon={banner.icon}>
-              {banner.text}
-            </NoteBox>
-          </ScaleIn>
-        ) : null}
 
         {/* the helper the owner picked didn't come: does my tilbud still stand today? */}
         {isSender && proposal.rescueFrom && listing && isOpenListing(listing.status) && open ? (
-          <View style={[styles.px, styles.mt18]}>
+          <View style={styles.mx}>
             <StillAvailableCard proposal={proposal} ownerFirst={first} answerYes={answerYes} />
           </View>
         ) : null}
         {!isSender && proposal.availableTodayAt && canRespond ? (
-          <ScaleIn style={[styles.px, styles.mt18]}>
-            <Pill label={`${helperFirst} – ${nb.rescue.canToday.toLowerCase()}`} icon="check" tone="ok" size="lg" />
+          <ScaleIn style={[styles.mx, styles.start]}>
+            <Pill label={`${first} – ${nb.rescue.canToday.toLowerCase()}`} icon="check" tone="green" size="lg" />
           </ScaleIn>
         ) : null}
 
-        {/* the other party */}
-        <View style={[styles.px, styles.mt26]}>
-          <ListGroup>
-            <Pressable
-              accessibilityRole="link"
-              accessibilityLabel={t.profileAria(other?.displayName ?? '')}
-              onPress={() => safePush(`/profil/${otherId}`)}
-              style={({ pressed }) => [styles.li, pressed && styles.pressed]}
-            >
-              <Avatar initials={other?.initials ?? '·'} uri={other?.avatarUrl} seed={otherId} size={56} verified />
-              <View style={styles.lb}>
-                <Text style={styles.lt} numberOfLines={1}>
-                  {other?.displayName ?? ' '}
-                </Text>
-                {ratingLine ? (
-                  <View style={styles.meta}>
-                    {other?.rating?.count ? <Icon name="star" size={13} color={colors.ink} filled /> : null}
-                    <Text style={styles.lm}>{ratingLine}</Text>
-                  </View>
-                ) : null}
-                <Text style={styles.lm}>{[t.vipps, otherPlace].filter(Boolean).join(' · ')}</Text>
-                {other?.youthAge != null ? <Text style={styles.youth}>{nb.youth.marker(other.youthAge)}</Text> : null}
-                {other && isNewHelper(other, new Date()) ? <Text style={styles.youth}>{nb.card.newHelper}</Text> : null}
-              </View>
-              <Icon name="right" size={18} color={colors.mute} />
-            </Pressable>
-          </ListGroup>
-        </View>
-
-        {/* message */}
-        <View style={styles.mt30}>
-          <View style={styles.sec}>
-            <Text style={text.sectionTitle} accessibilityRole="header">
-              {t.message}
+        {/* `.td-who` */}
+        <Pressable
+          accessibilityRole="link"
+          accessibilityLabel={nb.tb27.td.profileAria(other?.displayName ?? '')}
+          onPress={() => safePush(`/profil/${otherId}`)}
+          style={({ pressed }) => [styles.who, pressed && styles.dim]}
+          testID="td-who"
+        >
+          <Avatar initials={other?.initials ?? '·'} uri={other?.avatarUrl} seed={otherId} size={56} />
+          <View style={styles.flex}>
+            <Text style={text.xaWhoB} numberOfLines={1}>
+              {other?.displayName ?? ' '}
             </Text>
-            <Pressable accessibilityRole="link" onPress={openChat} style={styles.secLink}>
-              <Text style={text.more}>{isSender ? t.openChat : t.ask}</Text>
-              <Icon name="right" size={16} color={colors.mute} />
-            </Pressable>
-          </View>
-          {proposal.message ? (
-            <View style={[styles.px]}>
-              <View style={[styles.card, shadow.sh1]}>
-                <Text style={styles.msg}>{proposal.message}</Text>
-              </View>
+            {ratingLine ? <Text style={[text.xaWhoSmall, styles.mt3]}>{ratingLine}</Text> : null}
+            <View style={[styles.vipps, styles.mt3]}>
+              <Icon name="verified" size={13} color={colors.ok} />
+              <Text style={[text.xaWhoSmall, styles.shrink]}>{[nb.xa.vipps, otherPlace].filter(Boolean).join(' · ')}</Text>
             </View>
-          ) : null}
+          </View>
+          <Icon name="right" size={18} color={colors.mute} />
+        </Pressable>
+
+        {/* `.td-msg` – a chat bubble from them */}
+        {proposal.message ? (
+          <View style={styles.msg}>
+            <Text style={text.xaMsg}>{proposal.message}</Text>
+          </View>
+        ) : null}
+        <View style={styles.acts}>
+          <Button label={t.message} icon="msg" variant="fill" size="sm" block={false} onPress={openChat} />
+          {!isSender ? <Button label={t.ask} icon="comment" variant="fill" size="sm" block={false} onPress={openChat} /> : null}
         </View>
 
-        {/* when and where */}
-        <View style={styles.mt30}>
-          <View style={styles.sec}>
-            <Text style={text.sectionTitle} accessibilityRole="header">
-              {t.whenWhere}
-            </Text>
-          </View>
-          <View style={styles.px}>
-            <ListGroup>
-              {when ? <ListRow icon="cal" title={when} subtitle={expired ? t.expired : proposal.expiresAt ? t.validTo(shortDate(proposal.expiresAt)) : undefined} /> : null}
-              {duration ? (
-                <ListRow icon="clock" title={duration} subtitle={proposal.durationText ? (isSender ? t.estimateMine : t.estimateOf(helperFirst)) : undefined} />
-              ) : null}
-              {place ? <ListRow icon="pin" title={place} subtitle={t.addressInChat} /> : null}
-              <ListRow icon="info" title={proposal.caveats || t.noCaveats} subtitle={t.caveats} />
-            </ListGroup>
-          </View>
+        <View style={styles.px}>
+          <Facts items={facts} style={styles.mt10} />
+          {proposal.caveats ? (
+            <Sec title={t.caveats}>
+              <Text style={text.odPara}>{proposal.caveats}</Text>
+            </Sec>
+          ) : null}
+          <Sec line={false}>
+            <Row icon="clock" title={t.history} sub={histSub} onPress={() => setSheet('hist')} line={false} padded={false} testID="td-hist" />
+          </Sec>
         </View>
+        <PaymentNote divider />
       </ScrollView>
 
       {/* bottom bars */}
       {canRespond ? (
-        <ActionBar>
-          <Button label={t.decline} variant="white" block={false} onPress={() => setSheet('avsla')} />
-          <Button label={t.accept} block={false} onPress={() => setSheet('godta')} style={styles.flex} />
-        </ActionBar>
-      ) : footAccepted ? (
-        <ActionBar>
-          <Button label={t.chat} icon="msg" variant="white" block={false} onPress={openChat} accessibilityLabel={t.chatAria} />
-          <Button label={t.seeAgreement} block={false} onPress={() => safePush(`/avtale/${proposalId}`)} style={styles.flex} />
-        </ActionBar>
-      ) : footClosed ? (
-        <ActionBar title={closed.title} sub={closed.sub}>
-          <Button label={closed.cta} block={false} onPress={closed.go} />
-        </ActionBar>
-      ) : footSender ? (
-        <ActionBar>
-          <Button label={t.withdraw} variant="dline" block={false} onPress={() => setWithdrawOpen(true)} />
-          {listing ? <Button label={t.editOffer} block={false} onPress={() => setEditOpen(true)} style={styles.flex} /> : null}
-        </ActionBar>
+        <BottomBar>
+          <Button label={t.decline} variant="outline" block={false} onPress={() => setSheet('avsla')} style={styles.flex} />
+          <Button label={t.accept} block={false} onPress={() => setSheet('godta')} style={styles.flex2} />
+        </BottomBar>
+      ) : barAccepted ? (
+        <BottomBar>
+          <Button label={nb.xa.openChat} variant="outline" block={false} onPress={openChat} style={styles.flex} />
+          <Button label={nb.xa.seeAgreement} block={false} onPress={() => safePush(`/avtale/${proposalId}`)} style={styles.flex} />
+        </BottomBar>
+      ) : barSender ? (
+        <BottomBar>
+          <Button label={t.withdraw} variant="dline" block={false} onPress={() => setWithdrawOpen(true)} style={styles.flex} />
+          {listing ? <Button label={t.editOffer} block={false} onPress={() => setEditOpen(true)} style={styles.flex2} /> : null}
+        </BottomBar>
+      ) : barClosed ? (
+        <BottomBar>
+          {isSender && status === 'ACCEPTED' ? (
+            <Button label={nb.xa.seeAgreement} block={false} onPress={() => safePush(`/avtale/${proposalId}`)} style={styles.flex} />
+          ) : (
+            <Button label={t.toOffers} variant="outline" block={false} onPress={toOffers} style={styles.flex} />
+          )}
+        </BottomBar>
       ) : null}
 
       {isSender && listing && editOpen ? (
@@ -423,109 +410,115 @@ export function TilbudDetaljScreen({ proposalId, answerYes }: { proposalId: stri
 
       {!isSender ? (
         <>
-          <GodtaSheet visible={sheet === 'godta'} onClose={closeSheet} first={helperFirst} summary={summary} onConfirm={accept} />
-          <AvslaSheet visible={sheet === 'avsla'} onClose={closeSheet} first={helperFirst} onConfirm={decline} />
-          <EndringSheet visible={sheet === 'endring'} onClose={closeSheet} first={helperFirst} onSend={requestChange} sending={revise.isPending} />
+          <GodtaSheet
+            visible={sheet === 'godta'}
+            onClose={closeSheet}
+            first={first}
+            context={{
+              line: nb.xa.td.godtaCtx(price, proposal.scheduledAt ? dayAt(proposal.scheduledAt, true) : (proposal.scheduledText ?? '')),
+              sub: t.godtaCtxSub(listing?.title ?? '', other?.displayName ?? ''),
+              helper: { id: otherId, initials: other?.initials ?? '·', avatarUrl: other?.avatarUrl },
+            }}
+            onConfirm={accept}
+            onChat={() => {
+              setSheet(null);
+              openChat();
+            }}
+            onAgreement={toAgreement}
+          />
+          <AvslaSheet visible={sheet === 'avsla'} onClose={closeSheet} first={first} onConfirm={decline} />
+          <EndringSheet visible={sheet === 'endring'} onClose={closeSheet} first={first} onSend={requestChange} sending={revise.isPending} />
         </>
       ) : null}
 
-      <Sheet visible={sheet === 'menu'} onClose={closeSheet}>
-        <View style={styles.bleed}>
-          <ListRow icon="msg" title={t.menuChat(first)} onPress={fromMenu(openChat)} />
-          <View style={styles.line} />
-          <ListRow icon="star" title={t.reviews} onPress={fromMenu(() => safePush(`/profil/${otherId}`))} />
-          {!isSender && open && openOthers.length ? (
-            <>
-              <View style={styles.line} />
-              <ListRow icon="chart" title={t.compare} onPress={fromMenu(() => safePush(`/tilbud/sammenlign/${proposal.listingId}`))} />
-            </>
-          ) : null}
-          {canRespond ? (
-            <>
-              <View style={styles.line} />
-              <ListRow icon="edit" title={t.requestChange} onPress={() => setSheet('endring')} />
-            </>
-          ) : null}
-          <View style={styles.line} />
-          <ListRow icon="clock" title={t.history} onPress={() => setSheet('hist')} />
-          <View style={styles.line} />
-          <ListRow icon="flag" title={t.report} danger chevron={false} onPress={fromMenu(() => safePush(`/rapporter?tilbud=${proposalId}&profil=${otherId}`))} />
-        </View>
+      <Sheet visible={sheet === 'menu'} onClose={closeSheet} kind="menu" testID="td-menu">
+        {canRespond ? <OptionRow icon="edit" title={t.menuChange} sub={t.menuChangeSub} onPress={() => setSheet('endring')} /> : null}
+        {!isSender && open && openOthers.length ? (
+          <OptionRow icon="checks" title={t.menuCompare} onPress={fromMenu(() => safePush(`/tilbud/sammenlign/${proposal.listingId}`))} />
+        ) : null}
+        {isSender ? <OptionRow icon="msg" title={t.menuChat(first)} onPress={fromMenu(openChat)} /> : null}
+        <OptionRow icon="user" title={t.menuProfile(first)} onPress={fromMenu(() => safePush(`/profil/${otherId}`))} />
+        <OptionRow
+          icon="flag"
+          title={t.menuReport}
+          danger
+          last
+          onPress={fromMenu(() => safePush(`/rapporter?tilbud=${proposalId}&profil=${otherId}`))}
+        />
       </Sheet>
 
-      <Sheet visible={sheet === 'hist'} onClose={closeSheet} title={t.history} hideClose>
-        <View style={styles.steps}>
-          {steps.map((s, i) => (
-            <View key={`${s.title}-${i}`} style={styles.step}>
-              <View style={[styles.dot, s.on && styles.dotOn]}>
-                <Icon name={s.icon} size={13} color={s.on ? colors.white : colors.ink} />
-              </View>
+      <Sheet visible={sheet === 'hist'} onClose={closeSheet} title={t.history} testID="td-hist-sheet">
+        <View style={styles.hist}>
+          {hist.map((h, i) => (
+            <View key={`${h.title}-${i}`} style={styles.histRow}>
+              <Icon name={h.icon} size={18} color={colors.mute} />
               <View style={styles.flex}>
-                <Text style={[text.title, styles.f15]}>{s.title}</Text>
-                {s.sub ? <Text style={text.cap}>{s.sub}</Text> : null}
+                <Text style={text.xaHist}>{h.title}</Text>
+                {h.when ? <Text style={[text.xaHistSmall, styles.mt2]}>{h.when}</Text> : null}
               </View>
             </View>
           ))}
         </View>
-        <Button label={t.close} variant="fill" onPress={closeSheet} style={styles.mt24} />
       </Sheet>
 
       <Dialog
         visible={withdrawOpen}
         onClose={() => !respond.isPending && setWithdrawOpen(false)}
-        title={t.withdrawTitle}
-        body={t.withdrawBody(first)}
-        confirmLabel={respond.isPending ? t.withdrawing : t.withdraw}
+        title={nb.tb27.td.withdrawTitle}
+        body={nb.tb27.td.withdrawBody(first)}
+        confirmLabel={respond.isPending ? nb.tb27.td.withdrawing : t.withdraw}
         confirmVariant="danger"
-        cancelLabel={t.cancel}
+        cancelLabel={nb.tb27.td.cancel}
         onConfirm={withdraw}
         loading={respond.isPending}
       />
-
-      {success ? (
-        <AcceptedOverlay
-          meInitials={me.initials}
-          meAvatar={me.avatarUrl}
-          them={{ initials: helper?.initials ?? '·', avatarUrl: helper?.avatarUrl, id: proposal.fromProfileId }}
-          summary={summary}
-          onClose={() => setSuccess(false)}
-          onAgreement={() => router.replace(`/avtale/${proposalId}`)}
-          onChat={openChat}
-        />
-      ) : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  wrap: { flex: 1, backgroundColor: colors.bg },
+  wrap: { flex: 1, backgroundColor: colors.white },
   flex: { flex: 1, minWidth: 0 },
-  px: { paddingHorizontal: screenPadding },
-  f15: { fontSize: 15 },
-  mt4: { marginTop: 4 },
+  flex2: { flex: 2, minWidth: 0 },
+  shrink: { flexShrink: 1, minWidth: 0 },
+  start: { alignSelf: 'flex-start' },
+  dim: { opacity: 0.7 },
+  px: { paddingHorizontal: 20 },
+  mx: { marginHorizontal: 20, marginTop: 16 },
+  mt2: { marginTop: 2 },
+  mt3: { marginTop: 3 },
   mt8: { marginTop: 8 },
-  mt14: { marginTop: 14 },
-  mt18: { marginTop: 18 },
-  mt24: { marginTop: 24 },
-  mt26: { marginTop: 26 },
-  mt30: { marginTop: 30 },
-  job: { flexDirection: 'row', alignItems: 'center', gap: 2, minHeight: 32, alignSelf: 'flex-start' },
-  price: { fontFamily: fonts.display, fontSize: 44, lineHeight: 46, letterSpacing: -1.54, color: colors.ink, marginTop: 6 },
-  li: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16, backgroundColor: colors.white },
-  pressed: { backgroundColor: colors.fill },
-  lb: { flex: 1, minWidth: 0, gap: 4 },
-  lt: { fontFamily: fonts.bodySemi, fontSize: 16, lineHeight: 20.8, letterSpacing: -0.16, color: colors.ink },
-  lm: { fontFamily: fonts.body, fontSize: 14, lineHeight: 18.9, color: colors.mute },
-  meta: { flexDirection: 'row', alignItems: 'center', gap: 5 },
-  youth: { fontFamily: fonts.bodySemi, fontSize: 13, lineHeight: 17, color: colors.ink },
-  sec: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingHorizontal: screenPadding, marginBottom: 12 },
-  secLink: { flexDirection: 'row', alignItems: 'center', gap: 2, minHeight: sizes.minTouch, marginVertical: -14 },
-  card: { backgroundColor: colors.white, borderRadius: radius.card, padding: 18 },
-  msg: { fontFamily: fonts.body, fontSize: 15.5, lineHeight: 23.25, color: colors.ink },
-  bleed: { marginHorizontal: -18 },
-  line: { height: 1, backgroundColor: colors.line2 },
-  steps: { gap: 18 },
-  step: { flexDirection: 'row', gap: 14, alignItems: 'flex-start' },
-  dot: { width: 26, height: 26, borderRadius: 13, backgroundColor: colors.fill, alignItems: 'center', justifyContent: 'center' },
-  dotOn: { backgroundColor: colors.ink },
+  mt10: { marginTop: 10 },
+  mt12: { marginTop: 12 },
+  // `.td-hero`: padding 6 20 0; `.job` gap 8, margin-top 6
+  hero: { paddingTop: 6, paddingHorizontal: 20 },
+  job: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 6, minHeight: 32, alignSelf: 'flex-start', maxWidth: '100%' },
+  // `.td-who`: gap 14, margin 20 20 0, padding 16, radius 20, #E3E3E7 ring
+  who: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+    marginTop: 20,
+    marginHorizontal: 20,
+    padding: 16,
+    borderRadius: radius.l,
+    borderWidth: 1,
+    borderColor: colors.ringCard,
+  },
+  vipps: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  // `.td-msg`: margin 14 20 0, padding 14 16, radius 6 20 20 20, line2
+  msg: {
+    marginTop: 14,
+    marginHorizontal: 20,
+    paddingVertical: 14,
+    paddingHorizontal: 16,
+    borderRadius: radius.l,
+    borderTopLeftRadius: radius.xaMsgTail,
+    backgroundColor: colors.line2,
+  },
+  // `.td-acts`: gap 8, margin 12 20 0
+  acts: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12, marginHorizontal: 20 },
+  // `.td-hist`: gap 14, margin-top 6; a row gap 12
+  hist: { gap: 14, marginTop: 6 },
+  histRow: { flexDirection: 'row', gap: 12, alignItems: 'flex-start' },
 });

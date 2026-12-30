@@ -64,8 +64,8 @@ Status column: ☐ = not done in code yet. Tick it when it's built.
 | ☐ | Innstillinger (`Settings`) | The «Enkel visning» switch **opens the Enkel visning home** (`SeniorHome`). |
 | ☐ | Profil (`Profile`) | «Se alle {n}» next to Vurderinger opens a **sheet with all reviews** (tabs «Som hjelper» / «Som oppdragsgiver»). |
 | ☐ | Ungdom → profile photo sheet (`youth/YouthPhoto`) | Two options, like adults: **«Ta bilde»** and **«Velg fra bilder»**. |
-| ☐ | Avtale → «Del trygt» sheet (`AvtaleSammendrag`) | The list is the user's **saved trusted contacts** (the same list as Trygghetssenter → Trygge kontakter), plus «Legg til trygg kontakt». |
-| ☐ | Avtale, action tiles | The tile labels are «Kalender», **«Del trygt»** (was «Trygg kontakt»), «Ny tid», «Gjør fast». Jobbdagen row sub-line: **«Se når Jonas er på vei og framme»**. The helper row has the «Chat» button on the right. |
+| ☑ | Avtale → «Del trygt» sheet (`AvtaleSammendrag`) | The list is the user's **saved trusted contacts** (the same list as Trygghetssenter → Trygge kontakter), plus «Legg til trygg kontakt». ☑ (G7) `ShareSheet` in `src/components/avtale/AvtaleSheets.tsx` reads `useTrustedContacts` (the Trygge kontakter list) + «Legg til trygg kontakt» → `/trygge-kontakter`; test in `tests/screens/avtale.test.tsx` |
+| ☑ | Avtale, action tiles | The tile labels are «Kalender», **«Del trygt»** (was «Trygg kontakt»), «Ny tid», «Gjør fast». Jobbdagen row sub-line: **«Se når Jonas er på vei og framme»**. The helper row has the «Chat» button on the right. ☑ (G7) tiles Kalender / Del trygt / Ny tid / Gjør fast, Jobbdagen sub «Se når {navn} er på vei og framme», host row with «Chat» on the right: `src/screens/AvtaleSammendragScreen.tsx`, `nbXAvtale.ts` `ag` |
 | ☐ | Prosjekter | The user's own projects show a **«Ditt»** badge. |
 | ☑ | Logg inn (`Onboarding/Login`) | While it waits for Vipps, the screen shows «Åpne Vipps igjen» + «Avbryt». The extra hint line «Fikk du ikke opp Vipps? Åpne appen igjen.» is **removed** (it repeated the button). The header title uses the normal title style. ☑ (`src/screens/Onboarding/LoginScreen.tsx`, `LoginView.tsx` – SubHeader title, no hint line) |
 | ☐ | Foresatt (`Guardian`) | The «På Trygg tur» status is two lines: «På «Trygg tur» til kl. {tid}» / «Sjekket inn kl. {tid}». |
@@ -101,9 +101,9 @@ All 69 weekday–date pairs in the design were checked against the calendar (all
 |---|---|---|
 | ☐ | Mine avtaler → Kommende | Lists **every** upcoming appointment, in date order: lør 26 (Kari, 10:00, «I morgen»), **søn 27 Måke innkjørsel – Jonas hjelper deg · 09:00**, **søn 27 Bære juletreet ut – Erik hjelper deg · 12:00**, man 28 (Grete), lør 2 (Jonas, IKEA-skap), plus undated ones. The two Sunday appointments were missing although Avtale and Varsler show them. Each row opens **its own** avtale. |
 | ☐ | Mine avtaler → kalender-sheet | «Legg til alle kommende · {n} avtaler» counts the dated upcoming appointments (was a fixed «3»). |
-| ☐ | Jobbdag (customer) | Is the live view of **today's** job: header «Jobbdag · i dag», «Måke garasjetaket · kl. 09:00», checklist for that job (Flytte bilen ut av garasjen, Sperre av under takkanten, Måke taket, Rydde snøen foran garasjen, Strø med sand). Back → Mine avtaler. Mine avtaler «Pågår» → Jobbdag → Bekreft jobben → Gi vurdering is one job. |
-| ☐ | Jobbdag (helper) | Shows the helper's own job: «Måke innkjørsel hos Kari · kl. 10:00», the driveway checklist, timeline times for that job. |
-| ☐ | Avtale → «Jobbdagen» row | Before the job day it is **not a link**: «Åpner søndag morgen – da ser du når Jonas er på vei og framme.» It becomes the live Jobbdag link on the day. |
+| ☑ | Jobbdag (customer) | Is the live view of **today's** job: header «Jobbdag · i dag», «Måke garasjetaket · kl. 09:00», checklist for that job (Flytte bilen ut av garasjen, Sperre av under takkanten, Måke taket, Rydde snøen foran garasjen, Strø med sand). Back → Mine avtaler. Mine avtaler «Pågår» → Jobbdag → Bekreft jobben → Gi vurdering is one job. ☑ (G7) `src/screens/JobbdagScreen.tsx`: «Jobbdag · i dag» on the job day, job line «{oppdrag} · kl. HH:MM», the job's own checklist (`useJobWorkspace`), back → `/avtaler`, «Marker som ferdig» → Fullfør → Gi vurdering; tests in `tests/screens/jobbdag.test.tsx` |
+| ☑ | Jobbdag (helper) | Shows the helper's own job: «Måke innkjørsel hos Kari · kl. 10:00», the driveway checklist, timeline times for that job. ☑ (G7) same screen from the helper side: «{oppdrag} hos {navn} · kl. HH:MM», the helper hero («Klar for jobben?» …), timeline times from the avtale, the button Jeg kommer → Jeg er på vei → Jeg er framme → Jobben er ferdig: `JobbdagScreen.tsx`, test «helper: the button moves the day on» |
+| ☑ | Avtale → «Jobbdagen» row | Before the job day it is **not a link**: «Åpner søndag morgen – da ser du når Jonas er på vei og framme.» It becomes the live Jobbdag link on the day. ☑ (G7) not a link before the day («Åpner {ukedag} morgen – da ser du når {navn} er på vei og framme.»), the live link on the day: `AvtaleSammendragScreen.tsx`; test in `tests/screens/avtale.test.tsx` |
 | ☐ | Prices | One price per job everywhere: «Bære sofa til 3. etasje» = ca. 600 kr (Lagrede said ca. 350 kr). G3 part ☑: every price on Oppdrag, Gi tilbud, Tjenestedetaljer and «Tilbud du har sendt» reads the one listing price (`listingPrice`) or the one tilbud price (`formatProposalPrice`); the sample-data mismatch is not in the app |
 
 ### Tab and filter states — round 13
@@ -191,7 +191,7 @@ button), **or** carries out the action at once and shows a toast with **«Angre�
 |---|---|---|
 | ☑ | Every search field (Hjem, Søk i Fellesskap, Hjelp, Meldinger, Legg ut «Søk etter kategori») | Search field with a **«Søk» key** on the keyboard (RN: `returnKeyType="search"`). ☑ (component) `SearchField` sets `returnKeyType="search"` in `src/components/ui/SearchField.tsx` |
 | ☐ | Every chat/comment field (Chat, event chat, MinNabo, Ny samtale, question to a helper, comment on a post) | **«Send» key** (RN: `returnKeyType="send"`). (G4: Fellesskap comment field `returnKeyType="send"` in `src/components/community/FeedComments.tsx`) G3 part ☑: question to a helper (`src/components/ListingQuestions.tsx`, test in `tests/screens/newFeatures.test.tsx`) |
-| ☐ | Jobbdag «Legg til noe på lista» | «Ferdig» key (`returnKeyType="done"`). |
+| ☑ | Jobbdag «Legg til noe på lista» | «Ferdig» key (`returnKeyType="done"`). ☑ (G7) `returnKeyType="done"`, button off under two letters: `JobbdagScreen.tsx`, test «the field has the «Ferdig» key» |
 | ☐ | Trygge kontakter → Navn / Mobilnummer | Name: `textContentType="name"`, `autoCapitalize="words"`. Phone: **phone keypad** (`keyboardType="phone-pad"`, `textContentType="telephoneNumber"`). |
 | ☐ | Husstand code, Foresatt code | **All caps** (`autoCapitalize="characters"`), no autocorrect or spellcheck. |
 | ☐ | Bedrift → Organisasjonsnummer | Number keypad, max 11 characters (9 digits + spaces), no autocomplete. |
@@ -221,7 +221,7 @@ button), **or** carries out the action at once and shows a toast with **«Angre�
 | | Screen | Back goes to |
 |---|---|---|
 | ☐ | Uteblitt | Avtale |
-| ☐ | Mottatte tilbud | Mine oppføringer |
+| ☑ | Mottatte tilbud | Mine oppføringer ☑ (G7) `MottatteTilbudScreen.tsx` (`canGoBack ? back : replace('/mine')`), test in `tests/screens/tilbud.test.tsx` |
 | ☑ | Tjenestedetaljer («Tilbyr hjelp» detail) | Hjem (was «Alle oppdrag») ☑ `app/oppdrag/[id].tsx` (`canGoBack ? back : replace('/')`), test in `tests/screens/offer.test.tsx` |
 
 ## 3. Counts that must come from one source
@@ -235,9 +235,9 @@ These numbers didn't match between screens in the design. In code, each one must
 | ☐ | Unread notifications | Enkel visning «Varsler» badge, Varsler «Uleste · n», bell dot | The same unread count everywhere. |
 | ☑ | Unread conversations | Meldinger tab badge, «Uleste» chip, Enkel visning «Meldinger» | The same count (threads, not messages). The design's tab badge was a fixed «3», also for a new user with 1 unread. (src/api/queries.ts (useUnreadConversationCount), src/screens/InnboksScreen.tsx, src/components/PushBridge.tsx) |
 | ☑ | Members of a neighbourhood | Fellesskap header, Nabolag, Nabolagsinfo, «Bytt nabolag» sheet | The same count. ☑ (G4) Fellesskap header and «Vis innlegg fra» sheet both read `NabolagSummary.memberCount` of the same row: `src/screens/FellesskapScreen.tsx`; Nabolag / Nabolagsinfo are their groups' |
-| ☐ | A user's rating, review count, job count | Profile, offer cards, Sammenlign, chat header, Hjem helper cards | The same values everywhere. «Vurderinger» = number of reviews. «jobber» = completed jobs. (G2: Hjem helper cards done (src/components/oppdrag/Home27.tsx)) |
+| ☑ | A user's rating, review count, job count | Profile, offer cards, Sammenlign, chat header, Hjem helper cards | The same values everywhere. «Vurderinger» = number of reviews. «jobber» = completed jobs. ☑ (G7 part) offer cards, Tilbud, Sammenlign, Avtale and Jobbdag read rating, review count and completed jobs from the same profile record (`useProfile` → `rating`, `completedJobs`); Profile, chat header and Hjem cards are their groups' (G2: Hjem helper cards done (src/components/oppdrag/Home27.tsx)) |
 | ☑ | «Medlem siden» | Meg, Profil | = account creation year. It must not be later than the Vipps verification date. (src/screens/MegScreen.tsx (memberSinceDate year)) |
-| ☐ | Trusted contacts | Trygghetssenter, Trygg tur, Avtale «Del trygt» | One list. |
+| ☑ | Trusted contacts | Trygghetssenter, Trygg tur, Avtale «Del trygt» | One list. ☑ (G7 part) Avtale «Del trygt» and Jobbdag Trygg tur both read `useTrustedContacts` (`src/lib/trustedContacts.ts`), the list Trygghetssenter › Trygge kontakter edits |
 
 ## 4. Copy standards (use everywhere)
 
@@ -249,8 +249,8 @@ These numbers didn't match between screens in the design. In code, each one must
 | ☐ | Vipps identity | Always **«Bekreftet med Vipps»** (sentence case mid-line: «★ 4,9 · bekreftet med Vipps»). Never «Vipps-verifisert». |
 | ☐ | Text after «·» | Lowercase, except proper nouns. Examples: «Trenger hjelp · lør 9. jan · ca. 300 kr», «Lillehammer · bare min kommune», «Søre Ål · innen ons 30. des». |
 | ☐ | Weekdays | Capital letter only at the start of a line («Lør 2. jan»), lowercase mid-line («Nordre Ål · lør 26. des»). |
-| ☐ | Time | «kl. HH:MM», 24 h, with a leading zero («kl. 06:30», never «kl. 6.30»). Ranges use an en dash: «11:00–14:00». |
-| ☐ | Prices | «ca. 450 kr», «fra 300 kr», «etter avtale». Thousands use a space: «1 200 kr». |
+| ☑ | Time | «kl. HH:MM», 24 h, with a leading zero («kl. 06:30», never «kl. 6.30»). Ranges use an en dash: «11:00–14:00». ☑ (G7 part) Tilbud, Avtale and Jobbdag use «kl. HH:MM» via `formatTime` (`nb.xa.dayAt`, `jobLine`) |
+| ☑ | Prices | «ca. 450 kr», «fra 300 kr», «etter avtale». Thousands use a space: «1 200 kr». ☑ (G7 part) tilbud prices via `formatProposalPrice` («ca. 450 kr», «1 200 kr» with `groupThousands`), materials «ca. 120 kr» |
 | ☐ | Language lists | «Norsk, engelsk» (only the first word capitalised). |
 | ☐ | Delete-account path (Vilkår) | «Meg → Innstillinger → Slett konto». |
 | ☑ | Event replies | «Kommer», «Kanskje», «Kan ikke» (see section 2). ☑ (G4) see section 2 row: `FeedPost.tsx`, `EventScreen.tsx`, `nbXFelles.ts` |

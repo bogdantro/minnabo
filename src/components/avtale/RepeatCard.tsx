@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import nb from '@/i18n/nb';
 import type { AgreementSnapshot } from '@/domain/types';
 import { REPEAT_CHOICES, monthEnds, type RepeatEvery } from '@/domain/repeat';
@@ -8,21 +8,39 @@ import { monthYear } from '@/lib/datetime';
 import { serverMessage } from '@/lib/errors';
 import { haptics } from '@/lib/haptics';
 import { toast } from '@/lib/toast';
-import { text } from '@/theme/theme';
-import { Button, Chip, Segmented, Sheet } from '@/components/ui';
+import { colors, radius, sizes, text } from '@/theme/theme';
+import { Button, Chip, Sheet } from '@/components/ui';
+
+/** How many month ends «Til og med» offers (`EN` in Ny-Avtale: three months, then «Ingen sluttdato»). */
+const MONTHS = 3;
 
 /**
- * «Gjør avtalen fast» (0101, Avtale 2027 «Mer» sheet): how often and for how long.
- * One review for the whole season, after it ends. Also used to change an active season.
+ * «Gjør avtalen fast» (0101; final 2027 Ny-Avtale `sFix`): how often and until when. The other person must
+ * accept; one review for the whole season, after it ends. Also changes an active season («Lagre endring»).
  */
-export function RepeatSheet({ visible, onClose, proposalId, agreement }: { visible: boolean; onClose: () => void; proposalId: string; agreement: AgreementSnapshot }) {
-  const t = nb.fast;
+export function RepeatSheet({
+  visible,
+  onClose,
+  proposalId,
+  agreement,
+  first,
+}: {
+  visible: boolean;
+  onClose: () => void;
+  proposalId: string;
+  agreement: AgreementSnapshot;
+  first: string;
+}) {
+  const t = nb.xa.ag;
   const save = useSetAgreementRepeat(proposalId);
-  const [every, setEvery] = useState<RepeatEvery>((agreement.repeatEveryDays as RepeatEvery | undefined) ?? 7);
-  const [until, setUntil] = useState<string | null>(agreement.repeatUntil ?? null);
+  const editing = !!agreement.repeatEveryDays;
   // never a season end before the first time
   const firstDay = (agreement.scheduledAt ?? '').slice(0, 10);
-  const ends = monthEnds(4).filter((d) => d >= firstDay);
+  const ends = monthEnds(MONTHS + 1)
+    .filter((d) => d >= firstDay)
+    .slice(0, MONTHS);
+  const [every, setEvery] = useState<RepeatEvery>((agreement.repeatEveryDays as RepeatEvery | undefined) ?? 7);
+  const [until, setUntil] = useState<string | null>(editing ? (agreement.repeatUntil ?? null) : (ends[0] ?? null));
 
   const submit = () => {
     save.mutate(
@@ -31,41 +49,70 @@ export function RepeatSheet({ visible, onClose, proposalId, agreement }: { visib
         onSuccess: () => {
           haptics.success();
           onClose();
-          toast.success(t.savedToast(t.everyShort[every]), { icon: 'repeat', bottom: 150 });
+          toast.success(t.fixToast(first), { icon: 'check' });
         },
-        onError: (e) => toast.error(serverMessage(e, nb.toast.genericError), { bottom: 150 }),
+        onError: (e) => toast.error(serverMessage(e, nb.toast.genericError)),
       },
     );
   };
 
   return (
-    <Sheet visible={visible} onClose={() => !save.isPending && onClose()} title={t.sheetTitle}>
-      <View style={styles.sheet}>
-        <Text style={[text.tLabel, styles.label]}>{t.howOften}</Text>
-        <Segmented
-          options={REPEAT_CHOICES.map((d) => ({ value: String(d), label: t.every[d] }))}
-          value={String(every)}
-          onChange={(v) => setEvery(Number(v) as RepeatEvery)}
-          accessibilityLabel={t.howOften}
-        />
-        <Text style={[text.tLabel, styles.label, styles.mt22]}>{t.untilLabel}</Text>
-        <View style={styles.chips}>
-          <Chip label={t.noEnd} selected={until === null} onPress={() => setUntil(null)} />
-          {ends.map((d) => (
-            <Chip key={d} label={t.untilMonth(monthYear(`${d}T12:00:00`).split(' ')[0])} selected={until === d} onPress={() => setUntil(d)} />
-          ))}
-        </View>
-        <Text style={[text.tSmall, styles.mt16]}>{t.seasonNote}</Text>
-        <Button label={t.save} size="lg" loading={save.isPending} onPress={submit} style={styles.mt16} />
+    <Sheet visible={visible} onClose={() => !save.isPending && onClose()} title={t.fixTitle} testID="repeat-sheet">
+      <Text style={[text.meta, styles.sub]}>{t.fixSub(first)}</Text>
+      <Text style={[text.xaFactB, styles.lab, styles.mt10]}>{t.fixHow}</Text>
+      {/* `.mg-fed`: three 48 px buttons, ink when picked */}
+      <View style={styles.fed} accessibilityRole="radiogroup" accessibilityLabel={t.fixHow}>
+        {REPEAT_CHOICES.map((d) => {
+          const on = every === d;
+          return (
+            <Pressable
+              key={d}
+              accessibilityRole="radio"
+              accessibilityState={{ checked: on }}
+              onPress={() => setEvery(d)}
+              style={[styles.fedBtn, on && styles.fedOn]}
+            >
+              <Text style={[text.xaFactB, on && styles.onText]} numberOfLines={1}>
+                {t.fixEvery[d]}
+              </Text>
+            </Pressable>
+          );
+        })}
       </View>
+      <Text style={[text.xaFactB, styles.lab, styles.mt16]}>{t.fixUntil}</Text>
+      <View style={styles.chips}>
+        {ends.map((d) => (
+          <Chip key={d} label={t.fixMonth(monthYear(`${d}T12:00:00`).split(' ')[0])} selected={until === d} onPress={() => setUntil(d)} />
+        ))}
+        <Chip label={t.fixNoEnd} selected={until === null} onPress={() => setUntil(null)} />
+      </View>
+      <Text style={[text.meta, styles.mt16]}>{nb.fast.seasonNote}</Text>
+      <Button label={editing ? t.fixSave : t.fixSend(first)} loading={save.isPending} onPress={submit} style={styles.mt18} />
     </Sheet>
   );
 }
 
 const styles = StyleSheet.create({
-  sheet: { gap: 0 },
-  label: { marginHorizontal: 2, marginBottom: 10 },
-  mt22: { marginTop: 22 },
+  sub: { marginBottom: 6 },
+  lab: { marginBottom: 8 },
+  mt10: { marginTop: 10 },
   mt16: { marginTop: 16 },
+  mt18: { marginTop: 18 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  fed: { flexDirection: 'row', gap: 8 },
+  // `.mg-fed button`: 48 high, radius 14, #CFD1D8 ring; on = ink
+  fedBtn: {
+    flex: 1,
+    minWidth: 0,
+    minHeight: sizes.minTouch + 4,
+    paddingHorizontal: 6,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: radius.xaChkBox,
+    borderWidth: 1,
+    borderColor: colors.ringChip,
+    backgroundColor: colors.white,
+  },
+  fedOn: { backgroundColor: colors.ink, borderColor: colors.ink },
+  onText: { color: colors.white },
 });

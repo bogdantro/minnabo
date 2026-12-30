@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Linking, StyleSheet, Text, View } from 'react-native';
+import { Linking, ScrollView, StyleSheet, Text, View } from 'react-native';
 import nb from '@/i18n/nb';
 import { formatTime } from '@/lib/datetime';
 import { haptics } from '@/lib/haptics';
@@ -9,39 +9,30 @@ import { toast } from '@/lib/toast';
 import { useTrustedContacts } from '@/lib/trustedContacts';
 import { colors, text } from '@/theme/theme';
 import { endOptions, openSms, type TryggTurContext } from '@/components/TryggTurCard';
-import { Avatar, Button, Chip, Icon, ListRow, Sheet, Spinner, StatusTag, TextLink } from '@/components/ui';
+import { Button, Chip, OptionRow, Sheet, Spinner } from '@/components/ui';
+import { Row } from '@/components/avtale/Xa';
 
 const firstOf = (name: string) => name.split(' ')[0] || name;
-const namesOf = (names: string[]) => {
-  const n = names.map(firstOf);
-  return n.length <= 1 ? n.join('') : `${n.slice(0, -1).join(', ')} ${nb.tryggTur.and} ${n[n.length - 1]}`;
-};
-const initialsOf = (name: string) =>
-  name
-    .split(' ')
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((w) => w[0]?.toUpperCase() ?? '')
-    .join('');
 
-/** The «Trygg tur» row on Jobbdag 2027: its subtitle follows the trip on this device. */
+/** The «Trygg tur» row on Jobbdag (`.xrow`): its line follows the trip on this device. */
 export function TryggTurRow({ onPress }: { onPress: () => void }) {
-  const t = nb.tb27.jd;
+  const t = nb.xa.jd;
   const { trip } = useSafeTrip();
   return (
-    <ListRow
-      icon="nav"
-      title={t.trip}
-      subtitle={trip ? t.tripLive(formatTime(trip.dueAt)) : t.tripSub}
-      right={trip ? <StatusTag label={t.tripActive} tone="ok" /> : undefined}
+    <Row
+      icon="shield"
+      title={t.tripTitle}
+      sub={trip ? t.tripLive(trip.contactNames.join(', '), formatTime(trip.dueAt)) : t.tripSub}
       onPress={onPress}
+      testID="jd-trip"
     />
   );
 }
 
 /**
- * «Trygg tur» (Jobbdag 2027 sheet): idle → sending → live. The trip is kept on the device
- * (lib/safeTrip); the contacts get the SMS through the phone's own SMS app, as on Sikkerhet.
+ * «Trygg tur» (Ny-Jobbdag sheet): pick who to share with and until when, then start. The trip is kept on
+ * the device (lib/safeTrip); the contact gets the SMS through the phone's own SMS app, as on Sikkerhet.
+ * The contacts are the saved trusted contacts (Trygghetssenter › Trygge kontakter), one list everywhere.
  * Under it: the way out when the other one doesn't come, and 112.
  */
 export function TryggTurSheet({
@@ -58,47 +49,52 @@ export function TryggTurSheet({
   /** «Kan du ikke komme?» / «Kom ikke hjelperen?» – left out when there is nothing to do */
   onWrong?: () => void;
 }) {
-  const t = nb.tb27.jd;
+  const t = nb.xa.jd;
+  const old = nb.tb27.jd;
   const { trip, start, extend, checkIn } = useSafeTrip();
   const { contacts } = useTrustedContacts();
   const [now] = useState(() => new Date());
   const options = endOptions(now);
   const [until, setUntil] = useState(options[1].toISOString());
+  const [pickedId, setPickedId] = useState<string | null>(null);
   const [starting, setStarting] = useState(false);
-  // a trip for another avtale is already running: show that one, it is the one to stop
-  const names = namesOf(contacts.map((c) => c.name));
+  // the first saved contact until another is picked
+  const picked = contacts.find((c) => c.id === pickedId) ?? contacts[0];
+  // the contacts of the running trip get the follow-up texts
+  const tripContacts = trip ? contacts.filter((c) => trip.contactNames.includes(firstOf(c.name))) : [];
 
   const begin = async () => {
-    if (!contacts.length || starting) return;
+    if (!picked || starting) return;
     setStarting(true);
     const job = nb.tryggTur.job(context.title, context.who ?? '');
-    await openSms(contacts, nb.tryggTur.smsStart(job, context.place ?? '', formatTime(until)));
+    await openSms([picked], nb.tryggTur.smsStart(job, context.place ?? '', formatTime(until)));
     start({
       proposalId: context.proposalId,
-      label: context.who ?? names,
+      label: context.who ?? picked.name,
       startedAt: new Date().toISOString(),
       dueAt: until,
-      contactNames: contacts.map((c) => firstOf(c.name)),
+      contactNames: [firstOf(picked.name)],
       job: job || undefined,
       place: context.place,
     });
     setStarting(false);
     haptics.success();
-    toast.success(nb.tryggTur.started, { icon: 'nav', bottom: 150 });
+    onClose();
+    toast.success(t.tripStarted, { icon: 'shield' });
   };
   const doExtend = () => {
     if (!trip) return;
     const next = new Date(Date.parse(trip.dueAt) + 3600_000).toISOString();
     extend(next);
-    void openSms(contacts, nb.tryggTur.smsExtend(formatTime(next)));
-    toast.success(nb.tryggTur.extended(formatTime(next)), { icon: 'clock', bottom: 150 });
+    void openSms(tripContacts, nb.tryggTur.smsExtend(formatTime(next)));
+    toast.success(nb.tryggTur.extended(formatTime(next)), { icon: 'clock' });
   };
   const doStop = () => {
     checkIn();
-    void openSms(contacts, nb.tryggTur.smsStop);
+    void openSms(tripContacts, nb.tryggTur.smsStop);
     haptics.success();
     onClose();
-    toast.success(nb.tryggTur.stopped, { icon: 'check', bottom: 150 });
+    toast.success(t.tripStopped, { icon: 'check' });
   };
   const manage = () => {
     onClose();
@@ -106,76 +102,58 @@ export function TryggTurSheet({
   };
 
   return (
-    <Sheet visible={visible} onClose={onClose} title={t.trip}>
+    <Sheet visible={visible} onClose={onClose} title={t.tripTitle} testID="trip-sheet">
       {starting ? (
         <View style={styles.starting}>
           <Spinner size={30} color={colors.ink} />
-          <Text style={text.title}>{t.tripSending}</Text>
+          <Text style={text.title}>{old.tripSending}</Text>
         </View>
       ) : trip ? (
         <>
-          <View style={styles.liveRow}>
-            <View style={styles.beacon}>
-              <Icon name="nav" size={22} color={colors.ink} />
-            </View>
-            <View style={styles.grow}>
-              <Text style={text.title}>{t.activeUntil(formatTime(trip.dueAt))}</Text>
-              <Text style={text.tSmall}>{t.sharingWith(namesOf(trip.contactNames))}</Text>
-            </View>
-          </View>
+          <Text style={text.xaRowSmall}>{t.tripLive(trip.contactNames.join(', '), formatTime(trip.dueAt))}</Text>
           <View style={styles.btns}>
-            <Button label={t.extend} variant="white" block={false} onPress={doExtend} style={styles.grow} />
-            <Button label={t.safe} block={false} onPress={doStop} style={styles.grow} />
+            <Button label={old.extend} variant="fill" block={false} onPress={doExtend} style={styles.grow} />
+            <Button label={t.tripStop} variant="outline" block={false} onPress={doStop} style={styles.grow} />
           </View>
         </>
       ) : (
         <>
-          <Text style={text.tSmall}>{t.tripBody}</Text>
-          <Text style={[text.tLabel, styles.label]}>{t.shareUntil}</Text>
-          <View style={styles.btns0}>
+          <Text style={text.xaRowSmall}>{t.tripBody}</Text>
+          <Text style={[text.label, styles.label]}>{t.tripWith}</Text>
+          {contacts.length ? (
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
+              {contacts.map((c) => (
+                <Chip key={c.id} label={c.name} selected={c.id === picked?.id} onPress={() => setPickedId(c.id)} />
+              ))}
+            </ScrollView>
+          ) : (
+            <Text style={text.xaRowSmall}>{old.noContacts}</Text>
+          )}
+          <Text style={[text.label, styles.label, styles.mt14]}>{t.tripUntil}</Text>
+          <View style={styles.chips}>
             {options.map((d) => (
-              <Chip
-                key={d.toISOString()}
-                label={nb.tryggTur.at(formatTime(d.toISOString()))}
-                selected={d.toISOString() === until}
-                onPress={() => setUntil(d.toISOString())}
-                style={styles.grow}
-              />
+              <Chip key={d.toISOString()} label={formatTime(d.toISOString())} selected={d.toISOString() === until} onPress={() => setUntil(d.toISOString())} />
             ))}
           </View>
           {contacts.length ? (
-            <View style={styles.who}>
-              <View style={styles.stack}>
-                {contacts.slice(0, 3).map((c, i) => (
-                  <Avatar key={c.id} initials={initialsOf(c.name)} seed={c.id} size={32} ring style={i > 0 ? styles.overlap : undefined} />
-                ))}
-              </View>
-              <Text style={[text.tSmall, styles.grow]}>{names}</Text>
-              <TextLink label={t.change} icon={null} onPress={manage} />
-            </View>
+            <Button label={t.tripStart} onPress={() => void begin()} style={styles.mt18} testID="trip-start" />
           ) : (
-            <Text style={[text.tSmall, styles.mt16]}>{t.noContacts}</Text>
-          )}
-          {contacts.length ? (
-            <Button label={t.tripStart} onPress={() => void begin()} style={styles.mt16} />
-          ) : (
-            <Button label={t.addContacts} variant="white" onPress={manage} style={styles.mt16} />
+            <Button label={t.addContact} icon="plus" variant="outline" onPress={manage} style={styles.mt18} />
           )}
         </>
       )}
       <View style={styles.more}>
         {onWrong ? (
-          <ListRow
+          <OptionRow
             icon="alert"
-            title={iAmHelper ? t.wrongHelper : t.wrongClient}
+            title={iAmHelper ? old.wrongHelper : old.wrongClient}
             onPress={() => {
               onClose();
               onWrong();
             }}
           />
         ) : null}
-        {onWrong ? <View style={styles.line} /> : null}
-        <ListRow icon="phone" title={t.call112} danger chevron={false} onPress={() => void Linking.openURL('tel:112')} />
+        <OptionRow icon="phone" title={old.call112} danger last onPress={() => void Linking.openURL('tel:112')} />
       </View>
     </Sheet>
   );
@@ -183,16 +161,12 @@ export function TryggTurSheet({
 
 const styles = StyleSheet.create({
   grow: { flex: 1, minWidth: 0 },
-  label: { marginTop: 20, marginBottom: 10, marginHorizontal: 2 },
-  btns0: { flexDirection: 'row', gap: 8 },
+  // `.xlab`: 600 14, margin-bottom 8
+  label: { marginTop: 10, marginBottom: 8 },
+  chips: { flexDirection: 'row', gap: 8 },
   btns: { flexDirection: 'row', gap: 8, marginTop: 18 },
-  who: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 16 },
-  stack: { flexDirection: 'row' },
-  overlap: { marginLeft: -10 },
-  mt16: { marginTop: 16 },
+  mt14: { marginTop: 14 },
+  mt18: { marginTop: 18 },
   starting: { alignItems: 'center', gap: 14, paddingVertical: 28 },
-  liveRow: { flexDirection: 'row', alignItems: 'center', gap: 14 },
-  beacon: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.lime, alignItems: 'center', justifyContent: 'center' },
-  more: { marginTop: 20, marginHorizontal: -18, borderTopWidth: 1, borderTopColor: colors.line2 },
-  line: { height: 1, marginHorizontal: 18, backgroundColor: colors.line2 },
+  more: { marginTop: 18, borderTopWidth: 1, borderTopColor: colors.line2 },
 });

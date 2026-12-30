@@ -1,79 +1,75 @@
 import { useMemo, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { pullRefreshControl, usePullRefresh } from '@/components/ui/PullRefresh';
 import type { Listing, Proposal, PublicProfile } from '@/domain/types';
 import { categoryArtId } from '@/domain/categories';
-import { formatPrice } from '@/domain/price';
+import { formatProposalPrice } from '@/domain/price';
 import nb from '@/i18n/nb';
-import { isNewHelper } from '@/domain/newHelper';
-import { ReliableBadge } from '@/components/ReliableBadge';
-import { WEEKDAYS } from '@/domain/offer';
-import { editListingHref, isExpiredProposal, isOpenListing, isTakenListing } from '@/domain/editing';
-import { useMyListings, useProfilesByIds, useReceivedProposals } from '@/api/queries';
+import { isExpiredProposal, isOpenListing, isTakenListing } from '@/domain/editing';
+import { isUrgent } from '@/domain/urgent';
+import { useMakeListingUrgent, useMyListings, useProfilesByIds, useReceivedProposals } from '@/api/queries';
 import { dayMonth, formatTime, shortDate } from '@/lib/datetime';
+import { serverMessage } from '@/lib/errors';
 import { safePush } from '@/lib/nav';
-import { toast } from '@/lib/toast';
-import { colors, fonts, radius, screenPadding, shadow, sizes, text } from '@/theme/theme';
+import { shareListing } from '@/lib/share';
+import { toast, useToastOffset } from '@/lib/toast';
+import { colors, radius, sizes, text } from '@/theme/theme';
+import { BAR_SPACE, BottomBar, firstName, ratingText } from '@/components/avtale/Xa';
 import {
-  ActionBar,
   Avatar,
   Button,
-  Checkbox,
+  EmptyState,
   ErrorState,
   Icon,
   IconButton,
-  ListGroup,
-  ListRow,
-  OptionCard,
+  OptionRow,
   PaymentNote,
   PhotoSlot,
-  Radio,
-  Screen,
-  Segmented,
+  Pill,
+  type PillTone,
   Sheet,
   Skeleton,
   SubHeader,
-  StatusTag,
-  type StatusTagTone,
-  Tile,
 } from '@/components/ui';
 
-type Seg = 'alle' | 'nye' | 'besvart';
-type Sort = 'anbefalt' | 'pris' | 'vurdering' | 'dato';
-type SheetName = 'menu' | 'switch' | 'sort' | 'info' | 'tips' | null;
-const SORTS: Sort[] = ['anbefalt', 'pris', 'vurdering', 'dato'];
-const SEGS: Seg[] = ['alle', 'nye', 'besvart'];
+type Sort = 'rec' | 'low' | 'best' | 'early';
+type SheetName = 'menu' | 'jobs' | 'sort' | 'how' | 'more' | null;
+const SORTS: Sort[] = ['rec', 'low', 'best', 'early'];
 /** Sammenlign shows at most three columns side by side. */
 const MAX_COMPARE = 3;
+const MIN_COMPARE = 2;
 const DONE_STATUSES = ['COMPLETED', 'REVIEWED'];
-const TIP_ICONS = ['camera', 'tag', 'zap', 'share'] as const;
 
 // a tilbud nobody answered within its 14 days is no longer "new" – it can't be accepted
 const isNew = (p: Proposal) => p.status === 'SENT' && !isExpiredProposal(p);
 const isOpenOffer = (p: Proposal) => (p.status === 'SENT' || p.status === 'REVISION_PENDING') && !isExpiredProposal(p);
-const firstName = (p?: PublicProfile) => (p?.displayName ?? '').split(' ')[0];
+const whenMs = (p: Proposal) => Date.parse(p.scheduledAt ?? '') || Number.MAX_SAFE_INTEGER;
 
 /** One of my oppdrag with the tilbud it got – the unit the screen shows at a time. */
 type Group = { listing: Listing; offers: Proposal[]; open: Proposal[]; fresh: number; done: boolean; latest: number };
 
 /**
- * Mottatte tilbud (design/2027/screens/MottatteTilbud.dc.html): the tilbud on one of my oppdrag at a
- * time («Bytt oppdrag» in the «…» menu switches). Open tilbud can be sorted, filtered and ticked for
- * Sammenlign (2–3); answered ones fold under «Avsluttede». `listingId` comes from the oppdrag page.
+ * Mottatte tilbud (design/final-2027/source/Ny-MottatteTilbud.html): the tilbud on one of my oppdrag at a
+ * time – the oppdrag card on top switches («Dine oppdrag»). Open tilbud can be sorted and, after «Sammenlign»,
+ * ticked (2–3) for Sammenlign; answered ones are listed under «Avsluttede». `listingId` comes from the oppdrag page.
  */
 export function MottatteTilbudScreen({ listingId }: { listingId?: string }) {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const proposals = useReceivedProposals();
   const mine = useMyListings('TASK_REQUEST');
+  const urgent = useMakeListingUrgent();
   // the spinner only while pulling: a background refetch drew it over the screen on Android (2026-11-18)
   const pull = usePullRefresh();
   const [picked, setPicked] = useState<string | undefined>(listingId);
-  const [seg, setSeg] = useState<Seg>('alle');
-  const [sort, setSort] = useState<Sort>('anbefalt');
+  const [sort, setSort] = useState<Sort>('rec');
+  const [cmp, setCmp] = useState(false);
   const [sel, setSel] = useState<string[]>([]);
   const [sheet, setSheet] = useState<SheetName>(null);
-  const [showClosed, setShowClosed] = useState(false);
+  useToastOffset(cmp ? BAR_SPACE : null);
+  const t = nb.xa.mt;
 
   const groups = useMemo<Group[]>(() => {
     const all = (proposals.data ?? []).filter((p) => p.status !== 'DRAFT');
@@ -109,22 +105,42 @@ export function MottatteTilbudScreen({ listingId }: { listingId?: string }) {
     void mine.refetch();
   };
 
-  const open = group?.open ?? [];
+  const open = useMemo(() => group?.open ?? [], [group]);
   const closed = (group?.offers ?? []).filter((p) => !open.includes(p));
   const rating = (p: Proposal) => profiles[p.fromProfileId]?.rating?.average ?? 0;
-  const list = open
-    .filter((p) => seg === 'alle' || (seg === 'nye' ? isNew(p) : !isNew(p)))
-    .sort((a, b) => {
-      if (sort === 'pris') return a.price.amountMinor - b.price.amountMinor;
-      if (sort === 'vurdering') return rating(b) - rating(a);
-      if (sort === 'dato') return (Date.parse(a.scheduledAt ?? '') || Infinity) - (Date.parse(b.scheduledAt ?? '') || Infinity);
-      return Number(isNew(b)) - Number(isNew(a)) || Date.parse(b.createdAt) - Date.parse(a.createdAt);
-    });
-  const selOffers = open.filter((p) => sel.includes(p.id));
-  const closedOpen = showClosed || open.length === 0;
-  const t = nb.tb27.mt;
+  const priceKr = (p: Proposal) => p.price.amountMinor / 100;
 
-  const toggle = (p: Proposal) => {
+  // «Anbefalt»: rating, price and time together – the best score leads (and gets the tag)
+  const score = useMemo(() => {
+    const prices = open.map(priceKr);
+    const lo = Math.min(...prices);
+    const hi = Math.max(...prices);
+    const whens = open.map(whenMs).filter((w) => w < Number.MAX_SAFE_INTEGER);
+    const early = Math.min(...whens);
+    const late = Math.max(...whens);
+    const s: Record<string, number> = {};
+    for (const p of open) {
+      const r = (profiles[p.fromProfileId]?.rating?.average ?? 0) / 5;
+      const pr = hi > lo ? (hi - priceKr(p)) / (hi - lo) : 1;
+      const w = whenMs(p);
+      const tm = w === Number.MAX_SAFE_INTEGER ? 0 : late > early ? (late - w) / (late - early) : 1;
+      s[p.id] = r * 0.5 + pr * 0.3 + tm * 0.2;
+    }
+    return s;
+  }, [open, profiles]);
+  const list = [...open].sort((a, b) => {
+    if (sort === 'low') return a.price.amountMinor - b.price.amountMinor;
+    if (sort === 'best') return rating(b) - rating(a);
+    if (sort === 'early') return whenMs(a) - whenMs(b);
+    return (score[b.id] ?? 0) - (score[a.id] ?? 0);
+  });
+  const recommendedId = open.length >= MIN_COMPARE ? [...open].sort((a, b) => (score[b.id] ?? 0) - (score[a.id] ?? 0))[0]?.id : undefined;
+
+  const tap = (p: Proposal) => {
+    if (!cmp) {
+      safePush(`/tilbud/${p.id}`);
+      return;
+    }
     const on = sel.includes(p.id);
     if (!on && sel.length >= MAX_COMPARE) {
       toast.info(t.maxThree, { icon: 'info' });
@@ -132,407 +148,414 @@ export function MottatteTilbudScreen({ listingId }: { listingId?: string }) {
     }
     setSel(on ? sel.filter((x) => x !== p.id) : [...sel, p.id]);
   };
+  const toggleCmp = () => {
+    setCmp(!cmp);
+    setSel([]);
+  };
   const pickListing = (id: string) => {
     setPicked(id);
     setSheet(null);
+    setCmp(false);
     setSel([]);
-    setSeg('alle');
-    setShowClosed(false);
-  };
-  const editListing = () => {
-    setSheet(null);
-    if (group) safePush(editListingHref(group.listing.id, '/tilbud'));
   };
   const close = () => setSheet(null);
+  const back = () => (router.canGoBack() ? router.back() : router.replace('/mine'));
+
+  const makeUrgent = () => {
+    if (!group) return;
+    setSheet(null);
+    urgent.mutate(group.listing.id, {
+      onSuccess: () => toast.success(t.urgentToast, { icon: 'check' }),
+      onError: (e) => toast.error(serverMessage(e, nb.toast.genericError)),
+    });
+  };
+  const share = () => {
+    if (!group) return;
+    setSheet(null);
+    void shareListing(group.listing.id, group.listing.title);
+  };
+  const askNeighbour = () => {
+    setSheet(null);
+    safePush(group ? `/oppdrag-liste?type=tilbud&category=${group.listing.category.slug}` : '/oppdrag-liste?type=tilbud');
+  };
+  const listingUrgent = !!group && isUrgent(group.listing);
 
   return (
-    <View style={styles.flex}>
-      <Screen
-        scroll
-        spacer={sel.length ? 'foot' : 'none'}
-        header={
-          <SubHeader
-            title={t.title}
-            onBack={() => (router.canGoBack() ? router.back() : router.replace('/'))}
-            right={<IconButton icon="more" variant="ghost" accessibilityLabel={t.more} onPress={() => setSheet('menu')} disabled={!group} />}
-          />
-        }
-        scrollProps={{ refreshControl: pullRefreshControl(pull) }}
-        footer={
-          sel.length ? (
-        <ActionBar>
-          <View style={styles.stack}>
-            {selOffers.map((p, i) => {
-              const from = profiles[p.fromProfileId];
-              return <Avatar key={p.id} initials={from?.initials ?? '·'} uri={from?.avatarUrl} seed={p.fromProfileId} size={32} ring style={i > 0 ? styles.overlap : undefined} />;
-            })}
-          </View>
-          <View style={styles.abL}>
-            <Text style={styles.abTitle}>{t.picked(sel.length)}</Text>
-            <Text style={styles.abSub} numberOfLines={1}>
-              {sel.length < 2 ? t.pickOneMore : selOffers.map((p) => firstName(profiles[p.fromProfileId])).join(t.and)}
-            </Text>
-          </View>
-          <Button
-            label={sel.length >= 2 ? t.compareN(sel.length) : t.compare}
-            variant="ink"
-            block={false}
-            disabled={sel.length < 2}
-            onPress={() => group && safePush(`/tilbud/sammenlign/${group.listing.id}?valgt=${sel.join(',')}`)}
-          />
-        </ActionBar>
-          ) : null
-        }
+    <View style={styles.wrap}>
+      <SubHeader
+        title={nb.tb27.mt.title}
+        onBack={back}
+        right={<IconButton icon="more" variant="flat" accessibilityLabel={nb.xa.more} onPress={() => setSheet('menu')} disabled={!group} />}
+      />
+      <ScrollView
+        contentContainerStyle={{ paddingBottom: (cmp ? BAR_SPACE : 30) + insets.bottom }}
+        showsVerticalScrollIndicator={false}
+        refreshControl={pullRefreshControl(pull)}
       >
         {loading ? (
-          <View style={[styles.px, styles.skel]} accessibilityLabel={t.loading}>
-            <Skeleton height={80} radius={radius.card} />
-            <Skeleton height={20} width="40%" style={styles.mt18} />
-            <Skeleton height={260} radius={radius.card} />
+          <View style={styles.skel} accessibilityLabel={t.loading}>
+            <Skeleton height={76} radius={radius.l} />
+            <Skeleton height={20} width="40%" />
+            <Skeleton height={150} radius={radius.l} />
+            <Skeleton height={150} radius={radius.l} />
           </View>
         ) : failed ? (
-          <View style={styles.errorBox}>
-            <ErrorState onRetry={retry} retrying={retrying} />
-          </View>
+          <ErrorState onRetry={retry} retrying={retrying} />
         ) : (
           <>
             {group ? (
-              <View style={[styles.px, styles.mt8]}>
-                <ListGroup>
-                  <Pressable
-                    accessibilityRole="link"
-                    accessibilityLabel={t.seeListing(group.listing.title)}
-                    onPress={() => safePush(`/oppdrag/${group.listing.id}`)}
-                    style={({ pressed }) => [styles.li, styles.center, pressed && styles.pressed]}
-                    testID="mt-listing"
-                  >
-                    <PhotoSlot uri={group.listing.images[0]?.url} icon={categoryArtId(group.listing.category.slug)} width={48} height={48} rounded={radius.tile} />
-                    <View style={styles.lb}>
-                      <Text style={styles.lt} numberOfLines={1}>
-                        {group.listing.title}
-                      </Text>
-                      <Text style={styles.lm} numberOfLines={1}>
-                        {listingMeta(group)}
-                      </Text>
-                    </View>
-                    <Icon name="right" size={18} color={colors.mute} />
-                  </Pressable>
-                </ListGroup>
-              </View>
-            ) : null}
-
-            {open.length ? (
-              <View style={styles.mt30}>
-                <View style={styles.sec}>
-                  <Text style={text.sectionTitle} accessibilityRole="header">
-                    {t.offersTitle(open.length, group?.fresh ?? 0)}
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={t.switchAria(group.listing.title)}
+                onPress={() => setSheet('jobs')}
+                style={({ pressed }) => [styles.job, pressed && styles.dim]}
+                testID="mt-listing"
+              >
+                <PhotoSlot uri={group.listing.images[0]?.url} icon={categoryArtId(group.listing.category.slug)} width={52} height={52} rounded={radius.tile} />
+                <View style={styles.flex}>
+                  <Text style={text.xaDayB} numberOfLines={1}>
+                    {group.listing.title}
                   </Text>
-                  <Pressable accessibilityRole="button" accessibilityLabel={t.sortAria(t.sorts[sort])} onPress={() => setSheet('sort')} style={styles.secBtn}>
-                    <Icon name="sliders" size={16} color={colors.mute} />
-                    <Text style={text.more}>{t.sorts[sort]}</Text>
-                  </Pressable>
+                  <Text style={[text.xaOfMeta, styles.mt3]} numberOfLines={1}>
+                    {listingMeta(group)}
+                  </Text>
                 </View>
-                <Text style={[text.tSmall, styles.px, styles.hint]}>{t.pickHint}</Text>
-                <View style={styles.px}>
-                  {list.length ? (
-                    <ListGroup>
-                      {list.map((p) => (
-                        <OfferRow key={p.id} p={p} from={profiles[p.fromProfileId]} selected={sel.includes(p.id)} onToggle={() => toggle(p)} />
-                      ))}
-                    </ListGroup>
-                  ) : (
-                    <View style={[styles.card, shadow.sh1]}>
-                      <Text style={text.title}>{seg === 'nye' ? t.emptyNew : t.emptyAnswered}</Text>
-                      <Button label={t.showAll} variant="white" size="sm" block={false} align="center" onPress={() => setSeg('alle')} style={styles.mt6} />
-                    </View>
-                  )}
-                </View>
-              </View>
+                <Icon name="down" size={18} color={colors.mute} />
+              </Pressable>
             ) : null}
 
-            {closed.length ? (
-              <View style={[styles.px, styles.mt14]}>
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityState={{ expanded: closedOpen }}
-                  onPress={() => setShowClosed(!showClosed)}
-                  style={styles.more}
-                >
-                  <Text style={text.more}>{t.closed(!!group?.done, closed.length)}</Text>
-                  <Icon name={closedOpen ? 'up' : 'down'} size={16} color={colors.mute} />
-                </Pressable>
-                {closedOpen ? (
-                  <ListGroup style={styles.mt4}>
+            {open.length || closed.length ? (
+              <>
+                {open.length ? (
+                  <View style={styles.bar}>
+                    <View style={styles.flex}>
+                      <Text style={text.xaBarB}>{t.count(open.length, group?.fresh ?? 0)}</Text>
+                      <Text style={[text.xaBarSmall, styles.mt2]}>{cmp ? t.pickTwoThree : t.sortedBy(t.sorts[sort])}</Text>
+                    </View>
+                    <View style={styles.barBtns}>
+                      {open.length >= MIN_COMPARE ? (
+                        <Button
+                          label={t.compare}
+                          size="sm"
+                          variant={cmp ? 'fill' : 'outline'}
+                          block={false}
+                          onPress={toggleCmp}
+                          accessibilityLabel={t.compare}
+                          testID="mt-cmp-toggle"
+                        />
+                      ) : null}
+                      <IconButton icon="sliders" accessibilityLabel={t.sortAria(t.sorts[sort])} onPress={() => setSheet('sort')} />
+                    </View>
+                  </View>
+                ) : null}
+
+                {list.map((p) => (
+                  <OfferCard
+                    key={p.id}
+                    p={p}
+                    from={profiles[p.fromProfileId]}
+                    cmp={cmp}
+                    selected={sel.includes(p.id)}
+                    recommended={p.id === recommendedId}
+                    onPress={() => tap(p)}
+                  />
+                ))}
+
+                {closed.length ? (
+                  <>
+                    <Text style={[text.xaGh, styles.gh]}>{t.ended}</Text>
                     {closed.map((p) => (
                       <ClosedRow key={p.id} p={p} from={profiles[p.fromProfileId]} group={group!} />
                     ))}
-                  </ListGroup>
+                  </>
                 ) : null}
-              </View>
-            ) : null}
-
-            {!group || group.offers.length === 0 ? (
-              <View style={styles.empty}>
-                <View style={[styles.ei, shadow.sh1]}>
-                  <Icon name="hourglass" size={26} color={colors.ink} />
-                </View>
-                <Text style={[text.h3, styles.centerText]} accessibilityRole="header">
-                  {t.noOffers}
-                </Text>
-                <Text style={[text.tSmall, styles.centerText]}>{t.noOffersSub}</Text>
-                {group ? <Button label={t.getMore} variant="white" size="sm" block={false} align="center" onPress={() => setSheet('tips')} style={styles.mt6} /> : null}
-              </View>
-            ) : null}
-
-            <View style={[styles.px, styles.mt26]}>
-              <PaymentNote />
-            </View>
+              </>
+            ) : (
+              <EmptyState
+                icon="hourglass"
+                title={t.noOffers}
+                body={t.noOffersSub}
+                actionLabel={group ? t.getMore : undefined}
+                onAction={group ? () => setSheet('more') : undefined}
+                compact
+                ink
+              />
+            )}
+            <PaymentNote divider />
           </>
         )}
-      </Screen>
+      </ScrollView>
 
+      {cmp ? (
+        <BottomBar style={styles.cmpBar} testID="mt-cmp-bar">
+          <Text style={[text.label, styles.flex]}>{sel.length ? t.cmpPicked(sel.length) : t.cmpNone}</Text>
+          <Button label={t.cancel} variant="fill" size="sm" block={false} onPress={toggleCmp} />
+          <Button
+            label={t.compare}
+            size="sm"
+            block={false}
+            inactive={sel.length < MIN_COMPARE}
+            onPress={() => (group && sel.length >= MIN_COMPARE ? safePush(`/tilbud/sammenlign/${group.listing.id}?valgt=${sel.join(',')}`) : undefined)}
+            testID="mt-cmp-go"
+          />
+        </BottomBar>
+      ) : null}
 
-      <Sheet visible={sheet === 'menu'} onClose={close}>
-        <View style={styles.bleed}>
-        <ListRow icon="list" title={t.menu.switch} value={String(groups.length)} onPress={() => setSheet('switch')} />
-        <View style={styles.sheetLine} />
-        <ListRow icon="edit" title={t.menu.edit} onPress={editListing} />
-        <View style={styles.sheetLine} />
-        <ListRow icon="sparkle" title={t.menu.tips} onPress={() => setSheet('tips')} />
-        <View style={styles.sheetLine} />
-        <ListRow icon="info" title={t.menu.info} onPress={() => setSheet('info')} />
-        </View>
+      {/* ⋯ – a menu: no title, no ✕ */}
+      <Sheet visible={sheet === 'menu'} onClose={close} kind="menu" testID="mt-menu">
+        <OptionRow
+          icon="clip"
+          title={t.menu.seeListing}
+          onPress={() => {
+            close();
+            if (group) safePush(`/oppdrag/${group.listing.id}`);
+          }}
+        />
+        <OptionRow icon="zap" title={t.menu.getMore} sub={t.menu.getMoreSub} onPress={() => setSheet('more')} />
+        <OptionRow icon="info" title={t.menu.how} onPress={() => setSheet('how')} last />
       </Sheet>
 
-      <Sheet visible={sheet === 'switch'} onClose={close} title={t.yourListings} scroll>
-        {groups.map((g, i) => {
-          const on = g.listing.id === group?.listing.id;
-          return (
-            <View key={g.listing.id} style={styles.bleed}>
-              {i > 0 ? <View style={styles.sheetLine} /> : null}
-              <ListRow
-                leading={<Tile icon={categoryArtId(g.listing.category.slug)} size={40} />}
-                title={g.listing.title}
-                subtitle={t.listingSub(g.done, g.open.length, g.fresh)}
-                right={<Radio selected={on} />}
-                chevron={false}
-                onPress={() => pickListing(g.listing.id)}
-              />
-            </View>
-          );
-        })}
-      </Sheet>
-
-      <Sheet visible={sheet === 'sort'} onClose={close} title={t.sortTitle}>
-        <View style={styles.gap8} accessibilityRole="radiogroup" accessibilityLabel={t.sortBy}>
-          {SORTS.map((s) => (
-            <OptionCard key={s} selected={sort === s} onPress={() => setSort(s)} accessibilityLabel={t.sorts[s]}>
-              <Text style={[text.optionName, styles.flex]}>{t.sorts[s]}</Text>
-              <Radio selected={sort === s} />
-            </OptionCard>
+      <Sheet visible={sheet === 'jobs'} onClose={close} title={t.yourListings} kind="menu" scroll>
+        <View accessibilityRole="radiogroup">
+          {groups.map((g, i) => (
+            <OptionRow
+              key={g.listing.id}
+              title={g.listing.title}
+              sub={t.listingSub(g.open.length)}
+              selected={g.listing.id === group?.listing.id}
+              onPress={() => pickListing(g.listing.id)}
+              last={i === groups.length - 1}
+            />
           ))}
         </View>
-        <Text style={[text.tLabel, styles.label]}>{t.show}</Text>
-        <Segmented accessibilityLabel={t.showOffers} options={SEGS.map((s) => ({ value: s, label: t.segs[s] }))} value={seg} onChange={setSeg} />
-        <Button label={t.done} variant="ink" onPress={close} style={styles.mt22} />
       </Sheet>
 
-      <Sheet visible={sheet === 'info'} onClose={close} title={t.infoTitle}>
-        <View style={styles.steps}>
-          {t.steps.map((s, i) => (
-            <View key={s.t} style={styles.step}>
-              <View style={styles.stepN}>
-                <Text style={styles.stepNText}>{i + 1}</Text>
-              </View>
-              <View style={styles.flex}>
-                <Text style={text.title}>{s.t}</Text>
-                <Text style={[text.tSmall, styles.mt2]}>{s.d}</Text>
-              </View>
-            </View>
+      <Sheet visible={sheet === 'sort'} onClose={close} title={t.sortTitle} kind="menu">
+        <View accessibilityRole="radiogroup">
+          {SORTS.map((s, i) => (
+            <OptionRow
+              key={s}
+              title={t.sorts[s]}
+              sub={s === 'rec' ? t.recSub : undefined}
+              selected={sort === s}
+              onPress={() => {
+                setSort(s);
+                close();
+              }}
+              last={i === SORTS.length - 1}
+            />
           ))}
         </View>
-        <Button label={t.gotIt} variant="ink" onPress={close} style={styles.mt24} />
       </Sheet>
 
-      <Sheet visible={sheet === 'tips'} onClose={close} title={t.getMore}>
-        <View style={styles.tips}>
-          {t.tips.map((tip, i) => (
-            <View key={tip} style={styles.tip}>
-              <Tile icon={TIP_ICONS[i]} size={40} />
-              <Text style={[styles.tipText, styles.flex]}>{tip}</Text>
+      <Sheet visible={sheet === 'more'} onClose={close} title={t.getMore} kind="menu">
+        {!listingUrgent ? <OptionRow icon="zap" title={t.urgent} sub={t.urgentSub} onPress={makeUrgent} /> : null}
+        <OptionRow icon="share" title={t.share} sub={t.shareSub} onPress={share} />
+        <OptionRow icon="users" title={t.ask} sub={t.askSub} onPress={askNeighbour} last />
+      </Sheet>
+
+      {/* information: keeps its ✕ */}
+      <Sheet visible={sheet === 'how'} onClose={close} title={t.menu.how} testID="mt-how">
+        {t.how.map((s, i) => (
+          <View key={s.t} style={[styles.how, i < t.how.length - 1 && styles.howLine]}>
+            <View style={styles.howIc}>
+              <Icon name={s.icon} size={20} color={colors.ink} />
             </View>
-          ))}
-        </View>
-        <Button label={t.editListing} variant="ink" onPress={editListing} style={styles.mt24} />
+            <View style={styles.flex}>
+              <Text style={text.optTitle}>{s.t}</Text>
+              <Text style={[text.optSub, styles.mt2]}>{s.d}</Text>
+            </View>
+          </View>
+        ))}
       </Sheet>
     </View>
   );
 }
 
-/** 'Nordre Ål · søn 27. des'; a done oppdrag says when it was done. */
+/** 'Nordre Ål · søn 27. des'; a done oppdrag says «Fullført». */
 function listingMeta(g: Group): string {
   const l = g.listing;
   const place = l.location.place || l.location.municipality;
   // the listing has no completion date, so a done oppdrag only says «Fullført»
   if (g.done) return nb.tb27.mt.listingSub(true, 0, 0);
-  const when = l.task?.scheduledText;
+  const when = lowerFirst(l.task?.scheduledText);
   return [place, when].filter(Boolean).join(' · ');
 }
 
-function OfferRow({ p, from, selected, onToggle }: { p: Proposal; from?: PublicProfile; selected: boolean; onToggle: () => void }) {
-  const t = nb.tb27.mt;
+/** Text after «·» starts lowercase (copy standard): 'Fredag ettermiddag' -> 'fredag ettermiddag'. */
+const lowerFirst = (s?: string) => (s ? s.charAt(0).toLowerCase() + s.slice(1) : '');
+
+/** 'søn 27. des, 09:00' from the real timestamp, else the text as it was typed. */
+function whenText(p: Proposal): string {
+  if (p.scheduledAt) {
+    const d = shortDate(p.scheduledAt);
+    return `${d.charAt(0).toLowerCase()}${d.slice(1)}, ${formatTime(p.scheduledAt)}`;
+  }
+  return lowerFirst(p.scheduledText);
+}
+
+/** `.mt-of` – the whole card is one button: open the tilbud, or (in compare mode) tick it. */
+function OfferCard({
+  p,
+  from,
+  cmp,
+  selected,
+  recommended,
+  onPress,
+}: {
+  p: Proposal;
+  from?: PublicProfile;
+  cmp: boolean;
+  selected: boolean;
+  recommended: boolean;
+  onPress: () => void;
+}) {
+  const t = nb.xa.mt;
   const name = from?.displayName ?? '';
-  const price = formatPrice(p.price);
+  const price = formatProposalPrice(p);
   const fresh = isNew(p);
-  const when = p.scheduledText ?? (p.scheduledAt ? `${shortDate(p.scheduledAt)}, ${formatTime(p.scheduledAt)}` : '');
-  const stars = from?.rating?.count ? from.rating.average.toFixed(1).replace('.', ',') : '';
-  const meta = [stars, when].filter(Boolean).join(' · ');
-  const freeDay = p.scheduledAt && from?.availableWeekdays?.includes(new Date(p.scheduledAt).getDay()) ? WEEKDAYS.find((w) => w.i === new Date(p.scheduledAt!).getDay()) : undefined;
+  const when = whenText(p);
+  // rating and jobs come from the same profile record as Tilbud and Sammenlign
+  const meta = [from?.rating?.count ? `★ ${ratingText(from.rating.average)}` : null, when].filter(Boolean).join(' · ');
+  const tags: { tone: PillTone; label: string }[] = [];
+  if (recommended) tags.push({ tone: 'lime', label: t.recommended });
+  if (from?.youthAge != null) tags.push({ tone: 'blue', label: t.youth });
+  if (p.status === 'REVISION_PENDING') tags.push({ tone: 'warn', label: t.changeAsked });
   return (
-    <View style={[styles.rowWrap, selected && styles.rowSel]}>
-      <Pressable
-        accessibilityRole="link"
-        accessibilityLabel={t.rowAria(name, price, fresh)}
-        onPress={() => safePush(`/tilbud/${p.id}`)}
-        style={({ pressed }) => [styles.li, styles.center, styles.roomRight, pressed && styles.pressed]}
-      >
-        <Avatar initials={from?.initials ?? '·'} uri={from?.avatarUrl} seed={p.fromProfileId} size={44} verified />
-        <View style={[styles.lb, styles.gap3]}>
-          <View style={styles.top}>
-            <View style={styles.name}>
-              {fresh ? <View style={styles.newDot} testID="mt-new" /> : null}
-              <Text style={[styles.lt, styles.shrink]} numberOfLines={1}>
-                {name}
-              </Text>
-            </View>
-            <Text style={styles.lp}>{price}</Text>
-          </View>
-          {meta ? (
-            <View style={styles.meta}>
-              {stars ? <Icon name="star" size={13} color={colors.ink} filled /> : null}
-              <Text style={[styles.lm, styles.shrink]} numberOfLines={1}>
-                {meta}
-              </Text>
-            </View>
-          ) : null}
-          {from?.youthAge != null ? <Text style={styles.youth}>{nb.youth.marker(from.youthAge)}</Text> : null}
-          {from && isNewHelper(from, new Date()) ? <Text style={styles.youth}>{nb.card.newHelper}</Text> : null}
-          <ReliableBadge profileId={p.fromProfileId} />
-          {freeDay ? <Text style={[text.meta, styles.free]}>{nb.availability.freeOn(freeDay.long)}</Text> : null}
-          {p.status === 'REVISION_PENDING' ? (
-            <StatusTag label={t.changeAsked} tone="warn" />
-          ) : p.message ? (
-            <Text style={styles.msg} numberOfLines={1}>
-              {p.message}
-            </Text>
-          ) : null}
+    <Pressable
+      accessibilityRole={cmp ? 'checkbox' : 'link'}
+      accessibilityState={cmp ? { checked: selected } : undefined}
+      accessibilityLabel={cmp ? t.pickAria(name) : t.rowAria(name, price, when, fresh)}
+      onPress={onPress}
+      style={({ pressed }) => [styles.of, cmp && selected && styles.ofSel, pressed && styles.dim]}
+    >
+      {fresh && !cmp ? (
+        <View style={styles.newPill} testID="mt-new">
+          <Pill label={t.newPill} tone="lime" />
         </View>
-      </Pressable>
-      {/* a sibling of the row's link, never inside it (a button in a button is invalid on the web) */}
-      <View style={styles.chk}>
-        <Checkbox checked={selected} onChange={onToggle} accessibilityLabel={t.compareOne(name)} />
+      ) : null}
+      <Avatar initials={from?.initials ?? '·'} uri={from?.avatarUrl} seed={p.fromProfileId} size={48} />
+      <View style={styles.flex}>
+        <View style={styles.r1}>
+          <Text style={[text.xaOfName, styles.shrink]} numberOfLines={1}>
+            {name}
+          </Text>
+          <Text style={text.xaOfPrice} numberOfLines={1}>
+            {price}
+          </Text>
+        </View>
+        {meta ? <Text style={[text.xaOfMeta, styles.mt4]}>{meta}</Text> : null}
+        {p.message ? (
+          <Text style={[text.xaOfMsg, styles.mt8]} numberOfLines={3}>
+            «{p.message}»
+          </Text>
+        ) : null}
+        {tags.length ? (
+          <View style={styles.tags}>
+            {tags.map((g) => (
+              <Pill key={g.label} label={g.label} tone={g.tone} />
+            ))}
+          </View>
+        ) : null}
       </View>
-    </View>
+      {cmp ? (
+        <View style={[styles.ck, selected && styles.ckOn]}>{selected ? <Icon name="check" size={14} color={colors.white} /> : null}</View>
+      ) : null}
+    </Pressable>
   );
 }
 
+/** `.mt-old` – an answered tilbud: «Grete Nilsen · ca. 400 kr», «Avslått 15. des». */
 function ClosedRow({ p, from, group }: { p: Proposal; from?: PublicProfile; group: Group }) {
-  const t = nb.tb27.mt.st;
+  const t = nb.xa.mt.st;
   const name = from?.displayName ?? '';
   const onHold = isTakenListing(group.listing.status) && (p.status === 'SENT' || p.status === 'REVISION_PENDING') && !isExpiredProposal(p);
-  const when = (iso?: string) => (iso ? dayMonth(iso) : '');
-  let status: string;
-  let tone: StatusTagTone = 'plain';
-  if (p.status === 'ACCEPTED') {
-    status = t.accepted;
-    tone = 'ok';
-  } else if (onHold) status = t.onHold;
-  else if (isExpiredProposal(p)) {
-    status = p.expiresAt ? t.expired(when(p.expiresAt)) : t.expiredPlain;
-    tone = 'warn';
-  } else if (p.status === 'DECLINED') status = p.respondedAt ? (group.done ? t.declined(when(p.respondedAt)) : t.youDeclined(when(p.respondedAt))) : t.declinedPlain;
-  else if (p.status === 'WITHDRAWN') status = t.withdrew(firstName(from));
-  else status = t.cancelled;
+  const status =
+    p.status === 'ACCEPTED'
+      ? t.accepted
+      : onHold
+        ? t.onHold
+        : isExpiredProposal(p)
+          ? p.expiresAt
+            ? t.expired(dayMonth(p.expiresAt))
+            : t.expiredPlain
+          : p.status === 'DECLINED'
+            ? p.respondedAt
+              ? t.declined(dayMonth(p.respondedAt))
+              : t.declinedPlain
+            : p.status === 'WITHDRAWN'
+              ? t.withdrew(firstName(name))
+              : t.cancelled;
+  const label = nb.xa.mt.endedRow(name, formatProposalPrice(p));
   return (
     <Pressable
       accessibilityRole="link"
-      accessibilityLabel={`${name}, ${status}`}
+      accessibilityLabel={`${label}, ${status}`}
       onPress={() => safePush(p.status === 'ACCEPTED' ? `/avtale/${p.id}` : `/tilbud/${p.id}`)}
-      style={({ pressed }) => [styles.li, styles.center, pressed && styles.pressed]}
+      style={({ pressed }) => [styles.old, pressed && styles.dim]}
     >
-      <Avatar initials={from?.initials ?? '·'} uri={from?.avatarUrl} seed={p.fromProfileId} size={44} />
-      <View style={[styles.lb, styles.gap3]}>
-        <Text style={[styles.lt, styles.closedName]} numberOfLines={1}>
-          {name}
+      <Avatar initials={from?.initials ?? '·'} uri={from?.avatarUrl} seed={p.fromProfileId} size={40} />
+      <View style={styles.flex}>
+        <Text style={text.xaOldB} numberOfLines={1}>
+          {label}
         </Text>
-        <StatusTag label={status} tone={tone} />
+        <Text style={[text.xaOldSmall, styles.mt2]}>{status}</Text>
       </View>
-      <Text style={[styles.lp, styles.closedPrice]}>{formatPrice(p.price)}</Text>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
+  wrap: { flex: 1, backgroundColor: colors.white },
   flex: { flex: 1, minWidth: 0 },
-  shrink: { flexShrink: 1 },
-  px: { paddingHorizontal: screenPadding },
-  center: { alignItems: 'center' },
-  centerText: { textAlign: 'center' },
+  shrink: { flexShrink: 1, minWidth: 0 },
+  dim: { opacity: 0.7 },
   mt2: { marginTop: 2 },
+  mt3: { marginTop: 3 },
   mt4: { marginTop: 4 },
-  mt6: { marginTop: 6 },
   mt8: { marginTop: 8 },
-  mt14: { marginTop: 14 },
-  mt18: { marginTop: 18 },
-  mt22: { marginTop: 22 },
-  mt24: { marginTop: 24 },
-  mt26: { marginTop: 26 },
-  mt30: { marginTop: 30 },
-  gap3: { gap: 3 },
-  gap8: { gap: 8 },
-  navbar: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingBottom: 6 },
-  navTitle: { flex: 1, textAlign: 'center' },
-  skel: { gap: 12, marginTop: 8 },
-  errorBox: { height: 460 },
-  li: { flexDirection: 'row', alignItems: 'flex-start', gap: 14, padding: 16, backgroundColor: colors.white },
-  pressed: { backgroundColor: colors.fill },
-  lb: { flex: 1, minWidth: 0, gap: 4 },
-  lt: { fontFamily: fonts.bodySemi, fontSize: 16, lineHeight: 20.8, letterSpacing: -0.16, color: colors.ink },
-  lm: { fontFamily: fonts.body, fontSize: 14, lineHeight: 18.9, color: colors.mute },
-  lp: { fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 18, color: colors.ink },
-  sec: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingHorizontal: screenPadding, marginBottom: 12 },
-  secBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: sizes.minTouch, marginVertical: -14 },
-  hint: { marginTop: -2, marginBottom: 12 },
-  rowWrap: { backgroundColor: colors.white },
-  rowSel: { backgroundColor: colors.footTint },
-  roomRight: { paddingRight: 56, backgroundColor: 'transparent' },
-  chk: { position: 'absolute', right: 6, top: 0, bottom: 0, width: sizes.minTouch, alignItems: 'center', justifyContent: 'center' },
-  top: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 10 },
-  name: { flexDirection: 'row', alignItems: 'center', gap: 7, flexShrink: 1, minWidth: 0 },
-  newDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.ink },
-  meta: { flexDirection: 'row', alignItems: 'center', gap: 5 },
-  msg: { fontFamily: fonts.body, fontSize: 14, lineHeight: 18.9, color: colors.ink2 },
-  youth: { fontFamily: fonts.bodySemi, fontSize: 13, lineHeight: 17, color: colors.ink },
-  free: { color: colors.okText },
-  closedName: { color: colors.ink2 },
-  closedPrice: { color: colors.mute },
-  card: { backgroundColor: colors.white, borderRadius: radius.card, alignItems: 'center', gap: 8, paddingVertical: 28, paddingHorizontal: 18 },
-  more: { minHeight: sizes.minTouch, flexDirection: 'row', alignItems: 'center', gap: 2, alignSelf: 'flex-start' },
-  empty: { alignItems: 'center', gap: 10, paddingTop: 64, paddingHorizontal: 32, paddingBottom: 28 },
-  ei: { width: 64, height: 64, borderRadius: 32, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center', marginBottom: 8 },
-  stack: { flexDirection: 'row' },
-  overlap: { marginLeft: -10 },
-  abL: { flex: 1, minWidth: 0 },
-  abTitle: { fontFamily: fonts.bodySemi, fontSize: 16.5, lineHeight: 20.6, color: colors.ink },
-  abSub: { fontFamily: fonts.body, fontSize: 12.5, lineHeight: 16.9, color: colors.mute },
-  bleed: { marginHorizontal: -18 },
-  sheetLine: { height: 1, backgroundColor: colors.line2 },
-  label: { marginTop: 22, marginBottom: 10, marginHorizontal: 2 },
-  steps: { gap: 18 },
-  step: { flexDirection: 'row', gap: 14, alignItems: 'flex-start' },
-  stepN: { width: 30, height: 30, borderRadius: 15, backgroundColor: colors.fill, alignItems: 'center', justifyContent: 'center' },
-  stepNText: { fontFamily: fonts.bodySemi, fontSize: 13.5, color: colors.ink },
-  tips: { gap: 14 },
-  tip: { flexDirection: 'row', gap: 12, alignItems: 'center' },
-  tipText: { fontFamily: fonts.body, fontSize: 15, lineHeight: 21, color: colors.ink2 },
+  skel: { gap: 12, padding: 20 },
+  // `.mt-job`: gap 12, margin 4 20 0, padding 12, radius 20, #DCDDE3 ring
+  job: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    marginTop: 4,
+    marginHorizontal: 20,
+    padding: 12,
+    borderRadius: radius.l,
+    borderWidth: 1,
+    borderColor: colors.ringIb,
+  },
+  // `.mt-bar`: padding 18 20 6
+  bar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingTop: 18, paddingHorizontal: 20, paddingBottom: 6 },
+  barBtns: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  // `.mt-of`: gap 12, margin 10 20 0, padding 16, radius 20, #E3E3E7 ring; selected = 2 px ink
+  of: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 12,
+    marginTop: 10,
+    marginHorizontal: 20,
+    padding: 16,
+    borderRadius: radius.l,
+    borderWidth: 1,
+    borderColor: colors.ringCard,
+    backgroundColor: colors.white,
+  },
+  ofSel: { borderWidth: 2, borderColor: colors.ink, padding: 15 },
+  newPill: { position: 'absolute', top: -8, left: 16, zIndex: 1 },
+  r1: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 },
+  tags: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 10 },
+  // `.mt-of .ck`: 26, radius 8, 2 px control ring, margin-top 12; on = ink
+  ck: { width: 26, height: 26, borderRadius: radius.xaCk, borderWidth: 2, borderColor: colors.ringControl, alignItems: 'center', justifyContent: 'center', marginTop: 12 },
+  ckOn: { backgroundColor: colors.ink, borderColor: colors.ink },
+  gh: { marginTop: 28, marginBottom: 4, marginHorizontal: 20 },
+  // `.mt-old`: gap 12, padding 12 20
+  old: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 20 },
+  // `.mt-cmp`: padding 12 20 30, gap 12
+  cmpBar: { paddingTop: 12, gap: 12 },
+  how: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 12 },
+  howLine: { borderBottomWidth: 1, borderBottomColor: colors.line2 },
+  howIc: { width: sizes.optIcon, height: sizes.optIcon, borderRadius: radius.rowIcon, backgroundColor: colors.warm, alignItems: 'center', justifyContent: 'center' },
 });

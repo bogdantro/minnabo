@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { StyleSheet, Text, type StyleProp, type ViewStyle } from 'react-native';
 import nb from '@/i18n/nb';
 import { useOutdoorWarning } from '@/lib/weather';
 import { colors, radius, text, type CategoryId } from '@/theme/theme';
@@ -17,8 +17,8 @@ function dayWord(iso: string, now = new Date()): string {
 }
 
 /**
- * «Det er meldt regn lørdag»: on Jobbdag and the avtale, for outdoor jobs, from MET's real forecast.
- * Nothing at all when the forecast says nothing worth knowing (or can't be reached).
+ * `.jd-wx` (final 2027): «Det er meldt regn lørdag. Kilde: Meteorologisk institutt» – one blue line on Jobbdag and
+ * the avtale, for outdoor jobs, from MET's real forecast. Nothing at all when the forecast says nothing worth knowing.
  */
 export function WeatherNote({
   category,
@@ -35,22 +35,14 @@ export function WeatherNote({
   if (!warning || !dateISO) return null;
   return (
     <FadeUp style={[styles.card, style]} testID="weather-note">
-      <View style={styles.icon}>
-        <Icon name={ICON[warning.kind]} size={20} color={colors.warn} />
-      </View>
-      <View style={styles.body}>
-        <Text style={[text.label, styles.title]}>{nb.weather.title[warning.kind](dayWord(dateISO))}</Text>
-        <Text style={text.meta}>{nb.weather.advice[warning.kind]}</Text>
-        <Text style={styles.credit}>{nb.weather.credit}</Text>
-      </View>
+      <Icon name={ICON[warning.kind]} size={20} color={colors.blueD} />
+      <Text style={[text.xaWx, styles.flex]}>{`${nb.weather.title[warning.kind](dayWord(dateISO))}. ${nb.xa.jd.weatherSource}`}</Text>
     </FadeUp>
   );
 }
 
 const styles = StyleSheet.create({
-  card: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, padding: 14, borderRadius: radius.card, backgroundColor: colors.warnTint },
-  icon: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' },
-  body: { flex: 1, minWidth: 0, gap: 2 },
-  title: { fontSize: 15, color: colors.ink },
-  credit: { ...text.small, color: colors.mute, marginTop: 4 },
+  // `.jd-wx`: gap 12, padding 12 14, radius 16, blue tint
+  card: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 14, borderRadius: radius.m, backgroundColor: colors.blueT },
+  flex: { flex: 1, minWidth: 0 },
 });
