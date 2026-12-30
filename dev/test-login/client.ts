@@ -19,6 +19,7 @@ import { chatDrafts } from '../../src/lib/chatDrafts';
 import { neighbourhoodStore } from '../../tests/mocks/data/neighbourhoodStore';
 import { minnaboStore } from '../../tests/mocks/data/minnaboStore';
 import { testPerson, TEST_USER_ID } from './store';
+import { setFlagOverride, featureFlags, type FeatureFlag } from '../../src/config/featureFlags';
 
 const HOUR = 60 * 60 * 1000;
 const hours = (h: number) => new Date(Date.now() + h * HOUR).toISOString();
@@ -341,6 +342,8 @@ const giveDemo = (listingId: string, amountKr: number, message: string, priceKin
 giveDemo('l-vaskehjelp', 850, 'Jeg har vasket mange leiligheter før visning. Kan komme i morgen kl. 17.');
 const accepted = giveDemo('l-montere-garderobe', 500, 'Har montert mange PAX-skap. Tar med verktøy.', 'FIXED');
 chatRepository.patchProposal(accepted.id, { status: 'ACCEPTED', respondedAt: hours(-20) });
+// Generated ids change on every page load; screenshot scripts read the ones they need here (preview only).
+(globalThis as { __previewIds?: Record<string, string> }).__previewIds = { helperJobDay: accepted.id };
 const declined = giveDemo('l-beis-terrasse', 300, 'Kan komme lørdag formiddag.');
 chatRepository.patchProposal(declined.id, { status: 'DECLINED', respondedAt: hours(-40), createdAt: hours(-60) });
 // --- Final 2027 Hjem and Meldinger: «Haster nå» on Hjem, MinNabo's own row on top of Meldinger ---
@@ -349,6 +352,13 @@ const urgentJob = repositories.listings
   .find((l: { owner: { id: string } }) => l.owner.id !== TEST_USER_ID);
 if (urgentJob) repositories.listings.replace({ ...urgentJob, urgentUntil: hours(20) });
 minnaboStore.adminSends({ title: 'Slik får du svar raskere på oppdraget ditt', body: 'Et bilde og en pris gjør at naboene svarer før. Prøv på ditt neste oppdrag!' });
+
+// Preview only: «?previewFlags=businessRegistration,businessForm» turns flags on for this page load, so the boards
+// behind a flag (For bedrifter) can be seen and screenshotted. Store builds never bundle this file.
+if (typeof location !== 'undefined') {
+  const wanted = new URLSearchParams(location.search).get('previewFlags')?.split(',') ?? [];
+  for (const f of wanted) if (f in featureFlags) setFlagOverride(f as FeatureFlag, true);
+}
 
 export const apiClient = new TestClient();
 export type { ApiClient } from '../../src/api/ApiClient';
