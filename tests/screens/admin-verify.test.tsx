@@ -10,24 +10,37 @@ afterEach(() => _resetFlagOverrides());
 
 const settle = () => new Promise((r) => setTimeout(r, 400));
 
-test('Verifisering shows Vipps + verified methods, what was checked and the trust checklist', async () => {
+test('Verifisering shows what Vipps checked, the rating and the «Profilen din» checklist', async () => {
   profileRepository._reset();
   await renderWithProviders(<VerifiseringssenterScreen />);
   expect(await screen.findByText('Du er verifisert')).toBeTruthy();
-  // seed: Marius has phone + e-mail verified → fully verified
-  expect(screen.getByText('Fullt verifisert med Vipps')).toBeTruthy();
-  expect(screen.getByText('Hva ble sjekket?')).toBeTruthy(); // Vipps row open by default
-  expect(screen.getByText('Navn hentet fra Vipps: Marius B.')).toBeTruthy();
+  expect(screen.getAllByRole('header')).toHaveLength(1);
+  expect(screen.getByText('Navn fra Vipps: Marius B.')).toBeTruthy();
+  expect(screen.getByText('Over 18 år')).toBeTruthy();
   expect(screen.queryByText('BankID')).toBeNull(); // rule 3: Vipps only
-
-  await fireEvent.press(screen.getByLabelText('Telefon, Bekreftet'));
-  expect(await screen.findByText('Bekreftet 15. januar 2026')).toBeTruthy();
-
+  // seed: Marius has phone + e-mail verified → no «Bekreft» buttons
+  expect(screen.queryByLabelText('Bekreft Telefon')).toBeNull();
   // removed on request 2026-11-07
   expect(screen.queryByLabelText(/^Bedrift/)).toBeNull();
 
-  // checklist is computed from the real profile (photo + presentation + categories done)
-  expect(screen.getByText('3 av 6 fullført')).toBeTruthy();
+  // Vipps + the six profile steps; photo, presentation and categories are done in the seed
+  expect(screen.getByText('Profilen din')).toBeTruthy();
+  expect(screen.getByText('4 av 7')).toBeTruthy();
+  expect(screen.getAllByLabelText('Ikke gjort ennå')).toHaveLength(3);
+  expect(screen.getByLabelText('Legg inn: Legg inn hjemmenotater')).toBeTruthy();
+
+  await fireEvent.press(screen.getByText('Slik fungerer vurderinger'));
+  expect(await screen.findByText(/Vurderingene vises først når begge har svart/)).toBeTruthy();
+});
+
+test('Verifisering: an unconfirmed phone gets a «Bekreft» button that confirms it', async () => {
+  profileRepository._reset();
+  const id = profileRepository.currentUserId;
+  const p = profileRepository.getProfile(id)!;
+  p.verifications = p.verifications.map((x) => (x.kind === 'PHONE' ? { ...x, verified: false, verifiedAt: undefined } : x));
+  await renderWithProviders(<VerifiseringssenterScreen />);
+  await fireEvent.press(await screen.findByLabelText('Bekreft Telefon'));
+  await waitFor(() => expect(profileRepository.getProfile(id)!.verifications.find((x) => x.kind === 'PHONE')?.verified).toBe(true));
 });
 
 test('For bedrifter shows only the information card while the form is switched off', async () => {

@@ -805,6 +805,16 @@ export const text = {
   pvSee: { fontFamily: fonts.bodyMedium, fontSize: 14.5, lineHeight: 18.85, color: colors.ink }, // .pv-see > div
   pvRetTitle: { fontFamily: fonts.bodySemi, fontSize: 14.5, lineHeight: 17.4, color: colors.ink }, // .pv-ret b
   pvRetBody: { fontFamily: fonts.body, fontSize: 13, lineHeight: 17.55, color: colors.ink2 }, // .pv-ret small
+  vfName: { fontFamily: fonts.display, fontSize: 22, lineHeight: 26.4, color: colors.ink }, // .vf-h h2
+  vfInitials: { fontFamily: fonts.display, fontSize: 26, lineHeight: 30, color: colors.ink }, // .vf-h .xav
+  vfScore: { fontFamily: fonts.display, fontSize: 30, lineHeight: 30, color: colors.ink }, // .vf-rv b.s
+  vfRateSub: { fontFamily: fonts.body, fontSize: 13, lineHeight: 16.9, color: colors.ink2 }, // .vf-rv small
+  vfCardTitle: { fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 18, color: colors.ink }, // .vf-tr .t
+  vfItem: { fontFamily: fonts.bodyMedium, fontSize: 14.5, lineHeight: 18.85, color: colors.ink }, // .vf-it
+  vfTodo: { fontFamily: fonts.bodySemi, fontSize: 13.5, lineHeight: 16, color: colors.ink, textDecorationLine: 'underline' }, // .vf-it a
+  vfSeeName: { fontFamily: fonts.bodySemi, fontSize: 16, lineHeight: 19.2, color: colors.ink }, // see-sheet name
+  vfRevHead: { fontFamily: fonts.bodySemi, fontSize: 14.5, lineHeight: 17.4, color: colors.ink }, // review sheet name · stars
+  vfRevBody: { fontFamily: fonts.body, fontSize: 14.5, lineHeight: 21, color: colors.ink }, // review sheet text
 } satisfies Record<string, TextStyle>;
 
 // ---------------------------------------------------------------- layout
@@ -850,6 +860,7 @@ export const radius = {
   // G13 Trygghet + Innstillinger: Trygg tur icon (`.sk-tt .ic` 14), its strip (`.sk-live` 14), tip tiles (`.sk-tip .ic` 10)
   skIcon: 14, skLive: 14, skTip: 10,
   rpShot: 14, // Rapporter «Legg ved skjermbilde» (`.rp-shot`)
+  vfCard: 20, vfSee: 16, vfBar: 3, // Verifisering: rating + «Profilen din» cards (`.vf-rv`, `.vf-tr` 20), «Slik ser naboene deg» card 16, progress bar 3
 } as const;
 
 export const sizes = {
@@ -886,6 +897,7 @@ export const sizes = {
   // G13 Trygghet + Innstillinger: Trygg tur icon 44 / time buttons 44 / faces 30, tool badge 22, tip tile 36, live dot 10
   skIcon: 44, skTime: 44, skFace: 30, skBadge: 22, skTip: 36, skDot: 10,
   rpDone: 76, rpDoneIcon: 34, rpShot: 52, // Rapporter: the lime «Rapport sendt» circle and its tick, the screenshot button
+  vfAvatar: 84, vfBadge: 30, vfIcon: 36, vfCheck: 22, vfBar: 6, // Verifisering: hero face, its green badge, check rows, checklist circles, progress bar
 } as const;
 
 export const avatarSizes = { 28: 28, 32: 32, 40: 40, 44: 44, 48: 48, 56: 56, 64: 64, 88: 88 } as const;
