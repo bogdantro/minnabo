@@ -139,6 +139,12 @@ export function WzChip({ label, on, onPress, check, role = 'button' }: { label: 
 
 export type CatItem = { id: CategoryId; label: string };
 
+/**
+ * 'Flytting/bæring' -> 'Flytting/\u200Bbæring'. A tile too narrow for the whole name (small phone, large text) then
+ * wraps after the slash instead of breaking the word («Flytting/bæri» + «ng»). Where it fits, nothing changes.
+ */
+export const softBreakAfterSlash = (label: string) => label.replace(/\//g, '/\u200B');
+
 /** `.wz-cat` – two columns of tiles: the icon at the top, the name at the bottom, a tick when chosen. */
 export function CatGrid({ items, value, onPick }: { items: CatItem[]; value: CategoryId | null; onPick: (c: CategoryId) => void }) {
   return (
@@ -156,7 +162,7 @@ export function CatGrid({ items, value, onPick }: { items: CatItem[]; value: Cat
           >
             <Icon name={c.id} size={26} color={colors.ink} />
             <Text style={text.wzCat} numberOfLines={2} maxFontSizeMultiplier={1.3}>
-              {c.label}
+              {softBreakAfterSlash(c.label)}
             </Text>
             {on ? (
               <View style={styles.ck}>

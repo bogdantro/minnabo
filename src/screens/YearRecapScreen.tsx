@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Platform, Pressable, Share, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, Share, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { FadeIn, useReducedMotion } from 'react-native-reanimated';
@@ -29,6 +29,21 @@ const TONES: Record<Tone, { bg: string; fg: string; num: string }> = {
 const TONE_ORDER: Tone[] = ['navy', 'lime', 'white'];
 // the big numbers grow with the text size only a little, or «2026» no longer fits (change log: caps)
 const BIG_MAX_SCALE = 1.2;
+// `.ad-body` side padding and the width of one Bricolage digit at the big size, as a share of the font size
+const BODY_PAD = 28;
+// measured in the web preview: «2026» is about 298 pt wide at 128 pt, so a digit is about 0.62 em
+const DIGIT_EM = 0.63;
+
+/**
+ * How much the big number must shrink to fit the screen: «2026» needs about 300 pt at 128 pt (with the design's
+ * tight letter spacing), which fits on a 390 or 360 pt phone but not on a narrow one. `adjustsFontSizeToFit` only works on iOS and Android, so this also
+ * keeps the web preview from cutting it to «2…». 390 pt, «2026» -> 1; 300 pt, «2026» -> 0.8.
+ */
+export function bigNumberScale(num: string, screenWidth: number): number {
+  const { fontSize, letterSpacing } = text.adBig;
+  const needed = num.length * DIGIT_EM * fontSize + (num.length - 1) * letterSpacing;
+  return Math.min(1, (screenWidth - 2 * BODY_PAD) / needed);
+}
 
 type Page = { num: string; line: string };
 
@@ -108,6 +123,9 @@ export function YearRecapScreen({ year }: { year: number }) {
 }
 
 /** `.ad-prog` – one 3 pt bar per page, filled up to the one I'm on. */
+const bigSize = (k: number) =>
+  k === 1 ? null : { fontSize: text.adBig.fontSize * k, lineHeight: text.adBig.lineHeight * k, letterSpacing: text.adBig.letterSpacing * k };
+
 function Progress({ count, at, color }: { count: number; at: number; color: string }) {
   return (
     <View style={styles.prog} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
@@ -156,6 +174,7 @@ function Story({
   insetBottom: number;
 }) {
   const pages = buildPages(recap, year, first);
+  const { width } = useWindowDimensions();
   const count = pages.length + 1; // + the thank-you page
   const last = count - 1;
   const reduced = useReducedMotion();
@@ -231,7 +250,7 @@ function Story({
       {page ? (
         <>
           <Animated.View key={`p${i}`} entering={reduced ? undefined : FadeIn.duration(400)} pointerEvents="none" style={styles.body}>
-            <Text style={[text.adBig, { color: tone.num }]} numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={BIG_MAX_SCALE}>
+            <Text style={[text.adBig, bigSize(bigNumberScale(page.num, width)), { color: tone.num }]} numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={BIG_MAX_SCALE}>
               {page.num}
             </Text>
             <Text style={[text.adLine, styles.line, { color: tone.fg }]}>{page.line}</Text>

@@ -196,7 +196,7 @@ export function PartnersScreen() {
               <View style={styles.tierNo}>
                 <Text style={styles.tierNoText}>{i + 1}</Text>
               </View>
-              <View style={styles.flex}>
+              <View style={styles.tierText}>
                 <Text style={styles.tierName}>{tier.name}</Text>
                 <Text style={styles.tierSub}>{tier.sub}</Text>
               </View>
@@ -276,6 +276,9 @@ function MainCard({ partner: p, width }: { partner: Partner; width: number }) {
   );
 }
 
+// room for «Lokal støttespiller» on one line before the price has to go under it
+const TIER_TEXT_MIN = 130;
+
 const styles = StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
   pressed: { opacity: 0.85 },
@@ -327,12 +330,15 @@ const styles = StyleSheet.create({
   pk: { marginTop: 30, marginHorizontal: screenPadding, padding: 20, borderRadius: 20, backgroundColor: colors.sand },
   pkTitle: { fontFamily: fonts.display, fontSize: 21, lineHeight: 24.15, color: colors.ink },
   pkBody: { marginTop: 6, marginBottom: 14, fontFamily: fonts.body, fontSize: 14, lineHeight: 19.6, color: colors.ink2 },
-  tier: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 8, paddingVertical: 12, paddingHorizontal: 14, borderRadius: 16, backgroundColor: colors.surface },
+  // wraps on a narrow screen or with large text: the price goes under (still on the right) instead of squeezing the
+  // name until «Hovedpartner» breaks mid-word (300 pt check, stress round 4)
+  tier: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 12, marginBottom: 8, paddingVertical: 12, paddingHorizontal: 14, borderRadius: 16, backgroundColor: colors.surface },
+  tierText: { flexGrow: 1, flexShrink: 1, flexBasis: TIER_TEXT_MIN, minWidth: 0 },
   tierNo: { width: 28, height: 28, borderRadius: 14, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
   tierNoText: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.white },
   tierName: { fontFamily: fonts.bodySemi, fontSize: 14.5, lineHeight: 17.4, color: colors.ink },
   tierSub: { marginTop: 2, fontFamily: fonts.body, fontSize: 12.5, lineHeight: 15, color: colors.mute },
-  tierPrice: { alignItems: 'flex-end' },
+  tierPrice: { alignItems: 'flex-end', marginLeft: 'auto' },
   tierPriceText: { fontFamily: fonts.bodyBold, fontSize: 14, lineHeight: 15.4, color: colors.ink },
   tierPer: { marginTop: 3, fontFamily: fonts.body, fontSize: 12, lineHeight: 12, color: colors.mute },
 });
