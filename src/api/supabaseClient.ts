@@ -8,6 +8,7 @@ import type {
   EventType,
   EventRsvps,
   GuardianYouth,
+  ReviewAwaitingCheck,
   Household,
   LendItem,
   LendRequest,
@@ -2596,5 +2597,11 @@ export class SupabaseApiClient extends SupabaseOppdrag implements ApiClient {
     const { data, error } = await supabase.rpc('guardian_overview');
     if (error) fail(error);
     return (data ?? []) as GuardianYouth[];
+  }
+
+  async listMyPendingReviews(): Promise<ReviewAwaitingCheck[]> {
+    const { data, error } = await supabase.rpc('my_pending_reviews');
+    if (error) fail(error);
+    return (data ?? []) as ReviewAwaitingCheck[];
   }
 }
