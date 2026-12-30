@@ -138,21 +138,19 @@ test('a real cancel (no link comes) is still a cancel', async () => {
   expect(await startVippsLogin()).toBe('cancel');
 });
 
-test('back from Vipps: someone who already has an account is welcomed back and goes in with «Til forsiden»', async () => {
-  const ok = jest.spyOn(toast, 'success');
+test('back from Vipps: someone who already has an account is welcomed back and goes in with «Til MinNabo»', async () => {
   const replace = router.replace as jest.Mock;
   replace.mockClear();
   vippsFunction({ data: { tokenHash: 'hash', isNew: false, youth: false }, error: null });
   await startVippsLogin();
   await renderWithProviders(<LoginScreen callback={{ code: 'back', state: (await stateFromStorage())! }} />);
-  await fireEvent.press(await screen.findByText('Til forsiden'));
+  expect(await screen.findByText('Alt er som du forlot det.')).toBeTruthy();
+  await waitFor(() => expect(screen.getByText('Til MinNabo')).toBeEnabled());
+  await fireEvent.press(screen.getByText('Til MinNabo'));
   expect(replace).toHaveBeenCalledWith('/');
-  expect(ok).toHaveBeenCalledWith('Du er logget inn', expect.anything());
-  expect(screen.queryByText('Hva henter vi fra Vipps?')).toBeNull();
-  ok.mockRestore();
 });
 
-test('back from Vipps: a real failure is shown in the sheet with «Prøv igjen», not as a quick message', async () => {
+test('back from Vipps: a real failure is shown on the screen with «Fortsett med Vipps», not as a quick message', async () => {
   const err = jest.spyOn(toast, 'error');
   getSession.mockResolvedValue({ data: { session: null }, error: null });
   try {
@@ -161,7 +159,7 @@ test('back from Vipps: a real failure is shown in the sheet with «Prøv igjen»
     await renderWithProviders(<LoginScreen callback={{ code: 'bad', state: (await stateFromStorage())! }} />);
     expect(await screen.findByText('Det gikk ikke', {}, { timeout: 12000 })).toBeTruthy();
     expect(screen.getByText('Kontoen din er suspendert. Kontakt MinNabo.')).toBeTruthy();
-    expect(screen.getByText('Prøv igjen')).toBeTruthy();
+    expect(screen.getByLabelText('Fortsett med Vipps')).toBeTruthy();
     expect(err).not.toHaveBeenCalled();
   } finally {
     getSession.mockImplementation(withSession);
