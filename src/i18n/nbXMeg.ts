@@ -268,6 +268,7 @@ const xMeg = {
     footNote: 'Én voksen til kan være med. Dere ser hverandres oppdrag og avtaler, ikke meldinger.',
     // the code card
     codeLabel: (hours: number) => `Invitasjonskode · gjelder i ${hours} timer`,
+    codeLabelDays: (days: number) => `Invitasjonskode · gjelder i ${days} dager`,
     codeA11y: (code: string) => `Koden er ${code.split('').join(' ')}`,
     codeHelp: 'Den du bor med skriver den inn i sin app.',
     copy: 'Kopier',

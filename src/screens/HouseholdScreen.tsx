@@ -1,80 +1,82 @@
 /**
- * Husstand (design/2027/screens/Husstand.dc.html, data from 0101 + 0105): two adults in one home see each
- * other's oppdrag and avtaler. Three states – not connected (members + «Lag invitasjonskode» / «Jeg har en kode»),
- * a code made (the code on ink, share, copy, new code, take back) and together («Hvem kommer når», the partner's
- * oppdrag, members, leave). The ⓘ sheet explains it; the code is typed in a sheet. Youth: locked.
+ * Husstand (design/final-2027/source/Ny-Husstand.html, variant Ny-Husstand-Sammen = together; data from 0101 + 0105):
+ * two adults in one home see each other's oppdrag and avtaler.
+ * Alone: hero, members (me + «Ledig plass»), the invitation code card once a code is made, «Lag invitasjonskode» /
+ * «Jeg har en kode». Together: hero «Du og Emma», members, Alle / Mine / «Emma sine» avtaler, the partner's oppdrag,
+ * «Gå ut av husstanden». The code is typed in a sheet. Youth: locked (the backend refuses too).
  */
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Pressable, Share, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import * as Clipboard from 'expo-clipboard';
 import nb from '@/i18n/nb';
-import { useHousehold, useHouseholdActions } from '@/api/queries';
+import { useHousehold, useHouseholdActions, useProfile } from '@/api/queries';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
-import { filterWho, HOUSEHOLD_CODE_LEN, whoOf, type HouseholdAgreement, type WhoFilter } from '@/domain/household';
+import { cleanCode, filterWho, HOUSEHOLD_CODE_LEN, whoOf, type HouseholdAgreement, type WhoFilter } from '@/domain/household';
 import { categoryArtId } from '@/domain/categories';
-import type { Household } from '@/domain/types';
+import type { Household, HouseholdWho } from '@/domain/types';
 import { dayMonth } from '@/lib/datetime';
 import { serverMessage } from '@/lib/errors';
 import { haptics } from '@/lib/haptics';
 import { safePush } from '@/lib/nav';
 import { toast } from '@/lib/toast';
-import { colors, fonts, radius, screenPadding, sizes, text } from '@/theme/theme';
+import { colors, radius, screenPadding, shadow, sizes, text } from '@/theme/theme';
 import {
   Avatar,
   Button,
-  Dialog,
+  ConfirmSheet,
   EmptyState,
   ErrorState,
+  ErrorText,
   FadeUp,
   Icon,
-  IconButton,
-  ListGroup,
-  ListingRow,
-  ListRow,
-  PaymentNote,
+  Input,
+  RowGroupSkeleton,
   Screen,
-  SectionHeader,
-  Segmented,
   Sheet,
   Skeleton,
-  StatusTag,
   SubHeader,
-  TextLink,
+  Tabs,
 } from '@/components/ui';
-import { CodeInput, CodeTiles } from '@/components/household/CodeCells';
+import { LrRow, RowDivider, StatusDot } from '@/components/meg/MegRows';
 
-const t = nb.meg27.house;
-/** «Hvem kommer når» shows the next three; «Se alle» opens Mine avtaler. */
-const WHEN_MAX = 3;
-const WD = ['Søn', 'Man', 'Tir', 'Ons', 'Tor', 'Fre', 'Lør'];
+const t = nb.xMeg.house;
+/** `.hs-row .dt small` – the weekday in caps. */
+const WD = ['SØN', 'MAN', 'TIR', 'ONS', 'TOR', 'FRE', 'LØR'];
+/** Up to this many hours left the code card counts hours (design: «gjelder i 48 timer»); longer, it counts days. */
+const HOURS_UNTIL = 48;
+const HOUR = 60 * 60 * 1000;
+/** Toasts sit low: the page has no sticky footer (design `bottom: 30px`). */
+const TOAST_BOTTOM = 30;
 
 type Together = Household & { partner: { id: string; name: string } };
+
+const initialsOf = (name: string) =>
+  name
+    .split(' ')
+    .filter(Boolean)
+    .map((w) => w[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
 
 export function HouseholdScreen() {
   const router = useRouter();
   const me = useCurrentUser();
   const { data, isLoading, isError, refetch, isRefetching } = useHousehold(!me.isYouth);
-  const [info, setInfo] = useState(false);
-  const back = () => (router.canGoBack() ? router.back() : router.replace('/'));
+  const back = () => (router.canGoBack() ? router.back() : router.replace('/meg'));
 
   return (
-    <Screen
-      scroll
-      header={<SubHeader title={t.title} onBack={back} right={<IconButton icon="info" variant="ghost" accessibilityLabel={t.info} onPress={() => setInfo(true)} />} />}
-    >
+    <Screen scroll header={<SubHeader title={t.title} onBack={back} />}>
       {me.isYouth ? (
         <View style={styles.statePad}>
-          <EmptyState icon="lock" title={t.youthTitle} body={t.youthBody}>
-            <Button label={t.back} variant="white" size="sm" block={false} onPress={back} style={styles.centerBtn} />
-          </EmptyState>
+          <EmptyState icon="lock" title={t.youthTitle} body={t.youthBody} actionLabel={t.back} onAction={back} />
         </View>
       ) : isLoading ? (
-        <View style={[styles.px, styles.skel]} accessibilityLabel={t.loading} accessibilityRole="progressbar">
-          <Skeleton width="70%" height={36} />
-          <Skeleton width="85%" height={18} />
-          <Skeleton height={128} radius={radius.l} style={styles.mt18} />
-          <Skeleton height={sizes.button} radius={radius.pill} />
+        <View style={styles.skel} accessibilityLabel={t.loading} accessibilityRole="progressbar">
+          <Skeleton height={92} radius={radius.xl} />
+          <Skeleton width="30%" height={13} style={styles.mt8} />
+          <RowGroupSkeleton count={2} />
         </View>
       ) : isError || !data ? (
         <View style={styles.statePad}>
@@ -83,92 +85,118 @@ export function HouseholdScreen() {
       ) : data.partner ? (
         <TogetherView data={data as Together} />
       ) : (
-        <NotYet data={data} refetch={() => refetch().then((r) => r.data)} />
+        <Alone data={data} refetch={() => refetch().then((r) => r.data)} />
       )}
       <View style={styles.bottom} />
-
-      <Sheet visible={info} onClose={() => setInfo(false)} title={t.howTitle}>
-        <View style={styles.how}>
-          {t.how.map((line, i) => (
-            <View key={line} style={styles.step}>
-              <View style={styles.num}>
-                <Text style={styles.numText}>{i + 1}</Text>
-              </View>
-              <Text style={[text.body, styles.flex]}>{line}</Text>
-            </View>
-          ))}
-        </View>
-        <Text style={[text.tSmall, styles.mt20]}>{t.howNote}</Text>
-        <Button label={t.gotIt} variant="ink" style={styles.mt20} onPress={() => setInfo(false)} />
-      </Sheet>
     </Screen>
   );
 }
 
-/** `.r` – me («Deg»), the partner, or the empty / invited slot. */
-function MeRow() {
-  const me = useCurrentUser();
-  return <ListRow title={me.displayName} subtitle={t.you} leading={<Avatar initials={me.initials} uri={me.avatarUrl} me size={40} />} />;
-}
+// ------------------------------------------------------------
+// Shared parts: the hero card and the member rows
+// ------------------------------------------------------------
 
-function SlotRow({ icon, title, sub }: { icon: 'plus' | 'hourglass'; title: string; sub: string }) {
+/** `.hs-hero` – warm with a lime icon tile alone; lime tint with a white tile together. */
+function Hero({ title, sub, together = false }: { title: string; sub: string; together?: boolean }) {
   return (
-    <ListRow
-      title={title}
-      subtitle={sub}
-      leading={
-        <View style={styles.slot}>
-          <Icon name={icon} size={18} color={colors.mute} />
-        </View>
-      }
-    />
-  );
-}
-
-function Hero({ title, lead, partner }: { title: string; lead: string; partner?: { id: string; name: string } }) {
-  const me = useCurrentUser();
-  return (
-    <FadeUp style={[styles.px, styles.pt14]}>
-      {partner ? (
-        <View style={styles.stack} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-          <Avatar initials={me.initials} uri={me.avatarUrl} me size={48} ring />
-          <Avatar initials={partner.name.split(' ').map((w) => w[0]).join('').slice(0, 2)} seed={partner.id} size={48} ring style={styles.stackNext} />
-        </View>
-      ) : null}
-      <Text style={text.h1} accessibilityRole="header">
-        {title}
-      </Text>
-      <Text style={[text.body, styles.lead]}>{lead}</Text>
+    <FadeUp style={[styles.hero, together && styles.heroTogether]}>
+      <View style={[styles.heroIcon, together && styles.heroIconTogether]}>
+        <Icon name={together ? 'users' : 'home'} size={26} color={colors.ink} />
+      </View>
+      <View style={styles.flex}>
+        <Text style={text.hsHeroTitle}>{title}</Text>
+        <Text style={[text.hsHeroSub, styles.mt3]}>{sub}</Text>
+      </View>
     </FadeUp>
   );
 }
 
+/** `.hs-m` – a 48 pt avatar, the name, one quiet line. */
+function MemberRow({ title, sub, avatar, onPress }: { title: string; sub: string; avatar: ReactNode; onPress?: () => void }) {
+  const body = (
+    <>
+      {avatar}
+      <View style={styles.flex}>
+        <Text style={styles.memberName} numberOfLines={1}>
+          {title}
+        </Text>
+        <Text style={[styles.memberSub, styles.mt2]} numberOfLines={1}>
+          {sub}
+        </Text>
+      </View>
+    </>
+  );
+  if (!onPress) {
+    return (
+      <View style={styles.member} accessible accessibilityLabel={`${title}, ${sub}`}>
+        {body}
+      </View>
+    );
+  }
+  return (
+    <Pressable accessibilityRole="link" accessibilityLabel={`${title}, ${sub}`} onPress={onPress} style={({ pressed }) => [styles.member, pressed && styles.pressed]}>
+      {body}
+    </Pressable>
+  );
+}
+
+function Members({ partner, since, waiting }: { partner?: { id: string; name: string }; since?: string; waiting?: boolean }) {
+  const me = useCurrentUser();
+  const { data: p } = useProfile(partner?.id ?? '');
+  return (
+    <>
+      <Text style={[text.xaGh, styles.gh]}>{t.members}</Text>
+      <MemberRow title={me.displayName} sub={t.you} avatar={<Avatar initials={me.initials} uri={me.avatarUrl} me size={sizes.hsAvatar} />} />
+      {partner ? (
+        <MemberRow
+          title={partner.name}
+          sub={since ? t.memberSince(dayMonth(since)) : t.together(partner.name.split(' ')[0])}
+          avatar={<Avatar initials={initialsOf(partner.name)} uri={p?.avatarUrl} seed={partner.id} size={sizes.hsAvatar} />}
+          onPress={() => safePush(`/profil/${partner.id}`)}
+        />
+      ) : (
+        <MemberRow
+          title={t.freeSlot}
+          sub={waiting ? t.waitingSub : t.freeSlotSub}
+          avatar={
+            <View style={styles.emptyAv}>
+              <Icon name="plus" size={20} color={colors.mute} />
+            </View>
+          }
+        />
+      )}
+    </>
+  );
+}
+
 // ------------------------------------------------------------
-// Not in a household yet: make a code, or type the one you got
+// Alone: make a code, or type the one you got
 // ------------------------------------------------------------
-function NotYet({ data, refetch }: { data: Household; refetch: () => Promise<Household | undefined> }) {
+function Alone({ data, refetch }: { data: Household; refetch: () => Promise<Household | undefined> }) {
   const { invite, join, leave } = useHouseholdActions();
   const [joinOpen, setJoinOpen] = useState(false);
   const [code, setCode] = useState('');
+  const [codeBad, setCodeBad] = useState(false);
 
   const makeCode = (again = false) =>
     invite.mutate(undefined, {
       onSuccess: () => {
         haptics.success();
-        if (again) toast.success(t.newCodeToast, { icon: 'refresh' });
+        toast.success(again ? t.newCodeToast : t.codeReady, { bottom: TOAST_BOTTOM });
       },
-      onError: (e) => toast.error(serverMessage(e, nb.toast.genericError)),
+      onError: (e) => toast.error(serverMessage(e, nb.toast.genericError), { bottom: TOAST_BOTTOM }),
     });
-  const takeBack = (quiet = false) =>
+  const takeBack = () =>
     leave.mutate(undefined, {
       onSuccess: () => {
         haptics.select();
-        if (!quiet) toast.info(t.takenBack, { icon: 'undo' });
+        toast.success(t.takenBack, { bottom: TOAST_BOTTOM });
       },
-      onError: (e) => toast.error(serverMessage(e, nb.toast.genericError)),
+      onError: (e) => toast.error(serverMessage(e, nb.toast.genericError), { bottom: TOAST_BOTTOM }),
     });
   const openJoin = () => {
     setCode('');
+    setCodeBad(false);
     setJoinOpen(true);
   };
   const doJoin = () => {
@@ -176,14 +204,13 @@ function NotYet({ data, refetch }: { data: Household; refetch: () => Promise<Hou
     join.mutate(code, {
       onSuccess: () => {
         haptics.success();
-        setCode('');
         setJoinOpen(false);
         // the join answer has no name; the fresh household does
-        void refetch().then((d) => toast.success(t.joined((d?.partner?.name ?? '').split(' ')[0]), { icon: 'home' }));
+        void refetch().then((d) => toast.success(t.joined((d?.partner?.name ?? '').split(' ')[0]), { bottom: TOAST_BOTTOM }));
       },
-      onError: (e) => {
+      onError: () => {
         haptics.warning();
-        toast.error(serverMessage(e, nb.toast.genericError));
+        setCodeBad(true);
       },
     });
   };
@@ -191,81 +218,81 @@ function NotYet({ data, refetch }: { data: Household; refetch: () => Promise<Hou
   const c = data.code;
   return (
     <>
-      <Hero title={c ? t.codeTitle : t.noneTitle} lead={c ? t.codeLead : t.noneLead} />
+      <Hero title={t.heroTitle} sub={t.heroLead} />
+      <Members waiting={!!c} />
 
-      {c ? <CodeCard code={c.code} expiresAt={c.expiresAt} /> : null}
+      {c ? <CodeCard code={c.code} expiresAt={c.expiresAt} onNewCode={() => makeCode(true)} onTakeBack={takeBack} busy={invite.isPending || leave.isPending} /> : null}
 
-      <View style={styles.mt30}>
-        <SectionHeader title={t.members} />
-        <View style={styles.px}>
-          <ListGroup>
-            <MeRow />
-            {c ? <SlotRow icon="hourglass" title={t.invited} sub={t.invitedSub} /> : <SlotRow icon="plus" title={t.freeSlot} sub={t.freeSlotSub} />}
-          </ListGroup>
-        </View>
+      <View style={styles.btns}>
+        {c ? null : <Button label={t.makeCode} loading={invite.isPending} onPress={() => makeCode()} />}
+        <Button label={t.haveCode} variant="outline" onPress={openJoin} />
       </View>
+      <Text style={[text.meta, styles.foot]}>{t.footNote}</Text>
 
-      {c ? (
-        <>
-          <View style={[styles.px, styles.mt12]}>
-            <ListGroup>
-              <ListRow icon="refresh" title={t.newCode} chevron={false} onPress={() => makeCode(true)} />
-              <ListRow icon="x" title={t.takeBack} danger chevron={false} onPress={() => takeBack()} />
-            </ListGroup>
-          </View>
-          {/* got a code from the other one after all: the open invitation goes, then the code can be typed */}
-          <TextLink
-            label={t.gotCode}
-            icon={null}
-            onPress={() => {
-              takeBack(true);
-              openJoin();
-            }}
-            style={styles.gotCode}
-          />
-        </>
-      ) : (
-        <View style={[styles.px, styles.btns]}>
-          <Button label={invite.isPending ? t.makingCode : t.makeCode} variant="ink" loading={invite.isPending} onPress={() => makeCode()} />
-          <Button label={t.haveCode} variant="white" onPress={openJoin} />
-        </View>
-      )}
-
-      <Sheet visible={joinOpen} onClose={() => !join.isPending && setJoinOpen(false)} title={t.joinTitle} subtitle={t.joinSub}>
-        <CodeInput value={code} onChange={setCode} />
-        <Button
-          label={join.isPending ? t.joining : t.join}
-          variant="ink"
-          disabled={code.length < HOUSEHOLD_CODE_LEN}
-          loading={join.isPending}
-          onPress={doJoin}
-          style={styles.mt20}
+      <Sheet visible={joinOpen} onClose={() => !join.isPending && setJoinOpen(false)} title={t.joinTitle}>
+        <Text style={[text.meta, styles.mb16]}>{t.joinSub}</Text>
+        <Input
+          value={code}
+          onChangeText={(v) => {
+            setCode(cleanCode(v));
+            setCodeBad(false);
+          }}
+          onSubmitEditing={doJoin}
+          autoCapitalize="characters"
+          autoCorrect={false}
+          spellCheck={false}
+          autoComplete="off"
+          maxLength={HOUSEHOLD_CODE_LEN}
+          placeholder={t.codePh}
+          accessibilityLabel={t.codeField}
+          error={codeBad}
+          style={styles.codeInput}
         />
+        {codeBad ? <ErrorText>{t.codeErr}</ErrorText> : null}
+        <Button label={t.join} disabled={code.length < HOUSEHOLD_CODE_LEN} loading={join.isPending} onPress={doJoin} style={styles.mt16} />
       </Sheet>
     </>
   );
 }
 
-/** `.card.dark` – «Invitasjonskode · Gjelder til …», the six letters, «Del koden» and copy. */
-function CodeCard({ code, expiresAt }: { code: string; expiresAt: string }) {
+/** «gjelder i 48 timer» while it is two days or less, then whole days. */
+function validFor(expiresAt: string, now = Date.now()): string {
+  const hours = Math.max(0, Math.ceil((new Date(expiresAt).getTime() - now) / HOUR));
+  return hours <= HOURS_UNTIL ? t.codeLabel(hours) : t.codeLabelDays(Math.round(hours / 24));
+}
+
+/** `.xcard` – «Invitasjonskode · gjelder i …», the six letters, Kopier / Del koden, «Lag ny kode» / «Trekk tilbake». */
+function CodeCard({ code, expiresAt, onNewCode, onTakeBack, busy }: { code: string; expiresAt: string; onNewCode: () => void; onTakeBack: () => void; busy: boolean }) {
   const share = () => void Share.share({ message: nb.household.shareText(code) }).catch(() => undefined);
   const copy = async () => {
     await Clipboard.setStringAsync(code);
     haptics.select();
-    toast.success(t.copied, { icon: 'copy' });
+    toast.success(t.copied, { bottom: TOAST_BOTTOM });
   };
   return (
-    <FadeUp delay={60} style={[styles.px, styles.mt26]}>
-      <View style={styles.codeCard}>
-        <View style={styles.codeTop}>
-          <Text style={[text.cap, styles.onInk70]}>{t.codeLabel}</Text>
-          <Text style={[text.cap, styles.lime]}>{t.validUntil(dayMonth(expiresAt))}</Text>
-        </View>
-        <CodeTiles code={code} />
-        <View style={styles.codeBtns}>
-          <Button label={t.share} icon="share" variant="lime" onPress={share} style={styles.flex} />
-          <IconButton icon="copy" variant="dark" accessibilityLabel={t.copy} onPress={() => void copy()} style={styles.copyBtn} />
-        </View>
+    <FadeUp delay={60} style={styles.codeCard}>
+      <Text style={[text.meta, styles.center]}>{validFor(expiresAt)}</Text>
+      <View style={styles.cells} accessible accessibilityLabel={t.codeA11y(code)}>
+        {code.split('').map((ch, i) => (
+          <View key={i} style={styles.cell}>
+            <Text style={text.hsCode} selectable>
+              {ch}
+            </Text>
+          </View>
+        ))}
+      </View>
+      <Text style={[text.meta, styles.center, styles.codeHelp]}>{t.codeHelp}</Text>
+      <View style={styles.codeBtns}>
+        <Button label={t.copy} icon="copy" variant="fill" size="sm" onPress={() => void copy()} style={styles.flex} />
+        <Button label={t.share} icon="share" size="sm" onPress={share} style={styles.flex} />
+      </View>
+      <View style={styles.links}>
+        <Pressable accessibilityRole="button" disabled={busy} onPress={onNewCode} hitSlop={8} style={styles.textLink}>
+          <Text style={styles.textLinkLabel}>{t.newCode}</Text>
+        </Pressable>
+        <Pressable accessibilityRole="button" disabled={busy} onPress={onTakeBack} hitSlop={8} style={styles.textLink}>
+          <Text style={[styles.textLinkLabel, styles.danger]}>{t.takeBack}</Text>
+        </Pressable>
       </View>
     </FadeUp>
   );
@@ -274,156 +301,117 @@ function CodeCard({ code, expiresAt }: { code: string; expiresAt: string }) {
 // ------------------------------------------------------------
 // Together
 // ------------------------------------------------------------
-function whenOf(a: HouseholdAgreement, now = new Date()): { day: string; time: string } {
-  if (!a.scheduledAt) return { day: t.later, time: a.scheduledText ?? '' };
+
+/** `.hs-who` – me on lime tint, the partner on blue tint, both on sand. */
+const WHO_BG: Record<HouseholdWho, string> = { me: colors.limeTint, partner: colors.blueT, both: colors.sand };
+
+function dateTile(a: HouseholdAgreement): { day: string; date: string } {
+  if (!a.scheduledAt) return { day: t.later, date: '' };
   const d = new Date(a.scheduledAt);
-  const day0 = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
-  const diff = Math.round((day0(d) - day0(now)) / 86_400_000);
-  const time = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-  return { day: diff <= 0 ? t.today : diff === 1 ? t.tomorrow : `${WD[d.getDay()]} ${d.getDate()}.`, time };
+  return { day: WD[d.getDay()], date: String(d.getDate()) };
 }
 
 function TogetherView({ data }: { data: Together }) {
-  const me = useCurrentUser();
   const { leave } = useHouseholdActions();
   const [leaving, setLeaving] = useState(false);
   const [who, setWho] = useState<WhoFilter>('all');
   const partner = data.partner;
   const first = partner.name.split(' ')[0];
-  const partnerInitials = partner.name.split(' ').map((w) => w[0]).join('').slice(0, 2);
   // the next ones first; the ones without a fixed time last
   const sorted = [...data.agreements].sort((a, b) => (a.scheduledAt ?? '9').localeCompare(b.scheduledAt ?? '9'));
-  const shown = filterWho(sorted, who).slice(0, WHEN_MAX);
+  const shown = filterWho(sorted, who);
 
   const doLeave = () =>
     leave.mutate(undefined, {
       onSuccess: () => {
         haptics.warning();
         setLeaving(false);
-        toast.info(t.left, { icon: 'home' });
+        toast.success(t.left, { bottom: TOAST_BOTTOM });
       },
-      onError: (e) => toast.error(serverMessage(e, nb.toast.genericError)),
+      onError: (e) => toast.error(serverMessage(e, nb.toast.genericError), { bottom: TOAST_BOTTOM }),
     });
 
   return (
     <>
-      <Hero title={t.together(first)} lead={data.since ? t.since(dayMonth(data.since)) : t.togetherLead} partner={partner} />
+      <Hero together title={t.together(first)} sub={data.since ? t.since(dayMonth(data.since)) : t.togetherLead} />
+      <Members partner={partner} since={data.since} />
 
-      <View style={styles.mt30}>
-        <SectionHeader title={t.when} actionLabel={t.seeAll} onAction={() => safePush('/avtaler')} />
-        <View style={styles.px}>
-          <Segmented
-            accessibilityLabel={t.filterLabel}
-            value={who}
-            onChange={setWho}
-            options={[
-              { value: 'all', label: t.all },
-              { value: 'me', label: t.mine },
-              { value: 'partner', label: t.theirs(first) },
-            ]}
-          />
-        </View>
-        <View style={[styles.px, styles.mt12]}>
-          {shown.length ? (
-            <ListGroup>
-              {shown.map((a) => {
-                const w = whoOf(a);
-                const { day, time } = whenOf(a);
-                const whoName = w === 'me' ? t.you : w === 'both' ? t.both : first;
-                const meta = t.whoMeta(whoName, a.with);
-                return (
-                  <Pressable
-                    key={a.proposalId}
-                    accessibilityRole="button"
-                    accessibilityLabel={`${a.title}, ${day} ${time}, ${meta}`}
-                    // the partner's own avtale isn't mine to open; Mine avtaler shows what I can see
-                    onPress={() => safePush(w === 'partner' ? '/avtaler' : `/avtale/${a.proposalId}`)}
-                    style={({ pressed }) => [styles.when, pressed && styles.pressed]}
-                  >
-                    <View style={styles.whenCol}>
-                      <Text style={styles.whenDay}>{day}</Text>
-                      <Text style={styles.whenTime} numberOfLines={1}>
-                        {time}
-                      </Text>
-                    </View>
-                    <View style={styles.flex}>
-                      <Text style={styles.whenTitle} numberOfLines={2}>
-                        {a.title}
-                      </Text>
-                      <Text style={text.meta} numberOfLines={1}>
-                        {meta}
-                      </Text>
-                    </View>
-                    {w === 'both' ? (
-                      <View style={styles.stack}>
-                        <Avatar initials={me.initials} uri={me.avatarUrl} me size={24} ring />
-                        <Avatar initials={partnerInitials} seed={partner.id} size={24} ring style={styles.stackNextSm} />
-                      </View>
-                    ) : w === 'me' ? (
-                      <Avatar initials={me.initials} uri={me.avatarUrl} me size={28} />
-                    ) : (
-                      <Avatar initials={partnerInitials} seed={partner.id} size={28} />
-                    )}
-                  </Pressable>
-                );
-              })}
-            </ListGroup>
-          ) : (
-            <View style={styles.noneCard}>
-              <Text style={[text.tSmall, styles.center]}>{t.noneHere}</Text>
+      <View style={styles.mt18}>
+        <Tabs
+          value={who}
+          onChange={setWho}
+          tabs={[
+            { value: 'all', label: t.all },
+            { value: 'me', label: t.mine },
+            { value: 'partner', label: t.theirs(first) },
+          ]}
+        />
+      </View>
+      {shown.length ? (
+        shown.map((a) => {
+          const w = whoOf(a);
+          const { day, date } = dateTile(a);
+          const whoName = w === 'me' ? t.you : w === 'both' ? t.both : first;
+          const meta = t.whoMeta(whoName, a.with);
+          const when = a.scheduledAt ? `${day} ${date}` : (a.scheduledText ?? day);
+          return (
+            <Pressable
+              key={a.proposalId}
+              accessibilityRole="link"
+              accessibilityLabel={`${a.title}, ${when}, ${meta}`}
+              // the partner's own avtale isn't mine to open; Mine avtaler shows what I can see
+              onPress={() => safePush(w === 'partner' ? '/avtaler' : `/avtale/${a.proposalId}`)}
+              style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+            >
+              <View style={styles.dateTile}>
+                <Text style={text.hsDay}>{day}</Text>
+                {date ? <Text style={[text.hsDate, styles.mt3]}>{date}</Text> : null}
+              </View>
+              <View style={styles.flex}>
+                <Text style={styles.rowTitle} numberOfLines={2}>
+                  {a.title}
+                </Text>
+                <View style={[styles.who, { backgroundColor: WHO_BG[w] }]}>
+                  <Text style={text.hsWho} numberOfLines={1}>
+                    {meta}
+                  </Text>
+                </View>
+              </View>
+              <Icon name="chevron-right" size={16} color={colors.mute} />
+            </Pressable>
+          );
+        })
+      ) : (
+        <Text style={[text.meta, styles.none]}>{t.noneHere}</Text>
+      )}
+
+      {/* not in the board, kept from 0101: what the partner has out now, read-only */}
+      {data.listings.length ? (
+        <>
+          <Text style={[text.xaGh, styles.gh, styles.mt18]}>{t.theirListings(first)}</Text>
+          {data.listings.map((l) => (
+            <View key={l.id}>
+              <LrRow
+                title={l.title}
+                sub={dayMonth(l.createdAt)}
+                status={<StatusDot color={colors.lime} label={nb.household.listingStatus[l.status] ?? l.status} />}
+                photoUri={l.imageUrl}
+                icon={categoryArtId(l.categorySlug ?? 'annet')}
+                accessibilityLabel={`${l.title}, ${nb.household.listingStatus[l.status] ?? ''}`}
+                onPress={() => safePush(`/oppdrag/${l.id}`)}
+              />
+              <RowDivider />
             </View>
-          )}
-        </View>
+          ))}
+          <Text style={[text.meta, styles.readOnly]}>{t.readOnly(first)}</Text>
+        </>
+      ) : null}
+
+      <View style={styles.leaveWrap}>
+        <Button label={t.leave} variant="dline" onPress={() => setLeaving(true)} />
       </View>
 
-      <View style={styles.mt30}>
-        <SectionHeader title={t.theirListings(first)} />
-        <View style={styles.px}>
-          {data.listings.length ? (
-            <ListGroup>
-              {data.listings.map((l) => (
-                <ListingRow
-                  key={l.id}
-                  title={l.title}
-                  meta={dayMonth(l.createdAt)}
-                  icon={categoryArtId(l.categorySlug ?? 'annet')}
-                  photoUri={l.imageUrl}
-                  accessibilityLabel={`${l.title}, ${nb.household.listingStatus[l.status] ?? ''}`}
-                  onPress={() => safePush(`/oppdrag/${l.id}`)}
-                  tag={<StatusTag label={nb.household.listingStatus[l.status] ?? l.status} tone="need" style={styles.mt4} />}
-                />
-              ))}
-            </ListGroup>
-          ) : (
-            <Text style={text.tSmall}>{t.noListings}</Text>
-          )}
-        </View>
-        <Text style={[text.cap, styles.px, styles.mt10]}>{t.readOnly(first)}</Text>
-      </View>
-
-      <View style={styles.mt30}>
-        <SectionHeader title={t.members} />
-        <View style={styles.px}>
-          <ListGroup>
-            <MeRow />
-            <ListRow
-              title={partner.name}
-              subtitle={data.since ? t.memberSince(dayMonth(data.since)) : undefined}
-              leading={<Avatar initials={partnerInitials} seed={partner.id} size={40} />}
-              onPress={() => safePush(`/profil/${partner.id}`)}
-            />
-          </ListGroup>
-        </View>
-      </View>
-
-      <View style={[styles.px, styles.mt24, styles.gap22]}>
-        <PaymentNote />
-        <ListGroup>
-          <ListRow icon="logout" title={t.leave} danger chevron={false} onPress={() => setLeaving(true)} />
-        </ListGroup>
-      </View>
-
-      <Dialog
+      <ConfirmSheet
         visible={leaving}
         onClose={() => !leave.isPending && setLeaving(false)}
         title={t.leaveQ}
@@ -440,45 +428,50 @@ function TogetherView({ data }: { data: Together }) {
 
 const styles = StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
-  px: { paddingHorizontal: screenPadding },
-  pt14: { paddingTop: 14 },
-  mt4: { marginTop: 4 },
-  mt10: { marginTop: 10 },
-  mt12: { marginTop: 12 },
-  mt18: { marginTop: 18 },
-  mt20: { marginTop: 20 },
-  mt24: { marginTop: 24 },
-  mt26: { marginTop: 26 },
-  // SectionHeader brings its own 28 top margin; with this the gap is the design's 30
-  mt30: { marginTop: 2 },
-  gap22: { gap: 22 },
-  bottom: { height: 60 },
   center: { textAlign: 'center' },
+  mt2: { marginTop: 2 },
+  mt3: { marginTop: 3 },
+  mt8: { marginTop: 8 },
+  mt16: { marginTop: 16 },
+  mt18: { marginTop: 18 },
+  mb16: { marginBottom: 16 },
+  bottom: { height: 40 },
   statePad: { paddingTop: 72 },
-  centerBtn: { alignSelf: 'center', marginTop: 6 },
-  skel: { gap: 14, paddingTop: 22 },
-  lead: { color: colors.mute, marginTop: 8 },
-  stack: { flexDirection: 'row', marginBottom: 16 },
-  stackNext: { marginLeft: -12 },
-  stackNextSm: { marginLeft: -8 },
-  btns: { marginTop: 28, gap: 10 },
-  slot: { width: 40, height: 40, borderRadius: radius.pill, borderWidth: 1.5, borderColor: colors.control, alignItems: 'center', justifyContent: 'center' },
-  gotCode: { alignSelf: 'center', marginTop: 14 },
-  codeCard: { backgroundColor: colors.ink, borderRadius: radius.l, gap: 18, paddingVertical: 22, paddingHorizontal: 20 },
-  codeTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  onInk70: { color: colors.onInk70 },
-  lime: { color: colors.lime },
-  codeBtns: { flexDirection: 'row', gap: 10 },
-  copyBtn: { width: sizes.button + 12, height: sizes.button, borderRadius: radius.pill, backgroundColor: colors.onInk10 },
-  when: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16, backgroundColor: colors.white },
+  skel: { gap: 14, paddingTop: 8, paddingHorizontal: screenPadding },
   pressed: { backgroundColor: colors.fill },
-  whenCol: { width: 64, gap: 3, paddingTop: 1 },
-  whenDay: { fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 18, color: colors.ink },
-  whenTime: { fontFamily: fonts.body, fontSize: 12.5, lineHeight: 15, color: colors.mute },
-  whenTitle: { fontFamily: fonts.bodySemi, fontSize: 16, lineHeight: 20.8, letterSpacing: -0.16, color: colors.ink },
-  noneCard: { backgroundColor: colors.white, borderRadius: radius.l, paddingVertical: 28, paddingHorizontal: 18 },
-  how: { gap: 16 },
-  step: { flexDirection: 'row', gap: 14, alignItems: 'flex-start' },
-  num: { width: 28, height: 28, borderRadius: radius.pill, backgroundColor: colors.fill, alignItems: 'center', justifyContent: 'center' },
-  numText: { fontFamily: fonts.bodySemi, fontSize: 13, color: colors.ink },
+  danger: { color: colors.danger },
+  // `.hs-hero` – margin 8 20 0, padding 20, radius 24, gap 14
+  hero: { marginTop: 8, marginHorizontal: screenPadding, padding: 20, borderRadius: radius.xl, backgroundColor: colors.warm, flexDirection: 'row', alignItems: 'center', gap: 14 },
+  heroTogether: { backgroundColor: colors.limeTint },
+  heroIcon: { width: sizes.hsHeroIcon, height: sizes.hsHeroIcon, borderRadius: radius.hsHeroIcon, backgroundColor: colors.lime, alignItems: 'center', justifyContent: 'center' },
+  heroIconTogether: { backgroundColor: colors.white },
+  // `.xgh` margin 22 20 4
+  gh: { marginTop: 22, marginBottom: 4, marginHorizontal: screenPadding },
+  // `.hs-m` – padding 12 20, gap 12
+  member: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: screenPadding },
+  memberName: { ...text.rpLinkTitle, fontSize: 15.5, lineHeight: 18.6 },
+  memberSub: { ...text.meta, fontSize: 13, lineHeight: 16.9 },
+  emptyAv: { width: sizes.hsAvatar, height: sizes.hsAvatar, borderRadius: radius.pill, backgroundColor: colors.white, boxShadow: `inset 0 0 0 1.5px ${colors.ringInput}`, alignItems: 'center', justifyContent: 'center' },
+  // `.xcard` margin 12 20 0, padding 18, centred
+  codeCard: { marginTop: 12, marginHorizontal: screenPadding, padding: 18, borderRadius: radius.card, backgroundColor: colors.white, ...shadow.card },
+  cells: { flexDirection: 'row', justifyContent: 'center', gap: 8, marginTop: 6, marginBottom: 4 },
+  cell: { width: sizes.hsCodeW, height: sizes.hsCodeH, borderRadius: radius.tile, backgroundColor: colors.warm, ...shadow.ringWarm, alignItems: 'center', justifyContent: 'center' },
+  codeHelp: { marginTop: 8, marginBottom: 14 },
+  codeBtns: { flexDirection: 'row', gap: 8 },
+  links: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 16, marginTop: 12 },
+  // `.hs-tl` – underlined 14 px text button
+  textLink: { minHeight: sizes.buttonSm, justifyContent: 'center', paddingHorizontal: 4 },
+  textLinkLabel: { ...text.rpLinkTitle, fontSize: 14, lineHeight: 16.8, textDecorationLine: 'underline' },
+  // padding 16 20 0, gap 8
+  btns: { paddingTop: 16, paddingHorizontal: screenPadding, gap: 8 },
+  foot: { marginTop: 16, marginHorizontal: screenPadding },
+  codeInput: { ...text.hsCodeInput, textAlign: 'center' },
+  // `.hs-row` – padding 12 20, gap 12
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: screenPadding },
+  dateTile: { width: sizes.hsDateW, height: sizes.hsDateH, borderRadius: radius.tile, backgroundColor: colors.warm, ...shadow.ringWarm, alignItems: 'center', justifyContent: 'center' },
+  rowTitle: { ...text.rpLinkTitle, lineHeight: 18.75 },
+  who: { alignSelf: 'flex-start', marginTop: 5, minHeight: 22, paddingHorizontal: 9, borderRadius: radius.pill, justifyContent: 'center', maxWidth: '100%' },
+  none: { textAlign: 'center', paddingVertical: 28, paddingHorizontal: screenPadding },
+  readOnly: { marginTop: 10, marginHorizontal: screenPadding },
+  leaveWrap: { padding: 20 },
 });
