@@ -96,3 +96,38 @@ Found and fixed:
 Not an app fault: from about 16:13 the computer briefly reported no network, so Chromium set `navigator.onLine` to
 false and every shot from then on (the last adult G14 shots and the youth passes) shows the «Uten nett» strip, as
 the app should. A fresh browser reports online again and shows no strip. Round 4 takes these screens again.
+
+## Round 4 – 2026-12-30
+
+Code: after round 3 (4cf9720), on a fresh preview server, then again after each fix below. Screenshots: 412 at each
+width (adult and youth); the groups touched by a fix were taken again on a restarted server.
+
+| Check | Result |
+|---|---|
+| typecheck | 0 errors |
+| lint | 0 problems |
+| jest | 1308 / 1308 (186 suites), final run after the last fix |
+| test-migrations | ALL CHECKS PASSED |
+| nested buttons | none |
+| level-1 headers | one per screen |
+| offline strip | only on the three shots that switch the network off on purpose |
+| youth screens | match the boards again (round 3's strip came from the test computer) |
+
+Found and fixed (each with a test that fails on the old code):
+1. **The every-screen sweep failed 98 runs.** It ran while the preview server built its first bundle; the first route
+   pulls in most of the app, its require took longer than one test's 20 s, and that render carried on into the next
+   tests. Routes now load once before the first test (a11y sweep commit). On a quiet machine the file passes in 65 s.
+2. **Back with a sheet open left the screen.** Back (and Escape on web) now closes the top sheet only (7268c8d,
+   QUESTIONS 342); checked in the preview on Jobbdag › Verktøy.
+3. **300 pt (130 % text):** Jobbdag's person row cut the name and broke «Oppdragsgiver» (f75bcf0); category tiles broke
+   «Flytting/bæring»; the partner packages broke «Hovedpartner»; Året ditt cut «2026» to «2…»; the household and youth
+   code boxes ran past the card (18d7e59, 5767a86). Checked again in the preview at 300 and 390 pt: fixed, and nothing
+   moves at 390 pt.
+
+Known and explained, nothing else open:
+- The Vipps wordmark background (QUESTIONS 339).
+- Labels that end in «…» at 300 pt in the web preview only, or by the design's one-line rule (QUESTIONS 343).
+- Screenshot-script waits for placeholder and wordmark text («Skriv en melding …», «Fortsett med Vipps») don't match
+  on purpose; those screens render correctly.
+
+Change-log rows re-checked: 133 ☑; the 6 ☐ rows are website work in `minnaboweb` (QUESTIONS 2).
