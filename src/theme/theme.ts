@@ -687,6 +687,8 @@ export const text = {
   xaWx: { fontFamily: fonts.bodyMedium, fontSize: 13.5, lineHeight: 18.2, color: colors.blueD }, // .jd-wx
   xaCk: { fontFamily: fonts.body, fontSize: 15.5, lineHeight: 20.15, color: colors.ink }, // .jd-ck
   xaTimer: { fontFamily: fonts.display, fontSize: 28, lineHeight: 30, letterSpacing: -0.56, color: colors.ink }, // .jd-tm b
+  xaPriceL: { fontFamily: fonts.body, fontSize: 15, lineHeight: 19.5, color: colors.ink }, // .xd-price span
+  xaPriceB: { fontFamily: fonts.bodyBold, fontSize: 15, lineHeight: 19.5, color: colors.ink, textAlign: 'right' }, // .xd-price b
 } satisfies Record<string, TextStyle>;
 
 // ---------------------------------------------------------------- layout

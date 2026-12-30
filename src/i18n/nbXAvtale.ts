@@ -319,7 +319,7 @@ const xa = {
     cWay: (first: string) => `${first} er på vei`,
     cWaySub: (time: string) => (time ? `Framme ca. ${time}.` : 'Snart framme.'),
     cThere: (first: string) => `${first} er framme`,
-    cThereSub: (time: string) => (time ? `Startet kl. ${time}.` : 'Er framme nå.'),
+    cThereSub: (time: string) => (time ? `Han startet kl. ${time}.` : 'Er framme nå.'),
     cDone: 'Jobben er ferdig',
     cDoneSub: 'Bekreft og gi en vurdering.',
     now: 'nå',
@@ -336,9 +336,22 @@ const xa = {
     add: 'Legg til',
     allDone: 'Alt på lista er gjort',
     added: 'Oppgave lagt til',
+    countOf: (done: number, total: number) => `${done} av ${total} gjort`,
+    newAria: 'Ny oppgave',
+    moreHint: 'Hold inne for flere valg',
+    // long press on a task – a menu: who does it, or take it off the list
+    shared: 'Felles',
+    whoIs: (name: string) => `${name} gjør det`,
+    remove: 'Fjern fra lista',
+    removed: 'Fjernet fra lista',
     // rows
     tripSub: 'Del dagen med noen du stoler på',
     tripLive: (who: string, until: string) => (who ? `Deles med ${who} til kl. ${until}` : `Deles til kl. ${until}`),
+    toolsSub: 'Tid, materialer og bilder',
+    stepsAria: 'Status',
+    stepAria: (label: string, state: string, time: string) => [label, state, time].filter(Boolean).join(', '),
+    stepDone: 'ferdig',
+    stepNow: 'nå',
     // bottom bar, helper
     next: { confirm: 'Jeg kommer', way: 'Jeg er på vei', there: 'Jeg er framme', done: 'Jobben er ferdig' },
     toldWay: (first: string) => `${first} ser at du er på vei.`,
@@ -353,6 +366,7 @@ const xa = {
     tripStop: 'Avslutt trygg tur',
     tripStarted: 'Trygg tur er startet',
     tripStopped: 'Trygg tur er avsluttet',
+    addContact: 'Legg til trygg kontakt',
     // Verktøy
     tools: 'Verktøy',
     workTime: 'Arbeidstid',
@@ -365,6 +379,9 @@ const xa = {
     photo: 'Del et bilde',
     photoSub: 'Før og etter – fint for begge',
     photoShared: 'Bildet er delt',
+    photoWhich: 'Når er bildet tatt?',
+    addMaterial: 'Legg til materialer',
+    ownGear: 'Eget utstyr',
   },
 } as const;
 
