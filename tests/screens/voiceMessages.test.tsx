@@ -22,7 +22,7 @@ beforeEach(() => {
 
 const open = async () => {
   await renderWithProviders(<ChatScreen conversation={chatRepository.getConversation('c-sara')!} onBack={() => {}} />);
-  return screen.findByLabelText('Spill inn talemelding');
+  return screen.findByLabelText('Ta opp talemelding');
 };
 
 test('formatClip reads like a clock', () => {
@@ -44,9 +44,9 @@ test('record a talemelding and send it: it lands in the chat with its length', a
 
 test('the microphone only shows while the text field is empty', async () => {
   await open();
-  await fireEvent.changeText(screen.getByLabelText(/^Melding til/), 'Hei');
-  expect(screen.queryByLabelText('Spill inn talemelding')).toBeNull();
-  expect(screen.getByLabelText('Send melding')).toBeTruthy();
+  await fireEvent.changeText(screen.getByLabelText('Melding'), 'Hei');
+  expect(screen.queryByLabelText('Ta opp talemelding')).toBeNull();
+  expect(screen.getByLabelText('Send')).toBeTruthy();
 });
 
 test('a mis-tap shorter than a second is not sent', async () => {

@@ -14,7 +14,8 @@ import { haptics } from '@/lib/haptics';
 import { safePush } from '@/lib/nav';
 import { toast } from '@/lib/toast';
 import { colors, fonts, radius, text } from '@/theme/theme';
-import { Button, Icon, ListGroup, ListRow, ScaleIn, Sheet } from '@/components/ui';
+import { Button, Icon, OptionRow, ScaleIn, Sheet, type IconKey } from '@/components/ui';
+import { REACTIONS } from '@/domain/reactions';
 import { Image } from '@/components/ui/Image';
 
 /** How far a bubble must be dragged before it counts as «Svar». */
@@ -290,6 +291,7 @@ export function TranslateLine({ m, enabled, loading, onAsk }: { m: Message; enab
 type ActionProps = {
   message: Message | null;
   mine: boolean;
+  meId?: string;
   onClose: () => void;
   onReply: () => void;
   onTogglePin: () => void;
@@ -298,12 +300,23 @@ type ActionProps = {
   onEdit?: () => void;
   /** «Les opp» (0109) */
   onReadAloud?: () => void;
+  /** the reactions row at the top (same five as Oppslagstavla) */
+  onReact?: (emoji: string) => void;
+  /** «Lagre som hurtigsvar» */
+  onSaveReply?: (text: string) => void;
+  /** «Rapporter meldingen» – someone else's message */
+  onReport?: () => void;
 };
 
-/** Hold a message: Svar, Kopier, Fest, Slett. */
-export function MessageActionsSheet({ message, mine, onClose, onReply, onTogglePin, onDelete, onEdit, onReadAloud }: ActionProps) {
+const XM = nb.xChat.chat.msg;
+
+/**
+ * Hold or tap ⋯ on a message (Ny-Chat «Meldingsvalg»): the bubble, the reactions, then Svar, Kopier,
+ * Lagre som hurtigsvar, the extras (Endre, Les opp, Fest, Slett) and Rapporter meldingen.
+ */
+export function MessageActionsSheet({ message, mine, meId, onClose, onReply, onTogglePin, onDelete, onEdit, onReadAloud, onReact, onSaveReply, onReport }: ActionProps) {
   const m = message;
-  const canCopy = !!m && m.kind === 'TEXT' && !m.deletedAt;
+  const isText = !!m && m.kind === 'TEXT' && !m.deletedAt;
   // the sheet opens fresh for every message, so one check of the clock per message is enough
   const canDelete = useMemo(() => !!m && canDeleteMessage(m, mine, new Date().getTime()), [m, mine]);
   const canEdit = useMemo(() => !!m && canEditMessage(m, mine, new Date().getTime()), [m, mine]);
@@ -313,18 +326,51 @@ export function MessageActionsSheet({ message, mine, onClose, onReply, onToggleP
     await Clipboard.setStringAsync(m.text);
     haptics.light();
     onClose();
-    toast.success(nb.chat.copied, { icon: 'copy', bottom: 150 });
+    toast.success(XM.copied, { icon: 'copy' });
   };
+  const rows: { key: string; icon: IconKey; title: string; sub?: string; onPress: () => void; danger?: boolean }[] = [
+    { key: 'reply', icon: 'reply', title: XM.reply, onPress: onReply },
+    ...(isText ? [{ key: 'copy', icon: 'copy' as const, title: XM.copy, onPress: () => void copy() }] : []),
+    ...(isText && onSaveReply ? [{ key: 'save', icon: 'bookmark' as const, title: XM.saveReply, onPress: () => onSaveReply(m!.text) }] : []),
+    ...(canEdit && onEdit ? [{ key: 'edit', icon: 'edit' as const, title: nb.innboks.chat.edit, sub: nb.innboks.chat.editHint, onPress: onEdit }] : []),
+    ...(canRead && onReadAloud ? [{ key: 'read', icon: 'mic' as const, title: nb.innboks.chat.readAloud, onPress: onReadAloud }] : []),
+    { key: 'pin', icon: 'pinned', title: m?.pinned ? nb.chat.unpinMessage : nb.chat.pinMessage, onPress: onTogglePin },
+    ...(canDelete ? [{ key: 'delete', icon: 'trash' as const, title: nb.chat.deleteMessage, sub: nb.chat.deleteMessageSub, onPress: onDelete }] : []),
+    ...(!mine && onReport ? [{ key: 'report', icon: 'flag' as const, title: XM.report, onPress: onReport, danger: true }] : []),
+  ];
   return (
-    <Sheet visible={!!m} onClose={onClose} title={nb.chat.messageActions}>
-      <ListGroup>
-        <ListRow icon="reply" title={nb.chat.reply} onPress={onReply} />
-        {canCopy ? <ListRow icon="copy" title={nb.chat.copy} onPress={() => void copy()} /> : null}
-        {canEdit && onEdit ? <ListRow icon="edit" title={nb.innboks.chat.edit} subtitle={nb.innboks.chat.editHint} onPress={onEdit} /> : null}
-        {canRead && onReadAloud ? <ListRow icon="mic" title={nb.innboks.chat.readAloud} onPress={onReadAloud} /> : null}
-        <ListRow icon="pinned" title={m?.pinned ? nb.chat.unpinMessage : nb.chat.pinMessage} onPress={onTogglePin} />
-        {canDelete ? <ListRow icon="trash" title={nb.chat.deleteMessage} subtitle={nb.chat.deleteMessageSub} onPress={onDelete} /> : null}
-      </ListGroup>
+    <Sheet visible={!!m} onClose={onClose} kind="menu">
+      {m ? (
+        <View style={styles.mm}>
+          {isText ? (
+            <Text style={styles.mmBubble} numberOfLines={4}>
+              {m.text}
+            </Text>
+          ) : null}
+          {onReact && !m.deletedAt ? (
+            <View style={styles.mmRx} accessibilityRole="toolbar" accessibilityLabel={XM.react}>
+              {REACTIONS.map((emoji) => {
+                const on = !!meId && (m.reactions?.[emoji] ?? []).includes(meId);
+                return (
+                  <Pressable
+                    key={emoji}
+                    accessibilityRole="button"
+                    accessibilityLabel={nb.reactions.a11y(emoji, (m.reactions?.[emoji] ?? []).length, on)}
+                    accessibilityState={{ selected: on }}
+                    onPress={() => onReact(emoji)}
+                    style={({ pressed }) => [styles.mmRxBtn, on && styles.mmRxOn, pressed && styles.pressedDim]}
+                  >
+                    <Text style={styles.mmRxEmoji}>{emoji}</Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          ) : null}
+        </View>
+      ) : null}
+      {rows.map((r, i) => (
+        <OptionRow key={r.key} icon={r.icon} title={r.title} sub={r.sub} danger={r.danger} onPress={r.onPress} last={i === rows.length - 1} />
+      ))}
     </Sheet>
   );
 }
@@ -363,6 +409,14 @@ export function PhotosSheet({ visible, photos, onClose, onOpen }: { visible: boo
 }
 
 const styles = StyleSheet.create({
+  // «Meldingsvalg» (`.ch-mm`): the bubble and a row of 44 pt reactions
+  mm: { alignItems: 'center', paddingTop: 4, paddingBottom: 12 },
+  mmBubble: { maxWidth: 280, paddingVertical: 10, paddingHorizontal: 14, borderRadius: radius.chatImg, backgroundColor: colors.line2, fontFamily: fonts.body, fontSize: 15, lineHeight: 21, color: colors.ink, overflow: 'hidden' },
+  mmRx: { flexDirection: 'row', gap: 6, justifyContent: 'center', marginTop: 12 },
+  mmRxBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.line2, alignItems: 'center', justifyContent: 'center' },
+  mmRxOn: { backgroundColor: colors.limeT },
+  mmRxEmoji: { fontSize: 21, lineHeight: 26 },
+  pressedDim: { opacity: 0.7 },
   flex: { flex: 1, minWidth: 0 },
   center: { textAlign: 'center' },
   pressed: { opacity: 0.8 },

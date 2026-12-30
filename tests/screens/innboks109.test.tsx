@@ -82,7 +82,7 @@ describe('the chat', () => {
     await fireEvent.press(screen.getByText('Lagre'));
     expect(await screen.findByText('Kommer kl 18')).toBeTruthy();
     expect(chatRepository.getMessages('c-emma').find((m) => m.id === mine.id)?.editedAt).toBeTruthy();
-    expect(screen.getAllByText('redigert ·').length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/^redigert · /).length).toBeGreaterThan(0);
   });
 
   test('another person\'s message, or an old one, cannot be edited', async () => {
@@ -95,8 +95,8 @@ describe('the chat', () => {
   test('a message goes at once, with no «Angre» bar to wait for', async () => {
     await renderWithProviders(<ChatScreen conversation={emma()} onBack={() => {}} />);
     const before = chatRepository.getMessages('c-emma').length;
-    await fireEvent.changeText(screen.getByLabelText('Melding til Emma'), 'Kommer om litt');
-    await fireEvent(screen.getByLabelText('Melding til Emma'), 'submitEditing');
+    await fireEvent.changeText(screen.getByLabelText('Melding'), 'Kommer om litt');
+    await fireEvent(screen.getByLabelText('Melding'), 'submitEditing');
     await waitFor(() => expect(chatRepository.getMessages('c-emma').length).toBe(before + 1));
     expect(screen.queryByTestId('undo-send')).toBeNull();
   });
@@ -133,9 +133,11 @@ describe('the chat', () => {
   });
 
   test('a text can be saved as one of my quick replies and sent with a tap', async () => {
+    // Ny-Chat: «Lagre som hurtigsvar» lives in the message's sheet
+    chatRepository.sendMessage('c-emma', 'Ses snart!');
     await renderWithProviders(<ChatScreen conversation={emma()} onBack={() => {}} />);
-    await fireEvent.changeText(screen.getByLabelText('Melding til Emma'), 'Ses snart!');
-    await fireEvent.press(screen.getByText('Lagre som hurtigsvar'));
+    await fireEvent(await screen.findByText('Ses snart!'), 'longPress');
+    await fireEvent.press(await screen.findByText('Lagre som hurtigsvar'));
     expect(await screen.findByLabelText('Mine hurtigsvar: Ses snart!')).toBeTruthy();
   });
 

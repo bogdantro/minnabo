@@ -3,7 +3,7 @@ import { InnboksScreen } from '@/screens/InnboksScreen';
 import { ChatScreen } from '@/screens/ChatScreen';
 import { chatRepository } from '@mocks/data/chatRepository';
 import { shift } from '@mocks/data/seedChat';
-import { formatDayLabel } from '@/lib/calendar';
+import { chatDayLabel } from '@/components/chat/ChatParts';
 import { renderWithProviders } from '../testUtils';
 
 beforeEach(() => chatRepository._reset());
@@ -24,22 +24,29 @@ test('Innboks unread filter hides read conversations', async () => {
   await waitFor(() => expect(screen.queryByText('Sara Ahmed')).toBeNull());
 });
 
-test('accepting an offer in chat shows "Tilbud godtatt"', async () => {
+/** «Godta» on the tilbud card → tick «Jeg forstår …» in «Godta tilbudet?» → «Godta». */
+async function acceptInSheet() {
+  await fireEvent.press(await screen.findByText('Godta'));
+  expect(await screen.findByText('Godta tilbudet?')).toBeTruthy();
+  const buttons = () => screen.getAllByText('Godta');
+  // disabled until the box is ticked (payment is agreed between them)
+  await fireEvent.press(buttons()[buttons().length - 1]);
+  expect(screen.getByText('Godta tilbudet?')).toBeTruthy();
+  await fireEvent.press(screen.getByRole('checkbox', { name: /Jeg forstår at pris og betaling avtales direkte med Emma/ }));
+  await fireEvent.press(buttons()[buttons().length - 1]);
+}
+
+test('accepting an offer in chat asks first, then shows «Godtatt»', async () => {
   const conversation = chatRepository.getConversation('c-emma')!;
   await renderWithProviders(<ChatScreen conversation={conversation} onBack={() => {}} />);
 
   await waitFor(() =>
     expect(screen.getByText('Hei! Jeg kan klippe plenen i morgen kl. 17.')).toBeTruthy(),
   );
-  const accept = await screen.findByText('Godta tilbud');
-  await fireEvent.press(accept);
-  // confirm in the "Godta tilbudet fra …?" dialog
-  expect(screen.getByText('Godta tilbudet fra Emma?')).toBeTruthy();
-  const buttons = screen.getAllByText('Godta tilbud');
-  await fireEvent.press(buttons[buttons.length - 1]);
-
-  await waitFor(() => expect(screen.getAllByText('Tilbud godtatt').length).toBeGreaterThan(0));
-  expect(screen.queryByText('Godta tilbud')).toBeNull();
+  await acceptInSheet();
+  await waitFor(() => expect(screen.getAllByText('Godtatt').length).toBeGreaterThan(0));
+  expect(screen.getByText('Se avtalen')).toBeTruthy();
+  expect(screen.queryByText('Avslå')).toBeNull();
 });
 
 test('a counterpart phone number is hidden until an agreement exists', async () => {
@@ -58,13 +65,11 @@ test('the oppdrag card in the header says «Avtalt» with the time once an offer
 
   expect(screen.queryByTestId('chat-job-facts')).toBeNull();
 
-  await fireEvent.press(await screen.findByText('Godta tilbud'));
-  const buttons = screen.getAllByText('Godta tilbud');
-  await fireEvent.press(buttons[buttons.length - 1]);
+  await acceptInSheet();
 
   const facts = await screen.findByTestId('chat-job-facts');
   expect(within(facts).getByText('Avtalt · I morgen kl. 17:00')).toBeTruthy();
-  expect(within(facts).getByText('Se avtale')).toBeTruthy();
+  expect(within(facts).getByText('Avtale')).toBeTruthy();
 });
 
 test('tapping a quick reply sends it', async () => {
@@ -108,9 +113,9 @@ test('the "Foreslå tid" action opens the time picker sheet', async () => {
   const conversation = chatRepository.getConversation('c-sara')!;
   await renderWithProviders(<ChatScreen conversation={conversation} onBack={() => {}} />);
 
-  await fireEvent.press(await screen.findByLabelText('Legg ved eller foreslå tid'));
+  await fireEvent.press(await screen.findByLabelText('Legg til'));
   await fireEvent.press(await screen.findByLabelText('Foreslå tid'));
-  expect(await screen.findByText('Send tidsforslag')).toBeTruthy();
+  expect(await screen.findByText('Send forslag')).toBeTruthy();
 });
 
 test('chat never shows payment actions', async () => {
@@ -123,7 +128,7 @@ test('the Send tilbud row opens the Gi tilbud sheet and sends a proposal', async
   const conversation = chatRepository.getConversation('c-sara')!;
   await renderWithProviders(<ChatScreen conversation={conversation} onBack={() => {}} />);
 
-  await fireEvent.press(await screen.findByLabelText('Legg ved eller foreslå tid'));
+  await fireEvent.press(await screen.findByLabelText('Legg til'));
   await waitFor(() => expect(screen.getByText('Gi et pristilbud på oppdraget')).toBeTruthy());
   await fireEvent.press(screen.getByText('Send tilbud'));
   // the final-2027 Gi tilbud sheet: «Pris i kroner», «Melding til {navn}», button «Send tilbud · {pris}»
@@ -143,7 +148,7 @@ test('chat shows a day separator above the first message of a day', async () => 
   const conversation = chatRepository.getConversation('c-emma')!;
   // seedChat anchors its dates to "now" (see seedChat.ts) so compute the
   // label the same way, rather than off the original frozen literal.
-  const firstDayLabel = formatDayLabel(new Date(shift('2026-08-27T12:42:00Z')));
+  const firstDayLabel = chatDayLabel(shift('2026-08-27T12:42:00Z'));
   await renderWithProviders(<ChatScreen conversation={conversation} onBack={() => {}} />);
   // c-emma messages are all dated 2026-08-27 → exactly one divider.
   await waitFor(() => expect(screen.getByText(firstDayLabel)).toBeTruthy());
@@ -158,7 +163,7 @@ test('the Bilde tile uploads several photos at once and posts one image message 
   const conversation = chatRepository.getConversation('c-sara')!;
   await renderWithProviders(<ChatScreen conversation={conversation} onBack={() => {}} />);
 
-  await fireEvent.press(await screen.findByLabelText('Legg ved eller foreslå tid'));
+  await fireEvent.press(await screen.findByLabelText('Legg til'));
   await fireEvent.press(await screen.findByLabelText('Bilde'));
 
   await waitFor(() =>
@@ -172,8 +177,8 @@ test('sending a message appends it and persists it', async () => {
   const before = chatRepository.getMessages('c-sara').length;
   await renderWithProviders(<ChatScreen conversation={conversation} onBack={() => {}} />);
 
-  await fireEvent.changeText(screen.getByPlaceholderText('Melding'), 'Hei der!');
-  await fireEvent.press(screen.getByLabelText('Send melding'));
+  await fireEvent.changeText(screen.getByPlaceholderText('Skriv en melding …'), 'Hei der!');
+  await fireEvent.press(screen.getByLabelText('Send'));
 
   await waitFor(() => expect(screen.getByText('Hei der!')).toBeTruthy());
   await waitFor(() =>
@@ -200,15 +205,22 @@ test('a time proposal renders as a card the other party can answer with "Passer"
   expect(chatRepository.getMessages('c-sara').at(-1)?.text).toBe('✓ Tidspunktet passer: Lør 10. okt kl. 10:00');
 });
 
-test('blocking from the menu replaces the composer with the blocked bar', async () => {
+test('blocking from ⋯ asks with the Profil copy, goes back to Meldinger and leaves the blocked bar', async () => {
   const conversation = chatRepository.getConversation('c-sara')!;
-  await renderWithProviders(<ChatScreen conversation={conversation} onBack={() => {}} />);
+  const onBack = jest.fn();
+  await renderWithProviders(<ChatScreen conversation={conversation} onBack={onBack} />);
 
   await fireEvent.press(await screen.findByLabelText('Valg for samtalen'));
+  await fireEvent.press(screen.getByText('Blokker Andreas'));
+  expect(await screen.findByText('Blokkere Andreas?')).toBeTruthy();
+  expect(screen.getByText('Dere kan ikke sende meldinger til hverandre. Andreas får ikke beskjed.')).toBeTruthy();
   await fireEvent.press(screen.getByText('Blokker'));
-  await fireEvent.press(screen.getAllByText('Blokker').at(-1)!);
+  await waitFor(() => expect(onBack).toHaveBeenCalled());
   expect(await screen.findByText(/Du har blokkert Andreas/)).toBeTruthy();
+  // unblocking asks too, with the Profil copy
   await fireEvent.press(screen.getByText('Opphev'));
+  expect(await screen.findByText('Oppheve blokkeringen?')).toBeTruthy();
+  await fireEvent.press(screen.getAllByText('Opphev').at(-1)!);
   await waitFor(() => expect(screen.queryByText(/Du har blokkert Andreas/)).toBeNull());
 });
 
@@ -216,6 +228,60 @@ test('tapping a photo in the chat opens it in fullscreen', async () => {
   const conv = chatRepository.getConversation('c-emma')!;
   chatRepository.sendAttachment(conv.id, 'https://example.test/foto.jpg');
   await renderWithProviders(<ChatScreen conversation={conv} onBack={() => {}} />);
-  await fireEvent.press(await screen.findByLabelText('Bilde. Trykk for å se det i fullskjerm'));
+  await fireEvent.press(await screen.findByLabelText('Bilde. Åpne stort'));
   expect((await screen.findAllByLabelText('Lukk bildet')).length).toBeGreaterThan(0);
+});
+
+describe('Chat 2027 (Ny-Chat)', () => {
+  const emmaChat = () => chatRepository.getConversation('c-emma')!;
+
+  test('the name in the header bar is the one header; Vipps has a label; Enter sends', async () => {
+    await renderWithProviders(<ChatScreen conversation={emmaChat()} onBack={() => {}} />);
+    const headers = await screen.findAllByRole('header');
+    expect(headers).toHaveLength(1);
+    expect(headers[0]).toHaveTextContent('Emma Larsen');
+    const field = screen.getByLabelText('Melding');
+    expect(field.props.returnKeyType).toBe('send');
+    const before = chatRepository.getMessages('c-emma').length;
+    await fireEvent.changeText(field, 'Ses i morgen!');
+    await fireEvent(field, 'submitEditing');
+    await waitFor(() => expect(chatRepository.getMessages('c-emma').length).toBe(before + 1));
+  });
+
+  test('the line under the name comes from the same profile record as Profil', async () => {
+    const { apiClient } = require('@/api/client');
+    const profile = await apiClient.getProfile('u-emma');
+    // not «Aktiv nå»: then the line shows rating, reviews and jobs
+    await renderWithProviders(<ChatScreen conversation={{ ...emmaChat(), counterpart: { ...emmaChat().counterpart, online: false } }} onBack={() => {}} />);
+    const { nb } = { nb: require('@/i18n/nb').default };
+    const line = nb.xChat.chat.facts(profile.rating, profile.completedTasks ?? 0);
+    expect(await screen.findByText(line)).toBeTruthy();
+  });
+
+  test('the tilbud card carries the payment note, and «Avslå» asks first', async () => {
+    await renderWithProviders(<ChatScreen conversation={emmaChat()} onBack={() => {}} />);
+    const card = await screen.findByTestId('chat-offer');
+    expect(within(card).getByText(/Pris og betaling avtales direkte mellom dere/)).toBeTruthy();
+    await fireEvent.press(within(card).getByText('Avslå'));
+    expect(await screen.findByText('Avslå tilbudet?')).toBeTruthy();
+    expect(screen.getByText('Emma får beskjed. Dere kan fortsatt skrive sammen.')).toBeTruthy();
+    const buttons = screen.getAllByText('Avslå');
+    await fireEvent.press(buttons[buttons.length - 1]);
+    await waitFor(() => expect(chatRepository.proposalsForListing(emmaChat().listing.id).find((p) => p.id === 'p-emma-klippe')?.status).toBe('DECLINED'));
+  });
+
+  test('quick replies hide while I type', async () => {
+    await renderWithProviders(<ChatScreen conversation={emmaChat()} onBack={() => {}} />);
+    const chips = await screen.findByLabelText('Hurtigsvar');
+    expect(chips).toBeTruthy();
+    await fireEvent.changeText(screen.getByLabelText('Melding'), 'Hei');
+    expect(screen.queryByLabelText('Hurtigsvar')).toBeNull();
+  });
+
+  test('«Del adresse» waits for an accepted tilbud', async () => {
+    await renderWithProviders(<ChatScreen conversation={emmaChat()} onBack={() => {}} />);
+    await fireEvent.press(await screen.findByLabelText('Legg til'));
+    expect(await screen.findByText('Adressen kan deles når et tilbud er godtatt.')).toBeTruthy();
+    expect(screen.getByLabelText('Del adresse')).toBeDisabled();
+  });
 });

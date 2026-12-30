@@ -20,6 +20,15 @@ const xChat = {
     options: 'Valg for samtalen',
     status: { active: 'Aktiv nå', typing: 'skriver …', blocked: 'Blokkert' },
     vipps: 'Bekreftet med Vipps',
+    /** the line under the name when the person isn't active: same numbers as on Profil */
+    facts: (rating: { average: number; count: number } | undefined, jobs: number) =>
+      [
+        rating && rating.count ? `★ ${rating.average.toFixed(1).replace('.', ',')} · ${rating.count === 1 ? '1 vurdering' : `${rating.count} vurderinger`}` : 'Ingen vurderinger ennå',
+        jobs ? (jobs === 1 ? '1 jobb' : `${jobs} jobber`) : null,
+      ]
+        .filter(Boolean)
+        .join(' · '),
+    whoA11y: (name: string, status: string) => (status ? `${name}, ${status}. Se profilen` : `${name}. Se profilen`),
     safe: 'Hold praten her i appen. MinNabo ber aldri om koder eller betaling.',
     placeholder: 'Skriv en melding …',
     attach: 'Legg til',
@@ -106,6 +115,10 @@ const xChat = {
       body: (first: string) => `Dere kan ikke sende meldinger til hverandre. ${first} får ikke beskjed.`,
       cancel: 'Avbryt',
       confirm: 'Blokker',
+      // the same copy as Profil (nbXProfil): unblocking asks too
+      unblockTitle: 'Oppheve blokkeringen?',
+      unblockBody: (first: string) => `${first} kan se profilen din og skrive til deg igjen.`,
+      unblockConfirm: 'Opphev',
     },
     accept: {
       title: 'Godta tilbudet?',
