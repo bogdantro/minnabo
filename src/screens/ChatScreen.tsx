@@ -751,7 +751,7 @@ export function ChatScreen({ conversation: c, onBack, jumpTo }: { conversation: 
             ? {
                 key: 'address',
                 label: nb.innboks.chat.address,
-                icon: 'home',
+                icon: 'pin',
                 bg: colors.limeTint,
                 fg: colors.limeDeep,
                 onPress: () => {
@@ -759,7 +759,7 @@ export function ChatScreen({ conversation: c, onBack, jumpTo }: { conversation: 
                   setExtraSheet('address');
                 },
               }
-            : { key: 'address', label: nb.innboks.chat.address, icon: 'lock', bg: colors.neutralPill, fg: colors.mute, locked: true, onPress: () => toast.info(nb.innboks.chat.addressNeedsAgreement, { icon: 'lock' }) },
+            : { key: 'address', label: nb.innboks.chat.address, icon: 'pin', bg: colors.neutralPill, fg: colors.mute, locked: true, onPress: () => toast.info(nb.innboks.chat.addressNeedsAgreement, { icon: 'lock' }) },
           {
             key: 'listing',
             label: nb.innboks.chat.listing,

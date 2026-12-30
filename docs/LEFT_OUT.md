@@ -455,3 +455,10 @@ What the final boards dropped or changed, and where it went.
 | 🟡 | Avtalt sum: the dark hero and the «Skjønner» button in «Om tallene» | Warm hero and three rows as drawn; the «Sjekk reglene hos Skatteetaten» link is kept under the rows. |
 | 🟡 | Året ditt: the white share card with a 2×2 grid and «Bare du ser dette til du deler det» | The final last page is «Takk for {år}, {navn}» with four rows on navy; «Del kortet» shares an image of those rows (text only in the web preview). |
 | 🟡 | Bottom tab bar on Mine avtaler and Avtalt sum | Not drawn here: stack pages opened from Meg, like G3's «Tilbud du har sendt». |
+| 🟠 | MinNabo «Demp nyheter og tips» (G9) | Needs **migration 0160** (`minnabo_send_broadcast` skips the varsel for NEWS/POLL when `minnaboNews` is false). Until it is applied the choice is saved and shown, but news still sends a varsel. |
+| 🟡 | Chat: hold-to-record on the mic (G9) | The board's tap toast «Hold inne for å ta opp» is not built; tapping the mic starts the existing recording bar (cancel / send). |
+| 🟡 | Chat: «Se tilbud» opening Tilbudsdetaljer (G9) | It scrolls to the tilbud card in the thread instead; the card has Godta / Avslå right there. |
+| 🟡 | Chat: free day/time grid as the first view of «Foreslå tid» (G9) | The board's four chips come first; the old grid is behind «Eller velg selv». |
+| 🟡 | Chat: camera button inside the empty text field (G9) | Not on the board; «Kamera» is a tile in «Legg til». |
+| 🟡 | Chat: «Lagre som hurtigsvar» chip under typed text (G9) | Moved to the message sheet as drawn. |
+| 🟡 | Chat: 5-second «Angre» after «Avslå» (G9) | Replaced by the board's confirm sheet «Avslå tilbudet?». |
