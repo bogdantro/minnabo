@@ -119,7 +119,7 @@ export function SavedScreen() {
       {tab === 'jobs' ? (
         <>
           {/* `.xfl` – the type filter */}
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filters} accessibilityLabel={t.kindGroup}>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.filterRow} contentContainerStyle={styles.filters} accessibilityLabel={t.kindGroup}>
             {KINDS.map((k) => (
               <Chip key={k} label={t.kinds[k]} size="sm" selected={kind === k} onPress={() => setKind(k)} testID={`saved-kind-${k}`} />
             ))}
@@ -541,7 +541,7 @@ function FollowedRow({ profileId }: { profileId: string }) {
           ) : null}
         </View>
       </Pressable>
-      <Button label={t.following} variant="outline" size="sm" block={false} accessibilityLabel={t.unfollowA11y(name)} onPress={unfollow} />
+      <Button label={t.following} variant="outline" size="sm" block={false} accessibilityLabel={t.unfollowA11y(name)} onPress={unfollow} style={styles.centerSelf} />
     </View>
   );
 }
@@ -549,9 +549,13 @@ function FollowedRow({ profileId }: { profileId: string }) {
 const styles = StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
   shrink: { flexShrink: 1 },
+  // Button block={false} sits at the top of its row; the design centres it (.lg-h align-items:center)
+  centerSelf: { alignSelf: 'center' },
   mt2: { marginTop: 2 },
   pressed: { opacity: 0.7 },
-  filters: { gap: 8, paddingHorizontal: screenPadding, paddingTop: 14, paddingBottom: 4 },
+  // a sideways row must not grow: next to a flex:1 empty state RN-web stretched the chips tall
+  filterRow: { flexGrow: 0, flexShrink: 0 },
+  filters: { gap: 8, paddingHorizontal: screenPadding, paddingTop: 14, paddingBottom: 4, alignItems: 'center' },
   skel: { paddingHorizontal: screenPadding, paddingTop: 14 },
   // `.xsm` intro, `margin:14px 20px 4px`
   intro: { marginTop: 14, marginBottom: 4, marginHorizontal: screenPadding },

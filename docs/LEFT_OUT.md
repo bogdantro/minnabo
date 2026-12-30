@@ -440,3 +440,23 @@ What the final boards dropped from these tabs, and where it went. Nothing was de
 | 🟡 | Meldinger row menu: Demp varsler, Minn meg på, Sammenlign tilbud, Slett samtalen | The final row sheet (Ny-Meldinger-Valg) has four quick actions + report/block; these four are one step in, under «Flere valg». |
 | 🟡 | Meldinger «Forlat gruppen» (group chats) | Shown in the design's row sheet, but there is no «leave an event chat» call yet (you leave by answering «Kan ikke» on the arrangement). Hidden until the backend has it. |
 | 🟠 | Feriemodus end date | Needs **migration 0125** (`profiles.paused_until` + a 10-minute pg_cron job that lifts ended pauses). Until it is applied, saving a pause with an end date fails on the live backend; «Til jeg slår av» still works. |
+
+## 7. Final 2027 – Meg undersider (group G11)
+
+Mine oppføringer, Lagrede, Rediger profil and Husstand. What differs from the boards on purpose. Nothing was deleted from the code base.
+
+| Prio | What | Where it is now / why |
+|------|------|-----------------------|
+| 🟡 | Mine oppføringer, ended rows «fullført 2. sep» | Listings have no finish date in the data, so an ended row shows the place instead. |
+| 🟡 | Mine oppføringer, grey photo on paused/ended rows | Faded to 55 % only; RN has no cheap greyscale filter for remote images. |
+| 🟢 | Mine oppføringer, «Legg ut igjen» and «Merk som ledig igjen» | Kept in the ⋯ sheet (ended / avtale rows) although the board doesn't show them – existing features. Delete has an «Angre» toast too. |
+| 🟢 | Lagrede, search icon in the header | Dropped: the board header has none. Search lives on «Se alle». |
+| 🟡 | Lagrede, saved loans | A saved «Lån ut» post opens Utlån filtered to the owner (`/utlan?profil=…`): there is no detail page per loan. |
+| 🟢 | Rediger profil, completeness parts | Uses the same 6 steps as Meg's ring (photo, bio, categories, portfolio, notes, trygge kontakter) so the two percentages always agree; the board's list differs slightly. |
+| 🟢 | Rediger profil, car / weekdays / availability | Not on the board; kept behind an extra row «Bil og når du er ledig» under «Mer om deg». |
+| 🟢 | Rediger profil, Område sheet | Kept the kommune chips and the waitlist sign-up above the area list. |
+| 🟢 | Rediger profil, portfolio «Hvor» and «Fortell litt mer» | Kept as optional fields in the add sheet; the board only has «Hva gjorde du?». |
+| 🟢 | Rediger profil, sticky «Alt er lagret» bar and the eye button | Gone: the board has the save pill in the header instead. |
+| 🟡 | Husstand, «gjelder i 48 timer» | The backend code lasts 7 days (0101). The card counts hours when 48 or fewer are left, otherwise days («gjelder i 7 dager»). Changing the lifetime is a product decision. |
+| 🟢 | Husstand, the partner's oppdrag | Not on the board; kept (read-only list under the avtaler) because 0101 exposes it and it was part of the feature. |
+| 🟢 | Husstand, ⓘ «Slik fungerer husstand» sheet | Removed with the board; the hero and the foot note explain it. |

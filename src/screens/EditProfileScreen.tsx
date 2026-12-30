@@ -335,7 +335,7 @@ function EditProfileForm({ profile, userId }: { profile: PublicProfile; userId: 
                 {vipps?.name || profile.displayName}
               </Text>
               <View style={styles.roV}>
-                <Icon name="verified" size={14} color={colors.ok} />
+                <Icon name="verified" filled={false} size={14} color={colors.ok} />
                 <Text style={text.rpVerified} numberOfLines={1}>
                   {t.verified}
                 </Text>
@@ -386,6 +386,7 @@ function EditProfileForm({ profile, userId }: { profile: PublicProfile; userId: 
               error={!!bioErr}
               placeholder={t.bioPh}
               accessibilityLabel={t.bio}
+              style={styles.bioInput}
             />
             {bioErr ? <ErrorText>{bioErr}</ErrorText> : null}
           </View>
@@ -642,6 +643,7 @@ function AreaSheetBody({ form, set, done }: { form: Form; set: (p: Partial<Form>
 }
 
 const styles = StyleSheet.create({
+  bioInput: { minHeight: sizes.rpBio },
   flex: { flex: 1, minWidth: 0 },
   mt2: { marginTop: 2 },
   mt6: { marginTop: 6 },

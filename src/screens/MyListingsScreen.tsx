@@ -236,7 +236,7 @@ export function MyListingsScreen() {
         <Text style={[text.meta, styles.youth]}>{t.youthNote}</Text>
       ) : (
         // `.xfl` – the type filter
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filters} accessibilityLabel={t.kindGroup}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.filterRow} contentContainerStyle={styles.filters} accessibilityLabel={t.kindGroup}>
           {KINDS.map((k) => (
             <Chip key={k} label={t.kinds[k]} size="sm" selected={picked === k} onPress={() => setKind(k)} testID={`mine-kind-${k}`} />
           ))}
@@ -482,7 +482,9 @@ function ActionsBody({
 const styles = StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
   // `.xfl{padding:14px 20px 4px;gap:8px}`
-  filters: { gap: 8, paddingHorizontal: screenPadding, paddingTop: 14, paddingBottom: 4 },
+  // a sideways row must not grow: next to a flex:1 empty state RN-web stretched the chips tall
+  filterRow: { flexGrow: 0, flexShrink: 0 },
+  filters: { gap: 8, paddingHorizontal: screenPadding, paddingTop: 14, paddingBottom: 4, alignItems: 'center' },
   youth: { paddingHorizontal: screenPadding, paddingTop: 14, paddingBottom: 4 },
   skel: { paddingHorizontal: screenPadding, paddingTop: 12 },
   state: { paddingTop: 8 },

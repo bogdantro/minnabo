@@ -262,7 +262,7 @@ const xMeg = {
     freeSlot: 'Ledig plass',
     freeSlotSub: 'Én voksen til',
     waitingSub: 'Venter på at koden brukes',
-    memberSince: (date: string) => `Med siden ${date}`,
+    memberSince: (date: string) => `Med siden ${date}.`,
     makeCode: 'Lag invitasjonskode',
     haveCode: 'Jeg har en kode',
     footNote: 'Én voksen til kan være med. Dere ser hverandres oppdrag og avtaler, ikke meldinger.',

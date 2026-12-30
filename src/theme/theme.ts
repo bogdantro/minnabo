@@ -797,6 +797,7 @@ export const sizes = {
   // G11 Meg sub-screens: `.xlr .ph` 64, Lagrede helper face 52 and search tile 44, Mine «Se tilbudene» button 36,
   // Rediger profil face 96 / camera 34 / save pill 40, Husstand faces 48, hero icon 52, code cells 44 × 56
   lrPhoto: 64, lgHelperAv: 52, lgSearchIcon: 44, moAction: 36, rpAvatar: 96, rpCam: 34, rpSave: 40, rpPfPhoto: 90, rpPfAdd: 130, rpPick: 120,
+  rpBio: 121, // Om meg: textarea rows="4" (4 × 23.2 line + 28 padding)
   hsAvatar: 48, hsHeroIcon: 52, hsCodeW: 44, hsCodeH: 56, hsDateW: 48, hsDateH: 52,
 } as const;
 
