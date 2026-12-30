@@ -58,6 +58,7 @@ function fresh() {
     myOrgs: [] as string[],
     goal: { Lillehammer: { goalKr: 5000, collectedKr: 3200 } } as Record<string, { goalKr: number; collectedKr: number }>,
     followedPartners: [] as string[],
+    followedOrgs: [] as string[],
     questions: [
       { id: 'pq-1', partnerId: 'p-main-2', body: 'Når bør jeg skifte takrenner?', answer: 'Se etter rust og lekkasjer etter snøsmeltingen. Stålrenner holder 25–30 år.', answeredAt: daysAgo(3), mine: false, createdAt: daysAgo(5) },
     ] as PartnerQuestion[],
@@ -215,6 +216,17 @@ export class MockCommunity implements CommunityApi {
     community.votes[o.municipality] = organisationId;
   }
 
+  async listFollowedOrganisationIds(): Promise<string[]> {
+    return [...community.followedOrgs];
+  }
+
+  async followOrganisation(organisationId: string, on: boolean): Promise<string[]> {
+    if (on && !community.organisations.some((o) => o.id === organisationId)) throw new UserError('Fant ikke laget.');
+    const rest = community.followedOrgs.filter((o) => o !== organisationId);
+    community.followedOrgs = on ? [...rest, organisationId] : rest;
+    return [...community.followedOrgs];
+  }
+
   async listFollowedPartnerIds(): Promise<string[]> {
     return [...community.followedPartners];
   }
@@ -369,8 +381,9 @@ export class MockCommunity implements CommunityApi {
 
   async addAreaPhoto(municipality: string, path: string, caption: string): Promise<void> {
     void municipality;
-    if (community.areaPhotos.filter((p) => p.profileId === me() && Date.parse(p.createdAt) > Date.now() - 7 * 24 * 3600 * 1000).length >= 2) {
-      throw new UserError('Du kan sende inn 2 bilder i uka.');
+    // like the database (0176): one photo a week
+    if (community.areaPhotos.some((p) => p.profileId === me() && Date.parse(p.createdAt) > Date.now() - 7 * 24 * 3600 * 1000)) {
+      throw new UserError('Du kan sende inn ett bilde i uka.');
     }
     community.areaPhotos = [...community.areaPhotos, { id: id('ap'), url: path, caption: caption.trim(), by: first(me()), profileId: me(), likes: 0, mine: false, createdAt: now() }];
   }

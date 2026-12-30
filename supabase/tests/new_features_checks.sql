@@ -2263,4 +2263,63 @@ begin
   perform as_admin();
 end $$;
 
+-- 0175: «Følg» a lag – only my own follows are readable, writes go through follow_organisation
+do $$
+declare
+  org uuid; gone uuid; ids uuid[];
+  owner uuid := '00000000-0000-4000-8000-0000000000a1';
+  stranger uuid := '00000000-0000-4000-8000-0000000000a4';
+  youth uuid := '00000000-0000-4000-8000-0000000000b1';
+begin
+  perform as_admin();
+  insert into organisations (municipality, name, kind) values ('Lillehammer', 'Følgelaget 0175', 'KORPS') returning id into org;
+  insert into organisations (municipality, name, active) values ('Lillehammer', 'Nedlagt lag 0175', false) returning id into gone;
+  perform as_user(owner);
+  ids := follow_organisation(org, true);
+  assert org = any(ids), '0175a: «Følg» adds the lag to my list';
+  ids := follow_organisation(org, true);
+  assert (select count(*) from organisation_followers where organisation_id = org) = 1, '0175b: following twice keeps one row';
+  perform as_user(stranger);
+  assert (select count(*) from organisation_followers where organisation_id = org) = 0, '0175c: nobody else sees who follows a lag';
+  begin
+    insert into organisation_followers (organisation_id, profile_id) values (org, stranger);
+    assert false, '0175d: no direct writes';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform follow_organisation(gone, true);
+    assert false, '0175e: a lag that is not active cannot be followed';
+  exception when raise_exception then null;
+  end;
+  perform as_user(youth);
+  ids := follow_organisation(org, true);
+  assert org = any(ids), '0175f: a youth account may follow a lag';
+  perform as_user(owner);
+  ids := follow_organisation(org, false);
+  assert not (org = any(ids)), '0175g: «Følger» again stops following';
+  perform as_admin();
+end $$;
+
+-- 0176: «Ukas bilde» – one photo a week
+do $$
+declare
+  helper uuid := '00000000-0000-4000-8000-0000000000a3';
+begin
+  perform as_admin();
+  delete from area_photos where profile_id = helper;
+  perform as_user(helper);
+  insert into area_photos (profile_id, municipality, path, caption) values (helper, 'Lillehammer', 'x/0176a.jpg', 'Første');
+  begin
+    insert into area_photos (profile_id, municipality, path, caption) values (helper, 'Lillehammer', 'x/0176b.jpg', 'Andre');
+    assert false, '0176a: a second photo in the same week is refused';
+  exception when raise_exception then null;
+  end;
+  perform as_admin();
+  update area_photos set created_at = now() - interval '8 days' where profile_id = helper;
+  perform as_user(helper);
+  insert into area_photos (profile_id, municipality, path, caption) values (helper, 'Lillehammer', 'x/0176c.jpg', 'Neste uke');
+  assert (select count(*) from area_photos where profile_id = helper) = 2, '0176b: a new week, a new photo';
+  perform as_admin();
+end $$;
+
 \echo ALL CHECKS PASSED
