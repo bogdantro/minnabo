@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useQueryClient } from '@tanstack/react-query';
@@ -8,43 +8,29 @@ import { categoryArtId } from '@/domain/categories';
 import { apiClient } from '@/api/client';
 import { chatKeys, useConversations, useListing, useReplyMinutes, useStartConversation } from '@/api/queries';
 import { useSession } from '@/auth/session';
-import { formatTime, replyTime } from '@/lib/datetime';
+import { replyTime } from '@/lib/datetime';
 import { safePush } from '@/lib/nav';
-import { colors, radius, safeTopExtra, screenPadding, shadow, text } from '@/theme/theme';
+import { colors, fonts, radius, screenPadding } from '@/theme/theme';
 import { listingPrice } from '@/components/OppdragCard';
-import {
-  Avatar,
-  Bubble,
-  Button,
-  Card,
-  ChipRow,
-  ErrorState,
-  FadeUp,
-  Icon,
-  IconButton,
-  NoteBox,
-  PaymentNote,
-  RowSkeleton,
-  ScaleIn,
-  Tile,
-  VerifiedIcon,
-  type IconName,
-} from '@/components/ui';
+import { Image } from '@/components/ui/Image';
+import { Avatar, Button, Chip, ErrorState, FadeUp, Icon, PaymentNote, RowSkeleton, ScaleIn, SubHeader, type IconName } from '@/components/ui';
 
-type Sent = { id: number; text: string; time: string; status: 'sending' | 'sent' | 'failed' };
+type Sent = { text: string; status: 'sending' | 'sent' | 'failed' };
 
+const x = nb.xProfil.start;
 const s27 = nb.oppf.start;
 const MAX_MSG = 1000;
-const STATUS: Record<Sent['status'], { icon: IconName; label: string }> = {
-  sending: { icon: 'clock', label: nb.startChat.sending },
-  sent: { icon: 'check', label: nb.startChat.sent },
-  failed: { icon: 'alert', label: nb.startChat.failed },
-};
+/** `.ss-in textarea` grows to this height, then scrolls. */
+const INPUT_MAX_H = 120;
+// A browser textarea starts two rows high; the composer starts as one line like the design and grows
+// from there. Native multiline inputs already start at one line (numberOfLines would cap them on iOS).
+const WEB_ONE_ROW = (Platform.OS === 'web' ? { rows: 1 } : {}) as object;
 
 /**
- * Ny samtale (design/2027/screens/StartSamtale.dc.html), from an oppdrag or a «Tilbyr hjelp» post.
+ * Ny samtale (design/final-2027/source/Ny-StartSamtale.html), from an oppdrag or a «Tilbyr hjelp» post.
  * The conversation is created on the first message, so just opening the screen leaves nothing behind;
- * an existing conversation about the same post opens instead.
+ * an existing conversation about the same post opens instead. One message is sent here – the rest of
+ * the talk happens in the chat («Gå til samtalen»).
  */
 export function StartChatScreen({ listingId }: { listingId: string }) {
   const router = useRouter();
@@ -57,33 +43,25 @@ export function StartChatScreen({ listingId }: { listingId: string }) {
   const replyMinutes = useReplyMinutes(listing?.owner.id).data;
 
   const [draft, setDraft] = useState('');
-  const [msgs, setMsgs] = useState<Sent[]>([]);
+  const [sent, setSent] = useState<Sent | null>(null);
   const [convId, setConvId] = useState<string | null>(null);
   const scroll = useRef<ScrollView>(null);
 
   // Already talking about this post → go straight to that conversation.
   const existing = (conversations.data ?? []).find((c) => c.listing.id === listingId && c.lastMessagePreview);
   useEffect(() => {
-    if (existing && msgs.length === 0) router.replace(`/chat/${existing.id}`);
-  }, [existing, msgs.length, router]);
+    if (existing && !sent) router.replace(`/chat/${existing.id}`);
+  }, [existing, sent, router]);
 
   const back = () => (router.canGoBack() ? router.back() : router.replace(`/oppdrag/${listingId}`));
-  const nav = (
-    <View style={[styles.nav, { paddingTop: insets.top + safeTopExtra }]}>
-      <IconButton icon="back" variant="ghost" accessibilityLabel={nb.a11y.back} onPress={back} />
-      <Text style={[text.title, styles.navTitle]} accessibilityRole="header">
-        {nb.startChat.title}
-      </Text>
-      <IconButton icon="shield" variant="ghost" accessibilityLabel={nb.startChat.safety} onPress={() => safePush('/sikkerhet')} />
-    </View>
-  );
+  const header = <SubHeader title={x.title} onBack={back} line />;
 
   if (!listing) {
     return (
       <View style={styles.wrap}>
-        {nav}
+        {header}
         {isError || !isLoading ? (
-          <ErrorState title={isError ? undefined : nb.startChat.notFound} onRetry={() => void refetch()} />
+          <ErrorState title={isError ? undefined : x.notFound} onRetry={() => void refetch()} />
         ) : (
           <View style={styles.skel}>
             <RowSkeleton />
@@ -97,18 +75,18 @@ export function StartChatScreen({ listingId }: { listingId: string }) {
   const offer = listing.type === 'SERVICE_OFFER';
   const owner = listing.owner;
   const first = owner.displayName.split(' ')[0];
-  const cat = categoryArtId(listing.category.slug);
   const price = listingPrice(listing);
   const place = listing.location.place || listing.location.municipality;
   const priceText = price.label === nb.card.budget ? `ca. ${price.value}` : [price.label, price.value].filter(Boolean).join(' ').toLowerCase();
   const meta = [owner.displayName, priceText, place].filter(Boolean).join(' · ');
+  const photo = listing.images[0]?.url;
   const openers = offer ? s27.openersOffer : s27.openersTask(listing.task?.scheduledText ?? null);
-  const canSend = draft.trim().length > 0;
-  const started = msgs.length > 0;
-  const done = msgs.some((m) => m.status === 'sent');
-  const rating = owner.rating?.count ? s27.rating(owner.rating.average.toLocaleString('nb-NO', { minimumFractionDigits: 1, maximumFractionDigits: 1 }), owner.rating.count) : null;
+  // one message from here; after that the button stays off (the design's `dis`) unless it failed
+  const canSend = draft.trim().length > 0 && !sent;
+  // the same record as every other screen (change log §3): rating and count from the owner's profile
+  const rating = owner.rating?.count ? x.rating(owner.rating.average.toLocaleString('nb-NO', { minimumFractionDigits: 1, maximumFractionDigits: 1 }), owner.rating.count) : null;
 
-  const deliver = async (m: Sent) => {
+  const deliver = async (text: string) => {
     try {
       let id = convId;
       if (!userId) throw new Error('not signed in');
@@ -117,162 +95,153 @@ export function StartChatScreen({ listingId }: { listingId: string }) {
         id = conv.id;
         setConvId(id);
       }
-      await apiClient.sendMessage(id, m.text);
+      await apiClient.sendMessage(id, text);
       qc.invalidateQueries({ queryKey: chatKeys.messages(id) });
       qc.invalidateQueries({ queryKey: ['conversations'] });
-      setMsgs((all) => all.map((x) => (x.id === m.id ? { ...x, status: 'sent' } : x)));
+      setSent({ text, status: 'sent' });
     } catch {
-      setMsgs((all) => all.map((x) => (x.id === m.id ? { ...x, status: 'failed' } : x)));
+      setSent({ text, status: 'failed' });
     }
   };
 
   const send = () => {
-    const t = draft.trim();
-    if (!t) return;
-    const m: Sent = { id: Date.now(), text: t.slice(0, MAX_MSG), time: formatTime(new Date().toISOString()), status: 'sending' };
+    const t = draft.trim().slice(0, MAX_MSG);
+    if (!t || sent) return;
     setDraft('');
-    setMsgs((all) => [...all, m]);
-    void deliver(m);
+    setSent({ text: t, status: 'sending' });
+    void deliver(t);
     setTimeout(() => scroll.current?.scrollToEnd({ animated: true }), 50);
   };
 
-  const retry = (m: Sent) => {
-    setMsgs((all) => all.map((x) => (x.id === m.id ? { ...x, status: 'sending' } : x)));
-    void deliver(m);
+  const retry = () => {
+    if (!sent) return;
+    setSent({ text: sent.text, status: 'sending' });
+    void deliver(sent.text);
   };
+
+  // «Hei! Kan du måke i morgen tidlig?» – a suggestion is added to what is already written
+  const addOpener = (o: string) => setDraft((d) => `${d.trim() ? d.trim() : x.hello} ${o}`.slice(0, MAX_MSG));
+
+  const status = sent?.status === 'sending' ? x.sending : sent?.status === 'sent' ? x.sent(first) : x.failed;
 
   return (
     // padding on Android too: it draws edge-to-edge, so the window no longer shrinks for the keyboard
     <KeyboardAvoidingView style={styles.wrap} behavior="padding">
-      {/* bar + the post this is about (`.ss-top`) */}
-      <View style={styles.top}>
-        {nav}
+      {header}
+
+      <ScrollView ref={scroll} style={styles.flex} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+        {/* `.ss-who` */}
+        <View style={styles.who}>
+          <ScaleIn>
+            <Avatar initials={owner.initials} uri={owner.avatarUrl} seed={owner.id} size={84} />
+          </ScaleIn>
+          <Text style={styles.hello}>{sent ? x.sentTo(first) : x.sayHi(first)}</Text>
+          <View style={styles.vline}>
+            <Icon name="verified" filled={false} size={14} color={colors.ok} />
+            <Text style={styles.small}>{rating ? `${x.vipps} · ${rating}` : x.vipps}</Text>
+          </View>
+          {replyMinutes != null ? <Text style={[styles.small, styles.mt2]}>{nb.detail.replyWithin(replyTime(replyMinutes, true))}</Text> : null}
+        </View>
+
+        {/* `.ss-ctx` – the post this is about */}
         <Pressable
           accessibilityRole="link"
           accessibilityLabel={offer ? s27.seeOffer(listing.title) : s27.seeTask(listing.title)}
           onPress={() => safePush(`/oppdrag/${listing.id}`)}
-          style={({ pressed }) => [styles.ctx, shadow.card, pressed && styles.dim]}
+          style={({ pressed }) => [styles.ctx, pressed && styles.dim]}
         >
-          <Tile icon={cat as IconName} size={40} />
+          {photo ? (
+            <Image source={{ uri: photo }} style={styles.ctxPh} resizeMode="cover" accessibilityIgnoresInvertColors />
+          ) : (
+            <View style={[styles.ctxPh, styles.ctxArt]}>
+              <Icon name={categoryArtId(listing.category.slug) as IconName} size={24} color={colors.ink} />
+            </View>
+          )}
           <View style={styles.flex}>
-            <Text style={styles.ctxTitle} numberOfLines={1}>
+            <Text style={styles.ctxTitle} numberOfLines={2}>
               {listing.title}
             </Text>
             <Text style={styles.ctxMeta} numberOfLines={1}>
               {meta}
             </Text>
           </View>
-          <Icon name="right" size={18} color={colors.mute} />
         </Pressable>
-      </View>
 
-      <ScrollView ref={scroll} style={styles.flex} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-        {!started ? (
-          <View>
-            <View style={styles.hello}>
-              <ScaleIn>
-                <Avatar initials={owner.initials} uri={owner.avatarUrl} seed={owner.id} size={80} online />
-              </ScaleIn>
-              <Text style={[text.h1, styles.center, styles.mt12]} accessibilityRole="header">
-                {nb.startChat.sayHi(first)}
-              </Text>
-              {replyMinutes != null ? <Text style={styles.mute}>{nb.detail.replyWithin(replyTime(replyMinutes, true))}</Text> : null}
-              <View style={styles.vrow}>
-                <VerifiedIcon size={16} />
-                <Text style={styles.mute}>{nb.startChat.vipps}</Text>
-                {rating ? (
-                  <>
-                    <Text style={styles.mute} accessibilityElementsHidden>
-                      ·
-                    </Text>
-                    <Icon name="star" size={14} color={colors.ink} filled />
-                    <Text style={styles.mute}>{rating}</Text>
-                  </>
-                ) : null}
-              </View>
+        {/* `.ss-safe` */}
+        <View style={styles.safe}>
+          <Icon name="shield" size={18} color={colors.ink2} />
+          <Text style={[styles.safeText, styles.flex]}>{s27.note}</Text>
+        </View>
+        {/* rule 4: the card above shows a price */}
+        <PaymentNote style={styles.pay} />
+
+        {sent ? (
+          <FadeUp style={styles.sentWrap}>
+            <View style={styles.bubble}>
+              <Text style={styles.bubbleText}>{sent.text}</Text>
             </View>
-            <View style={styles.notes}>
-              <NoteBox icon="shield">{s27.note}</NoteBox>
-              <PaymentNote />
+            <View style={styles.stRow}>
+              <Text style={[styles.st, sent.status === 'failed' && styles.fail]}>{status}</Text>
+              {sent.status === 'failed' ? (
+                <Pressable accessibilityRole="button" onPress={retry} hitSlop={12}>
+                  <Text style={[styles.st, styles.fail, styles.underline]}>{x.retry}</Text>
+                </Pressable>
+              ) : null}
             </View>
-          </View>
-        ) : (
-          <View style={styles.thread}>
-            <Text style={styles.daysep}>{nb.startChat.today}</Text>
-            <View style={styles.sys}>
-              <Icon name="shield" size={14} color={colors.mute} />
-              <Text style={styles.sysText}>{nb.startChat.keepHere}</Text>
-            </View>
-            {msgs.map((m) => (
-              <FadeUp key={m.id}>
-                <Bubble outgoing showMeta={false}>
-                  {m.text}
-                </Bubble>
-                <View style={styles.st}>
-                  <Icon name={STATUS[m.status].icon} size={13} color={m.status === 'failed' ? colors.danger : colors.mute} />
-                  <Text style={[styles.stText, m.status === 'failed' && styles.fail]}>{`${m.time} · ${STATUS[m.status].label}`}</Text>
-                  {m.status === 'failed' ? (
-                    <Pressable accessibilityRole="button" onPress={() => retry(m)} hitSlop={10} style={styles.retry}>
-                      <Text style={[styles.stText, styles.fail, styles.underline]}>{nb.startChat.retry}</Text>
-                    </Pressable>
-                  ) : null}
-                </View>
-              </FadeUp>
-            ))}
-            {done ? (
-              <ScaleIn style={styles.mt24}>
-                <Card pad>
-                  <View style={styles.row12}>
-                    <Tile icon="check" size={40} tone="lime" />
-                    <View style={styles.flex}>
-                      <Text style={text.title}>{nb.startChat.bannerTitle}</Text>
-                      <Text style={styles.mute}>{s27.bannerSub(first)}</Text>
-                    </View>
-                  </View>
-                  <Button label={s27.continue} variant="ink" onPress={() => router.replace(convId ? `/chat/${convId}` : '/innboks')} style={styles.mt16} />
-                </Card>
-              </ScaleIn>
+            {sent.status === 'sent' ? (
+              <Button
+                label={x.goToChat}
+                variant="fill"
+                size="sm"
+                block={false}
+                onPress={() => router.replace(convId ? `/chat/${convId}` : '/innboks')}
+                style={styles.go}
+              />
             ) : null}
-          </View>
-        )}
+          </FadeUp>
+        ) : null}
       </ScrollView>
 
-      {/* «Forslag» above the composer until the first message */}
-      {!started ? (
-        <View style={styles.chips}>
-          <Text style={[text.label, styles.chipsLabel]}>{s27.suggestions}</Text>
-          <ChipRow>
-            {openers.map((o) => (
-              <Pressable key={o} accessibilityRole="button" onPress={() => setDraft(o)} style={({ pressed }) => [styles.qr, pressed && styles.dim]}>
-                <Text style={styles.qrText}>{o}</Text>
-              </Pressable>
-            ))}
-          </ChipRow>
-        </View>
+      {/* `.ss-sug` – until the message is sent */}
+      {!sent ? (
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          style={styles.sugRow}
+          contentContainerStyle={styles.sug}
+          keyboardShouldPersistTaps="handled"
+          accessibilityLabel={x.suggestions}
+        >
+          {openers.map((o) => (
+            <Chip key={o} label={o} onPress={() => addOpener(o)} />
+          ))}
+        </ScrollView>
       ) : null}
 
+      {/* `.ss-in` */}
       <View style={[styles.composer, { paddingBottom: Math.max(30, insets.bottom + 12) }]}>
-        <View style={[styles.field, shadow.card]}>
-          <TextInput
-            value={draft}
-            onChangeText={(v) => setDraft(v.slice(0, MAX_MSG))}
-            onSubmitEditing={send}
-            returnKeyType="send"
-            placeholder={s27.placeholder}
-            placeholderTextColor={colors.placeholder}
-            accessibilityLabel={s27.inputLabel(first)}
-            style={styles.input}
-          />
-        </View>
+        <TextInput
+          value={draft}
+          onChangeText={(v) => setDraft(v.slice(0, MAX_MSG))}
+          onSubmitEditing={send}
+          multiline
+          {...WEB_ONE_ROW}
+          submitBehavior="submit"
+          returnKeyType="send"
+          placeholder={x.placeholder(first)}
+          placeholderTextColor={colors.placeholder}
+          accessibilityLabel={x.inputLabel(first)}
+          style={styles.input}
+        />
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={nb.startChat.send}
+          accessibilityLabel={x.send}
           accessibilityState={{ disabled: !canSend }}
           disabled={!canSend}
           onPress={send}
-          style={[styles.go, canSend && styles.goOn]}
+          style={[styles.sendBtn, canSend && styles.sendOn]}
         >
-          <Icon name="send" size={19} color={canSend ? colors.white : colors.mute} />
+          <Icon name="send" size={20} color={canSend ? colors.lime : colors.mute} />
         </Pressable>
       </View>
     </KeyboardAvoidingView>
@@ -280,42 +249,56 @@ export function StartChatScreen({ listingId }: { listingId: string }) {
 }
 
 const styles = StyleSheet.create({
-  wrap: { flex: 1, backgroundColor: colors.bg },
+  wrap: { flex: 1, backgroundColor: colors.surface },
   flex: { flex: 1, minWidth: 0 },
-  center: { textAlign: 'center' },
   dim: { opacity: 0.75 },
-  mt12: { marginTop: 12 },
-  mt16: { marginTop: 16 },
-  mt24: { marginTop: 24 },
-  row12: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  mt2: { marginTop: 2 },
   skel: { marginTop: 20 },
-  mute: { ...text.tSmall, color: colors.mute },
-  nav: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingBottom: 6 },
-  navTitle: { flex: 1, textAlign: 'center' },
-  top: { backgroundColor: colors.bg, borderBottomWidth: 1, borderBottomColor: colors.line, zIndex: 10 },
-  ctx: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 2, marginHorizontal: screenPadding, marginBottom: 14, paddingVertical: 12, paddingHorizontal: 14, borderRadius: radius.fact, backgroundColor: colors.card },
-  ctxTitle: { ...text.bodySemi, fontSize: 15 },
-  ctxMeta: { ...text.tSmall, color: colors.mute },
-  content: { paddingBottom: 20 },
-  hello: { alignItems: 'center', gap: 6, paddingTop: 36, paddingHorizontal: 24 },
-  vrow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  notes: { gap: 16, marginTop: 28, paddingHorizontal: screenPadding },
-  thread: { gap: 6, paddingHorizontal: screenPadding, paddingTop: 6 },
-  daysep: { ...text.cap, alignSelf: 'center', paddingTop: 16, paddingBottom: 8 },
-  sys: { flexDirection: 'row', alignItems: 'center', alignSelf: 'center', gap: 6, paddingBottom: 10 },
-  sysText: { ...text.cap, color: colors.mute },
-  st: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 4, paddingTop: 6, paddingRight: 4 },
-  stText: { ...text.cap, color: colors.mute },
+  content: { flexGrow: 1, paddingHorizontal: screenPadding, paddingBottom: 20 },
+  // `.ss-who`
+  who: { alignItems: 'center', paddingTop: 24, paddingBottom: 8 },
+  hello: { marginTop: 12, fontFamily: fonts.display, fontSize: 22, lineHeight: 26.4, color: colors.ink, textAlign: 'center' },
+  vline: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, marginTop: 6 },
+  small: { fontFamily: fonts.bodyMedium, fontSize: 13.5, lineHeight: 17.55, color: colors.mute, textAlign: 'center', flexShrink: 1 },
+  // `.ss-ctx`
+  ctx: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 18, padding: 12, borderRadius: radius.l, borderWidth: 1, borderColor: colors.ringCard },
+  ctxPh: { width: 52, height: 52, borderRadius: 12, backgroundColor: colors.warm },
+  ctxArt: { alignItems: 'center', justifyContent: 'center' },
+  ctxTitle: { fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 18.75, color: colors.ink },
+  ctxMeta: { marginTop: 3, fontFamily: fonts.body, fontSize: 13, lineHeight: 16.9, color: colors.mute },
+  // `.ss-safe`
+  safe: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, marginTop: 14, paddingVertical: 12, paddingHorizontal: 14, borderRadius: 16, backgroundColor: colors.warm, borderWidth: 1, borderColor: colors.sand },
+  safeText: { fontFamily: fonts.body, fontSize: 13.5, lineHeight: 18.9, color: colors.ink2 },
+  pay: { marginTop: 14 },
+  // `.ss-sent` sits at the bottom of the scroll area (margin-top: auto)
+  sentWrap: { marginTop: 'auto', paddingTop: 20, alignItems: 'flex-end' },
+  bubble: { maxWidth: '80%', paddingVertical: 12, paddingHorizontal: 16, borderTopLeftRadius: 20, borderTopRightRadius: 20, borderBottomLeftRadius: 20, borderBottomRightRadius: 6, backgroundColor: colors.ink },
+  bubbleText: { fontFamily: fonts.body, fontSize: 15, lineHeight: 21, color: colors.white },
+  stRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 },
+  st: { fontFamily: fonts.bodyMedium, fontSize: 12, lineHeight: 15, color: colors.mute },
   fail: { color: colors.danger },
   underline: { textDecorationLine: 'underline' },
-  retry: { minHeight: 32, justifyContent: 'center', paddingHorizontal: 4 },
-  chips: { backgroundColor: colors.bg, paddingTop: 6 },
-  chipsLabel: { paddingHorizontal: screenPadding, paddingBottom: 6 },
-  qr: { height: 40, paddingHorizontal: 15, borderRadius: radius.pill, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.line, justifyContent: 'center' },
-  qrText: { ...text.chip, color: colors.ink },
-  composer: { flexDirection: 'row', alignItems: 'flex-end', gap: 8, paddingTop: 8, paddingHorizontal: 12, backgroundColor: colors.bg },
-  field: { flex: 1, minWidth: 0, minHeight: 44, borderRadius: radius.bubble, backgroundColor: colors.card, justifyContent: 'center', paddingLeft: 18, paddingRight: 6 },
-  input: { ...text.input, minWidth: 0, paddingVertical: 11 },
-  go: { width: 44, height: 44, borderRadius: radius.pill, backgroundColor: colors.fill2, alignItems: 'center', justifyContent: 'center' },
-  goOn: { backgroundColor: colors.ink },
+  go: { marginTop: 10 },
+  // `.ss-sug`
+  sugRow: { flexGrow: 0 },
+  sug: { gap: 8, paddingHorizontal: screenPadding, paddingBottom: 10 },
+  // `.ss-in`
+  composer: { flexDirection: 'row', alignItems: 'flex-end', gap: 10, paddingTop: 10, paddingHorizontal: 16, borderTopWidth: 1, borderTopColor: colors.line, backgroundColor: colors.surface },
+  input: {
+    flex: 1,
+    minWidth: 0,
+    minHeight: 46,
+    maxHeight: INPUT_MAX_H,
+    borderRadius: 23,
+    paddingTop: 13,
+    paddingBottom: 13,
+    paddingHorizontal: 16,
+    backgroundColor: colors.line2,
+    fontFamily: fonts.body,
+    fontSize: 15.5,
+    lineHeight: 20.9,
+    color: colors.ink,
+  },
+  sendBtn: { width: 46, height: 46, borderRadius: 23, backgroundColor: colors.line, alignItems: 'center', justifyContent: 'center' },
+  sendOn: { backgroundColor: colors.ink },
 });

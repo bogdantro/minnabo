@@ -188,15 +188,9 @@ const oppf = {
   start: {
     seeTask: (title: string) => `Se oppdraget: ${title}`,
     seeOffer: (title: string) => `Se oppføringen: ${title}`,
-    rating: (avg: string, n: number) => `${avg} (${n})`,
     note: 'Hold samtalen i MinNabo til dere har avtalt. Del aldri koder fra Vipps eller banken.',
-    suggestions: 'Forslag',
     openersTask: (when: string | null) => [when ? `Passer det ${when.toLowerCase()}?` : 'Når passer det for deg?', 'Kan du fortelle litt mer?', 'Skal jeg ta med utstyr?'],
     openersOffer: ['Har du ledig i helgen?', 'Hva koster det vanligvis?', 'Kan du komme i morgen?'],
-    placeholder: 'Skriv en melding',
-    inputLabel: (first: string) => `Melding til ${first}`,
-    bannerSub: (first: string) => `Du får varsel når ${first} svarer.`,
-    continue: 'Fortsett samtalen',
   },
 
   // ---- «Del oppdraget» ----
@@ -283,30 +277,6 @@ const oppf = {
   },
 
   // ---- Partner (Partner.dc.html) ----
-  part: {
-    share: 'Del siden',
-    copied: 'Lenke kopiert',
-    meta: (municipality: string | null) => (municipality ? `Hovedpartner i ${municipality}` : 'Hovedpartner'),
-    followed: 'Du får beskjed når de har nytt',
-    unfollowed: 'Du følger ikke lenger',
-    forNeighbours: 'Til naboene',
-    events: 'Arrangementer',
-    contactRow: 'Kontakt og åpningstider',
-    contactTitle: 'Kontakt',
-    addressSub: 'Butikkens adresse',
-    ask: 'Spør fagfolk',
-    askSub: (n: number) => (n === 0 ? 'Still det første spørsmålet' : `${n} spørsmål besvart`),
-    askPublic: 'Spørsmål og svar kan alle lese.',
-    askAnswer: 'Svar fra butikken',
-    askLabel: 'Ditt spørsmål',
-    askHint: 'Ikke skriv adresse eller telefonnummer.',
-    askSent: 'Sendt. Du får beskjed når det er svart.',
-    supports: 'Støtter nabolaget',
-    noThanks: 'Bli den første som takker',
-    thank: 'Takk',
-    thanked: 'Takket',
-    thankSent: 'Takken er sendt',
-  },
 } as const;
 
 export default oppf;

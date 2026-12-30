@@ -18,6 +18,7 @@ import ui from './nbXUi';
 import xFelles from './nbXFelles';
 import xStart from './nbXStart';
 import xo from './nbXOppdrag';
+import xProfil from './nbXProfil';
 
 const nb = {
   app: {
@@ -568,35 +569,6 @@ const nb = {
     toOppdrag: 'Til oppdragene',
     reasons: ['Planene er endret', 'Været', 'Sykdom', 'Annet'],
     cancelledToast: (first: string) => `Avtalen er avlyst. ${first} har fått beskjed.`,
-  },
-  startChat: {
-    title: 'Ny samtale',
-    safety: 'Sikkerhetstips',
-    seeTask: (title: string) => `Se oppdraget: ${title}`,
-    open: 'Åpent oppdrag',
-    sayHi: (first: string) => `Si hei til ${first}`,
-    vipps: 'Bekreftet med Vipps',
-    tipTitle: 'Tips for en trygg avtale',
-    tipBody: 'Hold samtalen i MinNabo til dere har avtalt – da har dere avtalen samlet.',
-    openersTitle: 'Forslag til første melding',
-    openers: (when: string | null) => [
-      when ? `Hei! Passer det ${when.toLowerCase()}?` : 'Hei! Når passer det for deg?',
-      'Kan du fortelle litt mer om jobben?',
-      'Skal jeg ta med eget utstyr?',
-    ],
-    today: 'I dag',
-    keepHere: 'Hold samtalen i MinNabo til dere har avtalt.',
-    sending: 'Sender …',
-    sent: 'Sendt',
-    failed: 'Ikke sendt',
-    retry: 'Prøv igjen',
-    bannerTitle: 'Samtalen er i gang',
-    bannerSub: (first: string) => `Avtal tid og pris med ${first} i chatten.`,
-    continue: 'Fortsett i samtalen',
-    placeholder: (first: string) => `Skriv en melding til ${first} …`,
-    inputLabel: 'Melding',
-    send: 'Send melding',
-    notFound: 'Fant ikke oppdraget.',
   },
   giTilbud: {
     myTexts: 'Mine tekster',
@@ -3737,6 +3709,8 @@ const nb = {
   // Final 2027 Kom i gang (Start, Logg inn, Oppsett, Suspendert)
   xStart,
   xo,
+  // Final 2027 profiles, Ny samtale and partner pages (group G6)
+  xProfil,
 } as const;
 
 export default nb;
