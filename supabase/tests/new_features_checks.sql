@@ -1922,4 +1922,58 @@ begin
   reset role;
 end $$;
 
+-- 0130: «Omtrentlig pris / Fast pris» on a tilbud – only the sender, only while it waits
+do $$
+declare
+  l uuid; p uuid; r proposals;
+  helper uuid := '00000000-0000-4000-8000-0000000000a2';
+  stranger uuid := '00000000-0000-4000-8000-0000000000a4';
+begin
+  perform as_admin();
+  l := make_listing('Pristype på tilbud', 'annet');
+  p := give_tilbud(helper, l, 'g3-kind');
+  assert (select price_kind from proposals where id = p) = 'APPROX', '0130a: a new tilbud is approximate by default';
+
+  perform as_user(helper);
+  r := set_proposal_price_kind(p, 'FIXED');
+  assert r.price_kind = 'FIXED', '0130b: the sender can make it a fixed price';
+  begin perform set_proposal_price_kind(p, 'CHEAP'); assert false, '0130c: only APPROX or FIXED';
+  exception when invalid_parameter_value then null; end;
+
+  perform as_user(stranger);
+  begin perform set_proposal_price_kind(p, 'APPROX'); assert false, '0130d: nobody else changes it';
+  exception when insufficient_privilege then null; end;
+
+  perform as_user(helper);
+  perform respond_to_proposal(p, 'WITHDRAW', 'PROPOSER');
+  begin perform set_proposal_price_kind(p, 'APPROX'); assert false, '0130e: not after it is withdrawn';
+  exception when raise_exception then null; end;
+  perform as_admin();
+  assert (select price_kind from proposals where id = p) = 'FIXED', '0130f: the stored kind is untouched by refused calls';
+end $$;
+
+-- 0131: the view count is a bare number every signed-in neighbour may read (never for drafts)
+do $$
+declare
+  l uuid; d uuid;
+  owner uuid := '00000000-0000-4000-8000-0000000000a1';
+  helper uuid := '00000000-0000-4000-8000-0000000000a2';
+  stranger uuid := '00000000-0000-4000-8000-0000000000a4';
+begin
+  perform as_admin();
+  l := make_listing('Telles visninger', 'annet');
+  perform as_user(helper);
+  perform record_listing_view(l);
+  perform as_user(stranger);
+  assert listing_view_count(l) = 1, '0131a: a neighbour reads the count of a published oppdrag';
+  perform as_user(owner);
+  assert listing_view_count(l) = 1, '0131b: the owner still reads it';
+  perform as_admin();
+  d := make_listing('Utkast', 'annet');
+  update listings set status = 'DRAFT' where id = d;
+  perform as_user(stranger);
+  assert listing_view_count(d) is null, '0131c: nobody else gets a number for a draft';
+  perform as_admin();
+end $$;
+
 \echo ALL CHECKS PASSED

@@ -257,5 +257,16 @@ profileRepository.addNotifications([
   { id: 'n-y2', kind: 'MODERATION', title: 'Oppføringen din er godkjent', body: '', createdAt: hours(-30), read: true, route: '/mine' },
 ]);
 
+// --- G3: «Tilbud du har sendt» and the Oppdrag states – tilbud I gave, one of each kind ---
+const giveDemo = (listingId: string, amountKr: number, message: string, priceKind: 'APPROX' | 'FIXED' = 'APPROX') => {
+  const conv = chatRepository.findOrCreateConversationForListing(listingId);
+  return chatRepository.sendProposal({ conversationId: conv.id, listingId, priceAmountMinor: amountKr * 100, priceKind, message });
+};
+giveDemo('l-vaskehjelp', 850, 'Jeg har vasket mange leiligheter før visning. Kan komme i morgen kl. 17.');
+const accepted = giveDemo('l-montere-garderobe', 500, 'Har montert mange PAX-skap. Tar med verktøy.', 'FIXED');
+chatRepository.patchProposal(accepted.id, { status: 'ACCEPTED', respondedAt: hours(-20) });
+const declined = giveDemo('l-beis-terrasse', 300, 'Kan komme lørdag formiddag.');
+chatRepository.patchProposal(declined.id, { status: 'DECLINED', respondedAt: hours(-40), createdAt: hours(-60) });
+
 export const apiClient = new TestClient();
 export type { ApiClient } from '../../src/api/ApiClient';

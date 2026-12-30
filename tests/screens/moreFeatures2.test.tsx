@@ -48,7 +48,7 @@ test('Gi tilbud shows what earlier tilbud in the category landed on', async () =
 test('Gi tilbud shows no guidance until there is enough data', async () => {
   await renderWithProviders(<TaskDetailScreen listing={task()} onBack={() => {}} />);
   await fireEvent.press(await screen.findByTestId('give-offer'));
-  await screen.findByText('Kort melding');
+  await screen.findByText('Melding til Emma');
   expect(screen.queryByText(/Vanlig i ditt område/)).toBeNull();
 });
 

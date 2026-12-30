@@ -41,19 +41,19 @@ Status column: ☐ = not done in code yet. Tick it when it's built.
 ### Oppdrag detail (`TaskDetail` / `Oppdrag`)
 | | State | What the user sees |
 |---|---|---|
-| ☐ | **Own listing** (the viewer is the owner) | <ul><li>The ⋯ menu shows «Rediger oppdraget» and «Sett på pause eller avslutt». There is **no «Rapporter»**.</li><li>The save heart is **hidden**.</li><li>The owner card (avatar, name, rating) is **hidden**.</li><li>Copy speaks to the owner:<ul><li>«Du kan være fleksibel med tiden»</li><li>«To personer – du hjelper til selv»</li><li>«3 tilbud så langt»</li><li>price line «Ditt budsjett: ca. {x} kr»</li><li>bottom bar sub-line «Ditt budsjett»</li></ul></li><li>A banner «Dette er oppdraget ditt» shows «{n} tilbud venter på deg · {n} har sett det», with the buttons «Se tilbud» and «Rediger».</li><li>The main button is «Se tilbud ({n})».</li></ul> |
-| ☐ | **Helper is paused** (the no-show rule) | Warm banner: «Pause fra å gi tilbud til {dato}», sub-line «Du kan fortsatt lese oppdrag og lagre dem.» The bottom button is **«Om pausen»** instead of «Gi tilbud». |
-| ☐ | **Offer sent** | Green banner: «Du har gitt tilbud · ca. {x} kr», «Sendt {når} · venter på svar fra {navn}». Buttons «Endre» and «Trekk tilbud». Link **«Alle tilbud du har sendt»** opens the new screen below. Bottom bar: «Ditt tilbud: ca. {x} kr» + «Se samtale». |
-| ☐ | **Free again** (the agreement was cancelled) | Banner «Ledig igjen – Avtalen ble avlyst, og Kari trenger hjelp i dag.» |
-| ☐ | **Taken** | Banner «Oppdraget er tatt – Det tar ikke imot flere tilbud.» No «Gi tilbud». |
-| ☐ | **Youth viewer** | Blue banner «Ungdomskonto – Med ungdomskonto kan du sende melding etter at du har gitt et tilbud.» |
-| ☐ | All states | The bottom-bar sub-line («Budsjett · Kari H.») is **not underlined**. It is not a link. |
+| ☑ | **Own listing** (the viewer is the owner) | <ul><li>The ⋯ menu shows «Rediger oppdraget» and «Sett på pause eller avslutt». There is **no «Rapporter»**.</li><li>The save heart is **hidden**.</li><li>The owner card (avatar, name, rating) is **hidden**.</li><li>Copy speaks to the owner:<ul><li>«Du kan være fleksibel med tiden»</li><li>«To personer – du hjelper til selv»</li><li>«3 tilbud så langt»</li><li>price line «Ditt budsjett: ca. {x} kr»</li><li>bottom bar sub-line «Ditt budsjett»</li></ul></li><li>A banner «Dette er oppdraget ditt» shows «{n} tilbud venter på deg · {n} har sett det», with the buttons «Se tilbud» and «Rediger».</li><li>The main button is «Se tilbud ({n})».</li></ul> ☑ `src/screens/TaskDetailScreen.tsx`, `src/components/listing/Detail27.tsx` |
+| ☑ | **Helper is paused** (the no-show rule) | Warm banner: «Pause fra å gi tilbud til {dato}», sub-line «Du kan fortsatt lese oppdrag og lagre dem.» The bottom button is **«Om pausen»** instead of «Gi tilbud». ☑ `src/screens/TaskDetailScreen.tsx`, `src/components/listing/Detail27.tsx` |
+| ☑ | **Offer sent** | Green banner: «Du har gitt tilbud · ca. {x} kr», «Sendt {når} · venter på svar fra {navn}». Buttons «Endre» and «Trekk tilbud». Link **«Alle tilbud du har sendt»** opens the new screen below. Bottom bar: «Ditt tilbud: ca. {x} kr» + «Se samtale». ☑ `src/screens/TaskDetailScreen.tsx`, `src/components/listing/Detail27.tsx`, `src/components/GiTilbudSheet.tsx` |
+| ☑ | **Free again** (the agreement was cancelled) | Banner «Ledig igjen – Avtalen ble avlyst, og Kari trenger hjelp i dag.» ☑ `src/screens/TaskDetailScreen.tsx`, `src/components/listing/Detail27.tsx` |
+| ☑ | **Taken** | Banner «Oppdraget er tatt – Det tar ikke imot flere tilbud.» No «Gi tilbud». ☑ `src/screens/TaskDetailScreen.tsx`, `src/components/listing/Detail27.tsx` |
+| ☑ | **Youth viewer** | Blue banner «Ungdomskonto – Med ungdomskonto kan du sende melding etter at du har gitt et tilbud.» ☑ `src/screens/TaskDetailScreen.tsx`, `src/components/listing/Detail27.tsx` |
+| ☑ | All states | The bottom-bar sub-line («Budsjett · Kari H.») is **not underlined**. It is not a link. ☑ `DetailBar` in `src/components/listing/Detail27.tsx` (plain Text, no role) |
 
 ### New screen: «Tilbud du har sendt» (adult)
 | | |
 |---|---|
-| ☐ | A list of offers the adult has sent on other people's oppdrag. Filters: Alle · Venter · Godtatt · Avsluttet (with counts). Each row shows the title, the owner, the price, a status pill, the offer message, and actions: **Chat**, **Trekk tilbudet** (with a confirm sheet «Trekke tilbudet? Du kan ikke angre …»), or **Se avtalen** when the offer was accepted. Info button «Slik fungerer tilbud». |
-| ☐ | Entry points: a row on **Meg** under the four tiles («Tilbud du har sendt», sub-line «{n} venter på svar», or «Ingen ennå» when empty), and the link in the «Offer sent» banner on Oppdrag. Youth keep their own `UngMineTilbud`. |
+| ☑ | A list of offers the adult has sent on other people's oppdrag. Filters: Alle · Venter · Godtatt · Avsluttet (with counts). Each row shows the title, the owner, the price, a status pill, the offer message, and actions: **Chat**, **Trekk tilbudet** (with a confirm sheet «Trekke tilbudet? Du kan ikke angre …»), or **Se avtalen** when the offer was accepted. Info button «Slik fungerer tilbud». ☑ `src/screens/MineTilbudScreen.tsx`, `app/tilbud-sendt.tsx`, test `tests/screens/mineTilbud.test.tsx` |
+| ☐ | Entry points: a row on **Meg** under the four tiles («Tilbud du har sendt», sub-line «{n} venter på svar», or «Ingen ennå» when empty), and the link in the «Offer sent» banner on Oppdrag. Youth keep their own `UngMineTilbud`. G3 part ☑: the banner link opens `/tilbud-sendt` (`TaskDetailScreen.tsx`, testID `all-sent`); the Meg row (G2) should link to `/tilbud-sendt` |
 
 ### Other screens
 | | Where | Change |
@@ -104,7 +104,7 @@ All 69 weekday–date pairs in the design were checked against the calendar (all
 | ☐ | Jobbdag (customer) | Is the live view of **today's** job: header «Jobbdag · i dag», «Måke garasjetaket · kl. 09:00», checklist for that job (Flytte bilen ut av garasjen, Sperre av under takkanten, Måke taket, Rydde snøen foran garasjen, Strø med sand). Back → Mine avtaler. Mine avtaler «Pågår» → Jobbdag → Bekreft jobben → Gi vurdering is one job. |
 | ☐ | Jobbdag (helper) | Shows the helper's own job: «Måke innkjørsel hos Kari · kl. 10:00», the driveway checklist, timeline times for that job. |
 | ☐ | Avtale → «Jobbdagen» row | Before the job day it is **not a link**: «Åpner søndag morgen – da ser du når Jonas er på vei og framme.» It becomes the live Jobbdag link on the day. |
-| ☐ | Prices | One price per job everywhere: «Bære sofa til 3. etasje» = ca. 600 kr (Lagrede said ca. 350 kr). |
+| ☐ | Prices | One price per job everywhere: «Bære sofa til 3. etasje» = ca. 600 kr (Lagrede said ca. 350 kr). G3 part ☑: every price on Oppdrag, Gi tilbud, Tjenestedetaljer and «Tilbud du har sendt» reads the one listing price (`listingPrice`) or the one tilbud price (`formatProposalPrice`); the sample-data mismatch is not in the app |
 
 ### Tab and filter states — round 13
 Every tab, filter chip and segment on every screen was tapped and checked.
@@ -190,7 +190,7 @@ button), **or** carries out the action at once and shows a toast with **«Angre�
 | | Field (screen) | Attributes / behaviour |
 |---|---|---|
 | ☑ | Every search field (Hjem, Søk i Fellesskap, Hjelp, Meldinger, Legg ut «Søk etter kategori») | Search field with a **«Søk» key** on the keyboard (RN: `returnKeyType="search"`). ☑ (component) `SearchField` sets `returnKeyType="search"` in `src/components/ui/SearchField.tsx` |
-| ☐ | Every chat/comment field (Chat, event chat, MinNabo, Ny samtale, question to a helper, comment on a post) | **«Send» key** (RN: `returnKeyType="send"`). |
+| ☐ | Every chat/comment field (Chat, event chat, MinNabo, Ny samtale, question to a helper, comment on a post) | **«Send» key** (RN: `returnKeyType="send"`). G3 part ☑: question to a helper (`src/components/ListingQuestions.tsx`, test in `tests/screens/newFeatures.test.tsx`) |
 | ☐ | Jobbdag «Legg til noe på lista» | «Ferdig» key (`returnKeyType="done"`). |
 | ☐ | Trygge kontakter → Navn / Mobilnummer | Name: `textContentType="name"`, `autoCapitalize="words"`. Phone: **phone keypad** (`keyboardType="phone-pad"`, `textContentType="telephoneNumber"`). |
 | ☐ | Husstand code, Foresatt code | **All caps** (`autoCapitalize="characters"`), no autocorrect or spellcheck. |
@@ -222,7 +222,7 @@ button), **or** carries out the action at once and shows a toast with **«Angre�
 |---|---|---|
 | ☐ | Uteblitt | Avtale |
 | ☐ | Mottatte tilbud | Mine oppføringer |
-| ☐ | Tjenestedetaljer («Tilbyr hjelp» detail) | Hjem (was «Alle oppdrag») |
+| ☑ | Tjenestedetaljer («Tilbyr hjelp» detail) | Hjem (was «Alle oppdrag») ☑ `app/oppdrag/[id].tsx` (`canGoBack ? back : replace('/')`), test in `tests/screens/offer.test.tsx` |
 
 ## 3. Counts that must come from one source
 
@@ -245,7 +245,7 @@ These numbers didn't match between screens in the design. In code, each one must
 |---|---|---|
 | ☑ | Payment note, long | «Pris og betaling avtales direkte mellom dere. MinNabo håndterer ikke betaling.» ☑ (component) `PAYMENT_NOTE` / `PaymentNote` in `src/components/ui/Chat.tsx` |
 | ☑ | Payment note, short (sheet footers) | «Pris og betaling avtales direkte mellom dere.» ☑ (component) `PAYMENT_NOTE_SHORT` / `PaymentNote short` in `src/components/ui/Chat.tsx` |
-| ☐ | Payment consent checkbox | «Jeg forstår at pris og betaling avtales direkte med {navn}.» |
+| ☑ | Payment consent checkbox | «Jeg forstår at pris og betaling avtales direkte med {navn}.» ☑ `src/i18n/nb27Tilbud.ts` `td.ack` |
 | ☐ | Vipps identity | Always **«Bekreftet med Vipps»** (sentence case mid-line: «★ 4,9 · bekreftet med Vipps»). Never «Vipps-verifisert». |
 | ☐ | Text after «·» | Lowercase, except proper nouns. Examples: «Trenger hjelp · lør 9. jan · ca. 300 kr», «Lillehammer · bare min kommune», «Søre Ål · innen ons 30. des». |
 | ☐ | Weekdays | Capital letter only at the start of a line («Lør 2. jan»), lowercase mid-line («Nordre Ål · lør 26. des»). |

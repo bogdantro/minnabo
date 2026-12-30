@@ -127,6 +127,8 @@ export type ProposalRow = {
   to_profile_id: string;
   price_amount_minor: number;
   price_currency: string;
+  /** 0130 – missing on databases from before it */
+  price_kind?: 'APPROX' | 'FIXED' | null;
   message: string | null;
   scheduled_text: string | null;
   caveats: string | null;
@@ -378,6 +380,7 @@ export function toProposal(row: ProposalRow): Proposal {
     fromProfileId: row.from_profile_id,
     toProfileId: row.to_profile_id,
     price: { amountMinor: row.price_amount_minor, currency: row.price_currency as 'NOK' },
+    priceKind: row.price_kind ?? undefined,
     message: row.message ?? undefined,
     scheduledText: row.scheduled_text ?? undefined,
     caveats: row.caveats ?? undefined,

@@ -21,27 +21,27 @@ const settle = () => new Promise((r) => setTimeout(r, 400));
 const task = () => repositories.listings.get('l-vaskehjelp')!; // Emma's, budget 900 kr
 const mine = () => chatRepository.proposalsForListing('l-vaskehjelp').filter((p) => p.fromProfileId === 'u-mb');
 
-test('a sent tilbud can be edited: prefilled sheet → Lagre endringene → price updated, still SENT', async () => {
+test('a sent tilbud can be edited: prefilled sheet → Lagre endringen → price updated, still SENT', async () => {
   await renderWithProviders(<TaskDetailScreen listing={task()} onBack={() => {}} />);
   await settle();
   await fireEvent.press(screen.getByTestId('give-offer'));
-  await fireEvent.changeText(screen.getByLabelText('Beløp i kroner'), '850');
-  await fireEvent.changeText(screen.getByLabelText('Kort melding'), 'Hei! Jeg kan komme i morgen.');
-  await fireEvent.press(screen.getByText('Send tilbud'));
+  await fireEvent.changeText(screen.getByLabelText('Pris i kroner'), '850');
+  await fireEvent.changeText(screen.getByLabelText('Melding til Emma'), 'Hei! Jeg kan komme i morgen.');
+  await fireEvent.press(screen.getByTestId('send-offer'));
   await waitFor(() => expect(mine()).toHaveLength(1));
   await fireEvent.press(await screen.findByText('Ferdig'));
 
   await fireEvent.press(await screen.findByText('Endre'));
-  expect(await screen.findByText('Endre tilbud')).toBeTruthy();
+  expect(await screen.findByText('Endre tilbudet')).toBeTruthy();
   // prefilled from the sent tilbud
   expect(screen.getByDisplayValue('850')).toBeTruthy();
-  await fireEvent.changeText(screen.getByLabelText('Beløp i kroner'), '950');
-  await fireEvent.press(screen.getByText('Lagre'));
+  await fireEvent.changeText(screen.getByLabelText('Pris i kroner'), '950');
+  await fireEvent.press(screen.getByText('Lagre endringen'));
 
   await waitFor(() => expect(mine()[0].price.amountMinor).toBe(95000));
   expect(mine()[0].status).toBe('SENT');
   expect(mine()).toHaveLength(1); // edited, not a second tilbud
-  expect(await screen.findByText('Tilbudet er endret')).toBeTruthy();
+  expect(await screen.findByText('Endringen er lagret')).toBeTruthy();
 });
 
 test('the owner gets "Rediger" on the owner card and «Se tilbud» in the bar', async () => {

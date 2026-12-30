@@ -298,6 +298,20 @@ export const colors = {
   ringCard: '#E3E3E7',   // .xcard ring
   ringControl: '#8E93A2', // radio / checkbox ring, toggle off
   tabLine: '#E3E2DE',    // .xtab top line round the notch
+
+  // ---- G3 listing detail (Ny-Oppdrag `.od-*`, Ny-TjenesteDetaljer `.xd-*`, Ny-MineTilbud) ----
+  odNavBtn: 'rgba(255,255,255,0.95)', // .od-gal .xib – the round buttons on the photo
+  odCount: 'rgba(10,23,64,0.62)',     // .od-gal .cnt – «1 / 3» on the photo
+  odNoPhotoIcon: '#B9A98E',           // .od-gal.none .ph0 .i – the box icon when there are no photos
+  odNoPhotoText: '#6F6044',           // .od-gal.none .ph0 – «Ingen bilder»
+  odSentText: '#155E35',              // .od-state.sent – «Du har gitt tilbud» on okTint
+  odPauseText: '#6B3F00',             // .od-state.pause – on warnTint
+  odFreeText: '#3D5A0A',              // .od-state.free – «Ledig igjen» on limeTint
+  odMapBg: '#E9EEE6',                 // .od-map – the drawn approximate-area map
+  odMapZone: 'rgba(184,238,60,0.35)', // .od-map .zone
+  odMapRing: 'rgba(92,138,12,0.5)',   // .od-map .zone ring
+  odMapLabel: '#6B7A66',              // .od-bigmap .lb – street names on the big map
+  odQaLine: '#B8EE3C',                // .td-qa p – the lime rule beside an answer
   tabHome: '#0A1740',    // .xtab::after – the home-indicator bar drawn in the design (iOS draws its own)
   mapLabel: '#46647A',   // map water and place labels
   photoGlass: 'rgba(255,255,255,0.92)', // .xheart on photos
@@ -484,6 +498,49 @@ export const text = {
   title: { fontFamily: fonts.bodySemi, fontSize: 16, lineHeight: 21, letterSpacing: -0.16, color: colors.ink },
   tSmall: { fontFamily: fonts.body, fontSize: 14, lineHeight: 19.6, color: colors.mute },
   cap: { fontFamily: fonts.bodyMedium, fontSize: 12.5, lineHeight: 17, color: colors.mute },
+  // ---- G3 listing detail (Ny-Oppdrag `.od-*`, Ny-TjenesteDetaljer `.xd-*`, Ny-MineTilbud `.um-*`) ----
+  odTitle: { fontFamily: fonts.display, fontSize: 26, lineHeight: 28.6, letterSpacing: -0.78, color: colors.ink }, // .od-body h1
+  odSub: { fontFamily: fonts.body, fontSize: 14.5, lineHeight: 18.85, color: colors.mute }, // .od-sub
+  odStateB: { fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 19.5 }, // .od-state b
+  odStateBody: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20.3 }, // .od-state
+  odHostName: { fontFamily: fonts.bodySemi, fontSize: 16, lineHeight: 20, color: colors.ink }, // .od-host b
+  odHostSmall: { fontFamily: fonts.body, fontSize: 13.5, lineHeight: 17.55, color: colors.mute }, // .od-host small
+  odFactB: { fontFamily: fonts.bodySemi, fontSize: 15.5, lineHeight: 19.4, color: colors.ink }, // .od-facts b
+  odFactSmall: { fontFamily: fonts.body, fontSize: 14, lineHeight: 18.9, color: colors.mute }, // .od-facts small
+  odPara: { fontFamily: fonts.body, fontSize: 15.5, lineHeight: 24, color: colors.ink2 }, // .od-sec p
+  odTodo: { fontFamily: fonts.body, fontSize: 15, lineHeight: 21.75, color: colors.ink2 }, // .od-todo li
+  odLink: { fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 18, color: colors.ink, textDecorationLine: 'underline' }, // .od-sec .lnk
+  odSafeB: { fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 19.5, color: colors.ink }, // .od-safe b
+  odSafeSmall: { fontFamily: fonts.body, fontSize: 13.5, lineHeight: 19.6, color: colors.ink2 }, // .od-safe small
+  odSeen: { fontFamily: fonts.body, fontSize: 13.5, lineHeight: 17.55, color: colors.mute }, // .od-seen
+  odBarB: { fontFamily: fonts.bodyBold, fontSize: 18, lineHeight: 21.6, color: colors.ink }, // .od-bar .pr b
+  odBarSmall: { fontFamily: fonts.body, fontSize: 13.5, lineHeight: 16.2, color: colors.mute }, // .od-bar .pr small
+  odSimB: { fontFamily: fonts.bodySemi, fontSize: 14, lineHeight: 18.2, color: colors.ink }, // .od-sim b
+  odSimSmall: { fontFamily: fonts.body, fontSize: 13, lineHeight: 16.9, color: colors.mute }, // .od-sim small
+  odCount: { fontFamily: fonts.bodySemi, fontSize: 12.5, lineHeight: 16, color: colors.white }, // .od-gal .cnt
+  odTopTitle: { fontFamily: fonts.bodySemi, fontSize: 16, lineHeight: 19.2, color: colors.ink }, // .od-top b
+  odNoPhoto: { fontFamily: fonts.bodySemi, fontSize: 13, lineHeight: 13, color: colors.odNoPhotoText }, // .od-gal .ph0
+  odSec2: { fontFamily: fonts.bodyBold, fontSize: 16, lineHeight: 20, color: colors.ink }, // .xsec2 h3 (Gi tilbud)
+  odSec2Help: { fontFamily: fonts.body, fontSize: 13.5, lineHeight: 18.9, color: colors.mute }, // .xsec2 p
+  odAmt: { fontFamily: fonts.display, fontSize: 34, lineHeight: 38, letterSpacing: -1.02, color: colors.ink }, // .od-amt input
+  odAmtKr: { fontFamily: fonts.bodyMedium, fontSize: 16, lineHeight: 18, color: colors.mute }, // .od-amt small
+  odQuick: { fontFamily: fonts.bodySemi, fontSize: 14.5, lineHeight: 16 }, // .od-quick button
+  odQuickSub: { fontFamily: fonts.bodyMedium, fontSize: 11.5, lineHeight: 13 }, // .od-quick small
+  odDaySub: { fontFamily: fonts.body, fontSize: 11.5, lineHeight: 13 }, // .od-days small
+  odCtxB: { fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 18.75, color: colors.ink }, // .xctx b
+  odCtxSmall: { fontFamily: fonts.body, fontSize: 13, lineHeight: 16.9, color: colors.ink2 }, // .xctx small
+  xdStatB: { fontFamily: fonts.bodyBold, fontSize: 19, lineHeight: 22, color: colors.ink }, // .xd-stats b
+  xdStatSmall: { fontFamily: fonts.body, fontSize: 12, lineHeight: 14.4, color: colors.mute }, // .xd-stats small
+  xdPrice: { fontFamily: fonts.body, fontSize: 15, lineHeight: 19.5, color: colors.ink }, // .xd-price
+  xdPriceB: { fontFamily: fonts.bodyBold, fontSize: 15, lineHeight: 19.5, color: colors.ink }, // .xd-price b
+  xdRevB: { fontFamily: fonts.bodySemi, fontSize: 14.5, lineHeight: 17.4, color: colors.ink }, // .xd-rev b
+  xdRevSmall: { fontFamily: fonts.body, fontSize: 12.5, lineHeight: 15, color: colors.mute }, // .xd-rev small
+  xdRevP: { fontFamily: fonts.body, fontSize: 14.5, lineHeight: 21, color: colors.ink2 }, // .xd-rev p
+  xdQaB: { fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 20.25, color: colors.ink }, // .td-qa b
+  xdQaP: { fontFamily: fonts.body, fontSize: 14.5, lineHeight: 21.75, color: colors.ink2 }, // .td-qa p
+  umTitle: { fontFamily: fonts.bodySemi, fontSize: 15.5, lineHeight: 19.4, color: colors.ink }, // .um-r .tp b
+  umSub: { fontFamily: fonts.body, fontSize: 13, lineHeight: 16.9, color: colors.mute }, // .um-r small
+  umMsg: { fontFamily: fonts.body, fontSize: 14, lineHeight: 19.6, color: colors.ink2 }, // .um-r p
   tLabel: { fontFamily: fonts.bodySemi, fontSize: 13, lineHeight: 13, color: colors.mute },
   sheetTitle: { fontFamily: fonts.display, fontSize: 20, lineHeight: 24, letterSpacing: -0.4, color: colors.ink }, // .xsheet .hd h2
   listTitle: { fontFamily: fonts.bodySemi, fontSize: 15.5, lineHeight: 19.4, letterSpacing: -0.155, color: colors.ink }, // list titles 15.5/1.25
@@ -580,6 +637,11 @@ export const radius = {
   luTile: 20, luSlot: 20, luPhoto: 16, luUrg: 22, luBox: 24, pvThumb: 14, pvCard: 20, luOpt: 18, // Legg ut 2027 wizards
   // 2027 Fellesskap: partner cards, «gitt videre» and «Driver du en bedrift?» (`.pt-hc`, `.pt-give`, `.pt-join`)
   partner: 24,
+  // G3 detail pages: the white body over the photo (`.od-body` 24 top corners), state banners (`.od-state` 16),
+  // the drawn map (`.od-map` 20 / `.od-bigmap` 18), similar cards (`.od-sim .ph` 14), Gi tilbud amount box (`.od-amt .v` 16)
+  odBody: 24, odState: 16, odMap: 20, odBigMap: 18, odSim: 14, odAmt: 16,
+  // Ny-TjenesteDetaljer: the three numbers box (`.xd-stats`) and a review card (`.xd-rev`)
+  xdStats: 20, xdRev: 20,
 } as const;
 
 export const sizes = {

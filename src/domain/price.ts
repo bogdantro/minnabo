@@ -19,3 +19,7 @@ export const formatPrice = (p: Price): string =>
 export const formatHourly = (p: Price): string => `${formatPrice(p)}${NBSP}/${NBSP}t`;
 
 export const formatFromPrice = (p: Price): string => `Fra${NBSP}${formatPrice(p)}`;
+
+/** A tilbud's amount as the design writes it (0130): «ca. 550 kr» for an estimate, «550 kr» for a fixed price. */
+export const formatProposalPrice = (p: { price: Price; priceKind?: 'APPROX' | 'FIXED' }): string =>
+  `${p.priceKind === 'FIXED' ? '' : 'ca. '}${formatPrice(p.price)}`;

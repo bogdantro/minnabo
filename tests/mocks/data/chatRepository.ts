@@ -168,6 +168,7 @@ export const chatRepository = {
     proposalId: string,
     patch: {
       priceAmountMinor: number;
+      priceKind?: 'APPROX' | 'FIXED';
       scheduledText?: string;
       scheduledAt?: string | null;
       durationText?: string;
@@ -183,6 +184,7 @@ export const chatRepository = {
       ...existing,
       status: 'SENT',
       price: { amountMinor: patch.priceAmountMinor, currency: 'NOK' },
+      priceKind: patch.priceKind ?? existing.priceKind,
       scheduledText: patch.scheduledText?.trim() || undefined,
       scheduledAt: patch.scheduledAt === undefined ? existing.scheduledAt : patch.scheduledAt ?? undefined,
       durationText: patch.durationText === undefined ? existing.durationText : patch.durationText || undefined,
@@ -324,6 +326,7 @@ export const chatRepository = {
     conversationId: string;
     listingId: string;
     priceAmountMinor: number;
+    priceKind?: 'APPROX' | 'FIXED';
     message?: string;
     scheduledText?: string;
     scheduledAt?: string | null;
@@ -346,6 +349,7 @@ export const chatRepository = {
       fromProfileId: CURRENT_USER_ID,
       toProfileId: conv?.counterpart.id ?? 'unknown',
       price: { amountMinor: input.priceAmountMinor, currency: 'NOK' },
+      priceKind: input.priceKind,
       message: input.message,
       scheduledText: input.scheduledText,
       scheduledAt: input.scheduledAt ?? undefined,

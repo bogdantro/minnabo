@@ -212,6 +212,52 @@ describe('the offer page', () => {
     expect(screen.queryByText('Spør om hjelp')).toBeNull();
     await fireEvent.press(screen.getByText('Rediger'));
     expect(router.push).toHaveBeenCalledWith(`/legg-ut/tilbyr?rediger=${o.id}`);
+    expect(screen.queryByTestId('report-link')).toBeNull();
+    expect(screen.queryByLabelText('Lagre oppføringen')).toBeNull();
+  });
+
+  test('the ⋯ menu shares, opens the helper\'s profile and reports – the report has five reasons and no free text', async () => {
+    const o = anOffer();
+    const first = o.owner.displayName.split(' ')[0];
+    await renderWithProviders(<OfferDetailScreen listing={o} onBack={() => undefined} />);
+    await fireEvent.press(screen.getAllByLabelText('Flere valg')[0]);
+    expect(await screen.findByText('Del oppføringen')).toBeTruthy();
+    await fireEvent.press(screen.getByText(`Se profilen til ${first}`));
+    expect(router.push).toHaveBeenCalledWith(`/profil/${o.owner.id}`);
+    await fireEvent.press(screen.getByTestId('report-link'));
+    expect(await screen.findByText('Hva er galt?')).toBeTruthy();
+    expect(screen.getAllByRole('radio')).toHaveLength(5);
+    expect(screen.queryByText('Fortell mer (valgfritt)')).toBeNull();
+    await fireEvent.press(screen.getByText('Send rapport'));
+    expect(screen.getByText('Velg en grunn')).toBeTruthy();
+  });
+
+  test('«Trygt for begge» opens three tips in an information sheet with ✕', async () => {
+    await renderWithProviders(<OfferDetailScreen listing={anOffer()} onBack={() => undefined} />);
+    await fireEvent.press(screen.getByTestId('safe-link'));
+    expect(await screen.findByText('Avtal alt i MinNabo')).toBeTruthy();
+    expect(screen.getByText('Da har dere det skriftlig.')).toBeTruthy();
+    expect(screen.getByText('Del aldri koder fra Vipps eller banken')).toBeTruthy();
+    expect(screen.getAllByLabelText('Lukk').length).toBeGreaterThan(0);
+    expect(screen.queryByText('Flere råd')).toBeNull();
+  });
+
+  test('the price row and the bar read the post\'s one price, with the payment note', async () => {
+    const o = { ...anOffer(), priceMode: 'FROM' as const, price: { amountMinor: 30000, currency: 'NOK' as const } };
+    await renderWithProviders(<OfferDetailScreen listing={o} onBack={() => undefined} />);
+    expect(screen.getByText('Fra 300 kr')).toBeTruthy();
+    expect(screen.getByText('300 kr')).toBeTruthy();
+    expect(screen.getByText('Pris og betaling avtales direkte mellom dere. MinNabo håndterer ikke betaling.')).toBeTruthy();
+  });
+
+  test('a deep link with no history goes back to Hjem', async () => {
+    const o = anOffer();
+    const { default: Route } = jest.requireActual('../../app/oppdrag/[id]');
+    expoRouter.useLocalSearchParams = () => ({ id: o.id });
+    (router.canGoBack as jest.Mock).mockReturnValueOnce(false);
+    await renderWithProviders(<Route />);
+    await fireEvent.press((await screen.findAllByLabelText('Tilbake'))[0]);
+    expect(router.replace).toHaveBeenCalledWith('/');
   });
 });
 

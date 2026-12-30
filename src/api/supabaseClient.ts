@@ -802,8 +802,20 @@ export class SupabaseApiClient extends SupabaseOppdrag implements ApiClient {
       p_client_token: token(),
     });
     if (error) fail(error);
-    const sent = toProposal(data as unknown as ProposalRow);
+    const sent = await this.withKind(toProposal(data as unknown as ProposalRow), input.priceKind);
     return this.withExtras(sent, input.scheduledAt, input.durationText);
+  }
+
+  /** «Omtrentlig pris» / «Fast pris» next to a tilbud just sent or edited (0130). */
+  private async withKind(p: Proposal, kind?: 'APPROX' | 'FIXED'): Promise<Proposal> {
+    if (!kind || kind === (p.priceKind ?? 'APPROX')) return p;
+    const { data, error } = await supabase.rpc('set_proposal_price_kind', { p_proposal_id: p.id, p_kind: kind });
+    // The tilbud itself is sent; a missing price kind must not turn that into a failure.
+    if (error) {
+      reportError(error, { scope: 'set_proposal_price_kind' });
+      return p;
+    }
+    return toProposal(data as unknown as ProposalRow);
   }
 
   /** Store the structured day/time + duration next to a tilbud just sent or edited (0037). */
@@ -848,7 +860,7 @@ export class SupabaseApiClient extends SupabaseOppdrag implements ApiClient {
       p_caveats: patch.caveats ?? '',
     });
     if (error) fail(error);
-    const edited = toProposal(data as unknown as ProposalRow);
+    const edited = await this.withKind(toProposal(data as unknown as ProposalRow), patch.priceKind);
     return this.withExtras(edited, patch.scheduledAt, patch.durationText);
   }
 
