@@ -43,3 +43,29 @@ Known and explained:
 - The preview server ran with file watching off (`CI=1`), so fixes 1–3 show in the screenshots from round 2.
 
 Change-log rows re-checked: 133 ☑. The 6 ☐ rows are website work in `minnaboweb` (QUESTIONS 2).
+
+## Round 2 – 2026-12-30
+
+Code: after steps 7 and the round 1 fixes (094efe0), on a fresh preview server. Screenshots: 382 at each width
+(adult and youth).
+
+| Check | Result |
+|---|---|
+| typecheck | 0 errors |
+| lint | 0 problems |
+| jest | 1300 / 1300 (183 suites, incl. the a11y sweep over every route) |
+| test-migrations | ALL CHECKS PASSED |
+| nested buttons | none |
+| level-1 headers | one per screen (the scripts now count level 1 only; level 2/3 are the change-log section headings) |
+| youth screens | match Ny-Oppdrag-Ungdom, Ny-Ung* and the youth limits (no oppdrag wizard, «Kun for voksne» on offers) |
+
+Found and fixed:
+1. **Ny samtale still followed a gone conversation.** The round 1 fix used «fetched after mount», but the saved cache is
+   restored after mount and counts as that. It now compares the list's time with when the screen opened (5a29753);
+   checked in the preview, where it now opens the real conversation.
+2. **Screenshot scripts:** youth Legg ut correctly goes to «Tilbyr hjelp», so the youth pass walks only that wizard;
+   the helper Jobbdag is opened inside the app (`__previewNavigate`, d6f7393) instead of by a reloading URL; G6 uses an
+   offer without a demo booking.
+
+Known and explained: the Vipps wordmark background (QUESTIONS 339). Script waits for placeholder text («Skriv en
+melding …») and for the wordmark text («Fortsett med Vipps») don't match on purpose; those screens render correctly.
