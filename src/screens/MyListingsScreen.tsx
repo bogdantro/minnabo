@@ -1,15 +1,18 @@
 /**
- * Mine oppføringer (design/2027/screens/MineOppforinger.dc.html): Aktive / Utkast / Avsluttet, both kinds of
- * post in one list with a «Vis» type filter, and a «…» sheet per row with what fits its state.
+ * Mine oppføringer (design/final-2027/source/Ny-MineOppforinger.html): Aktive · Utkast · Avsluttet tabs with counts,
+ * a type filter (Alle typer · Trenger hjelp · Tilbyr hjelp), `.xlr` rows with a coloured status line and – when
+ * there is something to do – one button under the row («Se tilbudene», «Åpne chattene», «Se avtalen», «Fortsett
+ * utkastet»). The ⋯ sheet offers what fits the row's state; deletes ask first; every change has «Angre».
  * Utkast are the half-written oppdrag kept on the phone (wizardDraft) plus any DRAFT row on the server.
  */
 import { useCallback, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
 import Animated, { FadeOut, LinearTransition } from 'react-native-reanimated';
 import type { AgendaItem, Listing, ListingStatus, Proposal } from '@/domain/types';
 import { categoryArtId, categoryLabel } from '@/domain/categories';
 import { canEditListing, editListingHref } from '@/domain/editing';
+import { DONE_STATUSES, ENDED_STATUSES, ONGOING_STATUSES, isNewOffer, isPendingOffer, myListingTab, type MyListingTab } from '@/domain/myListings';
 import { isOffer } from '@/domain/offer';
 import nb from '@/i18n/nb';
 import { useConversations, useMyAgreements, useMyListings, useProfile, useReceivedProposals, useSetListingStatus } from '@/api/queries';
@@ -23,58 +26,42 @@ import { homePrice } from '@/components/oppdrag/HomeParts';
 import { listingSchedule } from '@/components/OppdragCard';
 import { LeggUtChooser } from '@/components/LeggUtChooser';
 import { ModerationBanner } from '@/components/ModerationBanner';
-import { colors, fonts, screenPadding, text } from '@/theme/theme';
+import { LrRow, RowDivider, StatusDot } from '@/components/meg/MegRows';
+import { colors, screenPadding, sizes, text } from '@/theme/theme';
 import {
-  Dialog,
+  Button,
+  Chip,
+  ConfirmSheet,
   EmptyState,
   ErrorState,
   FadeUp,
   Icon,
   IconButton,
-  ListGroup,
-  ListingRow,
-  ListRow,
-  OptionCard,
+  OptionRow,
   PaymentNote,
-  Pill,
-  Radio,
   RowGroupSkeleton,
   Screen,
-  Segmented,
   Sheet,
-  StatusTag,
   SubHeader,
-  Tile,
-  pullRefreshControl,
-  usePullRefresh,
+  Tabs,
   type IconName,
 } from '@/components/ui';
 
-const t = nb.meg27.mine;
+const t = nb.xMeg.mine;
 
-type Tab = 'aktive' | 'utkast' | 'avsluttet';
 type Kind = 'alle' | 'need' | 'offer';
-const TABS: Tab[] = ['aktive', 'utkast', 'avsluttet'];
+const TABS: MyListingTab[] = ['aktive', 'utkast', 'avsluttet'];
 const KINDS: Kind[] = ['alle', 'need', 'offer'];
-const EMPTY_ICON: Record<Tab, IconName> = { aktive: 'clip', utkast: 'edit', avsluttet: 'archive' };
+const EMPTY_ICON: Record<MyListingTab, IconName> = { aktive: 'list', utkast: 'edit', avsluttet: 'archive' };
 
 /** Steps in the oppdrag wizard (LeggUtWizard LAST), for «Steg 3 av 8». */
 const WIZARD_STEPS = 8;
-/** The toast sits above the bottom edge; this screen has no sticky footer (design `bottom: 30px`). */
+/** No sticky footer here: toasts sit low (design `bottom: 30px`). */
 const TOAST_BOTTOM = 30;
 
-// an oppdrag with an avtale is taken but still the owner's business: it stays under Aktive with «Avtale med …»
-const ONGOING: ListingStatus[] = ['OFFER_ACCEPTED', 'AGREED', 'IN_PROGRESS', 'COMPLETION_SENT'];
-const DONE: ListingStatus[] = ['COMPLETED', 'REVIEWED'];
-const ENDED: ListingStatus[] = ['ARCHIVED', 'CANCELLED', 'EXPIRED'];
-
-function tabOf(s: ListingStatus): Tab {
-  if (s === 'DRAFT') return 'utkast';
-  if (DONE.includes(s) || ENDED.includes(s)) return 'avsluttet';
-  return 'aktive';
-}
-
-const isPendingOffer = (p: Proposal) => p.status === 'SENT' || p.status === 'REVISION_PENDING';
+/** The status dot colours (`.xlr .st .d`): lime-dark, ok, warn, grey. */
+type Tone = 'lime' | 'ok' | 'warn' | 'mute';
+const DOT: Record<Tone, string> = { lime: colors.limeDeep, ok: colors.ok, warn: colors.warn, mute: colors.dotMute };
 
 /** 'i dag', 'i går' or '18. des' – when a draft was last touched. */
 function editedWhen(iso: string, now = new Date()): string {
@@ -84,11 +71,14 @@ function editedWhen(iso: string, now = new Date()): string {
   return diff === 0 ? t.today : diff === 1 ? t.yesterday : dayMonth(iso);
 }
 
+/** «Lør 9. jan» → «lør 9. jan»: text after «·» is lowercase (change log §4). */
+const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
+
 /** Everything a row and its sheet need, worked out once. */
 type Item = {
   key: string;
   kind: 'need' | 'offer';
-  tab: Tab;
+  tab: MyListingTab;
   title: string;
   icon: IconName;
   photo?: string;
@@ -96,7 +86,7 @@ type Item = {
   draft?: SavedDraft;
   /** pending tilbud on my oppdrag */
   offers: Proposal[];
-  /** tilbud I haven't opened yet – the «N nye tilbud» pill */
+  /** tilbud I haven't opened yet – «N nye tilbud» (the same rule as Meg's red pill) */
   fresh: number;
   /** chats on my «Tilbyr hjelp» post */
   chats: number;
@@ -104,13 +94,12 @@ type Item = {
 };
 
 export function MyListingsScreen() {
-  const pull = usePullRefresh();
   const router = useRouter();
   // a youth account only posts «Tilbyr hjelp» (0084), so the type filter is fixed
   const youth = useCurrentUser().isYouth;
   const [picked, setKind] = useState<Kind>('alle');
   const kind: Kind = youth ? 'offer' : picked;
-  const [tab, setTab] = useState<Tab>('aktive');
+  const [tab, setTab] = useState<MyListingTab>('aktive');
 
   const needQ = useMyListings('TASK_REQUEST');
   const offerQ = useMyListings('SERVICE_OFFER');
@@ -134,23 +123,22 @@ export function MyListingsScreen() {
 
   const [sheetKey, setSheetKey] = useState<string | null>(null);
   const [confirmKey, setConfirmKey] = useState<string | null>(null);
-  const [kindOpen, setKindOpen] = useState(false);
   const [chooser, setChooser] = useState(false);
 
-  const listings = [...(youth ? [] : needQ.data ?? []), ...(offerQ.data ?? [])];
+  const listings = [...(youth ? [] : needQ.data ?? []), ...(offerQ.data ?? [])].filter((l) => l.status !== 'REMOVED');
   const items: Item[] = [
     ...listings.map((l): Item => {
       const offers = received.filter((p) => p.listingId === l.id && isPendingOffer(p));
       return {
         key: l.id,
         kind: isOffer(l) ? 'offer' : 'need',
-        tab: tabOf(l.status),
+        tab: myListingTab(l.status),
         title: l.title,
         icon: categoryArtId(l.category.slug),
         photo: l.images[0]?.url,
         listing: l,
         offers,
-        fresh: offers.filter((p) => !p.seenAt).length,
+        fresh: offers.filter((p) => isNewOffer(p)).length,
         chats: conversations.filter((c) => c.listing.id === l.id).length,
         deal: agreements.find((a) => a.listingId === l.id && a.role === 'CLIENT' && !a.cancelled),
       };
@@ -170,8 +158,9 @@ export function MyListingsScreen() {
       }),
     ),
   ];
-  const ofKind = items.filter((x) => kind === 'alle' || x.kind === kind);
-  const shown = ofKind.filter((x) => x.tab === tab);
+  const shown = items.filter((x) => x.tab === tab && (kind === 'alle' || x.kind === kind));
+  // the tab counts are every type, like the design's `cnt()` – the same numbers as Meg's tile
+  const count = (v: MyListingTab) => items.filter((x) => x.tab === v).length;
   const sel = items.find((x) => x.key === (sheetKey ?? confirmKey));
 
   const loading = (!youth && needQ.isLoading) || offerQ.isLoading;
@@ -183,9 +172,9 @@ export function MyListingsScreen() {
 
   const offerMode = kind === 'offer';
   const newPost = () => (offerMode ? safePush('/legg-ut/tilbyr') : setChooser(true));
-  const back = () => (router.canGoBack() ? router.back() : router.replace('/'));
+  const back = () => (router.canGoBack() ? router.back() : router.replace('/meg'));
 
-  const change = (l: Listing, next: ListingStatus, msg: string, icon: IconName) => {
+  const change = (l: Listing, next: ListingStatus, msg: string) => {
     const prev = l.status;
     setSheetKey(null);
     setConfirmKey(null);
@@ -195,7 +184,6 @@ export function MyListingsScreen() {
       {
         onSuccess: () =>
           toast.success(msg, {
-            icon,
             bottom: TOAST_BOTTOM,
             action: { label: t.undo, onPress: () => setStatus.mutate({ id: l.id, status: prev }) },
           }),
@@ -213,7 +201,6 @@ export function MyListingsScreen() {
     setDrafts((list) => list.filter((x) => x.id !== d.id));
     haptics.light();
     toast.success(t.toastDiscarded, {
-      icon: 'trash',
       bottom: TOAST_BOTTOM,
       action: {
         label: t.undo,
@@ -230,39 +217,34 @@ export function MyListingsScreen() {
     safePush(href);
   };
 
-  const kindLabel = t.kinds[picked];
   const empty = t.empty[tab];
 
   return (
     <Screen
       scroll
-      spacer="none"
-      scrollProps={{ refreshControl: pullRefreshControl(pull) }}
       header={
         <SubHeader
           title={t.title}
           onBack={back}
-          right={<IconButton icon="plus" variant="ghost" accessibilityLabel={offerMode ? t.newOffer : t.newNeed} onPress={newPost} />}
+          right={<IconButton icon="plus" variant="flat" accessibilityLabel={offerMode ? t.newOffer : t.newNeed} onPress={newPost} />}
         />
       }
     >
-      <View style={[styles.px, styles.pt10]}>
-        <Segmented accessibilityLabel={t.tabsLabel} value={tab} onChange={setTab} options={TABS.map((v) => ({ value: v, label: t.tabs[v] }))} />
-      </View>
+      <Tabs value={tab} onChange={setTab} tabs={TABS.map((v) => ({ value: v, label: t.tabs[v], count: count(v) || undefined }))} />
 
-      <View style={[styles.px, styles.countRow]}>
-        <Text style={text.tSmall}>{t.count(shown.length)}</Text>
-        {youth ? null : (
-          <Pressable accessibilityRole="button" accessibilityLabel={t.kindAria(kindLabel)} onPress={() => setKindOpen(true)} style={styles.more}>
-            <Text style={styles.moreText}>{kindLabel}</Text>
-            <Icon name="down" size={16} color={colors.ink} />
-          </Pressable>
-        )}
-      </View>
-      {youth ? <Text style={[text.cap, styles.px, styles.youth]}>{t.youthNote}</Text> : null}
+      {youth ? (
+        <Text style={[text.meta, styles.youth]}>{t.youthNote}</Text>
+      ) : (
+        // `.xfl` – the type filter
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filters} accessibilityLabel={t.kindGroup}>
+          {KINDS.map((k) => (
+            <Chip key={k} label={t.kinds[k]} size="sm" selected={picked === k} onPress={() => setKind(k)} testID={`mine-kind-${k}`} />
+          ))}
+        </ScrollView>
+      )}
 
       {loading ? (
-        <View style={[styles.px, styles.mt4]}>
+        <View style={styles.skel}>
           <RowGroupSkeleton count={3} />
         </View>
       ) : isError ? (
@@ -270,67 +252,52 @@ export function MyListingsScreen() {
           <ErrorState onRetry={refetch} />
         </View>
       ) : shown.length ? (
-        <FadeUp style={[styles.px, styles.mt4]}>
-          <ListGroup>
-            {shown.map((x) => (
-              <Animated.View key={x.key} exiting={FadeOut.duration(300)} layout={LinearTransition.duration(300)}>
-                <MineRow item={x} onMore={() => setSheetKey(x.key)} />
-              </Animated.View>
-            ))}
-          </ListGroup>
+        <FadeUp>
+          {shown.map((x) => (
+            <Animated.View key={x.key} exiting={FadeOut.duration(300)} layout={LinearTransition.duration(300)}>
+              <MineRow item={x} onMore={() => setSheetKey(x.key)} />
+            </Animated.View>
+          ))}
         </FadeUp>
       ) : (
-        <View style={styles.state}>
-          <EmptyState
-            icon={EMPTY_ICON[tab]}
-            title={offerMode ? empty.offer : empty.need}
-            body={empty.text}
-            actionLabel={offerMode ? t.newOffer : t.newNeed}
-            onAction={newPost}
-          />
-        </View>
+        <EmptyState
+          icon={EMPTY_ICON[tab]}
+          title={empty.title}
+          body={offerMode ? empty.offer : empty.need}
+          // only «Aktive» offers to post (the design's drafts and ended tabs have no button)
+          {...(tab === 'aktive' ? { actionLabel: offerMode ? t.newOffer : t.newNeed, onAction: newPost } : {})}
+        />
       )}
 
-      <PaymentNote style={[styles.px, styles.mt22]} />
+      <PaymentNote style={styles.note} />
       <View style={styles.bottom} />
 
-      <Sheet visible={kindOpen} onClose={() => setKindOpen(false)} title={t.kindSheet}>
-        <View style={styles.opts} accessibilityRole="radiogroup" accessibilityLabel={t.kindGroup}>
-          {KINDS.map((k) => (
-            <OptionCard
-              key={k}
-              selected={picked === k}
-              accessibilityLabel={t.kinds[k]}
-              onPress={() => {
-                setKind(k);
-                setKindOpen(false);
-              }}
-            >
-              <Radio selected={picked === k} />
-              <Text style={[text.optionName, styles.flex]}>{t.kinds[k]}</Text>
-            </OptionCard>
-          ))}
-        </View>
+      <Sheet visible={!!sheetKey} onClose={() => setSheetKey(null)} kind="menu" title={sel?.title}>
+        {sel ? (
+          <ActionsBody
+            item={sel}
+            go={go}
+            change={change}
+            activeStatus={activeStatus}
+            askDelete={() => {
+              setConfirmKey(sel.key);
+              setSheetKey(null);
+            }}
+          />
+        ) : null}
       </Sheet>
 
-      <Sheet visible={!!sheetKey} onClose={() => setSheetKey(null)}>
-        {sel ? <ActionsBody item={sel} go={go} change={change} activeStatus={activeStatus} askDelete={() => {
-          setConfirmKey(sel.key);
-          setSheetKey(null);
-        }} /> : null}
-      </Sheet>
-
-      <Dialog
+      <ConfirmSheet
         visible={!!confirmKey}
         onClose={() => setConfirmKey(null)}
         title={sel?.draft ? t.discardQ : t.delQ}
         body={sel?.draft ? t.discardText : t.delText}
         cancelLabel={t.cancel}
-        confirmLabel={t.confirmDel}
+        confirmLabel={sel?.draft ? t.confirmDiscard : t.confirmDel}
         confirmVariant="danger"
         onConfirm={() => {
           if (sel?.draft) discard(sel.draft);
-          else if (sel?.listing) change(sel.listing, 'REMOVED', t.toastDeleted, 'trash');
+          else if (sel?.listing) change(sel.listing, 'REMOVED', t.toastDeleted);
         }}
       />
 
@@ -346,74 +313,88 @@ export function MyListingsScreen() {
   );
 }
 
-/** «Avtale med Jonas» – the helper's first name comes from their profile. */
+/** «Avtale med Jonas» / «Med Ola Bakken» – the helper's name comes from their profile. */
 function useDealName(deal?: AgendaItem) {
   const { data } = useProfile(deal?.counterpartId ?? '');
-  return deal ? (data?.displayName ? t.deal(data.displayName.split(' ')[0]) : t.dealNoName) : '';
+  return data?.displayName ?? '';
 }
 
-/** The status words after the type: «Steg 3 av 8», «Avtale med Jonas», «3 nye tilbud», «Pauset» … */
-function useStatusText(x: Item): string {
-  const dealText = useDealName(x.deal);
+/** The status line under a row: words and dot colour («3 nye tilbud» lime, «Avtale med Jonas» green …). */
+function useStatus(x: Item): { label: string; tone: Tone } {
+  const dealName = useDealName(x.deal);
   const l = x.listing;
-  if (x.draft) return t.step(Math.max(1, x.draft.step), WIZARD_STEPS);
-  if (!l) return '';
-  if (l.status === 'DRAFT') return t.step(1, WIZARD_STEPS);
-  if (DONE.includes(l.status)) return t.done;
-  if (ENDED.includes(l.status)) return t.ended;
+  if (x.draft) return { label: t.step(Math.max(1, x.draft.step), WIZARD_STEPS), tone: 'warn' };
+  if (!l) return { label: '', tone: 'mute' };
+  if (l.status === 'DRAFT') return { label: t.step(1, WIZARD_STEPS), tone: 'warn' };
+  if (DONE_STATUSES.includes(l.status)) return { label: dealName ? t.doneWith(dealName) : t.done, tone: 'ok' };
+  if (ENDED_STATUSES.includes(l.status)) return { label: x.kind === 'offer' ? t.endedOffer : t.noneChosen, tone: 'mute' };
   // moderation first: nobody else can see it yet
-  if (l.moderation?.pendingReview) return t.pending;
-  if (l.moderation?.hidden) return t.hidden;
-  if (l.status === 'PAUSED') return t.paused;
-  if (x.deal || ONGOING.includes(l.status)) return dealText || t.dealNoName;
-  if (x.kind === 'offer') return t.requests(x.chats);
-  if (x.fresh) return t.fresh(x.fresh);
-  if (x.offers.length) return t.offers(x.offers.length);
-  return t.noOffers;
+  if (l.moderation?.pendingReview) return { label: t.pending, tone: 'warn' };
+  if (l.moderation?.hidden) return { label: t.hidden, tone: 'warn' };
+  if (l.status === 'PAUSED') return { label: t.paused, tone: 'mute' };
+  if (x.deal || ONGOING_STATUSES.includes(l.status)) return { label: dealName ? t.deal(dealName.split(' ')[0]) : t.dealNoName, tone: 'ok' };
+  if (x.kind === 'offer') return { label: t.requests(x.chats), tone: 'lime' };
+  if (x.fresh) return { label: t.fresh(x.fresh), tone: 'lime' };
+  if (x.offers.length) return { label: t.offers(x.offers.length), tone: 'lime' };
+  return { label: t.noOffers, tone: 'lime' };
 }
 
+/** «Trenger hjelp · lør 9. jan · ca. 300 kr» – type, then when and price (or where, once it has ended). */
 function subOf(x: Item): string {
-  if (x.draft) return t.draftEdited(editedWhen(x.draft.updatedAt));
+  const type = x.kind === 'offer' ? t.kinds.offer : t.kinds.need;
+  if (x.draft) return `${type} · ${lowerFirst(t.draftEdited(editedWhen(x.draft.updatedAt)))}`;
   const l = x.listing!;
-  const when = isOffer(l) ? listingSchedule(l) : l.task?.scheduledText;
-  if (tabOf(l.status) === 'avsluttet') return l.location.place || l.location.municipality;
-  return [when, homePrice(l)].filter(Boolean).join(' · ');
+  const rest =
+    myListingTab(l.status) === 'avsluttet'
+      ? [l.location.place || l.location.municipality]
+      : [isOffer(l) ? listingSchedule(l) : l.task?.scheduledText, homePrice(l)];
+  return [type, ...rest.filter(Boolean).map((s) => lowerFirst(String(s)))].join(' · ');
 }
 
-const typeLabel = (x: Item) => (x.kind === 'offer' ? t.kinds.offer : t.kinds.need);
+/** The one thing to do now, as a button under the row (`.mo-act`); nothing while paused. */
+function actionOf(x: Item): { label: string; href: string } | null {
+  if (x.draft) return { label: t.resumeDraft, href: `/legg-ut?utkast=${x.draft.id}` };
+  const l = x.listing;
+  if (!l) return null;
+  if (l.status === 'DRAFT') return { label: t.resumeDraft, href: editListingHref(l.id, '/mine') };
+  if (x.tab !== 'aktive' || l.status === 'PAUSED') return null;
+  if (x.deal) return { label: t.seeDeal, href: `/avtale/${x.deal.proposalId}` };
+  if (x.kind === 'need' && x.fresh) return { label: t.seeOffers, href: `/tilbud?oppdrag=${l.id}` };
+  if (x.kind === 'offer' && x.chats) return { label: t.openChats, href: '/innboks' };
+  return null;
+}
 
-/** `.li` with a type tag, the status after it (or as an ink pill when new tilbud wait) and a «…» button. */
+/** `.xlr` + the button under it + the divider. */
 function MineRow({ item: x, onMore }: { item: Item; onMore: () => void }) {
-  const status = useStatusText(x);
-  const hot = x.fresh > 0 && x.tab === 'aktive' && !ONGOING.includes(x.listing?.status ?? 'DRAFT') && x.listing?.status !== 'PAUSED';
-  const href = x.draft
-    ? `/legg-ut?utkast=${x.draft.id}`
-    : x.listing?.status === 'DRAFT'
-      ? editListingHref(x.key, '/mine')
-      : hot
-        ? `/tilbud?oppdrag=${x.key}`
-        : `/oppdrag/${x.key}`;
+  const status = useStatus(x);
+  const sub = subOf(x);
+  const action = actionOf(x);
+  const href = x.draft ? `/legg-ut?utkast=${x.draft.id}` : x.listing?.status === 'DRAFT' ? editListingHref(x.key, '/mine') : `/oppdrag/${x.key}`;
+  const off = x.listing?.status === 'PAUSED' || x.tab === 'avsluttet';
   return (
-    <ListingRow
-      title={x.title}
-      meta={subOf(x)}
-      icon={x.icon}
-      photoUri={x.photo}
-      accessibilityLabel={t.rowA11y(x.title, typeLabel(x), status)}
-      onPress={() => safePush(href)}
-      onMore={onMore}
-      moreLabel={t.moreLabel(x.title)}
-      tag={
-        <View style={styles.st}>
-          <StatusTag label={hot ? typeLabel(x) : `${typeLabel(x)} · ${status}`} tone={x.kind} />
-          {hot ? <Pill label={status} tone="dark" /> : null}
+    <View>
+      <LrRow
+        title={x.title}
+        sub={sub}
+        icon={x.icon}
+        photoUri={x.photo}
+        off={off}
+        status={<StatusDot color={DOT[status.tone]} label={status.label} />}
+        accessibilityLabel={t.rowA11y(x.title, sub, status.label)}
+        onPress={() => safePush(href)}
+        right={<IconButton icon="more" variant="flat" accessibilityLabel={t.moreLabel(x.title)} onPress={onMore} />}
+      />
+      {action ? (
+        <View style={styles.act}>
+          <Button label={action.label} size="sm" block={false} onPress={() => safePush(action.href)} style={styles.actBtn} />
         </View>
-      }
-    />
+      ) : null}
+      <RowDivider />
+    </View>
   );
 }
 
-/** The «…» sheet: head with tile, title and status, then only the actions that fit the state. */
+/** The ⋯ sheet: only the actions that fit the row's state, in the design's order. */
 function ActionsBody({
   item: x,
   go,
@@ -423,29 +404,19 @@ function ActionsBody({
 }: {
   item: Item;
   go: (href: string) => void;
-  change: (l: Listing, next: ListingStatus, msg: string, icon: IconName) => void;
+  change: (l: Listing, next: ListingStatus, msg: string) => void;
   activeStatus: (x: Item) => ListingStatus;
   askDelete: () => void;
 }) {
-  const status = useStatusText(x);
   const l = x.listing;
-  const isDraft = !!x.draft || l?.status === 'DRAFT';
   const st = l?.status;
-  const ongoing = !!st && (ONGOING.includes(st) || !!x.deal);
-  const done = !!st && DONE.includes(st);
-  const ended = !!st && ENDED.includes(st);
-  const active = !!st && tabOf(st) === 'aktive' && st !== 'PAUSED';
+  const isDraft = !!x.draft || st === 'DRAFT';
+  const ongoing = !!st && (ONGOING_STATUSES.includes(st) || !!x.deal);
+  const ended = x.tab === 'avsluttet';
+  const active = !!st && x.tab === 'aktive';
+  const paused = st === 'PAUSED';
   const pending = !!l?.moderation?.pendingReview;
 
-  // the one place this post leads to, like the design's `open`
-  let open: { href: string; icon: IconName; label: string } | null = null;
-  if (l && !isDraft) {
-    if (ongoing || done) open = { href: x.deal ? `/avtale/${x.deal.proposalId}` : '/avtaler', icon: 'cal', label: t.seeDeal };
-    else if (x.kind === 'need' && x.offers.length >= 2) open = { href: `/tilbud?oppdrag=${l.id}`, icon: 'tag', label: t.seeOffers };
-    else if (x.kind === 'need' && x.offers.length === 1) open = { href: `/tilbud/${x.offers[0].id}`, icon: 'tag', label: t.seeOffer };
-    else if (x.kind === 'offer' && x.chats) open = { href: '/innboks', icon: 'msg', label: t.openChats };
-    else open = { href: `/oppdrag/${l.id}`, icon: 'eye', label: t.seeListing };
-  }
   const editHref = x.draft
     ? `/legg-ut?utkast=${x.draft.id}`
     : l && x.kind === 'offer'
@@ -453,19 +424,31 @@ function ActionsBody({
       : l
         ? editListingHref(l.id, '/mine')
         : '';
-  const canEdit = isDraft || (!!st && canEditListing(st));
+
+  if (isDraft) {
+    return (
+      <View>
+        <OptionRow icon="edit" title={t.resumeDraft} onPress={() => go(editHref)} />
+        <OptionRow icon="trash" title={t.discardDraft} sub={t.discardSub} danger last onPress={askDelete} />
+      </View>
+    );
+  }
+  if (!l) return null;
+
+  if (ended) {
+    return (
+      <View>
+        <OptionRow icon="eye" title={t.seeListing} onPress={() => go(`/oppdrag/${l.id}`)} />
+        <OptionRow icon="refresh" title={t.activateAgain} sub={t.activateAgainSub} onPress={() => change(l, activeStatus(x), t.toastActive)} />
+        {/* «Legg ut igjen» copies the oppdrag with everything filled in (kept from before the final design) */}
+        {x.kind === 'need' ? <OptionRow icon="repeat" title={t.repost} sub={t.repostSub} onPress={() => go(`/legg-ut?kopier=${l.id}`)} /> : null}
+        <OptionRow icon="trash" title={t.delListing} sub={t.delSub} danger last onPress={askDelete} />
+      </View>
+    );
+  }
 
   return (
     <View>
-      <View style={styles.shHead}>
-        <Tile icon={x.icon} />
-        <View style={styles.flex}>
-          <Text style={styles.shTitle} numberOfLines={1} accessibilityRole="header">
-            {x.title}
-          </Text>
-          <Text style={text.tSmall}>{`${typeLabel(x)} · ${status}`}</Text>
-        </View>
-      </View>
       {pending && active ? (
         <View style={styles.pendNote}>
           <Icon name="hourglass" size={16} color={colors.mute} />
@@ -473,48 +456,41 @@ function ActionsBody({
         </View>
       ) : null}
       {/* hidden by moderation: the reason and what to do, as on the oppdrag page */}
-      {l?.moderation?.hidden ? <ModerationBanner listing={l} style={styles.mt12} /> : null}
-      <View style={styles.bleed}>
-        {open ? <ListRow icon={open.icon} title={open.label} onPress={() => go(open.href)} /> : null}
-        {canEdit ? <ListRow icon="edit" title={isDraft ? t.resumeDraft : t.edit} onPress={() => go(editHref)} /> : null}
-        {/* calling an avtale off can't be undone with «Angre», so «Ledig igjen» opens the avtale, where it is done */}
-        {ongoing && active && x.deal ? <ListRow icon="refresh" title={t.free} chevron={false} onPress={() => go(`/avtale/${x.deal!.proposalId}`)} /> : null}
-        {l && active && !ongoing && !pending ? (
-          <ListRow icon="pause" title={t.pause} subtitle={t.pauseSub} chevron={false} onPress={() => change(l, 'PAUSED', t.toastPaused, 'pause')} />
-        ) : null}
-        {l && (st === 'PAUSED' || ended) ? (
-          <ListRow icon="play" title={st === 'PAUSED' ? t.activate : t.activateAgain} chevron={false} onPress={() => change(l, activeStatus(x), t.toastActive, 'play')} />
-        ) : null}
-        {/* «Legg ut igjen» copies the oppdrag with everything filled in */}
-        {l && x.kind === 'need' && (done || ended) ? <ListRow icon="repeat" title={t.repost} onPress={() => go(`/legg-ut?kopier=${l.id}`)} /> : null}
-        {l && !isDraft && !ongoing && (active || st === 'PAUSED') ? (
-          <ListRow icon="archive" title={t.end} chevron={false} onPress={() => change(l, 'ARCHIVED', t.toastEnded, 'archive')} />
-        ) : null}
-        {/* an avtale must be called off before the oppdrag can go */}
-        {ongoing ? null : <ListRow icon="trash" title={isDraft && x.draft ? t.discardDraft : t.del} danger chevron={false} onPress={askDelete} />}
-      </View>
+      {l.moderation?.hidden ? <ModerationBanner listing={l} style={styles.mb12} /> : null}
+      {canEditListing(l.status) ? <OptionRow icon="edit" title={t.edit} onPress={() => go(editHref)} /> : null}
+      {/* calling an avtale off can't be undone with «Angre», so «Ledig igjen» opens the avtale, where it is done */}
+      {ongoing && x.deal ? <OptionRow icon="refresh" title={t.free} onPress={() => go(`/avtale/${x.deal!.proposalId}`)} /> : null}
+      {paused ? (
+        <OptionRow icon="play" title={t.activate} sub={t.activateSub} onPress={() => change(l, activeStatus(x), t.toastFree)} />
+      ) : !ongoing && !pending ? (
+        <OptionRow icon="pause" title={t.pause} sub={t.pauseSub} onPress={() => change(l, 'PAUSED', t.toastPaused)} />
+      ) : null}
+      {!ongoing ? (
+        <OptionRow
+          icon="archive"
+          title={t.end}
+          sub={x.kind === 'need' ? t.endSubNeed : t.endSubOffer}
+          onPress={() => change(l, 'ARCHIVED', t.toastEnded)}
+        />
+      ) : null}
+      {/* an avtale must be called off before the oppdrag can go */}
+      {!ongoing ? <OptionRow icon="trash" title={t.del} sub={t.delSub} danger last onPress={askDelete} /> : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
-  px: { paddingHorizontal: screenPadding },
-  pt10: { paddingTop: 10 },
-  mt4: { marginTop: 4 },
-  mt12: { marginTop: 12 },
-  mt22: { marginTop: 22 },
-  bottom: { height: 60 },
+  // `.xfl{padding:14px 20px 4px;gap:8px}`
+  filters: { gap: 8, paddingHorizontal: screenPadding, paddingTop: 14, paddingBottom: 4 },
+  youth: { paddingHorizontal: screenPadding, paddingTop: 14, paddingBottom: 4 },
+  skel: { paddingHorizontal: screenPadding, paddingTop: 12 },
   state: { paddingTop: 8 },
-  countRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 14, minHeight: 44 },
-  more: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 4 },
-  moreText: { fontFamily: fonts.bodySemi, fontSize: 14, color: colors.ink },
-  youth: { marginTop: -4, marginBottom: 10 },
-  st: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 4, minHeight: 26 },
-  opts: { gap: 8 },
-  shHead: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingBottom: 16, marginBottom: 4, borderBottomWidth: 1, borderBottomColor: colors.line2 },
-  shTitle: { fontFamily: fonts.bodySemi, fontSize: 17, lineHeight: 21.25, letterSpacing: -0.26, color: colors.ink },
-  pendNote: { flexDirection: 'row', gap: 8, paddingTop: 12, paddingHorizontal: 4, paddingBottom: 4 },
-  // `.mo-acts .r{padding:12px 4px}` – the rows' 18 px padding pulled back to 4 px from the sheet edge
-  bleed: { marginHorizontal: -14 },
+  // `.mo-act{padding:0 20px 12px 98px}` – lined up under the text, past the 64 photo
+  act: { flexDirection: 'row', paddingLeft: screenPadding + sizes.lrPhoto + 14, paddingRight: screenPadding, paddingBottom: 12 },
+  actBtn: { minHeight: sizes.moAction, height: sizes.moAction, paddingHorizontal: 14 },
+  note: { marginTop: 16, marginHorizontal: screenPadding },
+  bottom: { height: 60 },
+  pendNote: { flexDirection: 'row', gap: 8, paddingBottom: 12 },
+  mb12: { marginBottom: 12 },
 });
