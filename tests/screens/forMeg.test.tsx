@@ -1,5 +1,8 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react-native';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { router } from 'expo-router';
+import { State } from 'react-native-gesture-handler';
+import { fireGestureHandler, getByGestureTestId } from 'react-native-gesture-handler/jest-utils';
 import { apiClient } from '@/api/client';
 import { ForMegScreen } from '@/screens/ForMegScreen';
 import { dismissedLeads } from '@/lib/dismissedLeads';
@@ -18,91 +21,125 @@ afterEach(() => jest.restoreAllMocks());
 // The demo user (u-mb) can do Hage, Montering and Flytting. Lillehammer, Øyer and Gausdal count as one area
 // (KOMMUNE_GROUPS), so the closest match – a Montering oppdrag in Follebu, Gausdal – ranks first.
 const TOP = 'Montere garderobeskap';
-const PAYMENT = 'Pris og betaling avtales direkte mellom dere. MinNabo håndterer ikke betaling.';
-const counter = () => screen.getByText(/^\d+ av \d+$/).props.children as string;
+const progress = () => screen.getByText(/^\d+ av \d+ forslag$/).props.children as string;
 
-test('shows matched oppdrag first, one card at a time, with «Passer …», a counter and the payment note', async () => {
+test('one header, the basis line, «Passer …», the progress and the short payment note', async () => {
   await renderWithProviders(<ForMegScreen />);
   await waitFor(() => expect(screen.getByText(TOP)).toBeTruthy());
+  expect(screen.getAllByRole('header')).toHaveLength(1);
   expect(screen.getByText('Forslag til deg')).toBeTruthy();
-  expect(screen.getByText('Basert på hage, montering og flytting/bæring')).toBeTruthy();
+  expect(screen.getByText('Basert på hage, montering og flytting/bæring · ')).toBeTruthy();
+  expect(screen.getByText('Endre')).toBeTruthy();
   expect(screen.getByText('Passer montering')).toBeTruthy();
-  expect(counter()).toMatch(/^1 av \d+$/);
+  expect(progress()).toMatch(/^1 av \d+ forslag$/);
+  // the board shows eight suggestions at most
+  expect(Number(progress().split(' ')[2])).toBeLessThanOrEqual(8);
   expect(screen.getByText('Se og gi tilbud')).toBeTruthy();
-  // the 2027 design puts the payment note back under the stack (it was off on request 2026-11-14)
-  expect(screen.getByText(PAYMENT)).toBeTruthy();
+  expect(screen.getByText(/Pris og betaling avtales direkte mellom dere/)).toBeTruthy();
 });
 
-test('«Hopp over» moves to the next card and «Angre» brings it back', async () => {
+test('«Se og gi tilbud» opens the oppdrag', async () => {
+  await renderWithProviders(<ForMegScreen />);
+  await waitFor(() => expect(screen.getByText(TOP)).toBeTruthy());
+  await fireEvent.press(screen.getByText('Se og gi tilbud'));
+  expect(router.push).toHaveBeenLastCalledWith(expect.stringMatching(/^\/oppdrag\//));
+});
+
+test('«Hopp over» moves on with «Hoppet over: …», and «Angre» in the toast brings it back', async () => {
   jest.useFakeTimers();
+  let undo: (() => void) | undefined;
+  let said = '';
+  const off = toast.subscribe((x) => {
+    said = x.text;
+    undo = x.action?.onPress;
+  });
   try {
     await renderWithProviders(<ForMegScreen />);
     await waitFor(() => expect(screen.getByText(TOP)).toBeTruthy());
-    expect(screen.queryByText('Angre')).toBeNull();
-    await fireEvent.press(screen.getByLabelText('Hopp over'));
-    jest.advanceTimersByTime(500);
-    await waitFor(() => expect(counter()).toMatch(/^2 av /));
-    await fireEvent.press(screen.getByText('Angre'));
-    await waitFor(() => expect(counter()).toMatch(/^1 av /));
+    await fireEvent.press(screen.getByText('Hopp over'));
+    await act(async () => {
+      jest.advanceTimersByTime(500);
+    });
+    await waitFor(() => expect(progress()).toMatch(/^2 av /));
+    expect(said).toBe(`Hoppet over: ${TOP}`);
+    await act(async () => undo?.());
+    await waitFor(() => expect(progress()).toMatch(/^1 av /));
     expect(screen.getByText(TOP)).toBeTruthy();
   } finally {
+    off();
     jest.useRealTimers();
   }
 });
 
-test('«Lagre» saves the oppdrag with a «Se lagrede» toast, and «Angre» takes it out of Lagrede again', async () => {
+test('swiping right saves the oppdrag with a «Se lagrede» toast', async () => {
   const before: string[] = await apiClient.listSavedListingIds();
   let action: string | undefined;
-  const off = toast.subscribe((t) => (action = t.action?.label));
+  const off = toast.subscribe((x) => (action = x.action?.label));
   await renderWithProviders(<ForMegScreen />);
   await waitFor(() => expect(screen.getByText(TOP)).toBeTruthy());
-
-  await fireEvent.press(screen.getByLabelText('Lagre'));
-  await waitFor(() => expect(counter()).toMatch(/^2 av /), { timeout: 3000 });
+  await act(async () => {
+    fireGestureHandler(getByGestureTestId('formeg-card'), [
+      { state: State.BEGAN, translationX: 0 },
+      { state: State.ACTIVE, translationX: 60 },
+      { state: State.ACTIVE, translationX: 160 },
+      { state: State.END, translationX: 160 },
+    ]);
+  });
+  await waitFor(() => expect(progress()).toMatch(/^2 av /), { timeout: 3000 });
   await waitFor(async () => expect((await apiClient.listSavedListingIds()).length).toBe(before.length + 1));
   expect(action).toBe('Se lagrede');
-
-  await fireEvent.press(screen.getByText('Angre'));
-  await waitFor(() => expect(counter()).toMatch(/^1 av /), { timeout: 3000 });
-  await waitFor(async () => expect((await apiClient.listSavedListingIds()).length).toBe(before.length));
   off();
 });
 
-test('«Liste» in «Endre forslagene» shows a list where the X hides an oppdrag', async () => {
-  await renderWithProviders(<ForMegScreen />);
-  await waitFor(() => expect(screen.getByText(TOP)).toBeTruthy());
-  await fireEvent.press(screen.getByLabelText('Endre forslagene'));
-  const sheet = within(screen.getByTestId('formeg-edit'));
-  await fireEvent.press(sheet.getByText('Liste'));
-  await fireEvent.press(screen.getByText(/^Vis \d+ forslag$/));
-  await waitFor(() => expect(screen.getByLabelText(`Hopp over: ${TOP}`)).toBeTruthy());
-  await fireEvent.press(screen.getByLabelText(`Hopp over: ${TOP}`));
-  await waitFor(() => expect(screen.queryByText(TOP)).toBeNull());
-});
-
-test('with no skill picked the sheet says «Velg minst én» and nothing is saved', async () => {
+test('«Velg minst én» shows only after «Vis forslag» with nothing picked, and nothing is saved', async () => {
   const update = jest.spyOn(apiClient, 'updateProfile');
   await renderWithProviders(<ForMegScreen />);
   await waitFor(() => expect(screen.getByText(TOP)).toBeTruthy());
-  await fireEvent.press(screen.getByLabelText('Endre forslagene'));
+  await fireEvent.press(screen.getAllByLabelText('Endre forslagene')[0]);
   const sheet = within(screen.getByTestId('formeg-edit'));
   for (const label of ['Hage', 'Montering', 'Flytting/bæring']) await fireEvent.press(sheet.getByRole('button', { name: label }));
-  // the error under the chips and the disabled button both say it
-  expect(screen.getAllByText('Velg minst én').length).toBe(2);
-  await fireEvent.press(screen.getAllByText('Velg minst én')[1]);
+  expect(screen.queryByText('Velg minst én')).toBeNull();
+  await fireEvent.press(screen.getByText('Vis forslag'));
+  expect(screen.getByText('Velg minst én')).toBeTruthy();
   expect(update).not.toHaveBeenCalled();
 });
 
-test('new skills are saved on the profile and a wider reach is kept for the whole app', async () => {
+test('new skills are saved on the profile, a wider reach is kept, and the toast says so', async () => {
   const update = jest.spyOn(apiClient, 'updateProfile');
+  let said = '';
+  const off = toast.subscribe((x) => (said = x.text));
   await renderWithProviders(<ForMegScreen />);
   await waitFor(() => expect(screen.getByText(TOP)).toBeTruthy());
-  await fireEvent.press(screen.getByLabelText('Endre forslagene'));
+  await fireEvent.press(screen.getByText('Endre'));
   const sheet = within(screen.getByTestId('formeg-edit'));
   await fireEvent.press(sheet.getByRole('button', { name: 'Montering' }));
   await fireEvent.press(sheet.getByRole('radio', { name: /^Hele Innlandet/ }));
-  await waitFor(() => expect(screen.getByText(/^Vis \d+ forslag$/)).toBeTruthy());
-  await fireEvent.press(screen.getByText(/^Vis \d+ forslag$/));
+  await fireEvent.press(screen.getByText('Vis forslag'));
   await waitFor(() => expect(update).toHaveBeenCalledWith({ categorySlugs: expect.not.arrayContaining(['montering']) }));
   expect(locationScope.getReach()).toBe(2);
+  expect(said).toBe('Forslagene er oppdatert');
+  off();
+});
+
+test('after the last card: «Du har sett alle», «Se igjen» starts over and «Alle oppdrag» opens the list', async () => {
+  jest.useFakeTimers();
+  try {
+    await renderWithProviders(<ForMegScreen />);
+    await waitFor(() => expect(screen.getByText(TOP)).toBeTruthy());
+    const n = Number(progress().split(' ')[2]);
+    for (let i = 0; i < n; i++) {
+      await fireEvent.press(screen.getByText('Hopp over'));
+      await act(async () => {
+        jest.advanceTimersByTime(500);
+      });
+    }
+    await waitFor(() => expect(screen.getByText('Du har sett alle')).toBeTruthy());
+    expect(screen.getByText('Vi sier fra når det kommer nye som passer deg.')).toBeTruthy();
+    await fireEvent.press(screen.getByText('Alle oppdrag'));
+    expect(router.push).toHaveBeenLastCalledWith('/oppdrag-liste');
+    await fireEvent.press(screen.getByText('Se igjen'));
+    await waitFor(() => expect(progress()).toMatch(/^1 av /));
+  } finally {
+    jest.useRealTimers();
+  }
 });
