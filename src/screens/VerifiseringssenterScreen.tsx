@@ -74,16 +74,16 @@ export function VerifiseringssenterScreen() {
         <View>
           <Avatar initials={profile.initials} uri={profile.avatarUrl} size={sizes.vfAvatar} style={styles.face} />
           <View style={styles.badge} accessible accessibilityLabel={t.verifiedA11y}>
-            <Icon name="verified" size={16} color={colors.white} />
+            <Icon name="verified" size={16} color={colors.white} filled={false} />
           </View>
         </View>
         <Text style={[text.vfName, styles.mt12]}>{t.youAre}</Text>
         <Text style={text.meta}>{profile.memberSinceDate ? t.since(monthYear(profile.memberSinceDate)) : t.sinceNoDate}</Text>
-        <Button label={t.seeHow} variant="outline" size="sm" block={false} onPress={() => setSheet('see')} style={styles.mt12} />
+        <Button label={t.seeHow} variant="outline" size="sm" block={false} onPress={() => setSheet('see')} style={styles.seeBtn} />
       </View>
 
       <SectionHeader title={t.checked} />
-      <View style={[styles.mt14, styles.topLine]}>
+      <View style={styles.topLine}>
         {rows.map((r) => (
           <View key={r.key} style={styles.row}>
             <View style={[styles.ic, !r.ok && styles.icTodo]}>{r.ok ? <Icon name="check" size={17} color={colors.ok} /> : null}</View>
@@ -111,7 +111,7 @@ export function VerifiseringssenterScreen() {
         accessibilityRole="button"
         accessibilityLabel={avg ? t.ratingsA11y(avg, t.ratingsLine(reviews.length, deals)) : t.myReviews}
         onPress={() => setSheet('rev')}
-        style={({ pressed }) => [styles.rate, styles.mt14, pressed && styles.pressed]}
+        style={({ pressed }) => [styles.rate, pressed && styles.pressed]}
       >
         <Text style={text.vfScore}>{avg ?? '–'}</Text>
         <View style={styles.flex}>
@@ -139,7 +139,7 @@ export function VerifiseringssenterScreen() {
           <View style={styles.flex}>
             <View style={styles.nameRow}>
               <Text style={text.vfSeeName}>{shortName(profile.displayName)}</Text>
-              <Icon name="verified" size={15} color={colors.blue} />
+              <Icon name="verified" size={15} color={colors.blue} filled={false} />
             </View>
             <Text style={text.meta}>{t.seeMeta(me.place, avg, deals)}</Text>
           </View>
@@ -191,7 +191,7 @@ function Checklist({ profile }: { profile: PublicProfile }) {
   ];
   const done = steps.filter((s) => s.done).length;
   return (
-    <View style={[styles.card, styles.mt14]}>
+    <View style={styles.card}>
       <View style={styles.cardHead}>
         <Text style={text.vfCardTitle}>{t.card}</Text>
         <Text style={text.vfCardTitle}>{t.count(done, steps.length)}</Text>
@@ -278,6 +278,7 @@ const styles = StyleSheet.create({
   bottom: { height: 40 },
   underline: { textDecorationLine: 'underline' },
   pressed: { opacity: 0.85 },
+  seeBtn: { marginTop: 12, alignSelf: 'center' },
   hero: { alignItems: 'center', paddingTop: 4, paddingHorizontal: screenPadding },
   face: { backgroundColor: colors.limeT },
   badge: {

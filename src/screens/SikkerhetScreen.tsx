@@ -91,7 +91,7 @@ export function SikkerhetScreen() {
             onPress={() => safePush(tile.href)}
             style={styles.tile}
           >
-            <Icon name={tile.icon} size={22} color={colors.ink} />
+            <Icon name={tile.icon} size={22} color={colors.ink} filled={tile.icon === 'verified' ? false : undefined} />
             <Text style={text.skTile}>{tile.label}</Text>
             {tile.count ? (
               <View style={styles.badge}>

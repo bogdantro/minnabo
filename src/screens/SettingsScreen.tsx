@@ -136,7 +136,7 @@ export function SettingsScreen() {
             {me.displayName}
           </Text>
           <View style={styles.ver}>
-            <Icon name="verified" size={14} color={colors.ok} />
+            <Icon name="verified" size={14} color={colors.ok} filled={false} />
             <Text style={text.inVerified}>{t.verified}</Text>
           </View>
         </View>
@@ -325,8 +325,8 @@ const styles = StyleSheet.create({
   face: { backgroundColor: colors.limeT },
   ver: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 3 },
   head: { marginTop: 22, marginHorizontal: screenPadding },
-  group: { marginTop: 8 },
-  groupEnd: { marginTop: 22 },
+  group: { marginTop: 8, borderBottomWidth: 1, borderBottomColor: colors.line2 },
+  groupEnd: { marginTop: 22, borderBottomWidth: 1, borderBottomColor: colors.line2 },
   version: { textAlign: 'center', marginTop: 20 },
   prev: { padding: 14, borderRadius: radius.inPrev, backgroundColor: colors.line2, marginBottom: 12 },
   mute: { color: colors.mute },

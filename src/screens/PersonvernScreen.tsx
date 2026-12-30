@@ -112,7 +112,7 @@ export function PersonvernScreen() {
       <Row icon="eye" title={t.see} sub={t.seeSub} onPress={() => setSheet('see')} top />
 
       <SectionHeader title={t.choices} />
-      <View style={styles.mt14}>
+      <View>
         {switches.map((s) => (
           <View key={s.key} style={styles.sw}>
             <View style={styles.flex}>
@@ -125,7 +125,7 @@ export function PersonvernScreen() {
       </View>
 
       <SectionHeader title={t.data} />
-      <View style={styles.mt14}>
+      <View>
         <Row
           icon={ex === 'ready' ? 'check' : 'download'}
           title={t.export}
