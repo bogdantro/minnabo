@@ -413,3 +413,43 @@ The build run adds one numbered entry per open question here (question · what w
 328. **Business «Verifisert»** («Verifisert bedrift · Hage», «Verifisert · Bygg og rehab») is not a Vipps identity label. · Chosen: kept, as in the design; only person labels read «Bekreftet med Vipps». · `src/i18n/nbXProfil.ts`, `src/i18n/nbXFelles.ts`
 329. **«Tilbyr hjelp» page job count** read the offer's own `completedJobs` field before the owner's profile. · Chosen: the job count on the offer page comes only from the owner's profile record (`completedTasks`), like Profil, Hjem, Lagrede and the chat header; the stored `service_offer_details.completed_jobs` column is kept in the data layer but no longer shown. · `src/screens/OfferDetailScreen.tsx`
 330. **Logo row «Real logo files already in the repos» covers the app and the website.** · Chosen: the app part is checked and noted; the row stays ☐ because the website half (`templates/partials/store_buttons.html`, `static/img/stores/`) lives in the separate `minnaboweb` repo, like the other website rows (QUESTIONS #2). · `design/final-2027/DESIGN_CHANGES_LOG.md` (logos, round 14)
+
+## Step 7 accessibility sweep
+
+331. **How short may a chip be?** The brief says «chips may be up to 3 pt short»; the change log caps a chip's `hitSlop` at 3 pt per
+   side so neighbours 8 pt apart never share a tap. · Chosen: a chip (text + `hitSlop` ≤ `CHIP_HIT_SLOP` on every side) passes at
+   38 pt with its hit area (44 − 3 − 3), so the 32 pt `sm` chips (category and filter rows) pass and their hit area was not grown
+   into the neighbour. If `sm` chips should reach 41 pt, they need a 38 pt design size or more space between them. ·
+   `tests/a11y/everyScreen.test.tsx` (`need`), `src/components/ui/Chip.tsx`.
+332. **What counts as a pressable's size in the sweep?** · Chosen: only sizes the style fixes: `width`, and `height` or else
+   `minHeight` (the design's buttons are their min height with one line). `minWidth`/`minHeight` 0 (the flex fix) and a 0–1 width
+   (a photo page before onLayout has measured it) are ignored; a size that comes from flex or % can't be read in Jest and is not
+   checked. · `tests/a11y/everyScreen.test.tsx` (`fixedSize`).
+333. **Segmented segments (36 pt) were 8 pt short.** They sit in a 44 pt track with 4 pt padding. · Chosen: a vertical-only `hitSlop`
+   (4 pt up and down, 2 pt on the 40 pt `fill` variant) that stays inside the track; nothing sideways, so neighbouring segments never
+   overlap. · `src/components/ui/Segmented.tsx`, new token `sizes.segmentFill` in `src/theme/theme.ts`.
+334. **Søk (both versions) had no level-1 header.** The boards have no visible title. · Chosen: a hidden header «Søk» like Hjem, Kart
+   and Søk i Fellesskap already had; the four copies of the hidden-title style are now one component, `ScreenReaderTitle`. ·
+   `src/components/ui/Text.tsx`, `SearchScreen.tsx`, `HomeSearchScreen.tsx`, `OppdragScreen.tsx`, `FellesSearchScreen.tsx`,
+   `ListingsMap.tsx`.
+335. **Fixed heights on text-holding pills, buttons and rows (90 styles).** · Chosen: all became `minHeight` with the same value, so
+   nothing changes at normal text size and the label is never clipped at 130 %. Kept fixed, with the reason in the test: the official
+   Vipps button (Vipps' rules: exactly 44 pt; its one line fits at 130 %), the time wheel's rows and selection band (the wheel snaps
+   by a fixed row height), the portfolio camera tile and three spinner boxes (no text). · `tests/a11y/styleRules.test.ts`
+   (`FIXED_HEIGHT_OK`).
+336. **Fixed-width chat attachments on a 360 pt phone.** A file (230), shared listing (min 220), video (220) and voice message (210)
+   could be wider than a bubble on a narrow phone. · Chosen: `maxWidth: '100%'` so they shrink to the bubble, and the file name can
+   shrink (`minWidth: 0`). Not checked in a browser at 360 pt in this pass (no preview in this step). ·
+   `src/components/chat/ChatPlus.tsx`, `src/components/chat/Voice.tsx`.
+337. **Routes the sweep skips.** · `app/_layout.tsx` (root providers and the Stack, no screen) is skipped; `app/(tabs)/_layout.tsx`
+   (the tab bar) is checked for labels and touch targets but not for a header (it has none of its own). `ungdomskonto`, `ung` and
+   `fellesskap-ung` are youth-only (an adult is redirected); `bedrift` is rendered with `businessRegistration` switched on (it is off
+   in the build, so the route sends people home). · `tests/a11y/everyScreen.test.tsx`.
+338. **Only the first, loaded state of each route is swept.** Sheets, menus and later steps open on a tap and are covered by their own
+   screen tests (several assert one header already); the sweep does not open them. · `tests/a11y/everyScreen.test.tsx`.
+
+## Orchestrator (stress rounds)
+
+339. **The Vipps wordmark file has its own background.** `assets/vipps-rgb-oransje-neg.webp` is opaque #FF6633, the button is the official Vipps orange #FF5B24, so a faint lighter box shows behind «vipps» on «Fortsett med Vipps». · Chosen: left as is, because the logo rules forbid editing or recolouring the file and changing the button colour would break Vipps' colour. Fix: put Vipps MobilePay's official login button (or a transparent negative wordmark) in `design/final-2027/assets/official/` and use it. · Where: `src/components/ui/VippsButton.tsx`, `src/components/VippsLogo.tsx`.
+340. **`npm run test:backend` is not run in the stress rounds.** It checks the live hosted Supabase project with the secrets in `.env`; the build prompt allows it only without production secrets. · Chosen: skipped in all four rounds; `bash scripts/test-migrations.sh` covers the migrations locally. · Where: `scripts/test-backend.ts`.
+341. **130 % text in the web preview.** React Native web text ignores the browser text size. · Chosen: a 300 pt wide viewport (390 / 1.3) stands in for it in the screenshot rounds, and `tests/a11y/styleRules.test.ts` checks that text-holding rows use minHeight. · Where: scratchpad runner, `tests/a11y/`.
