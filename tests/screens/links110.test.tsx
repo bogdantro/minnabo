@@ -57,19 +57,18 @@ describe('Oppslagstavla', () => {
 });
 
 describe('Lag og prosjekter', () => {
-  test('a lag from the search comes first, marked', async () => {
+  test('a lag from the search opens straight away', async () => {
     params({ vis: 'org-lil-vel' });
     await renderWithProviders(<OrganisationsScreen />);
-    expect(await screen.findByText('Søre Ål vel')).toBeTruthy();
-    const cards = screen.getAllByTestId(/^org-/);
-    expect(cards[0].props.testID).toBe('org-org-lil-vel');
+    expect(await screen.findByRole('header', { name: 'Søre Ål vel' })).toBeTruthy();
+    expect(screen.getByTestId('org-sheet-vote')).toBeTruthy();
   });
 
-  test('a prosjekt from the search comes first', async () => {
+  test('a prosjekt from the search comes first, and opens', async () => {
     params({ vis: 'cp-fartshump' });
     await renderWithProviders(<ProjectsScreen />);
-    expect(await screen.findByText('Fartshump i Storgata ved skolen')).toBeTruthy();
-    expect(screen.getAllByTestId(/^project-/)[0].props.testID).toBe('project-cp-fartshump');
+    expect(await screen.findByTestId('project-sheet')).toBeTruthy();
+    expect(screen.getAllByTestId(/^project-cp-/)[0].props.testID).toBe('project-cp-fartshump');
   });
 
   test('«Søk i Fellesskap» opens the lag it found, not just the list', async () => {

@@ -1,5 +1,6 @@
 /** Fellesskap (0108): the new pages, the shared helper and farevarsler. */
-import { fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react-native';
+import { toast } from '@/lib/toast';
 import { apiClient } from '@/api/client';
 import { community } from '@mocks/mockCommunity';
 import { noticeboardStore } from '@mocks/data/noticeboardStore';
@@ -32,17 +33,52 @@ afterEach(() => jest.restoreAllMocks());
 describe('Nabolagsprosjekter', () => {
   test('a new forslag is published, and supporting it is counted once', async () => {
     await renderWithProviders(<ProjectsScreen />);
-    await fireEvent.press(await screen.findByText('Start et prosjekt'));
-    await fireEvent.press(await screen.findByLabelText('Forslag til kommunen'));
-    await fireEvent.changeText(screen.getByLabelText('Tittel'), 'Lys i lysløypa');
-    await fireEvent.changeText(screen.getByLabelText('Hva og hvorfor'), 'Det er mørkt om kvelden.');
-    await fireEvent.press(screen.getByText('Publiser'));
-    await waitFor(() => expect(community.projects[0]).toMatchObject({ title: 'Lys i lysløypa', kind: 'PROPOSAL' }));
+    await fireEvent.press(await screen.findByLabelText('Start et prosjekt'));
+    await fireEvent.press(await screen.findByRole('radio', { name: 'Forslag til kommunen' }));
+    await fireEvent.changeText(screen.getByLabelText('Hva vil du få til?'), 'Lys i lysløypa');
+    await fireEvent.changeText(screen.getByLabelText('Fortell litt mer'), 'Det er mørkt om kvelden.');
+    await fireEvent.press(screen.getByTestId('project-publish'));
+    await waitFor(() => expect(community.projects[0]).toMatchObject({ title: 'Lys i lysløypa', kind: 'PROPOSAL', steps: ['Samle 25 støttere', 'Lage PDF til kommunen', 'Sende forslaget'] }));
     const id = community.projects[0].id;
+    // it lands under «Mine» with the «Ditt» badge
+    expect(await screen.findByTestId(`project-mine-${id}`)).toBeTruthy();
     expect(await apiClient.supportProject(id, true, true)).toBe(1);
     expect(await apiClient.supportProject(id, true, true)).toBe(1);
     // the author sees the names of those who said yes to showing them
     expect((await apiClient.projectSupport(id)).names).toEqual(['Marius B.']);
+  });
+
+  test('«Start et prosjekt» needs a title and ten letters of description', async () => {
+    await renderWithProviders(<ProjectsScreen />);
+    await fireEvent.press(await screen.findByLabelText('Start et prosjekt'));
+    await fireEvent.changeText(await screen.findByLabelText('Hva vil du få til?'), 'Ny benk');
+    await fireEvent.changeText(screen.getByLabelText('Fortell litt mer'), 'For kort');
+    await fireEvent.press(screen.getByTestId('project-publish'));
+    expect(await screen.findByText('Skriv en tittel og minst 10 tegn.')).toBeTruthy();
+    const before = community.projects.length;
+    await fireEvent.changeText(screen.getByLabelText('Fortell litt mer'), 'Ti tegn nå');
+    await fireEvent.press(screen.getByTestId('project-publish'));
+    await waitFor(() => expect(community.projects.length).toBe(before + 1));
+  });
+
+  test('a finished project shows «Ferdig» instead of «Støtt», and its sheet thanks the supporters', async () => {
+    community.projects[0].closedAt = new Date().toISOString();
+    await renderWithProviders(<ProjectsScreen />);
+    expect(await screen.findByText('Fartshump i Storgata ved skolen')).toBeTruthy();
+    expect(screen.queryByText('Ny benk ved lekeplassen på Søre Ål')).toBeNull();
+    await fireEvent.press(screen.getByRole('tab', { name: 'Avsluttet' }));
+    expect(await screen.findByTestId('project-done-cp-benk')).toBeTruthy();
+    expect(screen.queryByTestId('project-support-cp-benk')).toBeNull();
+    await fireEvent.press(screen.getByTestId('project-open-cp-benk'));
+    expect(await screen.findByText('Prosjektet er ferdig. Takk til alle 2 som støttet!')).toBeTruthy();
+    expect(screen.queryByTestId('project-sheet-support')).toBeNull();
+  });
+
+  test('card titles are level-2 headings under the one screen title', async () => {
+    await renderWithProviders(<ProjectsScreen />);
+    const title = await screen.findByText('Fartshump i Storgata ved skolen');
+    expect(title.props['aria-level']).toBe(2);
+    expect(screen.getAllByRole('header').filter((h) => !h.props['aria-level'])).toHaveLength(1);
   });
 });
 
@@ -102,49 +138,84 @@ describe('Søk i Fellesskap', () => {
     expect(await screen.findByText('Funnet: nøkkelknippe ved Søndre park')).toBeTruthy();
   });
 
-  test('the «Lag» chip keeps only lag, and a scope with nothing says to try «Alt»', async () => {
+  test('the «Lag» chip keeps only lag, and a scope with nothing names the word and the tab', async () => {
     await renderWithProviders(<FellesSearchScreen />);
     await fireEvent.changeText(await screen.findByLabelText('Søk i Fellesskap'), 'korps');
     expect(await screen.findByText('Nordre Ål skolekorps')).toBeTruthy();
     await fireEvent.press(screen.getByRole('radio', { name: 'Prosjekter' }));
-    expect(await screen.findByText('Ingen treff i prosjekter. Prøv «Alt».')).toBeTruthy();
+    expect(await screen.findByText('Ingen treff på «korps» i prosjekter')).toBeTruthy();
     await fireEvent.press(screen.getByRole('radio', { name: 'Lag' }));
     expect(await screen.findByText('Nordre Ål skolekorps')).toBeTruthy();
   });
 
-  test('a popular word searches and lands in «Nylige søk», and × removes it again', async () => {
+  test('a word searched with the keyboard lands in «Nylige søk», and × removes it again', async () => {
     await renderWithProviders(<FellesSearchScreen />);
-    await fireEvent.press(await screen.findByText('korps'));
+    expect(await screen.findByText('Ingen nylige søk.')).toBeTruthy();
+    const field = screen.getByLabelText('Søk i Fellesskap');
+    await fireEvent.changeText(field, 'korps');
+    await fireEvent(field, 'submitEditing');
     expect(await screen.findByText('Nordre Ål skolekorps')).toBeTruthy();
     await fireEvent.press(screen.getByLabelText('Tøm søket'));
-    expect(await screen.findByText('Nylige søk')).toBeTruthy();
-    await fireEvent.press(screen.getByLabelText('Fjern «korps» fra nylige søk'));
-    expect(screen.queryByText('Nylige søk')).toBeNull();
+    expect(await screen.findByLabelText('Søk etter korps')).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText('Fjern «korps»'));
+    expect(await screen.findByText('Ingen nylige søk.')).toBeTruthy();
   });
 
-  test('no hits shows «Ingen treff» with words to try and «Spør naboene»', async () => {
+  test('has one hidden screen title and level-2 group headings', async () => {
+    await renderWithProviders(<FellesSearchScreen />);
+    await fireEvent.changeText(await screen.findByLabelText('Søk i Fellesskap'), 'korps');
+    await screen.findByText('Nordre Ål skolekorps');
+    const headers = screen.getAllByRole('header');
+    expect(headers.filter((h) => !h.props['aria-level']).map((h) => h.props.children)).toEqual(['Søk i Fellesskap']);
+    expect(screen.getByRole('header', { name: 'Lag og foreninger' }).props['aria-level']).toBe(2);
+  });
+
+  test('no hits shows «Ingen treff» and «Spør naboene» opens a new oppslag', async () => {
     await renderWithProviders(<FellesSearchScreen />);
     await fireEvent.changeText(await screen.findByLabelText('Søk i Fellesskap'), 'trampoline');
     expect(await screen.findByText('Ingen treff på «trampoline»')).toBeTruthy();
-    expect(screen.getByText('Spør naboene')).toBeTruthy();
+    await fireEvent.press(screen.getByText('Spør naboene'));
+    expect(safePush).toHaveBeenCalledWith('/oppslagstavle?ny=1');
   });
 });
 
 describe('Lag og foreninger', () => {
-  test('shows each lag with its next arrangement', async () => {
+  test('a lag opens a sheet with its coming arrangementer', async () => {
     await apiClient.createNoticeboardPost({ kind: 'GENERAL', title: 'Klubbkveld', body: 'Velkommen alle', place: 'Sentrum', municipality: 'Lillehammer', eventType: 'FEST', eventAt: new Date(Date.now() + 3 * 86_400_000).toISOString() });
     noticeboardStore._patch(noticeboardStore.list()[0].id, { organisationId: 'org-lil-il' });
     await renderWithProviders(<OrganisationsScreen />);
-    expect(await screen.findByText(/Neste arrangement: Klubbkveld/)).toBeTruthy();
+    await fireEvent.press(await screen.findByLabelText('Lillehammer IL, Idrett'));
+    expect(await screen.findByText('KOMMENDE')).toBeTruthy();
+    expect(screen.getByText('Klubbkveld')).toBeTruthy();
+    expect(screen.getByText(/^Sentrum kl\. /)).toBeTruthy();
   });
 
-  test('the vote count moves to the next line instead of breaking as «12 s / tem / mer» (large text, 2026-11-18)', async () => {
-    const { StyleSheet } = jest.requireActual('react-native');
+  test('«Følg» is the navy button and «Følger» the soft one; the «Følger» chip lists only those', async () => {
+    const ok = jest.spyOn(toast, 'success');
     await renderWithProviders(<OrganisationsScreen />);
-    const count = (await screen.findAllByText(/stemmer?$/))[0];
-    const s = StyleSheet.flatten(count.props.style);
-    expect(s.flex).toBeUndefined();
-    expect(s.flexGrow).toBe(1);
+    const btn = await screen.findByTestId('org-follow-org-lil-korps');
+    expect(within(btn).getByText('Følg')).toBeTruthy();
+    await fireEvent.press(btn);
+    await waitFor(() => expect(within(screen.getByTestId('org-follow-org-lil-korps')).getByText('Følger')).toBeTruthy());
+    expect(ok).toHaveBeenCalledWith('Du følger Nordre Ål skolekorps', expect.anything());
+    expect(community.followedOrgs).toEqual(['org-lil-korps']);
+    await fireEvent.press(screen.getByTestId('orgs-filter-fol'));
+    expect(screen.getByText('Nordre Ål skolekorps')).toBeTruthy();
+    expect(screen.queryByText('Lillehammer IL')).toBeNull();
+    await fireEvent.press(screen.getByTestId('org-follow-org-lil-korps'));
+    expect(await screen.findByText('Du følger ingen lag ennå')).toBeTruthy();
+  });
+
+  test('«Mangler et lag?» sends a tip with the lag\'s name once it has three letters', async () => {
+    const tip = jest.spyOn(apiClient, 'tipBusiness');
+    await renderWithProviders(<OrganisationsScreen />);
+    expect(await screen.findByText('Si ifra, så legger vi det til.')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('orgs-tip'));
+    await fireEvent.changeText(await screen.findByLabelText('Navn på laget'), 'St');
+    expect(screen.getByTestId('orgs-tip-send').props.accessibilityState).toMatchObject({ disabled: true });
+    await fireEvent.changeText(screen.getByLabelText('Navn på laget'), 'Strikkekafé');
+    await fireEvent.press(screen.getByTestId('orgs-tip-send'));
+    await waitFor(() => expect(tip).toHaveBeenCalledWith({ name: 'Strikkekafé', why: 'Lag eller forening', municipality: 'Lillehammer' }));
   });
 });
 
