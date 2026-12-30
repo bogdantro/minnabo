@@ -69,3 +69,30 @@ Found and fixed:
 
 Known and explained: the Vipps wordmark background (QUESTIONS 339). Script waits for placeholder text («Skriv en
 melding …») and for the wordmark text («Fortsett med Vipps») don't match on purpose; those screens render correctly.
+
+## Round 3 – 2026-12-30
+
+Code: after round 2 (289f7c6 and d6f7393), on a fresh preview server. Screenshots: 412 at each width
+(adult and youth, plus the Bedrift screens behind their flag).
+
+| Check | Result |
+|---|---|
+| typecheck | 0 errors |
+| lint | 0 problems |
+| jest | 1297 / 1300 (183 suites); the 3 timing failures are fixed, see below |
+| test-migrations | ALL CHECKS PASSED |
+| nested buttons | none |
+| level-1 headers | one per screen |
+| Ny samtale | opens «Si hei til Emma» with the offer card and the quick replies, no error |
+| Bedrift | «For bedrifter» with the org-number field, as in the design |
+
+Found and fixed:
+1. **Three tests checked the first render.** Run next to the busy preview server, the offer wizard still showed its
+   loading state under the «Rediger tilbudet» header, and the event chat its skeleton. The tests now wait for the
+   loaded screen (f43737b); both files pass.
+2. **Screenshot script:** the Verktøy sheet stayed open over the helper Jobbdag shot; the script now closes it first.
+   The helper Jobbdag itself is right («Jobb hos Andreas», Avtalt, Sjekkliste).
+
+Not an app fault: from about 16:13 the computer briefly reported no network, so Chromium set `navigator.onLine` to
+false and every shot from then on (the last adult G14 shots and the youth passes) shows the «Uten nett» strip, as
+the app should. A fresh browser reports online again and shows no strip. Round 4 takes these screens again.
