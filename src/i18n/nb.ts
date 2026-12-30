@@ -2649,61 +2649,6 @@ const nb = {
     mapTitle: 'Trykk på en sirkel',
     mapBody: 'Da ser du hva som ligger der. Klyp eller bruk + og − for å zoome.',
   },
-  help: {
-    title: 'Hjelp',
-    eyebrow: 'Hjelp og svar',
-    heading: 'Hva lurer du på?',
-    searchPh: 'Søk i hjelpen',
-    clear: 'Tøm søket',
-    count: (n: number) => (n === 1 ? '1 spørsmål' : `${n} spørsmål`),
-    hits: (n: number) => (n === 1 ? '1 svar passer' : `${n} svar passer`),
-    linksTitle: 'Mer om MinNabo',
-    linkSafety: 'Sikkerhet og rapportering',
-    linkTerms: 'Vilkår for bruk',
-    linkPrivacy: 'Personvern',
-    noHits: 'Fant ikke noe svar',
-    noHitsSub: 'Prøv et annet ord, eller skriv til oss.',
-    contactTitle: 'Fant du ikke svaret?',
-    contactBody: 'Skriv til oss her i appen, så svarer vi så fort vi kan.',
-    contact: 'Kontakt oss',
-    groups: [
-      {
-        title: 'Komme i gang',
-        items: [
-          { q: 'Koster det noe å bruke MinNabo?', a: 'Nei. Det er gratis å legge ut oppdrag, gi tilbud og chatte. Lokale bedrifter betaler for synlighet på Fellesskap, aldri for plass i søket.' },
-          { q: 'Hvorfor må jeg logge inn med Vipps?', a: 'Vipps bekrefter hvem du er. Det gjør MinNabo tryggere for alle. Vipps brukes kun til innlogging, aldri til betaling.' },
-          { q: 'Hvilke områder dekker dere?', a: 'MinNabo er i Innlandet. Er ikke kommunen din med ennå, kan du si fra i kommunelisten, så gir vi beskjed.' },
-        ],
-      },
-      {
-        title: 'Oppdrag og tilbud',
-        adultsOnly: true,
-        items: [
-          { q: 'Hvordan betaler vi?', a: 'Pris og betaling avtales direkte mellom dere. MinNabo håndterer ikke betaling, så dere velger selv hvordan.' },
-          { q: 'Hva er forskjellen på «Trenger hjelp» og «Tilbyr hjelp»?', a: 'Et oppdrag er noe du trenger hjelp til, og naboer sender deg tilbud. «Tilbyr hjelp» er en nabo som forteller hva de kan, og du kan ta kontakt.' },
-          { q: 'Kan jeg ha flere hjelpere på samme oppdrag?', a: 'Ja. Velg antall hjelpere når du legger ut. Oppdraget ligger ute til du har godtatt så mange.' },
-          { q: 'Hvor lenge gjelder et tilbud?', a: 'Et tilbud gjelder i 14 dager. Dere får et varsel dagen før det går ut.' },
-        ],
-      },
-      {
-        title: 'Trygghet',
-        items: [
-          { q: 'Hva ser andre av adressen min?', a: 'Bare et omtrentlig område. Nøyaktig adresse deler du selv i chatten når dere har avtalt.' },
-          { q: 'Noen ber om betaling på forhånd. Hva gjør jeg?', a: 'Ikke betal. Det er et vanlig tegn på svindel. Rapporter personen fra chatten eller profilen.' },
-          { q: 'Hva gjør jeg hvis noe går galt?', a: 'Er du i akutt fare, ring 112. Ellers kan du rapportere under Sikkerhet, eller velge «Noe er ikke i orden?» på avtalen.' },
-          { q: 'Hva er Trygg tur?', a: 'Du deler hvem du møter og når du regner med å være ferdig med en trygg kontakt, og stopper turen når du er hjemme.' },
-        ],
-      },
-      {
-        title: 'Konto og personvern',
-        items: [
-          { q: 'Kan jeg bruke appen under 18 år?', a: 'Ja, fra 15 år med ungdomskonto. Du kan gi tilbud og tilby hjelp i noen kategorier. Kontoen blir vanlig automatisk når du fyller 18.' },
-          { q: 'Hvordan sletter jeg kontoen?', a: 'Gå til Innstillinger og velg Slett konto. Du kan også laste ned dataene dine under Personvern.' },
-          { q: 'Jeg har mistet telefonen. Hva gjør jeg?', a: 'Logg inn på en annen telefon, og velg «Logg ut på alle enheter» i Innstillinger.' },
-        ],
-      },
-    ] as { title: string; adultsOnly?: boolean; items: { q: string; a: string }[] }[],
-  },
   police: {
     title: 'Politiattest',
     sub: 'Viser naboer at du har vist fram en gyldig attest.',

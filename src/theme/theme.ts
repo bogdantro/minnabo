@@ -805,6 +805,12 @@ export const text = {
   pvSee: { fontFamily: fonts.bodyMedium, fontSize: 14.5, lineHeight: 18.85, color: colors.ink }, // .pv-see > div
   pvRetTitle: { fontFamily: fonts.bodySemi, fontSize: 14.5, lineHeight: 17.4, color: colors.ink }, // .pv-ret b
   pvRetBody: { fontFamily: fonts.body, fontSize: 13, lineHeight: 17.55, color: colors.ink2 }, // .pv-ret small
+  hpTile: { fontFamily: fonts.bodySemi, fontSize: 14.5, lineHeight: 17.4, color: colors.ink }, // .hp-t b
+  hpTileSub: { fontFamily: fonts.body, fontSize: 12.5, lineHeight: 14, color: colors.mute }, // .hp-t small
+  hpQ: { fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 20.25, color: colors.ink }, // .hp-q > button
+  hpA: { fontFamily: fonts.body, fontSize: 14.5, lineHeight: 21.75, color: colors.ink2 }, // .hp-q p
+  hpContact: { fontFamily: fonts.bodySemi, fontSize: 16, lineHeight: 19.2, color: colors.white }, // .hp-c b
+  hpContactSub: { fontFamily: fonts.body, fontSize: 13, lineHeight: 16.9, color: colors.onInk75 }, // .hp-c small
   slDone: { fontFamily: fonts.display, fontSize: 26, lineHeight: 30, color: colors.ink, textAlign: 'center' }, // .sk2-done h1
   slDay: { fontFamily: fonts.bodyBold, fontSize: 11, lineHeight: 12, color: colors.danger }, // .sk2-av .dt small
   slDate: { fontFamily: fonts.display, fontSize: 18, lineHeight: 20, color: colors.ink }, // .sk2-av .dt b
@@ -883,6 +889,7 @@ export const radius = {
   // G13 Trygghet + Innstillinger: Trygg tur icon (`.sk-tt .ic` 14), its strip (`.sk-live` 14), tip tiles (`.sk-tip .ic` 10)
   skIcon: 14, skLive: 14, skTip: 10,
   rpShot: 14, // Rapporter «Legg ved skjermbilde» (`.rp-shot`)
+  hpTile: 20, hpContact: 20, // Hjelp topic tiles (`.hp-t button`), «Fant du ikke svaret?» card (`.hp-c`)
   slIcon: 10, slAv: 14, slDate: 12, // Slett konto: row icon (`.sk2-r .ic`), avtale card (`.sk2-av`), its date tile
   vkSum: 20, vkNum: 8, // Vilkår «Kort fortalt» card (`.vk-sum`), section number tile (`.nm`)
   vsAll: 20, // Varslinger «Alle varsler» card (`.vs-all`)
@@ -1034,7 +1041,8 @@ export const shadow = {
   ringCard: sh('inset 0 0 0 1px #E3E3E7'),   // .xcard
   ringWarm: sh('inset 0 0 0 1px #F4EDE1'),   // .xcard.warm, .xchk
   ringInk: sh('inset 0 0 0 1px #0A1740'),    // .xbtn.ghost
-  ringInk2: sh('inset 0 0 0 2px #0A1740'),   // .xin:focus, .lu-opt.on
+  ringInk2: sh('inset 0 0 0 2px #0A1740'),
+  ringSand: sh('inset 0 0 0 1px #F4EDE1'), // .hp-t button (warm tile, sand ring)   // .xin:focus, .lu-opt.on
   hairlineTop: sh('0 -1px 0 #EBEAE6'),       // action bar top line
   inputLine: sh('inset 0 0 0 1px #C3C6CF'),  // .xin
   headOn: sh('inset 0 0 0 2px #0A1740'),     // Sammenlign 2027 picked helper (.hd.on)

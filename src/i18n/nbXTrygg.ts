@@ -480,6 +480,74 @@ const xTrygg = {
     doneBody: 'Takk for at du var nabo. Du er velkommen tilbake når som helst.',
     done: 'Ferdig',
   },
+  /** Hjelp (Ny-Hjelp). `top` = shown under «Vanlige spørsmål» before a topic is picked. */
+  hp: {
+    title: 'Hjelp',
+    searchPh: 'Søk i hjelp',
+    topics: 'Emner',
+    count: (n: number) => `${n} spørsmål`,
+    common: 'Vanlige spørsmål',
+    results: 'Søkeresultat',
+    noHits: (q: string) => `Ingen treff på «${q}»`,
+    noneHere: 'Ingen spørsmål her ennå',
+    noHitsSub: 'Skriv til oss, så hjelper vi deg.',
+    contactTitle: 'Fant du ikke svaret?',
+    contactSub: 'Vi svarer i chatten',
+    contact: 'Kontakt oss',
+    safety: 'Sikkerhet',
+    terms: 'Vilkår for bruk',
+    privacy: 'Personvern',
+    sos: 'Er du i akutt fare, ring 112.',
+    groups: [
+      {
+        key: 'start',
+        title: 'Komme i gang',
+        icon: 'sparkle',
+        adultsOnly: false,
+        items: [
+          { q: 'Koster det noe å bruke MinNabo?', a: 'Nei. Det er gratis å bruke MinNabo som privatperson. Partnerne våre betaler for synlighet.', top: true },
+          { q: 'Hvorfor må jeg logge inn med Vipps?', a: 'Vipps bekrefter hvem du er og hvor gammel du er. Det brukes bare til innlogging, aldri til betaling.', top: true },
+          { q: 'Hvilke områder dekker dere?', a: 'Lillehammer og nabokommunene i Innlandet. Vi utvider etter hvert.', top: false },
+        ],
+      },
+      {
+        key: 'opp',
+        title: 'Oppdrag og tilbud',
+        icon: 'list',
+        // a youth account doesn't post oppdrag: those answers would only confuse
+        adultsOnly: true,
+        items: [
+          { q: 'Hvordan betaler vi?', a: 'Pris og betaling avtales direkte mellom dere. MinNabo håndterer ikke betaling.', top: true },
+          { q: 'Hva er forskjellen på «Trenger hjelp» og «Tilbyr hjelp»?', a: '«Trenger hjelp» er et oppdrag der naboer gir tilbud. «Tilbyr hjelp» viser hva du kan hjelpe med, så naboer kan spørre deg.', top: false },
+          { q: 'Hvor lenge gjelder et tilbud?', a: 'Et tilbud gjelder i 14 dager. Dere får et varsel dagen før det går ut.', top: false },
+          { q: 'Kan jeg ha flere hjelpere på samme oppdrag?', a: 'Ja. Godta flere tilbud, så blir det én avtale per hjelper.', top: false },
+        ],
+      },
+      {
+        key: 'trygg',
+        title: 'Trygghet',
+        icon: 'shield',
+        adultsOnly: false,
+        items: [
+          { q: 'Hva ser andre av adressen min?', a: 'Bare et omtrentlig område. Nøyaktig adresse deler du selv i chatten når dere har avtalt.', top: true },
+          { q: 'Noen ber om betaling på forhånd. Hva gjør jeg?', a: 'Ikke betal. Det er et vanlig tegn på svindel. Rapporter personen fra chatten.', top: true },
+          { q: 'Hva er Trygg tur?', a: 'Trygg tur sender en SMS til trygge kontakter med hvem du møter og når du er ferdig.', top: false },
+          { q: 'Hva gjør jeg hvis noe går galt?', a: 'Rapporter fra avtalen eller chatten. Er du i akutt fare, ring 112.', top: false },
+        ],
+      },
+      {
+        key: 'konto',
+        title: 'Konto og data',
+        icon: 'user',
+        adultsOnly: false,
+        items: [
+          { q: 'Kan jeg bruke appen under 18 år?', a: 'Ja, fra 15 år med ungdomskonto. Den blir vanlig når du fyller 18.', top: false },
+          { q: 'Hvordan sletter jeg kontoen?', a: 'Gå til Innstillinger → Slett konto. Du kan laste ned dataene dine først.', top: false },
+          { q: 'Jeg har mistet telefonen. Hva gjør jeg?', a: 'Logg inn på en annen telefon, og velg «Logg ut på alle enheter» i Innstillinger.', top: false },
+        ],
+      },
+    ],
+  },
 } as const;
 
 export default xTrygg;
