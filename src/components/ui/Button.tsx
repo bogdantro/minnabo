@@ -23,7 +23,7 @@ export type ButtonVariant =
   | 'danger'
   /** `.b-dline` – white with danger text and border */
   | 'dline'
-  | 'vipps'
+  // no «vipps» variant on purpose: a Vipps button is only ever the official one, `VippsButton`
   /** `.tlink` – underlined text button */
   | 'text'
   /** @deprecated use `blue` */
@@ -92,7 +92,6 @@ const LOOKS: Record<Exclude<ButtonVariant, 'primary' | 'secondary'>, Look> = {
   blue: BLUE,
   danger: { bg: colors.danger, fg: colors.white },
   dline: DLINE,
-  vipps: { bg: colors.vipps, fg: colors.white },
   text: { bg: 'transparent', fg: colors.ink },
   cyan: BLUE,
   soft: FILL,
