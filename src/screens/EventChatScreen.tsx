@@ -1,59 +1,40 @@
 import { useRef, useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import nb from '@/i18n/nb';
-import type { EventMessage, RsvpStatus } from '@/domain/types';
-import {
-  useCanUseEventChat,
-  useEventMessages,
-  useEventRsvps,
-  useNoticeboard,
-  usePostEventMessage,
-  useProfile,
-  useSetEventRsvp,
-} from '@/api/queries';
+import type { EventAnswer, EventMessage, RsvpStatus } from '@/domain/types';
+import { useCanUseEventChat, useEventMessages, useEventRsvps, useNoticeboard, usePostEventMessage, useProfile, useSetEventRsvp } from '@/api/queries';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
-import { formatDayLabel, isSameDay } from '@/lib/calendar';
+import { isSameDay } from '@/lib/calendar';
 import { dayMonth, formatTime, shortDate } from '@/lib/datetime';
 import { serverMessage } from '@/lib/errors';
 import { haptics } from '@/lib/haptics';
 import { useLocalSet } from '@/lib/localSet';
 import { safePush } from '@/lib/nav';
-import { toast } from '@/lib/toast';
-import { avatarColors, colors, fonts, shadow, text } from '@/theme/theme';
-import {
-  Avatar,
-  Button,
-  Icon,
-  IconButton,
-  ListGroup,
-  ListRow,
-  Segmented,
-  Sheet,
-  Skeleton,
-  StateView,
-  StatusTag,
-  Toggle,
-  avatarColorFor,
-} from '@/components/ui';
-
-const WEB_ROWS = Platform.OS === 'web' ? 1 : undefined;
+import { toast, useToastOffset } from '@/lib/toast';
+import { colors, fonts, radius, sizes } from '@/theme/theme';
+import { Avatar, Button, Icon, IconButton, OptionRow, Sheet, Skeleton, StateView, type IconName } from '@/components/ui';
+import { Bubble, ChatDay, ChatHead, ChatInput, ChatRow, ChatSys, ChatTime, SenderName, chatDayLabel, chatStyles } from '@/components/chat/ChatParts';
 
 const t = nb.meld27.eventChat;
+const X = nb.xChat.event;
 const MAX = 1000;
 /** The chat closes a week after the arrangement (can_use_event_chat in 0101). */
 const OPEN_AFTER = 7 * 86_400_000;
 /** Names in the header before «og 9 til». */
 const HEADER_NAMES = 3;
-/** People in «Om gruppen» before «Se alle». */
-const PEOPLE_FIRST = 4;
+/** People in «Om gruppen» before «Vis alle». */
+const PEOPLE_FIRST = 5;
+/** The toast sits above the text field, or above the «Kommer» / «Kanskje» panel (board: 100 / 150). */
+const TOAST_INPUT = 100;
+const TOAST_JOIN = 150;
 
 type Answer = 'GOING' | 'MAYBE' | 'NO';
 
 /**
- * Gruppechat for an arrangement (0101, ArrangementChat.dc.html): everyone who answered «Kommer» or
- * «Kanskje», and the one who made it. Adults only. Read-only and then gone for the app a week after.
+ * Gruppechat for an arrangement (0101, Ny-ArrangementChat): everyone who answered «Kommer» or «Kanskje»,
+ * and the one who made it. Adults only. Read-only and then gone for the app a week after.
  */
 export function EventChatScreen({ noticeId }: { noticeId: string }) {
   const router = useRouter();
@@ -77,17 +58,19 @@ export function EventChatScreen({ noticeId }: { noticeId: string }) {
 
   const isHost = post?.authorProfileId === me.id;
   const closesAt = post?.eventAt ? new Date(Date.parse(post.eventAt) + OPEN_AFTER).toISOString() : null;
+  const closed = !!post?.eventAt && Date.parse(post.eventAt) + OPEN_AFTER < openedAt;
   const members = (rsvps?.going ?? 0) + (rsvps?.maybe ?? 0) + 1;
   const time = post?.eventAt ? `kl. ${formatTime(post.eventAt)}` : '';
   const messages = data ?? [];
   const blocked = open.isFetched && !allowed;
-  const lockKind = me.isYouth ? 'youth' : post?.eventAt && Date.parse(post.eventAt) + OPEN_AFTER < openedAt ? 'closed' : 'notJoined';
-  // «Kan ikke» (NOT_GOING, 0135) reads as no answer here: the chat is for «Kommer» and «Kanskje»
+  // «Kan ikke» (NOT_GOING, 0135) or no answer: not in the chat
   const answer: Answer = rsvps?.mine === 'GOING' || rsvps?.mine === 'MAYBE' ? rsvps.mine : 'NO';
+  const lock: 'youth' | 'closed' | 'join' | null = !blocked ? null : me.isYouth ? 'youth' : closed ? 'closed' : 'join';
+  useToastOffset(lock === 'join' ? TOAST_JOIN : TOAST_INPUT);
 
-  // the header names: the host first, then those who come
-  const goingIds = (rsvps?.goingIds ?? []).filter((id) => id !== post?.authorProfileId);
-  const memberIds = [post?.authorProfileId, ...goingIds].filter((x): x is string => !!x);
+  // the host first, then those who come, then «Kanskje»
+  const answers = rsvps?.answers ?? [];
+  const memberIds = [post?.authorProfileId, ...answers.map((a) => a.profileId).filter((id) => id !== post?.authorProfileId)].filter((x): x is string => !!x);
 
   // the event page (Ny-Arrangement) lives at /arrangement/<id>; the chat is /arrangement/<id>/chat
   const back = () => (router.canGoBack() ? router.back() : router.replace(`/arrangement/${noticeId}`));
@@ -103,102 +86,105 @@ export function EventChatScreen({ noticeId }: { noticeId: string }) {
       onError: (e) => toast.error(serverMessage(e, nb.eventChat.sendFailed)),
     });
   };
-  const answerWith = (a: Answer, joining = false) => {
+  const answerWith = (a: Answer) => {
     if (a === answer) return;
     // «Kan ikke» is remembered since 0135, so the event page shows it too
     const status: RsvpStatus | null = a === 'NO' ? 'NOT_GOING' : a;
     setRsvp.mutate(status, {
       onSuccess: () => {
         haptics.light();
-        toast.success(joining && a === 'GOING' ? t.toast.joined : a === 'NO' ? t.toast.none : t.toast[a]);
+        toast.success(X.toast[a]);
         // «Kan ikke» takes me out of the chat, «Kommer» lets me in
         void open.refetch();
       },
       onError: (e) => toast.error(serverMessage(e, nb.toast.genericError)),
     });
   };
+  const toggleMute = () => {
+    toggleMuted(noticeId);
+    toast.info(muted ? X.unmuted : X.muted, { icon: 'bell' });
+  };
 
-  const rsvpLine = !allowed
-    ? t.rsvp.none(time, post?.place ?? '')
-    : isHost
-      ? t.rsvp.host(time)
+  const rsvp: { line: string; tone: 'ok' | 'warn' | 'no'; icon: IconName } = isHost
+    ? { line: X.rsvp.host(time), tone: 'ok', icon: 'check' }
+    : answer === 'GOING'
+      ? { line: X.rsvp.GOING(time), tone: 'ok', icon: 'check' }
       : answer === 'MAYBE'
-        ? t.rsvp.MAYBE(time)
-        : t.rsvp.GOING(time);
-  const rsvpTone = !allowed ? 'plain' : answer === 'MAYBE' ? 'warn' : 'ok';
+        ? { line: X.rsvp.MAYBE(time), tone: 'warn', icon: 'clock' }
+        : { line: X.rsvp.NO(time), tone: 'no', icon: 'x' };
   const day = post?.eventAt ? shortDate(post.eventAt).split(' ') : null;
+  const hostFirst = host?.displayName.split(' ')[0];
+  // three fixed lookups (hooks can't loop); the host is the first of them
+  const n1 = useProfile(memberIds[1] ?? '').data;
+  const n2 = useProfile(memberIds[2] ?? '').data;
+  const names = [host, n1, n2].filter((p) => !!p).map((p) => p!.displayName.split(' ')[0]).slice(0, HEADER_NAMES);
+  const whoLine = names.length ? t.who(names, Math.max(0, members - names.length)) : t.members(members);
 
   return (
     <KeyboardAvoidingView style={styles.wrap} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <View style={styles.head}>
-        <View style={[styles.bar, { paddingTop: insets.top + 8 }]}>
-          <IconButton icon="back" variant="ghost" accessibilityLabel={nb.chat.back} onPress={back} />
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t.whoA11y(post?.title ?? nb.eventChat.title, members)}
-            onPress={() => setInfoOpen(true)}
-            style={({ pressed }) => [styles.who, pressed && styles.whoPressed]}
-          >
-            <View style={styles.pair}>
-              <MemberFace id={memberIds[0]} style={styles.pairA} />
-              <MemberFace id={memberIds[1] ?? me.id} style={styles.pairB} />
-            </View>
-            <View style={styles.whoText}>
-              <Text style={styles.nm} numberOfLines={1}>
-                {post?.title ?? nb.eventChat.title}
-              </Text>
-              <HeaderNames ids={memberIds} total={members} />
-            </View>
-          </Pressable>
-          <IconButton icon="more" variant="ghost" accessibilityLabel={t.info} onPress={() => setInfoOpen(true)} />
-        </View>
-        {post ? (
-          <View style={styles.ev}>
-            <Pressable accessibilityRole="link" accessibilityLabel={t.evA11y(post.title, post.eventAt ? `${shortDate(post.eventAt)} ${time}` : '')} onPress={seeEvent} style={styles.evLink}>
-              <View style={styles.date}>
-                {day ? (
-                  <>
-                    <Text style={styles.dateDow}>{day[0].toUpperCase()}</Text>
-                    <Text style={styles.dateDay}>{day[1].replace('.', '')}</Text>
-                  </>
-                ) : (
-                  <Icon name="cal" size={20} color={colors.ink} />
-                )}
-              </View>
-              <View style={styles.evText}>
-                <Text style={styles.evTitle} numberOfLines={1}>
-                  {post.title}
-                </Text>
-                <StatusTag label={rsvpLine} tone={rsvpTone} style={styles.shrink} />
-              </View>
-            </Pressable>
-            <Button label={t.see} variant="white" size="sm" block={false} onPress={seeEvent} style={styles.evBtn} />
+      <ChatHead
+        onBack={back}
+        face={<Faces hostId={post?.authorProfileId} more={Math.max(0, members - 1)} />}
+        title={post?.title ?? nb.eventChat.title}
+        sub={whoLine}
+        onWho={() => setInfoOpen(true)}
+        whoA11y={X.info}
+        right={
+          <IconButton
+            icon="bell"
+            variant="flat"
+            accessibilityLabel={muted ? X.unmute : X.mute}
+            onPress={toggleMute}
+            style={muted ? styles.mutedBell : undefined}
+          />
+        }
+      />
+      {post ? (
+        <Pressable accessibilityRole="link" accessibilityLabel={t.evA11y(post.title, post.eventAt ? `${shortDate(post.eventAt)} ${time}` : '')} onPress={seeEvent} style={styles.pin}>
+          <View style={styles.date}>
+            {day ? (
+              <>
+                <Text style={styles.dateDow}>{day[0].toUpperCase()}</Text>
+                <Text style={styles.dateDay}>{day[1].replace('.', '')}</Text>
+              </>
+            ) : (
+              <Icon name="cal" size={20} color={colors.ink} />
+            )}
           </View>
-        ) : null}
-      </View>
+          <View style={styles.pinText}>
+            <Text style={styles.pinTitle} numberOfLines={1}>
+              {post.title}
+            </Text>
+            <View style={styles.pinLine}>
+              <Icon name={rsvp.icon} size={13} color={rsvp.tone === 'ok' ? colors.limeDeep : rsvp.tone === 'warn' ? colors.warn : colors.mute} />
+              <Text style={[styles.pinSub, rsvp.tone === 'warn' && styles.pinWarn, rsvp.tone === 'no' && styles.pinNo]} numberOfLines={1}>
+                {rsvp.line}
+              </Text>
+            </View>
+          </View>
+          <View style={styles.see} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+            <Text style={styles.seeText}>{X.see}</Text>
+          </View>
+        </Pressable>
+      ) : null}
 
       <ScrollView
         ref={scroll}
         style={styles.flex}
-        contentContainerStyle={styles.list}
+        contentContainerStyle={chatStyles.body}
         keyboardShouldPersistTaps="handled"
         onContentSizeChange={() => scroll.current?.scrollToEnd({ animated: false })}
       >
         {open.isLoading || (allowed && isLoading) ? (
           <View style={styles.sk} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" testID="event-chat-loading">
-            <Skeleton width="62%" height={42} radius={21} />
-            <Skeleton width="48%" height={42} radius={21} style={styles.skMe} />
-            <Skeleton width="70%" height={66} radius={21} />
+            <Skeleton width="62%" height={42} radius={20} />
+            <Skeleton width="48%" height={42} radius={20} style={styles.skMe} />
+            <Skeleton width="70%" height={66} radius={20} />
           </View>
-        ) : blocked ? (
-          <StateView compact icon={lockKind === 'notJoined' ? 'users' : 'lock'} tone="neutral" title={t.locked[lockKind].title} body={t.locked[lockKind].body} style={styles.locked}>
-            {lockKind === 'notJoined' ? (
-              <View style={styles.joinRow}>
-                <Button label={t.going} variant="ink" size="sm" block={false} loading={setRsvp.isPending && setRsvp.variables === 'GOING'} onPress={() => answerWith('GOING', true)} />
-                <Button label={t.maybe} variant="white" size="sm" block={false} loading={setRsvp.isPending && setRsvp.variables === 'MAYBE'} onPress={() => answerWith('MAYBE', true)} />
-              </View>
-            ) : null}
-          </StateView>
+        ) : lock === 'youth' ? (
+          <StateView compact icon="lock" tone="neutral" title={t.locked.youth.title} body={X.youth} style={styles.locked} />
+        ) : lock ? (
+          <StateView compact icon={lock === 'join' ? 'users' : 'lock'} tone="neutral" title={t.locked[lock === 'join' ? 'notJoined' : 'closed'].title} style={styles.locked} />
         ) : isError || open.isError ? (
           <StateView
             compact
@@ -214,315 +200,260 @@ export function EventChatScreen({ noticeId }: { noticeId: string }) {
             }}
             style={styles.locked}
           />
-        ) : messages.length ? (
-          messages.map((m, i) => {
-            const prev = messages[i - 1];
-            const next = messages[i + 1];
-            const newDay = !prev || !isSameDay(new Date(prev.createdAt), new Date(m.createdAt));
-            const nextNewDay = !next || !isSameDay(new Date(next.createdAt), new Date(m.createdAt));
-            return (
-              <View key={m.id}>
-                {newDay ? (
-                  <View style={styles.pillWrap}>
-                    <Text style={[styles.pill, shadow.card]}>{formatDayLabel(new Date(m.createdAt))}</Text>
-                  </View>
-                ) : null}
-                <Line
-                  m={m}
-                  mine={m.authorProfileId === me.id}
-                  host={m.authorProfileId === post?.authorProfileId}
-                  first={newDay || prev?.authorProfileId !== m.authorProfileId}
-                  last={nextNewDay || next?.authorProfileId !== m.authorProfileId}
-                />
-              </View>
-            );
-          })
         ) : (
-          <Text style={[text.tSmall, styles.center, styles.empty]}>{t.empty}</Text>
+          <>
+            {hostFirst ? <ChatSys icon="pinned">{X.pinned(hostFirst)}</ChatSys> : null}
+            {messages.length ? null : <Text style={styles.empty}>{X.empty}</Text>}
+            {messages.map((m, i) => {
+              const prev = messages[i - 1];
+              const next = messages[i + 1];
+              const newDay = !prev || !isSameDay(new Date(prev.createdAt), new Date(m.createdAt));
+              const nextNewDay = !next || !isSameDay(new Date(next.createdAt), new Date(m.createdAt));
+              return (
+                <View key={m.id}>
+                  {newDay ? <ChatDay label={chatDayLabel(m.createdAt)} /> : null}
+                  <Line
+                    m={m}
+                    mine={m.authorProfileId === me.id}
+                    host={m.authorProfileId === post?.authorProfileId}
+                    first={newDay || prev?.authorProfileId !== m.authorProfileId}
+                    last={nextNewDay || next?.authorProfileId !== m.authorProfileId}
+                  />
+                </View>
+              );
+            })}
+            {closesAt ? <ChatSys>{t.closes(dayMonth(closesAt))}</ChatSys> : null}
+          </>
         )}
-
-        {allowed && closesAt ? <Text style={[text.cap, styles.center, styles.closes]}>{t.closes(dayMonth(closesAt))}</Text> : null}
       </ScrollView>
 
       {allowed ? (
-        <View style={[styles.composer, { paddingBottom: Math.max(28, insets.bottom + 10) }]}>
-          <View style={[styles.field, shadow.card]}>
-            <TextInput
-              value={draft}
-              onChangeText={(v) => setDraft(v.slice(0, MAX))}
-              onSubmitEditing={send}
-              returnKeyType="send"
-              placeholder={t.placeholder}
-              placeholderTextColor={colors.mute}
-              accessibilityLabel={t.inputLabel}
-              maxLength={MAX}
-              multiline
-              // a web textarea starts two rows tall; one row like the design, it still grows
-              numberOfLines={WEB_ROWS}
-              style={styles.input}
-            />
+        <ChatInput value={draft} onChangeText={(v) => setDraft(v.slice(0, MAX))} onSend={send} placeholder={X.placeholder} accessibilityLabel={t.inputLabel} maxLength={MAX} busy={postMsg.isPending} />
+      ) : lock === 'join' ? (
+        <View style={[styles.join, { paddingBottom: Math.max(34, insets.bottom + 10) }]}>
+          <Text style={styles.joinText}>{X.join}</Text>
+          <View style={styles.joinRow}>
+            <Button label={X.maybe} variant="outline" block={false} loading={setRsvp.isPending && setRsvp.variables === 'MAYBE'} onPress={() => answerWith('MAYBE')} style={styles.flex} />
+            <Button label={X.going} block={false} loading={setRsvp.isPending && setRsvp.variables === 'GOING'} onPress={() => answerWith('GOING')} style={styles.flex} />
           </View>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t.send}
-            accessibilityState={{ disabled: !draft.trim() || postMsg.isPending }}
-            disabled={!draft.trim() || postMsg.isPending}
-            onPress={send}
-            style={({ pressed }) => [styles.go, (!draft.trim() || postMsg.isPending) && [styles.goOff, shadow.card], pressed && styles.pressed]}
-          >
-            <Icon name="send" size={21} color={draft.trim() ? colors.lime : colors.faint} />
-          </Pressable>
+        </View>
+      ) : lock === 'closed' ? (
+        <View style={[styles.closed, { paddingBottom: Math.max(34, insets.bottom + 10) }]}>
+          <Text style={styles.closedText}>
+            <Text style={styles.closedLead}>{X.closedLead}</Text>
+            {X.closedBody}
+          </Text>
         </View>
       ) : null}
 
       <GroupSheet
         visible={infoOpen}
         onClose={() => setInfoOpen(false)}
-        title={post?.title ?? nb.eventChat.title}
-        sub={[post?.eventAt ? `${shortDate(post.eventAt)} ${time}` : '', post?.place ?? ''].filter(Boolean).join(' · ')}
+        lead={X.infoLead([post?.eventAt ? `Kl. ${formatTime(post.eventAt)}` : '', post?.place ?? ''].filter(Boolean).join(' · '))}
         canAnswer={allowed && !isHost}
         answer={answer}
-        onAnswer={(a) => answerWith(a)}
-        muted={muted}
-        onToggleMute={() => {
-          toggleMuted(noticeId);
-          toast.info(muted ? t.unmuted : t.muted, { icon: 'bell' });
-        }}
-        onSeeEvent={() => {
-          setInfoOpen(false);
-          seeEvent();
-        }}
+        onAnswer={answerWith}
+        going={rsvps?.going ?? 0}
+        maybe={rsvps?.maybe ?? 0}
+        hostId={post?.authorProfileId}
+        hostName={host?.displayName}
+        answers={answers.filter((a) => a.profileId !== post?.authorProfileId)}
+        members={members}
+        meId={me.id}
         onReport={() => {
           setInfoOpen(false);
           safePush('/rapporter');
         }}
-        hostId={post?.authorProfileId}
-        goingIds={goingIds}
-        maybe={rsvps?.maybe ?? 0}
-        members={members}
-        meId={me.id}
-        myAnswer={isHost ? null : answer}
-        hostName={host?.displayName}
       />
     </KeyboardAvoidingView>
   );
 }
 
-/** «Kari, Jonas, Nora og 9 til» under the title. */
-function HeaderNames({ ids, total }: { ids: string[]; total: number }) {
-  const a = useProfile(ids[0] ?? '').data;
-  const b = useProfile(ids[1] ?? '').data;
-  const c = useProfile(ids[2] ?? '').data;
-  const names = [a, b, c].filter(Boolean).map((p) => p!.displayName.split(' ')[0]).slice(0, HEADER_NAMES);
-  if (!names.length) return <Text style={styles.st}>{t.members(total)}</Text>;
+/** The host's face and a lime «+11» (`.ac-av`). */
+function Faces({ hostId, more }: { hostId?: string; more: number }) {
+  const p = useProfile(hostId ?? '').data;
   return (
-    <Text style={styles.st} numberOfLines={1}>
-      {t.who(names, Math.max(0, total - names.length))}
-    </Text>
-  );
-}
-
-function MemberFace({ id, style }: { id?: string; style: object }) {
-  const p = useProfile(id ?? '').data;
-  return <Avatar initials={p?.initials ?? '·'} uri={p?.avatarUrl} seed={id ?? 'x'} size={24} ring style={style} />;
-}
-
-/** One message; the name only on the first of a run, the face on the last (`.ac-row`). */
-function Line({ m, mine, host, first, last }: { m: EventMessage; mine: boolean; host: boolean; first: boolean; last: boolean }) {
-  const who = useProfile(m.authorProfileId).data;
-  const join = 8;
-  if (mine) {
-    return (
-      <View style={[styles.row, styles.me, first && styles.first]}>
-        <View style={[styles.colMe, styles.bub, styles.bubMe, !last && { borderBottomRightRadius: join }, !first && { borderTopRightRadius: join }]}>
-          <Text style={[styles.body, styles.white]}>{m.body}</Text>
-          <View style={styles.stRow}>
-            <Text style={[styles.time, styles.timeMe]}>{formatTime(m.createdAt)}</Text>
-            <Icon name="checks" size={15} color={colors.lime} />
-          </View>
-        </View>
-      </View>
-    );
-  }
-  const tone = avatarColors[avatarColorFor(m.authorProfileId)];
-  return (
-    <View style={[styles.row, first && styles.first]}>
-      {last ? <Avatar initials={who?.initials ?? '·'} uri={who?.avatarUrl} seed={m.authorProfileId} size={28} ring={false} /> : <View style={styles.avsp} />}
-      <View style={[styles.col, styles.bub, styles.bubThem, shadow.card, !last && { borderBottomLeftRadius: join }, !first && { borderTopLeftRadius: join }]}>
-        {first ? (
-          <Text style={[styles.name, { color: tone.fg }]}>
-            {who?.displayName ?? ''}
-            {host ? <Text style={styles.hostTag}>{`  ${t.host}`}</Text> : null}
-          </Text>
-        ) : null}
-        <Text style={styles.body}>{m.body}</Text>
-        <View style={styles.stRow}>
-          <Text style={styles.time}>{formatTime(m.createdAt)}</Text>
-        </View>
+    <View style={styles.faces}>
+      <Avatar initials={p?.initials ?? '·'} uri={p?.avatarUrl} seed={hostId ?? 'x'} size={30} ring style={styles.faceA} />
+      <View style={[styles.faceB, styles.more]}>
+        <Text style={styles.moreText}>{`+${more}`}</Text>
       </View>
     </View>
   );
 }
 
-/** «Om gruppen»: my answer, the arrangement, mute, who comes, report. */
+/** One message; the name over the first of a run, the face and the time after the last (`.xm`). */
+function Line({ m, mine, host, first, last }: { m: EventMessage; mine: boolean; host: boolean; first: boolean; last: boolean }) {
+  const who = useProfile(m.authorProfileId).data;
+  return (
+    <>
+      <ChatRow
+        mine={mine}
+        showFace={last}
+        face={<Avatar initials={who?.initials ?? '·'} uri={who?.avatarUrl} seed={m.authorProfileId} size={sizes.chatFace} ring={false} />}
+        name={!mine && first ? <SenderName name={who?.displayName ?? ''} tag={host ? X.host : undefined} /> : undefined}
+      >
+        <Bubble mine={mine}>{m.body}</Bubble>
+      </ChatRow>
+      {last ? <ChatTime mine={mine}>{formatTime(m.createdAt)}</ChatTime> : null}
+    </>
+  );
+}
+
+/** «Om gruppen»: my answer, the counts, who is in the chat, report. */
 function GroupSheet({
   visible,
   onClose,
-  title,
-  sub,
+  lead,
   canAnswer,
   answer,
   onAnswer,
-  muted,
-  onToggleMute,
-  onSeeEvent,
-  onReport,
-  hostId,
-  goingIds,
+  going,
   maybe,
+  hostId,
+  hostName,
+  answers,
   members,
   meId,
-  myAnswer,
-  hostName,
+  onReport,
 }: {
   visible: boolean;
   onClose: () => void;
-  title: string;
-  sub: string;
+  lead: string;
   canAnswer: boolean;
   answer: Answer;
   onAnswer: (a: Answer) => void;
-  muted: boolean;
-  onToggleMute: () => void;
-  onSeeEvent: () => void;
-  onReport: () => void;
-  hostId?: string;
-  goingIds: string[];
+  going: number;
   maybe: number;
+  hostId?: string;
+  hostName?: string;
+  answers: EventAnswer[];
   members: number;
   meId: string;
-  myAnswer: Answer | null;
-  hostName?: string;
+  onReport: () => void;
 }) {
   const [all, setAll] = useState(false);
-  const people = [hostId, ...goingIds].filter((x): x is string => !!x);
+  const people: { id: string; status: 'HOST' | 'GOING' | 'MAYBE'; party: number }[] = [
+    ...(hostId ? [{ id: hostId, status: 'HOST' as const, party: 1 }] : []),
+    ...answers.map((a) => ({ id: a.profileId, status: a.status, party: a.party })),
+  ];
   const shown = all ? people : people.slice(0, PEOPLE_FIRST);
   return (
-    <Sheet visible={visible} onClose={onClose} title={title} subtitle={sub || undefined} scroll heightRatio={0.85}>
+    <Sheet visible={visible} onClose={onClose} title={X.info} scroll heightRatio={0.88}>
+      <Text style={styles.lead}>{lead}</Text>
       {canAnswer ? (
-        <Segmented<Answer>
-          accessibilityLabel={t.answerA11y}
-          options={[
-            { value: 'GOING', label: t.going },
-            { value: 'MAYBE', label: t.maybe },
-            { value: 'NO', label: t.cant },
-          ]}
-          value={answer}
-          onChange={onAnswer}
-          style={styles.seg}
-        />
+        <>
+          <Text style={styles.gh}>{X.yourAnswer}</Text>
+          <View style={styles.rsvp} accessibilityRole="radiogroup" accessibilityLabel={X.yourAnswer}>
+            {(
+              [
+                ['GOING', X.going],
+                ['MAYBE', X.maybe],
+                ['NO', X.cant],
+              ] as const
+            ).map(([value, label]) => {
+              const on = answer === value;
+              return (
+                <Pressable key={value} accessibilityRole="radio" accessibilityState={{ checked: on }} onPress={() => onAnswer(value)} style={[styles.rsvpBtn, on && styles.rsvpOn]}>
+                  <Text style={[styles.rsvpText, on && styles.rsvpTextOn]} numberOfLines={1}>
+                    {label}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        </>
       ) : null}
-      <View style={styles.mt12}>
-        <ListGroup tone="page">
-          <ListRow icon="arrangement" title={t.seeEvent} onPress={onSeeEvent} />
-          <ListRow icon="bell" title={t.mute} chevron={false} right={<Toggle value={muted} onValueChange={onToggleMute} accessibilityLabel={t.mute} />} />
-        </ListGroup>
-      </View>
-      <Text style={styles.lbl}>{t.members(members)}</Text>
-      <ListGroup tone="page">
-        {shown.map((id) => (
-          <Person key={id} id={id} host={id === hostId} me={id === meId} myAnswer={myAnswer} hostName={id === hostId ? hostName : undefined} />
+      <View style={styles.sum}>
+        {X.sum(going, maybe).map((s, i) => (
+          <Text key={s} style={styles.sumText}>
+            {i ? `·  ${s}` : s}
+          </Text>
         ))}
-        {!all && people.length > PEOPLE_FIRST ? <ListRow title={t.seeAll} value={t.moreN(people.length - PEOPLE_FIRST)} chevron={false} onPress={() => setAll(true)} /> : null}
-        {maybe > 0 ? <ListRow title={t.maybeMore(maybe)} /> : null}
-      </ListGroup>
+      </View>
+      <Text style={styles.gh}>{X.members(members)}</Text>
+      {shown.map((p) => (
+        <Person key={p.id} id={p.id} status={p.status} party={p.party} me={p.id === meId} hostName={p.status === 'HOST' ? hostName : undefined} myAnswer={answer} />
+      ))}
+      {people.length > PEOPLE_FIRST ? <Button label={all ? X.showFewer : X.showAll(people.length)} variant="outline" size="sm" onPress={() => setAll(!all)} style={styles.mt12} /> : null}
       <View style={styles.mt12}>
-        <ListGroup tone="page">
-          <ListRow icon="flag" danger title={t.report} onPress={onReport} />
-        </ListGroup>
+        <OptionRow icon="flag" danger title={X.report} onPress={onReport} last />
       </View>
     </Sheet>
   );
 }
 
-function Person({ id, host, me, myAnswer, hostName }: { id: string; host: boolean; me: boolean; myAnswer: Answer | null; hostName?: string }) {
+function Person({ id, status, party, me, hostName, myAnswer }: { id: string; status: 'HOST' | 'GOING' | 'MAYBE'; party: number; me: boolean; hostName?: string; myAnswer: Answer }) {
   const p = useProfile(id).data;
   const name = p?.displayName ?? hostName ?? '';
-  const sub = host ? `${t.host2} · ${t.personGoing.toLowerCase()}` : me && myAnswer === 'MAYBE' ? t.maybe : t.personGoing;
+  const mine = me && status !== 'HOST' ? myAnswer : null;
+  const sub =
+    status === 'HOST'
+      ? X.hostSub
+      : (mine ?? status) === 'MAYBE'
+        ? X.personMaybe
+        : mine === 'NO'
+          ? X.personNo
+          : party > 1
+            ? `${X.personGoing} · ${party} personer`
+            : X.personGoing;
   return (
-    <ListRow
-      leading={<Avatar initials={p?.initials ?? '·'} uri={p?.avatarUrl} seed={id} size={40} ring={false} me={me} />}
-      title={me ? `${name} ${t.you}` : name}
-      subtitle={sub}
-      onPress={() => safePush(me ? '/profil' : `/profil/${id}`)}
-    />
+    <Pressable accessibilityRole="button" accessibilityLabel={`${name}${me ? ` ${X.you}` : ''}, ${sub}`} onPress={() => safePush(me ? '/profil' : `/profil/${id}`)} style={styles.mem}>
+      <Avatar initials={p?.initials ?? '·'} uri={p?.avatarUrl} seed={id} size={40} ring={false} me={me} />
+      <View style={styles.flex}>
+        <Text style={styles.memName} numberOfLines={1}>
+          {me ? `${name} ${X.you}` : name}
+        </Text>
+        <Text style={styles.memSub} numberOfLines={1}>
+          {sub}
+        </Text>
+      </View>
+    </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  wrap: { flex: 1, backgroundColor: colors.chatBg },
+  wrap: { flex: 1, backgroundColor: colors.white },
   flex: { flex: 1, minWidth: 0 },
-  shrink: { flexShrink: 1 },
-  white: { color: colors.white },
-  pressed: { transform: [{ scale: 0.92 }] },
-  head: { backgroundColor: colors.white, borderBottomWidth: 1, borderBottomColor: colors.line, zIndex: 6 },
-  bar: { flexDirection: 'row', alignItems: 'center', gap: 2, paddingHorizontal: 8, paddingBottom: 6 },
-  who: { flex: 1, minWidth: 0, minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 2, paddingHorizontal: 4, borderRadius: 14 },
-  whoPressed: { backgroundColor: colors.pressTint },
-  whoText: { flex: 1, minWidth: 0, gap: 3 },
-  nm: { fontFamily: fonts.bodySemi, fontSize: 16.5, lineHeight: 20, color: colors.ink },
-  st: { fontFamily: fonts.body, fontSize: 13, lineHeight: 16, color: colors.mute },
-  pair: { width: 40, height: 40 },
-  pairA: { position: 'absolute', left: 0, top: 0 },
-  pairB: { position: 'absolute', right: 0, bottom: 0 },
-  ev: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 2, marginHorizontal: 12, marginBottom: 12, padding: 8, borderRadius: 18, backgroundColor: colors.bg },
-  evLink: { flex: 1, minWidth: 0, minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 12 },
-  date: { width: 48, height: 48, borderRadius: 13, backgroundColor: colors.white, borderWidth: 1, borderColor: colors.line, alignItems: 'center', justifyContent: 'center', gap: 1 },
-  dateDow: { fontFamily: fonts.bodySemi, fontSize: 10.5, lineHeight: 11, letterSpacing: 0.42, color: colors.mute },
-  dateDay: { fontFamily: fonts.display, fontSize: 19, lineHeight: 20, letterSpacing: -0.57, color: colors.ink },
-  evText: { flex: 1, minWidth: 0, gap: 5 },
-  evTitle: { fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 18, color: colors.ink },
-  evBtn: { height: 40, paddingHorizontal: 16 },
-  list: { paddingTop: 4, paddingHorizontal: 12, paddingBottom: 16 },
+  mt12: { marginTop: 12 },
+  mutedBell: { opacity: 0.4 },
+  faces: { width: 44, height: 40 },
+  faceA: { position: 'absolute', left: 0, top: 0 },
+  faceB: { position: 'absolute', right: 0, bottom: 0 },
+  more: { width: 30, height: 30, borderRadius: 15, backgroundColor: colors.limeT, alignItems: 'center', justifyContent: 'center', boxShadow: `0 0 0 2px ${colors.white}` },
+  moreText: { fontFamily: fonts.display, fontSize: 10, color: colors.ink2 },
+  pin: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, paddingHorizontal: 16, backgroundColor: colors.warm, boxShadow: `0 1px 0 ${colors.sand}`, zIndex: 4 },
+  date: { width: sizes.chatDateW, height: sizes.chatDateH, borderRadius: radius.s, backgroundColor: colors.white, borderWidth: 1, borderColor: colors.sand, alignItems: 'center', justifyContent: 'center' },
+  dateDow: { fontFamily: fonts.bodyBold, fontSize: 11, lineHeight: 11, letterSpacing: 0.66, color: colors.danger },
+  dateDay: { fontFamily: fonts.display, fontSize: 19, lineHeight: 21, color: colors.ink },
+  pinText: { flex: 1, minWidth: 0 },
+  pinTitle: { fontFamily: fonts.bodySemi, fontSize: 14.5, lineHeight: 18, color: colors.ink },
+  pinLine: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 3 },
+  pinSub: { flexShrink: 1, fontFamily: fonts.bodySemi, fontSize: 12.5, lineHeight: 15, color: colors.limeDeep },
+  pinWarn: { color: colors.warn },
+  pinNo: { color: colors.mute },
+  see: { height: sizes.buttonSm, paddingHorizontal: 16, borderRadius: radius.button, backgroundColor: colors.line2, alignItems: 'center', justifyContent: 'center' },
+  seeText: { fontFamily: fonts.bodySemi, fontSize: 14, color: colors.ink },
   sk: { gap: 12, paddingTop: 16 },
   skMe: { alignSelf: 'flex-end' },
   locked: { paddingTop: 32 },
-  joinRow: { flexDirection: 'row', gap: 8, marginTop: 8 },
-  center: { textAlign: 'center', alignSelf: 'stretch' },
-  empty: { paddingVertical: 24 },
-  closes: { marginTop: 20 },
-  pillWrap: { alignItems: 'center', marginTop: 14, marginBottom: 4 },
-  pill: {
-    paddingVertical: 7,
-    paddingHorizontal: 12,
-    borderRadius: 12,
-    backgroundColor: colors.white,
-    overflow: 'hidden',
-    fontFamily: fonts.bodyMedium,
-    fontSize: 12.5,
-    color: colors.ink2,
-  },
-  row: { flexDirection: 'row', alignItems: 'flex-end', gap: 8, marginTop: 2 },
-  first: { marginTop: 12 },
-  me: { justifyContent: 'flex-end' },
-  avsp: { width: 28 },
-  col: { maxWidth: '80%', minWidth: 0 },
-  colMe: { maxWidth: '80%' },
-  bub: { paddingTop: 7, paddingBottom: 7, paddingLeft: 13, paddingRight: 11, borderRadius: 20 },
-  bubMe: { backgroundColor: colors.ink },
-  bubThem: { backgroundColor: colors.white },
-  name: { fontFamily: fonts.bodySemi, fontSize: 13, lineHeight: 17, marginBottom: 2 },
-  hostTag: { fontFamily: fonts.bodyMedium, fontSize: 12, color: colors.mute },
-  body: { fontFamily: fonts.body, fontSize: 15.5, lineHeight: 22, color: colors.ink },
-  stRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 3, marginTop: 1 },
-  time: { fontFamily: fonts.body, fontSize: 11, color: colors.mute },
-  timeMe: { color: colors.onInk72 },
-  composer: { flexDirection: 'row', alignItems: 'flex-end', gap: 6, paddingTop: 6, paddingRight: 10, paddingLeft: 12, backgroundColor: colors.chatBg },
-  field: { flex: 1, minWidth: 0, minHeight: 46, borderRadius: 23, backgroundColor: colors.white, borderWidth: 1, borderColor: colors.line, paddingHorizontal: 16, justifyContent: 'center' },
-  input: { minWidth: 0, minHeight: 44, maxHeight: 120, paddingVertical: 11, fontFamily: fonts.body, fontSize: 16, color: colors.ink },
-  go: { width: 46, height: 46, borderRadius: 23, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
-  goOff: { backgroundColor: colors.white, borderWidth: 1, borderColor: colors.line },
-  seg: { marginBottom: 4 },
-  mt12: { marginTop: 12 },
-  lbl: { fontFamily: fonts.bodySemi, fontSize: 13, lineHeight: 13, color: colors.mute, marginTop: 20, marginBottom: 10, marginHorizontal: 4 },
+  empty: { alignSelf: 'center', paddingVertical: 16, fontFamily: fonts.body, fontSize: 13.5, color: colors.mute, textAlign: 'center' },
+  join: { paddingTop: 14, paddingHorizontal: 16, backgroundColor: colors.white, boxShadow: `0 -1px 0 ${colors.line}` },
+  joinText: { marginBottom: 10, fontFamily: fonts.bodyMedium, fontSize: 13.5, lineHeight: 18.2, color: colors.ink2, textAlign: 'center' },
+  joinRow: { flexDirection: 'row', gap: 8 },
+  closed: { paddingTop: 14, paddingHorizontal: 16, backgroundColor: colors.line2 },
+  closedText: { fontFamily: fonts.bodyMedium, fontSize: 13.5, lineHeight: 18.9, color: colors.ink2, textAlign: 'center' },
+  closedLead: { fontFamily: fonts.bodyBold },
+  lead: { fontFamily: fonts.body, fontSize: 13.5, lineHeight: 18.9, color: colors.mute },
+  gh: { marginTop: 16, marginBottom: 4, fontFamily: fonts.bodyBold, fontSize: 13, lineHeight: 13, letterSpacing: 0.65, textTransform: 'uppercase', color: colors.mute },
+  rsvp: { flexDirection: 'row', gap: 8, marginTop: 8, marginBottom: 4 },
+  rsvpBtn: { flex: 1, height: sizes.chatRsvp, borderRadius: radius.day, backgroundColor: colors.line2, alignItems: 'center', justifyContent: 'center' },
+  rsvpOn: { backgroundColor: colors.ink },
+  rsvpText: { fontFamily: fonts.bodySemi, fontSize: 14, color: colors.ink },
+  rsvpTextOn: { color: colors.white },
+  sum: { flexDirection: 'row', gap: 8, marginTop: 12, marginBottom: 4 },
+  sumText: { fontFamily: fonts.bodyMedium, fontSize: 13.5, lineHeight: 17.5, color: colors.ink2 },
+  mem: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: colors.line },
+  memName: { fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 18, color: colors.ink },
+  memSub: { marginTop: 2, fontFamily: fonts.body, fontSize: 13, lineHeight: 15.6, color: colors.mute },
 });

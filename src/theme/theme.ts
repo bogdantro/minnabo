@@ -352,6 +352,10 @@ export const colors = {
   adCard: 'rgba(255,255,255,0.08)',  // .ad-card – the numbers card on the last Året ditt page
   adCardLine: 'rgba(255,255,255,0.12)', // .ad-card .row divider
   adGhostRing: 'rgba(255,255,255,0.5)', // «Spill av igjen» ring on navy
+
+  // ---- G9 Chat (Ny-Chat, Ny-MinNabo, Ny-ArrangementChat) ----
+  chatOnline: '#2BB45C',              // .xch-hd .xav .on – the «Aktiv nå» dot on the face in the header
+  chatSpeed: 'rgba(255,255,255,0.2)',  // .xm .vo .sp – the speed pill inside a talemelding
 } as const;
 
 /**
@@ -815,6 +819,9 @@ export const radius = {
   // G8 Etter jobben: the job photo on Bekreft jobben (`.ff-hd .ph` 24), review photos (`.vu-ph` 14),
   // the date tile on Mine avtaler (`.ma-row .dt` 14), the Uteblitt result list (`.ub-line` 18)
   ffPhoto: 24, vuPhoto: 14, maDate: 14, ubLine: 18,
+  // G9 Chat: bubbles 20 with a 6 tail (`.xm .bb`), the composer field 22, a photo 18, a system line 12,
+  // the oppdrag photo in the header 10, the MinNabo logo tile and poll options 12 (`.mn-org .lg` 10)
+  chatBubble: 20, chatTail: 6, chatField: 22, chatImg: 18, chatSys: 12, chatCtx: 10, chatPoll: 12, chatOrg: 16, chatOrgLogo: 10,
   // G11 Meg sub-screens: list photos and search tiles (`.xlr .ph`, `.lg-ss .ic` 14), Rediger profil groups and
   // portfolio cards (`.rp-seg`, `.rp-pf .it`, `.rp-ba` 14), the Husstand hero icon (`.hs-hero .ic` 16)
   lr: 14, rpGroup: 14, hsHeroIcon: 16,
@@ -846,6 +853,10 @@ export const sizes = {
   msgFace: 56, msgThumb: 26, msgFaceRow: 60, msgOnline: 14, msgBadge: 20,
   // Meg (final 2027): the four tiles' least height (.mg-card min-height)
   megTile: 118,
+  // G9 Chat (final 2027 `.xch-*`): header bar 60, faces 40 / 28, composer field and send 42, offer and MinNabo cards 280,
+  // a photo 200 × 150, a talemelding 210 wide with a 32 play button, the event date tile 44 × 48
+  chatHead: 60, chatHeadFace: 40, chatFace: 28, chatField: 42, chatCard: 280, chatImgW: 200, chatImgH: 150,
+  chatVoice: 210, chatPlay: 32, chatDateW: 44, chatDateH: 48, chatCardPhoto: 120, chatPollOption: 44, chatRsvp: 48,
   // G11 Meg sub-screens: `.xlr .ph` 64, Lagrede helper face 52 and search tile 44, Mine «Se tilbudene» button 36,
   // Rediger profil face 96 / camera 34 / save pill 40, Husstand faces 48, hero icon 52, code cells 44 × 56
   lrPhoto: 64, lgHelperAv: 52, lgSearchIcon: 44, moAction: 36, rpAvatar: 96, rpCam: 34, rpSave: 40, rpPfPhoto: 90, rpPfAdd: 130, rpPick: 120,

@@ -186,25 +186,22 @@ export function ScheduledBar({ list, onCancel }: { list: ScheduledMessage[]; onC
 // ------------------------------------------------------------
 // «Del adresse»
 // ------------------------------------------------------------
-export function AddressSheet({ visible, busy, onClose, onSave }: { visible: boolean; busy: boolean; onClose: () => void; onSave: (address: string, note: string) => void }) {
-  const t = nb.innboks.chat;
+/** «Del adressen» (Ny-Chat): only after an accepted tilbud; only the other person sees it, and it can be taken back. */
+export function AddressSheet({ visible, busy, first, onClose, onSave }: { visible: boolean; busy: boolean; first: string; onClose: () => void; onSave: (address: string, note: string) => void }) {
+  const t = nb.xChat.chat.address;
   const [address, setAddress] = useState('');
   const [note, setNote] = useState('');
   return (
-    <Sheet
-      visible={visible}
-      onClose={onClose}
-      title={t.addressTitle}
-      scroll
-      footer={<Button label={t.addressSend} variant="lime" icon="home" disabled={address.trim().length < 3} loading={busy} onPress={() => onSave(address.trim(), note.trim())} />}
-    >
-      <Note icon="shield">{t.addressInfo}</Note>
-      <Field label={t.addressLabel} style={styles.mt12}>
-        <Input value={address} onChangeText={setAddress} maxLength={200} placeholder={t.addressPh} accessibilityLabel={t.addressLabel} />
+    <Sheet visible={visible} onClose={onClose} title={t.title} scroll>
+      <Text style={styles.addrBody}>{t.body(first)}</Text>
+      <Field label={t.label}>
+        <Input value={address} onChangeText={setAddress} maxLength={200} placeholder={t.placeholder} accessibilityLabel={t.label} autoComplete="street-address" />
       </Field>
-      <Field label={t.addressNote} style={styles.mt12}>
-        <Input value={note} onChangeText={setNote} maxLength={200} placeholder={t.addressNotePh} accessibilityLabel={t.addressNote} />
+      <Field label={t.note} style={styles.mt12}>
+        <Input value={note} onChangeText={setNote} maxLength={200} placeholder={t.notePlaceholder} accessibilityLabel={t.note} />
       </Field>
+      {/* the board needs four characters before the button wakes up */}
+      <Button label={t.send} disabled={address.trim().length < 4} loading={busy} onPress={() => onSave(address.trim(), note.trim())} style={styles.mt16} />
     </Sheet>
   );
 }
@@ -355,6 +352,8 @@ export function TopNote({
 }
 
 const styles = StyleSheet.create({
+  addrBody: { marginBottom: 12, fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.mute },
+  mt16: { marginTop: 16 },
   flex: { flex: 1, minWidth: 0 },
   white: { color: colors.white },
   onInk: { color: colors.onInk75 },

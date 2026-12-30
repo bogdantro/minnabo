@@ -81,14 +81,14 @@ const share = (canPlace: boolean, onPlace = jest.fn()) => (
   />
 );
 
-test('"Del sted" is locked until a tilbud is accepted', async () => {
-  const info = jest.spyOn(toast, 'info');
+test('"Del sted" is locked (dimmed and disabled, with the note) until a tilbud is accepted', async () => {
   const onPlace = jest.fn();
   await renderWithProviders(share(false, onPlace));
-  await fireEvent.press(await screen.findByLabelText('Del sted – kan deles når et tilbud er godtatt'));
+  const tile = await screen.findByLabelText('Del sted');
+  expect(tile).toBeDisabled();
+  await fireEvent.press(tile);
   expect(onPlace).not.toHaveBeenCalled();
-  expect(info).toHaveBeenCalledWith('Kan deles når et tilbud er godtatt', expect.anything());
-  info.mockRestore();
+  expect(screen.getByText('Adressen kan deles når et tilbud er godtatt.')).toBeTruthy();
 });
 
 test('"Del sted" opens once there is an avtale', async () => {

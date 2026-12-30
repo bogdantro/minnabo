@@ -51,7 +51,6 @@ import {
   useMessages,
   useProfile,
   useProposal,
-  useProposalsForListing,
   useRespondToProposal,
   useSendAttachment,
   useSendVoice,
@@ -68,31 +67,36 @@ import {
 import { useConversationChannel, usePresence, useTypingChannel } from '@/api/realtime';
 import { ImageViewer } from '@/components/ImageViewer';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
-import { formatDayLabel, isSameDay } from '@/lib/calendar';
-import { formatTime, seenWhen, shortDate } from '@/lib/datetime';
+import { isSameDay } from '@/lib/calendar';
+import { formatTime, seenWhen } from '@/lib/datetime';
 import { haptics } from '@/lib/haptics';
 import { useMutedConversation } from '@/lib/mutedConversations';
 import { safePush, safeNavigate } from '@/lib/nav';
 import { outbox } from '@/lib/outbox';
-import { toast } from '@/lib/toast';
+import { toast, useToastOffset } from '@/lib/toast';
 import { pickAndUpload, pickAndUploadMany, pickAndUploadPdf, pickAndUploadVideo, uploadVoice } from '@/lib/uploads';
 import type { VoiceClip } from '@/components/chat/Voice';
-import { colors, motion, radius, shadow, text } from '@/theme/theme';
+import { colors, fonts, radius, shadow, text } from '@/theme/theme';
 import { confirm } from '@/lib/confirm';
 import { PhotoBlurEditor, canBlurPhotos } from '@/components/PhotoBlurEditor';
 import { GiTilbudSheet } from '@/components/GiTilbudSheet';
 import { BlockedBar, ChatTopBar, Composer, ContextCard, PinBar } from '@/components/chat/ChatTop';
 import { listingPrice } from '@/components/OppdragCard';
 import { categoryArtId } from '@/domain/categories';
-import { DateChip, MessageRow, parseTimeProposal, SysPill, TimeCard, timeAnswer } from '@/components/chat/ChatThread';
+import { MessageRow, parseTimeProposal, TimeCard, timeAnswer } from '@/components/chat/ChatThread';
+import { ChatDay, ChatSys, ChatTyping, chatDayLabel, chatStyles } from '@/components/chat/ChatParts';
+import { AcceptOfferSheet, ChatOfferCard } from '@/components/chat/ChatOffer';
 import { ChatMenuSheet, PlaceSheet, ShareSheet, TimeSheet, openMapLink } from '@/components/chat/ChatSheets';
 import { MessageActionsSheet, PhotosSheet, messagePreview } from '@/components/chat/MessageExtras';
-import { Button, Dialog, Icon, KeyValueRow, OfferCard, Skeleton, StateView, TypingIndicator, Avatar, Toggle } from '@/components/ui';
+import { ConfirmSheet, Icon, Skeleton, StateView } from '@/components/ui';
 
 const STATUS = nb.chat.status;
 const C = nb.meld27.chat;
+const X = nb.xChat.chat;
+/** The toast sits above the hurtigsvar chips (Ny-Chat: bottom 132). */
+const TOAST_BOTTOM = 132;
 
-/** Chat (design/screens/Chat.dc.html). */
+/** Chat (design/final-2027 Ny-Chat). */
 export function ChatScreen({ conversation: c, onBack, jumpTo }: { conversation: Conversation; onBack: () => void; jumpTo?: string }) {
   const me = useCurrentUser();
   const net = useNetworkState();
@@ -107,7 +111,6 @@ export function ChatScreen({ conversation: c, onBack, jumpTo }: { conversation: 
   const { data: listing } = useListing(c.listing.id);
   const { data: counterpart } = useProfile(c.counterpart.id);
   const isOwner = !!listing && listing.owner.id === me.id;
-  const proposals = useProposalsForListing(isOwner ? c.listing.id : '');
   const blockedIds = useBlockedProfileIds();
   const toggleBlock = useToggleBlock();
   const [muted, toggleMute] = useMutedConversation(c.id);
@@ -155,8 +158,8 @@ export function ChatScreen({ conversation: c, onBack, jumpTo }: { conversation: 
   const closeSheet = (kind: typeof sheet) => () => setSheet((s) => (s === kind ? null : s));
   const [blockDlg, setBlockDlg] = useState(false);
   const [uploading, setUploading] = useState(false);
-  const [declining, setDeclining] = useState<Set<string>>(() => new Set());
-  const declineTimers = useRef(new Map<string, ReturnType<typeof setTimeout>>());
+  const [declineFor, setDeclineFor] = useState<Proposal | null>(null);
+  useToastOffset(TOAST_BOTTOM);
 
   const scrollRef = useRef<ScrollView>(null);
   const atBottom = useRef(true);
@@ -178,7 +181,6 @@ export function ChatScreen({ conversation: c, onBack, jumpTo }: { conversation: 
   const jobDone = !isOfferPost && !!activeAgreement && (listing?.status === 'COMPLETED' || listing?.status === 'REVIEWED');
   // none until the oppdrag has loaded: before that we can't tell who is the helper
   const replies = listing ? quickReplies(replyStage(activeAgreement, jobDone, new Date()), iAmHelper, activeAgreement?.scheduledAt) : [];
-  const offerCount = isOwner && !isOfferPost ? (proposals.data ?? []).filter((p) => p.status !== 'DRAFT').length : undefined;
   const lastIncoming = [...list].reverse().find((m) => m.authorProfileId !== me.id && m.kind === 'TEXT' && !m.deletedAt);
   const suggested = lastIncoming && list[list.length - 1]?.id === lastIncoming.id ? suggestedReplies(lastIncoming.text) : [];
   // receipts off on either side: nobody sees «Lest»
@@ -200,13 +202,13 @@ export function ChatScreen({ conversation: c, onBack, jumpTo }: { conversation: 
   const ctx = (() => {
     const kind = c.notice ? C.ctx.kindNotice : isOfferPost ? C.ctx.kindOffer : C.ctx.kindNeed;
     if (c.notice) return { kind, line: C.ctx.notice, tone: 'plain' as const, action: undefined };
-    if (activeAgreement) return { kind, line: C.ctx.agreed(activeAgreement.scheduledText), tone: 'ok' as const, action: 'agreement' as const };
+    if (activeAgreement) return { kind, line: X.ctx.agreed(activeAgreement.scheduledText), tone: 'ok' as const, action: 'agreement' as const };
     const p = lastProposal;
     if (p && (p.status === 'SENT' || p.status === 'REVISION_PENDING')) {
-      const line = p.fromProfileId === me.id ? C.ctx.sentOffer(formatPrice(p.price)) : C.ctx.newOffer(formatPrice(p.price));
+      const line = p.fromProfileId === me.id ? X.ctx.sentOffer(formatPrice(p.price)) : X.ctx.newOffer(formatPrice(p.price));
       return { kind, line, tone: 'warn' as const, action: 'offer' as const };
     }
-    if (p && p.status === 'DECLINED') return { kind, line: C.ctx.declined(Math.max(0, (offerCount ?? 1) - 1)), tone: 'plain' as const, action: 'offer' as const };
+    if (p && p.status === 'DECLINED') return { kind, line: X.ctx.declined, tone: 'plain' as const, action: 'offer' as const };
     // no tilbud yet: the price of the post, like on its card
     const lp = listing ? listingPrice(listing) : null;
     if (isOfferPost) return { kind, line: C.ctx.offerPost(lp ? (lp.label === nb.card.from ? `${lp.label} ${lp.value}` : lp.value) : undefined), tone: 'offer' as const, action: undefined };
@@ -218,18 +220,6 @@ export function ChatScreen({ conversation: c, onBack, jumpTo }: { conversation: 
     setFlash(id);
     setTimeout(() => setFlash((f) => (f === id ? null : f)), FLASH_MS);
   };
-
-  // Send pending declines when leaving the screen.
-  useEffect(() => {
-    const timers = declineTimers.current;
-    return () => {
-      timers.forEach((t, id) => {
-        clearTimeout(t);
-        respond.mutate({ proposalId: id, event: 'DECLINE', actor: 'RECIPIENT' });
-      });
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- flush once on unmount
-  }, []);
 
   const scrollToEnd = useCallback((animated = true) => {
     scrollRef.current?.scrollToEnd({ animated });
@@ -247,9 +237,7 @@ export function ChatScreen({ conversation: c, onBack, jumpTo }: { conversation: 
 
   // the server says why when the other person has blocked you; otherwise a plain "try again"
   const sendFailed = (e: unknown) =>
-    toast.error(e instanceof Error && /kan ikke sende meldinger/i.test(e.message) ? nb.chat.blockedByThem : serverMessage(e, nb.toast.genericError), {
-      bottom: 150,
-    });
+    toast.error(e instanceof Error && /kan ikke sende meldinger/i.test(e.message) ? nb.chat.blockedByThem : serverMessage(e, nb.toast.genericError));
   const sendNow = (t: string, reply?: string) => sendMessage.mutate({ text: t, replyToId: reply }, { onError: sendFailed });
   const send = (t: string) => {
     atBottom.current = true;
@@ -276,7 +264,7 @@ export function ChatScreen({ conversation: c, onBack, jumpTo }: { conversation: 
       }
       setSheet(null);
     } catch (e) {
-      toast.error(serverMessage(e, nb.chat.uploadFailed), { bottom: 150 });
+      toast.error(serverMessage(e, nb.chat.uploadFailed));
     } finally {
       setUploading(false);
     }
@@ -349,12 +337,12 @@ export function ChatScreen({ conversation: c, onBack, jumpTo }: { conversation: 
     atBottom.current = true;
     setSelected(null);
     if (!online) {
-      toast.error(nb.chat.voiceOffline, { icon: 'mic', bottom: 150 });
+      toast.error(nb.chat.voiceOffline, { icon: 'mic' });
       return;
     }
     sendVoiceMessage.mutate(
       { uri: clip.uri, durationMs: clip.durationMs, upload: (u) => uploadVoice(u, me.id) },
-      { onError: (e) => toast.error(serverMessage(e, nb.chat.voiceSendFailed), { bottom: 150 }) },
+      { onError: (e) => toast.error(serverMessage(e, nb.chat.voiceSendFailed)) },
     );
   };
   const pickImage = async (source: 'camera' | 'library') => {
@@ -388,49 +376,47 @@ export function ChatScreen({ conversation: c, onBack, jumpTo }: { conversation: 
 
   const confirmAccept = () => {
     if (!acceptFor) return;
+    const when = acceptFor.scheduledText;
     respond.mutate(
       { proposalId: acceptFor.id, event: 'ACCEPT', actor: 'RECIPIENT' },
       {
         onSuccess: () => {
           haptics.success();
           setAcceptFor(null);
+          toast.success(X.accept.done(when));
         },
-        onError: () => toast.error(nb.toast.genericError),
+        onError: (e) => toast.error(serverMessage(e, nb.toast.genericError)),
       },
     );
   };
-  const decline = (p: Proposal) => {
-    setDeclining((s) => new Set(s).add(p.id));
-    const t = setTimeout(() => {
-      declineTimers.current.delete(p.id);
-      respond.mutate(
-        { proposalId: p.id, event: 'DECLINE', actor: 'RECIPIENT' },
-        { onSettled: () => setDeclining((s) => { const n = new Set(s); n.delete(p.id); return n; }) },
-      );
-    }, motion.durations.toastVisible + 400);
-    declineTimers.current.set(p.id, t);
-    toast.info(nb.chat.declinedToast, { icon: 'x', bottom: 150, action: { label: nb.chat.undo, onPress: () => undoDecline(p.id) } });
-  };
-  const undoDecline = (id: string) => {
-    clearTimeout(declineTimers.current.get(id));
-    declineTimers.current.delete(id);
-    setDeclining((s) => {
-      const n = new Set(s);
-      n.delete(id);
-      return n;
-    });
+  // «Avslå tilbudet?» asks first (change log › destructive actions confirm or Angre)
+  const confirmDecline = () => {
+    if (!declineFor) return;
+    respond.mutate(
+      { proposalId: declineFor.id, event: 'DECLINE', actor: 'RECIPIENT' },
+      {
+        onSuccess: () => {
+          setDeclineFor(null);
+          toast.info(X.decline.done, { icon: 'x' });
+        },
+        onError: (e) => toast.error(serverMessage(e, nb.toast.genericError)),
+      },
+    );
   };
 
   const unpin = () => {
     const prev = pinnedMessage?.id ?? null;
     setPinned.mutate(null);
-    toast.info(nb.chat.unpinnedToast, { icon: 'pinned', bottom: 150, action: prev ? { label: nb.chat.undo, onPress: () => setPinned.mutate(prev) } : undefined });
+    toast.info(nb.chat.unpinnedToast, { icon: 'pinned', action: prev ? { label: nb.chat.undo, onPress: () => setPinned.mutate(prev) } : undefined });
   };
   const doBlock = () => {
+    const wasBlocked = blocked;
     toggleBlock.mutate(c.counterpart.id, {
       onSuccess: () => {
         setBlockDlg(false);
-        toast.info(blocked ? nb.chat.unblockedToast : nb.chat.blockedToast(c.counterpart.displayName), { icon: blocked ? 'check' : 'ban', bottom: 150 });
+        toast.info(wasBlocked ? nb.chat.unblockedToast : nb.chat.blockedToast(c.counterpart.displayName), { icon: wasBlocked ? 'check' : 'ban' });
+        // Ny-Chat: «Blokker» goes back to Meldinger; the conversation is closed for both
+        if (!wasBlocked) onBack();
       },
       onError: () => toast.error(nb.toast.genericError),
     });
@@ -445,7 +431,7 @@ export function ChatScreen({ conversation: c, onBack, jumpTo }: { conversation: 
       confirmLabel: nb.chat.deleteConfirm,
       destructive: true,
     });
-    if (ok) deleteMessage.mutate(m.id, { onError: (e) => toast.error(serverMessage(e, nb.toast.genericError), { bottom: 150 }) });
+    if (ok) deleteMessage.mutate(m.id, { onError: (e) => toast.error(serverMessage(e, nb.toast.genericError)) });
   };
 
   // Last own message gets the Sendt / Levert / Lest line.
@@ -458,12 +444,12 @@ export function ChatScreen({ conversation: c, onBack, jumpTo }: { conversation: 
     const prev = list[i - 1];
     const next = list[i + 1];
     const newDay = !prev || !isSameDay(new Date(prev.createdAt), new Date(m.createdAt));
-    const chip = newDay ? <DateChip label={formatDayLabel(new Date(m.createdAt))} /> : null;
+    const chip = newDay ? <ChatDay label={chatDayLabel(m.createdAt)} /> : null;
     if (m.kind === 'SYSTEM') {
       return (
         <View key={m.id}>
           {chip}
-          <SysPill textValue={m.text} />
+          <ChatSys icon={m.text.startsWith('Avtalen er avlyst') ? 'ban' : undefined}>{m.text}</ChatSys>
         </View>
       );
     }
@@ -475,13 +461,8 @@ export function ChatScreen({ conversation: c, onBack, jumpTo }: { conversation: 
             proposalId={m.proposalId}
             meId={me.id}
             counterpartName={c.counterpart.displayName}
-            avatar={c.counterpart}
-            time={formatTime(m.createdAt)}
-            acceptedAt={activeAgreement ? `${shortDate(activeAgreement.agreedAt).replace(/^\S+ /, '')} kl. ${formatTime(activeAgreement.agreedAt)}` : undefined}
-            declining={declining.has(m.proposalId)}
             onAccept={setAcceptFor}
-            onDecline={decline}
-            onUndoDecline={undoDecline}
+            onDecline={setDeclineFor}
             onAgreement={(id) => safePush(`/avtale/${id}`)}
           />
         </View>
@@ -561,10 +542,10 @@ export function ChatScreen({ conversation: c, onBack, jumpTo }: { conversation: 
           onReply={() => setReplyTo(m)}
           transcriptsEnabled={transcriptsEnabled}
           transcribing={transcribe.isPending && transcribe.variables === m.id}
-          onTranscribe={() => transcribe.mutate(m.id, { onError: (e) => toast.error(serverMessage(e, nb.toast.genericError), { bottom: 150 }) })}
+          onTranscribe={() => transcribe.mutate(m.id, { onError: (e) => toast.error(serverMessage(e, nb.toast.genericError)) })}
           translateEnabled={aiEnabled}
           translating={translate.isPending && translate.variables === m.id}
-          onTranslate={() => translate.mutate(m.id, { onError: (e) => toast.error(serverMessage(e, nb.toast.genericError), { bottom: 150 }) })}
+          onTranslate={() => translate.mutate(m.id, { onError: (e) => toast.error(serverMessage(e, nb.toast.genericError)) })}
         />
       </View>
     );
@@ -575,12 +556,14 @@ export function ChatScreen({ conversation: c, onBack, jumpTo }: { conversation: 
     <KeyboardAvoidingView style={styles.wrap} behavior="padding">
       <ChatTopBar
         c={c}
+        profile={counterpart}
         verified={verified}
         online={!theirStatus?.hideOnline && (presence.has(c.counterpart.id) || !!c.counterpart.online)}
         typing={counterpartTyping}
         blocked={blocked}
         muted={muted}
         onBack={onBack}
+        onProfile={() => safePush(`/profil/${c.counterpart.id}`)}
         onMore={() => {
           setSelected(null);
           setSheet('menu');
@@ -603,58 +586,11 @@ export function ChatScreen({ conversation: c, onBack, jumpTo }: { conversation: 
             }
           }}
         />
-        {pinnedMessage ? <PinBar textValue={pinnedMessage.kind === 'IMAGE' ? `📷 ${nb.chat.image}` : pinnedMessage.kind === 'AUDIO' ? `🎤 ${nb.chat.voiceMessage}` : pinnedMessage.text} onUnpin={unpin} /> : null}
-        {awayUntil ? (
-          <TopNote tone="warn" icon="sun" title={nb.innboks.settings.awayBadge(new Date(awayUntil).toLocaleDateString('nb-NO', { day: 'numeric', month: 'long' }))} testID="away-note" />
+        {pinnedMessage ? (
+          <View style={styles.pin}>
+            <PinBar textValue={pinnedMessage.kind === 'IMAGE' ? `📷 ${nb.chat.image}` : pinnedMessage.kind === 'AUDIO' ? `🎤 ${nb.chat.voiceMessage}` : pinnedMessage.text} onUnpin={unpin} />
+          </View>
         ) : null}
-        {showYouth ? (
-          <TopNote
-            tone="cyan"
-            icon="shield"
-            title={nb.innboks.chat.youthTitle}
-            body={nb.innboks.chat.youthBody}
-            actions={[{ label: nb.innboks.chat.youthOk, onPress: () => toggleYouthOk(c.id), primary: true }]}
-            testID="youth-note"
-          />
-        ) : showSafety ? (
-          <TopNote
-            tone="warn"
-            icon="shield"
-            title={nb.innboks.chat.safetyTitle}
-            body={nb.innboks.chat.safetyBody}
-            actions={[
-              { label: nb.innboks.chat.safetyYes, onPress: () => toggleSafeOk(c.id), primary: true },
-              { label: nb.innboks.chat.safetyReport, onPress: () => safePush(`/rapporter?profil=${c.counterpart.id}`) },
-            ]}
-            testID="safety-note"
-          />
-        ) : null}
-        {canAskAgain ? (
-          <TopNote
-            tone="ok"
-            icon="repeat"
-            title={nb.innboks.chat.askAgain(first)}
-            body={nb.innboks.chat.askAgainSub}
-            actions={[
-              {
-                label: nb.innboks.chat.askAgain(first),
-                primary: true,
-                onPress: () =>
-                  helpAgain.mutate(undefined, {
-                    onSuccess: () => toast.success(nb.innboks.chat.askAgainSent, { bottom: 150 }),
-                    onError: (e) => toast.error(serverMessage(e, nb.toast.genericError), { bottom: 150 }),
-                  }),
-              },
-            ]}
-            testID="ask-again"
-          />
-        ) : null}
-        <AddressCards
-          list={addresses}
-          meId={me.id}
-          otherName={first}
-          onRevoke={() => addressActions.revoke.mutate(undefined, { onError: (e) => toast.error(serverMessage(e, nb.toast.genericError), { bottom: 150 }) })}
-        />
       </ChatTopBar>
 
       <View style={styles.flex}>
@@ -678,20 +614,71 @@ export function ChatScreen({ conversation: c, onBack, jumpTo }: { conversation: 
         ) : (
           <ScrollView
             ref={scrollRef}
-            contentContainerStyle={styles.thread}
+            contentContainerStyle={chatStyles.body}
             onContentSizeChange={onContentSizeChange}
             onScroll={onScroll}
             scrollEventThrottle={80}
             keyboardDismissMode="interactive"
             keyboardShouldPersistTaps="handled"
           >
-            {list.map(renderMessage)}
-            {counterpartTyping && !blocked ? (
-              <View style={styles.typingRow}>
-                <Avatar initials={c.counterpart.initials} uri={c.counterpart.avatarUrl} seed={c.counterpart.id} size={28} ring={false} />
-                <TypingIndicator name={first} />
-              </View>
+            {/* `.ch-safe`: the one safety line at the top of every conversation */}
+            <View style={styles.safe}>
+              <Icon name="shield" size={14} color={colors.mute} />
+              <Text style={styles.safeText}>{X.safe}</Text>
+            </View>
+            {awayUntil ? (
+              <TopNote tone="warn" icon="sun" title={nb.innboks.settings.awayBadge(new Date(awayUntil).toLocaleDateString('nb-NO', { day: 'numeric', month: 'long' }))} testID="away-note" />
             ) : null}
+            {showYouth ? (
+              <TopNote
+                tone="cyan"
+                icon="shield"
+                title={nb.innboks.chat.youthTitle}
+                body={nb.innboks.chat.youthBody}
+                actions={[{ label: nb.innboks.chat.youthOk, onPress: () => toggleYouthOk(c.id), primary: true }]}
+                testID="youth-note"
+              />
+            ) : showSafety ? (
+              <TopNote
+                tone="warn"
+                icon="shield"
+                title={nb.innboks.chat.safetyTitle}
+                body={nb.innboks.chat.safetyBody}
+                actions={[
+                  { label: nb.innboks.chat.safetyYes, onPress: () => toggleSafeOk(c.id), primary: true },
+                  { label: nb.innboks.chat.safetyReport, onPress: () => safePush(`/rapporter?profil=${c.counterpart.id}`) },
+                ]}
+                testID="safety-note"
+              />
+            ) : null}
+            {canAskAgain ? (
+              <TopNote
+                tone="ok"
+                icon="repeat"
+                title={nb.innboks.chat.askAgain(first)}
+                body={nb.innboks.chat.askAgainSub}
+                actions={[
+                  {
+                    label: nb.innboks.chat.askAgain(first),
+                    primary: true,
+                    onPress: () =>
+                      helpAgain.mutate(undefined, {
+                        onSuccess: () => toast.success(nb.innboks.chat.askAgainSent),
+                        onError: (e) => toast.error(serverMessage(e, nb.toast.genericError)),
+                      }),
+                  },
+                ]}
+                testID="ask-again"
+              />
+            ) : null}
+            <AddressCards
+              list={addresses}
+              meId={me.id}
+              otherName={first}
+              onRevoke={() => addressActions.revoke.mutate(undefined, { onError: (e) => toast.error(serverMessage(e, nb.toast.genericError)) })}
+            />
+            {list.map(renderMessage)}
+            {counterpartTyping && !blocked ? <ChatTyping name={first} /> : null}
           </ScrollView>
         )}
         {showJump ? (
@@ -704,7 +691,7 @@ export function ChatScreen({ conversation: c, onBack, jumpTo }: { conversation: 
 
       {!blocked ? <ScheduledBar list={scheduled} onCancel={(id) => cancelScheduled.mutate(id)} /> : null}
       {blocked ? (
-        <BlockedBar first={first} onUnblock={doBlock} />
+        <BlockedBar first={first} onUnblock={() => setBlockDlg(true)} />
       ) : (
         <Composer
           conversationId={c.id}
@@ -712,7 +699,7 @@ export function ChatScreen({ conversation: c, onBack, jumpTo }: { conversation: 
           suggested={suggested}
           onSaveReply={(t) => {
             setMyReplies([t, ...myReplies.filter((x) => x !== t)]);
-            toast.success(nb.innboks.chat.savedReply, { icon: 'bookmark', bottom: 150 });
+            toast.success(X.msg.savedReply, { icon: 'bookmark' });
           }}
           onRemoveReply={(t) => setMyReplies(myReplies.filter((x) => x !== t))}
           first={first}
@@ -764,7 +751,7 @@ export function ChatScreen({ conversation: c, onBack, jumpTo }: { conversation: 
             ? {
                 key: 'address',
                 label: nb.innboks.chat.address,
-                icon: 'home',
+                icon: 'pin',
                 bg: colors.limeTint,
                 fg: colors.limeDeep,
                 onPress: () => {
@@ -772,7 +759,7 @@ export function ChatScreen({ conversation: c, onBack, jumpTo }: { conversation: 
                   setExtraSheet('address');
                 },
               }
-            : { key: 'address', label: nb.innboks.chat.address, icon: 'lock', bg: colors.neutralPill, fg: colors.mute, locked: true, onPress: () => toast.info(nb.innboks.chat.addressNeedsAgreement, { icon: 'lock', bottom: 150 }) },
+            : { key: 'address', label: nb.innboks.chat.address, icon: 'pin', bg: colors.neutralPill, fg: colors.mute, locked: true, onPress: () => toast.info(nb.innboks.chat.addressNeedsAgreement, { icon: 'lock' }) },
           {
             key: 'listing',
             label: nb.innboks.chat.listing,
@@ -830,7 +817,6 @@ export function ChatScreen({ conversation: c, onBack, jumpTo }: { conversation: 
         visible={sheet === 'menu'}
         onClose={closeSheet('menu')}
         profile={counterpart ?? c.counterpart}
-        verified={verified}
         muted={muted}
         blocked={blocked}
         fileCount={list.filter((m) => !m.deletedAt && (m.kind === 'IMAGE' || m.kind === 'AUDIO' || !!m.attachmentKind)).length}
@@ -862,7 +848,7 @@ export function ChatScreen({ conversation: c, onBack, jumpTo }: { conversation: 
                   icon: 'globe' as const,
                   title: nb.innboks.chat.alwaysTranslate,
                   subtitle: translateOn ? nb.innboks.chat.alwaysTranslateOn : undefined,
-                  right: <Toggle size="sm" value={translateOn} onValueChange={() => toggleTranslateAlways(c.id)} accessibilityLabel={nb.innboks.chat.alwaysTranslate} />,
+                  onPress: () => toggleTranslateAlways(c.id),
                 },
               ]
             : []
@@ -873,7 +859,7 @@ export function ChatScreen({ conversation: c, onBack, jumpTo }: { conversation: 
         }}
         onToggleMute={() => {
           const on = toggleMute();
-          toast.info(on ? nb.chat.mutedToast : nb.chat.unmutedToast, { icon: 'bell', bottom: 150 });
+          toast.info(on ? nb.chat.mutedToast : nb.chat.unmutedToast, { icon: 'bell' });
         }}
         onReport={() => {
           setSheet(null);
@@ -881,14 +867,29 @@ export function ChatScreen({ conversation: c, onBack, jumpTo }: { conversation: 
         }}
         onBlock={() => {
           setSheet(null);
-          if (blocked) doBlock();
-          else setBlockDlg(true);
+          setBlockDlg(true);
         }}
       />
       <MessageActionsSheet
         message={pinFor}
         mine={pinFor?.authorProfileId === me.id}
+        meId={me.id}
         onClose={() => setPinFor(null)}
+        onReact={(emoji) => {
+          if (pinFor) toggleReaction.mutate({ messageId: pinFor.id, emoji });
+          setPinFor(null);
+          toast.success(X.msg.reacted);
+        }}
+        onSaveReply={(t) => {
+          setMyReplies([t, ...myReplies.filter((x) => x !== t)]);
+          setPinFor(null);
+          toast.success(X.msg.savedReply, { icon: 'bookmark' });
+        }}
+        onReport={() => {
+          const id = pinFor?.id;
+          setPinFor(null);
+          if (id) safePush(`/rapporter?melding=${id}`);
+        }}
         onReply={() => {
           setReplyTo(pinFor);
           setPinFor(null);
@@ -926,7 +927,7 @@ export function ChatScreen({ conversation: c, onBack, jumpTo }: { conversation: 
         onSave={(t) =>
           editMessage.mutate(
             { id: editFor!.id, text: t },
-            { onSuccess: () => setEditFor(null), onError: (e) => toast.error(serverMessage(e, nb.toast.genericError), { bottom: 150 }) },
+            { onSuccess: () => setEditFor(null), onError: (e) => toast.error(serverMessage(e, nb.toast.genericError)) },
           )
         }
       />
@@ -940,9 +941,9 @@ export function ChatScreen({ conversation: c, onBack, jumpTo }: { conversation: 
             {
               onSuccess: () => {
                 setExtraSheet(null);
-                toast.success(nb.innboks.chat.scheduledToast, { icon: 'clock', bottom: 150 });
+                toast.success(nb.innboks.chat.scheduledToast, { icon: 'clock' });
               },
-              onError: (e) => toast.error(serverMessage(e, nb.toast.genericError), { bottom: 150 }),
+              onError: (e) => toast.error(serverMessage(e, nb.toast.genericError)),
             },
           )
         }
@@ -950,11 +951,17 @@ export function ChatScreen({ conversation: c, onBack, jumpTo }: { conversation: 
       <AddressSheet
         visible={extraSheet === 'address'}
         busy={addressActions.share.isPending}
+        first={first}
         onClose={() => setExtraSheet(null)}
         onSave={(address, note) =>
           addressActions.share.mutate(
             { address, note },
-            { onSuccess: () => setExtraSheet(null), onError: (e) => toast.error(serverMessage(e, nb.toast.genericError), { bottom: 150 }) },
+            {
+              onSuccess: () => {
+                setExtraSheet(null);
+                toast.success(X.address.shared, { icon: 'home' });
+              },
+              onError: (e) => toast.error(serverMessage(e, nb.toast.genericError)) },
           )
         }
       />
@@ -993,39 +1000,25 @@ export function ChatScreen({ conversation: c, onBack, jumpTo }: { conversation: 
         }}
       />
 
-      <Dialog
-        visible={!!acceptFor}
-        onClose={() => !respond.isPending && setAcceptFor(null)}
-        icon="hand"
-        tone="ok"
-        title={nb.chat.acceptTitle(first)}
-        actions={
-          acceptFor ? (
-            <View style={styles.dlg}>
-              <View style={styles.dlgSum}>
-                <KeyValueRow label={nb.chat.kvPrice} value={formatPrice(acceptFor.price)} last={!acceptFor.scheduledText && !acceptFor.caveats} />
-                {acceptFor.scheduledText ? <KeyValueRow label={nb.chat.kvTime} value={acceptFor.scheduledText} last={!acceptFor.caveats} /> : null}
-                {acceptFor.caveats ? <KeyValueRow label={nb.chat.kvCaveats} value={acceptFor.caveats} last /> : null}
-              </View>
-              <Text style={[text.meta, styles.center]}>{nb.chat.acceptBody}</Text>
-              <View style={styles.dlgRow}>
-                <Button label={nb.chat.cancel} variant="white" block={false} onPress={() => setAcceptFor(null)} style={styles.grow1} />
-                <Button label={nb.chat.acceptOffer} block={false} loading={respond.isPending} onPress={confirmAccept} style={styles.grow14} />
-              </View>
-            </View>
-          ) : undefined
-        }
+      <AcceptOfferSheet proposal={acceptFor} first={first} busy={respond.isPending} onClose={() => setAcceptFor(null)} onConfirm={confirmAccept} />
+      <ConfirmSheet
+        visible={!!declineFor}
+        onClose={() => !respond.isPending && setDeclineFor(null)}
+        title={X.decline.title}
+        body={X.decline.body(first)}
+        cancelLabel={X.decline.cancel}
+        confirmLabel={X.decline.confirm}
+        onConfirm={confirmDecline}
+        loading={respond.isPending}
       />
-      <Dialog
+      <ConfirmSheet
         visible={blockDlg}
         onClose={() => setBlockDlg(false)}
-        icon="ban"
-        tone="danger"
-        title={nb.chat.blockTitle(c.counterpart.displayName)}
-        body={nb.chat.blockBody(first)}
-        cancelLabel={nb.chat.cancel}
-        confirmLabel={nb.chat.block}
-        confirmVariant="danger"
+        title={blocked ? X.block.unblockTitle : X.block.title(first)}
+        body={blocked ? X.block.unblockBody(first) : X.block.body(first)}
+        cancelLabel={X.block.cancel}
+        confirmLabel={blocked ? X.block.unblockConfirm : X.block.confirm}
+        confirmVariant={blocked ? 'ink' : 'danger'}
         onConfirm={doBlock}
         loading={toggleBlock.isPending}
       />
@@ -1037,62 +1030,40 @@ function ProposalMessage({
   proposalId,
   meId,
   counterpartName,
-  avatar,
-  time,
-  acceptedAt,
-  declining,
   onAccept,
   onDecline,
-  onUndoDecline,
   onAgreement,
 }: {
   proposalId: string;
   meId: string;
   counterpartName: string;
-  avatar: { initials: string; avatarUrl?: string; id: string };
-  time: string;
-  acceptedAt?: string;
-  declining: boolean;
   onAccept: (p: Proposal) => void;
   onDecline: (p: Proposal) => void;
-  onUndoDecline: (id: string) => void;
   onAgreement: (id: string) => void;
 }) {
   const { data: p } = useProposal(proposalId);
   const { data: offerListing } = useListing(p?.listingId ?? '');
   if (!p) return null;
   const mineSent = p.fromProfileId === meId;
+  const first = counterpartName.split(' ')[0];
   const expired = isExpiredProposal(p);
   // another tilbud on the oppdrag is accepted → this one waits
   const onHold = !!offerListing && isTakenListing(offerListing.status) && (p.status === 'SENT' || p.status === 'REVISION_PENDING');
-  const canRespond = p.toProfileId === meId && p.status === 'SENT' && !declining && !expired && !onHold;
-  const state = p.status === 'ACCEPTED' ? 'accepted' : p.status === 'DECLINED' || p.status === 'WITHDRAWN' || p.status === 'CANCELLED' || declining ? 'declined' : 'pending';
-  const fromName = mineSent ? 'deg' : counterpartName;
+  const canRespond = p.toProfileId === meId && p.status === 'SENT' && !expired && !onHold;
+  const state = p.status === 'ACCEPTED' ? 'accepted' : p.status === 'WITHDRAWN' ? 'withdrawn' : p.status === 'DECLINED' || p.status === 'CANCELLED' ? 'declined' : 'pending';
   return (
-    <View style={[styles.offerRow, mineSent ? styles.offerMe : null]}>
-      {!mineSent ? <Avatar initials={avatar.initials} uri={avatar.avatarUrl} seed={avatar.id} size={28} ring={false} /> : null}
-      <View style={styles.offerCol}>
-        <OfferCard
-          state={state}
-          fromLine={nb.chat.offerFrom(fromName, time)}
-          price={formatPrice(p.price)}
-          when={p.scheduledText}
-          duration={p.durationText}
-          message={p.message}
-          caveat={p.caveats}
-          acceptedAt={acceptedAt}
-          canRespond={canRespond || (declining && p.toProfileId === meId)}
-          pendingLabel={onHold ? nb.mottatte.onHold : expired ? nb.mottatte.expired : p.status === 'REVISION_PENDING' ? nb.mottatte.status.REVISION_PENDING : undefined}
-          declinedTitle={p.status === 'WITHDRAWN' ? nb.chat.offerWithdrawn : p.status === 'CANCELLED' ? nb.mottatte.status.CANCELLED : undefined}
-          declinedSub={p.status === 'WITHDRAWN' ? nb.tilbudDetalj.tlWithdrawnSub : mineSent ? nb.tilbudDetalj.closedDeclinedThem(counterpartName.split(' ')[0]) : undefined}
-          onAccept={() => onAccept(p)}
-          onDecline={() => onDecline(p)}
-          onUndoDecline={declining ? () => onUndoDecline(p.id) : undefined}
-          onOpenAgreement={p.status === 'ACCEPTED' ? () => onAgreement(p.id) : undefined}
-        />
-        <Text style={styles.mtime}>{time}</Text>
-      </View>
-    </View>
+    <ChatOfferCard
+      p={p}
+      mineSent={mineSent}
+      first={first}
+      state={state}
+      canRespond={canRespond}
+      pendingLabel={onHold ? nb.mottatte.onHold : expired ? nb.mottatte.expired : p.status === 'REVISION_PENDING' ? nb.mottatte.status.REVISION_PENDING : undefined}
+      closedSub={p.status === 'WITHDRAWN' ? nb.tilbudDetalj.tlWithdrawnSub : p.status === 'CANCELLED' ? nb.mottatte.status.CANCELLED : mineSent ? nb.tilbudDetalj.closedDeclinedThem(first) : undefined}
+      onAccept={() => onAccept(p)}
+      onDecline={() => onDecline(p)}
+      onAgreement={p.status === 'ACCEPTED' ? () => onAgreement(p.id) : undefined}
+    />
   );
 }
 
@@ -1101,15 +1072,14 @@ const FLASH_MS = 2200;
 
 const styles = StyleSheet.create({
   flash: { backgroundColor: colors.limeTint, borderRadius: 18 },
-  wrap: { flex: 1, backgroundColor: colors.chatBg },
+  wrap: { flex: 1, backgroundColor: colors.white },
   flex: { flex: 1 },
-  center: { textAlign: 'center' },
-  sk: { gap: 12, paddingTop: 16, paddingHorizontal: 12 },
+  sk: { gap: 12, paddingTop: 16, paddingHorizontal: 14 },
   skMe: { alignSelf: 'flex-end' },
-  grow1: { flexGrow: 1, flexShrink: 1, flexBasis: 'auto' },
-  grow14: { flexGrow: 1.4, flexShrink: 1, flexBasis: 'auto' },
-  thread: { paddingTop: 4, paddingBottom: 16, paddingHorizontal: 12 },
-  typingRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 8, marginTop: 12 },
+  pin: { paddingTop: 8, paddingHorizontal: 12, paddingBottom: 8, backgroundColor: colors.white },
+  // `.ch-safe`: 12/500 mute, centred, max 290
+  safe: { flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'center', maxWidth: 290, marginTop: 4, marginBottom: 8 },
+  safeText: { flexShrink: 1, fontFamily: fonts.bodyMedium, fontSize: 12, lineHeight: 16.2, color: colors.mute, textAlign: 'center' },
   jump: {
     position: 'absolute',
     alignSelf: 'center',
@@ -1123,11 +1093,4 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
   },
   jumpText: { fontFamily: text.label.fontFamily, fontSize: 13, color: colors.white },
-  offerRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 8, marginTop: 12 },
-  offerMe: { justifyContent: 'flex-end' },
-  offerCol: { width: '88%' },
-  mtime: { fontFamily: text.body.fontFamily, fontSize: 11.5, color: colors.faint, marginTop: 5, paddingHorizontal: 6 },
-  dlg: { gap: 14, alignSelf: 'stretch' },
-  dlgSum: { marginTop: 4, paddingVertical: 4, paddingHorizontal: 14, borderRadius: 16, backgroundColor: colors.surface2 },
-  dlgRow: { flexDirection: 'row', gap: 10 },
 });

@@ -26,7 +26,8 @@ test('holding a message offers Svar, Kopier and Fest', async () => {
   const bubble = await screen.findByText('Hei, er du ledig?');
   await fireEvent(bubble, 'longPress');
   expect(await screen.findByText('Svar')).toBeTruthy();
-  expect(screen.getByText('Kopier teksten')).toBeTruthy();
+  expect(screen.getByText('Kopier')).toBeTruthy();
+  expect(screen.getByText('Lagre som hurtigsvar')).toBeTruthy();
   expect(screen.getByText(nb.chat.pinMessage)).toBeTruthy();
 });
 

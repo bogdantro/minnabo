@@ -21,6 +21,7 @@ import xa from './nbXAvtale';
 import xProfil from './nbXProfil';
 import xUtforsk from './nbXUtforsk';
 import xEtter from './nbXEtter';
+import xChat from './nbXChat';
 
 const nb = {
   app: {
@@ -3699,6 +3700,7 @@ const nb = {
   xUtforsk,
   // Final 2027 Etter jobben: Bekreft jobben, Gi vurdering, Noe gikk galt, Mine avtaler, Avtalt sum, Året ditt (group G8)
   xEtter,
+  xChat,
 } as const;
 
 export default nb;

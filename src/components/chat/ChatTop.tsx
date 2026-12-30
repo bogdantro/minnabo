@@ -2,87 +2,96 @@ import { useEffect, useRef, useState } from 'react';
 import { chatDrafts } from '@/lib/chatDrafts';
 import { Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import type { Conversation } from '@/domain/types';
+import type { Conversation, PublicProfile } from '@/domain/types';
 import nb from '@/i18n/nb';
 import { useKeyboardVisible } from '@/hooks/useKeyboardVisible';
 import { haptics } from '@/lib/haptics';
 import { toast } from '@/lib/toast';
 import { ReplyBar, ShareHint } from './MessageExtras';
 import { RecordingBar, useVoiceRecorder, type VoiceClip } from './Voice';
-import { colors, fonts, shadow } from '@/theme/theme';
-import { Avatar, Button, CategoryArt, Chip, FadeUp, Icon, IconButton, StatusTag, VerifiedIcon } from '@/components/ui';
+import { colors, fonts, radius, sizes } from '@/theme/theme';
+import { ChatHead, ChatInput, chatStyles } from './ChatParts';
+import { Avatar, Button, CategoryArt, Chip, FadeUp, Icon, IconButton, VerifiedIcon } from '@/components/ui';
 import type { StatusTagTone } from '@/components/ui/Badges';
 import type { CategoryId } from '@/theme/theme';
 
 const C = nb.meld27.chat;
 
-/* ---------- header (`.ch-h`): who I talk to, and the oppdrag card under it ---------- */
+/* ---------- header (`.xch-hd`): who I talk to, then the oppdrag strip (`.xch-ctx`) ---------- */
 
+const X = nb.xChat.chat;
+
+/**
+ * The header bar (Ny-Chat): ‹, face with the green «Aktiv nå» dot, the name (the screen's one header),
+ * «Bekreftet med Vipps» and the status, ⋯. The face and name open the profile. When the person is not
+ * active, the line under the name shows rating, reviews and jobs from the same profile record as Profil.
+ */
 export function ChatTopBar({
   c,
+  profile,
   verified,
   online,
   typing,
   blocked,
   muted,
   onBack,
+  onProfile,
   onMore,
   children,
 }: {
   c: Conversation;
+  /** useProfile(counterpart) – the one source for rating, reviews and jobs */
+  profile?: PublicProfile;
   verified: boolean;
   online: boolean;
   typing: boolean;
   blocked: boolean;
   muted: boolean;
   onBack: () => void;
+  onProfile: () => void;
   onMore: () => void;
-  /** `.ch-top`: the oppdrag card, the pinned message, the address and the notes */
+  /** the oppdrag strip under the bar */
   children?: React.ReactNode;
 }) {
-  const insets = useSafeAreaInsets();
-  const status = blocked ? C.status.blocked : typing ? C.status.typing : online ? C.status.active : '';
-  const a11yStatus = blocked ? C.statusA11y.blocked : online ? C.statusA11y.active : '';
+  const facts = profile ? X.facts(profile.rating, profile.completedTasks ?? 0) : '';
+  const status = blocked ? C.status.blocked : typing ? C.status.typing : online ? C.status.active : facts;
+  const a11yStatus = blocked ? C.statusA11y.blocked : online && !typing ? C.statusA11y.active : status;
   return (
     <View style={styles.head}>
-      <View style={[styles.bar, { paddingTop: insets.top + 8 }]}>
-        <IconButton icon="back" variant="ghost" accessibilityLabel={nb.chat.back} onPress={onBack} />
-        {/* the whole name is a button: it opens the same menu as «…» */}
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={C.whoA11y(c.counterpart.displayName, a11yStatus || status)}
-          onPress={onMore}
-          style={({ pressed }) => [styles.who, pressed && styles.whoPressed]}
-        >
-          <Avatar initials={c.counterpart.initials} uri={c.counterpart.avatarUrl} seed={c.counterpart.id} size={40} ring={false} online={online && !blocked} />
-          <View style={styles.whoText}>
-            <View style={styles.nmRow}>
-              <Text style={styles.nm} numberOfLines={1}>
-                {c.counterpart.displayName}
-              </Text>
-              {verified ? <VerifiedIcon size={16} /> : null}
-              {muted ? (
-                <View accessible accessibilityLabel={C.mutedA11y}>
-                  <Icon name="belloff" size={16} color={colors.mute} />
-                </View>
-              ) : null}
-            </View>
-            {status ? <Text style={[styles.st, online && !blocked && !typing && styles.stOn]}>{status}</Text> : null}
-          </View>
-        </Pressable>
-        <IconButton icon="more" variant="ghost" accessibilityLabel={C.options} onPress={onMore} />
-      </View>
-      {children ? <View style={styles.top}>{children}</View> : null}
+      <ChatHead
+        onBack={onBack}
+        face={<Avatar initials={c.counterpart.initials} uri={profile?.avatarUrl ?? c.counterpart.avatarUrl} seed={c.counterpart.id} size={sizes.chatHeadFace} ring={false} online={online && !blocked} />}
+        title={c.counterpart.displayName}
+        titleAfter={
+          <>
+            {verified ? (
+              <View accessible accessibilityLabel={X.vipps}>
+                <VerifiedIcon size={16} />
+              </View>
+            ) : null}
+            {muted ? (
+              <View accessible accessibilityLabel={C.mutedA11y}>
+                <Icon name="belloff" size={16} color={colors.mute} />
+              </View>
+            ) : null}
+          </>
+        }
+        sub={status || undefined}
+        onWho={onProfile}
+        whoA11y={X.whoA11y(c.counterpart.displayName, a11yStatus)}
+        right={<IconButton icon="more" variant="flat" accessibilityLabel={C.options} onPress={onMore} />}
+      />
+      {children}
     </View>
   );
 }
 
-/* ---------- the oppdrag card (`.ch-ctx`) ---------- */
+/* ---------- the oppdrag strip (`.xch-ctx`) ---------- */
 
 /**
- * One card for what the conversation is about: photo, title and where it stands
- * («Nytt tilbud · 600 kr», «Avtalt · i morgen kl. 17:00»). «Se tilbud» scrolls to the tilbud,
- * «Se avtale» opens the avtale. It replaces the old oppdrag strip and the green avtale banner.
+ * One warm strip for what the conversation is about: photo, title and where it stands
+ * («Nytt tilbud · ca. 1 200 kr», «Avtalt · man 28. des kl. 10»). «Se tilbud» goes to the tilbud,
+ * «Avtale» opens the avtale.
  */
 export function ContextCard({
   c,
@@ -105,22 +114,21 @@ export function ContextCard({
   onAction?: () => void;
   testID?: string;
 }) {
+  const quiet = tone === 'plain';
   return (
     <View style={styles.ctx} testID={testID}>
       <Pressable accessibilityRole="link" accessibilityLabel={C.ctx.a11y(kind, c.listing.title, line)} onPress={onOpen} style={styles.ctxLink}>
-        <CategoryArt category={categorySlug} uri={c.listing.imageUrl} width={48} height={48} radius={13} iconSize={22} />
+        <CategoryArt category={categorySlug} uri={c.listing.imageUrl} width={40} height={40} radius={radius.chatCtx} iconSize={20} />
         <View style={styles.ctxText}>
           <Text style={styles.ctxTitle} numberOfLines={1}>
             {c.listing.title}
           </Text>
-          <StatusTag label={line} tone={tone} style={styles.shrink} />
+          <Text style={[styles.ctxLine, quiet && styles.ctxQuiet]} numberOfLines={1}>
+            {line}
+          </Text>
         </View>
       </Pressable>
-      {action === 'agreement' && onAction ? (
-        <Button label={C.ctx.seeAgreement} variant="ink" size="sm" block={false} onPress={onAction} style={styles.ctxBtn} />
-      ) : action === 'offer' && onAction ? (
-        <Button label={C.ctx.seeOffer} variant="white" size="sm" block={false} onPress={onAction} style={styles.ctxBtn} />
-      ) : null}
+      {action && onAction ? <Button label={action === 'agreement' ? X.ctx.agreement : X.ctx.seeOffer} variant="fill" size="sm" block={false} onPress={onAction} /> : null}
     </View>
   );
 }
@@ -270,94 +278,53 @@ export function Composer({
     haptics.light();
     toast.info(nb.chat.voiceCancelled, { icon: 'trash' });
   };
-  const showMic = !!onVoice && !can;
+  // `.xch-qr`: hurtigsvar only while the field is empty
+  const chips = can ? [] : [...suggested.map((q) => ({ q, kind: 's' as const })), ...myReplies.map((q) => ({ q, kind: 'm' as const })), ...replies.filter((q) => !suggested.includes(q) && !myReplies.includes(q)).map((q) => ({ q, kind: 'r' as const }))];
 
-  return (
-    <View style={[styles.composer, { paddingBottom: keyboardOpen ? 10 : Math.max(28, insets.bottom + 10) }]}>
-      {above}
-      {replies.length || myReplies.length || suggested.length || (onSaveReply && can) ? (
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          keyboardShouldPersistTaps="handled"
-          contentContainerStyle={styles.qr}
-          accessibilityLabel={nb.chat.quickRepliesLabel}
-        >
-          {/* what I typed can become one of «Mine hurtigsvar» */}
-          {onSaveReply && can && !myReplies.includes(value.trim()) ? (
-            <Chip label={nb.innboks.chat.saveReply} icon="bookmark" size="sm" onPress={() => onSaveReply(value.trim())} style={styles.qrChip} />
-          ) : null}
-          {suggested.map((q) => (
-            <Chip key={`s-${q}`} label={q} size="sm" onPress={() => onSend(q)} accessibilityLabel={`${nb.innboks.chat.suggested}: ${q}`} style={styles.qrChip} />
-          ))}
-          {myReplies.map((q) => (
-            <Chip
-              key={`m-${q}`}
-              label={q}
-              icon="bookmark"
-              size="sm"
-              onPress={() => onSend(q)}
-              onLongPress={onRemoveReply ? () => onRemoveReply(q) : undefined}
-              accessibilityHint={nb.innboks.chat.removeReply}
-              accessibilityLabel={`${nb.innboks.chat.myReplies}: ${q}`}
-              style={styles.qrChip}
-            />
-          ))}
-          {replies.filter((q) => !suggested.includes(q) && !myReplies.includes(q)).map((q) => (
-            <Chip key={q} label={q} size="sm" onPress={() => onSend(q)} accessibilityLabel={q} style={styles.qrChip} />
-          ))}
-        </ScrollView>
-      ) : null}
-      {replyTo ? <ReplyBar name={replyTo.name} preview={replyTo.preview} onCancel={() => onCancelReply?.()} /> : null}
-      <ShareHint draft={value} hasAgreement={!!hasAgreement} />
-      {voice.active ? (
+  if (voice.active) {
+    return (
+      <View style={[styles.composer, { paddingBottom: keyboardOpen ? 8 : Math.max(30, insets.bottom + 8) }]}>
+        {above}
         <RecordingBar elapsedMs={voice.elapsedMs} onCancel={cancelVoice} onSend={() => void sendVoice()} />
-      ) : (
-        <View style={styles.crow}>
-          <IconButton icon="plus" variant="ghost" accessibilityLabel={nb.chat.attachA11y} onPress={onAttach} />
-          <View style={[styles.field, shadow.card]}>
-            <TextInput
-              ref={input}
-              value={value}
-              onChangeText={change}
-              onSubmitEditing={submit}
-              returnKeyType="send"
-              placeholder={C.placeholder}
-              placeholderTextColor={colors.mute}
-              accessibilityLabel={nb.chat.composerA11y(first)}
-              style={styles.input}
-            />
-            {!can && onCamera ? (
-              <Pressable accessibilityRole="button" accessibilityLabel={C.camera} onPress={onCamera} style={styles.cam} hitSlop={4}>
-                <Icon name="camera" size={21} color={colors.mute} />
-              </Pressable>
-            ) : null}
-          </View>
-          {showMic ? (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={nb.chat.voiceRecord}
-              onPress={() => void startVoice()}
-              style={({ pressed }) => [styles.go, pressed && styles.pressed]}
-              testID="voice-record"
-            >
-              <Icon name="mic" size={21} color={colors.white} />
-            </Pressable>
-          ) : (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={nb.chat.sendMessageA11y}
-              accessibilityState={{ disabled: !can }}
-              disabled={!can}
-              onPress={submit}
-              style={({ pressed }) => [styles.go, !can && styles.goOff, pressed && styles.pressed]}
-            >
-              <Icon name="send" size={21} color={can ? colors.lime : colors.mute} />
-            </Pressable>
-          )}
-        </View>
-      )}
-    </View>
+      </View>
+    );
+  }
+  return (
+    <ChatInput
+      value={value}
+      onChangeText={change}
+      onSend={submit}
+      inputRef={input}
+      placeholder={X.placeholder}
+      accessibilityLabel={nb.xChat.inputLabel}
+      sendLabel={nb.xChat.send}
+      mic={!!onVoice}
+      onMic={() => void startVoice()}
+      left={<IconButton icon="plus" variant="flat" accessibilityLabel={X.attach} onPress={onAttach} />}
+      above={
+        <>
+          {above}
+          {chips.length ? (
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={chatStyles.qr} accessibilityLabel={X.quickReplies}>
+              {chips.map(({ q, kind }) => (
+                <Chip
+                  key={`${kind}-${q}`}
+                  label={q}
+                  size="sm"
+                  onPress={() => onSend(q)}
+                  onLongPress={kind === 'm' && onRemoveReply ? () => onRemoveReply(q) : undefined}
+                  accessibilityHint={kind === 'm' ? nb.innboks.chat.removeReply : undefined}
+                  accessibilityLabel={kind === 's' ? `${nb.innboks.chat.suggested}: ${q}` : kind === 'm' ? `${nb.innboks.chat.myReplies}: ${q}` : q}
+                  style={chatStyles.qrChip}
+                />
+              ))}
+            </ScrollView>
+          ) : null}
+          {replyTo ? <ReplyBar name={replyTo.name} preview={replyTo.preview} onCancel={() => onCancelReply?.()} /> : null}
+          <ShareHint draft={value} hasAgreement={!!hasAgreement} />
+        </>
+      }
+    />
   );
 }
 
@@ -380,24 +347,16 @@ export function BlockedBar({ first, onUnblock }: { first: string; onUnblock: () 
 }
 
 const styles = StyleSheet.create({
+  head: { zIndex: 6 },
+  ctx: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, paddingHorizontal: 16, backgroundColor: colors.warm, boxShadow: `0 1px 0 ${colors.sand}`, zIndex: 4 },
+  ctxLink: { flex: 1, minWidth: 0, minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 12 },
+  ctxText: { flex: 1, minWidth: 0 },
+  ctxTitle: { fontFamily: fonts.bodySemi, fontSize: 14, lineHeight: 18, color: colors.ink },
+  ctxLine: { marginTop: 2, fontFamily: fonts.bodySemi, fontSize: 12.5, lineHeight: 15, color: colors.limeDeep },
+  ctxQuiet: { color: colors.mute },
   flex: { flex: 1, minWidth: 0 },
   shrink: { flexShrink: 1 },
   pressed: { transform: [{ scale: 0.92 }] },
-  head: { backgroundColor: colors.white, borderBottomWidth: 1, borderBottomColor: colors.line, zIndex: 6 },
-  bar: { flexDirection: 'row', alignItems: 'center', gap: 2, paddingHorizontal: 8, paddingBottom: 6 },
-  who: { flex: 1, minWidth: 0, minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 2, paddingHorizontal: 4, borderRadius: 14 },
-  whoPressed: { backgroundColor: colors.pressTint },
-  whoText: { flex: 1, minWidth: 0, gap: 3 },
-  nmRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  nm: { fontFamily: fonts.bodySemi, fontSize: 16.5, lineHeight: 20, color: colors.ink, flexShrink: 1 },
-  st: { fontFamily: fonts.body, fontSize: 13, lineHeight: 16, color: colors.mute },
-  stOn: { color: colors.ok },
-  top: { gap: 8, paddingTop: 2, paddingHorizontal: 12, paddingBottom: 12 },
-  ctx: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 8, borderRadius: 18, backgroundColor: colors.bg },
-  ctxLink: { flex: 1, minWidth: 0, minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 12 },
-  ctxText: { flex: 1, minWidth: 0, gap: 5 },
-  ctxTitle: { fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 18, color: colors.ink },
-  ctxBtn: { height: 40, paddingHorizontal: 16 },
   bar2: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 48, paddingVertical: 4, paddingRight: 4, paddingLeft: 14, borderRadius: 14, backgroundColor: colors.bg },
   bar2White: { backgroundColor: colors.white },
   bar2Text: { fontFamily: fonts.body, fontSize: 13.5, lineHeight: 18, color: colors.ink },

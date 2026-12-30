@@ -4,8 +4,8 @@ import { Image } from '@/components/ui/Image';
 import type { Message } from '@/domain/types';
 import nb from '@/i18n/nb';
 import { formatTime } from '@/lib/datetime';
-import { colors, radius, shadow, text } from '@/theme/theme';
-import { Avatar, Button, FadeUp, Icon, ScaleIn, type IconKey } from '@/components/ui';
+import { colors, radius, shadow, sizes, text } from '@/theme/theme';
+import { Avatar, Button, Icon, ScaleIn } from '@/components/ui';
 import { REACTIONS, reactionChips } from '@/domain/reactions';
 import { haptics } from '@/lib/haptics';
 import { VoiceBubble } from './Voice';
@@ -118,9 +118,9 @@ export function MessageRow({
   const isFile = m.attachmentKind === 'FILE' && !!m.attachmentUrl;
   const shared = m.kind === 'TEXT' && !m.attachmentKind ? sharedListingId(m.text) : null;
   const chips = reactionChips(m.reactions, meId);
-  const tick: IconKey | null = !mine || m.failed ? null : m.pending ? 'clock' : m.delivery === 'SENT' ? 'check' : 'checks';
   return (
     <SwipeToReply enabled={!gone && !m.pending && !m.failed} onReply={onReply}>
+    <View>
     <View style={[styles.mrow, mine ? styles.me : styles.them, firstOfGroup && styles.gap]}>
       {!mine ? (
         showAvatar ? (
@@ -167,7 +167,7 @@ export function MessageRow({
         ) : null}
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={isImg ? nb.chat.imageA11y : isVoice ? nb.chat.voiceMessage : undefined}
+          accessibilityLabel={isImg ? nb.xChat.chat.imageA11y : isVoice ? nb.chat.voiceMessage : undefined}
           accessibilityState={{ expanded: selected }}
           onPress={onSelect}
           onLongPress={onLongPress}
@@ -213,13 +213,6 @@ export function MessageRow({
               {!mine ? <TranslateLine m={m} enabled={translateEnabled} loading={translating} onAsk={onTranslate} /> : null}
             </>
           )}
-          <View style={[styles.btime, isImg && styles.btimeImg]}>
-            {m.editedAt && !gone ? <Text style={[text.time, mine && !isImg && styles.timeOnDark]}>{`${nb.innboks.chat.edited} ·`}</Text> : null}
-            <Text style={[text.time, mine && !isImg && styles.timeOnDark]}>{formatTime(m.createdAt)}</Text>
-            {tick ? (
-              <Icon name={tick} size={14} color={m.delivery === 'READ' ? (isImg ? colors.cyan : colors.readTick) : mine && !isImg ? colors.onInk72 : colors.faint} />
-            ) : null}
-          </View>
         </Pressable>
         {!mine && !gone && m.kind === 'TEXT' ? <ScamWarning m={m} hasAgreement={hasAgreement} /> : null}
         {chips.length ? (
@@ -241,17 +234,19 @@ export function MessageRow({
             ))}
           </View>
         ) : null}
-        {m.failed ? (
-          <Pressable accessibilityRole="button" onPress={onRetry} style={styles.failed}>
-            <Icon name="alert" size={13} color={colors.danger} />
-            <Text style={[styles.mstat, { color: colors.danger }]}>{nb.chat.retrySend}</Text>
-          </Pressable>
-        ) : statusText ? (
-          <FadeUp>
-            <Text style={[styles.mstat, m.delivery === 'READ' && !m.pending && { color: colors.cyanDeep }]}>{statusText}</Text>
-          </FadeUp>
-        ) : null}
       </View>
+    </View>
+    {m.failed ? (
+      <Pressable accessibilityRole="button" onPress={onRetry} style={[styles.failed, mine ? styles.mtMe : styles.mtThem]}>
+        <Icon name="alert" size={13} color={colors.danger} />
+        <Text style={[styles.mstat, { color: colors.danger }]}>{nb.chat.retrySend}</Text>
+      </Pressable>
+    ) : showAvatar || statusText ? (
+      // `.xm-t`: the time under the last bubble of a run, «09:14 · Lest» under my last one
+      <Text style={[styles.mt, mine ? styles.mtMe : styles.mtThem]}>
+        {[m.editedAt && !gone ? nb.innboks.chat.edited : null, formatTime(m.createdAt), statusText].filter(Boolean).join(' · ')}
+      </Text>
+    ) : null}
     </View>
     </SwipeToReply>
   );
@@ -352,22 +347,22 @@ const styles = StyleSheet.create({
   me: { justifyContent: 'flex-end' },
   them: { justifyContent: 'flex-start' },
   avsp: { width: 28 },
-  mcol: { maxWidth: '78%', minWidth: 0, alignItems: 'flex-start' },
+  mcol: { maxWidth: '84%', minWidth: 0, alignItems: 'flex-start' },
   mcolMe: { alignItems: 'flex-end' },
-  bub: { paddingVertical: 8, paddingHorizontal: 13, borderRadius: 20, maxWidth: '100%' },
-  bubIn: { backgroundColor: colors.white, borderWidth: 1, borderColor: colors.line2, borderBottomLeftRadius: 6 },
-  bubOut: { backgroundColor: colors.ink, borderBottomRightRadius: 6 },
+  bub: { paddingVertical: 9, paddingHorizontal: 13, borderRadius: radius.chatBubble, maxWidth: '100%' },
+  bubIn: { backgroundColor: colors.line2, borderBottomLeftRadius: radius.chatTail },
+  bubOut: { backgroundColor: colors.ink, borderBottomRightRadius: radius.chatTail },
   joinTopThem: { borderTopLeftRadius: 6 },
   joinTopMe: { borderTopRightRadius: 6 },
   joinBottomThem: { borderBottomLeftRadius: 20 },
   joinBottomMe: { borderBottomRightRadius: 20 },
-  imgBub: { padding: 5 },
+  imgBub: { padding: 0, backgroundColor: 'transparent' },
   goneRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   goneText: { fontFamily: text.body.fontFamily, fontSize: 14, fontStyle: 'italic' },
-  photo: { width: 228, height: 164, borderRadius: 17 },
-  btime: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 3, marginTop: 1 },
-  btimeImg: { paddingHorizontal: 8, paddingBottom: 4 },
-  timeOnDark: { color: colors.onInk72 },
+  photo: { width: sizes.chatImgW, height: sizes.chatImgH, borderRadius: radius.chatImg },
+  mt: { marginTop: 3, marginBottom: 6, fontFamily: text.body.fontFamily, fontSize: 11, lineHeight: 13, color: colors.mute },
+  mtMe: { alignSelf: 'flex-end', marginRight: 4 },
+  mtThem: { alignSelf: 'flex-start', marginLeft: 40 },
   pintag: { flexDirection: 'row', alignItems: 'center', gap: 4, marginBottom: 5 },
   pintagText: { fontFamily: text.label.fontFamily, fontSize: 11, letterSpacing: 0.22 },
   rpop: { position: 'absolute', bottom: '100%', marginBottom: 6, zIndex: 9, borderRadius: radius.pill },

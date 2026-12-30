@@ -4,30 +4,25 @@ import { Linking, Platform, Pressable, StyleSheet, Text, View } from 'react-nati
 import type { PublicProfile } from '@/domain/types';
 import nb from '@/i18n/nb';
 import { shortDate } from '@/lib/datetime';
-import { toast } from '@/lib/toast';
-import { rescheduleSuggestions } from '@/lib/reschedule';
 import { colors, fonts, radius, text } from '@/theme/theme';
 import {
-  Avatar,
   Button,
   Chip,
   FadeUp,
   Field,
   Icon,
   Input,
-  ListGroup,
-  ListRow,
+  OptionRow,
   Sheet,
-  Toggle,
   type IconKey,
 } from '@/components/ui';
 
 /* ---------- Del i samtalen ---------- */
 
-const TILE_GAP = 4;
+const TILE_GAP = 8;
 
-/** The order of the tiles in «Del» (Chat.dc.html `TILES`). Keys not listed go last. */
-const TILE_ORDER = ['img', 'cam', 'pdf', 'video', 'time', 'later', 'listing', 'crop', 'blur', 'place', 'address'];
+/** The order of the tiles in «Legg til» (Ny-Chat: Bilde, Foreslå tid, Del adresse, Del oppdrag, then the extras). */
+const TILE_ORDER = ['img', 'time', 'address', 'listing', 'cam', 'video', 'pdf', 'crop', 'blur', 'later', 'place'];
 const TILES_PER_ROW = 4;
 
 export function ShareSheet({
@@ -61,20 +56,18 @@ export function ShareSheet({
   const [rowW, setRowW] = useState(0);
   const tileW = rowW ? Math.floor((rowW - (TILES_PER_ROW - 1) * TILE_GAP) / TILES_PER_ROW) : undefined;
   // "Del sted" is always there, but locked until a tilbud is accepted (rule: no exact address before an avtale)
-  const lockedPlace = () => toast.info(S.locked, { icon: 'lock', bottom: 150 });
+  const A = nb.xChat.chat.att;
   const list: { key: string; label: string; icon: IconKey; onPress: () => void; locked?: boolean }[] = [
-    { key: 'img', label: nb.chat.tileImage, icon: 'image', onPress: onImage },
+    { key: 'img', label: A.image, icon: 'image', onPress: onImage },
     { key: 'cam', label: nb.chat.tileCamera, icon: 'camera', onPress: onCamera },
-    { key: 'time', label: nb.chat.tileTime, icon: 'cal', onPress: onTime },
-    canPlace
-      ? { key: 'place', label: nb.chat.tilePlace, icon: 'pin', onPress: onPlace }
-      : { key: 'place', label: nb.chat.tilePlace, icon: 'lock', onPress: lockedPlace, locked: true },
+    { key: 'time', label: A.time, icon: 'cal', onPress: onTime },
+    { key: 'place', label: nb.chat.tilePlace, icon: 'pin', onPress: onPlace, locked: !canPlace },
     ...extra,
   ];
   const tiles = list.sort((x, y) => (TILE_ORDER.indexOf(x.key) + 1 || 99) - (TILE_ORDER.indexOf(y.key) + 1 || 99));
   return (
     // scroll: with eleven tiles and «Send tilbud» the sheet is taller than a small phone
-    <Sheet visible={visible} onClose={onClose} title={S.title} titleSize="h2" scroll>
+    <Sheet visible={visible} onClose={onClose} title={A.title} kind="menu" scroll>
       {busy ? (
         <View style={styles.busy}>
           <Icon name="refresh" size={16} color={colors.mute} />
@@ -86,32 +79,27 @@ export function ShareSheet({
           <Pressable
             key={t.key}
             accessibilityRole="button"
-            accessibilityLabel={t.locked ? `${t.label} – ${S.locked.toLowerCase()}` : t.label}
-            disabled={busy}
+            accessibilityLabel={t.label}
+            accessibilityState={{ disabled: busy || !!t.locked }}
+            // `.ch-att button[disabled]`: address and place wait for an accepted tilbud (no exact address before)
+            disabled={busy || t.locked}
             onPress={t.onPress}
-            style={({ pressed }) => [styles.atile, tileW ? { width: tileW } : styles.atileWrap, pressed && styles.pressed, busy && styles.dim]}
+            style={({ pressed }) => [styles.atile, tileW ? { width: tileW } : styles.atileWrap, pressed && styles.pressed, (busy || t.locked) && styles.dim]}
           >
             <View style={styles.th}>
-              <Icon name={t.icon} size={22} color={t.locked ? colors.mute : colors.ink} />
+              <Icon name={t.icon} size={21} color={colors.ink} />
             </View>
-            <Text style={[styles.atileText, t.locked && styles.muted]} numberOfLines={2}>
+            <Text style={styles.atileText} numberOfLines={2}>
               {t.label}
             </Text>
           </Pressable>
         ))}
       </View>
-      {canPlace ? null : (
-        <View style={styles.lockNote}>
-          <Icon name="lock" size={14} color={colors.mute} />
-          <Text style={styles.lockText}>{S.lockNote}</Text>
-        </View>
-      )}
+      {canPlace ? null : <Text style={styles.lockText}>{A.addressLocked}</Text>}
       {/* only the helper sends a tilbud (0076); the others never see the row */}
       {canOffer ? (
         <View style={styles.mt18}>
-          <ListGroup tone="page">
-            <ListRow icon="tag" title={nb.chat.sendOfferRow} subtitle={nb.chat.sendOfferSub} onPress={onOffer} />
-          </ListGroup>
+          <OptionRow icon="tag" title={nb.chat.sendOfferRow} sub={nb.chat.sendOfferSub} onPress={onOffer} last />
         </View>
       ) : null}
     </Sheet>
@@ -122,116 +110,108 @@ export function ShareSheet({
 
 const SLOTS = ['08:00', '09:00', '10:00', '12:00', '14:00', '16:00'];
 
+/** The four suggestions in «Foreslå tid» (Ny-Chat): tonight 18, tomorrow 08, then 10 and 12 on the next two days. */
+export function timeSuggestions(now: Date): { key: string; label: string; at: Date }[] {
+  const at = (days: number, h: number) => new Date(now.getFullYear(), now.getMonth(), now.getDate() + days, h, 0, 0, 0);
+  const cap = (v: string) => v.charAt(0).toUpperCase() + v.slice(1);
+  const later = (days: number, h: number) => {
+    const d = at(days, h);
+    return { key: `d${days}`, label: `${cap(shortDate(d.toISOString()))} kl. ${String(h).padStart(2, '0')}`, at: d };
+  };
+  return [
+    // after five there is no «I kveld kl. 18» left to suggest
+    ...(now.getHours() < 17 ? [{ key: 'tonight', label: nb.xChat.chat.time.tonight, at: at(0, 18) }] : []),
+    { key: 'tomorrow', label: nb.xChat.chat.time.tomorrow, at: at(1, 8) },
+    later(2, 10),
+    later(3, 12),
+  ];
+}
+
 export function TimeSheet({
   visible,
   onClose,
-  first,
   onSend,
-  title,
-  subtitle,
-  cta,
   busy,
-  current,
 }: {
   visible: boolean;
   onClose: () => void;
-  first: string;
-  /** `when` = "lør 12. okt kl. 10:00", `iso` = the same moment as a timestamp */
+  first?: string;
+  /** `when` = "I morgen kl. 08" or "lør 12. okt kl. 10:00", `iso` = the same moment as a timestamp */
   onSend: (when: string, iso: string) => void;
-  /** other wording when the sheet is used on an avtale */
-  title?: string;
-  subtitle?: string;
-  cta?: string;
   busy?: boolean;
-  /** the agreed time now: one-tap suggestions keep the same time of day ("I morgen samme tid") */
-  current?: string;
 }) {
-  const quick = useMemo(() => rescheduleSuggestions(current, new Date()), [current]);
-  const days = useMemo(() => {
-    const now = new Date();
-    return Array.from({ length: 7 }, (_, i) => {
-      const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i + 1);
-      const [dow, ...rest] = shortDate(d.toISOString()).split(' ');
-      return { key: `${dow} ${rest.join(' ')}`, dow, date: rest.join(' '), at: d };
-    });
-  }, []);
+  const T = nb.xChat.chat.time;
+  const [openedAt] = useState(() => new Date());
+  const chips = useMemo(() => timeSuggestions(openedAt), [openedAt]);
+  const days = useMemo(
+    () =>
+      Array.from({ length: 7 }, (_, i) => {
+        const d = new Date(openedAt.getFullYear(), openedAt.getMonth(), openedAt.getDate() + i + 1);
+        const [dow, ...rest] = shortDate(d.toISOString()).split(' ');
+        return { key: `${dow} ${rest.join(' ')}`, dow, date: rest.join(' '), at: d };
+      }),
+    [openedAt],
+  );
+  // the design starts on «I morgen kl. 08»
+  const [pick, setPick] = useState<string>('tomorrow');
   const [day, setDay] = useState<string | null>(null);
   const [slot, setSlot] = useState<string | null>(null);
-  const ready = !!day && !!slot;
+  const other = pick === 'other';
+  const ready = other ? !!day && !!slot : true;
   const send = () => {
     if (!ready) return;
-    const at = new Date(days.find((d) => d.key === day)?.at ?? Date.now());
-    const [h, m] = (slot ?? '00:00').split(':').map(Number);
-    at.setHours(h, m, 0, 0);
-    onSend(`${day} kl. ${slot}`, at.toISOString());
+    if (other) {
+      const at = new Date(days.find((d) => d.key === day)?.at ?? Date.now());
+      const [h, m] = (slot ?? '00:00').split(':').map(Number);
+      at.setHours(h, m, 0, 0);
+      onSend(`${day} kl. ${slot}`, at.toISOString());
+    } else {
+      const c = chips.find((x) => x.key === pick) ?? chips[0];
+      onSend(c.label, c.at.toISOString());
+    }
+    setPick('tomorrow');
     setDay(null);
     setSlot(null);
   };
   return (
-    <Sheet visible={visible} onClose={onClose} title={title ?? nb.chat.proposeTime} titleSize="h2" subtitle={subtitle ?? nb.chat.timeSheetSub(first)}>
-      {quick.length ? (
-        <View style={styles.quickWrap}>
-          <Text style={[text.label, styles.mb10]}>{nb.chat.quickTimes}</Text>
-          <View style={styles.quick}>
-            {quick.map((q) => (
-              <Pressable
-                key={q.iso}
-                accessibilityRole="button"
-                accessibilityLabel={`${q.label}, ${q.when}`}
-                disabled={busy}
-                onPress={() => onSend(q.when, q.iso)}
-                style={({ pressed }) => [styles.quickBtn, pressed && styles.quickPressed]}
-              >
-                <Icon name="clock" size={16} color={colors.cyanDeep} />
-                <View style={styles.quickBody}>
-                  <Text style={[text.label, styles.quickLabel]}>{q.label}</Text>
-                  <Text style={text.meta}>{q.when}</Text>
-                </View>
-                <Icon name="send" size={16} color={colors.cyanDeep} />
-              </Pressable>
-            ))}
-          </View>
-          <Text style={[text.label, styles.mb10]}>{nb.chat.orPick}</Text>
-        </View>
-      ) : (
-        <Text style={[text.label, styles.mb10]}>{nb.chat.day}</Text>
-      )}
-      <View style={styles.dayrow}>
-        {days.map((d) => {
-          const on = day === d.key;
-          return (
-            <Pressable
-              key={d.key}
-              accessibilityRole="button"
-              accessibilityState={{ selected: on }}
-              accessibilityLabel={d.key}
-              onPress={() => setDay(d.key)}
-              style={[styles.day, on && styles.dayOn]}
-            >
-              <Text style={[styles.dow, on && styles.onText]}>{d.dow}</Text>
-              <Text style={[styles.dayDate, on && styles.onText]}>{d.date}</Text>
-            </Pressable>
-          );
-        })}
-      </View>
-      <Text style={[text.label, styles.mt20, styles.mb10]}>{nb.chat.clock}</Text>
-      <View style={styles.tslots}>
-        {SLOTS.map((s) => (
-          <Chip key={s} label={`kl. ${s}`} size="sm" selected={slot === s} onPress={() => setSlot(s)} style={styles.slot} />
+    <Sheet visible={visible} onClose={onClose} title={T.title} scroll>
+      <View style={styles.tchips}>
+        {chips.map((c) => (
+          <Chip key={c.key} label={c.label} size="sm" selected={pick === c.key} onPress={() => setPick(c.key)} />
         ))}
+        {/* not in the board: a free day and time, so a nabo is never stuck with four choices */}
+        <Chip label={nb.chat.orPick} size="sm" selected={other} onPress={() => setPick('other')} />
       </View>
-      {ready ? (
-        <FadeUp style={styles.tprev}>
-          <View style={styles.tprevIc}>
-            <Icon name="cal" size={18} color={colors.cyanDeep} />
+      {other ? (
+        <FadeUp>
+          <Text style={[text.label, styles.mt20, styles.mb10]}>{nb.chat.day}</Text>
+          <View style={styles.dayrow}>
+            {days.map((d) => {
+              const on = day === d.key;
+              return (
+                <Pressable
+                  key={d.key}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: on }}
+                  accessibilityLabel={d.key}
+                  onPress={() => setDay(d.key)}
+                  style={[styles.day, on && styles.dayOn]}
+                >
+                  <Text style={[styles.dow, on && styles.onText]}>{d.dow}</Text>
+                  <Text style={[styles.dayDate, on && styles.onText]}>{d.date}</Text>
+                </Pressable>
+              );
+            })}
           </View>
-          <View>
-            <Text style={[text.meta, { color: colors.cyanDeep }]}>{nb.chat.yourSuggestion}</Text>
-            <Text style={styles.tprevB}>{`${day} · kl. ${slot}`}</Text>
+          <Text style={[text.label, styles.mt20, styles.mb10]}>{nb.chat.clock}</Text>
+          <View style={styles.tslots}>
+            {SLOTS.map((v) => (
+              <Chip key={v} label={`kl. ${v}`} size="sm" selected={slot === v} onPress={() => setSlot(v)} style={styles.slot} />
+            ))}
           </View>
         </FadeUp>
       ) : null}
-      <Button label={cta ?? nb.chat.sendTime} icon="send" size="lg" disabled={!ready} loading={busy} onPress={send} style={styles.mt18} />
+      <Button label={T.send} disabled={!ready} loading={busy} onPress={send} style={styles.mt16} />
     </Sheet>
   );
 }
@@ -292,7 +272,6 @@ export function ChatMenuSheet({
   profile,
   muted,
   blocked,
-  verified = false,
   onProfile,
   onToggleMute,
   onReport,
@@ -305,7 +284,7 @@ export function ChatMenuSheet({
   extraRows = [],
 }: {
   /** rows only some conversations have, like «Oversett alltid til norsk» */
-  extraRows?: { key: string; icon: IconKey; title: string; subtitle?: string; right?: React.ReactNode; onPress?: () => void }[];
+  extraRows?: { key: string; icon: IconKey; title: string; subtitle?: string; onPress: () => void }[];
   /** «Bilder og filer»: everything sent in the conversation */
   onFiles: () => void;
   fileCount: number;
@@ -326,45 +305,22 @@ export function ChatMenuSheet({
   onBlock: () => void;
 }) {
   const M = nb.meld27.chat.menu;
-  const place = profile.location.place || profile.location.municipality;
-  const meta = [
-    profile.rating?.count ? M.reviews(profile.rating.count) : '',
-    place,
-  ].filter(Boolean);
+  const X = nb.xChat.chat.more;
+  const first = profile.displayName.split(' ')[0];
+  // Ny-Chat «Valg for samtalen»: profile, PDF, report, then our extras, and Blokker last in red
   return (
-    <Sheet visible={visible} onClose={onClose}>
-      <View style={styles.mhead}>
-        <Avatar initials={profile.initials} uri={profile.avatarUrl} seed={profile.id} size={64} ring={false} verified={verified} />
-        <Text style={styles.mname} numberOfLines={1}>
-          {profile.displayName}
-        </Text>
-        <View style={styles.mmeta}>
-          {profile.rating?.count ? (
-            <>
-              <Icon name="star" size={14} color={colors.ink} filled />
-              <Text style={styles.mrating}>{profile.rating.average.toFixed(1).replace('.', ',')}</Text>
-            </>
-          ) : null}
-          {meta.length ? <Text style={text.meta}>{`${profile.rating?.count ? '· ' : ''}${meta.join(' · ')}`}</Text> : null}
-        </View>
-      </View>
-      <ListGroup tone="page">
-        <ListRow icon="user" title={M.profile} onPress={onProfile} />
-        <ListRow icon="search" title={M.search} onPress={onSearch} />
-        <ListRow icon="image" title={M.files} value={String(fileCount)} onPress={onFiles} />
-        {onChecklist ? <ListRow icon="list" title={M.checklist} onPress={onChecklist} /> : null}
-        <ListRow icon="download" title={M.pdf} onPress={onPdf} chevron={false} />
-        {extraRows.map((r) => (
-          <ListRow key={r.key} icon={r.icon} title={r.title} subtitle={r.subtitle} right={r.right} onPress={r.onPress} />
-        ))}
-        <ListRow icon="belloff" title={M.mute} chevron={false} right={<Toggle value={muted} onValueChange={onToggleMute} accessibilityLabel={M.mute} />} />
-      </ListGroup>
-      <View style={styles.mt12}>
-        <ListGroup tone="page">
-          <ListRow icon="flag" title={M.report} onPress={onReport} />
-          <ListRow icon="ban" danger chevron={false} title={blocked ? M.unblock : M.block} onPress={onBlock} />
-        </ListGroup>
-      </View>
+    <Sheet visible={visible} onClose={onClose} kind="menu" scroll>
+      <OptionRow icon="user" title={X.profile(first)} onPress={onProfile} />
+      <OptionRow icon="download" title={X.pdf} onPress={onPdf} />
+      <OptionRow icon="flag" title={X.report} onPress={onReport} />
+      <OptionRow icon="search" title={M.search} onPress={onSearch} />
+      <OptionRow icon="image" title={M.files} sub={fileCount ? String(fileCount) : undefined} onPress={onFiles} />
+      {onChecklist ? <OptionRow icon="list" title={M.checklist} onPress={onChecklist} /> : null}
+      {extraRows.map((r) => (
+        <OptionRow key={r.key} icon={r.icon} title={r.title} sub={r.subtitle} onPress={r.onPress} />
+      ))}
+      <OptionRow icon={muted ? 'bell' : 'belloff'} title={muted ? nb.xChat.event.unmute : M.mute} onPress={onToggleMute} />
+      <OptionRow icon="ban" danger title={blocked ? X.unblock(first) : X.block(first)} onPress={onBlock} last />
     </Sheet>
   );
 }
@@ -372,28 +328,23 @@ export function ChatMenuSheet({
 /* ---------- pin (long press) ---------- */
 
 const styles = StyleSheet.create({
-  quickWrap: { marginBottom: 6 },
-  quick: { gap: 8, marginBottom: 18 },
-  quickBtn: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingHorizontal: 14, borderRadius: radius.card, backgroundColor: colors.cyanTint },
-  quickPressed: { opacity: 0.8 },
-  quickBody: { flex: 1, minWidth: 0, gap: 2 },
-  quickLabel: { fontSize: 14.5, color: colors.cyanDeep },
   flex: { flex: 1, minWidth: 0, gap: 3 },
-  dim: { opacity: 0.5 },
+  dim: { opacity: 0.45 },
   pressed: { transform: [{ scale: 0.95 }] },
   mt12: { marginTop: 12 },
   mt18: { marginTop: 18 },
+  mt16: { marginTop: 16 },
+  tchips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   mt20: { marginTop: 20 },
   mb10: { marginBottom: 10 },
-  atiles: { flexDirection: 'row', flexWrap: 'wrap', columnGap: TILE_GAP, rowGap: 14 },
+  atiles: { flexDirection: 'row', flexWrap: 'wrap', gap: TILE_GAP, marginTop: 6 },
   atileWrap: { width: '22%' }, // only until the row is measured
-  atile: { alignItems: 'center', gap: 8, paddingVertical: 4 },
-  th: { width: 56, height: 56, borderRadius: 18, backgroundColor: colors.fill, alignItems: 'center', justifyContent: 'center' },
-  atileText: { fontFamily: fonts.bodyMedium, fontSize: 12.5, lineHeight: 15.5, color: colors.ink, textAlign: 'center' },
+  atile: { alignItems: 'center', gap: 8, paddingVertical: 12, paddingHorizontal: 2, borderRadius: radius.chatOrg, backgroundColor: colors.warm, boxShadow: `inset 0 0 0 1px ${colors.sand}` },
+  th: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' },
+  atileText: { fontFamily: fonts.bodySemi, fontSize: 12, lineHeight: 14.4, color: colors.ink, textAlign: 'center' },
   muted: { color: colors.mute },
   busy: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 12 },
-  lockNote: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 18 },
-  lockText: { flex: 1, fontFamily: fonts.body, fontSize: 12.5, lineHeight: 17, color: colors.mute },
+  lockText: { marginTop: 12, fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.mute },
   dayrow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   day: {
     width: '22.5%',
@@ -416,9 +367,5 @@ const styles = StyleSheet.create({
   tprev: { marginTop: 18, padding: 14, borderRadius: 18, backgroundColor: colors.cyanTint, flexDirection: 'row', alignItems: 'center', gap: 12 },
   tprevIc: { width: 42, height: 42, borderRadius: 21, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' },
   tprevB: { fontFamily: text.h3.fontFamily, fontSize: 17, lineHeight: 19, color: colors.ink },
-  mhead: { alignItems: 'center', gap: 6, marginTop: 4, marginBottom: 18 },
-  mname: { ...text.h3, marginTop: 6, textAlign: 'center' },
-  mmeta: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  mrating: { fontFamily: text.label.fontFamily, fontSize: 13, color: colors.ink },
   sumRadius: { borderRadius: radius.card },
 });
