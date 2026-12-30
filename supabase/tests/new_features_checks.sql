@@ -2151,4 +2151,79 @@ begin
   assert (select not paused and paused_until is null from profiles where id = a1), '0125e: the job lifts an ended pause';
 end $$;
 
+-- 0155: «Avtalt sum» typed in on Bekreft jobben: private, whole kroner, used by «Avtalt sum i år»
+-- 0156: «Avlyste selv» is a reason the oppdragsgiver can pick; it counts half
+do $$
+declare
+  o uuid := '00000000-0000-4000-8000-000000000155';  -- a fresh oppdragsgiver: owes no reviews
+  h uuid := '00000000-0000-4000-8000-000000001155';  -- a fresh helper
+  v uuid; v2 uuid; v3 uuid; p uuid; p2 uuid; p3 uuid; j jsonb; r json;
+  v_year int := extract(year from now() at time zone 'Europe/Oslo');
+begin
+  perform as_admin();
+  insert into auth.users (id, email) values (o, 'sum-oppdragsgiver@test.invalid'), (h, 'sum-hjelper@test.invalid');
+  update profiles set municipality = 'Lillehammer', display_name = 'Siri Sum', onboarded_at = now() where id = o;
+  update profiles set municipality = 'Lillehammer', display_name = 'Hans Hjelper', onboarded_at = now() where id = h;
+  insert into listings (type, owner_id, title, category_slug, price_mode, municipality, place, status)
+    values ('TASK_REQUEST', o, 'Måke innkjørsel', 'snomaking', 'BY_AGREEMENT', 'Lillehammer', 'Nordre Ål', 'PUBLISHED') returning id into v;
+  insert into listings (type, owner_id, title, category_slug, price_mode, municipality, place, status)
+    values ('TASK_REQUEST', o, 'Måke innkjørsel', 'snomaking', 'BY_AGREEMENT', 'Lillehammer', 'Nordre Ål', 'PUBLISHED') returning id into v2;
+  insert into listings (type, owner_id, title, category_slug, price_mode, municipality, place, status)
+    values ('TASK_REQUEST', o, 'Bære juletreet ut', 'annet', 'BY_AGREEMENT', 'Lillehammer', 'Nordre Ål', 'PUBLISHED') returning id into v3;
+  update listings set pending_review = false where id in (v, v2, v3);
+  -- every avtale is made before any job is finished: a finished job makes a review due, which blocks new tilbud
+  p := give_tilbud(h, v, 't155a');
+  p2 := give_tilbud(h, v2, 't155b');
+  p3 := give_tilbud(h, v3, 't156');
+  perform as_user(o);
+  perform respond_to_proposal(p, 'ACCEPT', 'RECIPIENT');
+  perform respond_to_proposal(p2, 'ACCEPT', 'RECIPIENT');
+  perform respond_to_proposal(p3, 'ACCEPT', 'RECIPIENT');
+  perform as_admin();
+  insert into completion_confirmations (agreement_proposal_id, by_profile_id) values (p, o), (p, h), (p2, o), (p2, h);
+
+  perform as_user(h);
+  perform set_my_agreed_sum(p, 60000);
+  begin
+    perform set_my_agreed_sum(p, 60050);
+    assert false, '0155a: only whole kroner';
+  exception when raise_exception then null;
+  end;
+  j := my_agreed_sum(v_year);
+  -- 600 kr typed in + 400 kr agreed price on the other job
+  assert (j->>'totalMinor')::bigint = 100000, '0155b: my typed sum replaces the agreed price, the other job keeps its price';
+  assert jsonb_array_length(j->'people') = 1 and jsonb_array_length(j->'people'->0->'items') = 1, '0155c: one oppdragsgiver, jobs grouped by title';
+  assert (j->'people'->0->'items'->0->>'count')::int = 2, '0155d: «Måke innkjørsel, 2 ganger»';
+  j := my_year_recap(v_year);
+  assert (j->>'topCategoryJobs')::int = 2, '0155e: the recap counts the jobs in the top category';
+  perform set_my_agreed_sum(p, null);
+  assert not exists (select 1 from agreed_sum_entries where proposal_id = p), '0155f: an empty field clears my sum';
+  perform set_my_agreed_sum(p, 60000);
+
+  perform as_user(o);
+  assert (select count(*) from agreed_sum_entries where proposal_id = p) = 0, '0155g: the other party never sees my sum';
+  begin
+    insert into agreed_sum_entries (proposal_id, profile_id, amount_minor) values (p, o, 100);
+    assert false, '0155h: no direct writes';
+  exception when insufficient_privilege then null;
+  end;
+  perform as_user('00000000-0000-4000-8000-0000000000a4');
+  begin
+    perform set_my_agreed_sum(p, 10000);
+    assert false, '0155i: only the two people on the avtale';
+  exception when insufficient_privilege then null;
+  end;
+
+  -- 0156: the third avtale is today; it is called off with «Avlyste selv»
+  perform as_admin();
+  update agreement_snapshots set scheduled_at = now() where proposal_id = p3;
+  perform as_user(o);
+  r := report_helper_no_show(p3, 'HELPER_CANCELLED', false);
+  perform as_admin();
+  assert (select reason = 'HELPER_CANCELLED' and weight = 0.5 and status = 'PENDING' from no_show_reports where id = (r->>'reportId')::uuid),
+    '0156a: «Avlyste selv» is saved and counts half after 48 hours';
+  assert (select cancel_reason from agreement_snapshots where proposal_id = p3) = 'Hjelperen avlyste nær jobben', '0156b: the avtale says why it was called off';
+  perform as_admin();
+end $$;
+
 \echo ALL CHECKS PASSED

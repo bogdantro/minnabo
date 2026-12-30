@@ -186,6 +186,8 @@ export type YearRecap = {
   gotHelp: number;
   neighbours: number;
   topCategory?: string;
+  /** how many of my jobs were in the top category (0155): «6 av jobbene var snømåking» */
+  topCategoryJobs?: number;
   thanks: number;
   stars?: number;
 };
@@ -195,7 +197,8 @@ export type AgreedSum = {
   year: number;
   totalMinor: number;
   jobs: number;
-  people: { name: string; minor: number; jobs: number }[];
+  /** `items` (0155): the person's jobs grouped by title – «Måke innkjørsel», 4 ganger, 1 600 kr */
+  people: { name: string; minor: number; jobs: number; items?: { title: string; count: number; minor: number }[] }[];
 };
 
 export type PoliceCertificate = {
@@ -561,6 +564,10 @@ export type AgendaItem = {
   cancelled: boolean;
   /** the rating I gave the other party, if I've reviewed */
   myRating?: number;
+  /** the helper said «Jeg kommer» (0074) – «Bekreftet» on Mine avtaler */
+  helperConfirmedAt?: string;
+  /** on the way / arrived – the live «Pågår» card */
+  helperStatus?: HelperStatus;
 };
 
 // ---------------------------------------------------------------------------

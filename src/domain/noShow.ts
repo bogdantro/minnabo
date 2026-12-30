@@ -5,8 +5,8 @@ import type { AgreementSnapshot, NoShowReason, NoShowReport, Proposal } from './
  * The database is the rule; this decides what the app shows.
  */
 
-/** The reasons the owner can pick, in the order shown. */
-export const OWNER_REASONS: Exclude<NoShowReason, 'HELPER_CANCELLED'>[] = ['NO_SHOW', 'NO_REPLY', 'LATE'];
+/** The reasons the owner can pick, in the order shown («Avlyste selv» since 0156). */
+export const OWNER_REASONS: NoShowReason[] = ['NO_SHOW', 'NO_REPLY', 'LATE', 'HELPER_CANCELLED'];
 
 /** How long the helper has to explain. */
 export const EXPLAIN_HOURS = 48;

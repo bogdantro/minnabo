@@ -534,6 +534,8 @@ export const chatRepository = {
     agreedAt: string;
     role: 'HELPER' | 'CLIENT';
     cancelled: boolean;
+    helperConfirmedAt?: string;
+    helperStatus?: AgreementSnapshot['helperStatus'];
   }[] {
     return agreements
       .map((a) => {
@@ -561,6 +563,8 @@ export const chatRepository = {
           agreedAt: a.agreedAt,
           role: proposal.fromProfileId === CURRENT_USER_ID ? ('HELPER' as const) : ('CLIENT' as const),
           cancelled: proposal.status === 'CANCELLED' || !!a.cancelledAt,
+          helperConfirmedAt: a.helperConfirmedAt,
+          helperStatus: a.helperStatus,
         };
       })
       .filter((x): x is NonNullable<typeof x> => x != null)

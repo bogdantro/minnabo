@@ -498,7 +498,7 @@ export interface ApiClient extends OppdragApi {
    * «Hjelperen kom ikke» (owner, from the job morning): files the report, cancels the avtale,
    * opens the oppdrag again, optionally makes it urgent for today, asks the other tilbud (0074).
    */
-  reportHelperNoShow(proposalId: string, reason: Exclude<NoShowReason, 'HELPER_CANCELLED'>, makeUrgent: boolean): Promise<RescueResult>;
+  reportHelperNoShow(proposalId: string, reason: NoShowReason, makeUrgent: boolean): Promise<RescueResult>;
   /** Make the reopened oppdrag a hasteoppdrag for today, after the avtale was cancelled. */
   makeRescueUrgent(proposalId: string): Promise<void>;
   /** «Ja, jeg kan i dag» – the sender of another tilbud says it still stands. */
@@ -582,10 +582,14 @@ export interface ApiClient extends OppdragApi {
 
   // completion & review
   getCompletion(agreementProposalId: string): Promise<CompletionConfirmation[]>;
+  /** `agreedSumMinor`: the «Avtalt sum» I typed in (0155) – only for «Avtalt sum i år»; null clears it. */
   confirmCompletion(
     agreementProposalId: string,
     byProfileId: string,
+    agreedSumMinor?: number | null,
   ): Promise<CompletionConfirmation[]>;
+  /** The «Avtalt sum» I typed in on this avtale, in øre (0155); null when I gave none. Only I can read it. */
+  getMyAgreedSum(agreementProposalId: string): Promise<number | null>;
   submitReview(input: SubmitReviewInput): Promise<Review>;
   /** Finished jobs I still have to review (0072) – oldest first. Until then no new oppdrag or tilbud. */
   listPendingReviews(): Promise<PendingReview[]>;
