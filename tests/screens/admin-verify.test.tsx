@@ -50,7 +50,23 @@ test('For bedrifter shows only the information card while the form is switched o
   expect(screen.queryByLabelText('Organisasjonsnummer')).toBeNull();
 });
 
-test('Bedrift: org.nr is checked (format + Enhetsregisteret), then the form submits as PENDING', async () => {
+test('Bedrift: an approved business sees «Bedriften er verifisert» and no form', async () => {
+  setFlagOverride('businessForm', true);
+  const { businessStore } = require('@mocks/data/businessStore');
+  const me = profileRepository.currentUserId;
+  businessStore.submit(me, { orgNr: '923609016', companyName: 'Testfirma AS', contactPerson: 'Marius B.', email: 'm@test.no', phone: '', categorySlugs: [] });
+  businessStore.decide(me, true);
+  try {
+    await renderWithProviders(<BedriftRegistreringScreen />);
+    expect(await screen.findByText('Bedriften er verifisert')).toBeTruthy();
+    expect(screen.getByText('Merket vises nå på profilen din.')).toBeTruthy();
+    expect(screen.queryByLabelText('Organisasjonsnummer')).toBeNull();
+  } finally {
+    businessStore._reset();
+  }
+});
+
+test('Bedrift: org.nr is checked (length, format, Enhetsregisteret), then it is sent and shows «Til verifisering»', async () => {
   setFlagOverride('businessForm', true);
   const { businessStore } = require('@mocks/data/businessStore');
   const realFetch = global.fetch;
@@ -66,26 +82,26 @@ test('Bedrift: org.nr is checked (format + Enhetsregisteret), then the form subm
   }) as unknown as typeof fetch;
   try {
     await renderWithProviders(<BedriftRegistreringScreen />);
-    await fireEvent.press(await screen.findByText('Send til verifisering'));
-    expect(screen.getByText('Skriv organisasjonsnummeret')).toBeTruthy();
-    expect(screen.getByText('Velg minst én kategori')).toBeTruthy();
+    expect(screen.getAllByRole('header')).toHaveLength(1);
+    const field = await screen.findByLabelText('Organisasjonsnummer');
+    expect(field.props.keyboardType).toBe('number-pad');
+    expect(field.props.maxLength).toBe(11);
+    expect(field.props.autoComplete).toBe('off');
 
-    await fireEvent.changeText(screen.getByLabelText('Organisasjonsnummer'), '123456789');
-    expect(screen.getByText('Organisasjonsnummer starter med 8 eller 9')).toBeTruthy();
+    await fireEvent.press(screen.getByText('Send til verifisering'));
+    expect(screen.getByText('Organisasjonsnummeret har 9 siffer.')).toBeTruthy();
 
-    await fireEvent.changeText(screen.getByLabelText('Organisasjonsnummer'), '923609016');
-    expect(await screen.findByText('TESTFIRMA AS')).toBeTruthy();
-    expect(screen.getByText(/2609 Lillehammer · Aksjeselskap/)).toBeTruthy();
+    await fireEvent.changeText(field, '123456789');
+    expect(screen.getByText('Organisasjonsnummer starter med 8 eller 9.')).toBeTruthy();
 
-    await fireEvent.changeText(screen.getByLabelText('E-post'), 'post@test.no');
-    await fireEvent.changeText(screen.getByLabelText('Telefon'), '91234567');
-    await fireEvent.press(screen.getByRole('checkbox', { name: 'Hage' }));
-    await fireEvent.press(screen.getByRole('checkbox', { name: /Jeg bekrefter at jeg kan representere/ }));
+    await fireEvent.changeText(field, '923 609 016');
+    expect(await screen.findByText('Fant: TESTFIRMA AS · Lillehammer')).toBeTruthy();
     await fireEvent.press(screen.getByText('Send til verifisering'));
 
-    expect(await screen.findByText('Sendt til verifisering')).toBeTruthy();
+    expect(await screen.findByText('Til verifisering')).toBeTruthy();
+    expect(screen.queryByLabelText('Organisasjonsnummer')).toBeNull();
     const me = profileRepository.currentUserId;
-    expect(businessStore.get(me)).toMatchObject({ orgNr: '923609016', companyName: 'TESTFIRMA AS', status: 'PENDING', phone: '+4791234567', categorySlugs: ['hage'] });
+    expect(businessStore.get(me)).toMatchObject({ orgNr: '923609016', companyName: 'TESTFIRMA AS', status: 'PENDING' });
   } finally {
     global.fetch = realFetch;
   }

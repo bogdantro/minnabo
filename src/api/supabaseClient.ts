@@ -2301,7 +2301,7 @@ export class SupabaseApiClient extends SupabaseOppdrag implements ApiClient {
     if (!data) return null;
     const r = data as {
       profile_id: string; org_nr: string; company_name: string; contact_person: string; email: string; phone: string;
-      category_slugs: string[] | null; status: BusinessProfile['status']; created_at: string; rejection_reason?: string | null;
+      category_slugs: string[] | null; status: BusinessProfile['status']; created_at: string; rejection_reason?: string | null; decided_at?: string | null;
     };
     return {
       profileId: r.profile_id,
@@ -2314,6 +2314,7 @@ export class SupabaseApiClient extends SupabaseOppdrag implements ApiClient {
       status: r.status,
       createdAt: r.created_at,
       rejectionReason: r.rejection_reason?.trim() || undefined,
+      decidedAt: r.decided_at ?? undefined,
     };
   }
 

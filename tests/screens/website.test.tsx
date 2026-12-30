@@ -255,7 +255,7 @@ test('opening an oppdrag that was closed shows "Oppdraget er avsluttet", not an 
   expect(screen.queryByText('Noe gikk galt')).toBeNull();
 });
 
-test('Bedrift: a rejection shows the reason and "Send inn på nytt"', async () => {
+test('Bedrift: a rejection shows when it was rejected and why', async () => {
   const { businessStore } = require('@mocks/data/businessStore');
   const { BedriftRegistreringScreen } = require('@/screens/BedriftRegistreringScreen');
   businessStore._reset();
@@ -263,7 +263,8 @@ test('Bedrift: a rejection shows the reason and "Send inn på nytt"', async () =
   businessStore.decide('u-mb', false, 'Organisasjonsnummeret tilhører et annet firma.');
   await renderWithProviders(<BedriftRegistreringScreen />);
   expect(await screen.findByText('Grunn: Organisasjonsnummeret tilhører et annet firma.', {}, WAIT)).toBeTruthy();
-  expect(screen.getByText('Send inn på nytt')).toBeTruthy();
+  expect(screen.getByText(/^Ikke godkjent · avvist \d+\. \w+$/)).toBeTruthy();
+  expect(screen.getByText('Sjekk opplysningene og send inn på nytt.')).toBeTruthy();
   businessStore._reset();
 });
 

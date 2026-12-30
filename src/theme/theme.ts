@@ -811,6 +811,12 @@ export const text = {
   hpA: { fontFamily: fonts.body, fontSize: 14.5, lineHeight: 21.75, color: colors.ink2 }, // .hp-q p
   hpContact: { fontFamily: fonts.bodySemi, fontSize: 16, lineHeight: 19.2, color: colors.white }, // .hp-c b
   hpContactSub: { fontFamily: fonts.body, fontSize: 13, lineHeight: 16.9, color: colors.onInk75 }, // .hp-c small
+  bdHeroTitle: { fontFamily: fonts.display, fontSize: 22, lineHeight: 26.4, color: colors.white }, // .bd-h h2
+  bdHeroBody: { fontFamily: fonts.body, fontSize: 14.5, lineHeight: 21, color: colors.onInk80 }, // .bd-h p
+  bdFeature: { fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 18.75, color: colors.ink }, // .bd-f b
+  bdFeatureSub: { fontFamily: fonts.body, fontSize: 13, lineHeight: 16.9, color: colors.mute }, // .bd-f small
+  bdStatus: { fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 18, color: colors.ink }, // .bd-st b
+  bdStatusSub: { fontFamily: fonts.body, fontSize: 13, lineHeight: 17.55, color: colors.ink2 }, // .bd-st small
   slDone: { fontFamily: fonts.display, fontSize: 26, lineHeight: 30, color: colors.ink, textAlign: 'center' }, // .sk2-done h1
   slDay: { fontFamily: fonts.bodyBold, fontSize: 11, lineHeight: 12, color: colors.danger }, // .sk2-av .dt small
   slDate: { fontFamily: fonts.display, fontSize: 18, lineHeight: 20, color: colors.ink }, // .sk2-av .dt b
@@ -890,6 +896,7 @@ export const radius = {
   skIcon: 14, skLive: 14, skTip: 10,
   rpShot: 14, // Rapporter «Legg ved skjermbilde» (`.rp-shot`)
   hpTile: 20, hpContact: 20, // Hjelp topic tiles (`.hp-t button`), «Fant du ikke svaret?» card (`.hp-c`)
+  bdHero: 24, bdHeroIcon: 14, bdTile: 12, bdStatus: 16, // For bedrifter hero (`.bd-h`), its lime icon, feature tiles (`.bd-f .ic`), status card (`.bd-st`)
   slIcon: 10, slAv: 14, slDate: 12, // Slett konto: row icon (`.sk2-r .ic`), avtale card (`.sk2-av`), its date tile
   vkSum: 20, vkNum: 8, // Vilkår «Kort fortalt» card (`.vk-sum`), section number tile (`.nm`)
   vsAll: 20, // Varslinger «Alle varsler» card (`.vs-all`)
@@ -931,6 +938,7 @@ export const sizes = {
   // G13 Trygghet + Innstillinger: Trygg tur icon 44 / time buttons 44 / faces 30, tool badge 22, tip tile 36, live dot 10
   skIcon: 44, skTime: 44, skFace: 30, skBadge: 22, skTip: 36, skDot: 10,
   rpDone: 76, rpDoneIcon: 34, rpShot: 52, // Rapporter: the lime «Rapport sendt» circle and its tick, the screenshot button
+  bdHeroIcon: 48, bdTile: 40, bdStatusIcon: 40, // For bedrifter hero icon, feature tiles, status icon disc
   slDateW: 44, slDateH: 48, slLogo: 64, // Slett konto date tile and the logo on «Kontoen er slettet»
   vkNum: 26, vkProgress: 3, // Vilkår section number tile, reading-progress line
   inAvatar: 52, // Innstillinger profile card face

@@ -235,6 +235,8 @@ export type BusinessProfile = {
   createdAt: string;
   /** why MinNabo said no (shown with "Avvist") */
   rejectionReason?: string;
+  /** when the admin approved or rejected it («avvist 21. des») */
+  decidedAt?: string | null;
 };
 
 export type ConsentRecord = {
