@@ -22,9 +22,7 @@ const ui = {
   tabPost: 'Legg ut',
   unread: (n: number) => (n === 1 ? '1 ulest' : `${n} uleste`),
   loading: 'Laster',
-  // the official Vipps login button: «Fortsett med» / «Logg inn med» + the Vipps wordmark
-  vippsContinue: 'Fortsett med',
-  vippsLogin: 'Logg inn med',
+  // the official Vipps login button: Vipps' round icon + «Fortsett med Vipps» / «Logg inn med Vipps»
   vippsContinueA11y: 'Fortsett med Vipps',
   vippsLoginA11y: 'Logg inn med Vipps',
   // Komponenter (dev reference page)

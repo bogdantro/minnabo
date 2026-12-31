@@ -1,4 +1,4 @@
-import { type ImageStyle, type StyleProp } from 'react-native';
+import { View, type ImageStyle, type StyleProp } from 'react-native';
 import { Image } from '@/components/ui/Image';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { colors } from '@/theme/theme';
@@ -11,21 +11,26 @@ const SMILE =
  * Vipps' round icon. Default: orange circle, white smile. `onOrange`: white
  * circle with an orange smile, for use on the orange "Fortsett med Vipps" button.
  */
-export function VippsIcon({ size = 28, onOrange = false }: { size?: number; onOrange?: boolean }) {
+export function VippsIcon({ size = 28, onOrange = false, testID }: { size?: number; onOrange?: boolean; testID?: string }) {
   return (
-    <Svg width={size} height={size} viewBox="0 0 512 512" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      <Circle cx={256} cy={256} r={256} fill={onOrange ? colors.white : colors.vipps} />
-      <Path d={SMILE} fill={onOrange ? colors.vipps : colors.white} />
-    </Svg>
+    // The hiding props sit on a View: on an Svg they reach the web page as unknown DOM attributes.
+    <View testID={testID} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <Svg width={size} height={size} viewBox="0 0 512 512">
+        <Circle cx={256} cy={256} r={256} fill={onOrange ? colors.white : colors.vipps} />
+        <Path d={SMILE} fill={onOrange ? colors.vipps : colors.white} />
+      </Svg>
+    </View>
   );
 }
 
 /** Only the white smile, for a tile that is already Vipps orange (Logg inn hand-off). */
 export function VippsSmile({ size = 46 }: { size?: number }) {
   return (
-    <Svg width={size} height={size} viewBox="0 0 512 512" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      <Path d={SMILE} fill={colors.white} />
-    </Svg>
+    <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <Svg width={size} height={size} viewBox="0 0 512 512">
+        <Path d={SMILE} fill={colors.white} />
+      </Svg>
+    </View>
   );
 }
 
