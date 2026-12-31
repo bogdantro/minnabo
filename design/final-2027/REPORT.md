@@ -136,7 +136,7 @@ From `QUESTIONS.md` – the ones that change what a person sees or can do:
 
 ## Every change-log item
 
-133 of 139 rows are ☑. Every open row is website work in the separate `minnaboweb` repo (QUESTIONS 2).
+139 of 139 rows are ☑. The 6 website rows were done in `minnaboweb` (its own final-2027 build) and checked there on 2026-12-31.
 Full text and the files changed per row: `DESIGN_CHANGES_LOG.md`.
 
 | # | | Section | Where | Change |
