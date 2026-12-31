@@ -36,27 +36,28 @@ npx eas-cli whoami        # shows your Expo account; if it says "Not logged in":
 npx eas-cli login
 ```
 
-### 2b. Pick the version number
+### 2b. The version number: 2.0.0
 
-`app.json` says **1.3.0** today. Open App Store Connect → MinNabo → the version list to see what is live.
-
-| What is live in the stores | Command (both stores) | Version people get |
-|---|---|---|
-| 1.3.0 is already live | `npm run release -- minor --both` | **1.4.0** |
-| 1.3.0 never went out (1.2.0 is the newest live) | `npm run release -- --both --same-version` | **1.3.0** |
+The whole app has a new look, so this release is **2.0.0** (decided 2026-12-31). `app.json` says 1.3.0 today; the
+script raises it. Its «Nytt i MinNabo» list is ready in `src/content/whatsNew.ts` under `'2.0.0'`.
 
 Try it first without building anything:
 
 ```bash
-npm run release -- minor --both --dry-run
+npm run release -- major --both --dry-run
 ```
 
-If it goes out as 1.4.0, add a short «Nytt i MinNabo» list for 1.4.0 in `src/content/whatsNew.ts` first. Without
-one, nobody is shown what is new. Ask me and I'll write it from the change log.
+It should say «Release 1.3.0 → 2.0.0 to App Store + Google Play».
 
 ### 2c. Build and upload
 
-Run the command you picked from the table. The script:
+Run:
+
+```bash
+npm run release -- major --both
+```
+
+The script:
 
 1. runs the typecheck and all tests, and stops if anything fails;
 2. raises the version in `app.json`. If the build fails, it puts the old number back;
@@ -94,7 +95,7 @@ save the JSON file **outside git**, and add this to `eas.json` under `submit.pro
 
 This version has new native packages (the Expo update) and a new version number. An over-the-air update
 (`eas update`) only reaches phones that already run the same version, so this release needs real store builds.
-Small fixes to 1.4.0 later can go over the air:
+Small fixes to 2.0.0 later can go over the air:
 
 ```bash
 npx eas-cli update --channel production --message "Kort beskrivelse"
@@ -143,8 +144,7 @@ sudo bash /webapps/bogdan/minnaboweb/deploy/manage.sh stripe_sync_products
 - [ ] `npm run db:push`, cron job `minnabo-lift-holidays` is there, `npm run db:types`
 - [ ] Edge functions deployed (if not done with 1.3)
 - [ ] E-mail and phone sign-ups off in Supabase
-- [ ] «Nytt i MinNabo» for the new version (only if it goes out as 1.4.0)
-- [ ] `npm run release -- … --both`
+- [ ] `npm run release -- major --both` (2.0.0)
 - [ ] App Store Connect: build, text, new screenshots, sent for review
 - [ ] Play Console: .aab uploaded, sent for review
 - [ ] Server: `deploy.sh`, then `stripe_sync_products` once
