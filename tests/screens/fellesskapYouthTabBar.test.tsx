@@ -15,6 +15,10 @@ import { OrganisationsScreen } from '@/screens/felles/OrganisationsScreen';
 import { ProjectsScreen } from '@/screens/felles/ProjectsScreen';
 import { BuddiesScreen } from '@/screens/felles/BuddiesScreen';
 import { AreaPhotosScreen } from '@/screens/felles/AreaPhotosScreen';
+import { FellesSearchScreen } from '@/screens/felles/FellesSearchScreen';
+import { NabolagInfoScreen } from '@/screens/felles/NabolagInfoScreen';
+import { neighbourhoodStore } from '@mocks/data/neighbourhoodStore';
+import { profileRepository } from '@mocks/data/profileRepository';
 import { renderWithProviders } from '../testUtils';
 
 const YOUTH = { vipps: true, youth: true, age: 16, birthYear: 2010, fullName: 'Emil Nygård', phoneMasked: '' };
@@ -34,13 +38,15 @@ const pages: [string, () => ReactElement][] = [
   ['Prosjekter', () => <ProjectsScreen />],
   ['Naboskap', () => <BuddiesScreen />],
   ['Ukas bilde', () => <AreaPhotosScreen />],
+  ['Fellesskap-søk', () => <FellesSearchScreen />],
+  ['Nabolag info', () => <NabolagInfoScreen nabolagId={neighbourhoodStore.info('Lillehammer', 'Vingnes', profileRepository.currentUserId).id!} />],
 ];
 
 test.each(pages)('a youth on %s gets the youth tab bar with Fellesskap active, and no «Legg ut»', async (_name, page) => {
   await renderWithProviders(page());
-  const tab = await screen.findByRole('tab', { name: /Fellesskap/ });
-  expect(tab.props.accessibilityState?.selected).toBe(true);
-  expect(screen.getByRole('tab', { name: /Oppdrag/ })).toBeTruthy();
+  // The account loads after the first paint, so wait for the youth bar (its «Oppdrag» tab) before checking it
+  expect(await screen.findByRole('tab', { name: /Oppdrag/ })).toBeTruthy();
+  expect(screen.getByRole('tab', { name: /Fellesskap/ }).props.accessibilityState?.selected).toBe(true);
   expect(screen.queryByRole('tab', { name: /Hjem/ })).toBeNull();
   expect(screen.queryByLabelText(/^Legg ut/)).toBeNull();
 });
