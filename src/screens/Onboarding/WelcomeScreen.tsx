@@ -1,11 +1,12 @@
 /**
  * Onboarding · Start (design/final-2027/source/Ny-Main.html): three intro pages that change by themselves every
- * 4.5 s (pause button top right, tap the panel or a dot to change page), then «Fortsett med Vipps», «Under 18?
- * Ungdomskonto» and the legal line, always on screen. The cards on the panels are an illustration of the app,
+ * 4.5 s (tap the panel for the next page), then «Fortsett med Vipps» and the legal line, always on screen. No
+ * youth link: Vipps tells the age, and the account becomes youth or adult from that. No dots or pause button
+ * (removed on request 2026-12-31), so the pages stand still for a screen reader or reduced motion instead. The cards on the panels are an illustration of the app,
  * not real people.
  */
 import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { AccessibilityInfo, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
@@ -24,9 +25,6 @@ const PAGE_MS = 4500;
 /** `.mn-sl` fades and slides in over .35 s from 24 pt to the right. */
 const SLIDE_MS = 350;
 const SLIDE_FROM = 24;
-/** `.mn-dots button.on` grows from 8 to 22 over .25 s. */
-const DOT_MS = 250;
-const DOT_HIT = { top: 18, bottom: 18, left: 3, right: 3 };
 
 // ------------------------------------------------------------------
 // The three panels (`.mn-art`)
@@ -136,24 +134,19 @@ function Slide({ index, active }: { index: number; active: boolean }) {
   );
 }
 
-/** `.mn-dots button` – 8 pt dot, the shown page's dot is 22 pt wide and ink. */
-function Dot({ index, on, onPress }: { index: number; on: boolean; onPress: () => void }) {
-  const w = useSharedValue(on ? 22 : 8);
+/** True while VoiceOver / TalkBack is on. */
+function useScreenReader() {
+  const [on, setOn] = useState(false);
   useEffect(() => {
-    w.set(withTiming(on ? 22 : 8, { duration: DOT_MS }));
-  }, [on, w]);
-  const anim = useAnimatedStyle(() => ({ width: w.get() }));
-  return (
-    <Pressable
-      onPress={onPress}
-      hitSlop={DOT_HIT}
-      accessibilityRole="tab"
-      accessibilityState={{ selected: on }}
-      accessibilityLabel={t.goTo(index + 1)}
-    >
-      <Animated.View style={[styles.dot, on && styles.dotOn, anim]} />
-    </Pressable>
-  );
+    let alive = true;
+    void AccessibilityInfo.isScreenReaderEnabled().then((v) => alive && setOn(v));
+    const sub = AccessibilityInfo.addEventListener('screenReaderChanged', setOn);
+    return () => {
+      alive = false;
+      sub.remove();
+    };
+  }, []);
+  return on;
 }
 
 // ------------------------------------------------------------------
@@ -169,8 +162,10 @@ export function WelcomeScreen() {
   const insets = useSafeAreaInsets();
   const reduced = useReducedMotion();
   const [page, setPage] = useState(0);
-  // with reduced motion the pages don't change by themselves; the play button still starts them
-  const [play, setPlay] = useState(!reduced);
+  // Pages that change by themselves need a way to stop them; with no pause button they stand still for anyone
+  // using a screen reader or reduced motion (a tap on the panel still shows the next page).
+  const screenReader = useScreenReader();
+  const play = !reduced && !screenReader;
 
   // a new page always gets its full 4.5 s, also after a tap
   useEffect(() => {
@@ -188,36 +183,18 @@ export function WelcomeScreen() {
           <Image source={logo} style={styles.logo} resizeMode="contain" />
           <Text style={text.brand}>{t.brand}</Text>
         </View>
-        <Pressable
-          onPress={() => setPlay((v) => !v)}
-          style={styles.play}
-          accessibilityRole="button"
-          accessibilityLabel={play ? t.pause : t.play}
-          testID="welcome-play"
-        >
-          <Icon name={play ? 'pause' : 'play'} size={16} color={colors.ink} />
-        </Pressable>
       </View>
 
-      {/* tapping the panel shows the next page; the dots below do the same for a screen reader */}
+      {/* tapping the panel shows the next page */}
       <Pressable style={styles.stage} onPress={next} accessible={false}>
         {Array.from({ length: PAGES }, (_, i) => (
           <Slide key={i} index={i} active={page === i} />
         ))}
       </Pressable>
 
-      <View style={styles.dots} accessibilityRole="tablist" accessibilityLabel={t.dots}>
-        {Array.from({ length: PAGES }, (_, i) => (
-          <Dot key={i} index={i} on={page === i} onPress={() => setPage(i)} />
-        ))}
-      </View>
 
       <View style={[styles.foot, { paddingBottom: Math.max(34, insets.bottom + 10) }]}>
         <VippsButton onPress={() => router.push('/logg-inn')} testID="welcome-vipps" />
-        {/* the age comes from Vipps, so the youth account starts with the same login */}
-        <Pressable onPress={() => router.push('/logg-inn')} style={styles.youth} hitSlop={{ top: 6, bottom: 6 }} accessibilityRole="link">
-          <Text style={styles.youthText}>{t.youth}</Text>
-        </Pressable>
         <Text style={styles.legal}>
           {t.legalPre}
           <Text style={styles.legalLink} accessibilityRole="link" onPress={() => router.push('/vilkar')}>
@@ -241,7 +218,6 @@ const styles = StyleSheet.create({
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 6, paddingHorizontal: 20 },
   brand: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   logo: { width: 30, height: 30 },
-  play: { minWidth: 44, minHeight: 44, marginRight: -14, alignItems: 'center', justifyContent: 'center' },
   // `.mn-st` / `.mn-sl`
   stage: { flex: 1, minHeight: 0 },
   slide: { ...StyleSheet.absoluteFill, paddingTop: 10, paddingHorizontal: 20 },
@@ -272,14 +248,8 @@ const styles = StyleSheet.create({
   // page 3
   trust: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, paddingHorizontal: 14, borderRadius: radius.startTrust, backgroundColor: colors.white },
   trustText: { flex: 1, minWidth: 0, fontFamily: fonts.bodySemi, fontSize: 14, lineHeight: 16.8, color: colors.ink },
-  // `.mn-dots`
-  dots: { flexDirection: 'row', justifyContent: 'center', gap: 6, paddingTop: 16 },
-  dot: { height: 8, borderRadius: 4, backgroundColor: colors.line },
-  dotOn: { backgroundColor: colors.ink },
   // `.mn-f`
   foot: { paddingTop: 16, paddingHorizontal: 20 },
-  youth: { alignSelf: 'center', marginTop: 12, padding: 8 },
-  youthText: { fontFamily: fonts.bodySemi, fontSize: 14.5, lineHeight: 16, color: colors.ink, textDecorationLine: 'underline' },
-  legal: { marginTop: 8, fontFamily: fonts.body, fontSize: 12, lineHeight: 16.8, color: colors.mute, textAlign: 'center' },
+  legal: { marginTop: 16, fontFamily: fonts.body, fontSize: 12, lineHeight: 16.8, color: colors.mute, textAlign: 'center' },
   legalLink: { textDecorationLine: 'underline' },
 });

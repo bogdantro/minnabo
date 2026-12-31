@@ -17,7 +17,7 @@ const NARROW_CONTENT = 360 - 2 * 20;
 
 /** `file:key` → why the fixed height stays. */
 const FIXED_HEIGHT_OK: Record<string, string> = {
-  'components/ui/VippsButton.tsx:btn': 'Vipps\' official button is exactly 44 pt (their rules); its one line fits at 130 %',
+  'components/ui/VippsButton.tsx:btn': 'Vipps\' official button is a fixed 55 pt (asked for 2026-12-31, above their 44 pt minimum); its one line fits at 130 %',
   'components/ui/WheelPicker.tsx:item': 'the wheel snaps by a fixed row height',
   'components/ui/TimeField.tsx:band': 'the wheel\'s selection band must match the fixed wheel row',
   'components/profile/PortfolioManager.tsx:pick': 'a photo/camera tile, no text',

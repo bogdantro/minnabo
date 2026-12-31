@@ -6,10 +6,6 @@ const xStart = {
   // Ny-Main · Start
   welcome: {
     brand: 'MinNabo',
-    play: 'Spill av introduksjonen',
-    pause: 'Sett introduksjonen på pause',
-    dots: 'Introduksjon',
-    goTo: (n: number) => `Gå til side ${n}`,
     pages: [
       { title: 'Få hjelp av naboen.', body: 'Legg ut det du trenger. Naboer i nærheten sender tilbud.' },
       { title: 'Hjelp til, og tjen litt.', body: 'Svar på oppdrag eller tilby det du er god på. Dere avtaler pris selv.' },
@@ -35,7 +31,6 @@ const xStart = {
     neighbourMeta: 'Bekreftet med Vipps · ★ 4,9',
     area: 'Nordre Ål · bare omtrentlig område',
     address: 'Adressen deles først når dere har avtalt',
-    youth: 'Under 18? Ungdomskonto',
     legalPre: 'Ved å fortsette godtar du ',
     legalTerms: 'vilkårene',
     legalMid: ' og ',

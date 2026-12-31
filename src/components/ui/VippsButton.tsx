@@ -3,8 +3,11 @@ import { colors, fonts, radius } from '@/theme/theme';
 import { VippsIcon } from '../VippsLogo';
 import nb from '@/i18n/nb';
 
-/** Vipps' rules: 44 pt high, full width, at least 24 pt either side of the text (assets/official/README.md). */
-const HEIGHT = 44;
+/**
+ * Vipps' rules: at least 44 pt high and never smaller than other buttons, full width, at least 24 pt either side of
+ * the text (assets/official/README.md). 55 pt = 25 % taller than the design's 44, asked for on 2026-12-31.
+ */
+const HEIGHT = 55;
 const SIDE_PADDING = 24;
 /** Vipps' round icon before the text, as on the button before the 2027 redesign. */
 const ICON_SIZE = 24;
@@ -22,7 +25,7 @@ export type VippsButtonProps = {
 
 /**
  * The Vipps login button (final 2027 «Offisiell Vipps-knapp» slot): Vipps orange, Vipps' round icon from the repo's own
- * Vipps file (white circle, orange smile) and the full white «Fortsett med Vipps», 44 pt high, radius 12, full width.
+ * Vipps file (white circle, orange smile) and the full white «Fortsett med Vipps», 55 pt high, radius 12, full width.
  * Not the wordmark picture: that file has its own lighter orange background, which showed as a box (QUESTIONS 339).
  * Never drawn differently: no hover, stroke, shadow, transparency or press effect. Only for starting a Vipps login –
  * «Åpne Vipps igjen» is a normal `Button`.
