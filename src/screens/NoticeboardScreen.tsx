@@ -262,7 +262,7 @@ export function NoticeboardScreen() {
             <IconButton icon="plus" variant="flat" accessibilityLabel={t.newA11y} onPress={() => openCompose({})} testID="tavle-new" />
           </View>
         }
-        footer={me.isYouth ? undefined : <HomeTabBar active="fellesskap" />}
+        footer={<HomeTabBar active="fellesskap" />}
       >
         <ScrollView
           horizontal

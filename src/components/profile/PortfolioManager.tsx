@@ -154,7 +154,7 @@ function AddSheet({
     if (busy || !userId) return;
     setBusy(which);
     try {
-      const res = await pickAndUpload({ bucket: 'listing-images', folder: userId, source: 'library' });
+      const res = await pickAndUpload({ bucket: 'listing-images', folder: userId, source: 'library', video: true });
       if (res) (which === 'before' ? setBefore : setAfter)({ path: res.publicUrl, uri: res.localUri ?? res.publicUrl });
     } catch (e) {
       toast.error(serverMessage(e, nb.toast.genericError));

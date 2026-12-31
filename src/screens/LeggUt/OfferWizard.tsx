@@ -233,7 +233,7 @@ export function OfferWizard() {
     if (f.photos.length >= MAX_PHOTOS || !userId) return;
     try {
       setUploading(1);
-      const r = await pickAndUpload({ bucket: 'listing-images', folder: userId, source: 'camera' });
+      const r = await pickAndUpload({ bucket: 'listing-images', folder: userId, source: 'camera', video: true });
       setUploading(0);
       if (r) added([r.publicUrl]);
     } catch (e) {
@@ -246,7 +246,7 @@ export function OfferWizard() {
     const room = MAX_PHOTOS - f.photos.length;
     if (room <= 0 || !userId) return;
     try {
-      const picked = await pickAndUploadMany({ bucket: 'listing-images', folder: userId, max: room, onStart: setUploading });
+      const picked = await pickAndUploadMany({ bucket: 'listing-images', folder: userId, max: room, onStart: setUploading, video: true });
       setUploading(0);
       added(picked.map((r) => r.publicUrl));
     } catch (e) {

@@ -104,7 +104,7 @@ export function OrganisationsScreen() {
     );
 
   return (
-    <Screen scroll white spacer="nav" header={<SubHeader title={nb.felles.orgs.title} onBack={back} />} footer={me.isYouth ? undefined : <HomeTabBar active="fellesskap" />} testID="organisations">
+    <Screen scroll white spacer="nav" header={<SubHeader title={nb.felles.orgs.title} onBack={back} />} footer={<HomeTabBar active="fellesskap" />} testID="organisations">
       <Text style={[text.meta, styles.lead]}>{x.lead(kommune)}</Text>
 
       {goal ? (

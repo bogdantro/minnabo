@@ -34,7 +34,8 @@ export function PhotoTiles({
     if (busy || !userId || photos.length >= max) return;
     setBusy(true);
     try {
-      const res = await pickAndUpload({ bucket, folder: userId, source: 'library' });
+      // photos or a video; a private bucket (reports) takes photos only
+      const res = await pickAndUpload({ bucket, folder: userId, source: 'library', video: bucket === 'listing-images' });
       if (res) onChange([...photos, { path: res.path, url: res.publicUrl }].slice(0, max));
     } catch (e) {
       toast.error(serverMessage(e, nb.toast.genericError));

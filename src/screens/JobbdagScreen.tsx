@@ -288,7 +288,7 @@ export function JobbdagScreen({ proposalId }: { proposalId: string }) {
     if (uploading) return;
     setUploading(true);
     try {
-      const res = await pickAndUploadMany({ bucket: 'listing-images', folder: me.id, max: 10 });
+      const res = await pickAndUploadMany({ bucket: 'listing-images', folder: me.id, max: 10, video: true });
       for (const r of res) update.mutate({ kind: 'addPhoto', url: r.publicUrl, phase });
       if (res.length) {
         setPhotoPick(false);

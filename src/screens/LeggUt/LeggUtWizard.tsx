@@ -29,6 +29,7 @@ import { haptics } from '@/lib/haptics';
 import { seniorMode } from '@/lib/seniorMode';
 import { toast } from '@/lib/toast';
 import { pickAndUpload, pickAndUploadMany } from '@/lib/uploads';
+import { isVideoUri } from '@/lib/media';
 import { colors, screenPadding, shadow, sizes, text, type CategoryId } from '@/theme/theme';
 import { Button, ErrorState, FadeUp, Icon, Screen, Sheet, Skeleton } from '@/components/ui';
 import { usePublishListing } from './usePublishListing';
@@ -327,9 +328,9 @@ export function LeggUtWizard() {
     if (s.photos.length >= MAX_PHOTOS || !userId) return;
     try {
       setUploading(1);
-      const r = await pickAndUpload({ bucket: 'listing-images', folder: userId, source: 'camera' });
+      const r = await pickAndUpload({ bucket: 'listing-images', folder: userId, source: 'camera', video: true });
       setUploading(0);
-      if (r) addedPhotos([r.publicUrl], r.path);
+      if (r) addedPhotos([r.publicUrl], r.video ? undefined : r.path);
     } catch (e) {
       setUploading(0);
       toast.error(serverMessage(e, t.photoFailed), { bottom: TOAST_BOTTOM });
@@ -341,11 +342,12 @@ export function LeggUtWizard() {
     if (room <= 0) return;
     try {
       if (!userId) throw new Error(t.photoFailed);
-      const picked = await pickAndUploadMany({ bucket: 'listing-images', folder: userId, max: room, onStart: setUploading });
+      const picked = await pickAndUploadMany({ bucket: 'listing-images', folder: userId, max: room, onStart: setUploading, video: true });
       setUploading(0);
       addedPhotos(
         picked.map((r) => r.publicUrl),
-        picked[0]?.path,
+        // «Skriv oppdraget fra bildet» reads a photo, never a video
+        picked.find((r) => !r.video)?.path,
       );
     } catch (e) {
       setUploading(0);
@@ -583,7 +585,8 @@ export function LeggUtWizard() {
         onClose={() => setSheet(null)}
         onCover={makeCover}
         onBlur={
-          canBlurPhotos && userId
+          // faces and signs can be covered on a photo, not on a video
+          canBlurPhotos && userId && !(sheet === 'photo' && photoI != null && isVideoUri(s.photos[photoI]))
             ? (i) => {
                 setSheet(null);
                 setBlurFor(s.photos[i]);

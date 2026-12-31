@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   FlatList,
   Modal,
@@ -30,6 +30,8 @@ import nb from '@/i18n/nb';
 import { haptics } from '@/lib/haptics';
 import { colors, motion, radius, text } from '@/theme/theme';
 import { Button, Icon, IconButton } from './ui';
+import { isVideoUri } from '@/lib/media';
+import { loadVideo } from './ui/VideoPoster';
 
 export type ViewerCta = { title: string; sub?: string; label: string; onPress: () => void };
 
@@ -136,9 +138,13 @@ function Viewer({
         onMomentumScrollEnd={onEnd}
         onScroll={onEnd}
         scrollEventThrottle={64}
-        renderItem={({ item, index: k }) => (
-          <Page uri={item} width={width} height={height} first={k === start} drag={drag} onTap={toggleChrome} onZoom={setZoomed} onClose={onClose} />
-        )}
+        renderItem={({ item, index: k }) =>
+          isVideoUri(item) ? (
+            <VideoPage uri={item} width={width} height={height} active={k === i} />
+          ) : (
+            <Page uri={item} width={width} height={height} first={k === start} drag={drag} onTap={toggleChrome} onZoom={setZoomed} onClose={onClose} />
+          )
+        }
       />
 
       {chrome ? (
@@ -228,6 +234,37 @@ function Viewer({
         </Animated.View>
       ) : null}
     </Animated.View>
+  );
+}
+
+/**
+ * A video among the photos: it plays with the phone's own controls (play, pause, sound, seek). No zoom or
+ * swipe-down here – the controls need the touches; swiping sideways to the next photo still works, and a video
+ * that is swiped away pauses.
+ */
+function VideoPage({ uri, width, height, active }: { uri: string; width: number; height: number; active: boolean }) {
+  const Video = loadVideo();
+  if (!Video) {
+    return (
+      <View style={[styles.page, styles.center, { width, height }]}>
+        <Icon name="play" size={32} color={colors.white} />
+      </View>
+    );
+  }
+  return <VideoPageInner Video={Video} uri={uri} width={width} height={height} active={active} />;
+}
+
+function VideoPageInner({ Video, uri, width, height, active }: { Video: typeof import('expo-video'); uri: string; width: number; height: number; active: boolean }) {
+  const player = Video.useVideoPlayer(uri, (p) => {
+    p.loop = false;
+  });
+  useEffect(() => {
+    if (!active) player.pause();
+  }, [active, player]);
+  return (
+    <View style={[styles.page, { width, height }]}>
+      <Video.VideoView player={player} style={{ width, height }} contentFit="contain" nativeControls accessibilityLabel={nb.media.video} />
+    </View>
   );
 }
 
@@ -389,6 +426,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   // no text/image selection while dragging with a mouse
   page: { overflow: 'hidden', userSelect: 'none' },
+  center: { alignItems: 'center', justifyContent: 'center' },
   // the photo's grey loading colour would fill the whole screen around a contained photo
   clear: { backgroundColor: 'transparent' },
   bg: { backgroundColor: colors.viewerSolid },

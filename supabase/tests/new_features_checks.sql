@@ -1906,7 +1906,8 @@ begin
   assert not has_function_privilege('authenticated', 'instant_book(uuid)', 'execute'), 'SEC8b: app users can''t call instant_book';
 
   -- SEC9: upload limits are set
-  assert (select file_size_limit from storage.buckets where id = 'chat-attachments') = 40 * 1024 * 1024, 'SEC9a: chat limit';
+  -- raised from 40 MB to 100 MB by 0190 (a minute of video)
+  assert (select file_size_limit from storage.buckets where id = 'chat-attachments') = 100 * 1024 * 1024, 'SEC9a: chat limit';
   assert (select 'application/pdf' = any(allowed_mime_types) from storage.buckets where id = 'chat-attachments'), 'SEC9b: PDFs allowed in chat';
 end $$;
 
@@ -2553,6 +2554,19 @@ begin
   d := nabolag_details(n1);
   assert (d->'newMembers')::text not like '%' || a::text || '%', '0180h: never listed under «Nye naboer» when off';
   perform as_admin();
+end $$;
+
+-- 0190: videos where photos can be added – listing-images and chat take a minute of video (100 MB), avatars stay photos
+do $$
+begin
+  perform as_admin();
+  assert (select file_size_limit from storage.buckets where id = 'listing-images') = 100 * 1024 * 1024, '0190a: listing-images takes 100 MB';
+  assert (select 'video/mp4' = any(allowed_mime_types) and 'video/quicktime' = any(allowed_mime_types) from storage.buckets where id = 'listing-images'), '0190b: listing-images takes mp4 and mov';
+  assert (select 'image/jpeg' = any(allowed_mime_types) from storage.buckets where id = 'listing-images'), '0190c: photos still allowed';
+  assert (select 'video/webm' = any(allowed_mime_types) from storage.buckets where id = 'chat-attachments'), '0190d: chat takes webm (browser)';
+  assert (select 'application/pdf' = any(allowed_mime_types) from storage.buckets where id = 'chat-attachments'), '0190e: chat still takes PDFs';
+  assert (select not ('video/mp4' = any(allowed_mime_types)) from storage.buckets where id = 'avatars'), '0190f: profile pictures stay photos';
+  assert (select file_size_limit from storage.buckets where id = 'avatars') = 10 * 1024 * 1024, '0190g: avatars keep 10 MB';
 end $$;
 
 \echo ALL CHECKS PASSED

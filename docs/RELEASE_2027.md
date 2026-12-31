@@ -23,7 +23,8 @@ npm run db:push                          # answer Y
 npm run db:types                         # then: npm run typecheck
 ```
 
-Then the edge functions (step 6 in that file), and turn off e-mail and phone sign-ups in the dashboard (step 7).
+Then the edge functions (step 6 in that file), turn off e-mail and phone sign-ups in the dashboard, and raise the
+project's upload limit to 100 MB for videos (both step 7; the free plan stops at 50 MB).
 
 ---
 

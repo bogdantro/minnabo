@@ -56,7 +56,7 @@ export function ProjectsScreen() {
       header={
         <SubHeader title={x.title} onBack={back} right={<IconButton icon="plus" variant="flat" accessibilityLabel={x.newA11y} onPress={() => setCreating(true)} testID="projects-new" />} />
       }
-      footer={me.isYouth ? undefined : <HomeTabBar active="fellesskap" />}
+      footer={<HomeTabBar active="fellesskap" />}
       testID="projects"
     >
       <Text style={[text.meta, styles.lead]}>{x.lead}</Text>

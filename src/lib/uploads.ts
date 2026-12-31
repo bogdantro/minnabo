@@ -3,35 +3,83 @@ import * as ImageManipulator from 'expo-image-manipulator';
 import { supabase } from './supabase';
 import { publicUrl } from './storage';
 import { UserError, backendError } from './errors';
+import { MAX_VIDEO_BYTES, MAX_VIDEO_MS, videoFileType } from './media';
+import nb from '@/i18n/nb';
 
 /** `report-attachments` is private (reporter + admins only); the others are public-read. */
 export type UploadBucket = 'avatars' | 'listing-images' | 'chat-attachments' | 'report-attachments' | 'police-certificates';
 
-const MAX_BYTES = 8 * 1024 * 1024;
-const OK_MIME = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+/** The picked file before it is shrunk: a 48 MP iPhone photo or a big PNG can be this large. */
+const MAX_BYTES = 30 * 1024 * 1024;
 
-type Asset = { mimeType?: string | null; fileSize?: number | null; uri?: string };
+type Asset = { mimeType?: string | null; fileSize?: number | null; uri?: string; duration?: number | null; type?: string | null };
 
-/** Returns a Norwegian error string, or null when the asset is acceptable. */
+/**
+ * Any picture format (HEIC, PNG, GIF, WebP, TIFF …) is fine: every photo is made a JPEG before upload, so it shows
+ * on every phone and browser (decided 2026-12-31). Returns a Norwegian error string, or null when it can be used.
+ */
 export function validateImage(asset: Asset): string | null {
   const mime = (asset.mimeType ?? '').toLowerCase();
-  if (mime && !OK_MIME.includes(mime)) {
-    return 'Filen må være et bilde (JPG, PNG eller WEBP).';
-  }
-  if (asset.fileSize && asset.fileSize > MAX_BYTES) {
-    return 'Bildet er for stort. Maks 8 MB.';
-  }
+  if (mime && !mime.startsWith('image/')) return nb.media.notImage;
+  if (asset.fileSize && asset.fileSize > MAX_BYTES) return nb.media.photoTooBig;
   return null;
 }
+
+/** Up to a minute and 100 MB. `duration` is in milliseconds; a little slack for how phones round it. */
+export function validateVideo(asset: Asset): string | null {
+  if (asset.duration && asset.duration > MAX_VIDEO_MS + 900) return nb.media.tooLong;
+  if (asset.fileSize && asset.fileSize > MAX_VIDEO_BYTES) return nb.media.tooBig;
+  return null;
+}
+
+const isVideoAsset = (a: Asset) => a.type === 'video' || (a.mimeType ?? '').startsWith('video/');
 
 const rand = () => Math.random().toString(36).slice(2, 10);
 
 async function compress(uri: string): Promise<string> {
-  const out = await ImageManipulator.manipulateAsync(uri, [{ resize: { width: 1600 } }], {
-    compress: 0.8,
-    format: ImageManipulator.SaveFormat.JPEG,
-  });
-  return out.uri;
+  try {
+    const out = await ImageManipulator.manipulateAsync(uri, [{ resize: { width: 1600 } }], {
+      compress: 0.8,
+      format: ImageManipulator.SaveFormat.JPEG,
+    });
+    return out.uri;
+  } catch {
+    // a format this device can't open (e.g. HEIC in a browser): say so instead of a technical error
+    throw new UserError(nb.media.cantRead);
+  }
+}
+
+/** A video is stored as it is (the picker has already shrunk it), under its own ending: .mp4 / .mov / .webm. */
+async function uploadVideo(bucket: UploadBucket, folder: string, asset: Asset & { uri: string }): Promise<PickResult> {
+  const err = validateVideo(asset);
+  if (err) throw new UserError(err);
+  const { contentType, ext } = videoFileType(asset.uri, asset.mimeType);
+  const res = await fetch(asset.uri);
+  const bytes = await res.arrayBuffer();
+  if (bytes.byteLength > MAX_VIDEO_BYTES) throw new UserError(nb.media.tooBig);
+  const path = `${folder}/${Date.now()}-${rand()}.${ext}`;
+  const { error } = await supabase.storage.from(bucket).upload(path, bytes, { contentType, upsert: true });
+  if (error) throw backendError(error);
+  const open = bucket === 'avatars' || bucket === 'listing-images';
+  return { path, publicUrl: open ? publicUrl(bucket, path)! : '', localUri: asset.uri, bytes: bytes.byteLength, video: true };
+}
+
+/** One picked file, photo or video. */
+async function uploadAsset(bucket: UploadBucket, folder: string, asset: Asset & { uri: string }): Promise<PickResult> {
+  if (isVideoAsset(asset)) return uploadVideo(bucket, folder, asset);
+  const err = validateImage(asset);
+  if (err) throw new UserError(err);
+  return uploadUri(bucket, folder, asset.uri);
+}
+
+/** Picker settings: photos only, or photos and up to a minute of video at a size that uploads in reasonable time. */
+function pickerMedia(video: boolean | undefined) {
+  if (!video) return { mediaTypes: ['images'] as ImagePicker.MediaType[] };
+  return {
+    mediaTypes: ['images', 'videos'] as ImagePicker.MediaType[],
+    videoMaxDuration: MAX_VIDEO_MS / 1000,
+    videoQuality: ImagePicker.UIImagePickerControllerQualityType.Medium,
+  };
 }
 
 async function uploadUri(
@@ -60,7 +108,8 @@ async function uploadUri(
 /** A file made in the app (a covered photo): the same compression and storage as a picked one. */
 export const uploadCaptured = (bucket: UploadBucket, folder: string, uri: string): Promise<PickResult> => uploadUri(bucket, folder, uri);
 
-export type PickResult = { path: string; publicUrl: string; localUri?: string; bytes?: number };
+/** `video` is set when the file is a video (its path ends in .mp4 / .mov / .webm). */
+export type PickResult = { path: string; publicUrl: string; localUri?: string; bytes?: number; video?: boolean };
 
 /**
  * Ask for permission, open the camera or library, validate + compress, and
@@ -73,32 +122,28 @@ export async function pickAndUpload(opts: {
   source: 'camera' | 'library';
   /** let the person crop before it is uploaded («Bilde med beskjæring», 0109) */
   edit?: boolean;
+  /** videos too, up to a minute (everywhere but profile pictures and documents, 2026-12-31) */
+  video?: boolean;
 }): Promise<PickResult | null> {
-  const { bucket, folder, source, edit } = opts;
+  const { bucket, folder, source, edit, video } = opts;
 
   if (source === 'camera') {
     const perm = await ImagePicker.requestCameraPermissionsAsync();
     if (!perm.granted) throw new UserError('MinNabo trenger tilgang til kameraet.');
-    const r = await ImagePicker.launchCameraAsync({ quality: 0.9, allowsEditing: !!edit });
+    const r = await ImagePicker.launchCameraAsync({ quality: 0.9, allowsEditing: !!edit, ...pickerMedia(video) });
     if (r.canceled) return null;
-    const asset = r.assets[0];
-    const err = validateImage(asset);
-    if (err) throw new UserError(err);
-    return uploadUri(bucket, folder, asset.uri);
+    return uploadAsset(bucket, folder, r.assets[0]);
   }
 
   const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
   if (!perm.granted) throw new UserError('MinNabo trenger tilgang til bildene dine.');
   const r = await ImagePicker.launchImageLibraryAsync({
-    mediaTypes: ['images'],
+    ...pickerMedia(video),
     quality: 0.9,
     allowsEditing: !!edit,
   });
   if (r.canceled) return null;
-  const asset = r.assets[0];
-  const err = validateImage(asset);
-  if (err) throw new UserError(err);
-  return uploadUri(bucket, folder, asset.uri);
+  return uploadAsset(bucket, folder, r.assets[0]);
 }
 
 /**
@@ -111,13 +156,15 @@ export async function pickAndUploadMany(opts: {
   folder: string;
   max: number;
   onStart?: (n: number) => void;
+  /** videos too, up to a minute each */
+  video?: boolean;
 }): Promise<PickResult[]> {
-  const { bucket, folder, max, onStart } = opts;
+  const { bucket, folder, max, onStart, video } = opts;
   if (max <= 0) return [];
   const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
   if (!perm.granted) throw new UserError('MinNabo trenger tilgang til bildene dine.');
   const r = await ImagePicker.launchImageLibraryAsync({
-    mediaTypes: ['images'],
+    ...pickerMedia(video),
     quality: 0.9,
     allowsMultipleSelection: max > 1,
     selectionLimit: max,
@@ -125,10 +172,11 @@ export async function pickAndUploadMany(opts: {
   });
   if (r.canceled) return [];
   const assets = r.assets.slice(0, max);
-  const ok = assets.filter((a) => validateImage(a) == null);
-  if (!ok.length) throw new UserError(validateImage(assets[0]) ?? 'Kunne ikke bruke bildene.');
+  const problem = (a: Asset) => (isVideoAsset(a) ? validateVideo(a) : validateImage(a));
+  const ok = assets.filter((a) => problem(a) == null);
+  if (!ok.length) throw new UserError(problem(assets[0]) ?? 'Kunne ikke bruke bildene.');
   onStart?.(ok.length);
-  return Promise.all(ok.map((a) => uploadUri(bucket, folder, a.uri)));
+  return Promise.all(ok.map((a) => uploadAsset(bucket, folder, a)));
 }
 
 /** Sound formats a recording can come out as: m4a on phones, webm in a browser. */
@@ -158,10 +206,6 @@ export async function uploadVoice(uri: string, folder: string): Promise<PickResu
   return { path, publicUrl: '', localUri: uri, bytes: bytes.byteLength };
 }
 
-/** Up to 15 seconds of video for the chat (0109). */
-export const MAX_VIDEO_MS = 15 * 1000;
-/** A phone video of 15 s is well under this. */
-const MAX_VIDEO_BYTES = 40 * 1024 * 1024;
 /** A PDF in the chat, e.g. a quote from a business. */
 const MAX_PDF_BYTES = 10 * 1024 * 1024;
 
@@ -175,18 +219,19 @@ async function uploadChatFile(uri: string, folder: string, contentType: string, 
   return { path, publicUrl: '', localUri: uri, bytes: bytes.byteLength };
 }
 
-/** «Video» in the chat: pick or film up to 15 seconds, upload to the private chat bucket. Null when cancelled. */
+/** «Video» in the chat: pick or film up to a minute (was 15 s), upload to the private chat bucket. Null when cancelled. */
 export async function pickAndUploadVideo(folder: string, source: 'camera' | 'library'): Promise<PickResult | null> {
   const perm = source === 'camera' ? await ImagePicker.requestCameraPermissionsAsync() : await ImagePicker.requestMediaLibraryPermissionsAsync();
   if (!perm.granted) throw new UserError(source === 'camera' ? 'MinNabo trenger tilgang til kameraet.' : 'MinNabo trenger tilgang til bildene dine.');
-  const opts = { mediaTypes: ['videos'] as ImagePicker.MediaType[], videoMaxDuration: MAX_VIDEO_MS / 1000, quality: 0.7 };
+  const opts = { mediaTypes: ['videos'] as ImagePicker.MediaType[], videoMaxDuration: MAX_VIDEO_MS / 1000, videoQuality: ImagePicker.UIImagePickerControllerQualityType.Medium, quality: 0.7 };
   const r = source === 'camera' ? await ImagePicker.launchCameraAsync(opts) : await ImagePicker.launchImageLibraryAsync(opts);
   if (r.canceled) return null;
   const asset = r.assets[0];
   // `duration` is in milliseconds; a little slack for how phones round
-  if (asset.duration && asset.duration > MAX_VIDEO_MS + 900) throw new UserError('Videoen kan være inntil 15 sekunder.');
-  const ending = (/\.([a-z0-9]+)(?:\?|$)/i.exec(asset.uri)?.[1] ?? 'mp4').toLowerCase();
-  return uploadChatFile(asset.uri, folder, ending === 'mov' ? 'video/quicktime' : 'video/mp4', ending === 'mov' ? 'mov' : 'mp4', MAX_VIDEO_BYTES, 'Videoen er for stor.');
+  const err = validateVideo(asset);
+  if (err) throw new UserError(err);
+  const { contentType, ext } = videoFileType(asset.uri, asset.mimeType);
+  return uploadChatFile(asset.uri, folder, contentType, ext, MAX_VIDEO_BYTES, nb.media.tooBig);
 }
 
 /** «PDF» in the chat. Null when cancelled. */

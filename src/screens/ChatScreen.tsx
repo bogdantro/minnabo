@@ -348,14 +348,18 @@ export function ChatScreen({ conversation: c, onBack, jumpTo }: { conversation: 
   const pickImage = async (source: 'camera' | 'library') => {
     setUploading(true);
     try {
-      // Library: pick several photos at once; each is sent as its own image message.
+      // Library: pick several photos (and videos) at once; each is sent as its own message. A video goes as a
+      // video message, so it plays in the chat instead of showing as a broken photo.
       const res =
         source === 'library'
-          ? await pickAndUploadMany({ bucket: 'chat-attachments', folder: me.id, max: 10 })
+          ? await pickAndUploadMany({ bucket: 'chat-attachments', folder: me.id, max: 10, video: true })
           : [await pickAndUpload({ bucket: 'chat-attachments', folder: me.id, source })].filter((r): r is NonNullable<typeof r> => !!r);
       if (res.length) {
         setSheet(null);
-        res.forEach((r) => attach(r.path, r.localUri));
+        for (const r of res) {
+          if (r.video) await sendFile.mutateAsync({ path: r.path, kind: 'VIDEO', fileName: `video.${r.path.split('.').pop()}` });
+          else attach(r.path, r.localUri);
+        }
       }
     } catch (e) {
       toast.error((e as Error).message || nb.chat.uploadFailed);

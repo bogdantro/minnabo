@@ -172,6 +172,23 @@ test('the Bilde tile uploads several photos at once and posts one image message 
   spy.mockRestore();
 });
 
+test('a video picked with the photos is sent as a video message, not as a photo', async () => {
+  const uploads = require('@/lib/uploads');
+  const spy = jest.spyOn(uploads, 'pickAndUploadMany').mockResolvedValue([
+    { path: 'u/x.jpg', publicUrl: '' },
+    { path: 'u/clip.mov', publicUrl: '', video: true },
+  ]);
+  const conversation = chatRepository.getConversation('c-sara')!;
+  await renderWithProviders(<ChatScreen conversation={conversation} onBack={() => {}} />);
+
+  await fireEvent.press(await screen.findByLabelText('Legg til'));
+  await fireEvent.press(await screen.findByLabelText('Bilde'));
+
+  await waitFor(() => expect(chatRepository.getMessages('c-sara').filter((m) => m.attachmentKind === 'VIDEO').length).toBe(1));
+  expect(chatRepository.getMessages('c-sara').filter((m) => m.kind === 'IMAGE' && !m.attachmentKind).length).toBe(1);
+  spy.mockRestore();
+});
+
 test('sending a message appends it and persists it', async () => {
   const conversation = chatRepository.getConversation('c-sara')!;
   const before = chatRepository.getMessages('c-sara').length;

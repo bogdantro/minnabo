@@ -7,7 +7,9 @@
  * Kept from before: «Spør naboene i gata» in the share sheet for snømåking and hage, and «Mine oppføringer».
  */
 import { useState } from 'react';
-import { Image, Linking, Pressable, Share, StyleSheet, Text, View } from 'react-native';
+import { Linking, Pressable, Share, StyleSheet, Text, View } from 'react-native';
+// the shared Image: cached, and a video in the photo list shows its first frame
+import { Image } from '@/components/ui/Image';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Clipboard from 'expo-clipboard';

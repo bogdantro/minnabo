@@ -69,7 +69,7 @@ export function NabolagInfoScreen({ nabolagId }: { nabolagId: string }) {
   };
 
   return (
-    <Screen scroll white spacer="nav" header={<SubHeader title={x.title} onBack={back} />} footer={me.isYouth ? undefined : <HomeTabBar active="fellesskap" />} testID="nabolag-info">
+    <Screen scroll white spacer="nav" header={<SubHeader title={x.title} onBack={back} />} footer={<HomeTabBar active="fellesskap" />} testID="nabolag-info">
       <View style={styles.top}>
         <Text style={text.sectionTitle} {...HEADING_2}>
           {place}

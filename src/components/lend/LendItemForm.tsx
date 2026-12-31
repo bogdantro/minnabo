@@ -53,7 +53,7 @@ export function LendItemForm({
     if (busy || !userId) return;
     setBusy(true);
     try {
-      const r = await pickAndUpload({ bucket: 'listing-images', folder: userId, source: 'library' });
+      const r = await pickAndUpload({ bucket: 'listing-images', folder: userId, source: 'library', video: true });
       if (r) setPhoto({ path: r.path, url: r.publicUrl });
     } catch (e) {
       toast.error(serverMessage(e, nb.toast.genericError));

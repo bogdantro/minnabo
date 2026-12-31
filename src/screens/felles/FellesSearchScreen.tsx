@@ -165,7 +165,7 @@ export function FellesSearchScreen() {
           />
         </View>
       }
-      footer={me.isYouth ? undefined : <HomeTabBar active="fellesskap" />}
+      footer={<HomeTabBar active="fellesskap" />}
     >
       <ScrollView
         horizontal

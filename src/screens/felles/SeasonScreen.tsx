@@ -42,7 +42,7 @@ export function SeasonScreen() {
       white
       spacer="nav"
       header={<SubHeader title={x.title} onBack={back} />}
-      footer={me.isYouth ? undefined : <HomeTabBar active="fellesskap" />}
+      footer={<HomeTabBar active="fellesskap" />}
       testID="season"
     >
       <Tabs value={season} onChange={setSeason} style={styles.tabs} tabs={SEASONS.map((s) => ({ value: s, label: nb.felles.season.seasons[s] }))} />

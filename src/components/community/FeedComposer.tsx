@@ -111,7 +111,7 @@ export function FeedComposer({
     if (uploading || photos.length >= MAX_PHOTOS || !me.id) return;
     setUploading(true);
     try {
-      const res = await pickAndUpload({ bucket: 'listing-images', folder: me.id, source: 'library' });
+      const res = await pickAndUpload({ bucket: 'listing-images', folder: me.id, source: 'library', video: true });
       if (res) setPhotos((list) => [...list, { path: res.path, url: res.publicUrl }].slice(0, MAX_PHOTOS));
     } catch (e) {
       toast.error(serverMessage(e, nb.toast.genericError));

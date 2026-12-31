@@ -7,7 +7,9 @@
  * differ in their state and copy.
  */
 import { forwardRef, type ReactNode } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View, type StyleProp, type ViewStyle } from 'react-native';
+// the shared Image: cached, and a video in the photo list shows its first frame
+import { Image } from '@/components/ui/Image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import nb from '@/i18n/nb';
 import { colors, hitSlopFor, radius, safeTopExtra, screenPadding, shadow, text, type CategoryId } from '@/theme/theme';

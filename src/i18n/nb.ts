@@ -3033,6 +3033,16 @@ const nb = {
   xUng,
   // Final 2027 Trygghet + Innstillinger og hjelp (group G13)
   xTrygg,
+  // photos and videos wherever pictures can be added (2026-12-31)
+  media: {
+    video: 'Video',
+    play: 'Spill av videoen',
+    tooLong: 'Videoen kan være inntil 1 minutt.',
+    tooBig: 'Videoen er for stor. Maks 100 MB.',
+    notImage: 'Filen må være et bilde eller en video.',
+    photoTooBig: 'Bildet er for stort. Maks 30 MB.',
+    cantRead: 'Fikk ikke åpnet bildet. Prøv et annet.',
+  },
 } as const;
 
 export default nb;

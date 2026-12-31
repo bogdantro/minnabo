@@ -71,7 +71,7 @@ export function BuddiesScreen() {
       white
       spacer="nav"
       header={<SubHeader title={x.title} onBack={back} right={<IconButton icon="info" variant="flat" accessibilityLabel={x.howA11y} onPress={() => setSheet('how')} testID="buddies-how" />} />}
-      footer={me.isYouth ? undefined : <HomeTabBar active="fellesskap" />}
+      footer={<HomeTabBar active="fellesskap" />}
       testID="buddies"
     >
       <View style={styles.intro}>

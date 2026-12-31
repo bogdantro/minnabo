@@ -1,6 +1,6 @@
 # Applying the final-2027 migrations to the live database
 
-The final-2027 build added 15 migrations, 0120 to 0185. Until now they have only run in the throwaway test
+The final-2027 build added 15 migrations, 0120 to 0185 (plus 0190 for videos). Until now they have only run in the throwaway test
 database (`bash scripts/test-migrations.sh`). This is the order to put them on the hosted Supabase project
 (`hvxuzvhzsaocsnwznsai`). It takes about 10 minutes. Run every command from the project folder in **Git Bash**.
 
@@ -84,6 +84,11 @@ npx supabase functions deploy translate-message
 Authentication → Sign In / Providers: turn **e-mail** and **phone** sign-ups **off**. Only Vipps creates
 accounts. The 0114 trigger already blocks the others, but turning them off removes the doors as well.
 
+**Upload limit for videos (0190).** Storage → Settings → *Upload file size limit*: set it to at least
+**100 MB**. Videos of up to a minute (and 100 MB) can now be added wherever photos can. The buckets allow 100 MB,
+but this project-wide limit wins: on the free plan it is fixed at 50 MB, so bigger videos fail until the
+project is on the Pro plan. Videos also use more storage than photos; keep an eye on Storage usage the first weeks.
+
 ## 8. Then the app and the website
 
 - **App:** the new screens need the new database. Push the database first, then release the app build
@@ -96,3 +101,9 @@ accounts. The 0114 trigger already blocks the others, but turning them off remov
 The migrations only add tables, columns and functions, or replace a function with a new version. None of them
 deletes data. The safest way back is the backup from step 1. Don't undo a migration by hand. Send me the error
 instead.
+
+## Videos (0190)
+
+`0190_media_videos.sql` goes up with the others in `npm run db:push`. After that, open the Supabase dashboard →
+Storage → Settings and set «Upload file size limit» to at least 100 MB. The free plan stops at 50 MB, so a video
+between 50 and 100 MB fails until the limit is raised (or the plan allows it).

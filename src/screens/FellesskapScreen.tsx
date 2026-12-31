@@ -4,7 +4,7 @@
  * lokale helter, støttespillere); «Del noe med naboene»; «Nytt i nabolaget» as a feed; «Denne uka i {kommune}».
  * Youth get the same page under /fellesskap-ung with a back header (rule 5: they may see Fellesskap).
  */
-import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import nb from '@/i18n/nb';
@@ -58,12 +58,12 @@ import {
   Screen,
   SectionHeader,
   Sheet,
-  SubHeader,
   pullRefreshControl,
   usePullRefresh,
   type IconName,
 } from '@/components/ui';
 import { HEADING_2 } from '@/lib/a11yLevel';
+import { HomeTabBar } from '@/components/HomeTabBar';
 
 const t = nb.xFelles;
 /** «Oppslag, 4 nye»: oppslag from the last week count as new. */
@@ -79,7 +79,6 @@ export function FellesskapScreen() {
   const pull = usePullRefresh();
   const scrollRef = useRef<ScrollView>(null);
   useTabReselect('fellesskap', () => scrollRef.current?.scrollTo({ y: 0, animated: true }));
-  const router = useRouter();
   const me = useCurrentUser();
   const { municipality, municipalities, ready } = useLocationScope();
   const kommune = me.municipality || municipality || '';
@@ -227,17 +226,17 @@ export function FellesskapScreen() {
       spacer="nav"
       scrollRef={scrollRef}
       scrollProps={{ onScroll: check, scrollEventThrottle: 200, refreshControl: pullRefreshControl(pull) }}
-      header={me.isYouth ? <SubHeader title={nb.youth.community} onBack={() => (router.canGoBack() ? router.back() : router.replace('/ung'))} /> : undefined}
+      // A youth reaches Fellesskap from the youth tab bar (on /fellesskap-ung, outside the adult tabs), so the page
+      // draws that bar itself; an adult gets it from the tabs layout.
+      footer={me.isYouth ? <HomeTabBar active="fellesskap" /> : undefined}
       testID="fellesskap"
     >
       {/* ---------------------------------------------------------------- the top */}
       <View style={styles.top}>
         <View style={styles.tl}>
-          {!me.isYouth ? (
-            <Text style={text.h1} accessibilityRole="header">
-              {t.title}
-            </Text>
-          ) : null}
+          <Text style={text.h1} accessibilityRole="header">
+            {t.title}
+          </Text>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={t.areaA11y(current ? t.areaNabolag(current.place) : t.wholeKommune.toLowerCase())}

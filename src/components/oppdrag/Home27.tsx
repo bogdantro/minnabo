@@ -5,7 +5,9 @@
  * Real listing and profile data only; area, never an address (rule 6).
  */
 import { useState } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+// the shared Image: cached, and a video in the photo list shows its first frame
+import { Image } from '@/components/ui/Image';
 import nb from '@/i18n/nb';
 import type { AgendaItem, Listing, PublicProfile } from '@/domain/types';
 import { useIsSaved, useListing, useMyAgreements, useProfile } from '@/api/queries';

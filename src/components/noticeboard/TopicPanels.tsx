@@ -264,7 +264,7 @@ function Album({ post, meId, mine }: { post: NoticeboardPost; meId: string; mine
     if (!meId || busy) return;
     setBusy(true);
     try {
-      const r = await pickAndUpload({ bucket: 'listing-images', folder: meId, source: 'library' });
+      const r = await pickAndUpload({ bucket: 'listing-images', folder: meId, source: 'library', video: true });
       if (r) await act.add.mutateAsync(r.path);
     } catch (e) {
       toast.error(serverMessage(e, nb.felles.event.albumLater));

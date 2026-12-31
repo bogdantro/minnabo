@@ -177,7 +177,7 @@ function NabolagPage({ place, kommuneParam }: { place: string; kommuneParam?: st
       white
       spacer="nav"
       scrollProps={{ refreshControl: pullRefreshControl(pull) }}
-      footer={me.isYouth ? undefined : <HomeTabBar active="fellesskap" />}
+      footer={<HomeTabBar active="fellesskap" />}
     >
       {/* `.nb-hero`: flat ink (no area photos in the data, and no gradients) */}
       <View style={[styles.hero, { height: insets.top + HERO_BELOW_STATUS }]}>

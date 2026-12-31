@@ -118,7 +118,7 @@ export function LendScreen({ ownerId, startTab }: { ownerId?: string; startTab?:
             right={canAdd ? <IconButton icon="plus" variant="flat" accessibilityLabel={x.addA11y} onPress={() => setForm({})} testID="lend-add" /> : undefined}
           />
         }
-        footer={me.isYouth ? undefined : <HomeTabBar active="fellesskap" />}
+        footer={<HomeTabBar active="fellesskap" />}
       >
         {tabs.length > 1 ? <Tabs tabs={tabs} value={tab} onChange={setTab} /> : null}
 

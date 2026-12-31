@@ -407,7 +407,7 @@ export function ComposeSheet({
     if (!userId || busy || photos.length >= MAX_PHOTOS) return;
     setBusy(true);
     try {
-      const res = await pickAndUpload({ bucket: 'listing-images', folder: userId, source: 'library' });
+      const res = await pickAndUpload({ bucket: 'listing-images', folder: userId, source: 'library', video: true });
       if (res) setPhotos((list) => [...list, { path: res.path, url: res.publicUrl }].slice(0, MAX_PHOTOS));
     } catch (e) {
       toast.error(serverMessage(e, nb.toast.genericError));

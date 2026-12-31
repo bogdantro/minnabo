@@ -74,7 +74,7 @@ export function AreaPhotosScreen() {
     if (!me.id || busy) return;
     setBusy(true);
     try {
-      const r = await pickAndUpload({ bucket: 'listing-images', folder: me.id, source: 'library' });
+      const r = await pickAndUpload({ bucket: 'listing-images', folder: me.id, source: 'library', video: true });
       if (r) setPicked({ path: r.path, url: r.publicUrl });
     } catch (e) {
       toast.error(serverMessage(e, nb.toast.genericError));
@@ -104,7 +104,7 @@ export function AreaPhotosScreen() {
       white
       spacer="nav"
       header={<SubHeader title={x.title} onBack={back} right={<IconButton icon="info" variant="flat" accessibilityLabel={x.howA11y} onPress={() => setSheet('how')} testID="photos-how" />} />}
-      footer={me.isYouth ? undefined : <HomeTabBar active="fellesskap" />}
+      footer={<HomeTabBar active="fellesskap" />}
       testID="area-photos"
     >
       <Text style={[text.meta, styles.lead]}>{x.lead}</Text>
