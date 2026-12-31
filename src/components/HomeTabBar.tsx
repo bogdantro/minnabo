@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { sizes } from '@/theme/theme';
 import { useToastOffset } from '@/lib/toast';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
-import { BottomNav, type NavTarget } from './BottomNav';
+import { BottomNav, NavFrame, type NavTarget } from './BottomNav';
 import { YouthNav, type YouthTab } from './YouthNav';
 
 /** The toast's usual gap above the tab bar (as on the tab routes, see ToastHost). */
@@ -33,6 +33,9 @@ const YOUTH_ROUTES: Record<YouthTab, '/ung' | '/fellesskap-ung' | '/ung?vis=innb
 export function HomeTabBar({ active = 'oppdrag' }: { active?: NavTarget }) {
   useToastOffset(sizes.navHeight + ABOVE_TAB_BAR);
   const me = useCurrentUser();
+  // Until we know whether this is a youth account, an empty bar of the same height: drawing the adult bar first
+  // showed a youth «Legg ut» and the adult tabs for a moment, and the page would jump if the bar came in late.
+  if (!me.accountReady) return <NavFrame notch={false}>{null}</NavFrame>;
   if (me.isYouth) {
     const youthActive: YouthTab | null = active === 'fellesskap' ? 'fellesskap' : active === 'oppdrag' ? 'oppdrag' : null;
     return <YouthNav active={youthActive} onNavigate={(tab) => router.dismissTo(YOUTH_ROUTES[tab])} />;

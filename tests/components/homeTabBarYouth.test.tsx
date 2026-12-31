@@ -36,3 +36,11 @@ test('an adult still gets «Legg ut» and Hjem', async () => {
   expect(await screen.findByRole('tab', { name: /Hjem/ })).toBeTruthy();
   expect(screen.getAllByLabelText(/Legg ut/).length).toBeGreaterThan(0);
 });
+
+test('while the account is still loading the bar is empty, so a youth never sees «Legg ut» or the adult tabs (2026-12-31)', async () => {
+  jest.spyOn(apiClient, 'getMyAccount').mockReturnValue(new Promise(() => {}));
+  await renderWithProviders(<HomeTabBar />);
+  expect(screen.getByLabelText('Hovedmeny')).toBeTruthy(); // the empty bar holds the space
+  expect(screen.queryByLabelText(/Legg ut/)).toBeNull();
+  expect(screen.queryByRole('tab', { name: /Hjem/ })).toBeNull();
+});
