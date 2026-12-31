@@ -131,8 +131,12 @@ const nbXEtter = {
     howLink: 'Slik teller det',
     urgent: 'Gjør til hasteoppdrag',
     urgentSub: 'Vises øverst resten av dagen',
-    cancel: 'Avlys avtalen',
-    cancelling: 'Avlyser …',
+    // not «Avlys avtalen»: that is the ordinary cancel, and this one also reports the helper (2026-12-31)
+    cancel: 'Meld fra og avlys',
+    cancelling: 'Melder fra …',
+    reportNote: (first: string) => `Dette er en melding om ${first}, ikke en vanlig avlysning.`,
+    onlyCancelQ: 'Vil du bare avlyse?',
+    onlyCancel: 'Avlys uten å melde fra',
     // done
     doneTitle: 'Avtalen er avlyst',
     doneSub: (first: string, urgent: boolean) => `Vi har sagt fra til ${first}.${urgent ? ' Oppdraget vises øverst resten av dagen.' : ''}`,

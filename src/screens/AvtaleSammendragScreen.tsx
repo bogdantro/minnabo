@@ -78,7 +78,18 @@ type SheetKind = 'more' | 'share' | 'move' | 'repeat' | 'again' | 'cancel' | nul
  * `answerYes`: «Jeg kommer» tapped on the push (PushBridge) – confirm straight away.
  * `afterJob`: opened from «Alt i orden etter jobben?» (0087).
  */
-export function AvtaleSammendragScreen({ proposalId, answerYes, afterJob }: { proposalId: string; answerYes?: boolean; afterJob?: boolean }) {
+export function AvtaleSammendragScreen({
+  proposalId,
+  answerYes,
+  afterJob,
+  openCancel: cancelOnOpen,
+}: {
+  proposalId: string;
+  answerYes?: boolean;
+  afterJob?: boolean;
+  /** `?avlys=1`: «Avlys uten å melde fra» on Uteblitt – the ordinary cancel sheet opens at once */
+  openCancel?: boolean;
+}) {
   const t = nb.xa.ag;
   const old = nb.tb27.ag;
   const pull = usePullRefresh();
@@ -128,6 +139,7 @@ export function AvtaleSammendragScreen({ proposalId, answerYes, afterJob }: { pr
   const [endOpen, setEndOpen] = useState(false);
   const [reason, setReason] = useState<string | null>(null);
   const [reasonTried, setReasonTried] = useState(false);
+  const [cancelAsked, setCancelAsked] = useState(false);
   const [eventId, setEventId] = useState<string | null>(null);
   const [pdfBusy, setPdfBusy] = useState(false);
 
@@ -189,6 +201,13 @@ export function AvtaleSammendragScreen({ proposalId, answerYes, afterJob }: { pr
   const doneDate = scheduledIso ? dayMonth(scheduledIso) : dayMonth(agreedAt);
   const cancelledAt = agreement?.cancelledAt ?? agreedAt;
   const upcoming = !cancelled && !finished;
+  // from «Avlys uten å melde fra»: open the cancel sheet once (set while rendering, so it shows on the first frame)
+  if (cancelOnOpen && !cancelAsked && upcoming) {
+    setCancelAsked(true);
+    setReason(null);
+    setReasonTried(false);
+    setSheet('cancel');
+  }
   const canReview = ls === 'COMPLETED';
   // the Jobbdag view is live on the job day (and whenever attendance has started); before that it is only a promise
   const jobDayLive = !start || (days != null && days <= 0) || showDay;

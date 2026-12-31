@@ -246,3 +246,11 @@ test('a chat a nabo started on the youth’s own offer shows in Meldinger', asyn
   expect(screen.getByText('Kan du lufte Bamse på lørdag?')).toBeTruthy();
   expect(screen.getByText('Spør deg om hjelp')).toBeTruthy();
 });
+
+test('coming back from a shared page with ?vis=profil opens Meg (the youth bar on Varsler, Oppslagstavla …)', async () => {
+  const router = jest.requireMock('expo-router') as { useLocalSearchParams: () => Record<string, string> };
+  const spy = jest.spyOn(router, 'useLocalSearchParams').mockReturnValue({ vis: 'profil' });
+  await renderWithProviders(<YouthAppScreen />);
+  expect(await screen.findByText('Mitt')).toBeTruthy();
+  spy.mockRestore();
+});

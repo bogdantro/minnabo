@@ -142,11 +142,11 @@ describe('Uteblitt', () => {
     expect(screen.getByText('Dette skjer nå').props['aria-level']).toBe(2);
     expect(await screen.findByText('Avtalen med Andreas avlyses')).toBeTruthy();
     expect(screen.getByText('Avlyste selv')).toBeTruthy();
-    await fireEvent.press(screen.getByText('Avlys avtalen'));
+    await fireEvent.press(screen.getByText('Meld fra og avlys'));
     expect(screen.getByText('Velg hva som skjedde')).toBeTruthy();
     await fireEvent.press(screen.getByText('Svarer ikke'));
     expect(screen.queryByText('Velg hva som skjedde')).toBeNull();
-    await fireEvent.press(screen.getByText('Avlys avtalen'));
+    await fireEvent.press(screen.getByText('Meld fra og avlys'));
     await waitFor(() => expect(router.replace).toHaveBeenCalledWith(expect.stringMatching(/^\/uteblitt\/ns-[^?]+\?haste=1$/)));
     expect(chatRepository.getAgreement('p-gjerde-andreas')?.cancelledAt).toBeTruthy();
   });

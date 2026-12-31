@@ -107,7 +107,9 @@ export function AttendanceCard({
           const done = RANK[state] >= RANK[n.key];
           const current = RANK[state] + 1 === RANK[n.key];
           return (
-            <View key={n.key} style={styles.nodeCol}>
+            // Each line sits in the next column and reaches back under the circle before it. On the web every view is
+            // its own layer and a later column paints on top, so earlier columns get a higher zIndex.
+            <View key={n.key} style={[styles.nodeCol, { zIndex: NODES.length - i }]} testID="tracker-col">
               {i > 0 ? <View style={[styles.line, RANK[state] >= RANK[n.key] && styles.lineOn]} /> : null}
               <Node done={done} current={current} icon={n.icon} />
               <Text style={[styles.nodeLabel, done && styles.nodeLabelOn]}>{nb.rescue.states[n.key]}</Text>

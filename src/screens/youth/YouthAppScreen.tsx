@@ -4,12 +4,12 @@ import { useLocalSearchParams } from 'expo-router';
 import { useActiveCategories } from '@/hooks/useCategories';
 import { LocationSheet } from '@/components/LocationSheet';
 import { YouthLockSheet } from '@/components/youth/YouthParts';
-import { NavFrame, NavItem } from '@/components/BottomNav';
+import { YouthNav } from '@/components/YouthNav';
 import nb from '@/i18n/nb';
 import { categoryArtId } from '@/domain/categories';
 import type { CategoryId } from '@/theme/theme';
 import { safePush } from '@/lib/nav';
-import { useConversations, useListings, useProfile, useUnreadConversationCount } from '@/api/queries';
+import { useConversations, useListings, useProfile } from '@/api/queries';
 import { expandKommuner } from '@/data/kommuner';
 import { useLocationScope, type Reach } from '@/lib/locationScope';
 import { useVippsIdentity } from '@/auth/identity';
@@ -22,6 +22,9 @@ import { YouthMeg } from './YouthMeg';
 import { YouthOffers, useYouthOffers, useYouthSent, type OffersTab } from './YouthOffers';
 
 type YouthView = 'oppdrag' | 'tilbud' | 'innboks' | 'profil';
+const VIEWS: YouthView[] = ['oppdrag', 'tilbud', 'innboks', 'profil'];
+/** «?vis=innboks» → 'innboks'; anything unknown opens Oppdrag. */
+const viewFrom = (vis?: string): YouthView => VIEWS.find((v) => v === vis) ?? 'oppdrag';
 const t = nb.xUng.home;
 const REACHES: Reach[] = [0, 1, 2];
 
@@ -43,7 +46,14 @@ export function YouthAppScreen() {
   const { userId } = useSession();
   const { data: profile } = useProfile(userId ?? '');
 
-  const [view, setView] = useState<YouthView>(params.vis === 'tilbud' ? 'tilbud' : 'oppdrag');
+  const [view, setView] = useState<YouthView>(viewFrom(params.vis));
+  // the shared pages' youth tab bar comes back here with ?vis=innboks / ?vis=profil, also to a youth app already
+  // open: a new ?vis switches the view (set while rendering, like the kommune sheet below)
+  const [seenVis, setSeenVis] = useState(params.vis);
+  if (params.vis !== seenVis) {
+    setSeenVis(params.vis);
+    if (params.vis) setView(viewFrom(params.vis));
+  }
   const [offersTab, setOffersTab] = useState<OffersTab>('sent');
   // Mine tilbud is reached from Hjem and from Meg – ‹ goes back to where it came from
   const [offersFrom, setOffersFrom] = useState<YouthView>('profil');
@@ -66,7 +76,6 @@ export function YouthAppScreen() {
   const sent = useYouthSent(!!userId);
   const mine = useYouthOffers();
   const convs = useConversations();
-  const unreadChats = useUnreadConversationCount();
 
   // every count below comes from the same rows as Mine tilbud
   const waiting = sent.rows.filter((r) => r.group === 'pend').length;
@@ -155,18 +164,11 @@ export function YouthAppScreen() {
         </Screen>
       )}
 
-      <NavFrame notch={false}>
-        <NavItem label={nb.youth.tabs.oppdrag} icon="search" active={view === 'oppdrag'} onPress={() => setView('oppdrag')} />
-        {/* youth can see Fellesskap (rule 5); its own route, since the adult tabs redirect a youth to /ung */}
-        <NavItem label={nb.youth.tabs.fellesskap} icon="users" active={false} onPress={() => safePush('/fellesskap-ung')} />
-        <NavItem label={nb.xUng.inbox.title} icon="msg" active={view === 'innboks'} badge={unreadChats} onPress={() => setView('innboks')} />
-        <NavItem
-          label={nb.youth.tabs.profil}
-          avatar={{ initials: id.initials, uri: profile?.avatarUrl }}
-          active={view === 'profil' || view === 'tilbud'}
-          onPress={() => setView('profil')}
-        />
-      </NavFrame>
+      <YouthNav
+        active={view === 'tilbud' ? 'profil' : view}
+        // youth can see Fellesskap (rule 5); its own route, since the adult tabs redirect a youth to /ung
+        onNavigate={(tab) => (tab === 'fellesskap' ? safePush('/fellesskap-ung') : setView(tab))}
+      />
 
       <Sheet visible={areaOpen} onClose={() => setAreaOpen(false)} title={t.areaTitle} testID="youth-area-sheet">
         {REACHES.map((r) => (

@@ -459,3 +459,8 @@ The build run adds one numbered entry per open question here (question · what w
 **Update 339 (2026-12-31, decided by the user):** the login button is back to the look from before the redesign: Vipps orange, Vipps' round icon from the repo's own Vipps file, then the full «Fortsett med Vipps» text. The wordmark picture (with its lighter background box) is no longer on the button.
 
 **Start screen (2026-12-31, decided by the user):** «Under 18? Ungdomskonto» is gone (Vipps gives the age, and the account becomes youth or adult from that), and so are the page dots and the pause button. With no way to pause, the pages stand still for a screen reader or reduced motion; a tap on the panel still shows the next page. The Vipps button is 55 pt high (25 % above the design's 44 pt).
+
+**Fixes from testing (2026-12-31, decided by the user):**
+- A youth account now gets the youth tab bar on the shared pages (Varsler, Oppslagstavla, Utlån, Nabolag …). Before, it got the adult bar with «Legg ut».
+- Jobbdagen: the joining line no longer cuts through the step circle before it on the web.
+- Noe gikk galt (the no-show report): the button says «Meld fra og avlys» instead of «Avlys avtalen», a note says it is a report about the helper and not an ordinary cancel, and «Avlys uten å melde fra» opens the ordinary cancel on Avtale (`?avlys=1`). This differs from the board's copy on purpose.

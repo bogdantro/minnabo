@@ -152,6 +152,16 @@ function OwnerForm({ proposalId }: { proposalId: string }) {
         <Context person={helper} personId={proposal.fromProfileId} title={title} at={agreedDate(agreement ?? proposal)} />
 
         <View style={styles.px}>
+          {/* the plain way out, before anything is picked: «Hjelperen kom ikke» is a report, not the ordinary cancel */}
+          <View style={styles.only}>
+            <Text style={text.meta}>{t.reportNote(first)}</Text>
+            <Text style={[text.meta, styles.mt2]}>
+              {t.onlyCancelQ}{' '}
+              <Text style={text.odLink} accessibilityRole="link" onPress={() => router.replace(`/avtale/${proposalId}?avlys=1`)}>
+                {t.onlyCancel}
+              </Text>
+            </Text>
+          </View>
           <Sec2 title={t.question} help={t.pickHelp} heading />
           {/* tall rows (≥ 48 pt): the row is the target, no extra hit area (change log: tap areas) */}
           <View accessibilityRole="radiogroup" accessibilityLabel={t.question}>
@@ -527,6 +537,7 @@ const styles = StyleSheet.create({
   step: { flexDirection: 'row', alignItems: 'flex-start', gap: 14 },
   stepNum: { width: 28, height: 28, borderRadius: 14, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
   howLink: { alignSelf: 'flex-start', marginTop: 10, paddingVertical: 4 },
+  only: { marginTop: 16, padding: 14, borderRadius: radius.m, backgroundColor: colors.warnTint },
   // `.ub-tg`
   tg: {
     flexDirection: 'row',

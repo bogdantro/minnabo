@@ -70,18 +70,38 @@ describe('owner: «Hjelperen kom ikke»', () => {
     expect(router.push).toHaveBeenLastCalledWith('/uteblitt/ny?avtale=p-gjerde-andreas');
   });
 
+  test('Uteblitt says it is a report about the helper, and offers a plain cancel without reporting (bug 2026-12-31)', async () => {
+    // The button said «Avlys avtalen», the same words as the ordinary cancel, so someone who only wanted to cancel
+    // reported the helper without knowing it.
+    acceptAndreas(laterToday());
+    await renderWithProviders(<UteblittScreen proposalId="p-gjerde-andreas" />);
+    expect(await screen.findByText('Hva skjedde?')).toBeTruthy();
+    expect(screen.queryByText('Avlys avtalen')).toBeNull();
+    expect(screen.getByText('Meld fra og avlys')).toBeTruthy();
+    expect(await screen.findByText('Dette er en melding om Andreas, ikke en vanlig avlysning.')).toBeTruthy();
+    await fireEvent.press(screen.getByText('Avlys uten å melde fra'));
+    expect(router.replace).toHaveBeenLastCalledWith('/avtale/p-gjerde-andreas?avlys=1');
+    expect(noShowStore.list()).toEqual([]);
+  });
+
+  test('Avtale opened with ?avlys=1 shows the ordinary cancel sheet at once', async () => {
+    acceptAndreas(laterToday());
+    await renderWithProviders(<AvtaleSammendragScreen proposalId="p-gjerde-andreas" openCancel />);
+    expect(await screen.findByText('Avlyse avtalen?')).toBeTruthy();
+  });
+
   test('Uteblitt: report, cancel, haste, and the other tilbud are asked again', async () => {
     acceptAndreas(laterToday());
     await renderWithProviders(<UteblittScreen proposalId="p-gjerde-andreas" />);
     expect(await screen.findByText('Hva skjedde?')).toBeTruthy();
     // nothing happens before a reason is chosen
-    await fireEvent.press(screen.getByText('Avlys avtalen'));
+    await fireEvent.press(screen.getByText('Meld fra og avlys'));
     expect(await screen.findByText('Velg hva som skjedde')).toBeTruthy();
     expect(chatRepository.getAgreement('p-gjerde-andreas')?.cancelledAt).toBeFalsy();
     await fireEvent.press(screen.getByText('Kom ikke'));
     expect(screen.getByText('Dette skjer nå')).toBeTruthy();
 
-    await fireEvent.press(screen.getByText('Avlys avtalen'));
+    await fireEvent.press(screen.getByText('Meld fra og avlys'));
     await waitFor(() => expect(chatRepository.getAgreement('p-gjerde-andreas')?.cancelledAt).toBeTruthy());
     // the report waits 48 hours for Andreas' side
     expect(noShowStore.list()).toEqual([expect.objectContaining({ proposalId: 'p-gjerde-andreas', reason: 'NO_SHOW', status: 'PENDING', weight: 1 })]);
