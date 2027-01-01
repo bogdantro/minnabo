@@ -17,7 +17,7 @@ Follow [APPLY_MIGRATIONS_2027.md](APPLY_MIGRATIONS_2027.md) to the end. In short
 
 ```bash
 set -a; source .env; set +a
-bash scripts/test-migrations.sh          # must end with ALL CHECKS PASSED (Docker Desktop running)
+bash scripts/test-migrations.sh          # must end with ALL CHECKS PASSED (no Docker needed)
 npx supabase migration list              # see what is missing
 npm run db:push                          # answer Y
 npm run db:types                         # then: npm run typecheck
@@ -145,6 +145,7 @@ sudo bash /webapps/bogdan/minnaboweb/deploy/manage.sh stripe_sync_products
 - [ ] `npm run db:push`, cron job `minnabo-lift-holidays` is there, `npm run db:types`
 - [ ] Edge functions deployed (if not done with 1.3)
 - [ ] E-mail and phone sign-ups off in Supabase
+- [ ] Storage upload limit at least 100 MB (videos)
 - [ ] `npm run release -- major --both` (2.0.0)
 - [ ] App Store Connect: build, text, new screenshots, sent for review
 - [ ] Play Console: .aab uploaded, sent for review

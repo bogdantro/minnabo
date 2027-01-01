@@ -11,7 +11,7 @@ database (`bash scripts/test-migrations.sh`). This is the order to put them on t
 
 1. **Take a backup.** Supabase dashboard → Database → Backups. Check that last night's backup is there. On the
    free plan, download one first with `npx supabase db dump -f backup-before-2027.sql`.
-2. **Check that the test still passes.** You need Docker Desktop running:
+2. **Check that the test still passes.** It uses the portable Postgres in the website folder, so Docker is not needed:
 
    ```bash
    bash scripts/test-migrations.sh
@@ -34,7 +34,7 @@ npx supabase migration list
 ```
 
 The **Remote** column is empty for the migrations that are still missing. Expect 0120, 0125, 0130, 0131, 0135,
-0140, 0155, 0156, 0160, 0165, 0166, 0175, 0176, 0180 and 0185, plus 0114 if it was never pushed. Nothing below
+0140, 0155, 0156, 0160, 0165, 0166, 0175, 0176, 0180, 0185 and 0190, plus 0114 if it was never pushed. Nothing below
 0114 should be missing. If something is, stop and tell me.
 
 ## 4. Push
