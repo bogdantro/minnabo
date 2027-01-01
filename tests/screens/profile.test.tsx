@@ -231,6 +231,9 @@ test('following a helper from their profile adds them to the follow list', async
   await fireEvent.press(screen.getByText('Legg til fast'));
   await waitFor(() => expect(followStore.isFollowing('u-andreas')).toBe(true));
   expect(await screen.findByText('Fast hjelper')).toBeTruthy();
+  // The label flips at once, but the button stays busy until the server answers and ignores a press meanwhile;
+  // on a loaded machine the test pressed in that moment and the unfollow never happened.
+  await waitFor(() => expect(screen.getByLabelText('Fast hjelper').props.accessibilityState?.busy).toBeFalsy());
   await fireEvent.press(screen.getByText('Fast hjelper'));
   await waitFor(() => expect(followStore.isFollowing('u-andreas')).toBe(false));
 });
