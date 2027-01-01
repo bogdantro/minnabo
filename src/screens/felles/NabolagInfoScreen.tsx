@@ -179,7 +179,7 @@ export function NabolagInfoScreen({ nabolagId }: { nabolagId: string }) {
           <Section title={x.pinned} />
           <Pressable
             accessibilityRole="link"
-            onPress={() => safePush(pinned.length === 1 ? `/oppslagstavle?oppslag=${pinned[0].id}` : '/oppslagstavle')}
+            onPress={() => safePush(pinned.length === 1 ? `/oppslag/${pinned[0].id}` : '/oppslagstavle')}
             style={({ pressed }) => [styles.link, pressed && styles.pressed]}
             testID="nabolag-info-pinned"
           >

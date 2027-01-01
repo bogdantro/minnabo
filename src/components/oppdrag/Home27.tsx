@@ -545,10 +545,20 @@ export function HelperRow({ listing }: { listing: Listing }) {
 // Boxes
 // ------------------------------------------------------------------
 
-export function InviteBox({ onInvite }: { onInvite: () => void }) {
+export function InviteBox({ photoUrl, onInvite }: { photoUrl?: string; onInvite: () => void }) {
+  // the design has a photo in the round corner (`.hj-invite img`, a sample «takk» photo). The app uses the photo
+  // of an oppdrag near you – the work neighbours help with, not a face (TestFlight) – or the people icon without one
   return (
     <View style={styles.invite} testID="invite-card">
-      <View style={styles.inviteDisc} />
+      <View style={styles.inviteDisc} testID="invite-photo">
+        {photoUrl ? (
+          <Image source={{ uri: photoUrl }} style={styles.invitePhoto} resizeMode="cover" accessibilityIgnoresInvertColors />
+        ) : (
+          <View style={styles.inviteIcon}>
+            <Icon name="users" size={30} color={colors.ink2} />
+          </View>
+        )}
+      </View>
       <Text style={styles.inviteTitle}>{t.inviteTitle}</Text>
       <Text style={styles.inviteBody}>{t.inviteBody}</Text>
       <Button label={t.inviteCta} size="sm" icon="share" block={false} onPress={onInvite} style={styles.inviteBtn} />
@@ -735,7 +745,10 @@ const styles = StyleSheet.create({
   rowPrice: { textAlign: 'right', fontFamily: fonts.bodySemi, fontSize: 14, lineHeight: 18, color: colors.ink },
   // invite
   invite: { marginTop: 28, marginHorizontal: screenPadding, padding: 22, borderRadius: radius.card, backgroundColor: colors.sand, gap: 10, overflow: 'hidden' },
-  inviteDisc: { position: 'absolute', right: -18, bottom: -18, width: 130, height: 130, borderRadius: 65, backgroundColor: colors.sand2, borderWidth: 5, borderColor: colors.sand },
+  inviteDisc: { position: 'absolute', right: -18, bottom: -18, width: 130, height: 130, borderRadius: 65, overflow: 'hidden', backgroundColor: colors.sand2, borderWidth: 5, borderColor: colors.sand },
+  invitePhoto: { width: '100%', height: '100%' },
+  // the icon sits in the part of the disc that shows, not its hidden middle
+  inviteIcon: { flex: 1, paddingRight: 18, paddingBottom: 18, alignItems: 'center', justifyContent: 'center' },
   inviteTitle: { maxWidth: 220, fontFamily: fonts.display, fontSize: 20, lineHeight: 23, letterSpacing: -0.4, color: colors.ink },
   inviteBody: { maxWidth: 230, fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.ink2 },
   inviteBtn: { alignSelf: 'flex-start', marginTop: 4 },

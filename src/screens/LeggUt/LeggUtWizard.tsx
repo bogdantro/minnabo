@@ -56,7 +56,7 @@ import {
   type WizardState,
 } from './wizardModel';
 import { PRAC_KEYS, STRIP_DAYS, areaName, needCardMeta, needPriceText, needRows, pracLabel, priceCfg, priceHint, type WhenChoice } from './needText';
-import { MoreDetailsSheet, StepCat, StepDescribe, StepPrice, StepReview, StepWhen, StepWhere, type NeedCtx } from './NeedSteps';
+import { StepCat, StepDescribe, StepPrice, StepReview, StepWhen, StepWhere, type NeedCtx } from './NeedSteps';
 import { AreaSheet, useAreaChoices } from './AreaSheet';
 import { BusyOverlay, CloseSheet, MAX_PHOTOS, PhotoSheet, PreviewSheet, ToggleRow, WzFooter, WzHeader, WzTitle } from './wzKit';
 
@@ -66,7 +66,7 @@ const AUTOSAVE_MS = 600;
 /** A failed «Neste» scrolls the field this far below the top bar, so its label shows too. */
 const ERROR_SCROLL_GAP = 96;
 const TOAST_BOTTOM = 110;
-type SheetName = 'close' | 'area' | 'prev' | 'more' | 'photo' | 'add' | null;
+type SheetName = 'close' | 'area' | 'prev' | 'photo' | 'add' | null;
 
 export function LeggUtWizard() {
   const router = useRouter();
@@ -558,7 +558,6 @@ export function LeggUtWizard() {
               uploading={uploading > 0}
               onAddPhoto={addPhoto}
               onOpenPhoto={openPhoto}
-              onMore={() => setSheet('more')}
               aiCard={aiCard}
             />
           ) : null}
@@ -571,7 +570,6 @@ export function LeggUtWizard() {
         </View>
       </ScrollView>
 
-      <MoreDetailsSheet visible={sheet === 'more'} onClose={() => setSheet(null)} s={s} edit={edit} />
       <AreaSheet
         visible={sheet === 'area'}
         onClose={() => setSheet(null)}

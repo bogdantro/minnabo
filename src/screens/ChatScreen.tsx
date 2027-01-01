@@ -63,7 +63,9 @@ import {
   useToggleBlock,
   useToggleReaction,
   useRequestHelpAgain,
+  useNoticeboard,
 } from '@/api/queries';
+import { salePriceText } from '@/components/noticeboard/Sale';
 import { useConversationChannel, usePresence, useTypingChannel } from '@/api/realtime';
 import { ImageViewer } from '@/components/ImageViewer';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
@@ -199,7 +201,16 @@ export function ChatScreen({ conversation: c, onBack, jumpTo }: { conversation: 
   // ---- the oppdrag card in the header: where the conversation stands, from the latest tilbud
   const lastProposalId = [...list].reverse().find((m) => m.kind === 'PROPOSAL' && m.proposalId)?.proposalId;
   const { data: lastProposal } = useProposal(lastProposalId);
+  // a chat about a «Selges» oppslag: the item card shows the photo, price and condition
+  const { data: notices } = useNoticeboard();
+  const notice = c.notice?.id ? notices?.find((n) => n.id === c.notice?.id) : undefined;
+  const sale = notice?.sale;
   const ctx = (() => {
+    if (sale && notice) {
+      const kind = notice.soldAt ? nb.xFelles.tags.sold : nb.xFelles.tags.sale;
+      const line = [salePriceText(sale), sale.condition ? nb.xFelles.sale.conditions[sale.condition] : null].filter(Boolean).join(' · ');
+      return { kind, line, tone: notice.soldAt ? ('plain' as const) : ('need' as const), action: undefined };
+    }
     const kind = c.notice ? C.ctx.kindNotice : isOfferPost ? C.ctx.kindOffer : C.ctx.kindNeed;
     if (c.notice) return { kind, line: C.ctx.notice, tone: 'plain' as const, action: undefined };
     if (activeAgreement) return { kind, line: X.ctx.agreed(activeAgreement.scheduledText), tone: 'ok' as const, action: 'agreement' as const };
@@ -581,7 +592,9 @@ export function ChatScreen({ conversation: c, onBack, jumpTo }: { conversation: 
           tone={ctx.tone}
           action={ctx.action}
           testID={activeAgreement ? 'chat-job-facts' : 'chat-context'}
-          onOpen={() => safePush(c.notice ? '/oppslagstavle' : `/oppdrag/${c.listing.id}`)}
+          title={notice?.title}
+          imageUrl={notice?.imageUrl}
+          onOpen={() => safePush(c.notice ? (c.notice.id ? `/oppslag/${c.notice.id}` : '/oppslagstavle') : `/oppdrag/${c.listing.id}`)}
           onAction={() => {
             if (activeAgreement) safePush(`/avtale/${activeAgreement.proposalId}`);
             else {

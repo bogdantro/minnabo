@@ -634,8 +634,8 @@ begin
   delete from notifications;
   insert into notice_comments (notice_id, author_id, body) values (v, '00000000-0000-4000-8000-0000000000b1', 'Er den ledig?');
   insert into notice_comments (notice_id, author_id, body) values (v, '00000000-0000-4000-8000-0000000000c1', 'Jeg vil også ha den');
-  assert exists (select 1 from notifications where profile_id = '00000000-0000-4000-8000-0000000000b1' and route = '/oppslagstavle?oppslag=' || v || '&svar=1'), 'O4: the one who answered first hears about the next answer';
-  select count(*) into n from notifications where profile_id = '00000000-0000-4000-8000-0000000000a1' and route = '/oppslagstavle?oppslag=' || v || '&svar=1';
+  assert exists (select 1 from notifications where profile_id = '00000000-0000-4000-8000-0000000000b1' and route = '/oppslag/' || v || '?svar=1'), 'O4: the one who answered first hears about the next answer (opens the oppslag page since 0191)';
+  select count(*) into n from notifications where profile_id = '00000000-0000-4000-8000-0000000000a1' and route = '/oppslag/' || v || '?svar=1';
   assert n = 2, 'O5: the author hears about both answers';
   assert not exists (select 1 from notifications where profile_id = '00000000-0000-4000-8000-0000000000c1'), 'O6: never about your own answer';
 end $$;
@@ -1621,7 +1621,7 @@ begin
   insert into notice_comments (notice_id, author_id, body) values (n, auth.uid(), 'Jeg har en');
   perform as_admin();
   assert exists (select 1 from notifications where profile_id = '00000000-0000-4000-8000-0000000000a1'
-                  and route = '/oppslagstavle?oppslag=' || n || '&svar=1'), 'NR1: the answer varsel opens the answers';
+                  and route = '/oppslag/' || n || '?svar=1'), 'NR1: the answer varsel opens the answers (on the oppslag page since 0191)';
 end $$;
 
 -- ---------- 34. 0111: attachments on a message from MinNabo ----------
@@ -2567,6 +2567,84 @@ begin
   assert (select 'application/pdf' = any(allowed_mime_types) from storage.buckets where id = 'chat-attachments'), '0190e: chat still takes PDFs';
   assert (select not ('video/mp4' = any(allowed_mime_types)) from storage.buckets where id = 'avatars'), '0190f: profile pictures stay photos';
   assert (select file_size_limit from storage.buckets where id = 'avatars') = 10 * 1024 * 1024, '0190g: avatars keep 10 MB';
+end $$;
+
+-- 0191: «Selges» oppslag – price or «Gis bort», sold by the seller only, youth may sell and ask, reply notice by name
+do $$
+declare a uuid := '00000000-0000-4000-8000-0000000000a1'; h uuid := '00000000-0000-4000-8000-0000000000a2';
+        p uuid := '00000000-0000-4000-8000-0000000000a3'; y uuid := '00000000-0000-4000-8000-0000000000b1';
+        s uuid; g uuid; c1 uuid; conv conversations; failed boolean;
+begin
+  perform as_admin();
+  -- the checks above posted plenty today; move those back so the daily limit doesn't stop these
+  update noticeboard_posts set created_at = created_at - interval '2 days' where author_id in (a, y);
+  perform as_user(a);
+  insert into noticeboard_posts (author_id, is_sale, title, body, municipality, sale_price, sale_negotiable, sale_condition, sale_category, sale_delivery)
+    values (a, true, 'Spisebord med 6 stoler', 'Godt brukt, stødig', 'Lillehammer', 2500, true, 'USED', 'FURNITURE', 'PICKUP')
+    returning id into s;
+  assert (select sale_price = 2500 and sale_negotiable and sold_at is null and kind::text = 'GENERAL' from noticeboard_posts where id = s),
+    '0191a: a sale keeps its price and details, stored as GENERAL so the app in the stores shows it as a normal oppslag';
+
+  failed := false;
+  begin
+    insert into noticeboard_posts (author_id, is_sale, title, body, municipality) values (a, true, 'Uten pris', 'Ingen pris her', 'Lillehammer');
+  exception when others then failed := true;
+  end;
+  assert failed, '0191b: a sale needs a price or «Gis bort»';
+
+  insert into noticeboard_posts (author_id, is_sale, title, body, municipality, sale_free, sale_price, sale_negotiable)
+    values (a, true, 'Gis bort: sofa', 'Hentes i dag', 'Lillehammer', true, 300, true) returning id into g;
+  assert (select sale_price is null and not sale_negotiable from noticeboard_posts where id = g), '0191c: «Gis bort» has no price';
+
+  failed := false;
+  begin
+    insert into noticeboard_posts (author_id, is_sale, title, body, municipality, sale_price, sale_condition)
+      values (a, true, 'Rar tilstand', 'Tilstand som ikke finnes', 'Lillehammer', 10, 'BROKEN');
+  exception when check_violation then failed := true;
+  end;
+  assert failed, '0191d: only the known conditions';
+
+  insert into noticeboard_posts (author_id, kind, title, body, municipality, sale_price)
+    values (a, 'GENERAL', 'Vanlig oppslag', 'Ikke til salgs', 'Lillehammer', 99) returning id into g;
+  assert (select sale_price is null from noticeboard_posts where id = g), '0191e: only a sale carries a price';
+
+  perform as_user(h);
+  failed := false;
+  begin perform set_notice_sold(s, true); exception when insufficient_privilege then failed := true; end;
+  assert failed, '0191f: only the seller marks it sold';
+
+  perform as_user(a);
+  perform set_notice_sold(s, true);
+  assert (select sold_at is not null from noticeboard_posts where id = s), '0191g: the seller marks it «Solgt»';
+  perform set_notice_sold(s, false);
+  assert (select sold_at is null from noticeboard_posts where id = s), '0191h: and can take it back';
+
+  -- a youth may ask about a sale, but still not start a private chat on another oppslag
+  perform as_user(y);
+  conv := start_conversation_for_notice(s);
+  assert conv.notice_id = s, '0191i: a youth can message the seller';
+  failed := false;
+  begin perform start_conversation_for_notice(g); exception when insufficient_privilege then failed := true; end;
+  assert failed, '0191j: other oppslag stay adult-only for private chats';
+
+  perform as_user(y);
+  insert into noticeboard_posts (author_id, is_sale, title, body, municipality, sale_price)
+    values (y, true, 'Selger sykkel', 'Barnesykkel 20 tommer', 'Lillehammer', 400) returning id into g;
+  assert g is not null, '0191k: a youth can sell';
+
+  -- a reply to Per's comment tells Per by name; the seller gets «svarte på oppslaget ditt»
+  perform as_user(p);
+  insert into notice_comments (notice_id, author_id, body) values (s, p, 'Er den ledig?') returning id into c1;
+  perform as_user(h);
+  insert into notice_comments (notice_id, author_id, body, parent_id) values (s, h, 'Jeg lurte på det samme', c1);
+  perform as_admin();
+  assert exists (select 1 from notifications where profile_id = p and title = 'Hanne Hjelper svarte på kommentaren din' and route = '/oppslag/' || s || '?svar=1'),
+    '0191l: the person replied to hears it by name, and it opens the oppslag page';
+  assert not exists (select 1 from notifications where profile_id = p and title like 'Hanne Hjelper svarte også%' and route like '%' || s || '%'),
+    '0191m: and not the general «svarte også» as well';
+  assert exists (select 1 from notifications where profile_id = a and title = 'Hanne Hjelper svarte på oppslaget ditt' and route = '/oppslag/' || s || '?svar=1'),
+    '0191n: the seller still hears about answers';
+  perform as_admin();
 end $$;
 
 \echo ALL CHECKS PASSED

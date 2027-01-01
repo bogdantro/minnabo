@@ -19,6 +19,7 @@ import { Avatar, Button, Chip, Icon, IconButton, Pill, type IconName, type PillT
 import { Image } from '@/components/ui/Image';
 import { eventTypeOf, noticeType } from '@/components/community/noticeKinds';
 import { photosOf } from '@/components/noticeboard/PostCard';
+import { PostSale } from '@/components/noticeboard/Sale';
 
 const t = nb.xFelles;
 
@@ -41,6 +42,7 @@ export function postTag(p: NoticeboardPost, now: number): { label: string; icon:
   if (eventTypeOf(p)) return eventOver(p, now) ? { label: t.tags.done, icon: 'check', tone: 'sand' } : { label: t.tags.event, icon: 'cal', tone: 'blue' };
   if (p.topic === 'RECOMMEND') return { label: t.tags.ask, icon: 'info', tone: 'warn' };
   const type = noticeType(p);
+  if (type === 'SALE') return p.soldAt ? { label: t.tags.sold, icon: 'check', tone: 'sand' } : { label: t.tags.sale, icon: 'tag', tone: 'red' };
   if (type === 'TOOL_LEND') return { label: t.tags.lend, icon: 'repeat', tone: 'green' };
   if (type === 'GIVEAWAY') return { label: t.tags.giveaway, icon: 'gift', tone: 'green' };
   if (type === 'LOST_FOUND') return { label: t.tags.lost, icon: 'key', tone: 'warn' };
@@ -223,9 +225,18 @@ export function FeedPost({
           <Pill label={tag.label} icon={tag.icon} tone={tag.tone} />
         </View>
       ) : null}
-      {post.title ? <Text style={styles.title}>{post.title}</Text> : null}
-      {post.body ? <Text style={styles.body}>{post.body}</Text> : null}
+      {/* the words open the oppslag's own page, with its svar (0191) */}
+      <Pressable
+        accessibilityRole="link"
+        accessibilityLabel={nb.xFelles.oppslag.open(post.title || name)}
+        onPress={() => safePush(`/oppslag/${post.id}`)}
+        testID={`feed-open-${post.id}`}
+      >
+        {post.title ? <Text style={styles.title}>{post.title}</Text> : null}
+        {post.body ? <Text style={styles.body}>{post.body}</Text> : null}
+      </Pressable>
       <Photos post={post} onOpen={onPhoto} />
+      <PostSale post={post} meId={meId} />
       {isEvent ? <EventBlock post={post} mine={mine} youth={youth} now={now} /> : null}
       {isLend && !post.doneAt ? (
         <>

@@ -20,6 +20,7 @@ import { ANSWER_PROMPT_AFTER, PollPanel, QueuePanel, ReactionBar, isEvent } from
 import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { Avatar, Button, Chip, Icon, IconButton, Note, StatusTag } from '@/components/ui';
 import { Image } from '@/components/ui/Image';
+import { PostSale } from '@/components/noticeboard/Sale';
 
 /** Long text is folded after this many lines, with «Se mer» (like any feed). */
 const FOLD_LINES = 4;
@@ -64,6 +65,8 @@ export function PostCard({
   onSeen,
   onItsMine,
   onMore,
+  onOpen,
+  unfolded = false,
 }: {
   post: NoticeboardPost;
   now: number;
@@ -80,6 +83,10 @@ export function PostCard({
   onSeen?: () => void;
   /** «Det er min» on mistet og funnet: opens the answers with a start written */
   onItsMine?: () => void;
+  /** the title and text open the oppslag's own page (0191); not on that page itself */
+  onOpen?: () => void;
+  /** the oppslag's own page: the whole text from the start */
+  unfolded?: boolean;
 }) {
   const { data: author } = useProfile(post.authorProfileId);
   const { isYouth } = useCurrentUser();
@@ -91,7 +98,7 @@ export function PostCard({
   const likes = post.likes ?? 0;
   const replies = post.replies ?? 0;
   const liked = !!post.likedByMe;
-  const [folded, setFolded] = useState(true);
+  const [folded, setFolded] = useState(!unfolded);
   const [long, setLong] = useState(false);
   const t = nb.felles27.post;
   const b = nb.xFelles2.board;
@@ -131,9 +138,17 @@ export function PostCard({
         </View>
       ) : null}
 
-      <Text style={styles.title} {...HEADING_2}>
-        {post.title}
-      </Text>
+      {onOpen ? (
+        <Pressable accessibilityRole="link" accessibilityLabel={nb.xFelles.oppslag.open(post.title)} onPress={onOpen} testID={`post-open-${post.id}`}>
+          <Text style={styles.title} {...HEADING_2}>
+            {post.title}
+          </Text>
+        </Pressable>
+      ) : (
+        <Text style={styles.title} {...HEADING_2}>
+          {post.title}
+        </Text>
+      )}
       {post.body ? (
         <>
           <View>
@@ -172,6 +187,7 @@ export function PostCard({
       ) : null}
 
       <PhotoCarousel post={post} liked={liked} onLike={onLike} onOpen={onPhoto} />
+      <PostSale post={post} meId={meId} />
 
       {isEvent(post) ? (
         <>

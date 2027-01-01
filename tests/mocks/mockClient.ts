@@ -23,6 +23,7 @@ import type {
   Partner,
   Donation,
   NoticeKind,
+  SaleDetails,
   PublicProfile,
   NoticeComment,
   PortfolioItem,
@@ -1135,6 +1136,7 @@ export class MockApiClient extends MockOppdrag implements ApiClient {
     topic?: NoticeTopic;
     organisationId?: string;
     repeatWeekly?: boolean;
+    sale?: SaleDetails;
   }): Promise<NoticeboardPost> {
     await delay(150);
     const hood = input.neighbourhoodId ? neighbourhoodStore.byId(input.neighbourhoodId) : undefined;
@@ -1160,6 +1162,20 @@ export class MockApiClient extends MockOppdrag implements ApiClient {
       });
     } else linkLend();
     return post;
+  }
+
+  async setNoticeSold(id: string, sold: boolean): Promise<NoticeboardPost> {
+    await delay(60);
+    return noticeboardStore.setSold(id, sold);
+  }
+
+  async startNoticeChat(noticeId: string): Promise<string> {
+    await delay(120);
+    const post = noticeboardStore.get(noticeId);
+    if (!post) throw new UserError('Fant ikke oppslaget.');
+    const seller = profileRepository.getProfile(post.authorProfileId);
+    if (!seller) throw new UserError('Fant ikke selgeren.');
+    return chatRepository.findOrCreateConversationForNotice(post, seller).id;
   }
 
   async listNoticeComments(noticeId: string): Promise<NoticeComment[]> {

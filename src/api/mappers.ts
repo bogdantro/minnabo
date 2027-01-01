@@ -18,6 +18,10 @@ import type {
   PartnerPrice,
   Donation,
   NoticeKind,
+  SaleCategory,
+  SaleCondition,
+  SaleDelivery,
+  SaleDetails,
   PortfolioItem,
   Rating,
   Review,
@@ -594,6 +598,14 @@ export type NoticeRow = {
   organisation_id?: string | null;
   partner_id?: string | null;
   repeat_weekly?: boolean | null;
+  is_sale?: boolean | null;
+  sale_price?: number | null;
+  sale_free?: boolean | null;
+  sale_negotiable?: boolean | null;
+  sale_condition?: string | null;
+  sale_category?: string | null;
+  sale_delivery?: string | null;
+  sold_at?: string | null;
 };
 
 export function toNoticeboardPost(row: NoticeRow): NoticeboardPost {
@@ -629,6 +641,31 @@ export function toNoticeboardPost(row: NoticeRow): NoticeboardPost {
     organisationId: row.organisation_id ?? undefined,
     partnerId: row.partner_id ?? undefined,
     repeatWeekly: row.repeat_weekly || undefined,
+    sale: row.is_sale
+      ? {
+          price: row.sale_price ?? undefined,
+          free: !!row.sale_free,
+          negotiable: !!row.sale_negotiable,
+          condition: (row.sale_condition as SaleCondition | null) ?? undefined,
+          category: (row.sale_category as SaleCategory | null) ?? undefined,
+          delivery: (row.sale_delivery as SaleDelivery | null) ?? undefined,
+        }
+      : undefined,
+    soldAt: row.is_sale ? (row.sold_at ?? undefined) : undefined,
+  };
+}
+
+/** «Selges» → the columns of migration 0191 (a sale is a GENERAL oppslag marked is_sale). */
+export function saleColumns(sale: SaleDetails): Record<string, unknown> {
+  return {
+    is_sale: true,
+    kind: 'GENERAL',
+    sale_free: sale.free,
+    sale_price: sale.free ? null : (sale.price ?? null),
+    sale_negotiable: !sale.free && sale.negotiable,
+    sale_condition: sale.condition ?? null,
+    sale_category: sale.category ?? null,
+    sale_delivery: sale.delivery ?? null,
   };
 }
 

@@ -1265,6 +1265,24 @@ export function useUpdateNoticeboardPost() {
   });
 }
 
+/** «Merk som solgt» / «Ikke solgt likevel» on my own «Selges» oppslag (0191). */
+export function useSetNoticeSold() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (v: { id: string; sold: boolean }) => apiClient.setNoticeSold(v.id, v.sold),
+    onSuccess: () => refreshBoardAndLend(qc),
+  });
+}
+
+/** «Send melding» on a «Selges» oppslag: the private chat with the seller; resolves to its id (0191). */
+export function useStartNoticeChat() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (noticeId: string) => apiClient.startNoticeChat(noticeId),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: ['conversations'] }),
+  });
+}
+
 /** Oppslagstavle "Svar": the comments under one oppslag. */
 export function useNoticeComments(noticeId: string | null) {
   return useQuery({

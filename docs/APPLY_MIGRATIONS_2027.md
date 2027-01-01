@@ -34,7 +34,7 @@ npx supabase migration list
 ```
 
 The **Remote** column is empty for the migrations that are still missing. Expect 0120, 0125, 0130, 0131, 0135,
-0140, 0155, 0156, 0160, 0165, 0166, 0175, 0176, 0180, 0185 and 0190, plus 0114 if it was never pushed. Nothing below
+0140, 0155, 0156, 0160, 0165, 0166, 0175, 0176, 0180, 0185, 0190 and 0191, plus 0114 if it was never pushed. Nothing below
 0114 should be missing. If something is, stop and tell me.
 
 ## 4. Push
@@ -101,6 +101,12 @@ project is on the Pro plan. Videos also use more storage than photos; keep an ey
 The migrations only add tables, columns and functions, or replace a function with a new version. None of them
 deletes data. The safest way back is the backup from step 1. Don't undo a migration by hand. Send me the error
 instead.
+
+## «Selges» and replies on oppslag (0191)
+
+`0191_oppslag_selges.sql` goes up with the others in `npm run db:push`: the sale fields on oppslag, «Merk som solgt»,
+chat with the seller (youth too), and a varsel by name to the person whose comment you answer. Nothing to set in
+the dashboard. Run `npm run db:types` afterwards.
 
 ## Videos (0190)
 

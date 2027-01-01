@@ -284,7 +284,7 @@ function SavedJobRow({ listing: l }: { listing: Listing }) {
 function postHref(p: NoticeboardPost): string {
   if (eventTypeOf(p)) return `/arrangement/${p.id}`;
   if (p.kind === 'TOOL_LEND') return `/utlan?profil=${p.authorProfileId}`;
-  return `/oppslagstavle?oppslag=${p.id}`;
+  return `/oppslag/${p.id}`;
 }
 
 function postLook(p: NoticeboardPost): { icon: IconName; type: string } {

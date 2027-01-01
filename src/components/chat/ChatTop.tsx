@@ -103,6 +103,8 @@ export function ContextCard({
   onOpen,
   onAction,
   testID,
+  title,
+  imageUrl,
 }: {
   c: Conversation;
   categorySlug: CategoryId;
@@ -113,15 +115,19 @@ export function ContextCard({
   onOpen: () => void;
   onAction?: () => void;
   testID?: string;
+  /** a chat about an oppslag («Selges») shows the item, not the conversation's listing */
+  title?: string;
+  imageUrl?: string;
 }) {
   const quiet = tone === 'plain';
+  const shownTitle = title ?? c.listing.title;
   return (
     <View style={styles.ctx} testID={testID}>
-      <Pressable accessibilityRole="link" accessibilityLabel={C.ctx.a11y(kind, c.listing.title, line)} onPress={onOpen} style={styles.ctxLink}>
-        <CategoryArt category={categorySlug} uri={c.listing.imageUrl} width={40} height={40} radius={radius.chatCtx} iconSize={20} />
+      <Pressable accessibilityRole="link" accessibilityLabel={C.ctx.a11y(kind, shownTitle, line)} onPress={onOpen} style={styles.ctxLink}>
+        <CategoryArt category={categorySlug} uri={imageUrl ?? c.listing.imageUrl} width={40} height={40} radius={radius.chatCtx} iconSize={20} />
         <View style={styles.ctxText}>
           <Text style={styles.ctxTitle} numberOfLines={1}>
-            {c.listing.title}
+            {shownTitle}
           </Text>
           <Text style={[styles.ctxLine, quiet && styles.ctxQuiet]} numberOfLines={1}>
             {line}

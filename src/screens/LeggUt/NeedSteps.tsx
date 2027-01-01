@@ -3,14 +3,14 @@
  * Kategori, Beskriv, Når, Hvor, Pris, Se over – plus «Flere detaljer» (the category questions and helpers of the
  * older wizard, kept reachable). State, saving and publishing live in LeggUtWizard.
  */
-import { forwardRef, type ReactNode, type RefObject } from 'react';
+import { forwardRef, useState, type ReactNode, type RefObject } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import nb from '@/i18n/nb';
 import { categoryLabel } from '@/domain/categories';
 import { colors, text, type CategoryId } from '@/theme/theme';
-import { Button, Icon, Sheet } from '@/components/ui';
-import { FORMS, MAX_HELPERS, type IntakeField } from './wizardConfig';
-import { detailQuestion, type Answer, type DayItem, type PriceMode, type WizardField, type WizardState } from './wizardModel';
+import { Button, Icon } from '@/components/ui';
+import { MAX_HELPERS, type IntakeField } from './wizardConfig';
+import { detailQuestion, moreFields, type Answer, type DayItem, type PriceMode, type WizardField, type WizardState } from './wizardModel';
 import { PRAC_KEYS, areaName, dayCells, pracLabel, whenChoice, type WhenChoice } from './needText';
 import {
   AmountBox,
@@ -179,17 +179,18 @@ export function PhotoSection({ photos, uploading, onAdd, onOpen }: { photos: str
   );
 }
 
-export function StepDescribe({ ctx, titleRef, descRef, uploading, onAddPhoto, onOpenPhoto, onMore, aiCard }: {
+export function StepDescribe({ ctx, titleRef, descRef, uploading, onAddPhoto, onOpenPhoto, aiCard }: {
   ctx: NeedCtx;
   titleRef: RefObject<TextInput | null>;
   descRef: RefObject<TextInput | null>;
   uploading: boolean;
   onAddPhoto: () => void;
   onOpenPhoto: (i: number) => void;
-  onMore: () => void;
   aiCard: ReactNode;
 }) {
   const { s, edit } = ctx;
+  // «Flere detaljer» opens right here under the row, not in a sheet (TestFlight, 2027-01-01)
+  const [moreOpen, setMoreOpen] = useState(false);
   const [qLabel, qOpts] = s.cat ? detailQuestion(s.cat) : [t.details, [] as readonly string[]];
   const qa = typeof s.answers.qa === 'string' ? s.answers.qa : '';
   const ex = (s.cat && nb.xLeggUt.titles[s.cat]?.[0]) || nb.xLeggUt.titles.snomaking[0];
@@ -217,23 +218,35 @@ export function StepDescribe({ ctx, titleRef, descRef, uploading, onAddPhoto, on
           </ChipWrap>
         </WzSec>
       ) : null}
-      {s.cat && FORMS[s.cat].fields.length ? (
-        <Pressable accessibilityRole="button" onPress={onMore} style={({ pressed }) => [styles.more, pressed && styles.pressed]}>
-          <View style={styles.flex}>
-            <Text style={text.wzOptB}>{t.moreDetails}</Text>
-            <Text style={text.wzOptS}>{t.moreDetailsSub}</Text>
-          </View>
-          <Icon name="right" size={18} color={colors.mute} />
-        </Pressable>
+      {s.cat ? (
+        <>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ expanded: moreOpen }}
+            onPress={() => setMoreOpen((v) => !v)}
+            style={({ pressed }) => [styles.more, moreOpen && styles.moreOpen, pressed && styles.pressed]}
+            testID="wz-more"
+          >
+            <View style={styles.flex}>
+              <Text style={text.wzOptB}>{t.moreDetails}</Text>
+              <Text style={text.wzOptS}>{t.moreDetailsSub}</Text>
+            </View>
+            <Icon name={moreOpen ? 'up' : 'down'} size={18} color={colors.mute} />
+          </Pressable>
+          {moreOpen ? <MoreDetails s={s} edit={edit} /> : null}
+        </>
       ) : null}
       <PhotoSection photos={s.photos} uploading={uploading} onAdd={onAddPhoto} onOpen={onOpenPhoto} />
     </>
   );
 }
 
-/** «Flere detaljer» – the category's own questions and the number of helpers (older wizard, kept reachable). */
-export function MoreDetailsSheet({ visible, onClose, s, edit }: { visible: boolean; onClose: () => void; s: WizardState; edit: (p: Partial<WizardState>) => void }) {
-  const fields = s.cat ? FORMS[s.cat].fields : [];
+/**
+ * «Flere detaljer» under its row: the category's own questions – without the one the chips above ask already
+ * (moreFields) – and the number of helpers.
+ */
+function MoreDetails({ s, edit }: { s: WizardState; edit: (p: Partial<WizardState>) => void }) {
+  const fields = moreFields(s.cat);
   const setA = (key: string, v: Answer | undefined) => {
     const next = { ...s.answers };
     if (v === undefined) delete next[key];
@@ -241,7 +254,7 @@ export function MoreDetailsSheet({ visible, onClose, s, edit }: { visible: boole
     edit({ answers: next });
   };
   return (
-    <Sheet visible={visible} onClose={onClose} title={t.moreDetails} scroll footer={<Button label={t.done} variant="ink" onPress={onClose} />}>
+    <View style={styles.md} testID="wz-more-fields">
       {fields.map((f) => (
         <View key={f.key} style={styles.mdField}>
           <WzLabel label={f.label} small={t.optional} />
@@ -260,7 +273,7 @@ export function MoreDetailsSheet({ visible, onClose, s, edit }: { visible: boole
           plusLabel={t.moreHelpers}
         />
       </View>
-    </Sheet>
+    </View>
   );
 }
 
@@ -513,6 +526,8 @@ const styles = StyleSheet.create({
   // `.xempty` padding 24 10
   empty: { alignItems: 'center', gap: 8, paddingVertical: 24, paddingHorizontal: 10 },
   more: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, marginTop: 20, paddingVertical: 12, borderTopWidth: 1, borderBottomWidth: 1, borderColor: colors.line2 },
+  moreOpen: { borderBottomWidth: 0 },
+  md: { paddingTop: 16, borderBottomWidth: 1, borderColor: colors.line2 },
   mdField: { marginBottom: 22 },
   opts: { gap: 10 },
   freqs: { marginTop: 10 },

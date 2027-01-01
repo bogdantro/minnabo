@@ -1,4 +1,4 @@
-import type { EventType, NoticeboardPost, NoticeComment, NoticeKind } from '@/domain/types';
+import type { EventType, NoticeboardPost, NoticeComment, NoticeKind, SaleDetails } from '@/domain/types';
 import type { NoticeTopic } from '@/domain/community';
 import { UserError } from '@/lib/errors';
 import { profileRepository } from './profileRepository';
@@ -68,14 +68,18 @@ export const noticeboardStore = {
     topic?: NoticeTopic;
     organisationId?: string;
     repeatWeekly?: boolean;
+    sale?: SaleDetails;
   }): NoticeboardPost {
+    if (input.sale && !input.sale.free && input.sale.price == null) throw new UserError('Skriv en pris, eller velg «Gis bort».');
     if (input.topic === 'RIDE' && profileRepository.getProfile(profileRepository.currentUserId)?.youthAge) {
       throw new UserError('Samkjøring er ikke tilgjengelig for ungdomskontoer.');
     }
     const lifetime = input.topic === 'FOOD' ? 24 : input.topic === 'OUTAGE' ? 6 : 0;
     const post: NoticeboardPost = {
       id: `n-${Date.now()}-${seq++}`,
-      kind: input.topic ? 'GENERAL' : input.kind,
+      // a sale is a GENERAL oppslag with sale details, like the database (0191)
+      kind: input.topic || input.sale ? 'GENERAL' : input.kind,
+      sale: input.sale ? { ...input.sale, price: input.sale.free ? undefined : input.sale.price, negotiable: !input.sale.free && input.sale.negotiable } : undefined,
       topic: input.topic,
       expiresAt: lifetime ? new Date(Date.now() + lifetime * 3600 * 1000).toISOString() : undefined,
       organisationId: input.organisationId,
@@ -105,12 +109,14 @@ export const noticeboardStore = {
     posts = posts.filter((p) => p.id !== id);
   },
   get: (id: string): NoticeboardPost | undefined => posts.find((p) => p.id === id),
-  update(id: string, patch: { kind?: NoticeKind; title?: string; body?: string; imagePath?: string | null; imagePaths?: string[]; done?: boolean }): NoticeboardPost {
+  update(id: string, patch: { kind?: NoticeKind; title?: string; body?: string; imagePath?: string | null; imagePaths?: string[]; done?: boolean; sale?: SaleDetails }): NoticeboardPost {
     const cur = posts.find((p) => p.id === id);
     if (!cur || cur.authorProfileId !== profileRepository.currentUserId) throw new UserError('Ikke tilgang.');
     const next: NoticeboardPost = {
       ...cur,
-      kind: patch.kind ?? cur.kind,
+      kind: patch.sale ? 'GENERAL' : (patch.kind ?? cur.kind),
+      sale: patch.sale ?? (patch.kind !== undefined ? undefined : cur.sale),
+      soldAt: patch.sale || patch.kind === undefined ? cur.soldAt : undefined,
       title: patch.title?.trim() ?? cur.title,
       body: patch.body?.trim() ?? cur.body,
       imageUrl: patch.imagePaths !== undefined ? patch.imagePaths[0] : patch.imagePath === undefined ? cur.imageUrl : patch.imagePath ?? undefined,
@@ -118,6 +124,16 @@ export const noticeboardStore = {
       doneAt: patch.done === undefined ? cur.doneAt : patch.done ? new Date().toISOString() : undefined,
       editedAt: patch.title !== undefined || patch.body !== undefined ? new Date().toISOString() : cur.editedAt,
     };
+    posts = posts.map((p) => (p.id === id ? next : p));
+    return next;
+  },
+  /** «Merk som solgt» – the seller only (0191). */
+  setSold(id: string, sold: boolean): NoticeboardPost {
+    const cur = posts.find((p) => p.id === id);
+    if (!cur) throw new UserError('Fant ikke oppslaget.');
+    if (cur.authorProfileId !== profileRepository.currentUserId) throw new UserError('Bare den som selger kan endre dette.');
+    if (!cur.sale) throw new UserError('Oppslaget selger ikke noe.');
+    const next = { ...cur, soldAt: sold ? (cur.soldAt ?? new Date().toISOString()) : undefined };
     posts = posts.map((p) => (p.id === id ? next : p));
     return next;
   },

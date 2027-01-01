@@ -101,6 +101,44 @@ export function applyCategory(s: WizardState, cat: CategoryId): Partial<WizardSt
 /** The one detail question shown as chips on «Beskriv» («Hva skal måkes?»), stored as answers.qa. */
 export const detailQuestion = (cat: CategoryId | null) => nb.xLeggUt.questions[cat ?? 'annet'];
 
+/**
+ * The «Flere detaljer» fields the chip question above already answers, per category: «Hva skal måkes?» was asked
+ * twice, and flytting's «Det er heis» chip next to «Er det heis?» could say two different things (TestFlight,
+ * 2027-01-01). These are left out of «Flere detaljer» and of the oppdrag.
+ */
+export const ASKED_BY_QUESTION: Partial<Record<CategoryId, readonly string[]>> = {
+  hage: ['what'],
+  rengjoring: ['type'],
+  flytting: ['floors', 'lift'],
+  transport: ['vehicle'],
+  montering: ['what'],
+  snomaking: ['what'],
+  maling: ['what'],
+  dyrepass: ['animal'],
+  data: ['device'],
+  arrangement: ['type'],
+  snekring: ['material'],
+  vinduspuss: ['side'],
+  bilpleie: ['size'],
+  handling: ['what'],
+  leksehjelp: ['level'],
+  husvakt: ['days'],
+  ved: ['amount'],
+  bortkjoring: ['what'],
+  sykkel: ['type'],
+  matlaging: ['people'],
+  selskap: ['what'],
+  barnevakt: ['kids'],
+  annet: ['where'],
+};
+
+/** The category's «Flere detaljer» fields, without the ones the chip question asks already. */
+export const moreFields = (cat: CategoryId | null): IntakeField[] => {
+  if (!cat) return [];
+  const asked = ASKED_BY_QUESTION[cat] ?? [];
+  return FORMS[cat].fields.filter((f) => !asked.includes(f.key));
+};
+
 /** Rough quantities (stepped in 5s, 10s …) read "ca. 300 m²"; counts read "2 etg.". */
 export const isApprox = (f: IntakeField) => f.kind === 'number' && f.step > 1;
 
@@ -116,7 +154,8 @@ export function answerText(f: IntakeField, a: Answer | undefined): string | null
 export function intakeOf(s: WizardState): { label: string; value: string }[] {
   const cat = s.cat ?? 'annet';
   const qa = typeof s.answers.qa === 'string' && s.answers.qa ? [{ label: detailQuestion(cat)[0], value: s.answers.qa }] : [];
-  const rows = FORMS[cat].fields
+  // a twin of the chip question counts only when the chips are empty: an older oppdrag keeps what it said
+  const rows = (qa.length ? moreFields(cat) : FORMS[cat].fields)
     .map((f) => {
       const v = answerText(f, s.answers[f.key]);
       return v ? { label: f.label, value: v } : null;

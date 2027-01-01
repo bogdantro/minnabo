@@ -303,7 +303,7 @@ export function OppdragScreen({ category }: { category?: string } = {}) {
               </ScrollView>
             </View>
           ) : null}
-          {me.id ? <InviteBox onInvite={() => setSheet('invite')} /> : null}
+          {me.id ? <InviteBox photoUrl={needs.find((l) => l.images[0]?.url)?.images[0]?.url} onInvite={() => setSheet('invite')} /> : null}
         </>
       ) : null}
     </>

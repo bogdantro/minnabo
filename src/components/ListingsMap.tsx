@@ -433,7 +433,7 @@ function MapCard({ item }: { item: MapItem }) {
     photo = item.imageUrls?.[0] ?? item.imageUrl ?? undefined;
     const label = kind === 'GIVEAWAY' ? t.giveaway : /^mistet/i.test(item.title) ? t.lost : t.found;
     line = `${label} · ${where}`;
-    href = `/oppslagstavle?oppslag=${item.id}`;
+    href = `/oppslag/${item.id}`;
   } else {
     icon = categoryArtId(item.category.slug) as IconName;
     photo = item.images[0]?.url;

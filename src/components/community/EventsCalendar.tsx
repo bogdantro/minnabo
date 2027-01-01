@@ -260,7 +260,7 @@ function EventSheet({ post, now, onClose }: { post: NoticeboardPost | null; now:
               block={false}
               onPress={() => {
                 onClose();
-                safePush(`/oppslagstavle?oppslag=${post.id}`);
+                safePush(`/oppslag/${post.id}`);
               }}
               style={styles.grow}
             />

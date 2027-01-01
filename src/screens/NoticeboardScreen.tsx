@@ -4,28 +4,16 @@ import { Pressable, ScrollView, StyleSheet, Text, View, type LayoutChangeEvent }
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { FadeInUp, LinearTransition } from 'react-native-reanimated';
-import { serverMessage } from '@/lib/errors';
 import { ImageViewer } from '@/components/ImageViewer';
 import { HomeTabBar } from '@/components/HomeTabBar';
 import { PostCard, photosOf } from '@/components/noticeboard/PostCard';
 import { CommentsSheet, ComposeSheet, HostPinRow, type Compose } from '@/components/noticeboard/NoticeSheets';
 import type { NoticeboardPost } from '@/domain/types';
 import nb from '@/i18n/nb';
-import {
-  useDeleteNoticeboardPost,
-  useKeepNotice,
-  useMyNabolag,
-  useNoticeboard,
-  useSavedNoticeIds,
-  useToggleNoticeLike,
-  useToggleSavedNotice,
-  useUpdateNoticeboardPost,
-} from '@/api/queries';
-import { usePinNotice } from '@/api/communityQueries';
+import { useMyNabolag, useNoticeboard } from '@/api/queries';
+import { useNoticeActions } from '@/components/noticeboard/useNoticeActions';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { useLocationScope } from '@/lib/locationScope';
-import { confirm } from '@/lib/confirm';
-import { haptics } from '@/lib/haptics';
 import { safePush } from '@/lib/nav';
 import { shareNotice } from '@/lib/share';
 import { toast } from '@/lib/toast';
@@ -54,11 +42,7 @@ export function NoticeboardScreen() {
   const scope = useLocationScope();
   const kommune = me.municipality || scope.municipality || '';
   const { data, isLoading, isError, refetch } = useNoticeboard();
-  const del = useDeleteNoticeboardPost();
-  const savedIds = useSavedNoticeIds().data ?? [];
-  const toggleSaved = useToggleSavedNotice();
-  const toggleLike = useToggleNoticeLike();
-  const update = useUpdateNoticeboardPost();
+  const { savedIds, keepNotice, toggleDone, save, like, remove, pin } = useNoticeActions();
   const t = nb.xFelles2.board;
   // `nabolag`: «Skriv oppslag» on a nabolag page starts the sheet with that nabolag as the audience
   // `oppslag`: a link to one oppslag (search, a varsel, a shared link) shows it first, marked (2026-11-15);
@@ -84,7 +68,6 @@ export function NoticeboardScreen() {
   }
   // «Sett den?» on a savnet dyr and «Det er min» open the answers with a start written for you (0108)
   const [prefill, setPrefill] = useState('');
-  const pin = usePinNotice();
   // an arrangement is shared as a picture (0108)
   const [shareEvent, setShareEvent] = useState<NoticeboardPost | null>(null);
   const [editing, setEditing] = useState<NoticeboardPost | null>(null);
@@ -92,43 +75,10 @@ export function NoticeboardScreen() {
   const [viewer, setViewer] = useState<{ post: NoticeboardPost; index: number } | null>(null);
   // «Skjul dette oppslaget»: hidden here until the screen closes, «Angre» in the toast brings it back
   const [hidden, setHidden] = useState<string[]>([]);
-  const keep = useKeepNotice();
-  const keepNotice = (post: NoticeboardPost) =>
-    keep.mutate(post.id, {
-      onSuccess: () => {
-        haptics.success();
-        toast.success(nb.noticeboard.stillKept, { icon: 'check' });
-      },
-      onError: () => toast.error(nb.toast.genericError),
-    });
-  const toggleDone = (post: NoticeboardPost) =>
-    update.mutate(
-      { id: post.id, patch: { done: !post.doneAt } },
-      {
-        onSuccess: () => toast.success(post.doneAt ? nb.noticeboard.reopened : nb.noticeboard.markedDone, { icon: post.doneAt ? 'undo' : 'check' }),
-        onError: () => toast.error(nb.toast.genericError),
-      },
-    );
-  // one behaviour everywhere (change log «Saved posts»): «Lagret» + «Se lagrede», «Fjernet fra lagrede»
-  const save = (id: string) => {
-    const was = savedIds.includes(id);
-    toggleSaved.mutate(id, {
-      onSuccess: () =>
-        was
-          ? toast.success(t.unsaved, { icon: 'x' })
-          : toast.success(t.saved, { icon: 'bookmark', action: { label: t.seeSaved, onPress: () => safePush('/lagrede') } }),
-      onError: () => toast.error(nb.toast.genericError),
-    });
-  };
   const hide = (post: NoticeboardPost) => {
     setHidden((h) => [...h, post.id]);
     toast.success(t.hidden, { icon: 'eye', action: { label: t.undo, onPress: () => setHidden((h) => h.filter((id) => id !== post.id)) } });
   };
-  const like = (post: NoticeboardPost) => {
-    haptics.light();
-    toggleLike.mutate(post, { onError: () => toast.error(nb.toast.genericError) });
-  };
-
   const [filter, setFilter] = useState<Filter>('ALL');
   // «Vis N til» / «Vis færre»: back to one page whenever the kind or the scope changes
   const [showAll, setShowAll] = useState(false);
@@ -205,6 +155,7 @@ export function NoticeboardScreen() {
       onLike={() => like(p)}
       onReply={() => setCommentsFor(p.id)}
       onMore={() => setMenuFor(p)}
+      onOpen={() => safePush(`/oppslag/${p.id}`)}
       onPhoto={(index) => setViewer({ post: p, index })}
       onKeep={() => keepNotice(p)}
       onClose={() => toggleDone(p)}
@@ -220,11 +171,6 @@ export function NoticeboardScreen() {
   );
 
   const back = () => (router.canGoBack() ? router.back() : router.replace(me.isYouth ? '/ung' : '/fellesskap'));
-  const remove = async (id: string) => {
-    const b = nb.felles27.board;
-    const ok = await confirm({ title: b.removeTitle, message: b.removeBody, destructive: true, confirmLabel: b.removeOk });
-    if (ok) del.mutate(id, { onSuccess: () => toast.success(nb.noticeboard.deleted) });
-  };
   const share = (p: NoticeboardPost) => (p.eventType ? setShareEvent(p) : void shareNotice(p.id, nb.noticeboard.shareText(p.title)));
   const kinds: Filter[] = ['ALL', ...NOTICE_TYPES];
   const kindLabel = (k: Filter) => (k === 'ALL' ? nb.noticeboard.all : nb.noticeboard.kinds[k]);
@@ -437,15 +383,7 @@ export function NoticeboardScreen() {
         onHide={hide}
         onShare={share}
         onReport={(p) => safePush(`/rapporter?profil=${p.authorProfileId}`)}
-        onPin={(p, on) =>
-          pin.mutate(
-            { noticeId: p.id, pin: on },
-            {
-              onSuccess: () => toast.success(on ? nb.felles.nabolag.pinnedToast : nb.felles.nabolag.unpinnedToast),
-              onError: (e) => toast.error(serverMessage(e, nb.toast.genericError)),
-            },
-          )
-        }
+        onPin={pin}
       />
       {shareEvent ? <ShareEventSheet post={shareEvent} visible onClose={() => setShareEvent(null)} /> : null}
       <ImageViewer images={viewer ? photosOf(viewer.post) : []} index={viewer?.index ?? 0} caption={viewer?.post.title} onClose={() => setViewer(null)} />

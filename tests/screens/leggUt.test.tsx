@@ -10,7 +10,7 @@ import { LeggUtWizard } from '@/screens/LeggUt/LeggUtWizard';
 import { PreviewScreen } from '@/screens/LeggUt/PreviewScreen';
 import { draftStore } from '@/data/draftStore';
 import { urgentDeadline } from '@/domain/urgent';
-import { buildListing, emptyWizard, upcomingDays, wizardDraft, type WizardState } from '@/screens/LeggUt/wizardModel';
+import { buildListing, emptyWizard, intakeOf, upcomingDays, wizardDraft, type WizardState } from '@/screens/LeggUt/wizardModel';
 import { renderWithProviders } from '../testUtils';
 
 const DESC = 'Plenen er ca. 300 m² og løvet skal i sekker.';
@@ -173,6 +173,33 @@ test('the detail chips of the category are optional and end up on the oppdrag', 
   await waitFor(() => expect(create).toHaveBeenCalled(), { timeout: 5000 });
   expect(create.mock.calls[0][0].task?.intake).toEqual(expect.arrayContaining([{ label: 'Hva skal gjøres?', value: 'Plen' }]));
   create.mockRestore();
+});
+
+test('«Flere detaljer» opens under its row instead of a sheet, without asking the chip question a second time', async () => {
+  await renderWithProviders(<LeggUtWizard />);
+  await toDescribe();
+  expect(screen.queryByTestId('wz-more-fields')).toBeNull();
+  await fireEvent.press(screen.getByTestId('wz-more'));
+  const fields = screen.getByTestId('wz-more-fields');
+  expect(screen.getByTestId('wz-more').props.accessibilityState.expanded).toBe(true);
+  // Hage asks «Hva skal gjøres?» as chips; its old twin «Hva gjelder det?» is gone, the rest is there
+  expect(within(fields).queryByText('Hva gjelder det?')).toBeNull();
+  expect(within(fields).getByText('Omtrentlig størrelse')).toBeTruthy();
+  expect(within(fields).getByText('Antall hjelpere')).toBeTruthy();
+});
+
+test('the chip question can be answered «Annet»', async () => {
+  await renderWithProviders(<LeggUtWizard />);
+  await toDescribe();
+  await fireEvent.press(screen.getByText('Annet'));
+  expect(screen.getByRole('button', { name: 'Annet' }).props.accessibilityState).toMatchObject({ selected: true });
+});
+
+test('an answer to a removed twin question never reaches the oppdrag', () => {
+  const s: WizardState = { ...emptyWizard(), cat: 'snomaking', answers: { qa: 'Taket', what: ['Oppkjørsel'], salt: 'Ja' } };
+  const rows = intakeOf(s);
+  expect(rows).toEqual(expect.arrayContaining([{ label: 'Hva skal måkes?', value: 'Taket' }, { label: 'Skal det strøs?', value: 'Ja' }]));
+  expect(rows.filter((r) => r.label === 'Hva skal måkes?')).toHaveLength(1);
 });
 
 test('«Når»: no time is chosen at first, and «Innen en dato» needs a day from the strip that starts today', async () => {

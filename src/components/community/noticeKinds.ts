@@ -10,10 +10,11 @@ export const NOTICE_KINDS: NoticeKind[] = ['GIVEAWAY', 'LOST_FOUND', 'TOOL_LEND'
  * What people choose between. An arrangement (a dugnad, loppemarked, quiz …) is stored as GENERAL +
  * event_type (and is_dugnad for a dugnad), so older apps still show it as a normal oppslag (0090, 0101).
  */
-export type NoticeType = NoticeKind | 'EVENT';
-export const NOTICE_TYPES: NoticeType[] = ['GIVEAWAY', 'LOST_FOUND', 'TOOL_LEND', 'EVENT', 'GENERAL'];
-export const noticeType = (p: Pick<NoticeboardPost, 'kind' | 'isDugnad' | 'eventType'>): NoticeType =>
-  p.isDugnad || p.eventType ? 'EVENT' : p.kind;
+export type NoticeType = NoticeKind | 'EVENT' | 'SALE';
+// «Selges» (0191) is stored the same way: GENERAL + sale details
+export const NOTICE_TYPES: NoticeType[] = ['SALE', 'GIVEAWAY', 'LOST_FOUND', 'TOOL_LEND', 'EVENT', 'GENERAL'];
+export const noticeType = (p: Pick<NoticeboardPost, 'kind' | 'isDugnad' | 'eventType' | 'sale'>): NoticeType =>
+  p.sale ? 'SALE' : p.isDugnad || p.eventType ? 'EVENT' : p.kind;
 
 /** The kinds of arrangement, dugnad first; each with its own icon on the card and in the calendar. */
 export const EVENT_TYPES: EventType[] = ['DUGNAD', 'LOPPEMARKED', 'QUIZ', 'FEST', 'MOTE', 'TUR', 'ANNET'];
@@ -45,6 +46,7 @@ export const NOTICE_STYLE: Record<NoticeType, { icon: IconName; bg: string; fg: 
   TOOL_LEND: { icon: 'montering', bg: colors.lavenderTint, fg: colors.lavender },
   GENERAL: { icon: 'msg', bg: colors.cyanTint, fg: colors.cyanDeep },
   EVENT: { icon: 'arrangement', bg: colors.limeTint, fg: colors.limeDeep },
+  SALE: { icon: 'tag', bg: colors.savedBg, fg: colors.heart },
 };
 
 /** The newer kinds of oppslag (0108): each has its own icon and flat colour. */
@@ -60,5 +62,5 @@ export const TOPIC_STYLE: Record<NoticeTopic, { icon: IconName; bg: string; fg: 
 };
 
 /** The icon and colour an oppslag shows: its topic first, else its type. */
-export const noticeLook = (p: Pick<NoticeboardPost, 'kind' | 'isDugnad' | 'eventType' | 'topic'>) =>
+export const noticeLook = (p: Pick<NoticeboardPost, 'kind' | 'isDugnad' | 'eventType' | 'topic' | 'sale'>) =>
   p.topic ? TOPIC_STYLE[p.topic] : NOTICE_STYLE[noticeType(p)];

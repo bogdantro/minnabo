@@ -244,7 +244,7 @@ function DugnadEquipment({ kommune }: { kommune: string }) {
       <Text style={text.hint}>{nb.felles.event.equipSub}</Text>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.equipRow}>
         {items.map((i) => (
-          <Pressable key={i.id} accessibilityRole="link" onPress={() => safePush(i.noticeId ? `/oppslagstavle?oppslag=${i.noticeId}` : '/utlan')} style={styles.equip}>
+          <Pressable key={i.id} accessibilityRole="link" onPress={() => safePush(i.noticeId ? `/oppslag/${i.noticeId}` : '/utlan')} style={styles.equip}>
             <Icon name={i.category === 'HAGE' ? 'hage' : 'montering'} size={15} color={colors.lavender} />
             <Text style={styles.equipText} numberOfLines={1}>
               {i.title}

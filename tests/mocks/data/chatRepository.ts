@@ -3,6 +3,7 @@ import type {
   Conversation,
   Message,
   Proposal,
+  PublicProfile,
 } from '@/domain/types';
 import { transition, type ProposalEvent, type Actor } from '@/domain/proposalMachine';
 import { UserError } from '@/lib/errors';
@@ -78,6 +79,26 @@ export const chatRepository = {
         imageUrl: listing.images[0]?.url,
       },
       counterpart: { ...listing.owner },
+      lastMessagePreview: '',
+      lastMessageAt: new Date().toISOString(),
+      unread: false,
+      statusTag: null,
+    };
+    conversations = [conv, ...conversations];
+    messages[conv.id] = [];
+    return conv;
+  },
+
+  /** «Send melding» on a «Selges» oppslag (0191): one private chat per buyer and oppslag. */
+  findOrCreateConversationForNotice(notice: { id: string; title: string; place: string }, seller: PublicProfile): Conversation {
+    const existing = conversations.find((c) => c.notice?.id === notice.id);
+    if (existing) return existing;
+    if (seller.id === CURRENT_USER_ID) throw new UserError('Du kan ikke svare på ditt eget oppslag.');
+    const conv: Conversation = {
+      id: nextId('c'),
+      listing: { id: '', title: notice.title, type: 'TASK_REQUEST', place: notice.place },
+      notice: { id: notice.id, title: notice.title },
+      counterpart: { ...seller },
       lastMessagePreview: '',
       lastMessageAt: new Date().toISOString(),
       unread: false,

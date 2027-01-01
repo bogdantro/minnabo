@@ -102,6 +102,22 @@ export type PublicProfile = {
 
 export type NoticeKind = 'GIVEAWAY' | 'LOST_FOUND' | 'TOOL_LEND' | 'GENERAL';
 
+/** «Selges» (0191): what shape the thing is in, what kind of thing it is, and how the buyer gets it. */
+export type SaleCondition = 'NEW' | 'LIKE_NEW' | 'GOOD' | 'USED' | 'NEEDS_FIX';
+export type SaleCategory = 'FURNITURE' | 'CLOTHES' | 'ELECTRONICS' | 'SPORT' | 'KIDS' | 'HOME' | 'GARDEN' | 'TOOLS' | 'VEHICLE' | 'OTHER';
+export type SaleDelivery = 'PICKUP' | 'DELIVERY' | 'BOTH';
+export type SaleDetails = {
+  /** whole kroner; unset when it is given away */
+  price?: number;
+  /** «Gis bort» – free */
+  free: boolean;
+  /** «Prisen kan diskuteres» */
+  negotiable: boolean;
+  condition?: SaleCondition;
+  category?: SaleCategory;
+  delivery?: SaleDelivery;
+};
+
 export type NoticeboardPost = {
   id: string;
   kind: NoticeKind;
@@ -155,6 +171,10 @@ export type NoticeboardPost = {
   partnerId?: string;
   /** an arrangement that happens every week */
   repeatWeekly?: boolean;
+  /** «Selges» (0191): stored on a GENERAL oppslag, so older apps show it as a normal one */
+  sale?: SaleDetails;
+  /** ISO – the seller marked it «Solgt» */
+  soldAt?: string;
 };
 
 /** A public question on a post, and the owner's answer (0088). */

@@ -54,6 +54,7 @@ import type {
   Partner,
   Donation,
   NoticeKind,
+  SaleDetails,
   Review,
   SkillEndorsement,
   VerificationKind,
@@ -657,12 +658,18 @@ export interface ApiClient extends OppdragApi {
     organisationId?: string;
     /** an arrangement every week */
     repeatWeekly?: boolean;
+    /** «Selges» (0191): price or «Gis bort», condition, category, pickup/delivery */
+    sale?: SaleDetails;
   }): Promise<NoticeboardPost>;
   deleteNoticeboardPost(id: string): Promise<void>;
+  /** «Merk som solgt» / «Ikke solgt likevel» – the seller only (0191). */
+  setNoticeSold(id: string, sold: boolean): Promise<NoticeboardPost>;
+  /** «Send melding» on a «Selges» oppslag: the private chat with the seller (made once, then reused). Returns its id. */
+  startNoticeChat(noticeId: string): Promise<string>;
   /** The owner edits an oppslag, or marks it as done / open again. */
   updateNoticeboardPost(
     id: string,
-    patch: { kind?: NoticeKind; title?: string; body?: string; imagePath?: string | null; imagePaths?: string[]; done?: boolean },
+    patch: { kind?: NoticeKind; title?: string; body?: string; imagePath?: string | null; imagePaths?: string[]; done?: boolean; sale?: SaleDetails },
   ): Promise<NoticeboardPost>;
   /** «Ja, det er fortsatt aktuelt»: the oppslag stays open and is asked again 14 days later (0099). */
   keepNotice(id: string): Promise<void>;

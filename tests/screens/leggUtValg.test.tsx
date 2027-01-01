@@ -58,7 +58,7 @@ describe('Hva vil du legge ut?', () => {
 
   test('the four «Til Fellesskap» tiles open the Fellesskap composer on their type', async () => {
     await renderWithProviders(<LeggUtValgScreen />);
-    const kinds: [string, string][] = [['Innlegg', 'post'], ['Arrangement', 'ev'], ['Låne ut', 'lend'], ['Gi bort', 'velg']];
+    const kinds: [string, string][] = [['Innlegg', 'post'], ['Arrangement', 'ev'], ['Låne ut', 'lend'], ['Selge / gi bort', 'sale']];
     for (const [label, kind] of kinds) {
       await fireEvent.press(screen.getByText(label));
       expect(router.replace).toHaveBeenLastCalledWith(expect.stringMatching(new RegExp(`^/fellesskap\\?skriv=${kind}&n=\\d+$`)));

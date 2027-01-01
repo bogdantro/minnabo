@@ -372,7 +372,7 @@ function PostRow({ post, now }: { post: NoticeboardPost; now: number }) {
     <Pressable
       accessibilityRole="link"
       accessibilityLabel={`${post.title}, ${meta}`}
-      onPress={() => safePush(`/oppslagstavle?oppslag=${post.id}`)}
+      onPress={() => safePush(`/oppslag/${post.id}`)}
       style={({ pressed }) => [styles.post, pressed && styles.pressed]}
     >
       <View style={styles.postIc}>

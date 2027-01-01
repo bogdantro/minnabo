@@ -70,7 +70,7 @@ export function PartnerEventRows({ events }: { events: ReturnType<typeof usePart
             key={e.id}
             accessibilityRole="link"
             accessibilityLabel={`${e.title}, ${t.eventSub(date, e.place)}`}
-            onPress={() => safePush(`/oppslagstavle?oppslag=${e.id}`)}
+            onPress={() => safePush(`/oppslag/${e.id}`)}
             style={({ pressed }) => [styles.ev, i < events.length - 1 && styles.evLine, pressed && styles.dim]}
           >
             <View style={styles.dt}>

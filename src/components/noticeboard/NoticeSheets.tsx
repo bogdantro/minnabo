@@ -2,9 +2,9 @@
  * The sheets under an oppslag, shared by Oppslagstavla and the Fellesskap feed: «Svar» (the public comments),
  * the compose sheet (new and «Rediger») and the vert's «Fest» row.
  */
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type Ref } from 'react';
 import { serverMessage } from '@/lib/errors';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View, type TextInput } from 'react-native';
 import { Image } from '@/components/ui/Image';
 import { DateField } from '@/components/ui/DateField';
 import { TimeField } from '@/components/ui/TimeField';
@@ -25,8 +25,10 @@ import { haptics } from '@/lib/haptics';
 import { safePush } from '@/lib/nav';
 import { toast } from '@/lib/toast';
 import { pickAndUpload } from '@/lib/uploads';
-import { colors, fonts, radius, text } from '@/theme/theme';
+import { colors, fonts, radius, text, MIN_TOUCH } from '@/theme/theme';
 import { EVENT_ICON, EVENT_TYPES, NOTICE_STYLE, NOTICE_TYPES, TOPIC_STYLE, noticeType, type NoticeType } from '@/components/community/noticeKinds';
+import { AudienceMenu } from '@/components/community/AudienceMenu';
+import { SaleFields, draftFromSale, emptySaleDraft, saleFromDraft, type SaleDraft } from './Sale';
 import { ADULT_ONLY_TOPICS, NOTICE_TOPICS, type NoticeTopic } from '@/domain/community';
 import { useCommentLikes, useMyOrganisations, useNabolagDetails, useToggleCommentLike } from '@/api/communityQueries';
 import {
@@ -75,76 +77,13 @@ export type Me = { id: string; name: string; initials: string; avatarUrl?: strin
  * svar first, oldest at the top, and the writing field pinned at the bottom with your own picture.
  */
 export function CommentsSheet({ post, me, prefill, onClose }: { post: NoticeboardPost | null; me: Me; prefill?: string; onClose: () => void }) {
-  const add = useAddNoticeComment(post?.id ?? '');
-  const [draft, setDraft] = useState('');
-  // «Sett den?»: the answer starts with a few words written for you, once per opened oppslag
-  const [prefilledFor, setPrefilledFor] = useState<string | null>(null);
-  if (post && prefill && prefilledFor !== post.id) {
-    setPrefilledFor(post.id);
-    setDraft(prefill);
-  }
-  if (!post && prefilledFor) setPrefilledFor(null);
   // «Svar» under one svar: the answer goes under that thread (one level, see 0099)
   const [replyTo, setReplyTo] = useState<{ id: string; name: string } | null>(null);
   const close = () => {
     setReplyTo(null);
     onClose();
   };
-
-  const send = () => {
-    const t = draft.trim();
-    if (!t || add.isPending || !post) return;
-    add.mutate(replyTo ? { body: t, parentId: replyTo.id } : t, {
-      onSuccess: () => {
-        setDraft('');
-        setReplyTo(null);
-        haptics.light();
-      },
-      onError: (e) => toast.error(serverMessage(e, nb.toast.genericError)),
-    });
-  };
-
-  const footer = !post ? null : post.doneAt ? (
-    <Note icon="check">{nb.noticeboard.doneNote}</Note>
-  ) : (
-    <View style={styles.cfoot}>
-      {replyTo ? (
-        <View style={styles.replyChip}>
-          <Icon name="reply" size={14} color={colors.limeDeep} />
-          <Text style={styles.replyChipText} numberOfLines={1}>
-            {nb.noticeboard.replyingTo(replyTo.name)}
-          </Text>
-          <Pressable accessibilityRole="button" accessibilityLabel={nb.noticeboard.replyCancel} onPress={() => setReplyTo(null)} hitSlop={10} style={styles.replyChipX}>
-            <Icon name="x" size={14} color={colors.ink2} />
-          </Pressable>
-        </View>
-      ) : null}
-      <View style={styles.cinputRow}>
-        <Avatar initials={me.initials} uri={me.avatarUrl} seed={me.id} size={36} ring={false} />
-        <Input
-          value={draft}
-          onChangeText={(v) => setDraft(v.slice(0, COMMENT_MAX))}
-          placeholder={replyTo ? nb.noticeboard.replyingTo(replyTo.name) : nb.noticeboard.commentPh}
-          multiline
-          accessibilityLabel={nb.noticeboard.commentLabel}
-          containerStyle={styles.flex}
-          style={styles.cinput}
-        />
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={nb.noticeboard.commentSend}
-          accessibilityState={{ disabled: !draft.trim() || add.isPending }}
-          disabled={!draft.trim() || add.isPending}
-          onPress={send}
-          style={({ pressed }) => [styles.csend, !draft.trim() && styles.csendOff, pressed && styles.pressed]}
-          testID="comment-send"
-        >
-          {add.isPending ? <Spinner size={18} color={colors.ink} /> : <Icon name="send" size={18} color={draft.trim() ? colors.ink : colors.mute} />}
-        </Pressable>
-      </View>
-      {draft.length > COMMENT_MAX - 100 ? <Text style={[text.hint, styles.ccount]}>{`${draft.length}/${COMMENT_MAX}`}</Text> : null}
-    </View>
-  );
+  const footer = post ? <CommentComposer post={post} me={me} prefill={prefill} replyTo={replyTo} onClearReply={() => setReplyTo(null)} /> : null;
 
   return (
     <Sheet visible={!!post} onClose={close} title={nb.noticeboard.commentsTitle} subtitle={post?.title} titleSize="h2" scroll heightRatio={0.85} footer={footer}>
@@ -163,7 +102,92 @@ export function CommentsSheet({ post, me, prefill, onClose }: { post: Noticeboar
   );
 }
 
-function Comments({
+/**
+ * The writing field under the svar, with your own picture: in the «Svar» sheet and pinned at the bottom of the
+ * oppslag page. «Svarer Kari» above it when answering one svar – Kari gets a varsel by name (0191).
+ */
+export function CommentComposer({
+  post,
+  me,
+  prefill,
+  replyTo,
+  onClearReply,
+  inputRef,
+}: {
+  post: NoticeboardPost;
+  me: Me;
+  prefill?: string;
+  replyTo: { id: string; name: string } | null;
+  onClearReply: () => void;
+  inputRef?: Ref<TextInput>;
+}) {
+  const add = useAddNoticeComment(post.id);
+  const [draft, setDraft] = useState('');
+  // «Sett den?»: the answer starts with a few words written for you, once per opened oppslag
+  const [prefilledFor, setPrefilledFor] = useState<string | null>(null);
+  if (prefill && prefilledFor !== `${post.id}|${prefill}`) {
+    setPrefilledFor(`${post.id}|${prefill}`);
+    setDraft(prefill);
+  }
+
+  const send = () => {
+    const t = draft.trim();
+    if (!t || add.isPending) return;
+    add.mutate(replyTo ? { body: t, parentId: replyTo.id } : t, {
+      onSuccess: () => {
+        setDraft('');
+        onClearReply();
+        haptics.light();
+      },
+      onError: (e) => toast.error(serverMessage(e, nb.toast.genericError)),
+    });
+  };
+
+  if (post.doneAt) return <Note icon="check">{nb.noticeboard.doneNote}</Note>;
+  return (
+    <View style={styles.cfoot}>
+      {replyTo ? (
+        <View style={styles.replyChip} testID="comment-replying">
+          <Icon name="reply" size={14} color={colors.limeDeep} />
+          <Text style={styles.replyChipText} numberOfLines={1}>
+            {nb.noticeboard.replyingTo(replyTo.name)}
+          </Text>
+          <Pressable accessibilityRole="button" accessibilityLabel={nb.noticeboard.replyCancel} onPress={onClearReply} hitSlop={10} style={styles.replyChipX}>
+            <Icon name="x" size={14} color={colors.ink2} />
+          </Pressable>
+        </View>
+      ) : null}
+      <View style={styles.cinputRow}>
+        <Avatar initials={me.initials} uri={me.avatarUrl} seed={me.id} size={36} ring={false} />
+        <Input
+          ref={inputRef}
+          value={draft}
+          onChangeText={(v) => setDraft(v.slice(0, COMMENT_MAX))}
+          placeholder={replyTo ? nb.noticeboard.replyingTo(replyTo.name) : nb.noticeboard.commentPh}
+          multiline
+          accessibilityLabel={nb.noticeboard.commentLabel}
+          containerStyle={styles.flex}
+          style={styles.cinput}
+          testID="comment-input"
+        />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={nb.noticeboard.commentSend}
+          accessibilityState={{ disabled: !draft.trim() || add.isPending }}
+          disabled={!draft.trim() || add.isPending}
+          onPress={send}
+          style={({ pressed }) => [styles.csend, !draft.trim() && styles.csendOff, pressed && styles.pressed]}
+          testID="comment-send"
+        >
+          {add.isPending ? <Spinner size={18} color={colors.ink} /> : <Icon name="send" size={18} color={draft.trim() ? colors.ink : colors.mute} />}
+        </Pressable>
+      </View>
+      {draft.length > COMMENT_MAX - 100 ? <Text style={[text.hint, styles.ccount]}>{`${draft.length}/${COMMENT_MAX}`}</Text> : null}
+    </View>
+  );
+}
+
+export function Comments({
   post,
   meId,
   onReplyTo,
@@ -389,6 +413,10 @@ export function ComposeSheet({
 
   const titleBad = title.trim().length < 4;
   const textBad = body.trim().length < 10;
+  // «Selges» (0191): price or «Gis bort», condition, pickup, category
+  const [saleDraft, setSaleDraft] = useState<SaleDraft>(() => (editing?.sale ? draftFromSale(editing.sale) : emptySaleDraft()));
+  const sale = type === 'SALE' ? saleFromDraft(saleDraft) : null;
+  const saleBad = type === 'SALE' && !sale;
 
   const reset = () => {
     setType(null);
@@ -401,6 +429,7 @@ export function ComposeSheet({
     setEventKind('DUGNAD');
     setPollOn(false);
     setPollOpts(['', '']);
+    setSaleDraft(emptySaleDraft());
   };
 
   const addPhoto = async () => {
@@ -417,17 +446,17 @@ export function ComposeSheet({
   };
 
   const publish = () => {
-    if (!type || titleBad || textBad || (isEventType && !eventDay && !editing) || (!editing && pollBad)) {
+    if (!type || titleBad || textBad || saleBad || (isEventType && !eventDay && !editing) || (!editing && pollBad)) {
       setTried(true);
       if (!type) setShake((n) => n + 1);
       haptics.warning();
       return;
     }
     // an arrangement is a GENERAL oppslag with a date and a type, so older apps still show it (0090, 0101)
-    const kind: NoticeKind = type === 'EVENT' ? 'GENERAL' : type;
+    const kind: NoticeKind = type === 'EVENT' || type === 'SALE' ? 'GENERAL' : type;
     if (editing) {
       update.mutate(
-        { id: editing.id, patch: { kind, title: title.trim(), body: body.trim(), imagePaths: photos.map((p) => p.path) } },
+        { id: editing.id, patch: { kind, title: title.trim(), body: body.trim(), imagePaths: photos.map((p) => p.path), ...(sale ? { sale } : {}) } },
         {
           onSuccess: (post) => {
             haptics.success();
@@ -454,6 +483,7 @@ export function ComposeSheet({
         ...(isEventType && asOrg ? { organisationId: asOrg } : {}),
         ...(pollOn && pollFilled.length >= POLL_MIN ? { pollOptions: pollFilled } : {}),
         ...(topic && type === 'GENERAL' ? { topic } : {}),
+        ...(sale ? { sale } : {}),
       },
       {
         onSuccess: (post) => {
@@ -468,12 +498,13 @@ export function ComposeSheet({
   };
 
   const footer = (
-    <Button label={editing ? nb.noticeboard.saveEdit : nb.noticeboard.publish} variant="lime" size="lg" icon="send" loading={create.isPending || update.isPending} onPress={publish} />
+    <Button label={editing ? nb.noticeboard.saveEdit : nb.noticeboard.publish} loading={create.isPending || update.isPending} onPress={publish} />
   );
 
   return (
     <Sheet visible={visible} onClose={onClose} title={editing ? nb.noticeboard.editTitle : nb.noticeboard.newPost} titleSize="h2" scroll heightRatio={0.92} footer={footer}>
-      {/* who writes, and who sees it */}
+      {/* who writes, and who sees it; the audience menu floats over the form like in «Nytt innlegg» */}
+      <View style={styles.authorWrap}>
       <View style={styles.author}>
         <Avatar initials={me.initials} uri={me.avatarUrl} seed={me.id} size={46} ring={false} />
         <View style={styles.flex}>
@@ -497,29 +528,21 @@ export function ComposeSheet({
         </View>
       </View>
       {pickAudience && !editing ? (
-        <View style={[styles.kinds, styles.mt12]} accessibilityRole="radiogroup" accessibilityLabel={nb.noticeboard.audienceLabel}>
-          {[null, ...myNabolag].map((n) => {
-            const on = (n?.id ?? null) === audience;
-            const label = n ? nb.noticeboard.audienceNabolag(n.place) : nb.noticeboard.audienceAll(kommune);
-            return (
-              <Pressable
-                key={n?.id ?? 'all'}
-                accessibilityRole="radio"
-                accessibilityState={{ selected: on }}
-                accessibilityLabel={label}
-                onPress={() => {
-                  setAudience(n?.id ?? null);
-                  setPickAudience(false);
-                }}
-                style={[styles.kchip, on && styles.kchipOn]}
-              >
-                <Icon name={n ? 'home' : 'globe'} size={16} color={on ? colors.white : colors.ink2} />
-                <Text style={[styles.kchipText, on && styles.white]}>{label}</Text>
-              </Pressable>
-            );
-          })}
-        </View>
+        <AudienceMenu
+          caption={nb.noticeboard.audienceLabel}
+          choices={[
+            { key: 'all', label: nb.noticeboard.audienceAll(kommune), sub: nb.xFelles.audAllSub2, icon: 'globe' as const },
+            ...myNabolag.map((n) => ({ key: n.id, label: nb.noticeboard.audienceNabolag(n.place), sub: nb.xFelles.audNabolagSub, icon: 'home' as const })),
+          ]}
+          value={audience ?? 'all'}
+          onPick={(k) => {
+            setAudience(k === 'all' ? null : k);
+            setPickAudience(false);
+          }}
+          testID="compose-audience-menu"
+        />
       ) : null}
+      </View>
       {!editing && !myNabolag.length ? <Text style={[text.hint, styles.mt8]}>{nb.noticeboard.audienceNoNabolag}</Text> : null}
 
       <Text style={[text.label, styles.mt18, styles.mb10]}>{nb.noticeboard.composeWhat}</Text>
@@ -641,6 +664,7 @@ export function ComposeSheet({
         {tried && textBad ? <ErrorText>{nb.noticeboard.errText}</ErrorText> : null}
         <Text style={[text.counter, styles.writeCount]}>{`${body.length}/${TEXT_MAX}`}</Text>
       </View>
+      {type === 'SALE' ? <SaleFields value={saleDraft} onChange={setSaleDraft} showError={tried} shakeKey={shake} /> : null}
 
       {pollOn && !editing ? (
         <View style={styles.pollBox}>
@@ -705,29 +729,37 @@ export function ComposeSheet({
         </ScrollView>
       ) : null}
 
-      {/* «Legg til i oppslaget» */}
-      <View style={styles.addBar}>
-        <Text style={styles.addBarText}>{nb.noticeboard.composeAdd}</Text>
-        <Text style={text.hint}>{photos.length ? nb.noticeboard.photosCount(photos.length, MAX_PHOTOS) : nb.noticeboard.optional}</Text>
-        {!editing ? (
+      {/* the photos and the poll are fields of their own, shaped like the other fields (TestFlight, 2027-01-01) */}
+      {!editing && !pollOn ? (
+        <View style={styles.fieldWrap}>
+          <Text style={styles.fieldLabel}>{nb.poll.title}</Text>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={nb.poll.addA11y}
-            accessibilityState={{ selected: pollOn }}
-            onPress={() => setPollOn((v) => !v)}
-            style={({ pressed }) => [styles.addBtn, pollOn && styles.addPollOn, pressed && styles.pressed]}
+            onPress={() => setPollOn(true)}
+            style={({ pressed }) => [styles.field, pressed && styles.pressed]}
+            testID="compose-poll"
           >
-            <Icon name="chart" size={20} color={pollOn ? colors.white : colors.cyanDeep} />
+            <Icon name="chart" size={20} color={colors.ink} />
+            <Text style={[styles.fieldText, styles.flex]}>{nb.poll.addA11y}</Text>
+            <Text style={styles.fieldSmall}>{nb.noticeboard.optional}</Text>
           </Pressable>
-        ) : null}
+        </View>
+      ) : null}
+      <View style={styles.fieldWrap}>
+        <Text style={styles.fieldLabel}>{nb.xFelles.photosLabel}</Text>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={nb.noticeboard.addPhoto}
-          disabled={photos.length >= MAX_PHOTOS}
+          accessibilityState={{ disabled: photos.length >= MAX_PHOTOS }}
+          disabled={photos.length >= MAX_PHOTOS || busy}
           onPress={addPhoto}
-          style={({ pressed }) => [styles.addBtn, photos.length >= MAX_PHOTOS && styles.addBtnOff, pressed && styles.pressed]}
+          style={({ pressed }) => [styles.field, photos.length >= MAX_PHOTOS && styles.addBtnOff, pressed && styles.pressed]}
+          testID="compose-photo"
         >
-          {busy ? <Spinner size={18} color={colors.cyanDeep} /> : <Icon name="image" size={20} color={colors.cyanDeep} />}
+          {busy ? <Spinner size={18} color={colors.ink} /> : <Icon name="camera" size={20} color={colors.ink} />}
+          <Text style={[styles.fieldText, styles.flex]}>{nb.xFelles.photoAdd}</Text>
+          <Text style={styles.fieldSmall}>{`${photos.length}/${MAX_PHOTOS}`}</Text>
         </Pressable>
       </View>
 
@@ -765,9 +797,7 @@ const styles = StyleSheet.create({
   pollHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   pollRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   pollX: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
-  addPollOn: { backgroundColor: colors.cyanDeep },
   flex: { flex: 1, minWidth: 0 },
-  white: { color: colors.white },
   pressed: { opacity: 0.7 },
   mt8: { marginTop: 8 },
   mt12: { marginTop: 12 },
@@ -790,24 +820,27 @@ const styles = StyleSheet.create({
   ctime: { fontFamily: fonts.bodySemi, fontSize: 12, color: colors.mute },
   ownerTag: { minHeight: 20, paddingHorizontal: 7, borderRadius: radius.pill, backgroundColor: colors.limeTint, justifyContent: 'center' },
   ownerTagText: { fontFamily: fonts.bodyBold, fontSize: 10.5, color: colors.limeDeep },
+  authorWrap: { zIndex: 10 },
   author: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  fieldWrap: { marginTop: 16, gap: 8 },
+  fieldLabel: { fontFamily: fonts.bodySemi, fontSize: 14, lineHeight: 18, color: colors.ink },
+  field: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: MIN_TOUCH + 4, paddingHorizontal: 14, borderRadius: radius.input, backgroundColor: colors.white, borderWidth: 1, borderColor: colors.ringIb },
+  fieldText: { fontFamily: fonts.bodySemi, fontSize: 14, color: colors.ink },
+  fieldSmall: { fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.mute },
   authorName: { fontFamily: fonts.bodyBold, fontSize: 16, color: colors.ink },
-  audPill: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 5, minHeight: 28, marginTop: 4, paddingHorizontal: 10, borderRadius: radius.pill, backgroundColor: colors.bg },
+  audPill: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 5, minHeight: 28, marginTop: 5, paddingHorizontal: 10, borderRadius: 14, backgroundColor: colors.line2, borderWidth: 1, borderColor: colors.ringIb },
   audText: { fontFamily: fonts.bodySemi, fontSize: 12.5, color: colors.ink2, flexShrink: 1 },
   typeRow: { gap: 8, paddingHorizontal: 20 },
   typeScroll: { marginHorizontal: -20 },
   tchip: { minHeight: 42, paddingLeft: 5, paddingRight: 14, borderRadius: radius.pill, borderWidth: 1.5, borderColor: colors.line, backgroundColor: colors.white, flexDirection: 'row', alignItems: 'center', gap: 7 },
   tchipIcon: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
   tchipText: { fontFamily: fonts.bodyBold, fontSize: 13.5, color: colors.ink2 },
-  writeCard: { marginTop: 18, paddingHorizontal: 16, paddingTop: 6, paddingBottom: 10, borderRadius: radius.card, backgroundColor: colors.bg },
+  writeCard: { marginTop: 14 }, // no box around the words, like «Nytt innlegg»
   titleInput: { borderWidth: 0, backgroundColor: 'transparent', paddingHorizontal: 0, minHeight: 50, fontFamily: fonts.display, fontSize: 21, letterSpacing: -0.3 },
   writeLine: { height: 1, backgroundColor: colors.line },
   bodyInput: { borderWidth: 0, backgroundColor: 'transparent', paddingHorizontal: 0, minHeight: 120, fontSize: 16, lineHeight: 23, textAlignVertical: 'top' },
   writeCount: { textAlign: 'right' },
   photoBig: { width: 150, height: 150, borderRadius: 18, overflow: 'hidden', backgroundColor: colors.track },
-  addBar: { marginTop: 14, flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 56, paddingLeft: 16, paddingRight: 6, borderRadius: radius.card, borderWidth: 1.5, borderColor: colors.line },
-  addBarText: { flex: 1, fontFamily: fonts.bodyBold, fontSize: 14.5, color: colors.ink },
-  addBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.cyanTint, alignItems: 'center', justifyContent: 'center' },
   addBtnOff: { opacity: 0.4 },
   crowNested: { marginLeft: 46, marginTop: 8 },
   creply: { alignSelf: 'flex-start', marginTop: 4, minHeight: 24, justifyContent: 'center' },
@@ -828,20 +861,6 @@ const styles = StyleSheet.create({
   cname: { fontFamily: fonts.bodyBold, fontSize: 14, color: colors.ink, flexShrink: 1 },
   ctext: { fontFamily: fonts.body, fontSize: 14.5, lineHeight: 21, color: colors.ink },
   emptyTitle: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.ink, textAlign: 'center' },
-  kinds: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  kchip: {
-    minHeight: 40,
-    paddingHorizontal: 14,
-    borderRadius: radius.pill,
-    borderWidth: 1.5,
-    borderColor: colors.line,
-    backgroundColor: colors.white,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 7,
-  },
-  kchipOn: { backgroundColor: colors.ink, borderColor: colors.ink },
-  kchipText: { fontFamily: fonts.bodyBold, fontSize: 13.5, color: colors.ink2 },
   where: { marginTop: 16, flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 12, paddingHorizontal: 14, borderRadius: radius.m, backgroundColor: colors.bg },
   whereIcon: { width: 32, height: 32, borderRadius: 16, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' },
   whereText: { flex: 1, fontFamily: fonts.body, fontSize: 13.5, lineHeight: 18.9, color: colors.ink2 },

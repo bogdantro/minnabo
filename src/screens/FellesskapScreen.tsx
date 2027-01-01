@@ -171,7 +171,7 @@ export function FellesskapScreen() {
   const skrivKey = skriv ? `${skriv}:${params.n ?? ''}` : '';
   if (skrivKey && skrivKey !== handledSkriv) {
     setHandledSkriv(skrivKey);
-    setComposeType(skriv === 'post' || skriv === 'ev' || skriv === 'lend' ? skriv : undefined);
+    setComposeType(skriv === 'post' || skriv === 'ev' || skriv === 'lend' || skriv === 'sale' ? skriv : undefined);
     setComposeKey((n) => n + 1);
     setComposeOpen(true);
   }
@@ -553,7 +553,7 @@ const styles = StyleSheet.create({
   scLabel: { fontFamily: fonts.bodyMedium, fontSize: 12.5, lineHeight: 15, color: colors.ink, textAlign: 'center' },
   nw: { position: 'absolute', top: -2, right: 8, minWidth: 20, minHeight: 20, paddingHorizontal: 6, borderRadius: 10, backgroundColor: colors.danger, alignItems: 'center', justifyContent: 'center' },
   nwText: { fontFamily: fonts.bodyBold, fontSize: 11, color: colors.white },
-  compWrap: { borderTopWidth: 1, borderTopColor: colors.line, paddingVertical: 14 },
+  compWrap: { paddingVertical: 14 },
   comp: { flexDirection: 'row', alignItems: 'center', gap: 12, marginHorizontal: screenPadding, paddingVertical: 10, paddingLeft: 12, paddingRight: 10, borderRadius: 30, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.white },
   compText: { flex: 1, minWidth: 0, fontFamily: fonts.body, fontSize: 15, color: colors.mute },
   compPh: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.line2, alignItems: 'center', justifyContent: 'center' },

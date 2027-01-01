@@ -18,18 +18,22 @@ import { haptics } from '@/lib/haptics';
 import { toast } from '@/lib/toast';
 import { pickAndUpload } from '@/lib/uploads';
 import { colors, fonts, radius, MIN_TOUCH } from '@/theme/theme';
+import { AudienceMenu } from './AudienceMenu';
 import { Avatar, Button, ErrorText, Icon, IconButton, OptionRow, Sheet, Spinner, type IconName } from '@/components/ui';
 import { Image } from '@/components/ui/Image';
 import type { Me } from '@/components/noticeboard/NoticeSheets';
 import { HEADING_2 } from '@/lib/a11yLevel';
+import { SaleFields, emptySaleDraft, saleFromDraft, type SaleDraft } from '@/components/noticeboard/Sale';
 
 const t = nb.xFelles;
-export type ComposeType = 'post' | 'ev' | 'lend' | 'ask';
+export type ComposeType = 'post' | 'ev' | 'lend' | 'ask' | 'sale';
 const TYPES: { key: ComposeType; icon: IconName; bg: string; fg: string }[] = [
   { key: 'post', icon: 'msg', bg: colors.blueT, fg: colors.blue },
   { key: 'ev', icon: 'cal', bg: colors.limeTint, fg: colors.limeDeep },
   { key: 'lend', icon: 'repeat', bg: colors.okTint, fg: colors.ok },
   { key: 'ask', icon: 'info', bg: colors.warnTint, fg: colors.warn },
+  // «Selges» (0191): a small ad – price, condition, pickup – and neighbours send a message
+  { key: 'sale', icon: 'tag', bg: colors.savedBg, fg: colors.heart },
 ];
 const TITLE_MAX = 80;
 const TITLE_MIN = 4;
@@ -86,12 +90,15 @@ export function FeedComposer({
   const [tried, setTried] = useState(false);
   const [shake, setShake] = useState(0);
   const [pickDay, setPickDay] = useState(false);
+  const [saleDraft, setSaleDraft] = useState<SaleDraft>(emptySaleDraft);
 
   const audience = !toAll && nabolag ? t.areaNabolag(nabolag.place) : t.areaAll(kommune);
   const titleOk = title.trim().length >= TITLE_MIN;
   const bodyOk = body.trim().length >= BODY_MIN;
   const dateOk = type !== 'ev' || !!day;
   const timeOk = type !== 'ev' || !time.trim() || TIME_RE.test(time.trim());
+  const sale = type === 'sale' ? saleFromDraft(saleDraft) : null;
+  const saleOk = type !== 'sale' || !!sale;
   const typeText = t.types[type];
 
   const close = () => {
@@ -106,6 +113,7 @@ export function FeedComposer({
     setTried(false);
     setToAll(!nabolag);
     setAudOpen(false);
+    setSaleDraft(emptySaleDraft());
     onClose();
   };
 
@@ -123,7 +131,7 @@ export function FeedComposer({
   };
 
   const publish = () => {
-    if (!titleOk || !bodyOk || !dateOk || !timeOk) {
+    if (!titleOk || !bodyOk || !dateOk || !timeOk || !saleOk) {
       setTried(true);
       setShake((n) => n + 1);
       haptics.warning();
@@ -152,6 +160,7 @@ export function FeedComposer({
         neighbourhoodId: !toAll && nabolag ? nabolag.id : undefined,
         ...(event ?? {}),
         ...(type === 'ask' ? { topic: 'RECOMMEND' as const } : {}),
+        ...(sale ? { sale } : {}),
       },
       {
         onSuccess: () => {
@@ -200,18 +209,6 @@ export function FeedComposer({
   // ---------------------------------------------------------------- the form
   const footer = (
     <View style={styles.cbar}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={t.photoAddA11y(photos.length)}
-        accessibilityState={{ disabled: photos.length >= MAX_PHOTOS }}
-        disabled={photos.length >= MAX_PHOTOS || uploading}
-        onPress={() => void addPhoto()}
-        style={({ pressed }) => [styles.pic, pressed && styles.pressed, photos.length >= MAX_PHOTOS && styles.picOff]}
-        testID="composer-photo"
-      >
-        {uploading ? <Spinner size={18} color={colors.ink} /> : <Icon name="camera" size={20} color={colors.ink} />}
-        <Text style={styles.picText}>{photos.length ? t.photoN(photos.length) : t.photo}</Text>
-      </Pressable>
       <View style={styles.flex}>
         <Button label={t.publish} onPress={publish} loading={create.isPending} testID="composer-publish" />
       </View>
@@ -228,6 +225,8 @@ export function FeedComposer({
         <IconButton icon="x" variant="flat" accessibilityLabel={nb.common.close} onPress={close} />
       </View>
 
+      {/* the audience menu floats over the form, so the fields under it don't jump when it opens */}
+      <View style={styles.whoWrap}>
       <View style={styles.who}>
         <Avatar initials={me.initials} uri={me.avatarUrl} seed={me.id} size={44} ring={false} />
         <View style={styles.flex}>
@@ -253,35 +252,22 @@ export function FeedComposer({
           </Pressable>
         </View>
       </View>
-      {/* below the row, lined up under the chip, so the picture doesn't move when it opens */}
       {audOpen && nabolag ? (
-        <View style={styles.audMenu} accessibilityRole="radiogroup" accessibilityLabel={t.audPick} testID="composer-audience-menu">
-          {[
-            { all: false, label: t.areaNabolag(nabolag.place) },
-            { all: true, label: t.areaAll(kommune) },
-          ].map((o) => {
-            const on = toAll === o.all;
-            return (
-              <Pressable
-                key={o.label}
-                accessibilityRole="radio"
-                accessibilityState={{ checked: on }}
-                onPress={() => {
-                  haptics.select();
-                  setToAll(o.all);
-                  setAudOpen(false);
-                }}
-                style={({ pressed }) => [styles.audRow, pressed && styles.audRowPressed]}
-              >
-                <Text style={[styles.audRowText, on && styles.audRowOn]} numberOfLines={1}>
-                  {o.label}
-                </Text>
-                {on ? <Icon name="check" size={16} color={colors.ink} /> : null}
-              </Pressable>
-            );
-          })}
-        </View>
+        <AudienceMenu
+          caption={t.audPick}
+          choices={[
+            { key: 'nabolag', label: t.areaNabolag(nabolag.place), sub: t.audNabolagSub, icon: 'home' },
+            { key: 'all', label: t.areaAll(kommune), sub: t.audAllSub2, icon: 'globe' },
+          ]}
+          value={toAll ? 'all' : 'nabolag'}
+          onPick={(k) => {
+            setToAll(k === 'all');
+            setAudOpen(false);
+          }}
+          testID="composer-audience-menu"
+        />
       ) : null}
+      </View>
 
       <TextInput
         value={title}
@@ -363,7 +349,25 @@ export function FeedComposer({
       ) : null}
       {type === 'lend' ? <NoteLine icon="msg" text={t.lendNote} /> : null}
       {type === 'ask' ? <NoteLine icon="info" text={t.askNote} /> : null}
+      {type === 'sale' ? <SaleFields value={saleDraft} onChange={setSaleDraft} showError={tried} shakeKey={shake} /> : null}
 
+      {/* the photos are a field of their own in the form, shaped like the other fields (TestFlight, 2027-01-01) */}
+      <View style={styles.picWrap}>
+        <Text style={styles.picLabel}>{t.photosLabel}</Text>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t.photoAddA11y(photos.length)}
+          accessibilityState={{ disabled: photos.length >= MAX_PHOTOS }}
+          disabled={photos.length >= MAX_PHOTOS || uploading}
+          onPress={() => void addPhoto()}
+          style={({ pressed }) => [styles.picField, pressed && styles.pressed, photos.length >= MAX_PHOTOS && styles.picOff]}
+          testID="composer-photo"
+        >
+          {uploading ? <Spinner size={18} color={colors.ink} /> : <Icon name="camera" size={20} color={colors.ink} />}
+          <Text style={[styles.picText, styles.flex]}>{t.photoAdd}</Text>
+          <Text style={styles.picCount}>{t.photoN(photos.length)}</Text>
+        </Pressable>
+      </View>
       {photos.length ? (
         <View style={styles.att}>
           {photos.map((p, i) => (
@@ -434,11 +438,7 @@ const styles = StyleSheet.create({
   whoName: { fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 18, color: colors.ink },
   aud: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 5, minHeight: 28, paddingHorizontal: 10, borderRadius: 14, backgroundColor: colors.line2, borderWidth: 1, borderColor: colors.ringIb },
   audText: { flexShrink: 1, fontFamily: fonts.bodySemi, fontSize: 12.5, color: colors.ink },
-  audMenu: { alignSelf: 'flex-start', minWidth: 220, marginTop: 6, marginLeft: 56, paddingVertical: 4, borderRadius: radius.s, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.white },
-  audRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, minHeight: MIN_TOUCH, paddingHorizontal: 14 },
-  audRowPressed: { backgroundColor: colors.line2 },
-  audRowText: { flexShrink: 1, fontFamily: fonts.bodyMedium, fontSize: 14.5, color: colors.ink },
-  audRowOn: { fontFamily: fonts.bodySemi },
+  whoWrap: { zIndex: 10 },
   title: { marginTop: 14, paddingVertical: 10, fontFamily: fonts.display, fontSize: 20, lineHeight: 25, letterSpacing: -0.2, color: colors.ink, borderBottomWidth: 1, borderBottomColor: colors.line },
   titleBad: { borderBottomColor: colors.danger },
   body: { minHeight: 120, marginTop: 6, paddingVertical: 10, fontFamily: fonts.body, fontSize: 16, lineHeight: 24, color: colors.ink },
@@ -460,7 +460,10 @@ const styles = StyleSheet.create({
   attImg: { width: '100%', height: '100%', borderRadius: radius.tile },
   attX: { position: 'absolute', top: -6, right: -6, width: 24, height: 24, borderRadius: 12, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: colors.white },
   cbar: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  pic: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 52, paddingHorizontal: 16, borderRadius: radius.pill, backgroundColor: colors.white, borderWidth: 1, borderColor: colors.ringChip },
+  picWrap: { marginTop: 16, gap: 8 },
+  picLabel: { fontFamily: fonts.bodySemi, fontSize: 14, lineHeight: 18, color: colors.ink },
+  picField: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: MIN_TOUCH + 4, paddingHorizontal: 14, borderRadius: radius.input, backgroundColor: colors.white, borderWidth: 1, borderColor: colors.ringIb },
+  picCount: { fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.mute },
   picOff: { opacity: 0.45 },
   picText: { fontFamily: fonts.bodySemi, fontSize: 14, color: colors.ink },
 });

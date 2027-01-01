@@ -45,6 +45,7 @@ import type {
   Partner,
   Donation,
   NoticeKind,
+  SaleDetails,
   PortfolioItem,
   ReliabilityDetails,
   Report,
@@ -110,6 +111,7 @@ import {
   toMessage,
   toNotification,
   toNoticeboardPost,
+  saleColumns,
   toPartner,
   toEventMessage,
   toLendItem,
@@ -1720,11 +1722,14 @@ export class SupabaseApiClient extends SupabaseOppdrag implements ApiClient {
 
   async updateNoticeboardPost(
     id: string,
-    patch: { kind?: NoticeKind; title?: string; body?: string; imagePath?: string | null; imagePaths?: string[]; done?: boolean },
+    patch: { kind?: NoticeKind; title?: string; body?: string; imagePath?: string | null; imagePaths?: string[]; done?: boolean; sale?: SaleDetails },
   ): Promise<NoticeboardPost> {
     const me = await myId();
     const row: Record<string, unknown> = {};
     if (patch.kind !== undefined) row.kind = patch.kind;
+    // a new kind without sale details turns a «Selges» oppslag into that kind; with them it stays (or becomes) a sale
+    if (patch.sale) Object.assign(row, saleColumns(patch.sale));
+    else if (patch.kind !== undefined) row.is_sale = false;
     if (patch.title !== undefined) row.title = patch.title;
     if (patch.body !== undefined) row.body = patch.body;
     if (patch.imagePaths !== undefined) row.image_paths = patch.imagePaths;
@@ -1739,6 +1744,18 @@ export class SupabaseApiClient extends SupabaseOppdrag implements ApiClient {
       .single();
     if (error) fail(error);
     return toNoticeboardPost(data as NoticeRow);
+  }
+
+  async setNoticeSold(id: string, sold: boolean): Promise<NoticeboardPost> {
+    const { data, error } = await supabase.rpc('set_notice_sold', { p_notice_id: id, p_sold: sold });
+    if (error) fail(error);
+    return toNoticeboardPost(data as NoticeRow);
+  }
+
+  async startNoticeChat(noticeId: string): Promise<string> {
+    const { data, error } = await supabase.rpc('start_conversation_for_notice', { p_notice_id: noticeId });
+    if (error) fail(error);
+    return (data as { id: string }).id;
   }
 
   async listNoticeComments(noticeId: string): Promise<NoticeComment[]> {
@@ -1829,6 +1846,7 @@ export class SupabaseApiClient extends SupabaseOppdrag implements ApiClient {
     topic?: NoticeTopic;
     organisationId?: string;
     repeatWeekly?: boolean;
+    sale?: SaleDetails;
   }): Promise<NoticeboardPost> {
     const me = await myId();
     const { data, error } = await supabase
@@ -1848,6 +1866,7 @@ export class SupabaseApiClient extends SupabaseOppdrag implements ApiClient {
         ...(input.topic ? { topic: input.topic, kind: 'GENERAL' } : {}),
         ...(input.organisationId ? { organisation_id: input.organisationId } : {}),
         ...(input.repeatWeekly ? { repeat_weekly: true } : {}),
+        ...(input.sale ? saleColumns(input.sale) : {}),
       })
       .select('*')
       .single();

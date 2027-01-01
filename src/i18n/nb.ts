@@ -960,9 +960,10 @@ const nb = {
       TOOL_LEND: 'Lån ut',
       GENERAL: 'Generelt',
       EVENT: 'Arrangement',
+      SALE: 'Selges',
     },
     /** one word, for the circles and the tag on a post */
-    kindsShort: { GIVEAWAY: 'Gis bort', LOST_FOUND: 'Mistet', TOOL_LEND: 'Utlån', GENERAL: 'Generelt', EVENT: 'Arrangement' },
+    kindsShort: { GIVEAWAY: 'Gis bort', LOST_FOUND: 'Mistet', TOOL_LEND: 'Utlån', GENERAL: 'Generelt', EVENT: 'Arrangement', SALE: 'Selges' },
     emptyTitle: 'Ingen oppslag av denne typen ennå',
     emptyText: (kommune: string) => `Bli den første i ${kommune}.`,
     write: 'Skriv et oppslag',

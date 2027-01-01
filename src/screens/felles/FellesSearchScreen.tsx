@@ -74,7 +74,7 @@ export function FellesSearchScreen() {
     const has = (...parts: (string | undefined | null)[]) => parts.some((p) => p && norm(p).includes(needle));
     const local = (postsData ?? []).filter((p) => !p.doneAt && (municipalities.length === 0 || municipalities.includes(p.municipality)));
     const place = (p: NoticeboardPost) => p.place || p.municipality;
-    const toHit = (p: NoticeboardPost, sub: string): Hit => ({ key: p.id, title: p.title, sub, icon: noticeLook(p).icon, to: `/oppslagstavle?oppslag=${p.id}` });
+    const toHit = (p: NoticeboardPost, sub: string): Hit => ({ key: p.id, title: p.title, sub, icon: noticeLook(p).icon, to: `/oppslag/${p.id}` });
     return [
       {
         id: 'ev' as const,
