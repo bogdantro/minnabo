@@ -29,7 +29,7 @@ test('Lokale partnere shows MAIN partners always but hides out-of-kommune LOCAL 
   expect(screen.queryByText('Lokale støttespillere')).toBeNull();
 });
 
-test('a hovedpartner opens its own page; a lokal helt opens the short sheet', async () => {
+test('a hovedpartner and a lokal helt both open their own page (TestFlight 2027-01-01: no more short sheet for a helt)', async () => {
   const { adminStore } = require('@mocks/data/adminStore');
   const nav = jest.requireActual('@/lib/nav');
   const push = jest.spyOn(nav, 'safePush').mockImplementation(() => undefined);
@@ -43,9 +43,7 @@ test('a hovedpartner opens its own page; a lokal helt opens the short sheet', as
 
     expect(screen.getAllByText('Lokale helter').length).toBeGreaterThan(0);
     await fireEvent.press(screen.getByLabelText('Fjellbygg AS'));
-    expect(await screen.findByText('Lokal helt')).toBeTruthy();
-    expect(screen.getAllByText('Takk').length).toBeGreaterThan(0);
-    expect(push).toHaveBeenCalledTimes(1);
+    expect(push).toHaveBeenLastCalledWith('/partner/p-main-2');
   } finally {
     adminStore._reset();
     push.mockRestore();

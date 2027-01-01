@@ -180,6 +180,7 @@ const xFelles = {
   },
   backToPick: 'Velg en annen type',
   audA11y: (who: string) => `Hvem ser innlegget: ${who}. Endre`,
+  audPick: 'Hvem ser innlegget?',
   titleLabel: 'Tittel',
   bodyLabel: 'Tekst',
   titleErr: 'Skriv en tittel på minst 4 tegn',

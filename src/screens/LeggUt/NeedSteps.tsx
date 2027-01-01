@@ -107,7 +107,7 @@ export function StepCat({ value, error, onY, cats, q, onQ, allOpen, onAll, onPic
           <View style={styles.empty}>
             <Text style={[text.wzTgB, styles.center]}>{t.notFound(q.trim())}</Text>
             <Text style={[text.wzSub, styles.center]}>{t.notFoundSub}</Text>
-            <Button label={t.misc} variant="soft" size="sm" block={false} onPress={() => onPick('annet')} />
+            <Button label={t.misc} variant="soft" size="sm" block={false} align="center" onPress={() => onPick('annet')} />
           </View>
         )
       ) : (

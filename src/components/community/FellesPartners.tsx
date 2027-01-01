@@ -282,7 +282,8 @@ export function FellesPartners({
       </TierRow>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.rail}>
         {heroes.map((p) => (
-          <HeroCard key={p.id} partner={p} onOpen={setSheetFor} />
+          // a lokal helt gets its own page, like a hovedpartner (user, TestFlight 2027-01-01)
+          <HeroCard key={p.id} partner={p} onOpen={(h) => safePush(`/partner/${h.id}`)} />
         ))}
         {heroes.length < HERO_ROOM ? (
           <Pressable accessibilityRole="link" accessibilityLabel={`${t.heroAdd}. ${t.heroAddSub}`} onPress={() => void Linking.openURL(WEBSITE.bedrifter)} style={[styles.hero, styles.heroAdd]}>

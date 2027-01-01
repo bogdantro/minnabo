@@ -443,12 +443,12 @@ export function MiniCard({ listing }: { listing: Listing }) {
 // «Naboer som kan hjelpe» – helper cards (rail) and rows («Tilbyr hjelp»)
 // ------------------------------------------------------------------
 
-/** A «Tilbyr hjelp» listing: the photo is the helper's own picture, else the offer's photo, else initials. */
+/** A «Tilbyr hjelp» listing: the photo the helper chose for the offer, else their profile picture, else initials. */
 export function HelperCard({ listing, top }: { listing: Listing; top: boolean }) {
   const o = listing.owner;
   // rating and jobs from the person's own profile record – the same numbers as on Profil (change log §3)
   const record = useProfile(o.id).data ?? o;
-  const photo = o.avatarUrl ?? listing.images[0]?.url;
+  const photo = listing.images[0]?.url ?? o.avatarUrl;
   const r = ratingText(record);
   const name = shortName(o.displayName);
   return (
@@ -505,7 +505,7 @@ export function HelperCard({ listing, top }: { listing: Listing; top: boolean })
 export function HelperRow({ listing }: { listing: Listing }) {
   const o = listing.owner;
   const record = useProfile(o.id).data ?? o;
-  const photo = o.avatarUrl ?? listing.images[0]?.url;
+  const photo = listing.images[0]?.url ?? o.avatarUrl;
   const r = ratingText(record);
   const place = listing.location.place || listing.location.municipality;
   const facts = r ? (record.completedTasks != null ? `${r} · ${t.jobs(record.completedTasks)}` : r) : '';
@@ -518,7 +518,7 @@ export function HelperRow({ listing }: { listing: Listing }) {
       testID={`helper-row-${listing.id}`}
     >
       <View style={styles.rowAv}>
-        {photo ? <Image source={{ uri: photo }} style={StyleSheet.absoluteFill} accessibilityIgnoresInvertColors /> : <Text style={styles.iniSmall}>{o.initials}</Text>}
+        {photo ? <Image source={{ uri: photo }} style={StyleSheet.absoluteFill} accessibilityIgnoresInvertColors testID={`helper-row-photo-${listing.id}`} /> : <Text style={styles.iniSmall}>{o.initials}</Text>}
       </View>
       <View style={styles.flex}>
         <Text style={styles.rowTitle} numberOfLines={2}>

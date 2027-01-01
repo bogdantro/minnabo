@@ -241,7 +241,7 @@ function SearchInput({ value, onChangeText, placeholder, onSubmit }: { value: st
 function ResultRow({ listing, q, onPress }: { listing: Listing; q: string; onPress: () => void }) {
   const offer = listing.type === 'SERVICE_OFFER';
   const cat = categoryArtId(listing.category.slug);
-  const photo = offer ? (listing.owner.avatarUrl ?? listing.images[0]?.url) : listing.images[0]?.url;
+  const photo = offer ? (listing.images[0]?.url ?? listing.owner.avatarUrl) : listing.images[0]?.url;
   const [pre, hit, post] = splitHit(listing.title, q);
   const sub = offer ? `${shortName(listing.owner.displayName)} · ${homePrice(listing)}` : `${homeMeta(listing)} · ${cardPrice(listing)}`;
   return (

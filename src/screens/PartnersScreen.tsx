@@ -130,7 +130,7 @@ export function PartnersScreen() {
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={[styles.rail, styles.railStretch]} onScroll={check} scrollEventThrottle={200}>
                 {heroes.map((p) => (
                   <View key={p.id} ref={cardRef(p.id)} collapsable={false} onLayout={check}>
-                    <HeroCard partner={p} onOpen={setOpen} zeroLabel={t.thanksNone} />
+                    <HeroCard partner={p} onOpen={(h) => safePush(`/partner/${h.id}`)} zeroLabel={t.thanksNone} />
                   </View>
                 ))}
               </ScrollView>

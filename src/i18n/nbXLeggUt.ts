@@ -31,12 +31,11 @@ const xLeggUt = {
       ['snomaking', 'Måke snø'],
       ['flytting', 'Bære sofa'],
       ['data', 'Datahjelp'],
-      ['dyrepass', 'Hundelufting'],
     ],
+    // three short examples, so they share the card's width without reaching its edge (user, 2027-01-01)
     offerChips: [
-      ['snomaking', 'Snømåking'],
-      ['leksehjelp', 'Leksehjelp'],
-      ['montering', 'IKEA-montering'],
+      ['snomaking', 'Måke snø'],
+      ['leksehjelp', 'Lekser'],
       ['barnevakt', 'Barnevakt'],
     ],
     felles: 'Til Fellesskap',

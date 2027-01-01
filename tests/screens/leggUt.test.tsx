@@ -3,7 +3,7 @@
  * Steps: Kategori, Beskriv, Når, Hvor, Pris, Se over.
  */
 import { screen, fireEvent, waitFor, within } from '@testing-library/react-native';
-import { ScrollView } from 'react-native';
+import { Keyboard, ScrollView } from 'react-native';
 import { router } from 'expo-router';
 import { apiClient } from '@/api/client';
 import { LeggUtWizard } from '@/screens/LeggUt/LeggUtWizard';
@@ -97,13 +97,32 @@ test('the search finds a category by a title suggestion, and «Litt av hvert» w
   expect(screen.getByText('Beskriv oppdraget')).toBeTruthy();
 });
 
-test('a title suggestion fills the title, and tapping it again empties it', async () => {
+test('Kategori is only the category: no title suggestions until Beskriv', async () => {
   await renderWithProviders(<LeggUtWizard />);
   await pickCategory('Hage');
-  expect(screen.getByText('Forslag til tittel')).toBeTruthy();
-  await fireEvent.press(screen.getByText('Klippe hekken'));
+  expect(screen.queryByText('Forslag til tittel')).toBeNull();
+  expect(screen.queryByText('Klippe hekken')).toBeNull();
+  expect(screen.queryByLabelText('Tittel')).toBeNull();
+});
+
+test('a tap on ✕, a category or «Neste» closes the keyboard first, so what it opens is not hidden under it', async () => {
+  const dismiss = jest.spyOn(Keyboard, 'dismiss');
+  await renderWithProviders(<LeggUtWizard />);
+  await fireEvent.changeText(screen.getByLabelText('Søk etter kategori'), 'hekken');
+  await fireEvent.press(screen.getByRole('radio', { name: 'Hage' }));
+  expect(dismiss).toHaveBeenCalledTimes(1);
   await fireEvent.press(screen.getByText('Neste: Beskriv'));
-  expect(screen.getByDisplayValue('Klippe hekken')).toBeTruthy();
+  expect(dismiss).toHaveBeenCalledTimes(2);
+  await fireEvent.press(screen.getByLabelText('Lukk'));
+  // the close sheet opening dismisses it too
+  await waitFor(() => expect(dismiss.mock.calls.length).toBeGreaterThanOrEqual(3));
+  dismiss.mockRestore();
+});
+
+test('«Litt av hvert» sits in the middle under «Fant ikke …»', async () => {
+  await renderWithProviders(<LeggUtWizard />);
+  await fireEvent.changeText(screen.getByLabelText('Søk etter kategori'), 'xyzzy');
+  expect(JSON.stringify(screen.getByRole('button', { name: 'Litt av hvert' }).props.style)).toContain('"alignSelf":"center"');
 });
 
 test('Beskriv needs a title of 5 and a description of 10 characters, and says how many there are', async () => {

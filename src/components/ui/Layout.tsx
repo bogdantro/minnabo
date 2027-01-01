@@ -35,6 +35,11 @@ export type ScreenProps = {
   white?: boolean;
   /** Wrap children in a ScrollView (`.scroll`). */
   scroll?: boolean;
+  /**
+   * A band in the page colour behind the clock and battery, for a page whose title scrolls with it (Fellesskap,
+   * Meg): without it the content slides up under the status bar on iPhone (TestFlight 2027-01-01).
+   */
+  statusCover?: boolean;
   /** Bottom spacer: `nav` = 128 (floating tab bar), `foot` = 140 (sticky footer). */
   spacer?: 'nav' | 'foot' | 'none';
   /** Header rendered above the scroll area (stays put). */
@@ -75,6 +80,7 @@ export function Screen({
   scrollRef,
   contentStyle,
   testID,
+  statusCover = false,
 }: ScreenProps) {
   const insets = useSafeAreaInsets();
   const keyboard = useKeyboardVisible();
@@ -113,6 +119,9 @@ export function Screen({
         <View style={[styles.flex, contentStyle, bottom ? { paddingBottom: bottom } : null]}>{children}</View>
       )}
       </CachedContent>
+      {statusCover && insets.top ? (
+        <View pointerEvents="none" testID="status-cover" style={[styles.statusCover, { height: insets.top, backgroundColor: white ? colors.white : colors.bg }]} />
+      ) : null}
       {android && keyboard ? null : footer}
     </Root>
   );
@@ -415,6 +424,7 @@ export function FooterRow({ children }: { children: ReactNode }) {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
+  statusCover: { position: 'absolute', top: 0, left: 0, right: 0 },
   flex: { flex: 1 },
   gray: { filter: [{ grayscale: 1 }] },
   topbar: {

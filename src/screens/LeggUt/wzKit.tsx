@@ -7,7 +7,7 @@
  * differ in their state and copy.
  */
 import { forwardRef, type ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Keyboard, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type StyleProp, type ViewStyle } from 'react-native';
 // the shared Image: cached, and a video in the photo list shows its first frame
 import { Image } from '@/components/ui/Image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -16,6 +16,15 @@ import { colors, hitSlopFor, radius, safeTopExtra, screenPadding, shadow, text, 
 import { Button, Chip, Icon, IconButton, Pill, RangeSlider, Sheet, Spinner, StickyFooter, Toggle, type IconName } from '@/components/ui';
 
 const t = nb.xLeggUt.wz;
+
+/**
+ * The top bar and footer sit outside the scroll view, where a tap doesn't close the keyboard by itself: close it
+ * first, so the sheet or step the button opens isn't hidden under it (user, TestFlight 2027-01-01).
+ */
+const withoutKeyboard = (fn: () => void) => () => {
+  Keyboard.dismiss();
+  fn();
+};
 
 // ------------------------------------------------------------
 // Top bar, progress and footer
@@ -28,7 +37,7 @@ export function WzHeader({ title, sub, step, onClose, onSave }: { title: string;
     <View style={[styles.head, { paddingTop: insets.top + safeTopExtra }]}>
       <View style={styles.hd}>
         <View style={styles.hdSide}>
-          <IconButton icon="x" variant="flat" accessibilityLabel={t.close} onPress={onClose} />
+          <IconButton icon="x" variant="flat" accessibilityLabel={t.close} onPress={withoutKeyboard(onClose)} />
         </View>
         <View style={styles.hdC}>
           {/* the top bar title is the screen's one header; the big h1 below it is a secondary heading */}
@@ -41,7 +50,7 @@ export function WzHeader({ title, sub, step, onClose, onSave }: { title: string;
         </View>
         <View style={[styles.hdSide, styles.hdRight]}>
           {onSave ? (
-            <Pressable accessibilityRole="button" onPress={onSave} hitSlop={hitSlopFor(48, 40)} style={({ pressed }) => [styles.sv, pressed && styles.pressed]}>
+            <Pressable accessibilityRole="button" onPress={withoutKeyboard(onSave)} hitSlop={hitSlopFor(48, 40)} style={({ pressed }) => [styles.sv, pressed && styles.pressed]}>
               <Text style={text.wzLink}>{t.save}</Text>
             </Pressable>
           ) : null}
@@ -62,11 +71,11 @@ export function WzFooter({ onBack, label, onNext, busy }: { onBack?: () => void;
     <StickyFooter style={styles.foot}>
       <View style={styles.footRow}>
         {onBack ? (
-          <Pressable accessibilityRole="button" accessibilityLabel={t.back} onPress={onBack} style={({ pressed }) => [styles.bk, pressed && styles.pressed]}>
+          <Pressable accessibilityRole="button" accessibilityLabel={t.back} onPress={withoutKeyboard(onBack)} style={({ pressed }) => [styles.bk, pressed && styles.pressed]}>
             <Icon name="left" size={18} color={colors.ink} />
           </Pressable>
         ) : null}
-        <Button label={label} variant="ink" loading={busy} onPress={onNext} style={styles.flex} />
+        <Button label={label} variant="ink" loading={busy} onPress={withoutKeyboard(onNext)} style={styles.flex} />
       </View>
     </StickyFooter>
   );

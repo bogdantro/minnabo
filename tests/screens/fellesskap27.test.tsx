@@ -249,3 +249,16 @@ describe('the event page', () => {
     expect(safePush).toHaveBeenCalledWith(`/arrangement/${post.id}/chat`);
   });
 });
+
+test('a band in the page colour covers the clock, so the title never scrolls up under the status bar (TestFlight)', async () => {
+  await renderWithProviders(<FellesskapScreen />);
+  const cover = await screen.findByTestId('status-cover');
+  // the test phone has a 47 px status bar
+  expect(JSON.stringify(cover.props.style)).toContain('"height":47');
+});
+
+test('«Del noe med naboene» comes after the «Nytt i nabolaget» heading, as the first thing in the feed', async () => {
+  await renderWithProviders(<FellesskapScreen />);
+  const all = screen.getAllByText(/^(Nytt i nabolaget|Del noe med naboene)$/).map((n) => n.props.children);
+  expect(all).toEqual(['Nytt i nabolaget', 'Del noe med naboene']);
+});

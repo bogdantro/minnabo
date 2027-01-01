@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { BackHandler, Platform, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { BackHandler, Keyboard, Platform, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import {
   BottomSheetFooter,
   type BottomSheetFooterProps,
@@ -117,6 +117,9 @@ export function Sheet({
   useEffect(() => {
     wanted.current = visible;
     if (visible) {
+      // a sheet opened while typing would sit under the keyboard; its own fields mount after present(), so an
+      // autoFocus field inside still gets the keyboard back
+      Keyboard.dismiss();
       if (closingByProp.current) return;
       presented.current = true;
       ref.current?.present();

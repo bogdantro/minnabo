@@ -136,15 +136,25 @@ export function PostCard({
       </Text>
       {post.body ? (
         <>
-          <Text
-            style={styles.body}
-            numberOfLines={folded ? FOLD_LINES : undefined}
-            onTextLayout={(e) => {
-              if (!long && e.nativeEvent.lines.length > FOLD_LINES) setLong(true);
-            }}
-          >
-            {post.body}
-          </Text>
+          <View>
+            <Text style={styles.body} numberOfLines={folded ? FOLD_LINES : undefined}>
+              {post.body}
+            </Text>
+            {/* An invisible full copy tells how many lines the text really has: on iPhone a text already cut to
+                four lines reports only four, so «Se mer» never showed and long oppslag couldn't be read (TestFlight). */}
+            <Text
+              style={[styles.body, styles.measure]}
+              aria-hidden
+              accessibilityElementsHidden
+              importantForAccessibility="no-hide-descendants"
+              onTextLayout={(e) => {
+                if (!long && e.nativeEvent.lines.length > FOLD_LINES) setLong(true);
+              }}
+              testID={`post-measure-${post.id}`}
+            >
+              {post.body}
+            </Text>
+          </View>
           {long ? (
             <Pressable accessibilityRole="button" onPress={() => setFolded((f) => !f)} hitSlop={4} style={styles.more}>
               <Text style={styles.moreText}>{folded ? nb.noticeboard.seeMore : nb.noticeboard.seeLess}</Text>
@@ -446,6 +456,7 @@ const styles = StyleSheet.create({
   pinText: { fontFamily: fonts.bodyBold, fontSize: 11.5, color: colors.ink },
   title: { marginTop: 14, fontFamily: fonts.bodySemi, fontSize: 17, lineHeight: 22.1, letterSpacing: -0.17, color: colors.ink },
   body: { marginTop: 6, fontFamily: fonts.body, fontSize: 15, lineHeight: 22.5, color: colors.ink2 },
+  measure: { position: 'absolute', left: 0, right: 0, top: 0, opacity: 0 },
   more: { alignSelf: 'flex-start', minHeight: 36, justifyContent: 'center' },
   moreText: { fontFamily: fonts.bodySemi, fontSize: 14, color: colors.ink },
   waiting: { marginTop: 10 },

@@ -223,6 +223,7 @@ export function FellesskapScreen() {
     <Screen
       white
       scroll
+      statusCover
       spacer="nav"
       scrollRef={scrollRef}
       scrollProps={{ onScroll: check, scrollEventThrottle: 200, refreshControl: pullRefreshControl(pull) }}
@@ -316,16 +317,6 @@ export function FellesskapScreen() {
       />
 
       {/* ---------------------------------------------------------------- the feed */}
-      <Pressable accessibilityRole="button" accessibilityLabel={t.composerA11y} onPress={openComposer} style={({ pressed }) => [styles.comp, pressed && styles.pressed]} testID="felles-composer">
-        <Avatar initials={me.initials} uri={me.avatarUrl} seed={me.id} size={36} ring={false} me />
-        <Text style={styles.compText} numberOfLines={1}>
-          {t.composer}
-        </Text>
-        <View style={styles.compPh}>
-          <Icon name="image" size={18} color={colors.ink} />
-        </View>
-      </Pressable>
-
       <SectionHeader
         title={t.feedTitle}
         subtitle={current ? t.feedSubNabolag(kommune) : t.feedSubAll(kommune)}
@@ -333,6 +324,18 @@ export function FellesskapScreen() {
         onAction={() => safePush('/oppslagstavle')}
         style={styles.sec}
       />
+      {/* «Del noe med naboene» sits under the heading's line, as the first thing in the feed (user, 2027-01-01) */}
+      <View style={styles.compWrap}>
+        <Pressable accessibilityRole="button" accessibilityLabel={t.composerA11y} onPress={openComposer} style={({ pressed }) => [styles.comp, pressed && styles.pressed]} testID="felles-composer">
+          <Avatar initials={me.initials} uri={me.avatarUrl} seed={me.id} size={36} ring={false} me />
+          <Text style={styles.compText} numberOfLines={1}>
+            {t.composer}
+          </Text>
+          <View style={styles.compPh}>
+            <Icon name="image" size={18} color={colors.ink} />
+          </View>
+        </Pressable>
+      </View>
       {posts.isLoading ? (
         <View style={styles.pad}>
           <RowSkeleton />
@@ -550,7 +553,8 @@ const styles = StyleSheet.create({
   scLabel: { fontFamily: fonts.bodyMedium, fontSize: 12.5, lineHeight: 15, color: colors.ink, textAlign: 'center' },
   nw: { position: 'absolute', top: -2, right: 8, minWidth: 20, minHeight: 20, paddingHorizontal: 6, borderRadius: 10, backgroundColor: colors.danger, alignItems: 'center', justifyContent: 'center' },
   nwText: { fontFamily: fonts.bodyBold, fontSize: 11, color: colors.white },
-  comp: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 22, marginHorizontal: screenPadding, paddingVertical: 10, paddingLeft: 12, paddingRight: 10, borderRadius: 30, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.white },
+  compWrap: { borderTopWidth: 1, borderTopColor: colors.line, paddingVertical: 14 },
+  comp: { flexDirection: 'row', alignItems: 'center', gap: 12, marginHorizontal: screenPadding, paddingVertical: 10, paddingLeft: 12, paddingRight: 10, borderRadius: 30, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.white },
   compText: { flex: 1, minWidth: 0, fontFamily: fonts.body, fontSize: 15, color: colors.mute },
   compPh: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.line2, alignItems: 'center', justifyContent: 'center' },
   sec: { marginTop: 30 },

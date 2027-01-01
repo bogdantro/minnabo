@@ -75,6 +75,7 @@ export function FeedComposer({
   const [step, setStep] = useState<'pick' | 'form'>(initialType ? 'form' : 'pick');
   const [type, setType] = useState<ComposeType>(initialType ?? 'post');
   const [toAll, setToAll] = useState(!nabolag);
+  const [audOpen, setAudOpen] = useState(false);
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
   const [day, setDay] = useState<Date | null>(null);
@@ -104,6 +105,7 @@ export function FeedComposer({
     setPhotos([]);
     setTried(false);
     setToAll(!nabolag);
+    setAudOpen(false);
     onClose();
   };
 
@@ -235,8 +237,10 @@ export function FeedComposer({
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={t.audA11y(audience)}
+            accessibilityState={{ expanded: audOpen, disabled: !nabolag }}
             disabled={!nabolag}
-            onPress={() => setToAll((v) => !v)}
+            // a real dropdown: it opens the two choices instead of swapping silently (user, TestFlight 2027-01-01)
+            onPress={() => setAudOpen((v) => !v)}
             hitSlop={{ top: 8, bottom: 8 }}
             style={styles.aud}
             testID="composer-audience"
@@ -245,10 +249,39 @@ export function FeedComposer({
             <Text style={styles.audText} numberOfLines={1}>
               {audience}
             </Text>
-            {nabolag ? <Icon name="down" size={13} color={colors.ink} /> : null}
+            {nabolag ? <Icon name={audOpen ? 'up' : 'down'} size={13} color={colors.ink} /> : null}
           </Pressable>
         </View>
       </View>
+      {/* below the row, lined up under the chip, so the picture doesn't move when it opens */}
+      {audOpen && nabolag ? (
+        <View style={styles.audMenu} accessibilityRole="radiogroup" accessibilityLabel={t.audPick} testID="composer-audience-menu">
+          {[
+            { all: false, label: t.areaNabolag(nabolag.place) },
+            { all: true, label: t.areaAll(kommune) },
+          ].map((o) => {
+            const on = toAll === o.all;
+            return (
+              <Pressable
+                key={o.label}
+                accessibilityRole="radio"
+                accessibilityState={{ checked: on }}
+                onPress={() => {
+                  haptics.select();
+                  setToAll(o.all);
+                  setAudOpen(false);
+                }}
+                style={({ pressed }) => [styles.audRow, pressed && styles.audRowPressed]}
+              >
+                <Text style={[styles.audRowText, on && styles.audRowOn]} numberOfLines={1}>
+                  {o.label}
+                </Text>
+                {on ? <Icon name="check" size={16} color={colors.ink} /> : null}
+              </Pressable>
+            );
+          })}
+        </View>
+      ) : null}
 
       <TextInput
         value={title}
@@ -401,6 +434,11 @@ const styles = StyleSheet.create({
   whoName: { fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 18, color: colors.ink },
   aud: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 5, minHeight: 28, paddingHorizontal: 10, borderRadius: 14, backgroundColor: colors.line2, borderWidth: 1, borderColor: colors.ringIb },
   audText: { flexShrink: 1, fontFamily: fonts.bodySemi, fontSize: 12.5, color: colors.ink },
+  audMenu: { alignSelf: 'flex-start', minWidth: 220, marginTop: 6, marginLeft: 56, paddingVertical: 4, borderRadius: radius.s, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.white },
+  audRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, minHeight: MIN_TOUCH, paddingHorizontal: 14 },
+  audRowPressed: { backgroundColor: colors.line2 },
+  audRowText: { flexShrink: 1, fontFamily: fonts.bodyMedium, fontSize: 14.5, color: colors.ink },
+  audRowOn: { fontFamily: fonts.bodySemi },
   title: { marginTop: 14, paddingVertical: 10, fontFamily: fonts.display, fontSize: 20, lineHeight: 25, letterSpacing: -0.2, color: colors.ink, borderBottomWidth: 1, borderBottomColor: colors.line },
   titleBad: { borderBottomColor: colors.danger },
   body: { minHeight: 120, marginTop: 6, paddingVertical: 10, fontFamily: fonts.body, fontSize: 16, lineHeight: 24, color: colors.ink },

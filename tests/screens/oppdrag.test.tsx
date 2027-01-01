@@ -196,6 +196,21 @@ test('«Tilbyr hjelp» lists naboer who can help with the same rating as their p
   expect(router.push).toHaveBeenCalledWith('/legg-ut/tilbyr');
 });
 
+test('a «Tilbyr hjelp» row shows the photo the helper chose for the offer, not their profile picture', async () => {
+  const offer = repositories.listings.list({ type: 'SERVICE_OFFER' }, 'NEWEST').find((l: { title: string }) => l.title === 'Jeg kan klippe plenen din');
+  repositories.listings.replace({
+    ...offer,
+    owner: { ...offer.owner, avatarUrl: 'https://example.test/profil.jpg' },
+    images: [{ id: 'img-offer', url: 'https://example.test/plen.jpg' }],
+  });
+  await renderWithProviders(<OppdragScreen />);
+  await screen.findAllByLabelText(/^Valg for /);
+  await fireEvent.press(screen.getAllByText('Tilbyr hjelp')[0]);
+  // expo-image is mocked to React Native's Image (jest-setup.ts), so the source it got can be read back
+  const photo = await screen.findByTestId(`helper-row-photo-${offer.id}`);
+  expect(photo.props.source).toEqual({ uri: 'https://example.test/plen.jpg' });
+});
+
 describe('the ⋯ menu on a card', () => {
   test('«Skjul oppdraget» hides it with «Angre», and the note brings everything back', async () => {
     await renderWithProviders(<OppdragScreen />);

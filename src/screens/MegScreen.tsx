@@ -323,7 +323,7 @@ export function MegScreen() {
   const untilDate = vacationUntil ? new Date(vacationUntil) : null;
 
   return (
-    <Screen scroll spacer="nav" testID="meg">
+    <Screen scroll statusCover spacer="nav" testID="meg">
       <LargeHeader
         title={t.title}
         actions={<IconButton variant="card" icon="bell" accessibilityLabel={t.bell(notifUnread)} dot={notifUnread > 0} onPress={() => go('/varsler')} />}

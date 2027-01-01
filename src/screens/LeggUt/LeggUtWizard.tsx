@@ -9,7 +9,7 @@
  * «Del hjelperen med naboene» (0108), senior mode on the card (0110), the category questions («Flere detaljer»).
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AppState, Platform, ScrollView, StyleSheet, Text, View, type TextInput } from 'react-native';
+import { AppState, Keyboard, Platform, ScrollView, StyleSheet, Text, View, type TextInput } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import nb from '@/i18n/nb';
@@ -257,6 +257,8 @@ export function LeggUtWizard() {
 
   // pick a category: its questions and hours come with it; the title suggestions scroll into view
   const pickCat = (c: CategoryId) => {
+    // picked from the search: the keyboard would hide the «Neste» button
+    Keyboard.dismiss();
     haptics.select();
     if (s.cat !== c) edit(applyCategory(s, c));
     setQ('');
@@ -522,6 +524,7 @@ export function LeggUtWizard() {
       <ScrollView
         ref={scrollRef}
         keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
         automaticallyAdjustKeyboardInsets
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[styles.scroll, { paddingBottom: sizes.spacerFoot + insets.bottom }]}
@@ -541,7 +544,8 @@ export function LeggUtWizard() {
               onPick={pickCat}
               sugTitle={t.sugNeed}
               sugSmall={t.optional}
-              sugs={s.cat ? nb.xLeggUt.titles[s.cat] : []}
+              // Kategori is only the category; the title is written on Beskriv (user, 2027-01-01)
+              sugs={[]}
               sugOn={(x) => s.title === x}
               onSug={(x) => edit({ title: s.title === x ? '' : x })}
             />
@@ -660,7 +664,8 @@ const styles = StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
   scroll: { flexGrow: 1 },
   // `.wz-b` – padding 4 20 0
-  body: { paddingHorizontal: screenPadding, paddingTop: 4 },
+  // 24 between the step bar and the heading (4 under the bar + 20), so the top doesn't feel crowded (user, 2027-01-01)
+  body: { paddingHorizontal: screenPadding, paddingTop: 20 },
   loading: { gap: 14, marginTop: 20 },
   extras: { gap: 4 },
   addBtns: { gap: 8 },

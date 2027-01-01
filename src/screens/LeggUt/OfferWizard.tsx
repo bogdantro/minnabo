@@ -8,7 +8,7 @@
  * A new offer ends on Publisert; a saved edit shows «Til tilbudet».
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Platform, ScrollView, StyleSheet, View, type TextInput } from 'react-native';
+import { Keyboard, Platform, ScrollView, StyleSheet, View, type TextInput } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useQueryClient } from '@tanstack/react-query';
@@ -162,6 +162,8 @@ export function OfferWizard() {
   };
 
   const pickCat = (c: CategoryId) => {
+    // picked from the search: the keyboard would hide the «Neste» button
+    Keyboard.dismiss();
     haptics.select();
     if (c !== f.cat) set({ cat: c, services: [] });
     setQ('');
@@ -337,6 +339,7 @@ export function OfferWizard() {
       <ScrollView
         ref={scrollRef}
         keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
         automaticallyAdjustKeyboardInsets
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[styles.scroll, { paddingBottom: sizes.spacerFoot + insets.bottom }]}
@@ -441,7 +444,8 @@ export function OfferWizard() {
 
 const styles = StyleSheet.create({
   scroll: { flexGrow: 1 },
-  body: { paddingHorizontal: screenPadding, paddingTop: 4 },
+  // 24 between the step bar and the heading (4 under the bar + 20), so the top doesn't feel crowded (user, 2027-01-01)
+  body: { paddingHorizontal: screenPadding, paddingTop: 20 },
   loading: { gap: 14, marginTop: 20 },
   addBtns: { gap: 8 },
 });

@@ -522,7 +522,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   px: { paddingHorizontal: screenPadding },
   // `.ot-hd`
-  hd: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, backgroundColor: colors.white },
+  hd: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingBottom: 12, backgroundColor: colors.white }, // room under «Hele Lillehammer» so posts don't scroll right up to it
   hdText: { flex: 1, minWidth: 0, paddingLeft: 4 },
   h1: { fontFamily: fonts.display, fontSize: 22, lineHeight: 25.3, letterSpacing: -0.44, color: colors.ink },
   area: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingTop: 3, alignSelf: 'flex-start', maxWidth: '100%' },
@@ -530,7 +530,7 @@ const styles = StyleSheet.create({
   // `.xfl`
   chipsRow: { flexGrow: 0 },
   chip: { minHeight: 34 },
-  chips: { gap: 8, paddingTop: 14, paddingBottom: 4, paddingHorizontal: screenPadding },
+  chips: { gap: 8, paddingTop: 4, paddingBottom: 4, paddingHorizontal: screenPadding },
   list: { marginTop: 10, borderTopWidth: 1, borderTopColor: colors.line },
   more: { paddingTop: 18, paddingHorizontal: screenPadding },
   focus: { gap: 0 },

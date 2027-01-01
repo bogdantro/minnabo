@@ -198,16 +198,17 @@ function BigCard({ tone, icon, title, sub, chips, locked, onPress }: {
         )}
       </View>
       {/* examples only – the whole card is the button (no button inside a button) */}
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.qs} contentContainerStyle={styles.qsIn}>
+      {/* three chips share the width inside the card's padding, so none reaches the edge */}
+      <View style={styles.qs}>
         {chips.map(([cat, label]) => (
           <View key={label} style={[styles.q, need ? styles.qNeed : styles.qOffer]}>
             <Icon name={cat as CategoryId} size={15} color={fg} />
-            <Text style={[text.lvQ, { color: fg }]} numberOfLines={1}>
+            <Text style={[text.lvQ, styles.qText, { color: fg }]} numberOfLines={1}>
               {label}
             </Text>
           </View>
         ))}
-      </ScrollView>
+      </View>
     </Pressable>
   );
 }
@@ -233,9 +234,9 @@ const styles = StyleSheet.create({
   icOffer: { backgroundColor: colors.limeT },
   bigSub: { marginTop: 3, opacity: 0.75 },
   ar: { opacity: 0.7 },
-  qs: { marginTop: 14, marginHorizontal: -18, pointerEvents: 'none' },
-  qsIn: { gap: 8, paddingHorizontal: 18 },
-  q: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 34, paddingHorizontal: 13, borderRadius: radius.pill },
+  qs: { flexDirection: 'row', gap: 6, marginTop: 14, pointerEvents: 'none' },
+  q: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5, minHeight: 34, paddingHorizontal: 6, borderRadius: radius.pill },
+  qText: { flexShrink: 1 },
   qNeed: { backgroundColor: colors.onInk12 },
   qOffer: { backgroundColor: colors.line2 },
   gh: { marginTop: 26, marginBottom: 4 },

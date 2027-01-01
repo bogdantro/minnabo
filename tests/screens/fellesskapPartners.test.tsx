@@ -1,7 +1,9 @@
-import { screen, waitFor } from '@testing-library/react-native';
+import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { PartnersScreen } from '@/screens/PartnersScreen';
 import { partners } from '@mocks/data/seedCommunity';
 import { renderWithProviders } from '../testUtils';
+
+jest.mock('@/lib/nav', () => ({ safePush: jest.fn(), safeNavigate: jest.fn(), safeBack: jest.fn() }));
 
 const LOGO = 'https://example.com/logo.png';
 const saved = partners.map((p) => ({ ...p }));
@@ -37,4 +39,11 @@ test('lokale helter have no «Lokal helt» tag', async () => {
   await renderWithProviders(<PartnersScreen />);
   await screen.findByText('Innlandet Hjelpelag');
   await waitFor(() => expect(screen.queryByText('Lokal helt')).toBeNull());
+});
+
+test('a lokal helt opens its own page, like a hovedpartner (TestFlight)', async () => {
+  const { safePush } = jest.requireMock('@/lib/nav') as { safePush: jest.Mock };
+  await renderWithProviders(<PartnersScreen />);
+  await fireEvent.press(await screen.findByRole('button', { name: 'Innlandet Hjelpelag' }));
+  expect(safePush).toHaveBeenCalledWith('/partner/p-hero-all');
 });
