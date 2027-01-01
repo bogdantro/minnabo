@@ -13,12 +13,25 @@ WEB="$HERE/../minnaboweb"
 BIN="$WEB/.tools/pgsql/bin"
 DATA="${TMPDIR:-/tmp}/minnabo-pgtest"
 
-[ -d "$DATA" ] || "$BIN/initdb.exe" -D "$DATA" -U postgres -A trust -E UTF8 --locale=C >/dev/null
-"$BIN/pg_ctl.exe" -D "$DATA" status >/dev/null 2>&1 ||
-  "$BIN/pg_ctl.exe" -D "$DATA" -o "-p 54330 -c listen_addresses=localhost" -l "$DATA/pg.log" start -w >/dev/null 2>&1 </dev/null
+start_server() {
+  [ -d "$DATA" ] || "$BIN/initdb.exe" -D "$DATA" -U postgres -A trust -E UTF8 --locale=C >/dev/null
+  "$BIN/pg_ctl.exe" -D "$DATA" status >/dev/null 2>&1 ||
+    "$BIN/pg_ctl.exe" -D "$DATA" -o "-p 54330 -c listen_addresses=localhost" -l "$DATA/pg.log" start -w >/dev/null 2>&1 </dev/null
+}
 
 PSQL="$BIN/psql.exe -h localhost -p 54330 -U postgres"
-$PSQL -q -d postgres -c "drop database if exists app" -c "create database app" >/dev/null 2>&1
+fresh_database() { $PSQL -q -d postgres -c "drop database if exists app" -c "create database app" >/dev/null 2>&1; }
+
+start_server
+# The data folder lives in Temp. If a cleanup emptied part of it while the server ran, the old database can't be
+# dropped, and the migrations then failed on tables left from the last run ("type already exists"). Start over once.
+if ! fresh_database; then
+  echo "The test database was damaged; starting a new one in $DATA ..."
+  "$BIN/pg_ctl.exe" -D "$DATA" stop -m fast >/dev/null 2>&1
+  rm -rf "$DATA"
+  start_server
+  fresh_database || { echo "FAILED: could not create the test database. See $DATA/pg.log"; exit 1; }
+fi
 $PSQL -q -d app -v ON_ERROR_STOP=1 -f "$WEB/supabase/test/00_supabase_stub.sql" >/dev/null || exit 1
 
 for f in "$HERE"/supabase/migrations/*.sql; do
