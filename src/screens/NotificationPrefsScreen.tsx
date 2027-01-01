@@ -260,7 +260,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.vsAll,
     backgroundColor: colors.warm,
   },
-  head: { marginTop: 22, marginHorizontal: screenPadding },
+  head: { marginTop: 32, marginHorizontal: screenPadding }, // each group apart from the one above (TestFlight, 2027-01-01)
   list: { marginTop: 8, borderTopWidth: 1, borderTopColor: colors.line2 },
   group: { borderBottomWidth: 1, borderBottomColor: colors.line2 },
   groupHead: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, paddingHorizontal: screenPadding, minHeight: 56 },

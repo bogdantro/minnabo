@@ -31,7 +31,7 @@ import { useLocalSet } from '@/lib/localSet';
 import { safePush } from '@/lib/nav';
 import { shareNotice } from '@/lib/share';
 import { toast, useToastOffset } from '@/lib/toast';
-import { MIN_TOUCH, colors, fonts, radius, screenPadding } from '@/theme/theme';
+import { MIN_TOUCH, colors, fonts, radius, screenPadding, space } from '@/theme/theme';
 import {
   Avatar,
   Button,
@@ -488,7 +488,7 @@ const styles = StyleSheet.create({
   lnkT: { fontFamily: fonts.bodySemi, fontSize: 13.5, color: colors.ink, textDecorationLine: 'underline' },
   p: { marginTop: 16, fontFamily: fonts.body, fontSize: 15, lineHeight: 23.25, color: colors.ink2 },
   note: { marginTop: 14, fontFamily: fonts.bodyMedium, fontSize: 13.5, lineHeight: 18, color: colors.mute },
-  sec: { marginTop: 30 },
+  sec: { marginTop: space.xxxl }, // a new section, apart from the one above (TestFlight)
   att: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 4, paddingVertical: 6, minHeight: MIN_TOUCH },
   stack: { flexDirection: 'row' },
   face: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: colors.white },

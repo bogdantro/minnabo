@@ -46,7 +46,7 @@ import { safePush } from '@/lib/nav';
 import { shareNotice } from '@/lib/share';
 import { toast } from '@/lib/toast';
 import { useTabReselect } from '@/lib/tabReselect';
-import { colors, fonts, radius, screenPadding, text } from '@/theme/theme';
+import { colors, fonts, radius, screenPadding, space, text } from '@/theme/theme';
 import {
   Avatar,
   Button,
@@ -56,6 +56,7 @@ import {
   OptionRow,
   RowSkeleton,
   Screen,
+  LargeHeader,
   SectionHeader,
   Sheet,
   pullRefreshControl,
@@ -233,33 +234,36 @@ export function FellesskapScreen() {
       testID="fellesskap"
     >
       {/* ---------------------------------------------------------------- the top */}
+      {/* the same header as Meldinger and Meg (LargeHeader), so the title sits in the same place on every tab
+          (TestFlight, 2027-01-01); the nabolag line goes under it */}
+      <LargeHeader
+        title={t.title}
+        style={styles.hdr}
+        actions={
+          <>
+            <IconButton icon="search" accessibilityLabel={t.searchA11y} onPress={() => safePush('/fellesskap-sok')} />
+            {!me.isYouth ? <IconButton icon="bell" dot={unread > 0} accessibilityLabel={t.bellA11y} onPress={() => safePush('/varsler')} /> : null}
+          </>
+        }
+      />
       <View style={styles.top}>
-        <View style={styles.tl}>
-          <Text style={text.h1} accessibilityRole="header">
-            {t.title}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t.areaA11y(current ? t.areaNabolag(current.place) : t.wholeKommune.toLowerCase())}
+          onPress={() => {
+            setScopePick(scope);
+            setAreaOpen(true);
+          }}
+          hitSlop={{ top: 10, bottom: 10 }}
+          style={styles.area}
+          testID="felles-area"
+        >
+          <Icon name="mappin" size={14} color={colors.mute} />
+          <Text style={styles.areaText} numberOfLines={1}>
+            {areaLabel}
           </Text>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t.areaA11y(current ? t.areaNabolag(current.place) : t.wholeKommune.toLowerCase())}
-            onPress={() => {
-              setScopePick(scope);
-              setAreaOpen(true);
-            }}
-            hitSlop={{ top: 10, bottom: 10 }}
-            style={styles.area}
-            testID="felles-area"
-          >
-            <Icon name="mappin" size={14} color={colors.mute} />
-            <Text style={styles.areaText} numberOfLines={1}>
-              {areaLabel}
-            </Text>
-            <Icon name="down" size={14} color={colors.mute} />
-          </Pressable>
-        </View>
-        <View style={styles.topBtns}>
-          <IconButton icon="search" accessibilityLabel={t.searchA11y} onPress={() => safePush('/fellesskap-sok')} />
-          {!me.isYouth ? <IconButton icon="bell" dot={unread > 0} accessibilityLabel={t.bellA11y} onPress={() => safePush('/varsler')} /> : null}
-        </View>
+          <Icon name="down" size={14} color={colors.mute} />
+        </Pressable>
       </View>
 
       {showAlert && alert ? (
@@ -532,11 +536,10 @@ const styles = StyleSheet.create({
   mt4: { marginTop: 4 },
   mt8: { marginTop: 8 },
   pad: { paddingHorizontal: screenPadding },
-  top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 6, paddingHorizontal: screenPadding },
-  tl: { flex: 1, minWidth: 0, marginRight: 12 },
-  area: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 6, paddingVertical: 4, alignSelf: 'flex-start', maxWidth: '100%' },
+  hdr: { paddingBottom: 0 },
+  top: { paddingHorizontal: screenPadding },
+  area: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2, paddingVertical: 4, alignSelf: 'flex-start', maxWidth: '100%' },
   areaText: { flexShrink: 1, minWidth: 0, fontFamily: fonts.bodyMedium, fontSize: 14, color: colors.mute },
-  topBtns: { flexDirection: 'row', gap: 8 },
   alert: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 18, marginHorizontal: screenPadding, paddingVertical: 12, paddingHorizontal: 14, borderRadius: radius.card, backgroundColor: colors.feAlertBg },
   alertIc: { width: 36, height: 36, borderRadius: 10, backgroundColor: colors.feAlertTile, alignItems: 'center', justifyContent: 'center' },
   alertT: { fontFamily: fonts.bodySemi, fontSize: 14.5, lineHeight: 18.1, color: colors.feAlertInk },
@@ -557,7 +560,7 @@ const styles = StyleSheet.create({
   comp: { flexDirection: 'row', alignItems: 'center', gap: 12, marginHorizontal: screenPadding, paddingVertical: 10, paddingLeft: 12, paddingRight: 10, borderRadius: 30, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.white },
   compText: { flex: 1, minWidth: 0, fontFamily: fonts.body, fontSize: 15, color: colors.mute },
   compPh: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.line2, alignItems: 'center', justifyContent: 'center' },
-  sec: { marginTop: 30 },
+  sec: { marginTop: space.xxxl }, // a new section, apart from the one above (TestFlight)
   feed: { borderTopWidth: 1, borderTopColor: colors.line },
   boardBtn: { paddingTop: 18, paddingHorizontal: screenPadding },
   empty: { alignItems: 'center', gap: 6, paddingVertical: 32, paddingHorizontal: screenPadding },

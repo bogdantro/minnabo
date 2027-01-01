@@ -11,7 +11,7 @@ import { serverMessage } from '@/lib/errors';
 import { haptics } from '@/lib/haptics';
 import { safePush } from '@/lib/nav';
 import { toast } from '@/lib/toast';
-import { colors, screenPadding, text } from '@/theme/theme';
+import { colors, screenPadding, space, text } from '@/theme/theme';
 import {
   Button,
   Card,
@@ -230,7 +230,8 @@ const styles = StyleSheet.create({
   flex: { flex: 1, minWidth: 0, gap: 2 },
   mt12: { marginTop: 12 },
   bottom: { height: 60 },
-  label: { ...text.glabel, marginTop: 26, marginBottom: 10, marginHorizontal: 2 },
+  // each group («Mine nabolag», «Alle i …») clearly apart from the one above (TestFlight, 2027-01-01)
+  label: { ...text.glabel, marginTop: space.xxxl, marginBottom: 10, marginHorizontal: 2 },
   slots: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   slotRow: { flexDirection: 'row' },
   slotOverlap: { marginLeft: -6 },

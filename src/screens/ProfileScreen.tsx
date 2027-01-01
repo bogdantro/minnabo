@@ -424,7 +424,8 @@ export function ProfileScreen({ profileId, initialTab }: { profileId?: string; i
           </View>
         ) : null}
 
-        <View style={styles.px}>
+        {/* room between the name and buttons and the first section, so they don't read as one block (TestFlight, 2027-01-01) */}
+        <View style={[styles.px, styles.body]}>
           {/* «Om Jonas» + skills */}
           {profile.presentation || skills.length || extraServices.length || pills.length ? (
             <XdSection title={p27.about(first)}>
@@ -771,6 +772,7 @@ const styles = StyleSheet.create({
   stats: { marginTop: 18, marginHorizontal: screenPadding },
   // `.pf-acts`
   acts: { flexDirection: 'row', gap: 8, marginTop: 18, marginHorizontal: screenPadding },
+  body: { marginTop: 24 },
   // Sized by content with tighter sides so «Send melding» + «Legg til fast» fit on one line at 360 pt
   // (change log round 11); at 390 pt the spare room is shared, so they look nearly equal like the board.
   act: { flexGrow: 1, flexShrink: 1, flexBasis: 'auto', paddingHorizontal: 12 },

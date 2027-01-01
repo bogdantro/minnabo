@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
-import { colors, fonts, radius, screenPadding, text } from '@/theme/theme';
+import { colors, fonts, radius, screenPadding, space, text } from '@/theme/theme';
 import { HEADING_2 } from '@/lib/a11yLevel';
 import { Icon, type IconName } from './Icon';
 
@@ -69,7 +69,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 12,
-    marginTop: 30,
+    // a new section: clearly apart from what came before (the design's 30 read as part of the block above,
+    // TestFlight 2027-01-01); the heading stays close to its own content
+    marginTop: space.xxxl,
     marginBottom: 14,
   },
   inset: { paddingHorizontal: screenPadding },

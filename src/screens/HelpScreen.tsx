@@ -118,7 +118,7 @@ const styles = StyleSheet.create({
   bottom: { height: 40 },
   pressed: { opacity: 0.85 },
   pressedRow: { backgroundColor: colors.pressTint },
-  head: { marginTop: 22, marginHorizontal: screenPadding },
+  head: { marginTop: 32, marginHorizontal: screenPadding }, // each group apart from the one above (TestFlight, 2027-01-01)
   tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 10, paddingHorizontal: screenPadding },
   tile: { flexBasis: '47%', flexGrow: 1, gap: 10, padding: 14, borderRadius: radius.hpTile, backgroundColor: colors.warm },
   list: { marginTop: 8, borderTopWidth: 1, borderTopColor: colors.line2 },

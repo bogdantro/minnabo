@@ -241,7 +241,8 @@ const styles = StyleSheet.create({
   h1: { fontFamily: fonts.display, fontSize: 26, lineHeight: 29.9, letterSpacing: -0.52, color: colors.ink },
   ver: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 6 },
   verText: { flexShrink: 1, fontFamily: fonts.bodyMedium, fontSize: 13.5, lineHeight: 17.55, color: colors.ok },
-  acts: { flexDirection: 'row', gap: 8, marginTop: 16 },
+  // marginBottom: room before the first section, so it doesn't read as part of the buttons (TestFlight, 2027-01-01)
+  acts: { flexDirection: 'row', gap: 8, marginTop: 16, marginBottom: 24 },
   // `.pt-of`
   of: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16, borderRadius: 20, backgroundColor: colors.limeTint },
   ofIc: { width: 44, height: 44, borderRadius: 12, backgroundColor: colors.lime, alignItems: 'center', justifyContent: 'center' },

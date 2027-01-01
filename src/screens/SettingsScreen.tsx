@@ -324,7 +324,7 @@ const styles = StyleSheet.create({
   },
   face: { backgroundColor: colors.limeT },
   ver: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 3 },
-  head: { marginTop: 22, marginHorizontal: screenPadding },
+  head: { marginTop: 32, marginHorizontal: screenPadding }, // each group apart from the one above (TestFlight, 2027-01-01)
   group: { marginTop: 8, borderBottomWidth: 1, borderBottomColor: colors.line2 },
   groupEnd: { marginTop: 22, borderBottomWidth: 1, borderBottomColor: colors.line2 },
   version: { textAlign: 'center', marginTop: 20 },

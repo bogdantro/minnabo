@@ -12,7 +12,7 @@ import { safePush } from '@/lib/nav';
 import { HEADING_2 } from '@/lib/a11yLevel';
 import { monthYear, postedAgo } from '@/lib/datetime';
 import { HomeTabBar } from '@/components/HomeTabBar';
-import { colors, fonts, radius, screenPadding, shadow, text } from '@/theme/theme';
+import { colors, fonts, radius, screenPadding, shadow, space, text } from '@/theme/theme';
 import { Avatar, Button, Icon, Input, Note, OptionRow, Screen, Sheet, SubHeader } from '@/components/ui';
 
 /** The database keeps an introduction to 140 characters (0108); the design's field allows 160. */
@@ -287,7 +287,7 @@ const styles = StyleSheet.create({
   stat: { flex: 1, minWidth: 0, paddingVertical: 14, paddingHorizontal: 10, borderRadius: radius.thumb, backgroundColor: colors.warm, alignItems: 'center' },
   statN: { fontFamily: fonts.display, fontSize: 24, lineHeight: 26, color: colors.ink },
   statL: { fontFamily: fonts.body, fontSize: 12.5, lineHeight: 15.6, color: colors.ink2, marginTop: 6, textAlign: 'center' },
-  sec: { paddingTop: 28, paddingBottom: 8, paddingHorizontal: screenPadding },
+  sec: { paddingTop: space.xxxl, paddingBottom: 8, paddingHorizontal: screenPadding },
   // `.ni-r`
   rule: { flexDirection: 'row', gap: 12, paddingVertical: 10, paddingHorizontal: screenPadding },
   ruleN: { width: 26, height: 26, borderRadius: radius.pill, backgroundColor: colors.lime, alignItems: 'center', justifyContent: 'center' },
