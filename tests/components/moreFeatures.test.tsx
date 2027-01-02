@@ -79,7 +79,6 @@ const share = (canPlace: boolean, onPlace = jest.fn()) => (
     canOffer={false}
     canPlace={canPlace}
     onImage={() => {}}
-    onCamera={() => {}}
     onTime={() => {}}
     onPlace={onPlace}
     onOffer={() => {}}

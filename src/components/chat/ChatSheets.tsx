@@ -21,8 +21,12 @@ import {
 
 const TILE_GAP = 8;
 
-/** The order of the tiles in «Legg til» (Ny-Chat: Bilde, Foreslå tid, Del adresse, Del oppdrag, then the extras). */
-const TILE_ORDER = ['img', 'time', 'address', 'listing', 'cam', 'video', 'pdf', 'crop', 'blur', 'later', 'place'];
+/**
+ * The order of the tiles in «Legg til»: Bilde with Video right after it (user 2027-01-02), then Ny-Chat's Foreslå tid,
+ * Del adresse, Del oppdrag and the extras. No Kamera, Beskjær or «Send senere» tiles: «Bilde» asks camera or library
+ * and the photos can be cropped before they are sent.
+ */
+const TILE_ORDER = ['img', 'video', 'time', 'address', 'listing', 'pdf', 'blur', 'place'];
 const TILES_PER_ROW = 4;
 
 export function ShareSheet({
@@ -32,13 +36,12 @@ export function ShareSheet({
   canOffer,
   canPlace,
   onImage,
-  onCamera,
   onTime,
   onPlace,
   onOffer,
   extra = [],
 }: {
-  /** more tiles (0109): video, PDF, crop, «Send senere», «Del adresse», «Del et oppdrag» */
+  /** more tiles (0109): video, PDF, «Del adresse», «Del et oppdrag» */
   extra?: { key: string; label: string; icon: IconKey; bg?: string; fg?: string; onPress: () => void; locked?: boolean }[];
   visible: boolean;
   onClose: () => void;
@@ -46,7 +49,6 @@ export function ShareSheet({
   canOffer: boolean;
   canPlace: boolean;
   onImage: () => void;
-  onCamera: () => void;
   onTime: () => void;
   onPlace: () => void;
   onOffer: () => void;
@@ -59,7 +61,6 @@ export function ShareSheet({
   const A = nb.xChat.chat.att;
   const list: { key: string; label: string; icon: IconKey; onPress: () => void; locked?: boolean }[] = [
     { key: 'img', label: A.image, icon: 'image', onPress: onImage },
-    { key: 'cam', label: nb.chat.tileCamera, icon: 'camera', onPress: onCamera },
     { key: 'time', label: A.time, icon: 'cal', onPress: onTime },
     { key: 'place', label: nb.chat.tilePlace, icon: 'pin', onPress: onPlace, locked: !canPlace },
     ...extra,
@@ -102,6 +103,19 @@ export function ShareSheet({
           <OptionRow icon="tag" title={nb.chat.sendOfferRow} sub={nb.chat.sendOfferSub} onPress={onOffer} last />
         </View>
       ) : null}
+    </Sheet>
+  );
+}
+
+/* ---------- Legg til bilde: camera or library ---------- */
+
+/** «Bilde» in «Legg til»: take a photo now or pick from the library; either way they are shown before sending. */
+export function PhotoSourceSheet({ visible, onClose, onPick }: { visible: boolean; onClose: () => void; onPick: (source: 'camera' | 'library') => void }) {
+  const C = nb.innboks.chat;
+  return (
+    <Sheet visible={visible} onClose={onClose} title={C.photoSourceTitle} kind="menu" testID="photo-source-sheet">
+      <OptionRow icon="camera" title={C.photoTake} sub={C.photoTakeSub} onPress={() => onPick('camera')} testID="photo-source-camera" />
+      <OptionRow icon="image" title={C.photoLibrary} sub={C.photoLibrarySub} onPress={() => onPick('library')} last testID="photo-source-library" />
     </Sheet>
   );
 }

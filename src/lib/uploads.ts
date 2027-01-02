@@ -179,6 +179,37 @@ export async function pickAndUploadMany(opts: {
   return Promise.all(ok.map((a) => uploadAsset(bucket, folder, a)));
 }
 
+/** A photo or video picked on the phone but not uploaded yet (the chat shows it first, to crop or remove). */
+export type PickedMedia = Asset & { uri: string; video: boolean; width?: number; height?: number };
+
+/**
+ * Take a photo or pick up to `max` from the library, checked but not uploaded: the chat shows them first so they
+ * can be cropped or removed before «Send». Returns [] if the person cancels. `video` lets the library give videos too.
+ */
+export async function pickMedia(opts: { source: 'camera' | 'library'; max: number; video?: boolean }): Promise<PickedMedia[]> {
+  const { source, max, video } = opts;
+  if (max <= 0) return [];
+  let r: ImagePicker.ImagePickerResult;
+  if (source === 'camera') {
+    const perm = await ImagePicker.requestCameraPermissionsAsync();
+    if (!perm.granted) throw new UserError('MinNabo trenger tilgang til kameraet.');
+    r = await ImagePicker.launchCameraAsync({ quality: 0.9, mediaTypes: ['images'] });
+  } else {
+    const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!perm.granted) throw new UserError('MinNabo trenger tilgang til bildene dine.');
+    r = await ImagePicker.launchImageLibraryAsync({ ...pickerMedia(video), quality: 0.9, allowsMultipleSelection: max > 1, selectionLimit: max, orderedSelection: true });
+  }
+  if (r.canceled) return [];
+  const assets = r.assets.slice(0, max);
+  const problem = (a: Asset) => (isVideoAsset(a) ? validateVideo(a) : validateImage(a));
+  const ok = assets.filter((a) => problem(a) == null);
+  if (!ok.length) throw new UserError(problem(assets[0]) ?? 'Kunne ikke bruke bildene.');
+  return ok.map((a) => ({ ...a, video: isVideoAsset(a) }));
+}
+
+/** Upload one file from pickMedia (after any cropping): a photo is shrunk to JPEG, a video is stored as it is. */
+export const uploadPicked = (bucket: UploadBucket, folder: string, media: PickedMedia): Promise<PickResult> => uploadAsset(bucket, folder, media);
+
 /** Sound formats a recording can come out as: m4a on phones, webm in a browser. */
 const AUDIO_TYPES: Record<string, string> = { m4a: 'audio/mp4', mp4: 'audio/mp4', aac: 'audio/aac', webm: 'audio/webm', caf: 'audio/x-caf' };
 

@@ -1183,7 +1183,7 @@ export const icons = {
   star: 'Star', back: 'ArrowLeft', right: 'ChevronRight', left: 'ChevronLeft', down: 'ChevronDown',
   up: 'ChevronUp', arrow: 'ArrowRight', arrowur: 'ArrowUpRight', x: 'X', check: 'Check',
   checks: 'CheckCheck', sliders: 'SlidersHorizontal', shield: 'ShieldCheck', verified: 'BadgeCheck',
-  cal: 'Calendar', send: 'Send', clipper: 'Paperclip', image: 'Image', camera: 'Camera',
+  cal: 'Calendar', send: 'Send', clipper: 'Paperclip', image: 'Image', camera: 'Camera', crop: 'Crop',
   more: 'MoreHorizontal', share: 'Share', locate: 'LocateFixed', nav: 'Navigation', user: 'User',
   gear: 'Settings', lock: 'Lock', flag: 'Flag', ban: 'Ban', trash: 'Trash2', edit: 'Pencil',
   bookmark: 'Bookmark', tag: 'Tag', brief: 'Briefcase', info: 'Info', alert: 'TriangleAlert',

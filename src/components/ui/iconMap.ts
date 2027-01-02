@@ -4,6 +4,7 @@
  */
 import type { LucideIcon } from 'lucide-react-native';
 import {
+  Crop,
   Hammer,
   UserX,
   MessageCircleOff,
@@ -154,6 +155,7 @@ export const iconComponents: Record<IconKey, LucideIcon> = {
   clipper: Paperclip,
   image: Image,
   camera: Camera,
+  crop: Crop,
   more: MoreHorizontal,
   share: Share,
   locate: LocateFixed,

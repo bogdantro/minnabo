@@ -25,7 +25,6 @@ import {
   useChatSettings,
   useChatStatus,
   useEditMessage,
-  useScheduleMessage,
   useScheduledMessages,
   useSendFile,
 } from '@/api/inboxQueries';
@@ -39,7 +38,6 @@ import {
   AddressSheet,
   EditMessageSheet,
   ListingPickSheet,
-  ScheduleSheet,
   ScheduledBar,
   TopNote,
   oppdragUrl,
@@ -76,7 +74,7 @@ import { useMutedConversation } from '@/lib/mutedConversations';
 import { safePush, safeNavigate } from '@/lib/nav';
 import { outbox } from '@/lib/outbox';
 import { toast, useToastOffset } from '@/lib/toast';
-import { pickAndUpload, pickAndUploadMany, pickAndUploadPdf, pickAndUploadVideo, uploadVoice } from '@/lib/uploads';
+import { pickAndUploadPdf, pickAndUploadVideo, pickMedia, uploadPicked, uploadVoice, type PickedMedia } from '@/lib/uploads';
 import type { VoiceClip } from '@/components/chat/Voice';
 import { colors, fonts, radius, shadow, text } from '@/theme/theme';
 import { confirm } from '@/lib/confirm';
@@ -88,7 +86,8 @@ import { categoryArtId } from '@/domain/categories';
 import { MessageRow, parseTimeProposal, TimeCard, timeAnswer } from '@/components/chat/ChatThread';
 import { ChatDay, ChatSys, ChatTyping, chatDayLabel, chatStyles } from '@/components/chat/ChatParts';
 import { AcceptOfferSheet, ChatOfferCard } from '@/components/chat/ChatOffer';
-import { ChatMenuSheet, PlaceSheet, ShareSheet, TimeSheet, openMapLink } from '@/components/chat/ChatSheets';
+import { ChatMenuSheet, PhotoSourceSheet, PlaceSheet, ShareSheet, TimeSheet, openMapLink } from '@/components/chat/ChatSheets';
+import { PhotoSendSheet } from '@/components/chat/PhotoSendSheet';
 import { MessageActionsSheet, PhotosSheet, messagePreview } from '@/components/chat/MessageExtras';
 import { ConfirmSheet, Icon, Skeleton, StateView } from '@/components/ui';
 
@@ -136,7 +135,6 @@ export function ChatScreen({ conversation: c, onBack, jumpTo }: { conversation: 
   const editMessage = useEditMessage(c.id);
   const [editFor, setEditFor] = useState<Message | null>(null);
   const scheduled = useScheduledMessages(c.id).data ?? [];
-  const schedule = useScheduleMessage(c.id);
   const cancelScheduled = useCancelScheduled(c.id);
   const addresses = useAddresses(c.id).data ?? [];
   const addressActions = useAddressActions(c.id);
@@ -147,14 +145,16 @@ export function ChatScreen({ conversation: c, onBack, jumpTo }: { conversation: 
   const [safeOk, toggleSafeOk] = useLocalSet('minnabo.chatSafeOk.v1');
   const [youthOk, toggleYouthOk] = useLocalSet('minnabo.chatYouthOk.v1');
   const [translateAlways, toggleTranslateAlways] = useLocalSet('minnabo.translateAlways.v1');
-  const [extraSheet, setExtraSheet] = useState<'schedule' | 'address' | 'listing' | 'about' | null>(null);
+  const [extraSheet, setExtraSheet] = useState<'address' | 'listing' | 'about' | null>(null);
   // «Gjør uskarpt»: a photo picked here, covered in the editor, sent from the private chat bucket
   const [blurUri, setBlurUri] = useState<string | null>(null);
 
   const [selected, setSelected] = useState<string | null>(null);
   const [viewer, setViewer] = useState<string | null>(null);
   const [pinFor, setPinFor] = useState<Message | null>(null);
-  const [sheet, setSheet] = useState<'share' | 'time' | 'place' | 'menu' | 'offer' | null>(null);
+  const [sheet, setSheet] = useState<'share' | 'photoSource' | 'time' | 'place' | 'menu' | 'offer' | null>(null);
+  // photos picked but not sent yet: shown with «Beskjær» and «Send» first (2027-01-02)
+  const [picked, setPicked] = useState<PickedMedia[] | null>(null);
   const [acceptFor, setAcceptFor] = useState<Proposal | null>(null);
   // A sheet's close callback can fire after another sheet has taken over – only clear our own.
   const closeSheet = (kind: typeof sheet) => () => setSheet((s) => (s === kind ? null : s));
@@ -293,21 +293,6 @@ export function ChatScreen({ conversation: c, onBack, jumpTo }: { conversation: 
       toast.error(nb.chat.uploadFailed);
     }
   };
-  const pickCropped = async () => {
-    setUploading(true);
-    try {
-      const r = await pickAndUpload({ bucket: 'chat-attachments', folder: me.id, source: 'library', edit: true });
-      if (r) {
-        setSheet(null);
-        attach(r.path, r.localUri);
-      }
-    } catch (e) {
-      toast.error((e as Error).message || nb.chat.uploadFailed);
-    } finally {
-      setUploading(false);
-    }
-  };
-
   // ---- jump to a message (from Innboks search), once it has loaded
   const jumped = useRef(false);
   useEffect(() => {
@@ -356,22 +341,27 @@ export function ChatScreen({ conversation: c, onBack, jumpTo }: { conversation: 
       { onError: (e) => toast.error(serverMessage(e, nb.chat.voiceSendFailed)) },
     );
   };
+  // «Ta bilde nå» / «Velg fra bildebiblioteket»: nothing is uploaded yet, the photos are shown first
   const pickImage = async (source: 'camera' | 'library') => {
+    setSheet(null);
+    try {
+      // the library may give several photos (and videos); each is sent as its own message
+      const list = await pickMedia({ source, max: 10, video: source === 'library' });
+      if (list.length) setPicked(list);
+    } catch (e) {
+      toast.error((e as Error).message || nb.chat.uploadFailed);
+    }
+  };
+  const sendPicked = async (list: PickedMedia[]) => {
     setUploading(true);
     try {
-      // Library: pick several photos (and videos) at once; each is sent as its own message. A video goes as a
-      // video message, so it plays in the chat instead of showing as a broken photo.
-      const res =
-        source === 'library'
-          ? await pickAndUploadMany({ bucket: 'chat-attachments', folder: me.id, max: 10, video: true })
-          : [await pickAndUpload({ bucket: 'chat-attachments', folder: me.id, source })].filter((r): r is NonNullable<typeof r> => !!r);
-      if (res.length) {
-        setSheet(null);
-        for (const r of res) {
-          if (r.video) await sendFile.mutateAsync({ path: r.path, kind: 'VIDEO', fileName: `video.${r.path.split('.').pop()}` });
-          else attach(r.path, r.localUri);
-        }
+      for (const m of list) {
+        const r = await uploadPicked('chat-attachments', me.id, m);
+        // a video goes as a video message, so it plays in the chat instead of showing as a broken photo
+        if (r.video) await sendFile.mutateAsync({ path: r.path, kind: 'VIDEO', fileName: `video.${r.path.split('.').pop()}` });
+        else attach(r.path, r.localUri);
       }
+      setPicked(null);
     } catch (e) {
       toast.error((e as Error).message || nb.chat.uploadFailed);
     } finally {
@@ -741,29 +731,16 @@ export function ChatScreen({ conversation: c, onBack, jumpTo }: { conversation: 
         busy={uploading}
         canOffer={canOffer}
         canPlace={!!activeAgreement}
-        onImage={() => void pickImage('library')}
-        onCamera={() => void pickImage('camera')}
+        onImage={() => setSheet('photoSource')}
         onTime={() => setSheet('time')}
         onPlace={() => setSheet('place')}
         onOffer={() => setSheet('offer')}
         extra={[
           { key: 'video', label: nb.innboks.chat.video, icon: 'play', bg: colors.lavenderTint, fg: colors.lavender, onPress: () => void sendMedia('video') },
           { key: 'pdf', label: nb.innboks.chat.file, icon: 'file', bg: colors.surface2, fg: colors.ink2, onPress: () => void sendMedia('pdf') },
-          { key: 'crop', label: nb.innboks.chat.photoEdit, icon: 'image', bg: colors.okTint, fg: colors.okText, onPress: () => void pickCropped() },
           ...(canBlurPhotos
             ? [{ key: 'blur', label: nb.innboks.chat.photoBlur, icon: 'eyeoff' as const, bg: colors.surface2, fg: colors.ink2, onPress: () => void pickToBlur() }]
             : []),
-          {
-            key: 'later',
-            label: nb.innboks.chat.schedule,
-            icon: 'clock',
-            bg: colors.cyanTint,
-            fg: colors.cyanDeep,
-            onPress: () => {
-              setSheet(null);
-              setExtraSheet('schedule');
-            },
-          },
           activeAgreement
             ? {
                 key: 'address',
@@ -790,6 +767,8 @@ export function ChatScreen({ conversation: c, onBack, jumpTo }: { conversation: 
           },
         ]}
       />
+      <PhotoSourceSheet visible={sheet === 'photoSource'} onClose={closeSheet('photoSource')} onPick={(source) => void pickImage(source)} />
+      <PhotoSendSheet items={picked} busy={uploading} onChange={setPicked} onClose={() => setPicked(null)} onSend={(list) => void sendPicked(list)} />
       <TimeSheet
         visible={sheet === 'time'}
         onClose={closeSheet('time')}
@@ -945,23 +924,6 @@ export function ChatScreen({ conversation: c, onBack, jumpTo }: { conversation: 
           editMessage.mutate(
             { id: editFor!.id, text: t },
             { onSuccess: () => setEditFor(null), onError: (e) => toast.error(serverMessage(e, nb.toast.genericError)) },
-          )
-        }
-      />
-      <ScheduleSheet
-        visible={extraSheet === 'schedule'}
-        busy={schedule.isPending}
-        onClose={() => setExtraSheet(null)}
-        onSave={(t, at) =>
-          schedule.mutate(
-            { text: t, sendAt: at },
-            {
-              onSuccess: () => {
-                setExtraSheet(null);
-                toast.success(nb.innboks.chat.scheduledToast, { icon: 'clock' });
-              },
-              onError: (e) => toast.error(serverMessage(e, nb.toast.genericError)),
-            },
           )
         }
       />

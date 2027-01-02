@@ -187,7 +187,7 @@ export function PostCard({
       ) : null}
 
       {/* in a list the photo opens the oppslag's page like the title; on that page it opens the photo full screen */}
-      <PhotoCarousel post={post} liked={liked} onLike={onLike} onOpen={onPhoto} label={onOpen && !unfolded ? nb.xFelles.oppslag.open(post.title) : undefined} />
+      <PhotoCarousel post={post} liked={liked} onLike={onLike} onOpen={onPhoto} opensPost={!!onOpen && !unfolded} />
       <PostSale post={post} meId={meId} />
 
       {isEvent(post) ? (
@@ -284,7 +284,7 @@ function BoardEvent({ post, mine, youth, now }: { post: NoticeboardPost; mine: b
  * corner and dots under them (Instagram). Up-and-down still scrolls the feed. A tap opens the photo big; a
  * double tap gives a «Liker» with a heart that pops up. In a browser there are also arrows to click.
  */
-function PhotoCarousel({ post, liked, onLike, onOpen, label }: { post: NoticeboardPost; liked: boolean; onLike: () => void; onOpen: (index: number) => void; label?: string }) {
+function PhotoCarousel({ post, liked, onLike, onOpen, opensPost }: { post: NoticeboardPost; liked: boolean; onLike: () => void; onOpen: (index: number) => void; opensPost?: boolean }) {
   const photos = photosOf(post);
   const n = photos.length;
   const [width, setWidth] = useState(0);
@@ -359,8 +359,9 @@ function PhotoCarousel({ post, liked, onLike, onOpen, label }: { post: Noticeboa
                 key={`${uri}-${i}`}
                 accessible
                 accessibilityRole="imagebutton"
-                accessibilityLabel={label ?? (n > 1 ? nb.noticeboard.photoN(post.title, i + 1, n) : nb.noticeboard.openPhoto(post.title))}
-                accessibilityHint={label ? undefined : nb.noticeboard.photoHint}
+                // In a list a tap opens the oppslag, not the viewer; «Bilde i av n» stays so a screen reader still hears where it is
+                accessibilityLabel={n > 1 ? nb.noticeboard.photoN(post.title, i + 1, n) : opensPost ? nb.xFelles.oppslag.open(post.title) : nb.noticeboard.openPhoto(post.title)}
+                accessibilityHint={opensPost ? (n > 1 ? nb.xFelles.oppslag.openHint : undefined) : nb.noticeboard.photoHint}
                 onAccessibilityTap={() => onOpen(i)}
                 style={{ width: w, height }}
               >

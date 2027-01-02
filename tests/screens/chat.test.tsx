@@ -154,39 +154,76 @@ test('chat shows a day separator above the first message of a day', async () => 
   await waitFor(() => expect(screen.getByText(firstDayLabel)).toBeTruthy());
 });
 
-test('the Bilde tile uploads several photos at once and posts one image message each', async () => {
+/** «Bilde» → a source: the picked photos are stubbed (pickMedia) and «uploaded» to a path from their name. */
+function stubPhotos(picked: { uri: string; video?: boolean }[]) {
   const uploads = require('@/lib/uploads');
-  const spy = jest.spyOn(uploads, 'pickAndUploadMany').mockResolvedValue([
-    { path: 'u/x.jpg', publicUrl: 'https://example.com/x.jpg' },
-    { path: 'u/y.jpg', publicUrl: 'https://example.com/y.jpg' },
-  ]);
+  const pick = jest.spyOn(uploads, 'pickMedia').mockResolvedValue(picked.map((p) => ({ video: false, ...p })));
+  const upload = jest.spyOn(uploads, 'uploadPicked').mockImplementation(async (...args: unknown[]) => {
+    const m = args[2] as { uri: string; video: boolean };
+    return { path: `u/${m.uri.split('/').pop()}`, publicUrl: '', video: m.video };
+  });
+  return () => {
+    pick.mockRestore();
+    upload.mockRestore();
+  };
+}
+
+test('«Bilde» asks camera or library, shows the photos with «Beskjær bilder», and sends one message each', async () => {
+  const restore = stubPhotos([{ uri: 'file:///x.jpg' }, { uri: 'file:///y.jpg' }]);
+  const uploads = require('@/lib/uploads');
   const conversation = chatRepository.getConversation('c-sara')!;
   await renderWithProviders(<ChatScreen conversation={conversation} onBack={() => {}} />);
 
   await fireEvent.press(await screen.findByLabelText('Legg til'));
   await fireEvent.press(await screen.findByLabelText('Bilde'));
+  expect(await screen.findByText('Ta bilde nå')).toBeTruthy();
+  await fireEvent.press(screen.getByText('Velg fra bildebiblioteket'));
+  expect(uploads.pickMedia).toHaveBeenCalledWith(expect.objectContaining({ source: 'library' }));
 
-  await waitFor(() =>
-    expect(chatRepository.getMessages('c-sara').filter((m) => m.kind === 'IMAGE').length).toBe(2),
-  );
-  spy.mockRestore();
+  // nothing is sent before «Send», and cropping is offered on the way
+  expect(await screen.findByText('Beskjær bilder')).toBeTruthy();
+  expect(chatRepository.getMessages('c-sara').filter((m) => m.kind === 'IMAGE').length).toBe(0);
+  await fireEvent.press(screen.getByTestId('photo-send'));
+  await waitFor(() => expect(chatRepository.getMessages('c-sara').filter((m) => m.kind === 'IMAGE').length).toBe(2));
+  restore();
+});
+
+test('«Ta bilde nå» opens the camera, and one photo offers «Beskjær bilde»', async () => {
+  const restore = stubPhotos([{ uri: 'file:///cam.jpg' }]);
+  const uploads = require('@/lib/uploads');
+  const conversation = chatRepository.getConversation('c-sara')!;
+  await renderWithProviders(<ChatScreen conversation={conversation} onBack={() => {}} />);
+  await fireEvent.press(await screen.findByLabelText('Legg til'));
+  await fireEvent.press(await screen.findByLabelText('Bilde'));
+  await fireEvent.press(await screen.findByText('Ta bilde nå'));
+  expect(uploads.pickMedia).toHaveBeenCalledWith(expect.objectContaining({ source: 'camera' }));
+  expect(await screen.findByText('Beskjær bilde')).toBeTruthy();
+  restore();
 });
 
 test('a video picked with the photos is sent as a video message, not as a photo', async () => {
-  const uploads = require('@/lib/uploads');
-  const spy = jest.spyOn(uploads, 'pickAndUploadMany').mockResolvedValue([
-    { path: 'u/x.jpg', publicUrl: '' },
-    { path: 'u/clip.mov', publicUrl: '', video: true },
-  ]);
+  const restore = stubPhotos([{ uri: 'file:///x.jpg' }, { uri: 'file:///clip.mov', video: true }]);
   const conversation = chatRepository.getConversation('c-sara')!;
   await renderWithProviders(<ChatScreen conversation={conversation} onBack={() => {}} />);
 
   await fireEvent.press(await screen.findByLabelText('Legg til'));
   await fireEvent.press(await screen.findByLabelText('Bilde'));
+  await fireEvent.press(await screen.findByText('Velg fra bildebiblioteket'));
+  await fireEvent.press(await screen.findByTestId('photo-send'));
 
   await waitFor(() => expect(chatRepository.getMessages('c-sara').filter((m) => m.attachmentKind === 'VIDEO').length).toBe(1));
   expect(chatRepository.getMessages('c-sara').filter((m) => m.kind === 'IMAGE' && !m.attachmentKind).length).toBe(1);
-  spy.mockRestore();
+  restore();
+});
+
+test('«Legg til» has Video right after Bilde, and no Kamera, «Beskjær bilde» or «Send senere» tiles', async () => {
+  const conversation = chatRepository.getConversation('c-sara')!;
+  await renderWithProviders(<ChatScreen conversation={conversation} onBack={() => {}} />);
+  await fireEvent.press(await screen.findByLabelText('Legg til'));
+  await screen.findByLabelText('Bilde');
+  for (const gone of ['Kamera', 'Beskjær bilde', 'Send senere']) expect(screen.queryByLabelText(gone)).toBeNull();
+  const labels = screen.getAllByRole('button').map((b) => b.props.accessibilityLabel as string | undefined);
+  expect(labels.indexOf('Video')).toBe(labels.indexOf('Bilde') + 1);
 });
 
 test('sending a message appends it and persists it', async () => {

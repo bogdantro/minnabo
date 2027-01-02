@@ -232,6 +232,7 @@ const xFelles = {
     title: 'Oppslag',
     answers: 'Svar',
     open: (title: string) => `Åpne oppslaget ${title}`,
+    openHint: 'Åpner oppslaget',
     gone: 'Oppslaget finnes ikke lenger. Det kan være avsluttet eller slettet.',
     toBoard: 'Til Oppslagstavla',
   },
