@@ -52,9 +52,20 @@ test('the whole lokal helt card opens its page, not only the name and logo, and 
   const { safePush } = jest.requireMock('@/lib/nav') as { safePush: jest.Mock };
   safePush.mockClear();
   await renderWithProviders(<PartnersScreen />);
-  await fireEvent.press(await screen.findByText('«Hjelper overalt»'));
+  // the tap area lies behind the whole card, so a tap on the text lands on it in the app
+  expect(await screen.findByText('«Hjelper overalt»')).toBeTruthy();
+  await fireEvent.press(screen.getByTestId('felles-hero-p-hero-all'));
   expect(safePush).toHaveBeenCalledWith('/partner/p-hero-all');
   safePush.mockClear();
   await fireEvent.press(screen.getByTestId('felles-thank-p-hero-all'));
   expect(safePush).not.toHaveBeenCalled();
+});
+
+test('«Takk» is not a button inside the card button (a browser warns and may swallow the tap)', async () => {
+  await renderWithProviders(<PartnersScreen />);
+  const card = await screen.findByTestId('felles-hero-p-hero-all');
+  const thank = screen.getByTestId('felles-thank-p-hero-all');
+  let insideCard = false;
+  for (let up = thank.parent; up; up = up.parent) if (up === card) insideCard = true;
+  expect(insideCard).toBe(false);
 });

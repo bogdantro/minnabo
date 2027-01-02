@@ -35,9 +35,9 @@ const COLLAPSE_AT = 170;
 export function PartnerScreen({ partnerId }: { partnerId: string }) {
   const router = useRouter();
   const { data, isLoading, isError, refetch } = usePartners();
-  // Only hovedpartnere have a page (with the link to their website). A lokal helt has the sheet on
-  // Fellesskap; a lokal støttespiller has no link at all – also not through a direct link here.
-  const partner = (data ?? []).find((p) => p.id === partnerId && p.featured);
+  // Hovedpartnere and lokale helter have a page (the lokal helt card links here in Ny-Fellesskap); a lokal
+  // støttespiller only has the sheet – also not through a direct link here.
+  const partner = (data ?? []).find((p) => p.id === partnerId && (p.featured || p.localHero));
   const back = () => (router.canGoBack() ? router.back() : router.replace('/fellesskap'));
 
   if (!partner) {
@@ -93,7 +93,8 @@ function Body({ partner: p, onBack }: { partner: Partner; onBack: () => void }) 
       ? [{ icon: 'phone' as IconName, title: t.call, sub: p.phone, onPress: () => { close(); void Linking.openURL(`tel:${p.phone!.replace(/\s/g, '')}`); } }]
       : []),
     ...(p.email ? [{ icon: 'mail' as IconName, title: t.mail, sub: p.email, onPress: () => { close(); void Linking.openURL(`mailto:${p.email}`); } }] : []),
-    ...(p.url ? [{ icon: 'globe' as IconName, title: t.web, sub: web!, onPress: visit }] : []),
+    // the link to their website is part of what a hovedpartner pays for, so a lokal helt's page has none
+    ...(p.url && p.featured ? [{ icon: 'globe' as IconName, title: t.web, sub: web!, onPress: visit }] : []),
   ];
   const line = partnerLine(p);
 
@@ -115,7 +116,7 @@ function Body({ partner: p, onBack }: { partner: Partner; onBack: () => void }) 
         <View style={styles.hd}>
           <PartnerMono partner={p} size={86} radius={25} font={24} style={styles.logo} />
           <View style={styles.tb}>
-            <TierBadge label={t.mainIn(p.municipality)} icon="award" tone="main" />
+            {p.featured ? <TierBadge label={t.mainIn(p.municipality)} icon="award" tone="main" /> : <TierBadge label={nb.fellesskap.heroBadge} icon="heart" tone="hero" />}
           </View>
           <Text style={styles.h1} accessibilityRole="header">
             {p.name}

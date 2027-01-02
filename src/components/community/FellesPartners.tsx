@@ -173,10 +173,21 @@ export function HeroCard({ partner: p, onOpen, zeroLabel = t.thanksFirst }: { pa
   const send = useSendThanks();
   const line = p.about || p.tagline;
   const meta = [partnerLine(p), p.municipality].filter((x) => x && x !== p.tagline).join(' · ');
+  const [pressed, setPressed] = useState(false);
   return (
-    // the whole card opens the partner's page, like a hovedpartner card; «Takk» inside it only thanks
-    <Pressable accessibilityRole="button" accessibilityLabel={p.name} onPress={() => onOpen(p)} style={({ pressed }) => [styles.hero, pressed && styles.pressed]} testID={`felles-hero-${p.id}`}>
-      <View style={styles.heroTop}>
+    // The whole card opens the partner's page, like a hovedpartner card. The tap area lies behind the content
+    // instead of wrapping it, so «Takk» is its own button and never a button inside a button.
+    <View style={[styles.hero, pressed && styles.pressed]}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={p.name}
+        onPress={() => onOpen(p)}
+        onPressIn={() => setPressed(true)}
+        onPressOut={() => setPressed(false)}
+        style={StyleSheet.absoluteFill}
+        testID={`felles-hero-${p.id}`}
+      />
+      <View style={styles.heroTop} pointerEvents="none">
         <PartnerMono partner={p} size={48} radius={14} font={16} />
         <View style={styles.flex}>
           <Text style={styles.heroName} numberOfLines={1}>
@@ -189,8 +200,10 @@ export function HeroCard({ partner: p, onOpen, zeroLabel = t.thanksFirst }: { pa
           ) : null}
         </View>
       </View>
-      <Text style={[styles.heroLine, !line && styles.heroLineNone]}>{line ? `«${line}»` : t.heroNoLine}</Text>
-      <View style={styles.heroFoot}>
+      <Text style={[styles.heroLine, !line && styles.heroLineNone]} pointerEvents="none">
+        {line ? `«${line}»` : t.heroNoLine}
+      </Text>
+      <View style={styles.heroFoot} pointerEvents="box-none">
         <Pressable
           accessibilityRole="button"
           accessibilityState={{ selected: mine }}
@@ -205,11 +218,11 @@ export function HeroCard({ partner: p, onOpen, zeroLabel = t.thanksFirst }: { pa
             {mine ? t.thanked : t.thank}
           </Text>
         </Pressable>
-        <Text style={styles.heroCount} numberOfLines={1}>
+        <Text style={styles.heroCount} numberOfLines={1} pointerEvents="none">
           {count ? t.thanksN(count) : zeroLabel}
         </Text>
       </View>
-    </Pressable>
+    </View>
   );
 }
 

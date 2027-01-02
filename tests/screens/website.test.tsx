@@ -290,6 +290,17 @@ test('only hovedpartnere have a page: a støttespiller opened by direct link sho
   expect(screen.queryByText(supporter.name)).toBeNull();
 });
 
+test('a lokal helt has its own page too (the card on Fellesskap opens it), but without the website link', async () => {
+  const all = await apiClient.listPartners();
+  const hero = { ...all.find((p) => !p.featured)!, id: 'p-hero-page', name: 'Bakeriet i Storgata', localHero: true, url: 'https://bakeriet.example.no' };
+  jest.spyOn(apiClient, 'listPartners').mockResolvedValue([...all, hero]);
+  await renderWithProviders(<PartnerScreen partnerId={hero.id} />);
+  expect((await screen.findAllByText('Bakeriet i Storgata', {}, WAIT)).length).toBeGreaterThan(0);
+  expect(screen.queryByText('Fant ikke partneren')).toBeNull();
+  // the link to their website stays a hovedpartner perk
+  expect(screen.queryByText('bakeriet.example.no')).toBeNull();
+});
+
 // --- hovedpartner card: straight to the partner, «Ring» asks first ------------------------
 const withContact = async () => {
   const all = await apiClient.listPartners();
