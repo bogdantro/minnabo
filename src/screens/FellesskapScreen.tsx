@@ -18,10 +18,8 @@ import { FeedComments } from '@/components/community/FeedComments';
 import { FeedComposer, type ComposeType } from '@/components/community/FeedComposer';
 import { FeedPostMenu } from '@/components/community/FeedPostMenu';
 import { usePartnerImpressions } from '@/components/community/usePartnerImpressions';
-import { photosOf } from '@/components/noticeboard/PostCard';
 import { ComposeSheet } from '@/components/noticeboard/NoticeSheets';
 import { LendItemFormById } from '@/components/lend/LendItemForm';
-import { ImageViewer } from '@/components/ImageViewer';
 import {
   useAppSettings,
   useDeleteNoticeboardPost,
@@ -157,7 +155,6 @@ export function FellesskapScreen() {
   const [menuFor, setMenuFor] = useState<NoticeboardPost | null>(null);
   const [editing, setEditing] = useState<NoticeboardPost | null>(null);
   const [lendEditId, setLendEditId] = useState<string | null>(null);
-  const [viewer, setViewer] = useState<{ post: NoticeboardPost; index: number } | null>(null);
   const author = { id: me.id, name: me.displayName, initials: me.initials, avatarUrl: me.avatarUrl };
   const openComposer = () => {
     setComposeType(undefined);
@@ -367,7 +364,7 @@ export function FellesskapScreen() {
                   toggleLike.mutate(p, { onError: () => toast.error(nb.toast.genericError) });
                 }}
                 onComments={() => setCommentsFor(p.id)}
-                onPhoto={(index) => setViewer({ post: p, index })}
+                onPhoto={() => safePush(`/oppslag/${p.id}`)}
               />
             ))}
           </View>
@@ -525,7 +522,6 @@ export function FellesskapScreen() {
         onRemove={(p) => void remove(p)}
         onReported={(p) => setHidden((h) => [...h, p.id])}
       />
-      <ImageViewer images={viewer ? photosOf(viewer.post) : []} index={viewer?.index ?? 0} caption={viewer?.post.title} onClose={() => setViewer(null)} />
     </Screen>
   );
 }

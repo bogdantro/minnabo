@@ -450,6 +450,8 @@ const chair = noticeboardStore.create({
 });
 Object.assign(chair, { authorProfileId: 'u-emma', createdAt: hours(-6), imageUrl: 'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=900', imageUrls: ['https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=900'] });
 noticeboardStore.addComment(chair.id, 'Er prisen fast?', 'u-martin');
+// screenshot scripts open this sale's page directly (ids change on every load)
+Object.assign((globalThis as { __previewIds?: Record<string, string> }).__previewIds ?? {}, { saleNotice: chair.id });
 const skis = noticeboardStore.create({
   kind: 'GENERAL',
   title: 'Langrennski 170 cm',

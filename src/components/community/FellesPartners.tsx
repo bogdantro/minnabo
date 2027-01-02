@@ -174,8 +174,9 @@ export function HeroCard({ partner: p, onOpen, zeroLabel = t.thanksFirst }: { pa
   const line = p.about || p.tagline;
   const meta = [partnerLine(p), p.municipality].filter((x) => x && x !== p.tagline).join(' · ');
   return (
-    <View style={styles.hero}>
-      <Pressable accessibilityRole="button" accessibilityLabel={p.name} onPress={() => onOpen(p)} style={styles.heroTop}>
+    // the whole card opens the partner's page, like a hovedpartner card; «Takk» inside it only thanks
+    <Pressable accessibilityRole="button" accessibilityLabel={p.name} onPress={() => onOpen(p)} style={({ pressed }) => [styles.hero, pressed && styles.pressed]} testID={`felles-hero-${p.id}`}>
+      <View style={styles.heroTop}>
         <PartnerMono partner={p} size={48} radius={14} font={16} />
         <View style={styles.flex}>
           <Text style={styles.heroName} numberOfLines={1}>
@@ -187,7 +188,7 @@ export function HeroCard({ partner: p, onOpen, zeroLabel = t.thanksFirst }: { pa
             </Text>
           ) : null}
         </View>
-      </Pressable>
+      </View>
       <Text style={[styles.heroLine, !line && styles.heroLineNone]}>{line ? `«${line}»` : t.heroNoLine}</Text>
       <View style={styles.heroFoot}>
         <Pressable
@@ -208,7 +209,7 @@ export function HeroCard({ partner: p, onOpen, zeroLabel = t.thanksFirst }: { pa
           {count ? t.thanksN(count) : zeroLabel}
         </Text>
       </View>
-    </View>
+    </Pressable>
   );
 }
 

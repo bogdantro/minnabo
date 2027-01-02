@@ -47,3 +47,14 @@ test('a lokal helt opens its own page, like a hovedpartner (TestFlight)', async 
   await fireEvent.press(await screen.findByRole('button', { name: 'Innlandet Hjelpelag' }));
   expect(safePush).toHaveBeenCalledWith('/partner/p-hero-all');
 });
+
+test('the whole lokal helt card opens its page, not only the name and logo, and «Takk» still only thanks', async () => {
+  const { safePush } = jest.requireMock('@/lib/nav') as { safePush: jest.Mock };
+  safePush.mockClear();
+  await renderWithProviders(<PartnersScreen />);
+  await fireEvent.press(await screen.findByText('«Hjelper overalt»'));
+  expect(safePush).toHaveBeenCalledWith('/partner/p-hero-all');
+  safePush.mockClear();
+  await fireEvent.press(screen.getByTestId('felles-thank-p-hero-all'));
+  expect(safePush).not.toHaveBeenCalled();
+});

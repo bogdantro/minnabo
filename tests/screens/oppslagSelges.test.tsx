@@ -10,6 +10,7 @@ import { profileRepository } from '@mocks/data/profileRepository';
 import { safePush } from '@/lib/nav';
 import { FeedComposer } from '@/components/community/FeedComposer';
 import { NoticeboardScreen } from '@/screens/NoticeboardScreen';
+import { FellesskapScreen } from '@/screens/FellesskapScreen';
 import { OppslagScreen } from '@/screens/OppslagScreen';
 import { ChatScreen } from '@/screens/ChatScreen';
 import { renderWithProviders } from '../testUtils';
@@ -107,6 +108,23 @@ test('tapping an oppslag\'s title on the board opens its own page', async () => 
   const post = emmaSells();
   await renderWithProviders(<NoticeboardScreen />);
   await fireEvent.press(await screen.findByTestId(`post-open-${post.id}`));
+  expect(safePush).toHaveBeenCalledWith(`/oppslag/${post.id}`);
+});
+
+test('tapping a photo on the board opens the oppslag\'s page, not the full-screen viewer', async () => {
+  const post = emmaSells();
+  Object.assign(post, { imageUrl: 'https://example.invalid/stol.jpg', imageUrls: ['https://example.invalid/stol.jpg'] });
+  await renderWithProviders(<NoticeboardScreen />);
+  const photo = (await screen.findAllByLabelText('Åpne oppslaget Spisebord selges')).find((el) => el.props.accessibilityRole === 'imagebutton')!;
+  await fireEvent(photo, 'accessibilityTap');
+  expect(safePush).toHaveBeenCalledWith(`/oppslag/${post.id}`);
+});
+
+test('tapping a photo in the Fellesskap feed opens the oppslag\'s page', async () => {
+  const post = emmaSells();
+  Object.assign(post, { imageUrl: 'https://example.invalid/stol.jpg', imageUrls: ['https://example.invalid/stol.jpg'] });
+  await renderWithProviders(<FellesskapScreen />);
+  await fireEvent.press(await screen.findByLabelText('Bilde 1 av 1. Åpne oppslaget'));
   expect(safePush).toHaveBeenCalledWith(`/oppslag/${post.id}`);
 });
 

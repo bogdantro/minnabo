@@ -186,7 +186,8 @@ export function PostCard({
         </Note>
       ) : null}
 
-      <PhotoCarousel post={post} liked={liked} onLike={onLike} onOpen={onPhoto} />
+      {/* in a list the photo opens the oppslag's page like the title; on that page it opens the photo full screen */}
+      <PhotoCarousel post={post} liked={liked} onLike={onLike} onOpen={onPhoto} label={onOpen && !unfolded ? nb.xFelles.oppslag.open(post.title) : undefined} />
       <PostSale post={post} meId={meId} />
 
       {isEvent(post) ? (
@@ -283,7 +284,7 @@ function BoardEvent({ post, mine, youth, now }: { post: NoticeboardPost; mine: b
  * corner and dots under them (Instagram). Up-and-down still scrolls the feed. A tap opens the photo big; a
  * double tap gives a «Liker» with a heart that pops up. In a browser there are also arrows to click.
  */
-function PhotoCarousel({ post, liked, onLike, onOpen }: { post: NoticeboardPost; liked: boolean; onLike: () => void; onOpen: (index: number) => void }) {
+function PhotoCarousel({ post, liked, onLike, onOpen, label }: { post: NoticeboardPost; liked: boolean; onLike: () => void; onOpen: (index: number) => void; label?: string }) {
   const photos = photosOf(post);
   const n = photos.length;
   const [width, setWidth] = useState(0);
@@ -358,8 +359,8 @@ function PhotoCarousel({ post, liked, onLike, onOpen }: { post: NoticeboardPost;
                 key={`${uri}-${i}`}
                 accessible
                 accessibilityRole="imagebutton"
-                accessibilityLabel={n > 1 ? nb.noticeboard.photoN(post.title, i + 1, n) : nb.noticeboard.openPhoto(post.title)}
-                accessibilityHint={nb.noticeboard.photoHint}
+                accessibilityLabel={label ?? (n > 1 ? nb.noticeboard.photoN(post.title, i + 1, n) : nb.noticeboard.openPhoto(post.title))}
+                accessibilityHint={label ? undefined : nb.noticeboard.photoHint}
                 onAccessibilityTap={() => onOpen(i)}
                 style={{ width: w, height }}
               >

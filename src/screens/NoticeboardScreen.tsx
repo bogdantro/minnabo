@@ -4,9 +4,8 @@ import { Pressable, ScrollView, StyleSheet, Text, View, type LayoutChangeEvent }
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { FadeInUp, LinearTransition } from 'react-native-reanimated';
-import { ImageViewer } from '@/components/ImageViewer';
 import { HomeTabBar } from '@/components/HomeTabBar';
-import { PostCard, photosOf } from '@/components/noticeboard/PostCard';
+import { PostCard } from '@/components/noticeboard/PostCard';
 import { CommentsSheet, ComposeSheet, HostPinRow, type Compose } from '@/components/noticeboard/NoticeSheets';
 import type { NoticeboardPost } from '@/domain/types';
 import nb from '@/i18n/nb';
@@ -72,7 +71,6 @@ export function NoticeboardScreen() {
   const [shareEvent, setShareEvent] = useState<NoticeboardPost | null>(null);
   const [editing, setEditing] = useState<NoticeboardPost | null>(null);
   const [menuFor, setMenuFor] = useState<NoticeboardPost | null>(null);
-  const [viewer, setViewer] = useState<{ post: NoticeboardPost; index: number } | null>(null);
   // «Skjul dette oppslaget»: hidden here until the screen closes, «Angre» in the toast brings it back
   const [hidden, setHidden] = useState<string[]>([]);
   const hide = (post: NoticeboardPost) => {
@@ -156,7 +154,7 @@ export function NoticeboardScreen() {
       onReply={() => setCommentsFor(p.id)}
       onMore={() => setMenuFor(p)}
       onOpen={() => safePush(`/oppslag/${p.id}`)}
-      onPhoto={(index) => setViewer({ post: p, index })}
+      onPhoto={() => safePush(`/oppslag/${p.id}`)}
       onKeep={() => keepNotice(p)}
       onClose={() => toggleDone(p)}
       onSeen={() => {
@@ -386,7 +384,6 @@ export function NoticeboardScreen() {
         onPin={pin}
       />
       {shareEvent ? <ShareEventSheet post={shareEvent} visible onClose={() => setShareEvent(null)} /> : null}
-      <ImageViewer images={viewer ? photosOf(viewer.post) : []} index={viewer?.index ?? 0} caption={viewer?.post.title} onClose={() => setViewer(null)} />
     </>
   );
 }

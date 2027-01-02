@@ -126,7 +126,7 @@ const xFelles = {
   /** «1 kommentar» / «{n} kommentarer» (change log round 11) */
   comments: (n: number) => plural(n, 'kommentar', 'kommentarer'),
   commentsA11y: (n: number) => (n ? `${plural(n, 'kommentar', 'kommentarer')}. Åpne` : 'Kommenter'),
-  photoA11y: (i: number, n: number) => `Bilde ${i} av ${n}. Åpne stort`,
+  photoA11y: (i: number, n: number) => `Bilde ${i} av ${n}. Åpne oppslaget`,
   // the ⋯ menu
   menuTitle: 'Valg for innlegget',
   save: 'Lagre innlegget',

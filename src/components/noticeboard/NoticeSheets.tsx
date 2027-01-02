@@ -4,7 +4,7 @@
  */
 import { useMemo, useState, type Ref } from 'react';
 import { serverMessage } from '@/lib/errors';
-import { Pressable, ScrollView, StyleSheet, Text, View, type TextInput } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, Text, View, type TextInput } from 'react-native';
 import { Image } from '@/components/ui/Image';
 import { DateField } from '@/components/ui/DateField';
 import { TimeField } from '@/components/ui/TimeField';
@@ -165,6 +165,8 @@ export function CommentComposer({
           onChangeText={(v) => setDraft(v.slice(0, COMMENT_MAX))}
           placeholder={replyTo ? nb.noticeboard.replyingTo(replyTo.name) : nb.noticeboard.commentPh}
           multiline
+          // a browser starts a multi-line field two lines tall; the design's pill is one line (44 pt) until you write more
+          numberOfLines={Platform.OS === 'web' ? 1 : undefined}
           accessibilityLabel={nb.noticeboard.commentLabel}
           containerStyle={styles.flex}
           style={styles.cinput}
@@ -179,7 +181,7 @@ export function CommentComposer({
           style={({ pressed }) => [styles.csend, !draft.trim() && styles.csendOff, pressed && styles.pressed]}
           testID="comment-send"
         >
-          {add.isPending ? <Spinner size={18} color={colors.ink} /> : <Icon name="send" size={18} color={draft.trim() ? colors.ink : colors.mute} />}
+          {add.isPending ? <Spinner size={18} color={colors.lime} /> : <Icon name="send" size={18} color={draft.trim() ? colors.lime : colors.mute} />}
         </Pressable>
       </View>
       {draft.length > COMMENT_MAX - 100 ? <Text style={[text.hint, styles.ccount]}>{`${draft.length}/${COMMENT_MAX}`}</Text> : null}
@@ -288,7 +290,7 @@ function CommentRow({
   const name = author?.displayName?.split(' ')[0] ?? '';
   return (
     <View style={[styles.crow, nested && styles.crowNested]}>
-      <Avatar initials={author?.initials ?? '·'} uri={author?.avatarUrl} seed={c.authorProfileId} size={nested ? 30 : 36} ring={false} />
+      <Avatar initials={author?.initials ?? '·'} uri={author?.avatarUrl} seed={c.authorProfileId} size={nested ? 28 : 36} ring={false} />
       <View style={styles.flex}>
         <View style={styles.cbody}>
           <View style={styles.chead}>
@@ -807,17 +809,19 @@ const styles = StyleSheet.create({
   // sized by the label, then the rest shared out: four equal widths cut «Arrangement» to «Arrang…» (2026-11-17)
   // the last line of the feed: where these oppslag come from
   mb10: { marginBottom: 10 },
-  thread: { gap: 2 },
+  thread: { gap: 0 },
   cfoot: { gap: 8 },
-  cinputRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 8 },
-  csend: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.lime, alignItems: 'center', justifyContent: 'center' },
-  csendOff: { backgroundColor: colors.line2 },
+  // `.fe-cin`: picture, a grey pill field and an ink send button, all centred on one line
+  cinputRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  csend: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
+  csendOff: { backgroundColor: colors.line },
   ccount: { textAlign: 'right' },
   cemptyWrap: { alignItems: 'center', paddingVertical: 28, gap: 6 },
   cemptyRing: { width: 84, height: 84, borderRadius: 42, borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.cyan, alignItems: 'center', justifyContent: 'center', marginBottom: 6 },
   cemptyDisc: { width: 64, height: 64, borderRadius: 32, backgroundColor: colors.cyanTint, alignItems: 'center', justifyContent: 'center' },
-  cunder: { flexDirection: 'row', alignItems: 'center', gap: 14, marginTop: 3, marginLeft: 12 },
-  ctime: { fontFamily: fonts.bodySemi, fontSize: 12, color: colors.mute },
+  // `.fe-cm .ac`: right under the bubble, lined up with its text
+  cunder: { flexDirection: 'row', alignItems: 'center', gap: 16, marginTop: 6, marginLeft: 4 },
+  ctime: { fontFamily: fonts.bodySemi, fontSize: 12.5, color: colors.mute },
   ownerTag: { minHeight: 20, paddingHorizontal: 7, borderRadius: radius.pill, backgroundColor: colors.limeTint, justifyContent: 'center' },
   ownerTagText: { fontFamily: fonts.bodyBold, fontSize: 10.5, color: colors.limeDeep },
   authorWrap: { zIndex: 10 },
@@ -842,9 +846,9 @@ const styles = StyleSheet.create({
   writeCount: { textAlign: 'right' },
   photoBig: { width: 150, height: 150, borderRadius: 18, overflow: 'hidden', backgroundColor: colors.track },
   addBtnOff: { opacity: 0.4 },
-  crowNested: { marginLeft: 46, marginTop: 8 },
-  creply: { alignSelf: 'flex-start', marginTop: 4, minHeight: 24, justifyContent: 'center' },
-  creplyText: { fontFamily: fonts.bodyBold, fontSize: 12.5, color: colors.ink2 },
+  crowNested: { paddingLeft: 48 },
+  creply: { alignSelf: 'flex-start', minHeight: 24, justifyContent: 'center' },
+  creplyText: { fontFamily: fonts.bodySemi, fontSize: 12.5, color: colors.mute },
   replyChip: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', minHeight: 30, paddingLeft: 10, paddingRight: 4, borderRadius: radius.pill, backgroundColor: colors.limeTint },
   replyChipText: { fontFamily: fonts.bodyBold, fontSize: 12.5, color: colors.limeDeep, flexShrink: 1 },
   replyChipX: { width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
@@ -852,14 +856,18 @@ const styles = StyleSheet.create({
   photoX: { position: 'absolute', top: 6, right: 6, width: 26, height: 26, borderRadius: 13, backgroundColor: colors.scrim, alignItems: 'center', justifyContent: 'center' },
   coverTag: { position: 'absolute', left: 6, bottom: 6, paddingHorizontal: 7, minHeight: 20, justifyContent: 'center', borderRadius: radius.pill, backgroundColor: colors.lime },
   coverTagText: { fontFamily: fonts.bodyBold, fontSize: 10.5, color: colors.ink },
-  cwrap: { gap: 14 },
-  cinput: { minHeight: 44, maxHeight: 120, paddingVertical: 11, borderRadius: 22, borderWidth: 0, backgroundColor: colors.bg, fontSize: 15 },
+  cwrap: { gap: 6 },
+  // pages are white (final 2027), so the field is line2 grey like the design, not the page colour
+  cinput: { minHeight: 44, maxHeight: 120, paddingVertical: 11, paddingHorizontal: 16, borderRadius: 22, borderWidth: 0, backgroundColor: colors.line2, fontSize: 15 },
   cempty: { textAlign: 'center', paddingVertical: 18 },
-  crow: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
-  cbody: { flex: 1, minWidth: 0, gap: 3, paddingVertical: 10, paddingHorizontal: 12, borderRadius: radius.m, backgroundColor: colors.bg },
+  // `.fe-cm`
+  crow: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, paddingTop: 12, paddingBottom: 4 },
+  // `.bub`: a grey bubble as wide as its text. It must not stretch (flex: 1 made it fill the row, so a tall
+  // report/delete button pushed the time and «Svar» far below the text) and can't be the page colour (white).
+  cbody: { alignSelf: 'flex-start', maxWidth: '100%', gap: 3, paddingVertical: 10, paddingHorizontal: 14, borderTopLeftRadius: 4, borderTopRightRadius: 18, borderBottomRightRadius: 18, borderBottomLeftRadius: 18, backgroundColor: colors.line2 },
   chead: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  cname: { fontFamily: fonts.bodyBold, fontSize: 14, color: colors.ink, flexShrink: 1 },
-  ctext: { fontFamily: fonts.body, fontSize: 14.5, lineHeight: 21, color: colors.ink },
+  cname: { fontFamily: fonts.bodySemi, fontSize: 13.5, color: colors.ink, flexShrink: 1 },
+  ctext: { fontFamily: fonts.body, fontSize: 14.5, lineHeight: 20, color: colors.ink },
   emptyTitle: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.ink, textAlign: 'center' },
   where: { marginTop: 16, flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 12, paddingHorizontal: 14, borderRadius: radius.m, backgroundColor: colors.bg },
   whereIcon: { width: 32, height: 32, borderRadius: 16, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' },
