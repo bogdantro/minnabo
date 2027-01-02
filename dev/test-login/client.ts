@@ -320,6 +320,15 @@ if (neighbourOffer) Object.assign(neighbourOffer, { offer: '10 % på maling og b
 // «Lokale partnere» (final 2027): lines of business make the category chips, and one lokal helt shows the middle rail
 const partnerCats: Record<string, string> = { 'p-main-1': 'annet', 'p-main-2': 'montering', 'p-local-1': 'snekring', 'p-local-2': 'hage', 'p-local-3': 'transport', 'p-local-4': 'snekring' };
 partners.forEach((p) => Object.assign(p, { categorySlug: partnerCats[p.id] ?? null }));
+// The seed's local partners sit in other kommuner, and Fellesskap only shows partners in your own, so the test
+// person in Lillehammer saw only the «Bli en lokal helt» / «Din bedrift?» cards. These are local to Lillehammer.
+partners.push(
+  { id: 'p-lil-hero-1', name: 'Bakeriet i Storgata', tagline: 'Gratis kaffe til dugnader i sentrum', url: null, logoUrl: null, municipality: 'Lillehammer', featured: false, localHero: true, categorySlug: 'annet', about: 'Lite familiebakeri som stiller med kaffe og boller når naboene rydder sammen.', offer: 'Gratis kaffe og boller til dugnader i sentrum.', address: 'Storgata 40, 2609 Lillehammer', openingHours: 'Man–lør 07–17' },
+  { id: 'p-lil-hero-2', name: 'Lågen Sykkelverksted', tagline: 'Fikser barnesykler gratis hver vår', url: null, logoUrl: null, municipality: 'Lillehammer', featured: false, localHero: true, categorySlug: 'sykkel', about: 'Vi reparerer barnesykler gratis på vårdugnaden, og låner ut verktøy til naboer.', address: 'Mesnadalen 2, 2610 Lillehammer', openingHours: 'Tir–fre 10–17' },
+  { id: 'p-lil-sup-1', name: 'Nordre Ål Maling', tagline: 'Maling og beis', url: null, logoUrl: null, municipality: 'Lillehammer', featured: false, categorySlug: 'maling' },
+  { id: 'p-lil-sup-2', name: 'Kanten Rørservice', tagline: 'Rørlegger i Lillehammer', url: null, logoUrl: null, municipality: 'Lillehammer', featured: false, categorySlug: 'montering' },
+  { id: 'p-lil-sup-3', name: 'Hage & Hekk Lillehammer', tagline: 'Hekkeklipp og plen', url: null, logoUrl: null, municipality: 'Lillehammer', featured: false, categorySlug: 'hage' },
+);
 const hero = partners.find((p) => p.id === 'p-local-2');
 if (hero) Object.assign(hero, { localHero: true });
 
