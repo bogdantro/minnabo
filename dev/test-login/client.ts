@@ -4,11 +4,15 @@
  * Everything you do lasts until you reload the page.
  */
 import type { MyAccount } from '../../src/api/ApiClient';
-import type { AgreedSum } from '../../src/domain/types';
+import type { AgreedSum, Listing } from '../../src/domain/types';
 import { chatRepository } from '../../tests/mocks/data/chatRepository';
 import { noticeboardStore } from '../../tests/mocks/data/noticeboardStore';
 import { profileRepository } from '../../tests/mocks/data/profileRepository';
-import { profiles } from '../../tests/mocks/data/seed';
+import { categories, listings as seedListings, profiles } from '../../tests/mocks/data/seed';
+import { safetyStore } from '../../tests/mocks/data/safetyStore';
+import { savedStore } from '../../tests/mocks/data/savedStore';
+import { savedSearchStore } from '../../tests/mocks/data/savedSearchStore';
+import { emptyWizard } from '../../src/screens/LeggUt/wizardModel';
 import { actorOf } from '../../tests/mocks/data/seedProfile';
 import { repositories } from '../../tests/mocks/data/repositories';
 import { MockApiClient, extras } from '../../tests/mocks/mockClient';
@@ -355,6 +359,130 @@ const urgentJob = repositories.listings
   .find((l: { owner: { id: string } }) => l.owner.id !== TEST_USER_ID);
 if (urgentJob) repositories.listings.replace({ ...urgentJob, urgentUntil: hours(20) });
 minnaboStore.adminSends({ title: 'Slik får du svar raskere på oppdraget ditt', body: 'Et bilde og en pris gjør at naboene svarer før. Prøv på ditt neste oppdrag!' });
+
+// --- 2027-01-02: something on every list, so everything can be tried ---
+// Lists the app keeps on the phone are only filled when the key has never been written, so what you clear or add
+// yourself stays that way after a reload.
+const seedStorage = (key: string, value: unknown) => {
+  if (typeof localStorage === 'undefined' || localStorage.getItem(key) !== null) return;
+  localStorage.setItem(key, JSON.stringify(value));
+};
+// Lagrede: the saved stores are in memory in the preview (nothing reads them back from the phone)
+for (const id of ['l-tilbyr-gressklipping', 'l-montere-garderobe', 'l-flytting']) if (!savedStore.has(id)) savedStore.toggle(id);
+if (!savedSearchStore.list().length) {
+  savedSearchStore.add('Snømåking', { type: 'TASK_REQUEST', query: 'snø' }, 'DISTANCE');
+  savedSearchStore.add('Hagearbeid i Lillehammer', { type: 'TASK_REQUEST', categorySlug: 'hage' }, 'NEWEST', true);
+}
+seedStorage('minnabo.trustedContacts.v1', [
+  { id: 'tc-1', name: 'Frida Berg', phone: '+4790011223', relation: 'Partner' },
+  { id: 'tc-2', name: 'Ole Berg', phone: '+4791122334', relation: 'Bror' },
+]);
+seedStorage('minnabo.fellesSearch.recent.v1', ['dugnad', 'frisør', 'loppemarked']);
+// «Du har et utkast» on Hjem and Mine › Utkast
+seedStorage('minnabo.leggUt.drafts.v1', [
+  { id: 'demo-draft', v: 2, step: 3, updatedAt: hours(-20), state: { ...emptyWizard('Lillehammer'), cat: 'snomaking', title: 'Måke innkjørselen', desc: 'Innkjørsel og trapp, ca. 40 m².', area: 'Nordre Ål' } },
+]);
+
+// Blokkerte: an extra demo person, so blocking hides no one the other screens need
+profiles.tor = { ...profiles.jonas, id: 'u-tor', displayName: 'Tor Haugen', initials: 'TH', avatarUrl: undefined, completedTasks: 0 };
+if (!safetyStore.isBlocked('u-tor')) safetyStore.toggleBlock('u-tor');
+
+// Saved oppslag on Lagrede
+if (bike && !noticeboardStore.savedIds().includes(bike.id)) noticeboardStore.toggleSaved(bike.id);
+if (!noticeboardStore.savedIds().includes(lopp.id)) noticeboardStore.toggleSaved(lopp.id);
+
+// Vurderinger on the helpers' profiles (their stats said 9 and 12 but the list was empty). Older than the
+// 10-day reveal window, so they show without a review back.
+const oldReview = (to: string, from: string, listingId: string, rating: number, comment: string, tags: string[], daysAgo: number) => {
+  const r = profileRepository.submitReview({ agreementProposalId: `p-demo-${to}-${daysAgo}`, listingId, fromProfileId: from, toProfileId: to, rating, comment, tags });
+  Object.assign(r, { createdAt: hours(-daysAgo * 24) });
+  return r;
+};
+const emmaTop = oldReview('u-emma', 'u-martin', 'l-klippe-plen', 5, 'Emma klippet plenen og raket løv uten at jeg ba om det. Anbefales!', ['Punktlig', 'Grundig'], 14);
+Object.assign(emmaTop, { reply: 'Tusen takk, Martin! Hjelper gjerne igjen.', repliedAt: hours(-13 * 24) });
+oldReview('u-emma', TEST_USER_ID, 'l-male-gjerdet', 5, 'Kjempehyggelig og effektiv. Alt var ryddet etterpå.', ['Ryddig', 'Hyggelig'], 30);
+oldReview('u-emma', 'u-andreas', 'l-vaskehjelp', 4, 'Bra jobb, kom litt senere enn avtalt men sa fra i god tid.', ['Grundig'], 60);
+oldReview('u-andreas', 'u-emma', 'l-montere-garderobe', 5, 'Monterte tre PAX-skap på to timer. Proft!', ['Punktlig', 'Proff'], 20);
+oldReview('u-andreas', 'u-martin', 'l-beis-terrasse', 5, 'Terrassen ser ny ut. Tok med eget verktøy.', ['Grundig'], 45);
+oldReview('u-martin', 'u-emma', 'l-flytting', 4, 'Sterk og blid, flyttingen gikk raskt.', ['Hyggelig'], 25);
+
+// Mine oppføringer: one of each state, not only «Male gjerdet»
+const mine = (over: Partial<Listing> & Pick<Listing, 'id' | 'title' | 'type' | 'status'>): Listing => ({
+  ...(repositories.listings.get('l-male-gjerdet') as Listing),
+  createdAt: hours(-5 * 24),
+  ...over,
+});
+seedListings.push(
+  mine({
+    id: 'l-mb-tilbyr',
+    type: 'SERVICE_OFFER',
+    title: 'Jeg kan hjelpe med data og mobil',
+    status: 'ACTIVE',
+    category: categories.find((c) => c.slug === 'data') ?? categories[0],
+    priceMode: 'FROM',
+    price: { amountMinor: 30000, currency: 'NOK' },
+    images: [],
+    task: undefined,
+    offer: { about: 'Setter opp ny telefon, nettbrett, skriver og wifi. Tålmodig og forklarer gjerne.', experienceYears: 5, completedJobs: 4, services: ['Ny mobil', 'Skriver og wifi', 'Nettbank-hjelp'], availabilityText: 'Ettermiddager', availableWeekdays: [1, 3, 5] },
+  }),
+  mine({ id: 'l-mb-snomaking', title: 'Måke snø i oppkjørselen', type: 'TASK_REQUEST', status: 'AGREED', images: [], task: { description: 'Oppkjørsel og trapp, ca. 40 m². Spade og strøsand står ved døra.', scheduledText: 'Når det har snødd' }, category: categories.find((c) => c.slug === 'snomaking') ?? categories[0], createdAt: hours(-3 * 24) }),
+  mine({ id: 'l-mb-rake', title: 'Rake løv i hagen', type: 'TASK_REQUEST', status: 'COMPLETED', images: [], task: { description: 'Løvet rakes i sekker. Rive finnes.', scheduledText: 'I oktober' }, category: categories.find((c) => c.slug === 'hage') ?? categories[0], createdAt: hours(-40 * 24) }),
+  mine({ id: 'l-mb-utlopt', title: 'Bære ut gammel sofa', type: 'TASK_REQUEST', status: 'EXPIRED', images: [], task: { description: 'Tre-seter fra 2. etasje og ned til tilhengeren. Trenger to.', scheduledText: 'En kveld' }, category: categories.find((c) => c.slug === 'flytting') ?? categories[0], createdAt: hours(-60 * 24) }),
+);
+
+// «Selges» on Oppslagstavla (0191): for sale, given away, sold, and a buyer's chat with the item card
+const chair = noticeboardStore.create({
+  kind: 'GENERAL',
+  title: 'Selges: Stokke Tripp Trapp',
+  body: 'Hvit, med babysett. Noen små merker, ellers fin.',
+  place: 'Nordre Ål',
+  municipality: 'Lillehammer',
+  sale: { price: 900, free: false, negotiable: true, condition: 'GOOD', category: 'KIDS', delivery: 'PICKUP' },
+});
+Object.assign(chair, { authorProfileId: 'u-emma', createdAt: hours(-6), imageUrl: 'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=900', imageUrls: ['https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=900'] });
+noticeboardStore.addComment(chair.id, 'Er prisen fast?', 'u-martin');
+const skis = noticeboardStore.create({
+  kind: 'GENERAL',
+  title: 'Langrennski 170 cm',
+  body: 'Fischer, brukt to sesonger. Bindinger NNN.',
+  place: 'Sentrum',
+  municipality: 'Lillehammer',
+  sale: { price: 500, free: false, negotiable: false, condition: 'USED', category: 'SPORT', delivery: 'BOTH' },
+});
+Object.assign(skis, { authorProfileId: 'u-andreas', createdAt: hours(-30), imageUrl: 'https://images.unsplash.com/photo-1551524559-8af4e6624178?w=900' });
+const plants = noticeboardStore.create({
+  kind: 'GENERAL',
+  title: 'Gis bort: stiklinger av monstera',
+  body: 'Har mange. Ta med en pose.',
+  place: 'Søre Ål',
+  municipality: 'Lillehammer',
+  sale: { free: true, negotiable: false, condition: 'NEW', category: 'HOME', delivery: 'PICKUP' },
+});
+Object.assign(plants, { authorProfileId: 'u-martin', createdAt: hours(-50) });
+const myBike = noticeboardStore.create({
+  kind: 'GENERAL',
+  title: 'Selges: sparkesykkel',
+  body: 'Lite brukt. Lader følger med.',
+  place: 'Stampesletta',
+  municipality: 'Lillehammer',
+  sale: { price: 1500, free: false, negotiable: true, condition: 'LIKE_NEW', category: 'VEHICLE', delivery: 'PICKUP' },
+});
+Object.assign(myBike, { authorProfileId: TEST_USER_ID, createdAt: hours(-4 * 24), soldAt: hours(-20) });
+try {
+  const saleChat = chatRepository.findOrCreateConversationForNotice({ id: chair.id, title: chair.title, place: chair.place }, profiles.emma);
+  chatRepository.sendMessage(saleChat.id, 'Hei! Er stolen fortsatt til salgs? Kan hente i kveld.');
+  const answer = chatRepository.sendMessage(saleChat.id, 'Ja, den er ledig. Passer det etter kl. 18?');
+  answer.authorProfileId = 'u-emma';
+} catch {
+  // the youth test person may not start every chat: the oppslag still shows
+}
+
+// Ukas bilde: a fuller week
+community.areaPhotos.push(
+  { id: 'ap-3', url: 'https://images.unsplash.com/photo-1477346611705-65d1883cee1e?w=1200', caption: 'Første snøen i Kanten', by: 'Martin', profileId: 'u-martin', likes: 3, mine: false, createdAt: hours(-24) },
+  { id: 'ap-4', url: 'https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=1200', caption: 'Solnedgang fra Nordseter', by: 'Andreas', profileId: 'u-andreas', likes: 5, mine: false, createdAt: hours(-3 * 24) },
+  { id: 'ap-5', url: 'https://images.unsplash.com/photo-1418985991508-e47386d96a71?w=1200', caption: 'Rimfrost i hagen', by: 'Marius', profileId: TEST_USER_ID, likes: 2, mine: true, createdAt: hours(-5 * 24) },
+);
 
 // Preview only: «?previewFlags=businessRegistration,businessForm» turns flags on for this page load, so the boards
 // behind a flag (For bedrifter) can be seen and screenshotted. Store builds never bundle this file.

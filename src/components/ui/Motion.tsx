@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import type { StyleProp, ViewStyle } from 'react-native';
 import Animated, {
   Easing,
@@ -31,10 +31,35 @@ type MotionProps = {
 
 const ease = Easing.bezier(...motion.ease);
 
+// Time after the animation should have ended before the content is shown plainly (see useSettled)
+const SETTLE_MARGIN_MS = 150;
+// A spring has no fixed length; the design spring is at rest well before this
+const SPRING_MS = 800;
+const SHOWN: ViewStyle = { opacity: 1, transform: [] };
+
+/**
+ * True once an entrance animation should be over. On phones an animation can stall (it started while the screen
+ * was in the background, or a re-render put the start style back), which left a card at opacity 0: a blank gap
+ * instead of «Du har et utkast». After its time the content gets a plain, fully visible style, so being seen
+ * never depends on the animation finishing.
+ */
+function useSettled(totalMs: number, playKey: string | number | undefined, reduced: boolean) {
+  // which run has settled: a new playKey starts a new run, so it is hidden again until that one is over
+  const run = `${playKey ?? ''}|${totalMs}`;
+  const [settledRun, setSettledRun] = useState<string | null>(null);
+  useEffect(() => {
+    if (reduced) return;
+    const id = setTimeout(() => setSettledRun(run), totalMs + SETTLE_MARGIN_MS);
+    return () => clearTimeout(id);
+  }, [run, totalMs, reduced]);
+  return reduced || settledRun === run;
+}
+
 /** `.au` – fade up 16 px over 550 ms. */
 export function FadeUp({ children, delay = 0, playKey, style, testID }: MotionProps) {
   const reduced = useReducedMotion();
   const p = useSharedValue(reduced ? 1 : 0);
+  const settled = useSettled(motion.durations.fadeUp + delay, playKey, reduced);
   useEffect(() => {
     if (reduced) return;
     p.set(0);
@@ -45,7 +70,7 @@ export function FadeUp({ children, delay = 0, playKey, style, testID }: MotionPr
     transform: [{ translateY: (1 - p.value) * motion.fadeUpDistance }],
   }));
   return (
-    <Animated.View style={[style, anim]} testID={testID}>
+    <Animated.View style={[style, settled ? SHOWN : anim]} testID={testID}>
       {children}
     </Animated.View>
   );
@@ -55,6 +80,7 @@ export function FadeUp({ children, delay = 0, playKey, style, testID }: MotionPr
 export function FadeInView({ children, delay = 0, playKey, style, testID }: MotionProps) {
   const reduced = useReducedMotion();
   const p = useSharedValue(reduced ? 1 : 0);
+  const settled = useSettled(500 + delay, playKey, reduced);
   useEffect(() => {
     if (reduced) return;
     p.set(0);
@@ -62,7 +88,7 @@ export function FadeInView({ children, delay = 0, playKey, style, testID }: Moti
   }, [delay, playKey, reduced, p]);
   const anim = useAnimatedStyle(() => ({ opacity: p.value }));
   return (
-    <Animated.View style={[style, anim]} testID={testID}>
+    <Animated.View style={[style, settled ? SHOWN : anim]} testID={testID}>
       {children}
     </Animated.View>
   );
@@ -72,6 +98,7 @@ export function FadeInView({ children, delay = 0, playKey, style, testID }: Moti
 export function ScaleIn({ children, delay = 0, playKey, style, testID }: MotionProps) {
   const reduced = useReducedMotion();
   const p = useSharedValue(reduced ? 1 : 0);
+  const settled = useSettled(SPRING_MS + delay, playKey, reduced);
   useEffect(() => {
     if (reduced) return;
     p.set(0);
@@ -82,7 +109,7 @@ export function ScaleIn({ children, delay = 0, playKey, style, testID }: MotionP
     transform: [{ scale: 0.6 + 0.4 * p.value }],
   }));
   return (
-    <Animated.View style={[style, anim]} testID={testID}>
+    <Animated.View style={[style, settled ? SHOWN : anim]} testID={testID}>
       {children}
     </Animated.View>
   );
@@ -98,6 +125,7 @@ export function SlideIn({
 }: MotionProps & { direction?: 'forward' | 'back' }) {
   const reduced = useReducedMotion();
   const p = useSharedValue(reduced ? 1 : 0);
+  const settled = useSettled(400, playKey, reduced);
   useEffect(() => {
     if (reduced) return;
     p.set(0);
@@ -109,7 +137,7 @@ export function SlideIn({
     transform: [{ translateX: (1 - p.value) * from }],
   }));
   return (
-    <Animated.View style={[style, anim]} testID={testID}>
+    <Animated.View style={[style, settled ? SHOWN : anim]} testID={testID}>
       {children}
     </Animated.View>
   );
